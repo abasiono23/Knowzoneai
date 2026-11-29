@@ -118,8 +118,9 @@ const home: Translation<typeof en> = {
     error: 'We no fit join you to the class',
     joinedTitle: 'You don enter!',
     joinedBody:
-      'You don join {{className}} with {{teacherName}}. Assignments from your teacher go show for your home screen.',
+      'You don join {{className}} with {{teacherName}}. Work from your teacher go show for your home screen.',
     backHome: 'Go back to home',
+    openClass: 'Open the class',
   },
   lists: {
     exploreLessons: 'Explore lessons',
@@ -321,6 +322,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} go start focus by {{time}}. Join your padi dem!',
         detail: 'Everybody wey dey the room when focus session finish go gain study time and XP.',
         cta: 'Open room',
+      },
+      classAssignment: {
+        title: 'New class work: {{title}}',
+        body: 'Your teacher don give new work for {{className}}.',
+        detail: 'Open am make you see wetin to do and when e due. Your teacher go see when you submit am.',
+        cta: 'Open the work',
+      },
+      classAnnouncement: {
+        title: 'Notice for {{className}}',
+        body: '{{text}}',
+        detail: 'Your teacher post notice for the class. Open the class make you read all the notices.',
+        cta: 'Open the class',
+      },
+      classReminder: {
+        title: 'Reminder: {{title}}',
+        body: 'You never submit this one for {{className}}.',
+        detail: 'Your teacher send reminder about this work. Open am make you finish and submit am.',
+        cta: 'Open the work',
+      },
+      classJoined: {
+        title: '{{name}} don join {{className}}',
+        body: 'New student don enter your class.',
+        detail: 'Dem fit now see the work wey you give the class, and you fit see their progress.',
+        cta: 'Open the class',
       },
       generic: {
         title: 'Knowzone',

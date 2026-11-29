@@ -1,0 +1,100 @@
+{
+ "code": "CYB214",
+ "school": "noun-ng",
+ "title": "Voip and Multimedia Security",
+ "summary": "This course introduces how voice and multimedia traffic is carried over IP networks and how it is protected. It covers the protocols behind VoIP and streaming media, the security threats they face, and the cryptographic and network controls used to defend them. It matters because organisations increasingly replace traditional telephony with Internet-based voice and video, and weaknesses in these systems expose conversations, identities and networks to attack.",
+ "keyTopics": [
+  {
+   "title": "Introduction to VoIP and Multimedia over IP",
+   "notes": "**VoIP (Voice over IP)** means carrying voice as digitised packets over an IP network instead of the circuit-switched public telephone network. The voice signal is sampled, compressed by a **codec** (for example G.711 or G.729), packetised, and sent using IP. Multimedia extends this to video, instant messaging and conferencing.\n\nKey ideas:\n- **Signalling** sets up, manages and tears down sessions; **media transport** carries the actual audio/video.\n- VoIP is sensitive to **delay**, **jitter** (variation in delay) and **packet loss**, so real-time protocols and quality-of-service mechanisms matter.\n- The **PSTN** (public switched telephone network) is the traditional phone system that VoIP often interconnects with through a **gateway**.\n\nExample: a Nigerian business with offices in Lagos and Abuja can route internal calls over its IP wide-area network, avoiding per-minute PSTN charges, provided the link has enough bandwidth and low jitter.\n\nSecurity matters here because voice now shares the same IP infrastructure as data: a compromised network can expose calls, and a flooded network degrades voice quality."
+  },
+  {
+   "title": "VoIP Signalling and Transport Protocols",
+   "notes": "VoIP relies on a family of protocols, each with security implications.\n\n- **SIP (Session Initiation Protocol)** is the dominant signalling protocol. It uses text-based request/response messages (INVITE, BYE, REGISTER) similar in style to HTTP and typically runs on UDP or TCP port 5060, or 5061 for TLS.\n- **H.323** is an older, more complex signalling suite still found in some equipment.\n- **RTP (Real-time Transport Protocol)** carries the actual media streams, usually over UDP, adding sequence numbers and timestamps so the receiver can reorder packets and smooth jitter.\n- **RTCP** accompanies RTP and carries control/quality feedback.\n- **SDP (Session Description Protocol)** is carried inside SIP messages to describe codecs, addresses and ports.\n\nBecause SIP is text-based and often unencrypted, an eavesdropper on the path can read call setup details such as caller and callee identities. RTP media, if unencrypted, can be captured and replayed as audio. Example: an attacker on a shared campus Wi-Fi network can capture SIP REGISTER messages and learn account names unless TLS is used."
+  },
+  {
+   "title": "Threats and Attacks on VoIP and Multimedia",
+   "notes": "VoIP systems face threats across signalling, media and the underlying hosts.\n\n- **Eavesdropping (interception):** capturing unencrypted RTP to listen to calls.\n- **Spoofing and identity fraud:** forging SIP headers so a call appears to come from a trusted number (**caller ID spoofing**), or impersonating a registered user.\n- **Registration hijacking:** stealing a user's SIP credentials to place calls at the victim's expense (**toll fraud**).\n- **Denial of service (DoS):** flooding SIP servers with requests or sending malformed messages to crash them; VoIP is especially vulnerable because it is delay-sensitive.\n- **SPIT (Spam over Internet Telephony):** unsolicited bulk calls, the voice equivalent of email spam.\n- **Phishing by voice (vishing):** social-engineering calls that trick victims into revealing credentials or transferring money.\n\nExample: fraudsters who obtain SIP account details can register a softphone and route international calls through the victim's PBX, generating large bills. Defences include strong authentication, encryption and monitoring for unusual call patterns."
+  },
+  {
+   "title": "Cryptographic Protection: TLS, SRTP and VPNs",
+   "notes": "Confidentiality and integrity for VoIP are provided by standard cryptographic protocols.\n\n- **TLS (Transport Layer Security)** protects SIP signalling. SIP over TLS (often on port 5061) encrypts registration and call setup, authenticating the server with a certificate and preventing tampering.\n- **SRTP (Secure Real-time Transport Protocol)** protects media. It encrypts the RTP payload (typically with AES) and adds a message authentication code for integrity, using keys exchanged during signalling (for example via **SDES** or **DTLS-SRTP**).\n- **IPsec** or a **VPN** can protect all traffic between sites at the network layer, useful for connecting branch offices.\n\nA simple integrity check concept: the sender computes a **MAC** over the packet and key, and the receiver recomputes it; a mismatch means the packet was altered. Example: a company connecting Lagos and Kano offices can run an IPsec VPN so both SIP and RTP are encrypted end to end between sites, even if individual phones do not support SRTP. Encryption alone is not enough: key management and endpoint security must also be sound."
+  },
+  {
+   "title": "Network Defences, Authentication and Secure Deployment",
+   "notes": "Securing VoIP is as much about network design and operations as about cryptography.\n\n- **Authentication:** require strong SIP passwords, avoid default credentials, and consider digest authentication over TLS. **Mutual authentication** verifies both caller and server.\n- **Network segmentation:** place voice devices on a separate **VLAN** from data, and use firewalls and **session border controllers (SBCs)** to police SIP traffic at the edge.\n- **Intrusion detection:** monitor for malformed SIP, registration floods and unusual call volumes that signal toll fraud or DoS.\n- **Rate limiting and filtering:** restrict which hosts may send SIP, and block unexpected ports.\n- **Physical and endpoint security:** softphones run on general-purpose computers, so malware there can capture audio; keep them patched.\n\nExample: a Nigerian call centre can put its IP phones on a voice VLAN, terminate SIP at an SBC that enforces authentication and rate limits, and log all registrations so a sudden burst of international calls triggers an alert. Layered defences reduce the chance that one weakness exposes calls or bills."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which protocol is primarily responsible for carrying the actual voice and video media streams in a VoIP call?",
+   "options": [
+    "RTP",
+    "SDP",
+    "H.323",
+    "SIP"
+   ],
+   "answer": 0,
+   "why": "RTP (Real-time Transport Protocol) carries the media payload with sequence numbers and timestamps, while SIP and H.323 handle signalling and SDP describes the session."
+  },
+  {
+   "q": "Why is VoIP particularly sensitive to network delay and jitter compared with ordinary file transfer?",
+   "options": [
+    "Encryption makes voice packets impossible to buffer",
+    "Voice uses only TCP, which retransmits lost packets",
+    "Voice packets are much larger than data packets",
+    "Conversation is real-time, so late or unevenly delayed packets cause audible gaps and distortion"
+   ],
+   "answer": 3,
+   "why": "Real-time conversation cannot wait for retransmissions or large buffering, so delay, jitter and loss directly degrade audio quality, unlike store-and-forward data traffic."
+  },
+  {
+   "q": "An attacker captures unencrypted RTP packets on a shared network and reconstructs the audio of a call. Which protection most directly prevents this?",
+   "options": [
+    "Enabling caller ID spoofing detection",
+    "Increasing the codec compression ratio",
+    "Using SRTP to encrypt the media payload",
+    "Placing the phones on a data VLAN with computers"
+   ],
+   "answer": 2,
+   "why": "SRTP encrypts the RTP payload so captured packets cannot be turned back into audio, whereas the other measures do not encrypt the media itself."
+  },
+  {
+   "q": "Registration hijacking in a SIP environment most typically leads to which consequence?",
+   "options": [
+    "Automatic encryption of all media streams",
+    "Reduction of jitter on the network",
+    "Toll fraud, where the attacker places calls charged to the victim's account",
+    "Improved call quality for legitimate users"
+   ],
+   "answer": 2,
+   "why": "Stolen SIP credentials let an attacker register as the victim and route calls through the victim's service, generating fraudulent charges; it does not improve quality or add encryption."
+  },
+  {
+   "q": "Which combination correctly pairs a signalling protection with a media protection?",
+   "options": [
+    "SRTP for signalling and TLS for media",
+    "TLS for signalling and SRTP for media",
+    "IPsec for signalling and SIP for media",
+    "SDP for signalling and RTCP for media"
+   ],
+   "answer": 1,
+   "why": "TLS secures SIP signalling and SRTP secures the RTP media; the other pairings swap or misuse protocols that do not provide those protections."
+  },
+  {
+   "q": "A company wants to detect a sudden burst of international calls that may indicate toll fraud. Which measure is most appropriate?",
+   "options": [
+    "Disabling all authentication on the SIP server",
+    "Removing the session border controller to simplify routing",
+    "Switching all voice traffic to unencrypted RTP for visibility",
+    "Monitoring registration and call patterns and alerting on anomalies"
+   ],
+   "answer": 3,
+   "why": "Anomaly monitoring and alerting on unusual call volumes can reveal fraud early, while the other options weaken security and increase exposure."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

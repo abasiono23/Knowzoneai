@@ -1058,6 +1058,8 @@ export type AppSettings = {
   appLanguage: string;
   /** Study region (ISO country code): whose exams the app shows first. */
   region?: string;
+  /** "My school" (Schools): a listed school and, once chosen, the student's programme there. */
+  school?: { id: string; programme?: string } | null;
   privacy: {
     profileVisibility: 'everyone' | 'school' | 'private';
     personalisedRecommendations: boolean;

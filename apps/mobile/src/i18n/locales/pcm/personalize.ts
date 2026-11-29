@@ -18,12 +18,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Which one describe you pass, {{name}}?',
     subtitle: 'We go arrange your lessons, exams and goals based on this one.',
   },
-  age: {
-    title: 'How old you be?',
-    subtitle: 'This one dey make sure say your content fit your age. We no dey ever show your age to anybody.',
-    under13Notice:
-      'We go ask your parent or guardian make dem confirm your account, and we go off chat and sharing features until dem do am.',
-  },
   education: {
     title: 'Which level you dey?',
     titleWorking: 'Wetin be the highest level of education wey you get?',
@@ -115,7 +109,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'I be',
       teacherRole: 'Teaching role',
       teachLevels: 'Students',
-      age: 'Age group',
       education: 'Level',
       region: 'Study region',
       pathway: 'Pathway',
@@ -236,6 +229,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Go to my dashboard',
   },
   teacherRole: {
+    school: 'School or organisation (if you like)',
+    schoolPlaceholder: 'e.g. Unity College, Ibadan',
     title: 'How you dey teach?',
     subtitle: 'We go set up classes, reports and tools wey fit the way you dey work.',
   },
@@ -288,14 +283,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Make students ready for exam',
     grading: 'Spend less time to mark',
     parents: 'Share progress with parents',
-  },
-  ageGroups: {
-    'under-13': 'Under 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

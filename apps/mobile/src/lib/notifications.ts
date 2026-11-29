@@ -80,6 +80,10 @@ const isTemplate = (x: string | undefined): x is TemplateId =>
     'renewalReminder',
     'subscriptionExpired',
     'ticketReply',
+    'classAssignment',
+    'classAnnouncement',
+    'classReminder',
+    'classJoined',
     'generic',
   ].includes(x);
 

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -10,21 +10,28 @@ import { SuccessBadge } from '@/components/onboarding/success-badge';
 import { Button, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
-import { teacherApi } from '@/lib/teacher';
+import { classesApi } from '@/lib/teacher';
 
-/** Students join a teacher's class with the 6-character code. */
+/** Students join a teacher's class with the 6-character code: typed, or filled in by the teacher's link (?code=). */
+const clean = (text: string) =>
+  text
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 6);
+
 export default function JoinClassScreen() {
   const { t } = useTranslation('home');
-  const [code, setCode] = useState('');
+  const params = useLocalSearchParams<{ code?: string }>();
+  const [code, setCode] = useState(clean(params.code ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [joined, setJoined] = useState<{ className: string; teacherName: string } | null>(null);
+  const [joined, setJoined] = useState<{ classId: string; className: string; teacherName: string } | null>(null);
 
   const join = async () => {
     setBusy(true);
     setError(null);
     try {
-      setJoined(await teacherApi.joinClass(code));
+      setJoined(await classesApi.join(code));
     } catch (e) {
       setError(errorText(e, t('joinClass.error')));
     } finally {
@@ -38,7 +45,12 @@ export default function JoinClassScreen() {
         center
         back={false}
         backdrop="reward"
-        footer={<Button title={t('joinClass.backHome')} onPress={() => router.navigate('/home')} />}>
+        footer={
+          <>
+            <Button title={t('joinClass.openClass')} onPress={() => router.replace(`/my-classes/${joined.classId}`)} />
+            <Button variant="ghost" title={t('joinClass.backHome')} onPress={() => router.navigate('/home')} />
+          </>
+        }>
         <SuccessBadge icon="school" colors={['#FF9F43', '#7C5CFF']} />
         <Animated.View entering={FadeInDown.delay(250)} style={{ gap: Spacing.xs }}>
           <Text variant="display" center>
@@ -64,12 +76,7 @@ export default function JoinClassScreen() {
         placeholder={t('joinClass.codePlaceholder')}
         value={code}
         onChangeText={(text) => {
-          setCode(
-            text
-              .toUpperCase()
-              .replace(/[^A-Z0-9]/g, '')
-              .slice(0, 6),
-          );
+          setCode(clean(text));
           setError(null);
         }}
         error={error}

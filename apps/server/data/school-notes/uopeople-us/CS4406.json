@@ -1,0 +1,100 @@
+{
+ "code": "CS4406",
+ "school": "uopeople-us",
+ "title": "Computer Graphics",
+ "summary": "CS4406 examines how computer graphics systems are built, from the interactive loop that connects user input to displayed images, through the software layers of a graphics package, to distributed architectures that spread rendering across machines, and finally to how curved surfaces are represented and drawn. It matters because these foundations underpin games, CAD, medical imaging, mapping and visualisation tools used across Africa and worldwide, and they explain the trade-offs designers make between speed, realism and hardware cost.",
+ "keyTopics": [
+  {
+   "title": "Structure of Interactive Graphics Systems",
+   "notes": "An interactive graphics system is a loop: the user acts, the program updates its model, and the display is redrawn. The standard model has several parts working together.\n\n- **Application program** holds the scene data and logic.\n- **Graphics library / API** (such as OpenGL) turns drawing commands into lower-level operations.\n- **Hardware** includes the CPU, the **GPU**, the framebuffer and the display.\n- **Input devices** (mouse, keyboard, touchscreen) feed events into an **event queue**, which the program reads and responds to.\n\nA key idea is the **display refresh cycle**: the framebuffer is scanned out to the screen many times per second (the refresh rate), while the application may produce new frames at a different rate. **Double buffering** draws the next frame in a back buffer and swaps it in, avoiding flicker and tearing.\n\nExample: a Lagos-based team building a traffic-simulation viewer draws thousands of vehicles each frame; the event loop handles mouse panning while the GPU renders the scene, and double buffering keeps motion smooth."
+  },
+  {
+   "title": "Implementing a Graphics Package",
+   "notes": "A graphics package is the software layer between an application and the hardware. Its implementation follows a **pipeline** that transforms geometry into pixels.\n\nThe classic pipeline stages:\n\n- **Modelling/vertex processing**: apply model and view transforms, then projection.\n- **Clipping**: discard geometry outside the view volume.\n- **Rasterisation**: convert primitives (lines, triangles) into fragments covering pixels.\n- **Fragment processing**: shading, texturing, depth testing.\n- **Output merging**: write to the framebuffer.\n\nTwo broad implementation styles exist. **Immediate mode** sends commands one at a time; **retained mode** stores a scene description that the system renders repeatedly. Modern APIs favour retained, batched approaches for speed.\n\nA crucial implementation detail is the **coordinate transformation chain**: object space to world space to camera space to clip space to screen space, each a matrix multiplication. Getting these right is what makes objects appear in the correct place and size.\n\nExample: a Nigerian university's mapping app draws roads as line primitives; the package clips them to the screen and rasterises them, so only visible segments cost processing time."
+  },
+  {
+   "title": "Distributed Graphics Architectures",
+   "notes": "Distributed graphics architectures split graphics work across more than one machine or processor. The goal is to share expensive rendering resources or to let many users view a scene.\n\nCommon models:\n\n- **Client-server**: a thin client sends input and receives images; a powerful server renders. Useful when clients are weak.\n- **Remote rendering / streaming**: frames are rendered centrally and sent as video, trading bandwidth for client simplicity.\n- **Parallel rendering**: multiple GPUs or nodes divide the scene, then combine results. **Sort-first** assigns screen regions to nodes; **sort-last** renders whole objects per node and composites the images.\n\nKey challenges are **latency** (delay between input and visible response) and **bandwidth** (sending large images). Compression and prediction help, but interactivity suffers if latency is high.\n\nExample: a design studio in Nairobi with one powerful render server lets several architects on lightweight laptops view a shared 3D building model; sort-last compositing combines partial images from two GPUs into one frame."
+  },
+  {
+   "title": "Representing Curves and Surfaces",
+   "notes": "Surfaces in graphics are usually approximated by **polygon meshes** (often triangles) because GPUs rasterise triangles efficiently. A mesh stores **vertices** and **faces**, plus optional normals and texture coordinates.\n\nFor smooth shapes, **parametric surfaces** are used. A **Bezier curve** is defined by control points and the Bernstein basis: B(t) = sum over i of C(n,i) t^i (1-t)^(n-i) P_i, for t from 0 to 1. **B-splines** and **NURBS** generalise this with local control and weights, giving designers intuitive handles.\n\nKey properties:\n\n- Curves lie within the **convex hull** of their control points.\n- **Continuity** (C0 position, C1 tangent, C2 curvature) determines how smoothly patches join.\n- **Level of detail** swaps dense meshes for coarse ones far from the camera.\n\nExample: a South African animation studio models a character's face with NURBS patches, then tessellates them into triangles for rendering, adjusting detail so distant frames stay fast."
+  },
+  {
+   "title": "Rendering, Shading and Visibility",
+   "notes": "Once surfaces are represented, the system must decide what is visible and how it is coloured. **Visibility** is solved by the **depth buffer (z-buffer)**: each pixel keeps the nearest depth seen so far, so farther fragments are rejected. **Back-face culling** removes triangles facing away.\n\n**Shading models** compute colour from light and surface normals:\n\n- **Flat shading**: one colour per face.\n- **Gouraud shading**: interpolate vertex colours across the face.\n- **Phong shading**: interpolate normals and compute lighting per pixel, giving smoother highlights.\n\nThe **Phong illumination model** combines ambient, diffuse and specular terms: I = ka*Ia + kd*(N dot L)*Id + ks*(R dot V)^n*Is. **Texturing** maps images onto surfaces, and **anti-aliasing** reduces jagged edges by averaging samples.\n\nExample: a Ghanaian game studio uses Phong shading and a z-buffer so metal helmets show sharp highlights and correctly hide geometry behind them."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a double-buffered interactive graphics system, what is the main purpose of the back buffer?",
+   "options": [
+    "To draw the next frame off-screen before swapping it to the display",
+    "To compress images before transmission to a client",
+    "To hold the depth values for each pixel",
+    "To store input events until the program reads them"
+   ],
+   "answer": 0,
+   "why": "The back buffer lets a complete frame be drawn before it is swapped in, preventing flicker and tearing."
+  },
+  {
+   "q": "Which pipeline stage converts geometric primitives into fragments covering pixels?",
+   "options": [
+    "Vertex transformation",
+    "Clipping",
+    "Rasterisation",
+    "Fragment merging"
+   ],
+   "answer": 2,
+   "why": "Rasterisation determines which pixels a primitive covers and generates the corresponding fragments."
+  },
+  {
+   "q": "Which distributed rendering strategy assigns different screen regions to different nodes?",
+   "options": [
+    "Remote rendering",
+    "Sort-last",
+    "Sort-first",
+    "Client-server streaming"
+   ],
+   "answer": 2,
+   "why": "Sort-first partitions the screen among nodes, whereas sort-last renders whole objects per node and composites images."
+  },
+  {
+   "q": "A Bezier curve is guaranteed to lie within which region?",
+   "options": [
+    "The bounding box of the screen",
+    "The view volume after clipping",
+    "The depth buffer range",
+    "The convex hull of its control points"
+   ],
+   "answer": 3,
+   "why": "A standard property of Bezier curves is that they stay inside the convex hull of their control points."
+  },
+  {
+   "q": "Which shading method interpolates surface normals and computes lighting per pixel?",
+   "options": [
+    "Gouraud shading",
+    "Phong shading",
+    "Back-face culling",
+    "Flat shading"
+   ],
+   "answer": 1,
+   "why": "Phong shading interpolates normals across the face and evaluates lighting at each pixel, unlike Gouraud which interpolates colours."
+  },
+  {
+   "q": "What does the depth buffer accomplish in a rendering system?",
+   "options": [
+    "It stores texture images for mapping onto surfaces",
+    "It queues keyboard and mouse events",
+    "It records the nearest depth per pixel so hidden fragments are rejected",
+    "It splits the scene among rendering nodes"
+   ],
+   "answer": 2,
+   "why": "The z-buffer keeps the closest depth seen per pixel, so farther fragments fail the depth test and are hidden."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

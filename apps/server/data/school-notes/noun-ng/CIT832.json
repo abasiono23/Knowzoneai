@@ -1,0 +1,104 @@
+{
+ "code": "CIT832",
+ "school": "noun-ng",
+ "title": "Operating Systems Concepts and Networking Management",
+ "summary": "This course examines how operating systems manage hardware and software resources, and how those resources are shared across networks. It links core OS mechanisms — processes, memory, files and scheduling — to practical network management tasks such as addressing, routing, protocol layering and security. The material matters because most modern systems are distributed: an administrator who understands only the network, or only the local OS, cannot diagnose performance, reliability or security problems where the two interact.",
+ "keyTopics": [
+  {
+   "title": "Operating System Structure and Functions",
+   "notes": "An **operating system (OS)** is the system software that manages hardware resources and provides services to application programs. It sits between user programs and the hardware, acting as both a **resource manager** and an **extended machine** that hides hardware complexity behind clean abstractions.\n\nCore functions include process management, memory management, file and storage management, device (I/O) management, and protection and security. A **kernel** is the privileged core that runs in supervisor mode; user programs run in user mode and request kernel services through **system calls** (for example, open, read, write, fork).\n\nCommon structures:\n- **Monolithic kernel**: all services in one address space, fast but harder to isolate faults (classic UNIX, Linux).\n- **Microkernel**: only minimal services in the kernel, others as user processes, more robust but with message-passing overhead.\n- **Layered and modular** designs, and **virtual machines**, which abstract an entire machine so several OS instances share one physical host.\n\nExample: a Nigerian bank's core banking server runs Linux; its teller applications reach disk and network hardware only through system calls, so the kernel enforces that one application cannot corrupt another's data."
+  },
+  {
+   "title": "Processes, Threads and CPU Scheduling",
+   "notes": "A **process** is a program in execution, with its own address space, program counter, registers and state. Processes move through states: new, ready, running, waiting and terminated. A **thread** is a lighter unit of execution within a process; threads of one process share memory but have separate stacks and registers, so they communicate cheaply but can interfere with each other.\n\nThe OS keeps a **Process Control Block (PCB)** per process holding its state, and a **context switch** saves one process's state and restores another's. Context switches are pure overhead, so scheduling matters.\n\n**CPU scheduling** decides which ready process runs next. Key criteria are CPU utilisation, throughput, turnaround time, waiting time and response time.\n- **First-Come-First-Served (FCFS)**: simple, but suffers the convoy effect.\n- **Shortest Job First (SJF)**: optimal average waiting time but needs burst estimates.\n- **Round Robin (RR)**: each process gets a time quantum; good response time for interactive users.\n- **Priority scheduling** and **multilevel feedback queues** adapt to mixed workloads.\n\nExample: a university portal server running Round Robin with a small quantum keeps many students' page requests responsive, whereas strict FCFS would let one long report job delay everyone."
+  },
+  {
+   "title": "Memory Management and Virtual Memory",
+   "notes": "**Memory management** allocates main memory among processes and protects them from one another. Early systems used fixed or variable **partitions**, which caused **fragmentation** — external fragmentation leaves scattered free holes, internal fragmentation wastes space inside an allocation.\n\n**Paging** divides logical memory into fixed-size pages and physical memory into frames, mapped through a **page table**. Paging removes external fragmentation but adds translation cost, reduced by a **Translation Lookaside Buffer (TLB)**. **Segmentation** uses variable logical segments matching program structure (code, data, stack).\n\n**Virtual memory** lets a process use more address space than physical RAM by keeping only active pages resident; others sit on disk in the **swap area**. A reference to a non-resident page causes a **page fault**, and the OS loads the page, possibly evicting another using a replacement policy:\n- **FIFO** — simple but can suffer Belady's anomaly.\n- **LRU (Least Recently Used)** — good approximation of future use, costly to implement exactly.\n- **Clock/second-chance** — practical LRU approximation.\n\n**Thrashing** occurs when processes spend most time paging rather than computing; it is controlled by working-set or page-fault-frequency strategies.\n\nExample: a Lagos data-centre host running many virtual machines must size RAM so that each guest's working set fits, or swapping degrades every service."
+  },
+  {
+   "title": "File Systems and I/O Management",
+   "notes": "A **file system** provides persistent, named storage: it maps files and directories onto disk blocks and tracks free space and metadata. A **file** is a named collection of related data; a **directory** organises files hierarchically. The OS stores per-file metadata (size, owner, permissions, timestamps, block locations) in structures such as **inodes** or file control blocks.\n\nAllocation methods include **contiguous** (fast, suffers external fragmentation), **linked** (no fragmentation, poor random access) and **indexed** (an index block points to data blocks, supporting direct access). **Free-space management** uses bitmaps or linked lists of free blocks. **Disk scheduling** orders requests to cut seek time: FCFS, SSTF, SCAN (elevator) and C-SCAN.\n\n**I/O management** hides device differences behind a device-driver interface. **Buffering** smooths speed mismatches, **caching** keeps recently used data, and **spooling** queues jobs for slow character devices such as printers. **RAID** levels combine disks for redundancy or speed; RAID 1 mirrors and RAID 5 stripes with parity.\n\nExample: a Nigerian university's file server uses indexed allocation so students can open a large lecture video without reading the whole file sequentially, and RAID 1 mirrors the disk so a single drive failure does not lose coursework."
+  },
+  {
+   "title": "Networking Fundamentals and Network Management",
+   "notes": "**Computer networking** connects hosts so they can exchange data. The **OSI reference model** has seven layers — physical, data link, network, transport, session, presentation, application — while the **TCP/IP model** collapses these into link, internet, transport and application layers. Layering lets each layer rely on the services below it without knowing their internals.\n\nKey concepts:\n- **IP addressing**: IPv4 addresses identify interfaces; **subnetting** and **CIDR** divide address space, and **routing** forwards packets between networks. IPv6 expands the address space.\n- **Transport protocols**: TCP provides reliable, ordered, connection-oriented delivery with flow and congestion control; UDP is connectionless and low-overhead.\n- **Ethernet and switching** handle local delivery using MAC addresses; **ARP** maps IP addresses to MAC addresses.\n\n**Network management** covers configuration, fault, performance, accounting and security management. The **FCAPS** model names these five functional areas. Tools include **SNMP** for polling device statistics, network monitoring, and traffic analysis. **Network Address Translation (NAT)** lets many private hosts share one public address.\n\nExample: a Nigerian campus network uses private IPv4 ranges behind NAT, subnets each faculty separately, and monitors switches with SNMP so a failed uplink is detected before staff report it."
+  },
+  {
+   "title": "Network Security and Distributed System Administration",
+   "notes": "Once systems are networked, the OS must protect data in transit and control access to shared resources. **Confidentiality**, **integrity** and **availability** (the CIA triad) frame security goals.\n\nCore mechanisms:\n- **Authentication** verifies identity (passwords, tokens, certificates); **authorisation** decides what an authenticated principal may do, often via **access control lists (ACLs)** or role-based access control.\n- **Encryption** protects data; **symmetric** ciphers such as AES use one shared key, **asymmetric** ciphers such as RSA use public/private key pairs, and **TLS** combines them to secure web traffic.\n- **Firewalls** filter traffic by rules; **intrusion detection systems** watch for suspicious patterns.\n\nIn distributed administration, **remote access** protocols (SSH, remote desktop) must be secured, and **logging and auditing** support incident investigation. **Backups** and **disaster recovery** protect availability. Common threats include malware, phishing, denial-of-service attacks and misconfiguration.\n\nExample: a Nigerian fintech runs its servers behind a firewall, requires SSH key-based login rather than passwords, encrypts customer traffic with TLS, and keeps off-site backups so a ransomware attack cannot halt operations."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which OS structure places only minimal services in the kernel and runs most services as user processes?",
+   "options": [
+    "Microkernel",
+    "Virtual machine",
+    "Monolithic kernel",
+    "Layered design"
+   ],
+   "answer": 0,
+   "why": "A microkernel keeps only essential functions in privileged mode and runs other services in user space, trading some performance for robustness."
+  },
+  {
+   "q": "A process that is waiting for disk I/O to complete is in which state?",
+   "options": [
+    "Running",
+    "Waiting",
+    "Terminated",
+    "Ready"
+   ],
+   "answer": 1,
+   "why": "A process blocked on an I/O operation is in the waiting (blocked) state until the event completes and it becomes ready again."
+  },
+  {
+   "q": "Which CPU scheduling algorithm gives each process a fixed time quantum in rotation?",
+   "options": [
+    "Shortest Job First",
+    "Round Robin",
+    "First-Come-First-Served",
+    "Priority scheduling"
+   ],
+   "answer": 1,
+   "why": "Round Robin allocates a fixed time quantum to each ready process in turn, which improves response time for interactive workloads."
+  },
+  {
+   "q": "What is the purpose of a Translation Lookaside Buffer (TLB)?",
+   "options": [
+    "To schedule processes on the CPU",
+    "To map IP addresses to MAC addresses",
+    "To store recently used page-table entries and speed address translation",
+    "To hold the contents of recently written files"
+   ],
+   "answer": 2,
+   "why": "The TLB is a small cache of page-table entries that avoids a full page-table lookup on every memory reference."
+  },
+  {
+   "q": "Which file allocation method uses an index block pointing to data blocks, allowing efficient direct access?",
+   "options": [
+    "Linked allocation",
+    "Indexed allocation",
+    "Bitmap allocation",
+    "Contiguous allocation"
+   ],
+   "answer": 1,
+   "why": "Indexed allocation stores pointers to data blocks in an index block, so any block can be reached directly without following a chain."
+  },
+  {
+   "q": "Which protocol provides reliable, ordered, connection-oriented delivery with flow and congestion control?",
+   "options": [
+    "IP",
+    "UDP",
+    "TCP",
+    "ARP"
+   ],
+   "answer": 2,
+   "why": "TCP establishes a connection and uses acknowledgements, sequencing and congestion control to deliver data reliably and in order."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

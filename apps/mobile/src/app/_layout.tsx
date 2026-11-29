@@ -15,6 +15,8 @@ import '@/i18n';
 
 import { AnimatedSplash } from '@/components/brand/animated-splash';
 import { DesktopSidebar } from '@/components/navigation/desktop-sidebar';
+import { TeacherSidebar } from '@/components/navigation/teacher-sidebar';
+import { AssignButton } from '@/components/teacher/assign-button';
 import { useDesktop } from '@/lib/use-desktop';
 import { TutorProvider } from '@/lib/tutor/store';
 import { KoraPanel, WakeProvider } from '@/lib/whiteboard/wake';
@@ -116,26 +118,28 @@ function RootNavigator() {
         // place in the tree either way, so resizing the window never resets navigation.
         // "Hey Kora" works on every page of the web version, for students who switch it on, and opens the
         // board beside the page (to the right on a computer, below on a phone).
-        <TutorProvider enabled={active && !teacher}>
-          <WakeProvider enabled={active && !teacher}>
+        <TutorProvider enabled={active}>
+          <WakeProvider enabled={active}>
             <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column' }}>
               {desktop && active && !teacher && <DesktopSidebar />}
+              {desktop && active && teacher && <TeacherSidebar />}
               <View style={{ flex: 1 }}>
                 <Stack
                   screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}
                   screenLayout={({ children }) => <RedrawOnLanguageChange>{children}</RedrawOnLanguageChange>}>
                   <Stack.Screen name="index" options={{ animation: 'none' }} />
                   <Stack.Screen name="legal" />
-                  <Stack.Protected guard={active && !teacher}>
-                    <Stack.Screen name="(student)" />
-                    <Stack.Screen name="world" />
-                    <Stack.Screen name="rewards" />
-                    <Stack.Screen name="billing" />
-                  </Stack.Protected>
                   <Stack.Protected guard={active && teacher}>
                     <Stack.Screen name="(teacher)" />
                   </Stack.Protected>
                   <Stack.Protected guard={active}>
+                    {/* Plans and billing are the same pages for students and teachers. */}
+                    <Stack.Screen name="billing" />
+                    {/* Teachers learn here too: the tutor, Explore, games and rewards are open to them. The few
+                        screens that are only for students send teachers back (see (student)/_layout). */}
+                    <Stack.Screen name="(student)" />
+                    <Stack.Screen name="world" />
+                    <Stack.Screen name="rewards" />
                     <Stack.Screen name="study" />
                     <Stack.Screen name="videos" />
                     <Stack.Screen name="kora" />
@@ -144,6 +148,7 @@ function RootNavigator() {
                     <Stack.Screen name="reels" />
                     <Stack.Screen name="rooms" />
                     <Stack.Screen name="books" />
+                    <Stack.Screen name="schools" />
                     <Stack.Screen name="referrals" />
                   </Stack.Protected>
                   <Stack.Protected guard={inApp}>
@@ -156,6 +161,7 @@ function RootNavigator() {
                   </Stack.Protected>
                 </Stack>
               </View>
+              {active && teacher && <AssignButton />}
               <KoraPanel />
             </View>
           </WakeProvider>

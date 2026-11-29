@@ -1,0 +1,100 @@
+{
+ "code": "MTH307",
+ "school": "noun-ng",
+ "title": "Numerical Analysis II",
+ "summary": "MTH307 Numerical Analysis II continues from the introductory course by developing practical numerical methods for solving equations, systems of equations, interpolation, numerical integration and differentiation, and ordinary differential equations, together with an analysis of their errors and convergence. It matters because most real scientific, engineering and financial problems cannot be solved exactly by hand, so students must be able to choose, apply and judge the reliability of numerical algorithms.",
+ "keyTopics": [
+  {
+   "title": "Error Analysis and Numerical Stability",
+   "notes": "Numerical methods never give exact answers, so the first task is to understand the error. **Absolute error** is |true value - approximate value|, while **relative error** divides that by the true value (or its magnitude), which is more meaningful when numbers are very large or very small. Errors arise from several sources: **rounding error** from representing numbers with finite digits, **truncation error** from replacing an infinite process (like a series or limit) with a finite one, and **data error** from inexact inputs.\n\nA key idea is **conditioning**: a problem is ill-conditioned if small changes in input cause large changes in output. A method is **numerically stable** if it does not amplify rounding errors. For example, computing 1 - cos(x) for very small x suffers **cancellation** because two nearly equal numbers are subtracted; rewriting it as 2 sin^2(x/2) avoids this. Similarly, summing many small terms in increasing order of magnitude reduces accumulated rounding error.\n\nIn iterative methods, we also track **convergence**: the error should shrink towards zero, and the **order of convergence** describes how fast. If e_(n+1) is roughly C times e_n^p, the method is of order p. A method of order 2 (quadratic convergence) roughly doubles the number of correct digits each step, which is why Newton's method is prized. Always compare the computed residual with a tolerance to decide when to stop."
+  },
+  {
+   "title": "Solution of Nonlinear Equations",
+   "notes": "Many equations of the form f(x) = 0 cannot be solved algebraically. Numerical methods find a root iteratively. **Bisection** starts with an interval [a, b] where f(a) and f(b) have opposite signs (so a root exists by the Intermediate Value Theorem) and repeatedly halves it, keeping the half where the sign change occurs. It always converges but slowly, halving the error each step.\n\n**Newton-Raphson** uses the tangent line: x_(n+1) = x_n - f(x_n)/f'(x_n). It converges quadratically near a simple root but can fail if f'(x) is zero or if the starting guess is poor. **Secant method** replaces the derivative with a finite difference, giving x_(n+1) = x_n - f(x_n)(x_n - x_(n-1))/(f(x_n) - f(x_(n-1))); it needs two starting values but no derivative and converges superlinearly (order about 1.618). **Fixed-point iteration** rewrites f(x) = 0 as x = g(x) and iterates x_(n+1) = g(x_n); it converges when |g'(x)| < 1 near the root.\n\nExample: to solve x^3 - 2x - 5 = 0, take x_0 = 2. Then f(2) = -1 and f'(2) = 10, so Newton gives x_1 = 2 - (-1)/10 = 2.1, already close to the root near 2.0946."
+  },
+  {
+   "title": "Interpolation and Curve Fitting",
+   "notes": "**Interpolation** constructs a polynomial passing exactly through given data points, allowing estimation between them. **Lagrange interpolation** writes P(x) as a sum of basis polynomials L_i(x), each equal to 1 at x_i and 0 at other nodes. **Newton's divided-difference** form is algebraically equivalent but easier to extend when a new point is added, using a table of divided differences.\n\nA major warning is **Runge's phenomenon**: high-degree polynomial interpolation on equally spaced points can oscillate wildly near the ends of the interval. A cure is to use **Chebyshev nodes**, which cluster near the endpoints, or to use piecewise methods.\n\n**Spline interpolation**, especially the **cubic spline**, fits low-degree polynomials piece by piece while keeping the function and its first two derivatives continuous at the joins; this gives smooth, stable curves widely used in computer graphics and engineering design. **Curve fitting** differs from interpolation: when data are noisy, we do not force the curve through every point. Instead, **least squares** chooses parameters minimising the sum of squared residuals. For a straight line y = a + bx, the normal equations give a and b from sums of x, y, xy and x^2. Example: fitting a line to monthly rainfall readings in Kaduna rather than interpolating every noisy measurement gives a cleaner trend."
+  },
+  {
+   "title": "Numerical Integration and Differentiation",
+   "notes": "**Numerical integration** (quadrature) approximates the definite integral when no antiderivative is available. **Trapezoidal rule** approximates the area under f by trapezoids: with step h and n subintervals, the integral is approximately (h/2)[f_0 + 2f_1 + ... + 2f_(n-1) + f_n]. Its error is proportional to h^2. **Simpson's rule** fits parabolas through pairs of subintervals: (h/3)[f_0 + 4f_1 + 2f_2 + 4f_3 + ... + f_n], with n even; its error is proportional to h^4, so it is far more accurate for smooth functions. **Gaussian quadrature** chooses optimal nodes and weights to integrate polynomials of high degree with few evaluations.\n\n**Numerical differentiation** approximates derivatives from function values. The forward difference (f(x+h) - f(x))/h has error O(h), the central difference (f(x+h) - f(x-h))/(2h) has error O(h^2). A subtlety: making h too small increases rounding error, so there is an optimal h. **Richardson extrapolation** combines approximations at different h to cancel leading error terms and improve accuracy.\n\nExample: integrating f(x) = x^2 from 0 to 1 with two subintervals (h = 0.5), Simpson's rule gives (0.5/3)[0 + 4(0.25) + 1] = 0.3333, matching the exact value 1/3."
+  },
+  {
+   "title": "Numerical Solution of Ordinary Differential Equations",
+   "notes": "An **initial value problem** gives y' = f(x, y) with y(x_0) = y_0, and we march forward in steps of size h. **Euler's method** is the simplest: y_(n+1) = y_n + h f(x_n, y_n). It is easy but only first-order accurate, so errors accumulate; it can also be unstable for stiff problems.\n\n**Improved Euler (Heun)** and **modified Euler** methods use a predictor step and a corrector step, giving second-order accuracy. The **Runge-Kutta** family, especially **RK4**, evaluates f at four points per step and achieves fourth-order accuracy, making it a workhorse for engineering and science. **Taylor series methods** use higher derivatives of y, which may be hard to obtain.\n\n**Stability** matters: for the test equation y' = λy, Euler is stable only when |1 + hλ| ≤ 1, which restricts h for stiff equations. **Stiff problems** (with widely differing rates) are better handled by implicit methods such as backward Euler, which are stable for large h. **Multistep methods** like Adams-Bashforth reuse previous values for efficiency.\n\nExample: solving y' = y with y(0) = 1, h = 0.1. Euler gives y_1 = 1 + 0.1(1) = 1.1, while the exact value is e^0.1 ≈ 1.1052; RK4 with the same step is much closer, showing the value of higher-order methods."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A computed value is 3.14 while the true value is 3.1416. Which statement is correct?",
+   "options": [
+    "The absolute error is about 0.0016 and the relative error is about 0.0005",
+    "The absolute error and relative error are equal",
+    "The relative error is zero because the value is close",
+    "The absolute error is about 0.0005 and the relative error is about 0.0016"
+   ],
+   "answer": 0,
+   "why": "Absolute error is the magnitude of the difference, about 0.0016, and relative error divides this by the true value, giving roughly 0.0005."
+  },
+  {
+   "q": "Newton-Raphson iteration for f(x) = 0 uses which formula?",
+   "options": [
+    "x_(n+1) = x_n - f(x_n)/f'(x_n)",
+    "x_(n+1) = (x_n + x_(n-1))/2",
+    "x_(n+1) = x_n + h f(x_n)",
+    "x_(n+1) = g(x_n) with g(x) = f(x) - x"
+   ],
+   "answer": 0,
+   "why": "Newton's method follows the tangent line to the curve, which yields the update subtracting the function value divided by its derivative."
+  },
+  {
+   "q": "Why is the bisection method guaranteed to converge on an interval [a, b]?",
+   "options": [
+    "Because it always starts from an exact root",
+    "Because it uses the tangent line at each step",
+    "Because f(a) and f(b) have opposite signs, so a root lies in the interval by the Intermediate Value Theorem",
+    "Because the derivative is always positive on the interval"
+   ],
+   "answer": 2,
+   "why": "A sign change across a continuous function's interval guarantees at least one root inside, and bisection keeps trapping that root in ever-smaller subintervals."
+  },
+  {
+   "q": "Which method fits a polynomial exactly through all given data points?",
+   "options": [
+    "Trapezoidal rule",
+    "Lagrange interpolation",
+    "Euler's method",
+    "Least-squares line fitting"
+   ],
+   "answer": 1,
+   "why": "Lagrange interpolation constructs a polynomial that passes through every node, whereas least squares only minimises residuals and the other methods are for integration and differential equations."
+  },
+  {
+   "q": "Simpson's rule is generally more accurate than the trapezoidal rule for smooth functions because its error is proportional to which power of the step h?",
+   "options": [
+    "h^2",
+    "h^3",
+    "h",
+    "h^4"
+   ],
+   "answer": 3,
+   "why": "Simpson's rule fits parabolas and has error of order h^4, while the trapezoidal rule's error is of order h^2, so Simpson converges faster as h shrinks."
+  },
+  {
+   "q": "For y' = y with y(0) = 1 and step h = 0.1, what does a single Euler step give?",
+   "options": [
+    "1.0",
+    "1.1052",
+    "1.1",
+    "1.21"
+   ],
+   "answer": 2,
+   "why": "Euler's method gives y_1 = y_0 + h f(x_0, y_0) = 1 + 0.1(1) = 1.1; the value 1.1052 is the exact exponential and 1.21 would come from a much larger step or repeated squaring."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

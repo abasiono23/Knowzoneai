@@ -1,0 +1,100 @@
+{
+ "code": "CIT905",
+ "school": "noun-ng",
+ "title": "Advanced Database Management System",
+ "summary": "This doctoral-level course examines the architecture, internal mechanisms and theoretical foundations of advanced database systems, moving beyond introductory SQL and design into query optimisation, transaction management, distributed and parallel databases, and modern data models. It matters because large-scale systems in banking, telecommunications, government and research across Nigeria and Africa depend on correct, concurrent, recoverable and scalable data management, and doctoral researchers must be able to reason rigorously about these guarantees rather than merely use a database product.",
+ "keyTopics": [
+  {
+   "title": "Database System Architecture and Storage Management",
+   "notes": "Advanced database study begins with how a DBMS is structured internally. The **three-schema architecture** separates the external (view) level, the conceptual (logical) level and the internal (physical) level, giving **data independence**: physical changes need not affect logical schemas, and logical changes need not affect user views.\n\nA DBMS typically comprises a **query processor** (parser, optimiser, evaluator), a **storage manager** (buffer manager, file manager, recovery manager) and a **transaction manager**. Data is stored in **pages** (blocks) of fixed size, and the **buffer pool** caches pages in memory; the **replacement policy** (e.g. LRU, clock) and **pin counts** determine what can be evicted. Pages are organised into **heap files**, **sorted files** or **index-based files**.\n\n**RAID** levels trade cost against reliability and performance: RAID 1 mirrors, RAID 5 stripes with distributed parity, RAID 6 tolerates two failures. In practice, a Nigerian bank's core banking database relies on mirrored or parity-protected storage so that a single disk failure does not halt transactions.\n\n**Key point:** physical design choices (page size, buffering, RAID) directly shape the cost of every logical operation, which is why cost models are central to the rest of the course."
+  },
+  {
+   "title": "Query Processing and Optimisation",
+   "notes": "A query is processed in stages: **parsing and translation** into relational algebra, **optimisation**, and **evaluation**. The optimiser generates alternative **execution plans** and chooses the one with least estimated cost, usually measured in page I/Os and CPU.\n\nCore evaluation algorithms include:\n- **Selection**: linear scan versus index scan (clustered vs unclustered matters greatly).\n- **Join**: nested-loop, block nested-loop, **sort-merge join** and **hash join**. Hash join is preferred for large equijoins when memory suffices; sort-merge suits already-sorted or indexed inputs.\n- **Sorting**: external merge sort, with cost roughly 2B(1 + log_M(B)) page I/Os for B pages and M buffer pages.\n\n**Cost-based optimisation** uses **statistics** (cardinalities, distinct values, histograms) to estimate selectivity. Selectivity of a conjunction is often estimated by multiplying individual selectivities, assuming **independence** — an assumption that fails with correlated columns. **Heuristic** rules (push selections down, avoid Cartesian products) complement cost models.\n\nExample: a query joining a 10-million-row transactions table to a small branches table in a Nigerian payment system is best planned by building a hash table on branches and probing with transactions, rather than nested loops over branches."
+  },
+  {
+   "title": "Transactions, Concurrency Control and Recovery",
+   "notes": "A **transaction** is a unit of work with **ACID** properties: Atomicity, Consistency, Isolation, Durability. The scheduler must ensure **serialisability** — that concurrent execution is equivalent to some serial order — while allowing maximum concurrency.\n\n**Conflict serialisability** is tested with the **precedence graph**: if it is acyclic, the schedule is conflict-serialisable. **Locking** protocols use shared and exclusive locks; **two-phase locking (2PL)** guarantees conflict serialisability, and **strict 2PL** prevents cascading aborts. Locking risks **deadlock**, handled by prevention (wait-die, wound-wait), detection (wait-for graph) or timeout.\n\n**Timestamp ordering** and **optimistic (validation-based)** concurrency control avoid locks but may abort transactions. **Multiversion** schemes (e.g. snapshot isolation) allow readers not to block writers.\n\n**Recovery** uses the **write-ahead log (WAL)**: log records must reach stable storage before the corresponding data page. **Undo** restores uncommitted changes; **redo** reapplies committed ones. **Checkpoints** bound recovery work. In a Nigerian interbank transfer, atomicity ensures that a debit without a matching credit cannot persist after a crash."
+  },
+  {
+   "title": "Distributed and Parallel Databases",
+   "notes": "A **distributed database** stores data across multiple sites connected by a network. **Fragmentation** (horizontal, vertical, mixed) splits relations; **replication** improves availability and read performance but demands **replica consistency**. **Distributed transparency** hides fragmentation and location from users.\n\n**Distributed query processing** must account for data transfer cost. For a join across sites, **semi-join** strategies may reduce shipping, and **Bloom joins** filter tuples before transfer. The classic rule: ship the smaller relation or use semi-joins when the join is selective.\n\n**Distributed transactions** face the **two-phase commit (2PC)** protocol: a coordinator asks participants to prepare, then commits or aborts. 2PC is blocking if the coordinator fails; **three-phase commit (3PC)** reduces blocking under assumptions of reliable failure detection. The **CAP theorem** states that a distributed system cannot simultaneously guarantee Consistency, Availability and Partition tolerance; under a network partition one must choose. **BASE** (Basically Available, Soft state, Eventually consistent) is the pragmatic alternative to ACID in large-scale systems.\n\n**Parallel databases** use shared-memory, shared-disk or **shared-nothing** architectures; shared-nothing scales best and underpins many modern analytical systems."
+  },
+  {
+   "title": "Advanced Data Models: Object, XML, NoSQL and Analytical Systems",
+   "notes": "Beyond the relational model, doctoral study covers models for complex and large-scale data.\n\n**Object-oriented and object-relational** models add complex types, inheritance and methods; SQL:1999 introduced **user-defined types** and **object identifiers**. **XML** models semi-structured data with a tree structure, validated by DTD or XML Schema, and queried with **XPath** and **XQuery**.\n\n**NoSQL** systems relax relational constraints for scale:\n- **Key-value stores** (simple lookup),\n- **Document stores** (JSON-like documents),\n- **Column-family stores** (wide, sparse tables),\n- **Graph databases** (nodes and edges, suited to relationship queries).\n\nThey typically favour **horizontal scaling** and **eventual consistency** over strict ACID.\n\n**Data warehousing** uses **ETL**, multidimensional **star** and **snowflake** schemas, and **OLAP** operations (roll-up, drill-down, slice, dice). **Column-oriented storage** and **materialised views** accelerate analytical queries.\n\nExample: a Nigerian telecommunications operator may keep call detail records in a columnar warehouse for OLAP analysis while using a distributed key-value store for real-time session state, illustrating polyglot persistence."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a schedule is guaranteed by strict two-phase locking?",
+   "options": [
+    "Freedom from deadlock without any detection mechanism",
+    "Eventual consistency across replicated sites",
+    "Atomicity of distributed commit",
+    "Conflict serialisability and freedom from cascading aborts"
+   ],
+   "answer": 3,
+   "why": "Strict 2PL holds exclusive locks until commit, which enforces conflict serialisability and prevents reading uncommitted data, so cascading aborts cannot occur. It does not eliminate deadlock, guarantee eventual consistency, or implement distributed atomic commit."
+  },
+  {
+   "q": "A query joins a large transactions table to a small branches table on branch_id. Which join strategy is generally most efficient when memory can hold the small relation?",
+   "options": [
+    "Cartesian product followed by selection",
+    "Sort-merge join requiring both relations fully sorted",
+    "Block nested-loop join over the large table",
+    "Hash join building a hash table on the small relation"
+   ],
+   "answer": 3,
+   "why": "Building the hash table on the smaller relation keeps it in memory and lets the large relation be probed in one pass, which is usually cheapest. Nested loops and Cartesian products are far more expensive, and sort-merge needs costly sorting of both inputs."
+  },
+  {
+   "q": "In write-ahead logging, what must happen before a data page is written to disk?",
+   "options": [
+    "A checkpoint must be taken",
+    "The corresponding log record must reach stable storage",
+    "The transaction must be committed",
+    "All locks held by the transaction must be released"
+   ],
+   "answer": 1,
+   "why": "The WAL rule requires the log record describing a change to be durable before the changed page is flushed, enabling undo and redo. Checkpoints and commits are not prerequisites for each page write, and locks are released at commit or abort."
+  },
+  {
+   "q": "The CAP theorem implies that during a network partition a distributed system must sacrifice which of the following?",
+   "options": [
+    "Partition tolerance",
+    "Both durability and atomicity",
+    "Either consistency or availability",
+    "The two-phase commit protocol"
+   ],
+   "answer": 2,
+   "why": "CAP states that under a partition a system cannot guarantee both consistency and availability, so one must be traded off. Partition tolerance is the premise of the scenario, and durability and atomicity are separate transaction properties."
+  },
+  {
+   "q": "Which fragmentation strategy stores different rows of a relation at different sites?",
+   "options": [
+    "Mixed fragmentation",
+    "Replication",
+    "Horizontal fragmentation",
+    "Vertical fragmentation"
+   ],
+   "answer": 2,
+   "why": "Horizontal fragmentation partitions a relation by rows, so each site holds a subset of tuples. Vertical fragmentation splits by columns, mixed combines both, and replication copies data rather than partitioning it."
+  },
+  {
+   "q": "A warehouse schema has one central fact table linked to several denormalised dimension tables. This design is called:",
+   "options": [
+    "Third normal form schema",
+    "Document store",
+    "Snowflake schema",
+    "Star schema"
+   ],
+   "answer": 3,
+   "why": "A star schema places a fact table at the centre with denormalised dimensions around it, simplifying analytical queries. A snowflake normalises dimensions into sub-dimensions, 3NF is a relational design goal, and a document store is a NoSQL model."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

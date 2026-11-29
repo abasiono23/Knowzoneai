@@ -472,6 +472,7 @@ const videos: Translation<typeof en> = {
       exam: 'Fún {{exams}}',
       cyber: 'Ààbò orí ayélujára',
       skills: 'Ọgbọ́n ìkẹ́kọ̀ọ́',
+      courses: 'Àwọn ẹ̀kọ́ yunifásítì',
     },
     start: 'Bẹ̀rẹ̀ ẹ̀kọ́',
     loading: 'Ẹ̀kọ́ ń ṣí…',
@@ -486,6 +487,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'O ṣeun. Gbìyànjú ẹ̀kọ́ mìíràn, tàbí bi Kora nípa ohunkóhun tí kò yé ọ.',
     moreLessons: 'Àwọn ẹ̀kọ́ mìíràn',
     lessonTag: 'Ẹ̀kọ́ pẹ̀lú Kora',
+    startHere: 'Bẹ̀rẹ̀ níbí',
+    searchCourses: 'Wá ẹ̀kọ́ kan',
+    noCourse: 'Kò sí ẹ̀kọ́ tó bá “{{q}}” mu.',
   },
 };
 

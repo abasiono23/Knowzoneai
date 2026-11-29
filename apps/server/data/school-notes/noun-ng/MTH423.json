@@ -1,0 +1,100 @@
+{
+ "code": "MTH423",
+ "school": "noun-ng",
+ "title": "Integral Equation",
+ "summary": "MTH423 introduces integral equations as equations in which the unknown function appears under an integral sign, covering the classical solution methods and the conditions under which they work. It matters because integral-equation formulations arise naturally in physics, engineering and applied mathematics (potential theory, heat and wave problems, population and renewal models), and the course builds the analytical tools needed to solve or approximate them.",
+ "keyTopics": [
+  {
+   "title": "Classification of Integral Equations",
+   "notes": "An **integral equation** is an equation where the unknown function u(x) appears under an integral. The standard classification is by the limits of integration and by where the unknown appears.\n\n- **Fredholm equation**: the limits are fixed constants, e.g. u(x) = f(x) + lambda * integral from a to b of K(x,t) u(t) dt. If u appears only under the integral it is **first kind**; if it also appears outside, it is **second kind**.\n- **Volterra equation**: the upper limit is the variable x, e.g. u(x) = f(x) + lambda * integral from a to x of K(x,t) u(t) dt. Again first or second kind depending on whether u appears outside the integral.\n- **Homogeneous vs non-homogeneous**: homogeneous when f(x) = 0, non-homogeneous otherwise.\n- The function K(x,t) is the **kernel**; it is **symmetric** (Hermitian) if K(x,t) = K(t,x).\n\nExample: u(x) = x + integral from 0 to 1 of (x t) u(t) dt is a linear Fredholm equation of the second kind with kernel K(x,t) = x t. Volterra equations are the natural language for initial-value problems, because the upper limit x encodes the past history of the solution."
+  },
+  {
+   "title": "Conversion Between Differential and Integral Equations",
+   "notes": "Many initial- and boundary-value problems can be rewritten as integral equations, and this is often the most useful first step.\n\nFor the first-order problem u'(x) = g(x), u(0) = u0, integrate both sides from 0 to x:\n\n u(x) = u0 + integral from 0 to x of g(t) dt.\n\nIf g itself depends on u, for example u'(x) = a u(x) + h(x), then\n\n u(x) = u0 + integral from 0 to x of [a u(t) + h(t)] dt,\n\nwhich is a **Volterra equation of the second kind**. The unknown now appears only under the integral, and the initial condition is built in automatically.\n\nFor second-order problems, integrate twice and use integration by parts to move derivatives off u. For example, u''(x) = q(x) with u(0) = u(1) = 0 becomes\n\n u(x) = integral from 0 to 1 of G(x,t) q(t) dt,\n\nwhere G is the **Green's function**, here G(x,t) = t(x-1) for t < x and x(t-1) for t > x. This is a Fredholm equation of the first kind with a symmetric kernel.\n\nWhy do it? Integral equations incorporate boundary conditions automatically, involve smoother operators (integration smooths), and suit fixed-point and numerical methods better than raw differentiation."
+  },
+  {
+   "title": "Fredholm Equations: Resolvent Kernel and Degenerate Kernels",
+   "notes": "For the Fredholm equation of the second kind, u(x) = f(x) + lambda * integral from a to b of K(x,t) u(t) dt, the solution can be written using the **resolvent kernel** R(x,t;lambda):\n\n u(x) = f(x) + lambda * integral from a to b of R(x,t;lambda) f(t) dt.\n\nThe resolvent is built from iterated kernels K1 = K, K(n+1)(x,t) = integral of K(x,s) K(n)(s,t) ds, via the **Neumann series** R = sum of lambda^n K(n+1). The series converges for |lambda| below the reciprocal of the kernel's norm, giving a constructive existence result.\n\nA **degenerate (separable) kernel** has the form K(x,t) = sum from i=1 to n of a_i(x) b_i(t). Then the integral equation collapses to a finite linear system. Substituting gives u(x) = f(x) + lambda * sum of a_i(x) c_i, where c_i = integral of b_i(t) u(t) dt. Multiplying by each b_j and integrating yields n linear equations in the c_i, solvable by determinants; the determinant is the **Fredholm determinant** D(lambda).\n\nExample: K(x,t) = 1 on [0,1] is separable with a1 = b1 = 1, so u(x) = f(x) + lambda * c with c = integral of u, giving c = integral of f / (1 - lambda) when lambda is not 1."
+  },
+  {
+   "title": "Volterra Equations and the Laplace Transform",
+   "notes": "A **Volterra equation of the second kind**, u(x) = f(x) + lambda * integral from 0 to x of K(x,t) u(t) dt, has a key property: if the kernel and f are continuous, the solution exists and is unique for every value of lambda. There is no eigenvalue restriction, unlike the Fredholm case.\n\nWhen the kernel depends only on the difference x - t, K(x,t) = k(x - t), the integral is a **convolution**: integral from 0 to x of k(x-t) u(t) dt = (k * u)(x). The **Laplace transform** turns convolution into multiplication:\n\n L{k * u} = L{k} L{u}.\n\nSo transforming the equation gives U(s) = F(s) + lambda K(s) U(s), hence U(s) = F(s) / (1 - lambda K(s)), and u is recovered by inverse transform or partial fractions.\n\nExample: u(x) = x + integral from 0 to x of (x - t) u(t) dt. Here k(x) = x, so K(s) = 1/s^2 and F(s) = 1/s^2. Then U(s) = (1/s^2) / (1 - 1/s^2) = 1/(s^2 - 1), so u(x) = sinh x. This matches the equivalent differential problem u'' - u = 0 with u(0) = 0, u'(0) = 1."
+  },
+  {
+   "title": "Integral Equations with Symmetric Kernels and Numerical Methods",
+   "notes": "A **symmetric kernel** satisfies K(x,t) = K(t,x) on a finite interval. Such kernels have real eigenvalues and orthogonal eigenfunctions, exactly like symmetric matrices, and the **Hilbert-Schmidt theorem** states that the eigenfunctions form a complete orthogonal set and the kernel can be expanded as K(x,t) = sum of phi_n(x) phi_n(t) / lambda_n.\n\nFor the homogeneous equation u(x) = lambda * integral of K(x,t) u(t) dt, non-trivial solutions exist only at **eigenvalues** lambda_n. For the non-homogeneous equation, the **Fredholm alternative** says: either the homogeneous equation has only the trivial solution and the non-homogeneous one has a unique solution for every f, or the homogeneous equation has non-trivial solutions and the non-homogeneous one is solvable only when f is orthogonal to every eigenfunction of the homogeneous adjoint equation.\n\nWhen no closed form is available, discretise. The **Nystrom method** replaces the integral by a quadrature rule with nodes t_j and weights w_j, giving u_i = f_i + lambda * sum of w_j K(x_i,t_j) u_j, a linear system for the values u_i. The **collocation and Galerkin methods** expand u in basis functions and enforce the equation at points or in a weak sense.\n\nExample: for K(x,t) = x t on [0,1], the only eigenvalue is lambda = 3 with eigenfunction u(x) = x, since integral of t * t dt from 0 to 1 is 1/3."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which equation is a Volterra integral equation of the second kind?",
+   "options": [
+    "u(x) = integral from 0 to 1 of (x t) u(t) dt",
+    "u(x) = integral from 0 to x of (x - t) u(t) dt",
+    "u(x) = x + integral from 0 to x of (x - t) u(t) dt",
+    "u(x) = x + integral from 0 to 1 of (x + t) u(t) dt"
+   ],
+   "answer": 2,
+   "why": "A second-kind Volterra equation has a variable upper limit and the unknown also appears outside the integral. The other options either have fixed limits or place the unknown only under the integral."
+  },
+  {
+   "q": "In the equation u(x) = f(x) + lambda * integral from a to b of K(x,t) u(t) dt, the function K(x,t) is called the:",
+   "options": [
+    "resolvent",
+    "eigenfunction",
+    "kernel",
+    "Green's function"
+   ],
+   "answer": 2,
+   "why": "The two-variable function inside the integral that couples the unknown to the equation is standardly called the kernel. The resolvent is a derived function used to write the solution, not the given data."
+  },
+  {
+   "q": "The initial-value problem u'(x) = a u(x) + h(x), u(0) = u0, converts to which integral equation?",
+   "options": [
+    "u(x) = integral from 0 to 1 of [a u(t) + h(t)] dt",
+    "u(x) = u0 + integral from 0 to x of [a u(t) + h(t)] dt",
+    "u(x) = a u(x) + h(x) + u0",
+    "u(x) = u0 + integral from 0 to 1 of [a u(t) + h(t)] dt"
+   ],
+   "answer": 1,
+   "why": "Integrating both sides from 0 to x and using u(0) = u0 gives a Volterra equation with variable upper limit x. Fixed limits from 0 to 1 would not respect the initial condition."
+  },
+  {
+   "q": "A Fredholm equation of the second kind has a separable kernel K(x,t) = sum of a_i(x) b_i(t). The standard solution strategy is to:",
+   "options": [
+    "show that no solution can exist unless the kernel is symmetric",
+    "differentiate the equation repeatedly until the integral disappears",
+    "apply the Laplace transform to both sides",
+    "reduce it to a finite system of linear equations for the constants c_i = integral of b_i(t) u(t) dt"
+   ],
+   "answer": 3,
+   "why": "Substituting the separable form makes the integral depend on finitely many unknown constants, which are found from a linear system. Differentiation does not remove a Fredholm integral with fixed limits."
+  },
+  {
+   "q": "For the Volterra equation u(x) = x + integral from 0 to x of (x - t) u(t) dt, the Laplace transform gives U(s) = 1/(s^2 - 1). The solution is:",
+   "options": [
+    "u(x) = cos x",
+    "u(x) = sinh x",
+    "u(x) = x^2 / 2",
+    "u(x) = e^x"
+   ],
+   "answer": 1,
+   "why": "The inverse Laplace transform of 1/(s^2 - 1) is sinh x, and it satisfies the equivalent problem u'' - u = 0 with u(0) = 0, u'(0) = 1. The other functions do not satisfy those initial conditions."
+  },
+  {
+   "q": "For the symmetric kernel K(x,t) = x t on [0,1], the homogeneous equation u(x) = lambda * integral from 0 to 1 of K(x,t) u(t) dt has a non-trivial solution u(x) = x. The corresponding eigenvalue lambda is:",
+   "options": [
+    "1/3",
+    "2",
+    "1",
+    "3"
+   ],
+   "answer": 3,
+   "why": "Substituting u(x) = x gives x = lambda * x * integral of t^2 dt from 0 to 1 = lambda * x / 3, so lambda = 3. The value 1/3 is the integral itself, not the eigenvalue."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -6,12 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { COVERS, KORA } from '@/components/kora/lesson-card';
+import { KoraLessonRow } from '@/components/kora/lesson-row';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
-import { LinearGradient } from '@/components/ui/gradient';
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
-import { lessonsForSkill, loadKoraLessons, useWatchedLessons, type KoraLessonCard } from '@/lib/kora/lessons';
+import { lessonsForSkill, loadKoraLessons, type KoraLessonCard } from '@/lib/kora/lessons';
 import { skillMinutes, skillsApi, skillThumb, type Skill, type SkillVideo } from '@/lib/skills';
 
 /**
@@ -86,7 +85,7 @@ export default function SkillScreen() {
           <View style={{ gap: Spacing.sm }}>
             {lessons.map((l, i) => (
               <Animated.View key={l.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(350)}>
-                <KoraRow lesson={l} />
+                <KoraLessonRow lesson={l} />
               </Animated.View>
             ))}
             {videos.map((v, i) => (
@@ -98,45 +97,6 @@ export default function SkillScreen() {
         </>
       )}
     </Screen>
-  );
-}
-
-/** One of Kora's lessons: her picture where a YouTube lesson has its thumbnail, and "Lesson with Kora" where it has its channel. */
-function KoraRow({ lesson }: { lesson: KoraLessonCard }) {
-  const { t } = useTranslation('home');
-  const { t: tv } = useTranslation('videos');
-  const watched = useWatchedLessons().has(lesson.id);
-  return (
-    <Pressable
-      onPress={() => router.push(`/kora/${lesson.id}` as Href)}
-      accessibilityRole="button"
-      accessibilityLabel={tv('kora.open', { title: lesson.title })}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
-      <LinearGradient colors={COVERS[lesson.group]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.thumb, { overflow: 'hidden' }]}>
-        <Image source={KORA} style={styles.kora} contentFit="contain" transition={0} accessible={false} />
-        <View style={styles.badge}>
-          <Text style={styles.badgeText} color="#160A4D">
-            {tv('kora.name')}
-          </Text>
-        </View>
-        <View style={styles.minutesStart}>
-          <Text color="#fff" style={{ fontSize: 11 }}>
-            {t('skills.minutes', { n: skillMinutes(lesson.seconds) })}
-          </Text>
-        </View>
-      </LinearGradient>
-      <View style={{ flex: 1, gap: 3 }}>
-        <Text variant="bodyStrong" numberOfLines={3} style={{ fontSize: 15, lineHeight: 20 }}>
-          {lesson.title}
-        </Text>
-        <View style={styles.kind}>
-          <Ionicons name={watched ? 'checkmark-circle' : 'school'} size={13} color={watched ? Colors.success : Colors.primary} />
-          <Text variant="small" color={Colors.primary} style={{ fontSize: 12, flexShrink: 1 }}>
-            {tv('kora.lessonTag')} · {tv('kora.english')}
-          </Text>
-        </View>
-      </View>
-    </Pressable>
   );
 }
 
@@ -174,19 +134,6 @@ function VideoRow({ skillId, video }: { skillId: string; video: SkillVideo }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   thumb: { width: 136, height: 77, borderRadius: Radius.md, backgroundColor: Colors.surfaceRaised },
-  kora: { position: 'absolute', right: 4, bottom: -2, width: 70, height: 75 },
-  badge: { position: 'absolute', left: 6, top: 6, backgroundColor: '#FFD84D', borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 1 },
-  badgeText: { fontFamily: Fonts.extrabold, fontSize: 11, lineHeight: 16 },
-  // On Kora's cover the length sits at the start, clear of her face.
-  minutesStart: {
-    position: 'absolute',
-    bottom: 5,
-    left: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: Radius.pill,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-  },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   minutes: {
     position: 'absolute',

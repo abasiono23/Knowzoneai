@@ -19,12 +19,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'O que te descreve melhor, {{name}}?',
     subtitle: 'Vamos moldar as tuas lições, exames e objetivos com base nisto.',
   },
-  age: {
-    title: 'Quantos anos tens?',
-    subtitle: 'Isto mantém o conteúdo adequado à tua idade. Nunca mostramos a tua idade a ninguém.',
-    under13Notice:
-      'Vamos pedir a um pai, mãe ou encarregado de educação que confirme a tua conta, e o chat e a partilha ficam desligados até lá.',
-  },
   education: {
     title: 'Em que nível estás?',
     titleWorking: 'Qual é o teu nível de escolaridade mais alto?',
@@ -121,7 +115,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Sou',
       teacherRole: 'Função de ensino',
       teachLevels: 'Alunos',
-      age: 'Faixa etária',
       education: 'Nível',
       region: 'País de estudo',
       pathway: 'Percurso',
@@ -245,6 +238,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Ir para o meu painel',
   },
   teacherRole: {
+    school: 'Escola ou organização (opcional)',
+    schoolPlaceholder: 'ex.: Escola Secundária de Camões, Lisboa',
     title: 'Como ensinas?',
     subtitle: 'Vamos preparar turmas, relatórios e ferramentas à medida da forma como trabalhas.',
   },
@@ -297,14 +292,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Preparar os alunos para os exames',
     grading: 'Passar menos tempo a corrigir',
     parents: 'Partilhar o progresso com os pais',
-  },
-  ageGroups: {
-    'under-13': 'Menos de 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

@@ -1,0 +1,100 @@
+{
+ "code": "MSIT5220",
+ "school": "uopeople-us",
+ "title": "Advanced Databases",
+ "summary": "MSIT5220 Advanced Databases builds on foundational database knowledge to cover how modern database systems store, retrieve, and optimize data at scale. It examines indexing and query processing/optimization, object-relational mapping and object database design, distributed databases, and analytical systems such as data warehouses, data marts, and data mining. These topics matter because real-world applications increasingly demand fast queries over huge, distributed, and heterogeneous data, and graduates must design and tune such systems rather than just write SQL.",
+ "keyTopics": [
+  {
+   "title": "Indexing Methods",
+   "notes": "An **index** is an auxiliary data structure that speeds up access to rows without scanning the whole table. It stores search-key values with pointers to records, usually organized as a tree or a hash table.\n\n- **B+ tree index**: balanced, all data in leaves, leaves linked for range scans. Supports equality and range queries; the default in most relational engines.\n- **Hash index**: maps key to bucket via a hash function. Excellent for equality lookups, useless for ranges.\n- **Clustered vs. non-clustered**: a clustered index determines the physical order of rows (one per table); non-clustered indexes are separate structures pointing to rows.\n- **Composite index**: on multiple columns; useful when queries filter on a leftmost prefix of the indexed columns.\n- **Bitmap index**: compact bit vectors per value, good for low-cardinality columns in analytical workloads.\n\nIndexes trade storage and write cost for read speed: every insert/update must maintain them. Example: a Lagos-based e-commerce site with millions of orders can add a B+ tree index on (customer_id, order_date) so a customer's recent orders are found with a few page reads instead of a full table scan."
+  },
+  {
+   "title": "Query Processing and Optimization",
+   "notes": "**Query processing** turns a declarative SQL statement into an execution plan: parsing and validation, translation to relational algebra, optimization, and execution.\n\nThe **optimizer** chooses among plans, typically using cost estimates from **statistics** (row counts, distinct values, histograms). Key ideas:\n\n- **Access path selection**: sequential scan vs. index scan vs. index-only scan.\n- **Join algorithms**: nested-loop (good for small inputs), block nested-loop, sort-merge (good for large sorted inputs), and hash join (good for equi-joins on large tables).\n- **Cost model**: estimates I/O and CPU; for example, a simplified cost might be pages_read + CPU_factor * tuples_processed.\n- **Heuristics**: push selections and projections down, avoid Cartesian products, reorder joins.\n- **Physical operators** implement algebra operations; the plan is a tree of these operators.\n\nExample: joining a 5-million-row orders table with a 10,000-row customers table in an Abuja retail system is usually fastest with a hash join on customer_id, building the hash table on the smaller customers relation and probing with orders."
+  },
+  {
+   "title": "Object-Relational Mapping and Object Database Design",
+   "notes": "**Object-relational mapping (ORM)** bridges object-oriented application code and relational tables. Classes map to tables, objects to rows, attributes to columns, and references to foreign keys or join tables.\n\nKey concerns:\n- **Impedance mismatch**: objects have identity, inheritance, and references; relations have tuples and set semantics.\n- **Mapping strategies**: table-per-class, single-table inheritance with a type discriminator, and joined-subclass tables.\n- **Lazy vs. eager loading**: lazy fetching defers related data until needed (saves work but can cause N+1 query problems); eager fetching joins upfront.\n- **Identity map and unit of work**: the ORM tracks loaded objects and batches changes into transactions.\n- **Object databases** store objects directly with persistence, navigation via references, and often support OQL; they suit complex, highly interconnected data but have a smaller ecosystem than relational systems.\n\nExample: a Nairobi fintech app maps a Customer class and a Wallet class; a one-to-many association becomes a foreign key wallet.customer_id, and the ORM's identity map ensures one in-memory Customer per row during a request."
+  },
+  {
+   "title": "Distributed Databases",
+   "notes": "A **distributed database** stores data across multiple sites connected by a network, yet appears as one logical database to users.\n\nCore concepts:\n- **Fragmentation**: horizontal (rows split by predicate) and vertical (columns split); **replication** keeps copies for availability and read scaling.\n- **Transparency**: distribution, replication, and fragmentation transparency hide physical placement from applications.\n- **CAP theorem**: under a network partition a system must choose consistency or availability; many systems are tunable (e.g., quorum reads/writes).\n- **Two-phase commit (2PC)**: coordinator asks participants to prepare, then commit/abort; blocking if the coordinator fails.\n- **Distributed query processing**: ship data or ship operations; semi-joins reduce transfer for joins across sites.\n- **Replication consistency**: synchronous vs. asynchronous; eventual consistency models in large-scale systems.\n\nExample: a pan-African bank with branches in Lagos, Accra, and Nairobi horizontally fragments customer records by country, replicates read-only copies to each regional data center, and uses 2PC for cross-border transfers so all sites agree on the outcome."
+  },
+  {
+   "title": "Data Warehouses, Data Marts, and Data Mining",
+   "notes": "A **data warehouse** is a subject-oriented, integrated, time-variant, non-volatile store for analysis, fed by **ETL** (extract, transform, load) from operational systems. It typically uses a **star schema**: a central fact table (measures, foreign keys) surrounded by dimension tables; a **snowflake schema** normalizes dimensions further.\n\nA **data mart** is a smaller, department-focused subset of the warehouse (dependent or independent). **OLAP** supports slicing, dicing, drill-down, and roll-up over cubes.\n\n**Data mining** discovers patterns in large data: classification, clustering, association rules (e.g., market-basket), regression, and anomaly detection. It relies on scalable algorithms and careful data preparation; correlation does not imply causation.\n\nExample: a Nigerian telecom operator loads call-detail records into a warehouse, builds a star schema with a fact table of usage and dimensions for subscriber, cell tower, and date, publishes a marketing data mart, and mines association rules to bundle data plans with evening voice minutes."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which index structure is best suited for a query that filters on a range of order dates?",
+   "options": [
+    "Bitmap index on a high-cardinality column",
+    "Clustered index on an unrelated column",
+    "B+ tree index",
+    "Hash index"
+   ],
+   "answer": 2,
+   "why": "B+ trees keep keys in sorted order with linked leaf pages, so range scans are efficient; hash indexes only support equality lookups."
+  },
+  {
+   "q": "In query optimization, why are selection operations pushed down the plan tree?",
+   "options": [
+    "To avoid using indexes entirely",
+    "To force the use of nested-loop joins",
+    "To increase the number of tuples processed by later operators",
+    "To reduce the size of intermediate results early and lower cost"
+   ],
+   "answer": 3,
+   "why": "Applying filters as early as possible shrinks intermediate relations, reducing I/O and CPU for subsequent joins and other operators."
+  },
+  {
+   "q": "A hash join is generally most effective when:",
+   "options": [
+    "No statistics are available to the optimizer",
+    "The join condition is a range predicate",
+    "Both inputs are tiny and fit in one page",
+    "The join is an equi-join and one input is much smaller than the other"
+   ],
+   "answer": 3,
+   "why": "Hash joins build a hash table on the smaller input and probe it with the larger, which works well for equality joins; range joins need other strategies."
+  },
+  {
+   "q": "Which problem is commonly associated with lazy loading in an ORM?",
+   "options": [
+    "The N+1 query problem, where one query per related object is issued",
+    "Inability to map inheritance hierarchies",
+    "Loss of ACID properties in the database",
+    "Automatic schema migration failures"
+   ],
+   "answer": 0,
+   "why": "Lazy loading fetches associations on demand, so iterating over many parent objects can trigger a separate query for each child, the N+1 pattern."
+  },
+  {
+   "q": "Under the CAP theorem, during a network partition a distributed database must:",
+   "options": [
+    "Choose between consistency and availability",
+    "Abandon replication entirely",
+    "Guarantee both consistency and availability simultaneously",
+    "Switch to a single-node architecture"
+   ],
+   "answer": 0,
+   "why": "CAP states that when a partition occurs, a system cannot provide both strong consistency and full availability, so it must trade one off against the other."
+  },
+  {
+   "q": "In a star schema for a retail data warehouse, the fact table typically contains:",
+   "options": [
+    "Only descriptive text attributes",
+    "Normalized dimension hierarchies only",
+    "ETL transformation scripts",
+    "Measures and foreign keys referencing dimension tables"
+   ],
+   "answer": 3,
+   "why": "Fact tables hold quantitative measures plus foreign keys to dimension tables, which supply the descriptive context for analysis."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

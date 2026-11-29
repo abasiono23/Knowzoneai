@@ -1,0 +1,100 @@
+{
+ "code": "CS3307",
+ "school": "uopeople-us",
+ "title": "Operating Systems 2",
+ "summary": "CS3307 extends Operating Systems 1 into distributed and concurrent systems: how machines communicate over networks, run work in parallel, and coordinate shared state safely. It covers remote procedure calls, concurrency control, transactions, shared memory, message passing, naming and security. These ideas matter because modern software rarely runs on one machine, and correctness under concurrency and across networks is where real systems fail.",
+ "keyTopics": [
+  {
+   "title": "Computer Networks and Layered Communication",
+   "notes": "A **computer network** connects hosts so they can exchange data. Most networks follow a layered model: the **application layer** (HTTP, DNS), **transport layer** (TCP, UDP), **network layer** (IP addressing and routing), and **link layer** (Ethernet, Wi-Fi). Layering lets each layer use the services of the one below without knowing its internals.\n\n**TCP** provides reliable, ordered byte streams using acknowledgements and retransmission; **UDP** is connectionless and unreliable but has lower overhead, which suits streaming and DNS queries. Each host is identified by an **IP address**, and a **port number** selects a process on that host, so a socket is identified by (IP, port) pairs.\n\n*Example:* A student in Lagos loading a website sends a DNS query (often over UDP) to resolve the domain to an IP address, then opens a TCP connection to port 443 on the server. Packets cross several routers, each forwarding based on the destination IP. If a packet is lost, TCP detects the missing acknowledgement and retransmits, so the browser still receives a complete, ordered response."
+  },
+  {
+   "title": "Parallel Computing and Concurrency Fundamentals",
+   "notes": "**Parallel computing** executes multiple computations at the same time, typically on multiple cores or machines, to reduce wall-clock time or increase throughput. **Concurrency** is the broader idea that multiple activities are in progress and must be coordinated, even if they interleave on one core.\n\nSpeedup is bounded by **Amdahl's law**: if a fraction p of the work can be parallelised across N processors, speedup is at most 1 / ((1 - p) + p/N). A program with 10 percent serial work cannot exceed about 10x speedup no matter how many cores are added.\n\nConcurrent access to shared data creates **race conditions**, where the result depends on timing. Mutual exclusion is enforced with **locks** or **semaphores**; a **critical section** is code that must run for only one thread at a time. Deadlock occurs when processes wait on each other's held resources in a cycle.\n\n*Example:* A banking backend in Nairobi updating account balances from many threads must lock each account record; without a lock, two simultaneous withdrawals could both read the same balance and overdraw the account."
+  },
+  {
+   "title": "Remote Procedure Calls, Shared Memory and Message Passing",
+   "notes": "A **remote procedure call (RPC)** lets a program call a procedure on another machine as if it were local. A **stub** on the client marshals arguments into a message, the server stub unmarshals them, invokes the real procedure, and returns the result. RPC hides network details but is not identical to local calls: calls can fail, be duplicated, or arrive out of order, so **at-most-once** or **at-least-once** semantics must be chosen.\n\nProcesses can communicate in two main ways. **Shared memory** gives processes a common region they read and write directly; it is fast but requires explicit synchronisation. **Message passing** sends discrete messages through a channel or queue; it avoids shared state and works naturally across machines, at the cost of copying and latency.\n\n*Example:* A mobile-money service might use RPC for a client app to request a transfer, shared memory between threads inside the transaction server for speed, and message passing to notify a separate fraud-detection service asynchronously."
+  },
+  {
+   "title": "Transactions and Concurrency Control",
+   "notes": "A **transaction** groups operations so they behave as one atomic unit. The standard properties are **ACID**: Atomicity (all or nothing), Consistency (moves between valid states), Isolation (concurrent transactions do not see each other's partial work), and Durability (committed results survive crashes, usually via a write-ahead log).\n\nConcurrency control enforces isolation. **Two-phase locking** acquires locks before use and releases them only after all are acquired, preventing some anomalies but risking deadlock. **Timestamp ordering** and **optimistic concurrency control** validate at commit instead. Isolation levels trade correctness for speed: read committed permits non-repeatable reads, while serialisable forbids them.\n\n*Example:* Transferring money between two accounts must debit and credit atomically. If the system crashes after the debit but before the credit, the log lets recovery roll back, so no money disappears. Under two-phase locking, a second transfer touching the same accounts waits until the first commits."
+  },
+  {
+   "title": "Naming, Scale and Security in Distributed Systems",
+   "notes": "**Naming** maps human-friendly names to addresses and resources. A **name space** is organised hierarchically, as in DNS, where a resolver walks from root servers down to authoritative servers for a domain. Names must be resolved efficiently and consistently even as hosts move, which is why indirection through directories is common.\n\nAs systems **scale**, centralised components become bottlenecks, so designs partition data, replicate it, and use caching. Replication improves availability but raises consistency questions.\n\n**Security** protects confidentiality, integrity and availability. **Authentication** verifies identity (passwords, tokens, certificates); **authorisation** decides what an identity may do. **Encryption** protects data in transit (TLS) and at rest. Distributed systems must also resist replay attacks and man-in-the-middle interception, which is why TLS authenticates the server with a certificate before any data is sent.\n\n*Example:* A Nigerian bank's app resolves its API hostname via DNS, connects over TLS so credentials are encrypted, and issues short-lived tokens so a stolen token expires quickly. Replicated servers behind a load balancer keep the service available during peak traffic."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A program has 20 percent of its work that cannot be parallelised. According to Amdahl's law, what is the maximum speedup with unlimited processors?",
+   "options": [
+    "4x",
+    "20x",
+    "1.2x",
+    "5x"
+   ],
+   "answer": 3,
+   "why": "With 20 percent serial work, the limit is 1 / 0.2 = 5, regardless of how many processors are added."
+  },
+  {
+   "q": "Which transport protocol provides reliable, ordered delivery by using acknowledgements and retransmission?",
+   "options": [
+    "Ethernet",
+    "IP",
+    "UDP",
+    "TCP"
+   ],
+   "answer": 3,
+   "why": "TCP tracks acknowledgements and retransmits lost segments to deliver an ordered byte stream, while UDP offers no such guarantees."
+  },
+  {
+   "q": "In a remote procedure call, what is the main role of the client stub?",
+   "options": [
+    "It schedules the server's CPU",
+    "It encrypts the entire network link",
+    "It marshals arguments into a message and sends it",
+    "It stores the server's database"
+   ],
+   "answer": 2,
+   "why": "The stub converts arguments into a transmittable message and handles the reply, hiding network details from the caller."
+  },
+  {
+   "q": "Two threads read the same account balance and both write back a new value, producing an incorrect result. What is this failure called?",
+   "options": [
+    "Race condition",
+    "Deadlock",
+    "Paging",
+    "Starvation"
+   ],
+   "answer": 0,
+   "why": "A race condition occurs when the outcome depends on the timing of unsynchronised accesses to shared data."
+  },
+  {
+   "q": "Which ACID property guarantees that a committed transaction's effects survive a system crash?",
+   "options": [
+    "Durability",
+    "Consistency",
+    "Atomicity",
+    "Isolation"
+   ],
+   "answer": 0,
+   "why": "Durability ensures committed changes persist, typically through logging to stable storage before the commit is acknowledged."
+  },
+  {
+   "q": "A service must send notifications to a separate fraud-detection process running on another machine. Which communication approach fits best?",
+   "options": [
+    "Shared memory",
+    "Message passing",
+    "Directly reading the other process's stack",
+    "A single global lock"
+   ],
+   "answer": 1,
+   "why": "Shared memory and stack access require processes on the same machine; message passing works across machines without shared state."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

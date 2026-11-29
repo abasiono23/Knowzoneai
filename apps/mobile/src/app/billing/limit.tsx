@@ -103,7 +103,7 @@ export default function UsageLimitScreen() {
           </Card>
         </Pressable>
       ))}
-      <Button variant="ghost" title={t('actions.back', { ns: 'common' })} onPress={() => goBack('/home')} />
+      <Button variant="ghost" title={t('actions.back', { ns: 'common' })} onPress={() => goBack('/')} />
     </Screen>
   );
 }

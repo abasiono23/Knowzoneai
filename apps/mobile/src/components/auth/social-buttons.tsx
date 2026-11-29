@@ -101,7 +101,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
   },
-  light: { backgroundColor: '#FFFFFF' },
+  // The outline keeps the white button visible on the light theme.
+  light: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   dark: { backgroundColor: '#000000', borderWidth: 1, borderColor: Colors.borderStrong },
   icon: { width: 24, alignItems: 'center' },
   label: { flex: 1, textAlign: 'center', fontFamily: Fonts.bold, fontSize: 16 },

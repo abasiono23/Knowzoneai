@@ -1,0 +1,100 @@
+{
+ "code": "PHY405",
+ "school": "noun-ng",
+ "title": "Electronics III",
+ "summary": "PHY405 Electronics III extends the analogue electronics of earlier courses into practical circuit design: feedback amplifiers, operational-amplifier circuits, oscillators, power supplies and active filters. It matters because almost every instrument, communication system and control device an engineer will build or repair depends on these building blocks, and because the same ideas underpin the analogue front ends of modern digital systems.",
+ "keyTopics": [
+  {
+   "title": "Feedback in Amplifiers",
+   "notes": "**Negative feedback** means returning a fraction of the output signal to the input so that it opposes the input. If an amplifier has open-loop gain A and a feedback network with fraction beta, the closed-loop gain is A_f = A / (1 + A*beta). The product A*beta is the **loop gain**, and (1 + A*beta) is the **desensitisation factor**.\n\nWhy use it? Negative feedback buys several things at once:\n\n- **Gain stability:** if A is large, A_f is approximately 1/beta, set by resistors rather than by the transistor.\n- **Wider bandwidth:** the gain-bandwidth product stays roughly constant, so reducing gain extends the upper cut-off frequency.\n- **Less distortion and noise:** the loop corrects variations in the amplifier's own transfer characteristic.\n- **Controlled input and output impedance:** series voltage feedback raises input resistance; shunt feedback lowers it; voltage-sensing feedback lowers output resistance.\n\nThe price is reduced gain and a risk of **instability**: if the loop phase shift reaches 180 degrees while A*beta is still at least 1, the circuit oscillates. Designers add compensation capacitors or use a dominant pole to keep a **phase margin** of about 45 to 60 degrees.\n\nExample: an op-amp with A = 100,000 and beta = 0.01 gives A_f = 100,000 / (1 + 1000) = about 99.9, essentially 1/beta = 100, and the gain barely changes if A falls to 50,000."
+  },
+  {
+   "title": "Operational Amplifier Circuits",
+   "notes": "An **ideal op-amp** has infinite open-loop gain, infinite input resistance, zero output resistance and infinite bandwidth. In a **negative-feedback** circuit these assumptions give two working rules: the differential input voltage is virtually zero (**virtual short**), and no current flows into the input terminals.\n\nStandard configurations follow directly:\n\n- **Inverting amplifier:** V_out = -(R_f / R_in) * V_in, with the inverting input held at virtual ground.\n- **Non-inverting amplifier:** V_out = (1 + R_f / R_1) * V_in, with very high input resistance.\n- **Voltage follower (buffer):** gain of 1, used to drive low-impedance loads without loading the source.\n- **Summing amplifier:** output proportional to the weighted sum of several inputs.\n- **Difference amplifier:** amplifies the difference between two inputs and rejects the common-mode part.\n- **Integrator and differentiator:** capacitor in the feedback path (or input path) gives V_out proportional to the integral (or derivative) of V_in.\n\nPractical limits matter: real op-amps have finite gain, **slew rate** (maximum dV/dt), input **offset voltage**, bias currents and a gain-bandwidth product. A 741 with a 1 V step and slew rate 0.5 V per microsecond needs at least 2 microseconds to make the change, so fast signals are distorted.\n\nExample: a non-inverting amplifier with R_1 = 1 kilo-ohm and R_f = 9 kilo-ohm has gain 1 + 9 = 10, so a 0.2 V sensor output becomes 2 V."
+  },
+  {
+   "title": "Sinusoidal Oscillators",
+   "notes": "An **oscillator** generates a periodic output with no external input, powered only by a DC supply. It is a feedback amplifier in which the loop gain A*beta equals 1 and the loop phase shift is 0 or a multiple of 360 degrees at the desired frequency: the **Barkhausen criterion**. In practice A*beta is made slightly greater than 1 so oscillation starts from noise, then an amplitude-limiting mechanism (nonlinearity, thermistor or diode network) reduces it to exactly 1 for a stable sine wave.\n\nCommon circuits:\n\n- **RC phase-shift oscillator:** three RC sections each give 60 degrees of phase shift at f = 1 / (2*pi*R*C*sqrt(6)); needs a gain of at least 29.\n- **Wien-bridge oscillator:** a series RC and parallel RC form the feedback network; oscillation at f = 1 / (2*pi*R*C) with gain of 3, popular for audio signal generators.\n- **Hartley oscillator:** tapped inductor and capacitor, f = 1 / (2*pi*sqrt(L*C)).\n- **Colpitts oscillator:** capacitive divider instead of a tapped coil, widely used in radio-frequency work because it is more stable.\n- **Crystal oscillator:** a quartz crystal behaves as a very high-Q resonator, giving frequency stability of the order of parts per million; used for clocks and radio transmitters.\n\nExample: a Colpitts oscillator with L = 100 microhenry and effective C = 100 picofarad oscillates near f = 1 / (2*pi*sqrt(1e-4 * 1e-10)) = about 1.59 MHz, a typical shortwave local-oscillator frequency."
+  },
+  {
+   "title": "Power Supplies and Voltage Regulation",
+   "notes": "A **DC power supply** converts AC mains into a steady low voltage. The chain is: transformer (steps 220 V or 240 V down and gives isolation) -> **rectifier** -> **filter** -> **regulator**.\n\n- **Half-wave rectifier:** one diode, conducts on one half-cycle; output ripple frequency equals the supply frequency and the transformer core tends to saturate.\n- **Full-wave centre-tap and bridge rectifiers:** two or four diodes; ripple frequency is twice the supply frequency, easier to filter. For a bridge with smoothing capacitor C and load current I, ripple voltage is roughly V_r = I / (2*f*C).\n- **Filters:** a large reservoir capacitor is standard; a choke (inductor) input filter is used where ripple must be very low.\n\n**Regulation** keeps the output constant against changes in load and input. A **Zener diode** shunt regulator is simple but wastes current; a **series pass regulator** uses a transistor as a variable resistor controlled by an error amplifier. **Three-terminal IC regulators** (78xx for positive, 79xx for negative) are the common practical solution and include current limiting and thermal shutdown. **Switched-mode power supplies** chop at tens of kilohertz and use an inductor and capacitor, giving efficiencies of 80 to 95 percent compared with roughly 40 to 60 percent for linear types, which is why phone chargers and computer supplies are switch-mode.\n\nExample: a 12 V supply drawing 1 A with a 2200 microfarad capacitor on 50 Hz mains has ripple of about 1 / (2*50*2200e-6) = 4.5 V peak-to-peak before regulation, so a regulator is essential."
+  },
+  {
+   "title": "Active Filters",
+   "notes": "A **filter** passes a band of frequencies and attenuates others. **Passive** filters use only R, L and C and cannot provide gain; **active** filters use an op-amp with RC networks, so they avoid bulky inductors, can have gain, and present a low output impedance.\n\nTypes by response: **low-pass**, **high-pass**, **band-pass**, **band-stop (notch)** and **all-pass** (phase shift only). Types by characteristic: **Butterworth** (maximally flat passband), **Chebyshev** (steeper roll-off with passband ripple) and **Bessel** (best phase linearity, so least pulse distortion).\n\nKey parameters:\n\n- **Cut-off frequency** f_c = 1 / (2*pi*R*C) for a first-order RC section.\n- **Order and roll-off:** each order adds 20 dB per decade (6 dB per octave); a second-order Butterworth falls 40 dB per decade.\n- **Quality factor Q:** for a second-order section, Q = 1/2 gives Butterworth damping; higher Q gives a peak near f_c.\n\nThe **Sallen-Key** topology is the standard second-order active filter: two resistors and two capacitors around a non-inverting op-amp, with the op-amp also setting gain. **Multiple-feedback** topology is used for band-pass designs. Cascading second-order sections builds higher-order filters, and a switched-capacitor filter replaces resistors with clock-controlled capacitors so that f_c can be tuned digitally.\n\nExample: a Sallen-Key low-pass with equal resistors of 10 kilo-ohm and equal capacitors of 10 nanofarad has f_c = 1 / (2*pi*10e3*10e-9) = about 1.6 kHz, suitable for removing high-frequency noise from an audio signal."
+  }
+ ],
+ "practice": [
+  {
+   "q": "An amplifier has open-loop gain 200,000 and a feedback fraction of 0.02. What is the closed-loop gain approximately?",
+   "options": [
+    "200,000",
+    "100",
+    "50",
+    "4,000"
+   ],
+   "answer": 2,
+   "why": "A_f = A / (1 + A*beta) = 200,000 / (1 + 4000) is about 49.99, which is essentially 1/beta = 50."
+  },
+  {
+   "q": "Which effect is NOT normally obtained by applying negative feedback to an amplifier?",
+   "options": [
+    "Increased gain",
+    "Wider bandwidth",
+    "More stable gain",
+    "Reduced distortion"
+   ],
+   "answer": 0,
+   "why": "Negative feedback always reduces the overall gain; the benefits are the other three plus controlled impedances."
+  },
+  {
+   "q": "An inverting op-amp amplifier has R_in = 2 kilo-ohm and R_f = 20 kilo-ohm. A 0.5 V input gives what output?",
+   "options": [
+    "-10 V",
+    "-5 V",
+    "+5 V",
+    "+10 V"
+   ],
+   "answer": 1,
+   "why": "Gain is -R_f/R_in = -10, so V_out = -10 times 0.5 V = -5 V, and the inverting configuration gives the negative sign."
+  },
+  {
+   "q": "For a Wien-bridge oscillator, the condition for oscillation at f = 1/(2*pi*R*C) requires the amplifier gain to be at least",
+   "options": [
+    "0.5",
+    "3",
+    "29",
+    "1"
+   ],
+   "answer": 1,
+   "why": "The Wien network attenuates by one third at the resonant frequency, so a gain of 3 restores loop gain to unity."
+  },
+  {
+   "q": "A full-wave bridge rectifier with a smoothing capacitor is fed from 50 Hz mains. The ripple frequency of the output is",
+   "options": [
+    "25 Hz",
+    "200 Hz",
+    "50 Hz",
+    "100 Hz"
+   ],
+   "answer": 3,
+   "why": "A full-wave rectifier produces two output pulses per input cycle, so ripple is twice the 50 Hz supply frequency."
+  },
+  {
+   "q": "A first-order active low-pass filter with R = 10 kilo-ohm and C = 10 nanofarad has a cut-off frequency of about",
+   "options": [
+    "16 Hz",
+    "16 kHz",
+    "1.6 kHz",
+    "160 Hz"
+   ],
+   "answer": 2,
+   "why": "f_c = 1/(2*pi*R*C) = 1/(2*pi*10e3*10e-9), which is approximately 1.59 kHz."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

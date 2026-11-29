@@ -1,0 +1,100 @@
+{
+ "code": "CIT316",
+ "school": "noun-ng",
+ "title": "Principles and Techniques of Compilers (Compiler Construction I)",
+ "summary": "CIT316 introduces how compilers translate high-level source programs into executable target code, covering the classic phase structure from lexical analysis through code generation and optimisation. It also compares translators (compilers, assemblers, interpreters), examines formal grammars and parsing methods, and treats practical issues such as error recovery and compiler-compilers. The course matters because almost all software runs on translated code, and understanding translation helps students write efficient programs, design small languages, and build tools such as scanners and parsers.",
+ "keyTopics": [
+  {
+   "title": "Translators: Compilers, Assemblers and Interpreters",
+   "notes": "A **translator** converts a program written in one language into another form. Three common kinds differ in input and output:\n\n- An **assembler** translates assembly language (mnemonics like MOV, ADD) into machine code, usually one instruction at a time.\n- A **compiler** reads a whole high-level program (e.g. C, Java, Python source) and produces an equivalent target program, often machine code or bytecode, before execution.\n- An **interpreter** executes the source program directly, statement by statement, without producing a separate target file.\n\nKey differences: a compiler does its work once and the target runs many times, so execution is fast but compilation adds a delay; an interpreter re-analyses code each run, giving slower execution but easier debugging and portability. Many systems mix both: Java compiles to bytecode, then a **virtual machine** interprets or JIT-compiles it.\n\nExample: a Nigerian fintech team writing payment software in C compiles it once to a binary that runs on many servers; a small Python script for checking transaction logs is usually interpreted, so it can be edited and rerun quickly without a build step."
+  },
+  {
+   "title": "Compiler Structure and Phases",
+   "notes": "A typical compiler is organised into phases, each transforming an **intermediate representation (IR)**:\n\n1. **Lexical analysis (scanner)**: groups characters into **tokens** (identifiers, keywords, numbers, operators).\n2. **Syntax analysis (parser)**: checks tokens against the grammar and builds a **parse tree** or syntax tree.\n3. **Semantic analysis**: checks meaning, e.g. type compatibility, declaration before use; annotates the tree.\n4. **Intermediate code generation**: produces simple IR such as three-address code (t = a + b).\n5. **Optimisation**: improves IR without changing meaning (e.g. constant folding, removing dead code).\n6. **Code generation**: emits target machine code or assembly.\n\nSupporting parts include the **symbol table** (records names, types, addresses) shared by phases, and **error handling** in every phase. The **front end** (lexical, syntax, semantic) is largely language-dependent; the **back end** (optimisation, code generation) is machine-dependent. This split lets one front end serve several targets.\n\nExample: for the statement `total = price * qty;` the scanner yields tokens, the parser builds an assignment tree, semantic analysis confirms all are numeric, IR becomes `t1 = price * qty` then `total = t1`, and code generation emits multiply and store instructions."
+  },
+  {
+   "title": "Lexical and Syntax Analysis; Grammars and Parsing",
+   "notes": "**Lexical analysis** converts a character stream into tokens using finite automata; regular expressions define token patterns such as identifiers `[A-Za-z][A-Za-z0-9]*`. It discards whitespace and comments and enters identifiers into the symbol table.\n\n**Syntax analysis** decides whether the token sequence fits the language's **grammar**, usually a **context-free grammar** with productions like:\n\nE -> E + T | T\nT -> T * F | F\nF -> ( E ) | id\n\nParsing methods fall into two families:\n\n- **Top-down** (e.g. recursive descent, LL(1)): build the tree from the start symbol downward, predicting productions from lookahead tokens.\n- **Bottom-up** (e.g. operator precedence, simple precedence, LR(k)): reduce input to the start symbol; LR parsers are powerful and handle most programming-language grammars.\n\nAmbiguous grammars (two parse trees for one string) are avoided or resolved by precedence rules. Operator precedence exploits the familiar priority of * over +.\n\nExample: in `a + b * c`, an operator-precedence or LR parser groups `b * c` first, matching arithmetic precedence, so the tree reflects the intended meaning."
+  },
+  {
+   "title": "Semantic Analysis and Runtime Storage Allocation",
+   "notes": "**Semantic analysis** enforces rules the grammar cannot express: type checking, ensuring variables are declared, matching argument counts, and resolving names. It decorates the syntax tree with types and may insert conversions. Errors here are reported with source positions so programmers can fix them.\n\n**Runtime storage allocation** decides where program data lives during execution:\n\n- **Static allocation**: fixed at compile time (global variables, constants).\n- **Stack allocation**: for procedure calls; each call gets an **activation record** holding parameters, locals and return address. Recursion works because each call has its own record.\n- **Heap allocation**: dynamic memory requested at runtime (e.g. `malloc`, objects); managed manually or by garbage collection.\n\nA typical activation record layout is parameters, then saved registers and return address, then local variables. The **environment** maps names to storage; the **state** is the current values.\n\nExample: a recursive factorial function in a Lagos university lab relies on stack allocation: each call to fact(n) keeps its own n and return point, so unwinding returns the correct product."
+  },
+  {
+   "title": "Code Generation, Optimisation, Compiler-Compilers and Error Recovery",
+   "notes": "**Code generation** maps IR to target instructions, choosing registers and addressing modes. A simple approach emits one instruction per IR operation; better generators use registers wisely and avoid redundant loads.\n\n**Optimisation** improves code without changing observable behaviour:\n\n- **Constant folding**: compute 2*3 at compile time.\n- **Dead-code elimination**: remove results never used.\n- **Common subexpression elimination**: compute a+b once.\n- **Loop optimisation**: hoist invariant code out of loops.\n\nOptimisation must preserve semantics; aggressive transformations need careful analysis.\n\n**Compiler-compilers** (parser generators) build parts of a compiler from specifications: a lexer generator turns regular expressions into a scanner, and a parser generator turns a grammar into a parser (classic tools: lex and yacc). This speeds development and reduces hand-coding errors.\n\n**Error recovery** lets compilation continue after an error so more problems are reported. Strategies include **panic-mode** (skip tokens to a synchronising token such as a semicolon), phrase-level recovery, and error productions.\n\nExample: a parser meeting `if x > 5 then` in a language expecting braces can skip to the next statement boundary and report one clear error instead of cascading failures."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which translator executes a source program directly, statement by statement, without producing a separate target program?",
+   "options": [
+    "Interpreter",
+    "Assembler",
+    "Linker",
+    "Compiler"
+   ],
+   "answer": 0,
+   "why": "An interpreter runs the source directly each time, whereas a compiler produces a target program first and an assembler translates assembly to machine code."
+  },
+  {
+   "q": "In the classic phase structure, which phase groups characters into tokens and discards whitespace and comments?",
+   "options": [
+    "Syntax analysis",
+    "Semantic analysis",
+    "Code generation",
+    "Lexical analysis"
+   ],
+   "answer": 3,
+   "why": "The scanner, or lexical analyser, forms tokens from characters; syntax analysis then checks token sequences against the grammar."
+  },
+  {
+   "q": "A grammar contains E -> E + T | T and T -> T * F | F. For the input a + b * c, which grouping does a correct parser produce?",
+   "options": [
+    "a + (b * c)",
+    "a * (b + c)",
+    "(a + b) * c",
+    "(a + b * c) with no precedence"
+   ],
+   "answer": 0,
+   "why": "The grammar separates terms so multiplication binds tighter than addition, giving a + (b * c), which matches normal arithmetic precedence."
+  },
+  {
+   "q": "Which storage area typically holds parameters and local variables for each procedure call, allowing recursion to work correctly?",
+   "options": [
+    "The stack, through activation records",
+    "The heap",
+    "The symbol table",
+    "Static storage"
+   ],
+   "answer": 0,
+   "why": "Each call gets its own activation record on the stack, so recursive calls keep separate copies of locals and return addresses."
+  },
+  {
+   "q": "Computing 2 * 3 during compilation and replacing it with 6 is an example of which optimisation?",
+   "options": [
+    "Common subexpression elimination",
+    "Loop unrolling",
+    "Dead-code elimination",
+    "Constant folding"
+   ],
+   "answer": 3,
+   "why": "Constant folding evaluates constant expressions at compile time; the other techniques target unused code, repeated expressions or loop structure."
+  },
+  {
+   "q": "A parser encounters an unexpected token and skips input until it reaches a semicolon, then continues. Which error-recovery strategy is this?",
+   "options": [
+    "Error productions",
+    "Panic-mode recovery",
+    "Type checking",
+    "Phrase-level recovery"
+   ],
+   "answer": 1,
+   "why": "Panic-mode recovery discards tokens until a synchronising token such as a semicolon is found, letting parsing resume and further errors be reported."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

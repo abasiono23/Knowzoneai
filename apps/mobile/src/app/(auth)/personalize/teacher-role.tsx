@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { TextField } from '@/components/auth/text-field';
 import { OptionCard } from '@/components/personalize/option-card';
 import { StepScreen } from '@/components/personalize/step-screen';
 import { examExamples, TEACHER_ROLES } from '@/lib/personalization';
@@ -34,6 +35,15 @@ export default function TeacherRoleScreen() {
           onPress={() => update({ teacherRole: r.id })}
         />
       ))}
+      {/* The school or organisation goes on the teacher's profile; it can be left empty. */}
+      <TextField
+        label={t('teacherRole.school')}
+        placeholder={t('teacherRole.schoolPlaceholder')}
+        value={profile.institution}
+        onChangeText={(institution) => update({ institution })}
+        autoCapitalize="words"
+        maxLength={120}
+      />
     </StepScreen>
   );
 }

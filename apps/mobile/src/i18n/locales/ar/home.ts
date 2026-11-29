@@ -154,6 +154,7 @@ const home: Translation<typeof en> = {
     joinedTitle: 'أنت معنا!',
     joinedBody: 'انضممت إلى {{className}} مع {{teacherName}}. ستظهر واجبات معلّمك على شاشتك الرئيسية.',
     backHome: 'العودة إلى الرئيسية',
+    openClass: 'افتح الفصل',
   },
   lists: {
     exploreLessons: 'استكشف الدروس',
@@ -365,6 +366,30 @@ const home: Translation<typeof en> = {
         body: 'تبدأ «{{room}}» التركيز في {{time}}. انضمّ إلى أصدقائك!',
         detail: 'كل من يكون في الغرفة عند انتهاء جلسة التركيز يربح وقت دراسة وXP.',
         cta: 'افتح الغرفة',
+      },
+      classAssignment: {
+        title: 'واجب جديد للفصل: {{title}}',
+        body: 'كلّف معلّمك {{className}} بواجب جديد.',
+        detail: 'افتحه لترى المطلوب وموعد التسليم. يرى معلّمك متى تسلّمه.',
+        cta: 'افتح الواجب',
+      },
+      classAnnouncement: {
+        title: 'إعلان لـ{{className}}',
+        body: '{{text}}',
+        detail: 'نشر معلّمك إعلانًا للفصل. افتح الفصل لتقرأ كل الإعلانات.',
+        cta: 'افتح الفصل',
+      },
+      classReminder: {
+        title: 'تذكير: {{title}}',
+        body: 'لم تسلّم هذا الواجب لـ{{className}} بعد.',
+        detail: 'أرسل معلّمك تذكيرًا بهذا الواجب. افتحه لتنهيه وتسلّمه.',
+        cta: 'افتح الواجب',
+      },
+      classJoined: {
+        title: 'انضم {{name}} إلى {{className}}',
+        body: 'طالب جديد في فصلك.',
+        detail: 'يستطيع الآن رؤية الواجبات التي تكلّف بها الفصل، وتستطيع أنت رؤية تقدّمه.',
+        cta: 'افتح الفصل',
       },
       generic: {
         title: 'Knowzone',

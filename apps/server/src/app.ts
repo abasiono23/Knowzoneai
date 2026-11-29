@@ -10,6 +10,7 @@ import { adminRouter } from './routes/admin.js';
 import { billingRouter } from './routes/billing.js';
 import { blogRouter } from './routes/blog.js';
 import { catalogRouter } from './routes/catalog.js';
+import { classesRouter } from './routes/classes.js';
 import { coursesRouter } from './routes/courses.js';
 import { examsRouter } from './routes/exams.js';
 import { reelsRouter } from './routes/reels.js';
@@ -31,6 +32,7 @@ import { notificationsRouter } from './routes/notifications.js';
 import { photosRouter } from './routes/photos.js';
 import { referralsRouter } from './routes/referrals.js';
 import { rewardsRouter } from './routes/rewards.js';
+import { schoolsRouter } from './routes/schools.js';
 import { tutorRouter } from './routes/tutor.js';
 import { videosRouter } from './routes/videos.js';
 
@@ -103,6 +105,8 @@ export function createApp() {
   app.use(booksRouter);
   app.use(studyRoomsRouter);
   app.use(materialsRouter);
+  app.use(classesRouter);
+  app.use(schoolsRouter);
   app.use(textbooksRouter);
 
   app.use((_req, res) => {

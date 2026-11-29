@@ -1,64 +1,73 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from '@/components/ui/gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ProgressBar, Text } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { formatNumber } from '@/i18n';
+import { Text } from '@/components/ui';
+import { Colors, Spacing } from '@/constants/theme';
+import { useFlipStyle } from '@/i18n/provider';
 import { subjectLabel } from '@/lib/personalization';
-import type { ClassSummary } from '@/lib/teacher';
+import { tint, type ClassSummary } from '@/lib/teacher';
 
-export function ClassCard({ c, compact }: { c: ClassSummary; compact?: boolean }) {
+import { Bar, pct, Pill } from './ui';
+
+/** A class in a list: its colour, name, students, open work and average quiz score. */
+export function ClassCard({ c }: { c: ClassSummary }) {
   const { t } = useTranslation('teacher');
+  const flip = useFlipStyle();
   return (
     <Pressable
       onPress={() => router.push(`/class/${c.id}`)}
       accessibilityRole="button"
       accessibilityLabel={t('classCard.a11y', { name: c.name, count: c.studentCount })}
-      style={({ pressed }) => [styles.card, compact && styles.compact, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-      <LinearGradient
-        colors={[c.color, c.color + '99']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.band}>
-        <Text variant="label" color="rgba(255,255,255,0.9)">
-          {subjectLabel(c.subject).toUpperCase()}
-        </Text>
-        <Text variant="heading" numberOfLines={1}>
-          {c.name}
-        </Text>
-      </LinearGradient>
-      <View style={styles.body}>
-        <View style={styles.row}>
-          <Meta icon="people" text={t('classCard.students', { count: c.studentCount })} />
-          <Meta icon="document-text" text={t('classCard.active', { count: c.activeAssignments })} />
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        styles.card,
+        (pressed || hovered) && { borderColor: Colors.borderStrong },
+      ]}>
+      <View style={styles.top}>
+        <View style={[styles.mark, { backgroundColor: tint(c.color) }]}>
+          <Ionicons name="people" size={20} color={c.color} />
         </View>
-        {c.studentCount > 0 ? (
-          <View style={{ gap: 4 }}>
-            <View style={styles.row}>
-              <Text variant="small" color={Colors.textSecondary}>
-                {t('classCard.mastery')}
-              </Text>
-              <Text variant="small">{formatNumber(c.avgMastery, { style: 'percent', maximumFractionDigits: 0 })}</Text>
-            </View>
-            <ProgressBar progress={c.avgMastery} height={6} />
-          </View>
-        ) : (
-          <Text variant="small" color={Colors.reward}>
-            {t('classCard.shareCode', { code: c.joinCode })}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="heading" numberOfLines={1} style={{ fontSize: 17 }}>
+            {c.name}
           </Text>
-        )}
+          <Text variant="small" color={Colors.textSecondary} numberOfLines={1}>
+            {subjectLabel(c.subject)}
+          </Text>
+        </View>
+        {c.archived && <Pill text={t('classCard.archived')} color={Colors.textMuted} />}
+        <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} style={flip} />
       </View>
+      <View style={styles.meta}>
+        <Meta icon="people-outline" text={t('classCard.students', { count: c.studentCount })} />
+        <Meta icon="document-text-outline" text={t('classCard.active', { count: c.activeAssignments })} />
+      </View>
+      {c.studentCount === 0 ? (
+        <Text variant="small" color={Colors.textSecondary}>
+          {t('classCard.shareCode', { code: c.joinCode })}
+        </Text>
+      ) : (
+        <View style={{ gap: 6 }}>
+          <View style={styles.meta}>
+            <Text variant="small" color={Colors.textSecondary}>
+              {t('classCard.average')}
+            </Text>
+            <Text variant="small" style={{ fontFamily: 'Manrope_700Bold' }}>
+              {pct(c.avgScore)}
+            </Text>
+          </View>
+          <Bar value={c.avgScore ?? 0} color={c.avgScore === null ? Colors.surfaceRaised : undefined} />
+        </View>
+      )}
     </Pressable>
   );
 }
 
 function Meta({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={14} color={Colors.textMuted} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Ionicons name={icon} size={15} color={Colors.textMuted} />
       <Text variant="small" color={Colors.textSecondary}>
         {text}
       </Text>
@@ -68,14 +77,16 @@ function Meta({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: stri
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
+    flexGrow: 1,
+    flexBasis: 300,
+    gap: Spacing.sm,
+    padding: 14,
+    borderRadius: 16,
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  compact: { width: 240 },
-  band: { padding: Spacing.md, gap: 2 },
-  body: { padding: Spacing.md, gap: Spacing.sm },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  mark: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
 });

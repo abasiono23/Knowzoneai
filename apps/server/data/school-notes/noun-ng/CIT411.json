@@ -1,0 +1,100 @@
+{
+ "code": "CIT411",
+ "school": "noun-ng",
+ "title": "Micro-Computers and Micro-Processors",
+ "summary": "CIT411 covers how a microprocessor works from the inside out: the digital logic it is built from, its architecture and instruction set, how it talks to memory and peripherals, and how programs are written for it in assembly language. The course matters because nearly every embedded system used in Nigeria and across Africa, from prepaid electricity meters to POS terminals and phone chargers, is built around a microprocessor, so understanding its architecture, I/O and interrupt behaviour is the foundation for designing and debugging real systems.",
+ "keyTopics": [
+  {
+   "title": "Digital Electronics Review and Microprocessor Architecture",
+   "notes": "A microprocessor is a programmable digital device built from combinational and sequential logic. **Combinational logic** (gates, adders, multiplexers) produces outputs that depend only on present inputs; **sequential logic** (flip-flops, registers, counters) stores state and changes on a clock edge. A microprocessor packages an **ALU**, a **control unit**, registers and buses on one chip.\n\nThe classic internal blocks are:\n- **Program counter (PC)**: holds the address of the next instruction.\n- **Instruction register (IR)** and **decoder**: hold and interpret the current instruction.\n- **Accumulator and general registers**: hold operands and results.\n- **ALU**: performs arithmetic and logic, setting status flags (zero, carry, sign, overflow).\n- **Control unit**: sequences fetch, decode and execute, and drives the control lines.\n\nThe **fetch-decode-execute cycle** repeats: the PC is placed on the address bus, the instruction is read from memory into the IR, decoded, then executed, and the PC is incremented. The **address bus** is unidirectional (CPU to memory), while the **data bus** is bidirectional. Bus width limits capability: an 8-bit data bus moves one byte per transfer, and a 16-bit address bus can address 2^16 = 65,536 locations. Example: a simple meter controller uses a flip-flop to latch a pulse count and an ALU operation to compare it with a threshold."
+  },
+  {
+   "title": "Instruction Sets, Addressing Modes and Assembly Language",
+   "notes": "An **instruction set** is the vocabulary of a processor: data-transfer instructions (MOV, LOAD, STORE), arithmetic (ADD, SUB, INC), logic (AND, OR, XOR), control transfer (JMP, CALL, RET) and I/O instructions (IN, OUT). **CISC** designs offer many complex instructions of variable length; **RISC** designs favour few, simple, fixed-length instructions that usually complete in one cycle and rely on many registers.\n\n**Addressing modes** say where an operand is:\n- **Immediate**: the operand is in the instruction, e.g. MOV A, #25.\n- **Direct**: the operand's memory address is in the instruction.\n- **Register**: the operand is in a register.\n- **Register indirect**: a register holds the address, e.g. MOV A, @R0.\n- **Indexed**: base register plus offset, used for arrays.\n\n**Assembly language** uses mnemonics instead of binary opcodes; an **assembler** translates it to machine code. The **stack** is a LIFO area of memory pointed to by the stack pointer; PUSH and POP save and restore data. **Subroutines** are called with CALL (which pushes the return address) and ended with RET (which pops it), enabling reusable code.\n\nExample: a loop that adds ten bytes stored in memory uses register indirect addressing with an incrementing pointer, a counter register and a conditional jump."
+  },
+  {
+   "title": "I/O Organisation, Bus Control and Data Transfer",
+   "notes": "The CPU must exchange data with peripherals such as keypads, displays, sensors and SD cards. **I/O addressing** is either **memory-mapped** (peripherals share the memory address space and use normal load/store instructions) or **isolated/port-mapped** (a separate I/O space with IN/OUT instructions).\n\nTransfer techniques, from simplest to most efficient:\n- **Programmed I/O (polling)**: the CPU repeatedly tests a status flag; simple but wastes processor time.\n- **Interrupt-driven I/O**: the peripheral signals the CPU when ready, so the CPU does useful work meanwhile.\n- **DMA (Direct Memory Access)**: a DMA controller moves blocks between memory and a device without CPU involvement, raising an interrupt when finished. This suits disk and network transfers.\n\n**Bus control** decides who drives the bus. In **daisy chaining**, a grant signal passes from device to device along a chain, and the first requesting device takes it; priority depends on position. **Handshaking** uses request and acknowledge lines so a fast CPU and slow device agree on when data is valid, avoiding lost data. Example: a POS terminal reading a card uses handshaking with the card reader and DMA to move a transaction log to memory while the CPU updates the display."
+  },
+  {
+   "title": "Interrupts, DMA and System Structures",
+   "notes": "An **interrupt** is a signal that makes the CPU suspend its current program, save context (PC and flags) on the stack, run an **interrupt service routine (ISR)**, then return. Interrupts may be **maskable** (can be disabled) or **non-maskable** (reserved for critical events such as power failure). They can be **hardware** (external device) or **software** (an instruction such as INT).\n\nWhen several devices interrupt at once, priority is resolved by:\n- **Vectoring**: each source supplies its ISR address through a vector table.\n- **Priority encoders** or **daisy-chained grant lines**, where the nearest device in the chain wins.\n\n**DMA** works in three phases: the CPU programs the DMA controller (source, destination, count), the controller requests the bus and transfers data directly, then it interrupts the CPU on completion. This frees the CPU during large transfers.\n\nMicrocomputer systems are **single-chip** (CPU, memory and I/O on one die, as in most microcontrollers) or **multi-chip** (separate CPU, RAM, ROM and interface chips on a board, easier to expand). Example: a campus access-control reader uses a single-chip microcontroller, while a laboratory trainer built from separate CPU, RAM and PIO chips is multi-chip."
+  },
+  {
+   "title": "Comparing Microprocessors and Real-Time Applications",
+   "notes": "Microprocessors differ in **word length** (8, 16, 32, 64-bit), **clock speed**, **address space**, **instruction set style** (CISC vs RISC), **register count**, **cache size** and **power consumption**. Wider words and more address lines mean more data per operation and more memory reachable; higher clock speed means more cycles per second, though performance also depends on instructions per cycle and memory access.\n\nFamilies you should be able to compare:\n- **8-bit classics** such as the 8085 and 8051: small address space, simple, low power, still common in appliances.\n- **16-bit** parts such as the 8086: wider data path and segmented addressing.\n- **32/64-bit RISC** parts such as ARM: many registers, pipelining, low power, dominant in phones and embedded boards.\n\n**Real-time control** requires the system to respond within a guaranteed deadline. **Interfacing** means connecting sensors and actuators through ports, often with latches, buffers and level shifting. Networking links microcomputers so they share data, for example over serial links or Ethernet.\n\nExample: a solar-powered irrigation controller might use a low-power 32-bit microcontroller with an ADC for soil-moisture sensing, a relay output for the pump and a serial link to a farm PC, chosen over an 8-bit part because of its memory and peripheral needs."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the fetch-decode-execute cycle, what does the program counter hold?",
+   "options": [
+    "The address of the next instruction to be fetched",
+    "The number of instructions executed so far",
+    "The data read from the data bus",
+    "The result of the last ALU operation"
+   ],
+   "answer": 0,
+   "why": "The PC always points to the next instruction address, which is placed on the address bus during fetch and then incremented."
+  },
+  {
+   "q": "An instruction MOV A, @R0 uses which addressing mode?",
+   "options": [
+    "Immediate",
+    "Indexed",
+    "Register indirect",
+    "Direct"
+   ],
+   "answer": 2,
+   "why": "The @ symbol means the register holds the address of the operand rather than the operand itself, which is register indirect addressing."
+  },
+  {
+   "q": "Which data transfer method frees the CPU from moving each byte during a large block transfer?",
+   "options": [
+    "Interrupt-driven I/O",
+    "Daisy chaining",
+    "DMA",
+    "Polled programmed I/O"
+   ],
+   "answer": 2,
+   "why": "A DMA controller moves blocks directly between memory and the device, interrupting the CPU only when the transfer completes."
+  },
+  {
+   "q": "In a daisy-chained bus grant scheme, which device gets the bus first?",
+   "options": [
+    "The device nearest the CPU in the chain",
+    "The device that has waited longest",
+    "The slowest device in the chain",
+    "The device with the largest address"
+   ],
+   "answer": 0,
+   "why": "The grant signal propagates along the chain, so the closest requesting device captures it first, giving it the highest priority."
+  },
+  {
+   "q": "Which statement correctly distinguishes single-chip from multi-chip microcomputer systems?",
+   "options": [
+    "Single-chip systems have no memory at all",
+    "Multi-chip systems cannot use interrupts",
+    "Single-chip systems integrate CPU, memory and I/O on one die",
+    "Multi-chip systems place CPU, memory and I/O on one die"
+   ],
+   "answer": 2,
+   "why": "A single-chip microcontroller integrates processor, memory and peripherals on one die, while multi-chip systems use separate chips on a board."
+  },
+  {
+   "q": "A non-maskable interrupt is best described as one that",
+   "options": [
+    "can be disabled by the programmer at any time",
+    "always has the lowest priority in the system",
+    "cannot be disabled and is used for critical events",
+    "is generated only by software instructions"
+   ],
+   "answer": 2,
+   "why": "Non-maskable interrupts cannot be masked off by the CPU and are reserved for urgent conditions such as power failure."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

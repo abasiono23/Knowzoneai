@@ -131,6 +131,7 @@ const home: Translation<typeof en> = {
     joinedBody:
       'Tu as rejoint {{className}} avec {{teacherName}}. Les devoirs de ton prof apparaîtront sur ton écran d’accueil.',
     backHome: 'Retour à l’accueil',
+    openClass: 'Ouvrir la classe',
   },
   lists: {
     exploreLessons: 'Explorer les leçons',
@@ -337,6 +338,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} commence à {{time}}. Rejoins tes amis !',
         detail: 'Tous ceux qui sont dans la salle à la fin d’une session gagnent du temps d’étude et de l’XP.',
         cta: 'Ouvrir la salle',
+      },
+      classAssignment: {
+        title: 'Nouveau devoir : {{title}}',
+        body: 'Ton prof a donné un nouveau devoir à {{className}}.',
+        detail: 'Ouvre-le pour voir ce qu’il faut faire et pour quand. Ton prof voit quand tu le rends.',
+        cta: 'Ouvrir le devoir',
+      },
+      classAnnouncement: {
+        title: 'Annonce pour {{className}}',
+        body: '{{text}}',
+        detail: 'Ton prof a publié une annonce pour la classe. Ouvre la classe pour lire toutes les annonces.',
+        cta: 'Ouvrir la classe',
+      },
+      classReminder: {
+        title: 'Rappel : {{title}}',
+        body: 'Tu n’as pas encore rendu ce devoir pour {{className}}.',
+        detail: 'Ton prof a envoyé un rappel pour ce devoir. Ouvre-le pour le terminer et le rendre.',
+        cta: 'Ouvrir le devoir',
+      },
+      classJoined: {
+        title: '{{name}} a rejoint {{className}}',
+        body: 'Un nouvel élève est dans ta classe.',
+        detail: 'Cet élève voit maintenant les devoirs que tu donnes à la classe, et tu peux suivre sa progression.',
+        cta: 'Ouvrir la classe',
       },
       generic: {
         title: 'Knowzone',

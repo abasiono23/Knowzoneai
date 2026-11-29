@@ -20,7 +20,8 @@ export default function NewConversationScreen() {
   const { t } = useTranslation('tutor');
   const { createConversation, remaining } = useTutor();
   // Opened from a lesson or a study pack: the chat is about it.
-  const params = useLocalSearchParams<{ lesson?: string; pack?: string }>();
+  // A course-code page (Schools) can also bring the first question, already written.
+  const params = useLocalSearchParams<{ lesson?: string; pack?: string; q?: string }>();
   const fromLesson = getLesson(params.lesson ?? '');
   const fromPack = useMaterial(params.pack).material;
   const [mode, setMode] = useState<TutorMode>('explain');
@@ -28,7 +29,7 @@ export default function NewConversationScreen() {
   const [subject, setSubject] = useState<string | null>(
     fromLesson ? englishSubjectName(fromLesson.subjectId) : fromPack && fromPack.subject !== 'General' ? fromPack.subject : null,
   );
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useState(params.q ?? '');
 
   const start = () => {
     if (remaining <= 0) return router.replace('/tutor/limit');

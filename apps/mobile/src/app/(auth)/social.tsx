@@ -31,8 +31,9 @@ const SHARED = [
 ] as const;
 
 /**
- * Hand-off screen while Google / Apple sign-in completes (Supabase OAuth; simulated in mock mode).
- * On the web the browser leaves for the provider and returns here to finish.
+ * Hand-off screen while Google / Apple sign-in completes (simulated in mock mode). In the app the
+ * provider's own sheet opens over it; on the web the browser leaves for the provider and returns
+ * here to finish.
  */
 export default function SocialSignInScreen() {
   const { provider = 'google' } = useLocalSearchParams<{ provider?: 'google' | 'apple' }>();
@@ -56,8 +57,15 @@ export default function SocialSignInScreen() {
         else if (!res.user.onboardingComplete) router.replace('/referral');
         // Fully onboarded users are routed into the app by the root guard.
       } catch (e) {
+        if (cancelled) return;
+        // Closing the Google or Apple sheet isn't a failure: go back to where they chose it.
+        if ((e as { reason?: string }).reason === 'cancelled') {
+          if (router.canGoBack()) router.back();
+          else router.replace('/get-started');
+          return;
+        }
         // i18n.t rather than the hook's t, so a language change doesn't restart sign-in.
-        if (!cancelled) setError(errorText(e, i18n.t('auth:social.failed', { provider: name })));
+        setError(errorText(e, i18n.t('auth:social.failed', { provider: name })));
       }
     })();
     return () => {
@@ -100,7 +108,7 @@ export default function SocialSignInScreen() {
             <Text variant="label" color={Colors.textMuted}>
               {t('social.willReceive')}
             </Text>
-            {SHARED.map((s) => (
+            {SHARED.filter((s) => provider !== 'apple' || s.key !== 'photo').map((s) => (
               <View key={s.key} style={styles.sharedRow}>
                 <Ionicons name={s.icon} size={18} color={Colors.textSecondary} />
                 <Text variant="small">{t(`social.shared.${s.key}`)}</Text>

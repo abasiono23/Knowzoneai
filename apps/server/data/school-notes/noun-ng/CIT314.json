@@ -1,0 +1,89 @@
+{
+ "code": "CIT314",
+ "school": "noun-ng",
+ "title": "Computer Architecture & Organization II",
+ "summary": "CIT314 examines how a computer's memory and control systems are built and how they work together, from storage technologies and the memory hierarchy through virtual memory and control-unit design to the basics of fault-tolerant computing. It matters because memory and control decisions largely determine a system's speed, cost and reliability, and these ideas underpin everything from low-cost devices to the servers that run banking and telecom systems across Africa.",
+ "keyTopics": [
+  {
+   "title": "Memory Characteristics and Technologies",
+   "notes": "Every memory technology is judged on a few **characteristics**: **capacity** (how many bits it holds), **access time** (how long a read or write takes), **cost per bit**, **volatility** (whether data survives power loss), **persistence** (whether it can be rewritten) and **energy** use. No single technology is best on all counts, which is why real systems combine several.\n\nMain families:\n- **Semiconductor memory**: RAM (SRAM using flip-flops for cache, DRAM using capacitors for main memory) is fast and volatile; ROM, PROM, EPROM and flash are non-volatile and used for firmware and storage.\n- **Magnetic recording**: hard disks store bits as magnetised regions on spinning platters; they are cheap per bit and non-volatile but have mechanical delay.\n- **Coupled devices and magnetic bubble memory**: charge-coupled devices (CCDs) move charge packets along a semiconductor channel, and magnetic bubble memory moved small magnetised domains along a track. Both are serial-access technologies that were largely displaced by semiconductor memory.\n\nExample: a Nigerian bank's core server might use SRAM cache, DRAM main memory, flash for the operating system and hard disks for archived transaction logs, each chosen for its cost, speed and volatility trade-off."
+  },
+  {
+   "title": "Memory Addressing and the Memory Hierarchy",
+   "notes": "**Memory addressing** is how the processor names a location. In **byte-addressable** memory each byte has its own address, so a 32-bit word occupies four consecutive addresses; **word-addressable** memory gives one address per word. **Big-endian** and **little-endian** systems differ in whether the most or least significant byte sits at the lowest address. Address decoding uses the high address bits to select a chip and the low bits to select a location inside it.\n\nThe **memory hierarchy** exploits **locality of reference**: programs tend to reuse recently used data (**temporal locality**) and nearby data (**spatial locality**). Levels from top to bottom are registers, cache (L1, L2, L3), main memory, and secondary storage such as SSD or disk. Going down, capacity and access time increase while cost per bit falls.\n\nKey ideas:\n- **Hit ratio** is the fraction of accesses found in a level; average access time = hit time + miss rate x miss penalty.\n- **Cache mapping**: direct-mapped, fully associative and set-associative.\n- **Write policies**: write-through versus write-back.\n\nExample: a phone running a mobile-money app keeps the active screen's data in cache and main memory while the transaction database lives on flash, so repeated taps are served quickly without touching slow storage."
+  },
+  {
+   "title": "Virtual Memory Control",
+   "notes": "**Virtual memory** gives each program its own **logical address space**, which hardware and the operating system translate into **physical addresses**. This lets programs be larger than main memory, isolates processes from one another, and simplifies programming.\n\nMechanism:\n- Addresses are divided into a **page number** and an **offset**; memory is split into **pages** (virtual) and **frames** (physical).\n- A **page table** maps page numbers to frame numbers. A **page-table base register** points to the active table.\n- The **TLB** (translation look-aside buffer) caches recent translations to avoid a page-table lookup on every access.\n- A **page fault** occurs when the page is not resident; the operating system loads it from disk, possibly **evicting** another page using a replacement policy such as LRU or FIFO.\n- **Demand paging** loads pages only when needed; **thrashing** happens when the working set exceeds available frames and the system spends most time swapping.\n\nExample: a student's laptop with 8 GB of RAM can run several large applications because inactive pages are moved to disk while active pages stay in memory, and the TLB keeps translation fast."
+  },
+  {
+   "title": "Hardware and Microprogrammed Control",
+   "notes": "The **control unit** directs the datapath: it decodes each instruction and issues the control signals that select registers, enable the ALU, and control memory and I/O transfers.\n\nTwo broad designs:\n- **Hardwired control**: combinational logic and a state machine generate signals directly. It is fast and efficient for small, fixed instruction sets but hard to modify.\n- **Microprogrammed control**: each machine instruction is broken into **micro-operations**, and a **control store** holds **microinstructions** that produce the control signals. A **microsequencer** steps through them. This is flexible and easier to design and extend, though generally slower.\n\nKey concepts:\n- **Horizontal microinstructions** have wide fields with little encoding, giving more parallelism; **vertical** ones are narrow and heavily encoded, needing more microinstructions.\n- **Microprogram counter**, **control store address register** and **branch logic** determine sequencing.\n- **RISC** designs favour hardwired control for speed; **CISC** designs often use microprogramming for complex instructions.\n\nExample: a processor implementing a complex string instruction may use a microprogram that repeatedly fetches, compares and stores bytes, while simple arithmetic uses hardwired paths."
+  },
+  {
+   "title": "Asynchronous Control and Fault-Tolerant Computing Basics",
+   "notes": "**Asynchronous control** coordinates operations by **handshaking** rather than by a global clock. A sender asserts a **request** signal; the receiver asserts an **acknowledge** when ready. This avoids the worst-case timing assumptions of synchronous design and lets fast and slow units work together.\n\nKey ideas:\n- **Synchronous** systems use a clock and must allow for the slowest path; **asynchronous** systems proceed as soon as each step completes.\n- **Handshake protocols** (two-phase and four-phase) sequence data transfer safely.\n- **Arbiters** decide which of several devices gets access to a shared bus, using priority or round-robin schemes.\n- **Metastability** can occur when a signal changes near a sampling edge, so synchronisers are used at clock-domain boundaries.\n\n**Fault-tolerant computing** aims to keep a system correct despite failures. Techniques include **redundancy** (extra hardware, information or time), **error-detecting and correcting codes** such as parity and Hamming codes, **triple modular redundancy** with majority voting, **checkpointing** and **failover**.\n\nExample: a telecom switch in Lagos may use duplicated power supplies and error-correcting memory so that a single component failure does not drop calls."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which pair of properties best distinguishes DRAM from a hard disk?",
+   "options": [
+    "DRAM is volatile and fast; a hard disk is non-volatile and slower",
+    "DRAM is non-volatile and slow; a hard disk is volatile and fast",
+    "Both are volatile but DRAM is cheaper per bit",
+    "Both are non-volatile but a hard disk has no moving parts"
+   ],
+   "answer": 0,
+   "why": "DRAM loses its contents without power and has short access times, while magnetic disks retain data without power but incur mechanical delay."
+  },
+  {
+   "q": "What is the main purpose of a TLB in a virtual memory system?",
+   "options": [
+    "To store the entire page table permanently in main memory",
+    "To cache recent page translations so most accesses avoid a page-table lookup",
+    "To replace the need for an operating system",
+    "To hold pages that have been evicted from memory"
+   ],
+   "answer": 1,
+   "why": "The translation look-aside buffer keeps recently used page-number-to-frame mappings so translation is fast on repeated accesses."
+  },
+  {
+   "q": "A program accesses a page that is not currently in main memory. What happens?",
+   "options": [
+    "The program is permanently terminated",
+    "A page fault occurs and the operating system loads the page from secondary storage",
+    "The page is created fresh in the control store",
+    "The TLB is cleared and the access is ignored"
+   ],
+   "answer": 1,
+   "why": "A page fault signals that the required page is not resident, so the operating system brings it into a free or evicted frame."
+  },
+  {
+   "q": "Which statement correctly contrasts hardwired and microprogrammed control?",
+   "options": [
+    "Microprogrammed control cannot implement complex instructions",
+    "Hardwired control is faster but harder to modify; microprogrammed control is more flexible but generally slower",
+    "Hardwired control requires microinstructions for every operation",
+    "Hardwired control uses a control store; microprogrammed control uses only combinational logic"
+   ],
+   "answer": 1,
+   "why": "Direct logic gives speed but resists change, while a control store of microinstructions is easier to extend at some cost in speed."
+  },
+  {
+   "q": "In an asynchronous handshake between a fast device and a slow device, what does the acknowledge signal indicate?",
+   "options": [
+    "The sender should stop permanently",
+    "The data has been corrupted",
+    "The receiver has completed or is ready for the transfer",
+    "The clock frequency has doubled"
+   ],
+   "answer": 2,
+   "why": "The acknowledge confirms to the sender that the receiver has accepted the request or data, allowing the transfer to proceed without a global clock."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

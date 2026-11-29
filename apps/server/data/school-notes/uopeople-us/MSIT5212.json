@@ -1,0 +1,100 @@
+{
+ "code": "MSIT5212",
+ "school": "uopeople-us",
+ "title": "Operating Systems",
+ "summary": "This course explains how an operating system turns raw hardware into a usable, safe, and efficient platform by building on three central ideas: virtualization, concurrency, and persistence. It examines how the OS structures itself, runs user programs, controls devices, and presents a clean interface between users and hardware. These ideas matter because every application, from mobile banking apps to hospital record systems, depends on the OS to share resources fairly, protect data, and keep hardware working reliably.",
+ "keyTopics": [
+  {
+   "title": "Operating System Structure and the Hardware–User Interface",
+   "notes": "An **operating system (OS)** is the software layer that manages hardware resources and provides services to programs. It acts as an **interface** between users and hardware: applications request services through **system calls**, and the OS translates these into hardware actions. Structurally, an OS has a **kernel** that runs in privileged mode and user programs that run in unprivileged mode, separated by a hardware boundary enforced by the CPU.\n\nCommon structures include:\n- **Monolithic kernel**: all core services run in one privileged address space, which is fast but harder to isolate.\n- **Microkernel**: only minimal services (scheduling, memory, inter-process communication) stay in the kernel; other services run as user processes, improving isolation at some performance cost.\n- **Layered and modular** designs organize services into levels or loadable modules.\n\nThe **user/hardware interface** is delivered through a **shell or graphical interface** for humans and through **system-call libraries** for programs. For example, when a student on a Lagos campus types a command or taps an app icon, the interface passes a request to the kernel, which schedules work and accesses the disk or network on the program's behalf. This separation protects the machine from buggy or malicious programs while keeping hardware details hidden from users."
+  },
+  {
+   "title": "Virtualization of the CPU",
+   "notes": "**Virtualization** means the OS creates an illusion that each program has a resource to itself. For the CPU, the OS provides the illusion of many processors through **time sharing**: it runs one process briefly, then switches to another. A **process** is a running program plus its state, including registers, program counter, and memory.\n\nThe mechanism is the **context switch**: the OS saves the current process's state, loads another's, and resumes it. The policy is **scheduling**, deciding which process runs next. A simple approach is **round robin**, giving each ready process a fixed time slice; others include priority scheduling and shortest-job-first. The OS also enforces **protection** so one process cannot read or overwrite another's memory.\n\nExample: a Nigerian fintech app may run a payment calculation while a music player streams in the background. The CPU switches between them so quickly that both appear to run at once, even on a single core. On multicore machines, true parallelism is possible, but the OS still virtualizes cores by assigning processes to them. Virtualization is why a phone or laptop can feel responsive while many programs are open, and why fairness and responsiveness depend heavily on scheduling policy."
+  },
+  {
+   "title": "Concurrency and Synchronization",
+   "notes": "**Concurrency** arises when multiple processes or threads make progress at overlapping times, even on one CPU. A **thread** is a lightweight unit of execution sharing a process's memory. Concurrency is powerful but dangerous: shared data can be corrupted when two threads read and write it without coordination.\n\nA **race condition** occurs when the result depends on timing. The fix is **synchronization**, using **mutexes** (locks), **semaphores**, or condition variables to ensure only one thread enters a **critical section** at a time. Locks must be acquired and released correctly; poor design can cause **deadlock**, where processes wait on each other forever, or **starvation**, where a process never gets a turn.\n\nExample: two bank teller threads in an Abuja branch both read a balance of 50,000 naira, each subtracts 10,000, and both write back 40,000 instead of 30,000. A mutex around the read-modify-write prevents this. The OS provides these primitives and schedules threads, while programmers must identify shared state and protect it. Understanding concurrency is essential for correct multithreaded servers, databases, and mobile apps that perform background work."
+  },
+  {
+   "title": "Persistence: Files and Storage",
+   "notes": "**Persistence** is the ability to keep data after a process ends or the machine loses power. The OS provides this mainly through **files** organized in **directories** and stored on **disks** or flash memory. A **file system** maps names to blocks on storage and tracks metadata such as size, ownership, and timestamps.\n\nKey ideas:\n- **Blocks and inodes**: files are stored as blocks; metadata structures record where blocks live.\n- **Caching and buffering**: the OS keeps recently used data in memory to speed access, then writes it back.\n- **Crash consistency**: because power loss can interrupt writes, file systems use techniques such as **journaling** (logging changes before applying them) to recover safely.\n\nExample: a student in Kano writes an assignment in a word processor. The OS buffers the text in memory, writes it to disk blocks, and updates directory metadata. If power fails mid-save, journaling helps the file system return to a consistent state rather than a corrupted one. Persistence also underlies databases and cloud storage. The OS hides device details, so programs simply call open, read, write, and close, while the file system handles allocation, permissions, and reliability."
+  },
+  {
+   "title": "User Program Execution and Device Control",
+   "notes": "Running a user program involves several OS steps. The OS **loads** the program's executable from storage into memory, creates a **process** with its own address space, and sets the program counter to start execution. The program then runs in **user mode**, making **system calls** when it needs OS services. On completion or error, the OS reclaims memory and other resources.\n\n**Device control** is how the OS manages attached hardware such as disks, keyboards, network cards, and printers. Devices communicate through **controllers** and are accessed via **device drivers**, software modules that know a device's registers and protocols. The OS uses **interrupts** so devices can signal completion without the CPU waiting, and **direct memory access (DMA)** lets devices transfer data to memory without constant CPU involvement.\n\nExample: when a student in Nairobi prints a document, the program issues a write call; the OS passes data through a driver to the printer controller, which signals completion with an interrupt. The OS then reports success. This layered control lets programs use many devices through a uniform interface, while drivers absorb hardware differences and the kernel enforces safe, orderly access."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main purpose of an operating system's kernel?",
+   "options": [
+    "To compile source code into executables",
+    "To manage hardware and provide protected services to programs",
+    "To store user files permanently on disk",
+    "To provide a graphical interface for users"
+   ],
+   "answer": 1,
+   "why": "The kernel runs in privileged mode and manages hardware resources while offering services through system calls; interfaces, storage, and compilers are separate concerns."
+  },
+  {
+   "q": "A process is best described as:",
+   "options": [
+    "A file stored on disk",
+    "A running program together with its execution state",
+    "A hardware interrupt line",
+    "A type of device driver"
+   ],
+   "answer": 1,
+   "why": "A process includes the program plus its registers, program counter, and memory, which the OS saves and restores during context switches."
+  },
+  {
+   "q": "Two threads read a shared balance of 50,000 naira, each subtracts 10,000, and both write back 40,000. This is an example of:",
+   "options": [
+    "A context switch",
+    "A deadlock",
+    "A page fault",
+    "A race condition"
+   ],
+   "answer": 3,
+   "why": "The result depends on timing because the read-modify-write sequence is not protected, which is the definition of a race condition."
+  },
+  {
+   "q": "Which technique helps a file system recover to a consistent state after a power failure during a write?",
+   "options": [
+    "Direct memory access",
+    "Round-robin scheduling",
+    "Context switching",
+    "Journaling"
+   ],
+   "answer": 3,
+   "why": "Journaling logs changes before applying them so the file system can recover safely; the other options concern CPU scheduling or device transfer."
+  },
+  {
+   "q": "What role do interrupts play in device control?",
+   "options": [
+    "They assign time slices to processes",
+    "They let devices signal the CPU when work is complete without busy waiting",
+    "They divide memory into pages",
+    "They permanently store file metadata"
+   ],
+   "answer": 1,
+   "why": "Interrupts notify the CPU of device events so it need not poll continuously; the other choices describe unrelated OS functions."
+  },
+  {
+   "q": "Round-robin scheduling is primarily a policy for:",
+   "options": [
+    "Mapping file names to disk blocks",
+    "Deciding which ready process runs next",
+    "Loading executables into memory",
+    "Preventing deadlock in semaphores"
+   ],
+   "answer": 1,
+   "why": "Round robin gives each ready process a fixed time slice, which is a scheduling policy; the other options are file system, synchronization, and loading tasks."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

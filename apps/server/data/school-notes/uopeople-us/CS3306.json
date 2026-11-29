@@ -1,0 +1,100 @@
+{
+ "code": "CS3306",
+ "school": "uopeople-us",
+ "title": "Databases 2",
+ "summary": "CS3306 builds on introductory database work to show how a database server is actually run: configuring and administering it, enforcing security, protecting data through backup and recovery, writing procedural Transact-SQL, and connecting a database to a web application. These are the practical skills that keep real systems available, safe and useful, which is why database administration and development roles depend on them.",
+ "keyTopics": [
+  {
+   "title": "Server Database Management",
+   "notes": "A **database server** is a long-running process (or set of processes) that manages data files, memory and client connections, so many users and applications can share one database safely. Unlike a desktop file, the server controls all access, which lets it enforce **concurrency control** and **transactions**.\n\nKey ideas:\n- **Instance vs database**: one server instance can host many databases; each database has its own files and objects.\n- **Connections and sessions**: clients connect over a network protocol; the server authenticates them and gives each a session.\n- **Concurrency**: locks and isolation levels stop two users from corrupting each other's work (e.g. two clerks selling the last seat on a bus).\n- **The optimizer**: the server parses SQL, plans an execution strategy and runs it, choosing indexes and join methods.\n\nExample: a Lagos fintech runs one SQL Server instance holding separate databases for savings, loans and audit; thousands of mobile clients connect through the same instance, and the server's locking keeps two simultaneous transfers from double-spending one balance."
+  },
+  {
+   "title": "Database Configuration and Administration",
+   "notes": "**Administration** is the ongoing work of keeping a database server healthy: installing it, sizing storage, managing users, tuning performance and monitoring. A **database administrator (DBA)** owns these tasks.\n\nCore configuration areas:\n- **Memory and storage**: allocate buffer pool/cache, place data and log files on suitable disks, and plan growth so files do not fill unexpectedly.\n- **Parameters**: server settings such as maximum connections, recovery model and default collation.\n- **Maintenance**: rebuild or reorganise indexes, update statistics so the optimizer has fresh information, and check integrity.\n- **Monitoring**: watch waits, slow queries and disk usage; use execution plans to find missing indexes.\n\nA **recovery model** (e.g. full vs simple) decides how much transaction log is kept and therefore what recovery is possible.\n\nExample: a university in Ghana notices report queries slowing each semester. The DBA updates statistics, adds an index on the enrolment date column and moves the transaction log to a separate disk, restoring acceptable response times without changing application code."
+  },
+  {
+   "title": "Database Security Mechanisms",
+   "notes": "Security protects data from unauthorised reading or change. It rests on **authentication** (proving who you are) and **authorisation** (deciding what you may do).\n\nMain mechanisms:\n- **Logins and users**: a login authenticates at the server; a database user maps that login to permissions inside a database.\n- **Roles and privileges**: grant rights such as SELECT, INSERT or EXECUTE to roles, then add users to roles, following **least privilege** — give only what the job needs.\n- **Views and stored procedures**: expose limited data or controlled operations instead of direct table access.\n- **Encryption**: protect data at rest (files) and in transit (connections such as TLS).\n- **Auditing**: record who did what, for investigation and compliance.\n\nA classic risk is **SQL injection**, where untrusted input is concatenated into SQL. The defence is **parameterised queries** (prepared statements), which send data separately from code.\n\nExample: a Nairobi hospital gives nurses a role that can read patient names and insert vitals but not delete records; the application uses parameterised queries so a malicious input cannot alter the SQL statement."
+  },
+  {
+   "title": "Backup and Recovery",
+   "notes": "**Backup** copies data so it can be restored; **recovery** is the process of bringing a database back to a consistent, correct state after failure. Together they satisfy the **RPO** (how much data you can afford to lose) and **RTO** (how long you can be down).\n\nBackup types:\n- **Full**: a complete copy of the database.\n- **Differential**: everything changed since the last full backup.\n- **Transaction log**: the sequence of changes since the last log backup, allowing **point-in-time recovery**.\n\nA **transaction log** records every change before it is written to data files, supporting **rollback** and **roll-forward**. Recovery replays committed transactions and undoes uncommitted ones, preserving **atomicity** and **durability** (the A and D of ACID).\n\nExample: an Abuja retailer takes a full backup each Sunday and log backups hourly. If the server fails at 10:40 on Wednesday, the DBA restores Sunday's full backup, the latest differential, then log backups up to 10:40, losing at most minutes of sales."
+  },
+  {
+   "title": "Transact-SQL Programming and Web Application Development",
+   "notes": "**Transact-SQL (T-SQL)** is Microsoft SQL Server's dialect of SQL. Beyond queries, it adds **procedural programming**: variables, control flow, error handling and stored modules.\n\nKey constructs:\n- **Variables and batches**: DECLARE and SET assign values; GO separates batches.\n- **Control flow**: IF...ELSE, WHILE, BEGIN...END.\n- **Stored procedures**: named, precompiled blocks that accept parameters and return results; they centralise logic and reduce injection risk.\n- **Functions and triggers**: functions return values; triggers fire automatically on insert, update or delete.\n- **Transactions**: BEGIN TRANSACTION, COMMIT, ROLLBACK with TRY...CATCH for error handling.\n\nIn **web-application development**, the application connects to the database through a driver and connection string, sends parameterised statements, and maps result sets to pages or APIs. A typical **three-tier** design separates browser, application server and database server, so business rules live in the middle tier and the database enforces integrity.\n\nExample: a Kano e-commerce site calls a stored procedure that inserts an order and its lines inside one transaction; if any line fails, the whole order rolls back, so no half-finished order reaches the database."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main difference between a database server instance and a database?",
+   "options": [
+    "An instance stores only log files, while a database stores only data files",
+    "A database runs only on desktop computers, while an instance runs on servers",
+    "One server instance can host many databases, each with its own files and objects",
+    "An instance is a single table, while a database is a collection of tables"
+   ],
+   "answer": 2,
+   "why": "A server instance is the running engine that can contain multiple separate databases, each with its own files and objects."
+  },
+  {
+   "q": "A DBA wants queries to stay fast as data grows. Which maintenance action most directly gives the optimizer current information about data distribution?",
+   "options": [
+    "Updating statistics",
+    "Increasing the maximum number of connections",
+    "Changing the default collation",
+    "Rebuilding the transaction log"
+   ],
+   "answer": 0,
+   "why": "Statistics describe how values are distributed, and the optimizer uses them to choose plans; keeping them updated improves plan quality."
+  },
+  {
+   "q": "Which practice best follows the principle of least privilege?",
+   "options": [
+    "Giving every application user the sysadmin role so nothing fails",
+    "Granting a role only the SELECT and INSERT rights its job requires",
+    "Disabling auditing so users are not restricted",
+    "Sharing one powerful login among all staff to simplify auditing"
+   ],
+   "answer": 1,
+   "why": "Least privilege means granting only the permissions needed for the task, nothing more."
+  },
+  {
+   "q": "An application builds SQL by pasting user input directly into a query string. What is the standard defence?",
+   "options": [
+    "Using parameterised queries or prepared statements",
+    "Storing the input in a text file before running the query",
+    "Increasing the connection timeout",
+    "Renaming the database tables"
+   ],
+   "answer": 0,
+   "why": "Parameterised queries send data separately from SQL code, so input cannot change the statement's structure."
+  },
+  {
+   "q": "A company takes a full backup on Sunday and transaction log backups every hour. The server fails on Wednesday at 10:40. What allows recovery to 10:40 rather than only to Sunday?",
+   "options": [
+    "Replaying the transaction log backups after restoring the full backup",
+    "Switching to the simple recovery model before restoring",
+    "The differential backup alone",
+    "Recreating the indexes after the failure"
+   ],
+   "answer": 0,
+   "why": "Log backups record changes over time, so restoring the full backup and then applying logs enables point-in-time recovery."
+  },
+  {
+   "q": "In T-SQL, an order and its order lines must be saved together or not at all. Which construct enforces this?",
+   "options": [
+    "A transaction with COMMIT and ROLLBACK",
+    "A GO batch separator",
+    "A WHILE loop around each INSERT",
+    "A scalar function that returns a count"
+   ],
+   "answer": 0,
+   "why": "A transaction groups the statements so they commit together or roll back entirely, preserving atomicity."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

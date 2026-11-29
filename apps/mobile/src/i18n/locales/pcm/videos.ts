@@ -472,6 +472,7 @@ const videos: Translation<typeof en> = {
       exam: 'For {{exams}}',
       cyber: 'Cybersecurity',
       skills: 'How to study',
+      courses: 'University courses',
     },
     start: 'Start lesson',
     loading: 'Lesson dey load…',
@@ -486,6 +487,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'Well done. Try another lesson, or ask Kora anything wey never clear.',
     moreLessons: 'More lessons',
     lessonTag: 'Lesson with Kora',
+    startHere: 'Start for here',
+    searchCourses: 'Find one course',
+    noCourse: 'No course match “{{q}}”.',
   },
 };
 

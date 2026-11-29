@@ -1,44 +1,73 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ClassCard } from '@/components/teacher/class-card';
-import { Button, Screen, Text } from '@/components/ui';
+import { Empty, Page, Segment, TextButton } from '@/components/teacher/ui';
+import { Button, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
+import { errorText } from '@/i18n/errors';
 import { teacherApi, type ClassSummary } from '@/lib/teacher';
 
 export default function ClassesScreen() {
   const { t } = useTranslation('teacher');
   const [classes, setClasses] = useState<ClassSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [show, setShow] = useState<'active' | 'archived'>('active');
 
-  useFocusEffect(
-    useCallback(() => {
-      teacherApi
-        .classes()
-        .then((r) => setClasses(r.classes))
-        .catch(() => setClasses([]));
-    }, []),
-  );
+  const load = useCallback(() => {
+    setError(null);
+    teacherApi
+      .classes()
+      .then((r) => setClasses(r.classes))
+      .catch((e) => setError(errorText(e, t('loadFailed'))));
+  }, [t]);
+  useFocusEffect(load);
+
+  const archived = classes?.filter((c) => c.archived) ?? [];
+  const list = classes?.filter((c) => (show === 'archived' ? c.archived : !c.archived)) ?? [];
 
   return (
-    <Screen>
-      <View style={{ gap: Spacing.xxs }}>
-        <Text variant="label" color={Colors.primary}>
-          {t('classes.eyebrow')}
+    <Page tabs>
+      <View style={styles.header}>
+        <Text variant="display" style={{ flex: 1, fontSize: 28, lineHeight: 34 }}>
+          {t('classes.title')}
         </Text>
-        <Text variant="display">{t('classes.title')}</Text>
+        <Button title={t('classes.create')} icon="add" onPress={() => router.push('/class/new')} />
       </View>
-      <Button title={t('classes.create')} icon="add" variant="secondary" onPress={() => router.push('/class/new')} />
-      {!classes ? (
-        <ActivityIndicator color={Colors.primary} />
-      ) : classes.length === 0 ? (
-        <Text color={Colors.textSecondary} center>
-          {t('classes.empty')}
-        </Text>
-      ) : (
-        classes.map((c) => <ClassCard key={c.id} c={c} />)
+
+      {archived.length > 0 && (
+        <Segment
+          value={show}
+          onChange={setShow}
+          options={[
+            { id: 'active', label: t('classes.active') },
+            { id: 'archived', label: t('classes.archived', { count: archived.length }) },
+          ]}
+        />
       )}
-    </Screen>
+
+      {error && !classes ? (
+        <Empty icon="cloud-offline-outline" title={error}>
+          <TextButton title={t('retry')} icon="refresh" onPress={load} />
+        </Empty>
+      ) : !classes ? (
+        <ActivityIndicator color={Colors.primary} />
+      ) : list.length === 0 ? (
+        <Empty icon="people-outline" title={t('classes.empty')} body={t('classes.emptyBody')} />
+      ) : (
+        <View style={styles.grid}>
+          {list.map((c) => (
+            <ClassCard key={c.id} c={c} />
+          ))}
+        </View>
+      )}
+    </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+});

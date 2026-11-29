@@ -10,6 +10,7 @@ import { MaterialCard } from '@/components/materials/material-card';
 import { Rail } from '@/components/content/rail';
 import { Card, IconButton, ProgressBar, Screen, SectionHeader, StatPill, Text } from '@/components/ui';
 import { CoursesRail } from '@/components/courses/courses-rail';
+import { ClassWorkCard } from '@/components/teacher/class-work-card';
 import { KoraLessonsRail } from '@/components/kora/lesson-card';
 import { VideosBanner } from '@/components/videos/videos-banner';
 import { Colors, Gradients, Palette, Radius, Spacing } from '@/constants/theme';
@@ -144,6 +145,9 @@ export default function HomeScreen() {
           </Card>
         </Pressable>
       )}
+
+      {/* Class work from the student's teachers (only for students who joined a class) */}
+      <ClassWorkCard />
 
       {/* Daily goal, streak and level */}
       <LinearGradient

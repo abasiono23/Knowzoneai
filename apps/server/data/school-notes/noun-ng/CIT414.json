@@ -1,0 +1,100 @@
+{
+ "code": "CIT414",
+ "school": "noun-ng",
+ "title": "Computer System Performance and Evaluation",
+ "summary": "This course teaches how to measure, model and predict the performance of computer systems, covering measurement, simulation and analytical techniques, plus how to characterise workloads and apply performance evaluation to selection, design and program optimisation. It matters because it lets engineers choose and build systems that meet real service needs rather than guessing, and it is a core skill for capacity planning, procurement and software tuning.",
+ "keyTopics": [
+  {
+   "title": "Measurement Techniques",
+   "notes": "**Measurement** means collecting real performance data from a running system, usually with hardware or software tools. It is the most direct way to know how a system behaves, but it only describes the system as it is configured and loaded at the time of measurement.\n\nCommon approaches:\n- **Monitoring** records activity continuously (e.g., CPU utilisation, disk I/O counts, network throughput) using tools such as system counters or performance monitors.\n- **Benchmarking** runs a standard, repeatable workload and compares results, e.g., a disk benchmark reporting read throughput in MB/s.\n- **Profiling** attributes time or events to specific code regions to find hotspots.\n\nKey issues are **overhead** (the measuring tool itself consumes resources and can distort results), **intrusiveness**, and **representativeness** (the measured workload must resemble real use). Repeated runs are needed because results vary; report mean and variability, not a single number.\n\nExample: a Nigerian bank's IT team measures response time of its core banking application at branch peak hours using server logs before deciding whether to add capacity. If they measured only at 3 a.m. when load is low, the data would be unrepresentative."
+  },
+  {
+   "title": "Simulation and Analytical Techniques",
+   "notes": "When measuring the real system is impossible, too costly or not yet built, we use models.\n\n**Simulation** builds a software model of the system and executes it over time, generating events (arrivals, service completions) according to assumed distributions. It is flexible and can model complex behaviour, but it needs careful **validation** against real data and can be slow to run. Example: simulating a university's computer laboratory queue to decide how many helpdesk staff are needed at registration time.\n\n**Analytical techniques** use mathematical models, especially **queueing theory**, to compute performance measures directly. For a single server with arrival rate lambda and service rate mu, utilisation is rho = lambda / mu, and for an M/M/1 queue the mean number in system is L = rho / (1 - rho) and mean response time is W = 1 / (mu - lambda). These are fast and give insight, but rest on assumptions such as Poisson arrivals and exponential service times.\n\nThe three approaches are complementary: measure to get parameters, model analytically for quick estimates, simulate when assumptions fail, and validate models against measurements."
+  },
+  {
+   "title": "Workload Characterisation",
+   "notes": "**Workload characterisation** is the systematic description of the demands placed on a system, so that performance results are meaningful and comparable.\n\nImportant workload properties:\n- **Arrival pattern**: how requests arrive over time (bursty, steady, seasonal).\n- **Resource demands**: CPU time, memory, I/O and network each request needs.\n- **Service-time distribution**: mean and variability of how long requests take.\n- **Mix and locality**: proportions of request types and how often data repeats.\n\nWorkloads are often summarised by averages, but averages hide variability, so distributions and peak-to-average ratios matter. A **representative workload** must match the real system in mix, intensity and timing; otherwise benchmark results mislead.\n\nExample: a Nigerian e-learning platform's workload is light during the day but spikes sharply when assignments are due at night, with many students downloading the same lecture files. Characterising this pattern (bursty arrivals, high file-read locality) tells the designers to plan for peak concurrency and to cache popular files, rather than sizing for the daily average."
+  },
+  {
+   "title": "Performance in Selection and Design Problems",
+   "notes": "Performance evaluation supports two broad decisions.\n\n**Selection problems** choose among existing alternatives, e.g., which server, database or cloud provider to buy. The method is to define **selection criteria** (throughput, response time, cost, reliability), run comparable benchmarks or measurements under a representative workload, and compare using a defensible metric. Beware of vendor benchmarks run on unrepresentative workloads, and of comparing on a single number when trade-offs exist.\n\n**Design problems** concern a system not yet built or being modified. Here evaluation predicts the effect of design choices: number of servers, buffer sizes, scheduling policy, caching. Analytical models and simulation are used because the system does not yet exist to measure; results guide the design, then measurement validates it after implementation.\n\nA useful idea is the **bottleneck**: the resource with the highest utilisation limits overall performance, so improving anything else gives little gain. Example: a Nigerian university's portal is slow; measurement shows the database server at 95% utilisation while web servers are idle. The bottleneck is the database, so the design fix is database scaling or query tuning, not more web servers. For selection, the same team might benchmark two database products under the portal's real workload before choosing."
+  },
+  {
+   "title": "Program Performance Evaluation",
+   "notes": "**Program performance evaluation** asks how efficiently software uses resources and how to improve it.\n\nCore ideas:\n- **Time complexity** describes how running time grows with input size n; e.g., an O(n^2) sort becomes impractical on large inputs while an O(n log n) sort scales better.\n- **Profiling** measures where time is actually spent (functions, loops, I/O), so optimisation targets real hotspots rather than guesses.\n- **Amdahl's Law** bounds speedup: if a fraction f of the work is parallelisable, maximum speedup is 1 / ((1 - f) + f / p) with p processors. A program with 20% inherently sequential code cannot exceed 5x speedup however many processors are added.\n- **Measurement discipline**: use representative inputs, repeat runs, and separate algorithm choice from coding and compiler effects.\n\nExample: a Nigerian fintech's transaction-matching script slows as records grow. Profiling shows most time in a nested loop comparing every record with every other, an O(n^2) pattern. Replacing it with a hash-based lookup reduces it to near O(n), cutting runtime dramatically on the same hardware. This shows evaluation guiding a concrete program improvement."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes the main limitation of measurement as a performance technique?",
+   "options": [
+    "It can only be applied to systems that do not yet exist",
+    "It requires no representative workload to be meaningful",
+    "It describes the system only as configured and loaded at the time of measurement, and the tool may add overhead",
+    "It cannot produce numerical results of any kind"
+   ],
+   "answer": 2,
+   "why": "Measurement observes a real running system, so results depend on its current configuration and load, and the measuring tool itself can distort behaviour through overhead. It cannot evaluate a system that has not been built."
+  },
+  {
+   "q": "For an M/M/1 queue with arrival rate lambda = 8 requests per second and service rate mu = 10 requests per second, what is the utilisation?",
+   "options": [
+    "0.2",
+    "0.8",
+    "18",
+    "1.25"
+   ],
+   "answer": 1,
+   "why": "Utilisation is rho = lambda / mu = 8 / 10 = 0.8. The value 1.25 wrongly inverts the ratio, and 18 wrongly adds the rates."
+  },
+  {
+   "q": "A team wants quick approximate estimates of response time for a proposed system that does not yet exist, using standard assumptions about arrivals and service. Which approach fits best?",
+   "options": [
+    "Direct measurement with a profiler on the production server",
+    "Analytical queueing models",
+    "Running the existing system at 3 a.m. to avoid load",
+    "Characterising the workload only, without any model"
+   ],
+   "answer": 1,
+   "why": "Analytical models such as queueing formulas give fast estimates from parameters and assumptions, which suits a system not yet built. Measurement requires an existing running system."
+  },
+  {
+   "q": "Why is a workload that is bursty with sharp peaks poorly represented by its daily average?",
+   "options": [
+    "Averages hide variability, so peak concurrency and response times can be far worse than the average suggests",
+    "Bursty workloads cannot be measured at all",
+    "Averages only apply to simulation, not to real systems",
+    "Averages are always mathematically incorrect"
+   ],
+   "answer": 0,
+   "why": "Averages summarise central tendency but conceal timing and variability, so sizing for the mean can fail badly at peak load. Averages are valid statistics; the problem is that they omit the distribution."
+  },
+  {
+   "q": "Measurement shows a system's database server at 95% utilisation while its web servers are near 10%. What does this indicate and what should be improved?",
+   "options": [
+    "No bottleneck exists because utilisation is below 100%",
+    "The web servers are the bottleneck and should be upgraded first",
+    "The measurement tool must be faulty because utilisations differ",
+    "The database is the bottleneck, so database capacity or efficiency should be improved"
+   ],
+   "answer": 3,
+   "why": "The resource with the highest utilisation limits overall performance, so the database is the bottleneck and improving it gives the largest gain. Upgrading idle web servers would yield little improvement."
+  },
+  {
+   "q": "A program has 20% of its work that cannot be parallelised. According to Amdahl's Law, what is the maximum possible speedup regardless of the number of processors?",
+   "options": [
+    "5x",
+    "2x",
+    "20x",
+    "Unlimited"
+   ],
+   "answer": 0,
+   "why": "With a sequential fraction of 0.2, the speedup limit is 1 / 0.2 = 5x as processors increase without bound. Larger values wrongly assume the sequential portion can also be parallelised."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

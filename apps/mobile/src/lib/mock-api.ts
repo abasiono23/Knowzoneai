@@ -3,6 +3,7 @@
  * before the backend endpoints exist. Enabled with EXPO_PUBLIC_USE_MOCKS=true.
  * Data persists on the device so reloads keep you signed in.
  */
+import { schoolsMock } from './mock-schools';
 import { DEMO_SKILLS } from './mock-skills';
 import type {
   AppSettings,
@@ -21,7 +22,7 @@ import type {
   User,
 } from './api';
 import { MOCK_CODE, REFERRAL_CREDITS, WELCOME_CREDITS } from './config';
-import { findClassByCode, seedTeacher, teacherMock, type TeacherDb } from './mock-teacher';
+import { seedTeacher, studentMock, teacherMock, type TeacherDb } from './mock-teacher';
 import type { Personalization } from './personalization';
 import { MONTHLY_CREDITS, PERIOD, PRICES, PROMOS, discountOf } from './billing/plans';
 import { blockerFor, DAILY_CYCLE, getReward } from './rewards/catalog';
@@ -554,6 +555,18 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
     return result as unknown as T;
   };
 
+  // A university course's books: none in demo mode, but the page (with Kora's introduction to the course) opens.
+  if (/^\/books\/courses\/[\w-]+\?/.test(path)) return done({ course: path.split('/')[3].split('?')[0], books: [], free: 0 });
+
+  // Schools and course codes: a few demo schools, with notes and shared files for one course.
+  if (path.startsWith('/schools') || path.startsWith('/me/school') || path.startsWith('/books/videos/demo-')) {
+    const who = me ? { id: me.id, name: me.name, role: me.role, institution: me.personalization?.institution } : null;
+    const result = await schoolsMock(path, init, who, (status, message, reason) => {
+      throw new MockError(status, message, reason);
+    });
+    if (result !== undefined) return result as T;
+  }
+
   // Future skills (Explore): a short demo list of each subject's YouTube lessons.
   if (path === '/skills')
     return done({ skills: DEMO_SKILLS.map((s) => ({ id: s.id, name: s.name, tagline: s.tagline, lessons: s.videos.length })) });
@@ -567,8 +580,13 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
     const user = requireMe();
     db.teachers ??= {};
     const teacherDb = (db.teachers[user.id] ??= { classes: [], ownerName: user.name });
+    seedTeacher(teacherDb, user.personalization?.firstClass ?? null);
     const result = teacherMock(path, init.method ?? 'GET', body, teacherDb);
-    if (result === null) throw new MockError(404, 'Not found');
+    if (result !== undefined) return done(result);
+  }
+  // Students' classes: joining, class work and announcements.
+  if (path === '/classes' || path.startsWith('/classes/')) {
+    const result = studentMock(path, init.method ?? 'GET', body, (db.teachers ??= {}), requireMe());
     if (result !== undefined) return done(result);
   }
 
@@ -1116,18 +1134,12 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
       }
       return done({ user: publicUser(user) });
     }
-    case '/classes/join': {
-      const user = requireMe();
-      const found = findClassByCode(db.teachers ?? {}, String(body.code));
-      if (!found) throw new MockError(404, 'We couldn’t find a class with that code. Check it with your teacher.');
-      user.joinedClasses = [...new Set([...(user.joinedClasses ?? []), found.cls.id])];
-      return done({ className: found.cls.name, teacherName: found.teacherName });
-    }
     case '/me/onboarding/complete': {
       const user = requireMe();
       user.onboardingComplete = true;
       if (user.personalization?.learnerType === 'teacher') {
         user.role = 'teacher';
+        if (user.personalization.institution && !user.school) user.school = user.personalization.institution;
         db.teachers ??= {};
         const teacherDb = (db.teachers[user.id] ??= { classes: [], ownerName: user.name });
         seedTeacher(teacherDb, user.personalization.firstClass);

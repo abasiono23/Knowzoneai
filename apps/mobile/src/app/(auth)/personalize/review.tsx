@@ -10,7 +10,6 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
 import { api } from '@/lib/api';
 import {
-  AGE_GROUPS,
   EDUCATION_LEVELS,
   examLabel,
   FORMATS,
@@ -78,7 +77,6 @@ export default function ReviewScreen() {
       label: t('review.rows.teachLevels'),
       value: labels(p.teachLevels, TEACH_LEVELS),
     },
-    { step: 'age', icon: 'calendar', label: t('review.rows.age'), value: labelOf(AGE_GROUPS, p.ageGroup) },
     {
       step: 'education',
       icon: 'school',

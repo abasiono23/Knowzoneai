@@ -1,0 +1,100 @@
+{
+ "code": "CIT317",
+ "school": "noun-ng",
+ "title": "Computer Architecture and Organization II",
+ "summary": "CIT317 covers how a computer is built from logic gates up to complete memory systems: Boolean logic and sum-of-products design, register transfer notation for describing data movement, number bases and fixed/floating-point representation, and the organisation and architecture of memory hierarchies. It matters because these ideas explain why processors behave as they do, how data is stored and moved, and how design choices affect speed, cost and reliability.",
+ "keyTopics": [
+  {
+   "title": "Logic Building Blocks and Sum-of-Products Forms",
+   "notes": "Digital circuits are built from a few **logic gates**. The basic gates are AND (output 1 only when all inputs are 1), OR (output 1 when at least one input is 1) and NOT (inverter). NAND and NOR are called **universal gates** because either one alone can build every other gate, which is why chip designers favour them.\n\nAny Boolean function can be written in **sum-of-products (SOP)** form: a set of AND terms (products) joined by OR. A **minterm** is a product containing every input variable exactly once, either true or complemented. A **canonical SOP** is the OR of the minterms for which the function outputs 1.\n\nExample: for inputs A and B, the XOR function is 1 when exactly one input is 1, so F = A'B + AB'. This is a canonical SOP with two minterms.\n\n- SOP maps directly onto two-level AND-OR hardware.\n- A **Karnaugh map** groups adjacent 1s to simplify SOP expressions by hand.\n- **De Morgan's laws** let you convert between AND/OR and NAND/NOR forms: (A.B)' = A' + B' and (A + B)' = A'.B'."
+  },
+  {
+   "title": "Register Transfer Notation and Physical Design Considerations",
+   "notes": "**Register transfer notation (RTN)** describes data movement between registers at the register-transfer level, above gates but below instruction sets. A register is written in capitals, for example R1, and its contents as R1. A transfer is written R2 <- R1, meaning the value in R1 is copied into R2.\n\nOperations can be conditional or combined with logic:\n\n- R3 <- R1 + R2 (add the contents of two registers).\n- If (K = 1) then R2 <- R1 (transfer only when control signal K is 1).\n- R1 <- R1 + 1 (increment).\n\nRTN is useful because a single line states what happens in one clock step, so a designer can check data paths before building them.\n\n**Physical design considerations** are the real-world limits on a logical design:\n\n- **Propagation delay**: every gate takes time, so long chains of gates slow the clock.\n- **Fan-out**: one output driving many inputs loads it and increases delay.\n- **Power and heat**: more switching means more power, which limits clock speed.\n- **Cost and area**: fewer gates and pins mean cheaper chips.\n- **Clock skew and wiring delay**: signals arrive at slightly different times across a chip.\n\nA Nigerian example: a campus lab running desktop machines on an unstable mains supply must consider power and cooling, not just logic correctness, when choosing hardware."
+  },
+  {
+   "title": "Number Bases and Data Representation",
+   "notes": "Computers store everything in **binary** (base 2), using bits grouped into bytes. Other bases are convenient shorthand: **octal** (base 8) and **hexadecimal** (base 16, digits 0-9 and A-F). Each hex digit stands for exactly four bits, so 1011 1110 in binary is BE in hex.\n\nTo convert, use place values. Example: 1101 in base 2 = 1x8 + 1x4 + 0x2 + 1x1 = 13 in decimal. To convert decimal 45 to binary, repeatedly divide by 2 and read remainders upward: 45 = 101101.\n\nSigned integers are usually stored in **two's complement**: invert all bits and add 1 to negate. In 8 bits, +5 is 00000101, so -5 is 11111011. Two's complement gives one representation of zero and makes subtraction the same as addition.\n\nOther representations include **sign-and-magnitude** (leftmost bit is the sign) and **one's complement** (negate by inverting bits), both of which have two zeros.\n\n- **ASCII** and **Unicode** encode characters; Unicode covers many African-language characters.\n- **BCD** stores each decimal digit in four bits.\n- Bit patterns are meaningless until the system knows the type: 01000001 can be the number 65 or the letter A."
+  },
+  {
+   "title": "Fixed-Point and Floating-Point Numbers",
+   "notes": "**Fixed-point** representation keeps the binary point in a fixed place. If 8 bits hold 4 integer and 4 fractional bits, then 0011.1000 means 3.5. Fixed-point arithmetic is fast and exact for a chosen range, but the range and precision are fixed in advance, so it suits values of known size, such as sensor readings.\n\n**Floating-point** represents numbers as sign, exponent and fraction, like scientific notation: value = (-1)^sign x 1.fraction x 2^(exponent - bias). This gives a huge range with roughly constant relative precision.\n\nThe **IEEE 754** standard defines common formats:\n\n- Single precision: 32 bits = 1 sign, 8 exponent, 23 fraction.\n- Double precision: 64 bits = 1 sign, 11 exponent, 52 fraction.\n\nA **normalised** number has a leading 1 before the point, which is not stored (the hidden bit). Special cases include zero, infinity and **NaN** (not a number).\n\nFloating-point has limits: 0.1 cannot be stored exactly in binary, so 0.1 + 0.2 is not exactly 0.3, and subtracting nearly equal numbers causes **loss of significance**. Rounding rules such as round-to-nearest-even reduce error."
+  },
+  {
+   "title": "Memory System Organisation and Architecture",
+   "notes": "No single memory is both fast and cheap, so computers use a **memory hierarchy**: registers, then **cache**, then main memory (RAM), then secondary storage such as hard disks and flash. Moving down the hierarchy, capacity and access time increase while cost per bit falls. The aim is to give the processor the speed of small memory at nearly the cost of large memory.\n\n**Cache** holds recently used blocks of main memory. On a hit the data comes quickly; on a miss the block is fetched. Performance depends on **temporal locality** (recently used data is used again) and **spatial locality** (nearby data is used next).\n\nCache organisation:\n\n- **Direct-mapped**: each block goes to exactly one line; simple but prone to conflict misses.\n- **Fully associative**: a block can go anywhere; flexible but needs parallel comparison.\n- **Set-associative**: a compromise, with a few lines per set.\n\nAddresses are split into tag, set index and block offset. **Write policies** are write-through (write to cache and memory) or write-back (write later on eviction).\n\n**Virtual memory** gives each program a large address space, using page tables and a **TLB** to translate addresses. A Nigerian example: a university server with limited RAM relies on cache and virtual memory so many students can use it at once."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which expression is the canonical sum-of-products form of the XOR function of inputs A and B?",
+   "options": [
+    "A + B",
+    "A'B + AB'",
+    "AB + A'B'",
+    "(A + B)'"
+   ],
+   "answer": 1,
+   "why": "XOR is 1 only when exactly one input is 1, which corresponds to the minterms A'B and AB'. The other expressions give XNOR, OR and NOR behaviour."
+  },
+  {
+   "q": "In register transfer notation, what does the statement 'If (K = 1) then R2 <- R1' mean?",
+   "options": [
+    "R1 is copied into R2 only when control signal K is 1",
+    "R1 and R2 are swapped whenever K changes",
+    "R2 is added to R1 when K is 1",
+    "K is loaded from R1 into R2"
+   ],
+   "answer": 0,
+   "why": "The arrow denotes a transfer of the contents of the source register into the destination, and the condition gates when it happens. No arithmetic, loading of K, or swapping is expressed."
+  },
+  {
+   "q": "What is the decimal value of the binary number 1101?",
+   "options": [
+    "11",
+    "13",
+    "9",
+    "14"
+   ],
+   "answer": 1,
+   "why": "Using place values, 1101 = 8 + 4 + 0 + 1 = 13. The other values correspond to different bit patterns."
+  },
+  {
+   "q": "How many fraction bits does IEEE 754 double precision use?",
+   "options": [
+    "52",
+    "11",
+    "64",
+    "23"
+   ],
+   "answer": 0,
+   "why": "Double precision is 64 bits: 1 sign, 11 exponent and 52 fraction bits. Twenty-three is the single-precision fraction width and 11 is the double-precision exponent width."
+  },
+  {
+   "q": "Why can the sum 0.1 + 0.2 fail to equal exactly 0.3 in floating-point arithmetic?",
+   "options": [
+    "Because 0.1 and 0.2 have no exact finite binary representation, so rounding error accumulates",
+    "Because floating-point hardware cannot add numbers below 1",
+    "Because the exponent field overflows when adding decimals",
+    "Because the sign bit is ignored during addition"
+   ],
+   "answer": 0,
+   "why": "Fractions such as 0.1 are repeating in base 2 and must be rounded when stored, so the sum carries small errors. The hardware can add such values, and no exponent overflow or sign-bit loss is involved."
+  },
+  {
+   "q": "A cache in which each main-memory block can be placed in only one specific cache line is called:",
+   "options": [
+    "Direct-mapped",
+    "Set-associative",
+    "Fully associative",
+    "Virtual"
+   ],
+   "answer": 0,
+   "why": "Direct mapping fixes one line per block, which is simple but causes conflict misses. Fully associative and set-associative caches allow a block more than one possible location."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

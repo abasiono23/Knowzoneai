@@ -475,6 +475,7 @@ const videos: Translation<typeof en> = {
       exam: 'Don {{exams}}',
       cyber: 'Tsaron intanet',
       skills: 'Dabarun karatu',
+      courses: 'Kwasa-kwasan jami’a',
     },
     start: 'Fara darasi',
     loading: 'Ana buɗe darasin…',
@@ -489,6 +490,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'Madalla. Gwada wani darasi, ko ka tambayi Kora duk abin da bai bayyana maka ba.',
     moreLessons: 'Ƙarin darussa',
     lessonTag: 'Darasi tare da Kora',
+    startHere: 'Fara a nan',
+    searchCourses: 'Nemo kwas',
+    noCourse: 'Babu kwas da ya dace da “{{q}}”.',
   },
 };
 

@@ -8,6 +8,14 @@ import type common from '@/i18n/locales/en/common';
 
 import { api, ApiError, type Consent, type User } from './api';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, USE_MOCKS } from './config';
+import {
+  appleSignIn,
+  canUseNativeApple,
+  canUseNativeGoogle,
+  googleSignIn,
+  googleSignOut,
+  SignInCancelled,
+} from './native-sign-in';
 import { supabase } from './supabase';
 
 /**
@@ -83,6 +91,81 @@ async function completeInBrowser(url: string, provider: Provider) {
 async function profile(): Promise<SignedIn> {
   const { user } = await api.me();
   return { token: '', user };
+}
+
+/** iPhone and iPad: Apple's own sheet (Face ID), then Supabase checks the ID token and its nonce. */
+async function nativeApple(): Promise<SignedIn> {
+  const apple = await appleSignIn().catch((e) => {
+    if (e instanceof SignInCancelled) throw reasonError(0, 'cancelled');
+    console.warn('Sign in with Apple failed', e);
+    throw new ApiError(400, i18n.t('auth:errors.providerUnfinished', { provider: PROVIDER_NAME.apple }), 'provider-error');
+  });
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: apple.token, nonce: apple.nonce });
+  if (error) throw friendly(error);
+  const signedIn = await profile();
+  if (!apple.name) return signedIn;
+  // Apple's token carries no name, and Apple only shares it on the first sign-in: keep it now.
+  const { full, given, family } = apple.name;
+  await supabase.auth
+    .updateUser({ data: { name: full, full_name: full, given_name: given, family_name: family } })
+    .catch(() => {});
+  // A new profile was named after the email address (often a hidden relay address).
+  if (signedIn.user.onboardingComplete || signedIn.user.name !== signedIn.user.email.split('@')[0].trim().slice(0, 40)) return signedIn;
+  const named = await api.updateProfile({ name: full.slice(0, 40) }).catch(() => null);
+  return named ? { token: '', user: named.user } : signedIn;
+}
+
+/** Android and iPhone: Google's own account sheet. Returns null when it can't run, so the browser flow takes over. */
+async function nativeGoogle(): Promise<SignedIn | null> {
+  let token: string;
+  try {
+    ({ token } = await googleSignIn());
+  } catch (e) {
+    if (e instanceof SignInCancelled) throw reasonError(0, 'cancelled');
+    // Not set up for this build (signing key not registered, no Play services…): use the browser.
+    console.warn('Native Google sign-in unavailable, using the browser', e);
+    return null;
+  }
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+  if (error) throw friendly(error);
+  return profile();
+}
+
+/** One sign-in at a time per provider: a second request while a sheet is open joins the first. */
+const inFlight: Partial<Record<Provider, Promise<SignedIn | 'redirecting'>>> = {};
+
+async function startSocial(provider: Provider): Promise<SignedIn | 'redirecting'> {
+  const settings = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+    .then((r) => r.json() as Promise<{ external?: Record<string, boolean> }>)
+    .catch(() => null);
+  if (settings && !settings.external?.[provider])
+    throw new ApiError(
+      503,
+      i18n.t('auth:errors.providerDisabled', { provider: PROVIDER_NAME[provider] }),
+      'provider-disabled',
+    );
+
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/social?provider=${provider}` },
+    });
+    if (error) throw friendly(error);
+    return 'redirecting';
+  }
+  if (provider === 'apple' && (await canUseNativeApple())) return nativeApple();
+  if (provider === 'google' && canUseNativeGoogle) {
+    const signedIn = await nativeGoogle();
+    if (signedIn) return signedIn;
+  }
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: nativeRedirect(provider), skipBrowserRedirect: true },
+  });
+  if (error || !data.url)
+    throw friendly(error ?? new Error(i18n.t('auth:errors.providerStart', { provider: PROVIDER_NAME[provider] })));
+  await completeInBrowser(data.url, provider);
+  return profile();
 }
 
 export const auth = {
@@ -163,37 +246,14 @@ export const auth = {
   },
 
   /**
-   * Google / Apple through Supabase OAuth. On the web this leaves the page and comes back to
-   * /social, where `finishRedirect` completes it.
+   * Google / Apple. iPhone and iPad use Apple's own sheet; Android and iOS use Google's own sheet
+   * when the client IDs are set. Everything else goes through Supabase OAuth: in a browser sheet in
+   * the app, and on the web by leaving the page and coming back to /social, where
+   * `finishRedirect` completes it.
    */
-  async social(provider: Provider): Promise<SignedIn | 'redirecting'> {
+  social(provider: Provider): Promise<SignedIn | 'redirecting'> {
     if (USE_MOCKS) return api.socialSignIn({ provider, idToken: `mock-${provider}-token` });
-    const settings = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
-      .then((r) => r.json() as Promise<{ external?: Record<string, boolean> }>)
-      .catch(() => null);
-    if (settings && !settings.external?.[provider])
-      throw new ApiError(
-        503,
-        i18n.t('auth:errors.providerDisabled', { provider: PROVIDER_NAME[provider] }),
-        'provider-disabled',
-      );
-
-    if (Platform.OS === 'web') {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${window.location.origin}/social?provider=${provider}` },
-      });
-      if (error) throw friendly(error);
-      return 'redirecting';
-    }
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: nativeRedirect(provider), skipBrowserRedirect: true },
-    });
-    if (error || !data.url)
-      throw friendly(error ?? new Error(i18n.t('auth:errors.providerStart', { provider: PROVIDER_NAME[provider] })));
-    await completeInBrowser(data.url, provider);
-    return profile();
+    return (inFlight[provider] ??= startSocial(provider).finally(() => delete inFlight[provider]));
   },
 
   /** Web: after Google / Apple sends the browser back, finish signing in (or report why it failed). */
@@ -213,6 +273,7 @@ export const auth = {
 
   async signOut() {
     if (USE_MOCKS) return;
+    await googleSignOut().catch(() => {});
     await supabase.auth.signOut({ scope: 'local' });
   },
 

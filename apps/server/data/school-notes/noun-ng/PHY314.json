@@ -1,0 +1,100 @@
+{
+ "code": "PHY314",
+ "school": "noun-ng",
+ "title": "Nurimal Computations",
+ "summary": "PHY314: Numerical Computations introduces the numerical methods used to solve mathematical problems that arise in physics and engineering when exact analytical solutions are impractical. It covers error analysis, root finding, interpolation, numerical differentiation and integration, and the solution of linear systems and ordinary differential equations. The course matters because real physical models — from circuit behaviour to heat flow — usually require approximate computation, and students must understand both how the methods work and how reliable their answers are.",
+ "keyTopics": [
+  {
+   "title": "Errors, Number Representation and Stability",
+   "notes": "Numerical work is never exact. Two error sources dominate: **round-off error**, from representing real numbers in a finite number of digits, and **truncation error**, from replacing an exact mathematical process (like an infinite series) with a finite approximation.\n\nA floating-point number is stored as sign, mantissa and exponent, so it has limited **significant figures**. Subtracting two nearly equal numbers causes **loss of significance** (catastrophic cancellation): for example, computing 1.000001 - 1.000000 in a system keeping only six digits gives 0.000001 with almost no correct digits.\n\nKey measures:\n- **Absolute error** = |true value - approximate value|\n- **Relative error** = absolute error / |true value|\n\n**Convergence** means successive approximations approach the true answer; **stability** means small input errors produce small output errors. An algorithm can converge but be unstable, or be stable but converge slowly. Always report results with sensible significant figures rather than every digit a computer prints. Example: measuring g as 9.81 m/s^2 against an accepted 9.79 m/s^2 gives absolute error 0.02 and relative error about 0.2%."
+  },
+  {
+   "title": "Solution of Nonlinear Equations",
+   "notes": "Many physics problems reduce to finding x such that f(x) = 0, where no algebraic formula exists. Numerical **root-finding** methods generate a sequence approaching the root.\n\n**Bisection method**: if f is continuous and f(a) and f(b) have opposite signs, a root lies in [a, b]. Evaluate the midpoint, keep the half-interval containing the sign change, and repeat. It always converges but slowly (halving the interval each step).\n\n**Newton-Raphson method**: use the tangent line, x(n+1) = x(n) - f(x(n)) / f'(x(n)). It converges quadratically near a simple root but needs the derivative and can fail if f'(x) is near zero or the starting guess is poor.\n\n**Secant method** replaces the derivative with a finite difference, avoiding calculus at the cost of slightly slower convergence.\n\nExample: to find the root of f(x) = x^2 - 2 (that is, sqrt(2)), start with x0 = 1. Newton-Raphson gives x1 = 1 - (-1)/2 = 1.5, then x2 = 1.5 - 0.25/3 = 1.4167, rapidly approaching 1.41421. Stopping criteria are usually |f(x)| below a tolerance or |x(n+1) - x(n)| below a tolerance."
+  },
+  {
+   "title": "Interpolation and Curve Fitting",
+   "notes": "Given a set of data points, **interpolation** constructs a function passing exactly through them; **curve fitting** finds a simpler function that passes close to them.\n\n**Lagrange interpolation** writes the polynomial through n+1 points as a sum of basis polynomials, each equal to 1 at one node and 0 at the others. **Newton's divided-difference** form is algebraically equivalent but easier to extend with new points.\n\n**Linear interpolation** between two neighbouring points is the simplest and most common practical tool: y = y1 + (x - x1)(y2 - y1)/(x2 - x1).\n\nWarnings:\n- High-degree polynomial interpolation can oscillate wildly between points (**Runge's phenomenon**).\n- Extrapolating beyond the data range is unreliable.\n\nFor noisy experimental data, **least squares** fitting minimises the sum of squared residuals. A straight-line fit y = mx + c has slope m = [n*sum(xy) - sum(x)*sum(y)] / [n*sum(x^2) - (sum(x))^2].\n\nExample: calibrating a thermometer with readings at 0, 20 and 40 degrees Celsius, linear interpolation estimates the value at 30 degrees as the average of the 20 and 40 degree readings."
+  },
+  {
+   "title": "Numerical Differentiation and Integration",
+   "notes": "Derivatives and integrals are approximated from discrete values or by evaluating a function at chosen points.\n\n**Differentiation** uses finite differences:\n- Forward: f'(x) approx [f(x+h) - f(x)] / h\n- Central: f'(x) approx [f(x+h) - f(x-h)] / (2h)\n\nThe central difference is more accurate because its truncation error is of order h^2 rather than h. However, making h too small amplifies round-off error, so there is an optimum step size.\n\n**Integration** (quadrature) methods:\n- **Trapezoidal rule**: approximate the area by trapezia; for one interval, integral approx (h/2)[f(a) + f(b)]. Error is of order h^2 per interval.\n- **Simpson's 1/3 rule**: fits a parabola through three points; integral approx (h/3)[f(a) + 4f(mid) + f(b)]. It is exact for cubics and much more accurate than the trapezoidal rule for smooth functions.\n\nExample: estimating the integral of f(x) = x^2 from 0 to 2 with h = 1. Simpson's rule gives (1/3)[0 + 4(1) + 4] = 8/3 = 2.667, close to the exact 8/3, while the single trapezium gives (1/2)[0 + 4] = 2, which is noticeably low."
+  },
+  {
+   "title": "Linear Systems and Ordinary Differential Equations",
+   "notes": "Physical problems often produce systems of linear equations Ax = b, solved numerically.\n\n**Direct methods**: **Gaussian elimination** with partial pivoting reduces A to upper triangular form, then back-substitution gives x. **LU decomposition** factors A = LU once so many right-hand sides can be solved cheaply.\n\n**Iterative methods**: **Jacobi** and **Gauss-Seidel** update each variable from the others repeatedly. They suit large sparse systems and converge when the matrix is **diagonally dominant** (each diagonal entry exceeds the sum of the other entries in its row).\n\nFor **ordinary differential equations** dy/dx = f(x, y), **Euler's method** steps y(n+1) = y(n) + h*f(x(n), y(n)). It is simple but first-order accurate. The **modified Euler (midpoint)** and **Runge-Kutta** methods take extra evaluations per step for much better accuracy.\n\nExample: for dy/dx = y with y(0) = 1 and h = 0.1, Euler gives y(0.1) = 1 + 0.1(1) = 1.1, whereas the exact value is about 1.105; halving h roughly halves the error, showing first-order convergence."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A quantity is measured as 9.81 while the accepted value is 9.79. What is the relative error?",
+   "options": [
+    "About 20%",
+    "About 2%",
+    "About 0.02%",
+    "About 0.2%"
+   ],
+   "answer": 3,
+   "why": "Absolute error is 0.02, and dividing by 9.79 gives roughly 0.002, which is about 0.2%."
+  },
+  {
+   "q": "Which property must hold for the bisection method to be guaranteed to find a root in an interval [a, b]?",
+   "options": [
+    "The interval must be smaller than one unit",
+    "The function must be a polynomial of degree two",
+    "The function must be continuous with opposite signs at a and b",
+    "The derivative must be known at every point"
+   ],
+   "answer": 2,
+   "why": "Bisection relies on the intermediate value theorem: a continuous function changing sign across the interval must cross zero somewhere inside."
+  },
+  {
+   "q": "Using Newton-Raphson on f(x) = x^2 - 2 with x0 = 1, what is x1?",
+   "options": [
+    "1.0",
+    "1.25",
+    "2.0",
+    "1.5"
+   ],
+   "answer": 3,
+   "why": "The formula gives x1 = 1 - (1 - 2)/(2) = 1 + 0.5 = 1.5."
+  },
+  {
+   "q": "Why is the central difference usually preferred to the forward difference for estimating a derivative?",
+   "options": [
+    "It never suffers from round-off error",
+    "It requires no function evaluations",
+    "Its truncation error is of order h squared rather than h",
+    "It works only for linear functions"
+   ],
+   "answer": 2,
+   "why": "The symmetric stencil cancels the first-order error term, leaving an error proportional to h^2, so it is more accurate for the same step size."
+  },
+  {
+   "q": "Simpson's 1/3 rule applied to f(x) = x^2 on [0, 2] with h = 1 gives which value?",
+   "options": [
+    "2",
+    "16/3",
+    "4",
+    "8/3"
+   ],
+   "answer": 3,
+   "why": "The rule gives (1/3)[f(0) + 4f(1) + f(2)] = (1/3)[0 + 4 + 4] = 8/3, matching the exact integral."
+  },
+  {
+   "q": "For which type of matrix are Jacobi and Gauss-Seidel iterations guaranteed to converge?",
+   "options": [
+    "A diagonally dominant matrix",
+    "Any singular matrix",
+    "A matrix with a zero diagonal",
+    "A matrix with all entries equal"
+   ],
+   "answer": 0,
+   "why": "Diagonal dominance ensures the iteration contracts the error toward the solution; a zero diagonal also breaks the update formulas themselves."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "CS2203",
+ "school": "uopeople-us",
+ "title": "Databases 1",
+ "summary": "CS2203 introduces the core ideas behind database systems: how data is modeled and designed, the relational theory that makes tables reliable, and the SQL used to define and query them. It matters because almost every application, from banking to mobile money to university records, depends on well-structured databases that store data accurately and answer queries efficiently.",
+ "keyTopics": [
+  {
+   "title": "Database Modeling",
+   "notes": "A **data model** is a way of describing the structure of data, its relationships, and the constraints that keep it consistent. Modeling happens before any table is created: you study the real-world situation and represent it abstractly so that the database can hold it correctly.\n\nThe most common model at this level is the **Entity-Relationship (ER) model**. Its building blocks are:\n\n- **Entity**: a thing we store data about, such as Student, Course, or Account. An entity type has **attributes** (Student has student_id, name, date_of_birth).\n- **Relationship**: an association between entities, such as a Student *enrolls in* a Course. Relationships have **cardinality**: one-to-one, one-to-many, or many-to-many.\n- **Key attribute**: an attribute that uniquely identifies each entity instance, such as student_id.\n\nExample: a Nigerian mobile-money service needs to record customers, wallets, and transactions. A customer may own several wallets (one-to-many), and a wallet has many transactions (one-to-many). Drawing this as an ER diagram shows the entities, their attributes, and the cardinalities before any SQL is written. Good modeling catches problems early, such as a many-to-many relationship that will later need a linking table."
+  },
+  {
+   "title": "Database Design",
+   "notes": "**Database design** turns a conceptual model into a concrete schema: which tables exist, which columns each has, what the primary and foreign keys are, and what constraints apply. The central goal is to avoid **redundancy** (the same fact stored many times) and the **anomalies** it causes: update anomalies, insertion anomalies, and deletion anomalies.\n\nThe main tool is **normalization**, a step-by-step process of organizing attributes into tables:\n\n- **1NF**: every column holds atomic values; no repeating groups.\n- **2NF**: 1NF plus no **partial dependency** — a non-key attribute must not depend on only part of a composite primary key.\n- **3NF**: 2NF plus no **transitive dependency** — a non-key attribute must not depend on another non-key attribute.\n\nExample: in a table (student_id, course_id, course_title), course_title depends only on course_id, part of the key, so it violates 2NF. Splitting into Enrollments(student_id, course_id) and Courses(course_id, course_title) removes the redundancy: a course title is stored once, so renaming a course updates one row instead of hundreds. Design also covers choosing keys, enforcing referential integrity, and deciding data types."
+  },
+  {
+   "title": "Relational Theory",
+   "notes": "The **relational model**, formalized by E. F. Codd, represents data as **relations** (tables): a set of **tuples** (rows) over a set of **attributes** (columns). Each attribute has a **domain**, the set of allowed values. Because a relation is a set, duplicate rows are not allowed, and row order is irrelevant.\n\nKey concepts:\n\n- **Superkey**: any set of attributes that uniquely identifies a tuple. A **candidate key** is a minimal superkey; one candidate key is chosen as the **primary key**. A **foreign key** is an attribute (or set) that references a primary key in another relation, enforcing **referential integrity**.\n- **Relational algebra** is the formal query language: operations include selection (filter rows), projection (choose columns), union, set difference, Cartesian product, and join. SQL is built on these ideas.\n- **Functional dependency**: X -> Y means each value of X determines exactly one value of Y. This notion underlies normalization and keys.\n\nExample: in a relation Enrolled(student_id, course_id, grade), the pair (student_id, course_id) is a candidate key because no student takes the same course twice with different grades; grade alone is not a key. Relational theory explains why such keys keep the data unambiguous."
+  },
+  {
+   "title": "Structured Query Language (SQL)",
+   "notes": "**SQL** is the standard language for defining, manipulating, and querying relational databases. It has several parts: **DDL** (data definition: CREATE, ALTER, DROP), **DML** (data manipulation: INSERT, UPDATE, DELETE, SELECT), and **DCL** (data control: GRANT, REVOKE).\n\nA typical query has the form:\n\nSELECT columns FROM table WHERE condition GROUP BY columns HAVING condition ORDER BY columns;\n\nThe logical order of evaluation is FROM, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY. **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) summarize groups. **Joins** combine rows from two tables, usually on a foreign-key/primary-key match; an INNER JOIN keeps only matching rows, while a LEFT JOIN also keeps unmatched rows from the left table with NULLs.\n\nExample: a Lagos retail chain wants total sales per product for 2024:\n\nSELECT product_id, SUM(amount) FROM sales WHERE sale_date >= '2024-01-01' GROUP BY product_id;\n\nThis filters rows with WHERE, groups them by product, and sums each group. Constraints such as PRIMARY KEY, FOREIGN KEY, UNIQUE, and NOT NULL are also declared in DDL and protect data integrity."
+  },
+  {
+   "title": "Database Implementation",
+   "notes": "**Implementation** means taking a designed schema and making it a working database: creating tables with the right data types and constraints, loading data, writing queries and views, and controlling access. A **DBMS** (database management system) such as PostgreSQL, MySQL, or Oracle manages storage, concurrency, recovery, and security.\n\nPractical implementation concerns:\n\n- **Data types**: choose INTEGER for whole numbers, VARCHAR for variable-length text, DATE for dates, and DECIMAL for exact money amounts (never floating point for currency).\n- **Constraints**: PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, and CHECK enforce rules at the database level, so bad data is rejected even if an application has a bug.\n- **Indexes**: a structure that speeds up lookups on a column, at the cost of extra storage and slower inserts. Index foreign keys and frequently filtered columns.\n- **Views**: saved queries that present a simplified or restricted picture of the data.\n- **Transactions**: groups of operations that either all succeed or all fail (**ACID**: atomicity, consistency, isolation, durability), essential for money transfers.\n\nExample: a Kenyan savings app creates a table Accounts(account_id INTEGER PRIMARY KEY, owner VARCHAR(100) NOT NULL, balance DECIMAL(12,2)); a transfer is wrapped in a transaction so that debiting one account and crediting another cannot half-complete."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In an ER model, what does a one-to-many relationship between Customer and Wallet mean?",
+   "options": [
+    "Every customer must own at least two wallets",
+    "Each wallet belongs to exactly one customer, while a customer may own many wallets",
+    "Customers and wallets are the same entity type",
+    "Each customer owns exactly one wallet, while a wallet may belong to many customers"
+   ],
+   "answer": 1,
+   "why": "One-to-many means one customer can be linked to many wallets, but each wallet links back to only one customer."
+  },
+  {
+   "q": "A table has columns (student_id, course_id, course_title) with primary key (student_id, course_id). Why does it violate 2NF?",
+   "options": [
+    "course_title depends on course_id, which is only part of the composite key",
+    "student_id is not unique on its own",
+    "The table contains duplicate rows",
+    "course_title is stored as a text value"
+   ],
+   "answer": 0,
+   "why": "2NF forbids a non-key attribute from depending on only part of a composite primary key, and course_title depends on course_id alone."
+  },
+  {
+   "q": "Which statement about candidate keys is correct?",
+   "options": [
+    "A candidate key may contain duplicate values",
+    "Every table must have at least two candidate keys",
+    "A candidate key must include all attributes of the relation",
+    "A candidate key is a minimal superkey that uniquely identifies each tuple"
+   ],
+   "answer": 3,
+   "why": "A candidate key is defined as a superkey with no redundant attributes, so it is minimal and unique for each tuple."
+  },
+  {
+   "q": "Which SQL clause filters individual rows before grouping occurs?",
+   "options": [
+    "ORDER BY",
+    "GROUP BY",
+    "HAVING",
+    "WHERE"
+   ],
+   "answer": 3,
+   "why": "WHERE filters rows before grouping, while HAVING filters groups after GROUP BY."
+  },
+  {
+   "q": "A query must return every customer, including those with no orders, plus their order totals. Which join is appropriate?",
+   "options": [
+    "LEFT JOIN from customers to orders",
+    "CROSS JOIN between customers and orders",
+    "INNER JOIN from customers to orders",
+    "RIGHT JOIN from orders to customers"
+   ],
+   "answer": 0,
+   "why": "A LEFT JOIN keeps all rows from the left table (customers) even when no matching order exists, filling missing values with NULL."
+  },
+  {
+   "q": "Why is a money transfer between two accounts wrapped in a transaction?",
+   "options": [
+    "To make the transfer run faster than a single statement",
+    "To allow duplicate rows in the accounts table",
+    "So that the debit and credit either both succeed or both fail, preserving consistency",
+    "To avoid declaring a primary key on the accounts table"
+   ],
+   "answer": 2,
+   "why": "Transactions provide atomicity, so a partial transfer cannot leave one account debited without the other credited."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

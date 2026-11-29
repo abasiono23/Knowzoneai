@@ -89,7 +89,7 @@ export default function SubscriptionExpiredScreen() {
         }}
       />
       <Button variant="secondary" title={t('actions.seeAllPlans')} onPress={() => router.push('/billing')} />
-      <Button variant="ghost" title={t('expired.continueFree')} onPress={() => router.dismissTo('/home')} />
+      <Button variant="ghost" title={t('expired.continueFree')} onPress={() => router.dismissTo('/')} />
     </Screen>
   );
 }

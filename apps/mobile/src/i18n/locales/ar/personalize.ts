@@ -22,12 +22,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'أيّ مما يلي يصفك أكثر يا {{name}}؟',
     subtitle: 'سنشكّل دروسك وامتحاناتك وأهدافك بناءً على ذلك.',
   },
-  age: {
-    title: 'كم عمرك؟',
-    subtitle: 'هذا يُبقي محتواك مناسبًا لعمرك. لا نعرض عمرك لأي أحد أبدًا.',
-    under13Notice:
-      'سنطلب من أحد والديك أو وليّ أمرك تأكيد حسابك، وسنُبقي ميزات المحادثة والمشاركة متوقفة حتى يفعل ذلك.',
-  },
   education: {
     title: 'ما مستواك الدراسي؟',
     titleWorking: 'ما أعلى مستوى تعليمي وصلت إليه؟',
@@ -139,7 +133,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'أنا',
       teacherRole: 'دور التدريس',
       teachLevels: 'الطلاب',
-      age: 'الفئة العمرية',
       education: 'المستوى',
       region: 'بلد الدراسة',
       pathway: 'المسار',
@@ -272,6 +265,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'انتقل إلى لوحة التحكم',
   },
   teacherRole: {
+    school: 'المدرسة أو المؤسسة (اختياري)',
+    schoolPlaceholder: 'مثلًا: Unity College، إبادان',
     title: 'كيف تدرّس؟',
     subtitle: 'سنجهّز الفصول والتقارير والأدوات بما يناسب طريقة عملك.',
   },
@@ -324,14 +319,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'تجهيز الطلاب للامتحانات',
     grading: 'قضاء وقت أقل في التصحيح',
     parents: 'مشاركة التقدّم مع أولياء الأمور',
-  },
-  ageGroups: {
-    'under-13': 'أقل من 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

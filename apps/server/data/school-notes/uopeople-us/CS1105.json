@@ -1,0 +1,100 @@
+{
+ "code": "CS1105",
+ "school": "uopeople-us",
+ "title": "Digital Electronics & Computer Architecture",
+ "summary": "This course introduces the digital foundations of computing: how numbers are represented in binary and other bases, how logic gates implement Boolean functions, and how combinational and sequential circuits combine into working hardware. It then builds upward to computer arithmetic, memory hierarchies, CPU design, and writing a simple assembler, so you understand both the hardware and the software bridge. These ideas matter because every program ultimately runs on circuits, and designers who understand both levels build faster, cheaper and more reliable systems.",
+ "keyTopics": [
+  {
+   "title": "Number Systems and Data Representation",
+   "notes": "Digital systems store everything as bits, so you must be fluent in **positional number systems**. In base b, a digit string d3 d2 d1 d0 has value d3*b^3 + d2*b^2 + d1*b^1 + d0*b^0. Binary (base 2) uses digits 0 and 1, octal uses 0-7, and hexadecimal uses 0-9 plus A-F, where A = 10 and F = 15.\n\nConversions:\n- Binary to decimal: add the place values of the 1 bits. Example: 1011 = 8 + 2 + 1 = 11.\n- Decimal to binary: repeatedly divide by 2 and read remainders upward.\n- Grouping bits: 4 bits make one hex digit, 3 bits make one octal digit, so hex is a compact way to write binary.\n\n**Unsigned** numbers represent only non-negative values. **Signed** numbers usually use **two's complement**: invert the bits and add 1 to negate a value. In 8 bits, 5 is 00000101 and -5 is 11111011. Two's complement makes subtraction the same circuit as addition, which is why hardware uses it. A fixed number of bits also means **overflow**: adding two large positive 8-bit numbers can wrap around into a negative result. **Character codes** such as ASCII map letters to bit patterns, so text is just numbers too."
+  },
+  {
+   "title": "Boolean Logic and Combinational Circuits",
+   "notes": "**Boolean algebra** works with two values, 0 and 1, using AND (product, written A*B or AB), OR (sum, A+B) and NOT (A'). Key identities include A + A' = 1, A*A' = 0, A + AB = A (absorption), and **De Morgan's laws**: (A+B)' = A'*B' and (AB)' = A' + B'. Truth tables list the output for every input combination, and any function can be written as a **sum of products** by OR-ing the rows where the output is 1.\n\n**Logic gates** implement these operations in hardware. A **combinational circuit** has outputs that depend only on the current inputs, with no memory. Examples:\n- A half adder computes sum = A XOR B and carry = AB; a full adder also accepts a carry-in, so full adders chain into a multi-bit adder.\n- A **multiplexer** selects one of several inputs using select lines; a decoder turns an n-bit code into one active output among 2^n.\n\n**Karnaugh maps** simplify expressions by grouping adjacent 1s in powers of two, reducing gate count. Combinational design follows a pattern: specify the truth table, derive and simplify the expression, then draw the gates. This is the level at which a hardware description language or an online simulator lets you build and test circuits before any chip exists."
+  },
+  {
+   "title": "Sequential Circuits and State",
+   "notes": "**Sequential circuits** have memory: their outputs depend on current inputs and on past inputs stored in **flip-flops**. A flip-flop holds one bit and changes only at a clock edge. The **D flip-flop** simply copies its input at the clock edge; the **JK flip-flop** can set, reset, hold or toggle. A **latch** is level-sensitive rather than edge-triggered.\n\n**Clocking** synchronizes everything. **Setup time** is how long data must be stable before the clock edge and **hold time** how long after it; violating either causes unreliable capture. **Registers** are groups of flip-flops storing a word, and a **counter** is a register wired to increment itself.\n\n**Finite state machines (FSMs)** are the standard design method. A **Moore machine** output depends only on state; a **Mealy machine** output depends on state and input. Design steps: draw the state diagram, build the state table, assign binary state codes, then derive next-state and output logic.\n\nConcrete example: a traffic-light controller cycles red, green, yellow on a timer. Each light phase is a state, the timer is the input, and the next-state logic advances the cycle. Sequential circuits are what let digital systems remember, count and follow procedures rather than just react."
+  },
+  {
+   "title": "Computer Arithmetic, Memory Hierarchies and CPU Design",
+   "notes": "**Computer arithmetic** builds on adders. Subtraction uses two's complement addition. Multiplication shifts and adds partial products, and division shifts and subtracts. **Floating point** represents numbers as sign, exponent and mantissa, giving a huge range at the cost of exactness: 0.1 cannot be stored exactly in binary floating point, so 0.1 + 0.2 is not exactly 0.3.\n\n**Memory hierarchies** exploit locality: small fast memory close to the CPU, large slow memory farther away. Registers sit inside the CPU, then **cache** (levels L1, L2, L3), then main memory (RAM), then disk or flash. **Temporal locality** means recently used data is likely reused; **spatial locality** means nearby addresses are likely used. A cache hit is fast, a miss fetches from the next level.\n\n**CPU design** has two classic styles. A **datapath** contains the ALU, registers and buses; the **control unit** directs it. A **single-cycle** CPU finishes one instruction per clock, so the clock must match the slowest instruction. **Pipelining** overlaps instruction stages (fetch, decode, execute, memory, write-back) for higher throughput, but hazards (data, control, structural) need forwarding or stalls. A Nigerian-made example: a low-cost single-board computer used in a Lagos coding school still relies on these same cache and pipeline principles."
+  },
+  {
+   "title": "Assembler Building and the Hardware-Software Bridge",
+   "notes": "An **assembler** translates assembly language into machine code. Assembly uses **mnemonics** like MOV, ADD and JMP plus symbolic labels, while machine code is the binary the CPU decodes. Building one from scratch teaches exactly how software meets hardware.\n\nA typical assembler makes two passes:\n- **Pass one** scans the source, records labels and their addresses in a symbol table, and strips comments and whitespace.\n- **Pass two** substitutes symbol values, encodes each instruction into its binary fields (opcode, registers, address), and writes the output.\n\nKey pieces include a **lexer** that splits text into tokens, a **parser** that recognizes instruction forms, and an **encoder** that maps fields to bits. **Symbol resolution** is why two passes are needed: a jump may target a label defined later in the file.\n\nExample: in a simple instruction set, ADD R1, R2 might encode as opcode 0001 followed by register fields. A branch to label LOOP becomes the numeric address of LOOP after pass one. Debugging tools like listing files show source next to generated code, which is invaluable when a program misbehaves. This topic ties the whole course together: you design the CPU, define its instruction set, then write the tool that produces code for it."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the decimal value of the binary number 1101?",
+   "options": [
+    "11",
+    "9",
+    "13",
+    "14"
+   ],
+   "answer": 2,
+   "why": "Add place values 8 + 4 + 0 + 1, which equals 13."
+  },
+  {
+   "q": "Why does computer hardware commonly use two's complement for signed integers?",
+   "options": [
+    "It lets a fixed number of bits represent infinitely large values",
+    "It removes the need for a carry bit in addition",
+    "It stores negative numbers as plain sign-and-magnitude for easier reading",
+    "It allows subtraction to be performed with the same adder circuit as addition"
+   ],
+   "answer": 3,
+   "why": "Negating and adding gives subtraction, so one adder handles both operations; the other claims are false."
+  },
+  {
+   "q": "Which statement correctly describes a combinational circuit?",
+   "options": [
+    "It must contain at least one flip-flop",
+    "It changes only at clock edges",
+    "Its outputs depend only on the current inputs",
+    "Its outputs depend on stored past inputs"
+   ],
+   "answer": 2,
+   "why": "Combinational logic has no memory, so outputs follow only present inputs; the others describe sequential behavior."
+  },
+  {
+   "q": "A D flip-flop is best described as a device that:",
+   "options": [
+    "captures and holds one bit at a clock edge",
+    "selects one of several data inputs",
+    "adds two bits and produces a carry",
+    "converts binary to hexadecimal"
+   ],
+   "answer": 0,
+   "why": "The D flip-flop stores the input value at the clock edge, providing one bit of memory."
+  },
+  {
+   "q": "A program repeatedly accesses the same small array in a loop. Which memory principle does a cache exploit here?",
+   "options": [
+    "Temporal locality, because recently used data is likely to be reused",
+    "Spatial locality, because only nearby addresses are ever accessed",
+    "Overflow, because values wrap around in fixed-width storage",
+    "De Morgan's law, because logic expressions simplify"
+   ],
+   "answer": 0,
+   "why": "Reusing the same data soon after it was accessed is temporal locality, which caches are designed to capture."
+  },
+  {
+   "q": "Why does a two-pass assembler record labels in a symbol table during the first pass?",
+   "options": [
+    "Machine code cannot contain numeric addresses at all",
+    "A jump may target a label defined later, so its address must be known before encoding",
+    "The first pass executes the program to check for runtime errors",
+    "Labels must be sorted alphabetically before machine code can be generated"
+   ],
+   "answer": 1,
+   "why": "Forward references mean label addresses are unknown until pass one scans the whole source, so pass two can substitute them."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

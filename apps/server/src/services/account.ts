@@ -41,6 +41,11 @@ export const AppSettings = z.object({
    * Settings saved before regions existed have none: those accounts are Nigeria, as they always were.
    */
   region: Region.default(DEFAULT_REGION),
+  /** "My school": a school from data/schools and, once chosen, the student's programme there. */
+  school: z
+    .object({ id: z.string().regex(/^[a-z0-9-]{2,60}$/), programme: z.string().max(80).optional() })
+    .nullable()
+    .optional(),
   privacy: z.object({
     profileVisibility: z.enum(['everyone', 'school', 'private']),
     personalisedRecommendations: z.boolean(),
@@ -57,6 +62,7 @@ export const SettingsPatch = z.object({
   reminders: AppSettings.shape.reminders.optional(),
   appLanguage: AppSettings.shape.appLanguage.optional(),
   region: Region.optional(),
+  school: AppSettings.shape.school,
   privacy: AppSettings.shape.privacy.partial().optional(),
 });
 

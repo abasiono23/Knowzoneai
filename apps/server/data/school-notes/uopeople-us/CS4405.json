@@ -1,0 +1,100 @@
+{
+ "code": "CS4405",
+ "school": "uopeople-us",
+ "title": "Mobile Applications",
+ "summary": "CS4405 examines how mobile applications are built on top of real-time operating systems and wireless networking, and how those pieces combine into complete information system applications. It matters because phones and embedded devices increasingly run software that must respond within strict time limits while staying connected over imperfect wireless links, which is exactly the situation for mobile money, health, and logistics apps across Africa and worldwide.",
+ "keyTopics": [
+  {
+   "title": "Real-Time Operating Systems: Concepts and Scheduling",
+   "notes": "A **real-time operating system (RTOS)** is an operating system designed so that the correctness of a computation depends not only on the result but also on the time at which the result is produced. A missed deadline is a failure, even if the answer is numerically right.\n\nRTOS designs are usually classified by the consequence of a missed deadline:\n\n- **Hard real-time**: a missed deadline can cause catastrophic failure (e.g., a pacemaker or an anti-lock brake controller).\n- **Firm real-time**: a late result is useless but not dangerous (e.g., a frame in a video stream).\n- **Soft real-time**: late results degrade quality but are still usable (e.g., touch feedback in a phone UI).\n\nKey mechanisms:\n\n- **Preemptive priority scheduling**: the highest-priority ready task always runs; a lower-priority task is interrupted immediately.\n- **Priority inversion** occurs when a high-priority task waits on a lock held by a low-priority task while a medium-priority task runs. **Priority inheritance** fixes this by temporarily raising the lock holder's priority.\n- **Bounded latency**: interrupt latency and context-switch time must be small and predictable, so RTOS kernels avoid unbounded operations.\n- **Deterministic memory**: many RTOS kernels avoid dynamic allocation at run time because heap fragmentation makes timing unpredictable.\n\nA useful timing check is **utilization**: for n periodic tasks with periods T_i and worst-case execution times C_i, the total load is U = sum(C_i / T_i). If U is at or below 1 under a suitable scheduling policy, deadlines can be met in the ideal case; rate-monotonic scheduling guarantees feasibility when U is below roughly 0.69 for many tasks.\n\nExample: a Lagos-based solar mini-grid controller runs an RTOS task every 20 ms to sample battery voltage and trip a relay; the task must finish well inside that period, so the designer measures worst-case execution time and keeps total utilization low."
+  },
+  {
+   "title": "Tasks, Interrupts and Concurrency in Mobile and Embedded Systems",
+   "notes": "Mobile and embedded software is **concurrent**: many activities appear to happen at once, but on a single core they are interleaved by a scheduler. Understanding the primitives prevents the classic bugs.\n\nCore building blocks:\n\n- **Threads/tasks** are independent flows of execution with their own stack; they share memory, so shared data needs protection.\n- **Interrupts** are hardware signals that suspend normal execution to run a short **interrupt service routine (ISR)**. ISRs must be fast; heavy work is deferred to a task.\n- **Semaphores** are counters used for signalling and mutual exclusion; a **mutex** is a lock with ownership, often with priority inheritance.\n- **Message queues** pass data between tasks without shared state, reducing race conditions.\n\nClassic hazards:\n\n- **Race conditions**: two tasks read-modify-write the same variable and one update is lost.\n- **Deadlock**: two tasks each hold one lock and wait for the other; it requires mutual exclusion, hold-and-wait, no preemption, and circular wait.\n- **Starvation**: a task never gets CPU time because higher-priority work always exists.\n\nA standard pattern is **producer–consumer**: an ISR or sensor task pushes readings into a queue, and a processing task drains it. This keeps the ISR short and lets the system absorb bursts.\n\nExample: a mobile health app paired with a Bluetooth glucose meter receives a reading in an interrupt context, posts it to a queue, and a worker task validates and stores it. If the worker and the UI both edited the same record without a mutex, a reading could be silently overwritten."
+  },
+  {
+   "title": "Wireless Networking Fundamentals for Mobile Apps",
+   "notes": "Mobile apps depend on **wireless networking**, where data travels over radio rather than cable. The physical layer modulates a carrier wave; the link layer coordinates access to the shared medium; higher layers route and deliver data.\n\nImportant ideas:\n\n- **Bands and channels**: Wi-Fi uses unlicensed bands (commonly 2.4 GHz and 5 GHz); cellular uses licensed bands managed by operators. Lower frequencies generally travel farther and penetrate walls better; higher frequencies allow more bandwidth over shorter range.\n- **Interference and contention**: because the medium is shared, devices use **carrier sense multiple access with collision avoidance (CSMA/CA)** in Wi-Fi — listen before transmitting and back off randomly after a collision.\n- **Hidden terminal problem**: two devices that cannot hear each other both transmit to one access point, causing collisions; request-to-send/clear-to-send handshakes mitigate this.\n- **Mobility and handover**: as a user moves, the device switches cells or access points; apps must tolerate brief disconnection and changing IP addresses.\n- **Latency vs bandwidth**: bandwidth is capacity; latency is delay. Interactive apps care about latency, bulk sync cares about bandwidth.\n\nKey metrics: throughput (bits per second), packet loss, jitter (variation in delay), and round-trip time. Real deployments are lossy, so protocols use acknowledgements and retransmission.\n\nExample: a delivery app in Nairobi tracks riders over cellular data. In dense traffic, handovers between cells and contention cause jitter and short outages, so the app buffers location points locally and uploads them in batches rather than streaming each one immediately."
+  },
+  {
+   "title": "Mobile Information System Applications and Architecture",
+   "notes": "An **information system application** collects, stores, processes, and presents data to support a task. A mobile information system adds constraints: intermittent connectivity, limited battery, small screens, and untrusted networks.\n\nTypical architecture:\n\n- **Client (mobile app)**: user interface, local cache, input validation.\n- **Network layer**: APIs over HTTPS; often a **REST** or GraphQL interface.\n- **Server and database**: business logic, persistence, authentication.\n- **External services**: payments, SMS gateways, maps.\n\nDesign concerns:\n\n- **Offline-first**: store data locally (e.g., SQLite) and synchronise when connected. Sync needs conflict resolution — last-write-wins is simple but can lose data; version vectors or timestamps detect conflicts.\n- **Idempotency**: retried requests must not duplicate effects, so operations carry unique IDs the server can deduplicate.\n- **Security**: TLS for transport, token-based authentication, and least-privilege access to data. Never trust client-side validation alone.\n- **Battery and data cost**: batch requests, compress payloads, and avoid polling; push notifications are cheaper than constant refresh.\n\nExample: a mobile money agent app in Kano records cash-in and cash-out transactions. Because network coverage is uneven, each transaction is written locally with a client-generated ID, queued, and sent when connectivity returns; the server uses that ID to reject duplicates, so a retry after a timeout cannot charge a customer twice."
+  },
+  {
+   "title": "Integrating Real-Time and Wireless Concerns in Mobile Apps",
+   "notes": "Real mobile systems combine RTOS-style timing guarantees with wireless unpredictability, and the design must handle both. This is where the three outline themes meet.\n\nWhere timing matters on mobile:\n\n- **Audio and video**: media pipelines need steady frame or sample delivery; jitter buffers smooth network variation.\n- **Sensor fusion**: accelerometer, gyroscope, and GPS samples must be timestamped and combined within bounded delays.\n- **Safety and control**: drones, robots, and vehicle systems run hard or firm real-time loops, often on a dedicated RTOS core while a richer OS handles the UI.\n\nWhere wireless matters:\n\n- **Adaptive behaviour**: when latency rises or packets drop, apps lower resolution, reduce sync frequency, or switch from streaming to store-and-forward.\n- **Quality of service**: traffic can be prioritised — control messages ahead of bulk uploads.\n- **Time synchronisation**: distributed devices need a shared clock (e.g., NTP-style sync) so that timestamps from different nodes can be ordered.\n\nA practical pattern is **decoupling**: a real-time acquisition task never blocks on the network. It writes to a buffer; a separate networking task drains the buffer and handles retries. This preserves deadlines even when the radio stalls.\n\nExample: a fleet of agricultural sensors in Kaduna samples soil moisture on a strict schedule. The sampling task runs on a deterministic loop and timestamps each reading; a lower-priority task uploads readings over a cellular link, retrying with backoff. If the network is down for hours, sampling continues and data is stored, so no measurement is lost and no deadline is missed."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a hard real-time system, a computation that produces the correct value after its deadline is best described as:",
+   "options": [
+    "A failure, because the deadline is part of correctness",
+    "A soft real-time success",
+    "Acceptable if the value is accurate",
+    "A scheduling anomaly with no consequence"
+   ],
+   "answer": 0,
+   "why": "In hard real-time systems correctness requires meeting the deadline, so a late result counts as a failure regardless of its value."
+  },
+  {
+   "q": "A high-priority task is blocked waiting for a mutex held by a low-priority task, while a medium-priority task runs. This situation is called:",
+   "options": [
+    "Deadlock",
+    "Priority inversion",
+    "Jitter",
+    "Starvation"
+   ],
+   "answer": 1,
+   "why": "The high-priority task is effectively held back by lower-priority work, which is the definition of priority inversion; priority inheritance is a common remedy."
+  },
+  {
+   "q": "Why do many RTOS kernels avoid dynamic memory allocation during normal operation?",
+   "options": [
+    "It increases available bandwidth",
+    "It prevents interrupts from occurring",
+    "Heap fragmentation makes timing unpredictable",
+    "Dynamic allocation consumes no memory"
+   ],
+   "answer": 2,
+   "why": "Fragmentation and allocator behaviour make allocation time variable, which conflicts with the need for bounded, predictable latency."
+  },
+  {
+   "q": "Two Wi-Fi devices that cannot hear each other both transmit to the same access point, causing collisions. This is known as:",
+   "options": [
+    "Jitter buffering",
+    "The handover problem",
+    "The hidden terminal problem",
+    "Priority inversion"
+   ],
+   "answer": 2,
+   "why": "Because each device senses an idle medium while the other is transmitting, collisions occur at the access point; RTS/CTS handshakes reduce this."
+  },
+  {
+   "q": "A mobile money app writes each transaction locally with a client-generated unique ID before sending it to the server. The main purpose of the ID is to:",
+   "options": [
+    "Reduce the app's battery consumption",
+    "Increase the wireless bandwidth available",
+    "Encrypt the transaction payload",
+    "Let the server detect and reject duplicate retried transactions"
+   ],
+   "answer": 3,
+   "why": "The unique ID supports idempotency, so a retry after a timeout cannot create a second charge for the same transaction."
+  },
+  {
+   "q": "An agricultural sensor network must keep sampling on a strict schedule even when the cellular link is down for hours. The best design is to:",
+   "options": [
+    "Increase sampling rate to compensate for lost uploads",
+    "Let the sampling task block on network retries",
+    "Run sampling in a deterministic task and buffer data for a separate upload task",
+    "Pause sampling until the network returns"
+   ],
+   "answer": 2,
+   "why": "Decoupling acquisition from networking preserves deadlines and prevents data loss, since the real-time task never waits on the radio."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

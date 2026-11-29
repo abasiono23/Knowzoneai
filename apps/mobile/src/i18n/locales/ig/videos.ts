@@ -478,6 +478,7 @@ const videos: Translation<typeof en> = {
       exam: 'Maka {{exams}}',
       cyber: 'Nchekwa ịntanetị',
       skills: 'Nkà ịmụ ihe',
+      courses: 'Kọọsụ mahadum',
     },
     start: 'Malite ihe ọmụmụ',
     loading: 'Ihe ọmụmụ na-ebudata…',
@@ -492,6 +493,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'Ị mere nke ọma. Nwaa ihe ọmụmụ ọzọ, ma ọ bụ jụọ Kora ihe ọ bụla na-edoghị gị anya.',
     moreLessons: 'Ihe ọmụmụ ndị ọzọ',
     lessonTag: 'Ihe ọmụmụ na Kora',
+    startHere: 'Malite ebe a',
+    searchCourses: 'Chọọ kọọsụ',
+    noCourse: 'Ọ dịghị kọọsụ dabara na “{{q}}”.',
   },
 };
 

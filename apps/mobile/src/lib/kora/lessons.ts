@@ -23,9 +23,11 @@ export type KoraLessonCard = {
   subject: string;
   /** "SAT", "GCSE", "JAMB · WAEC", "Cybersecurity", "Study skills": names, never translated. */
   label: string;
-  group: 'cyber' | 'skills' | 'exam' | 'future';
+  group: 'cyber' | 'skills' | 'exam' | 'future' | 'course';
   /** The Future skills subject it belongs to ("coding", "cybersecurity" ...): it is listed there too, with that subject's YouTube lessons. */
   skill?: string;
+  /** The university, polytechnic or college course it introduces (a course id from lib/books.ts): it is shown on that course's page. */
+  course?: string;
   /** The exams it is written for; none means it is for everyone. */
   exams: ExamId[];
   language: string;
@@ -94,6 +96,9 @@ export function lessonsForRegion(lessons: KoraLessonCard[], region: string): Kor
 
 /** A Future skills subject's Kora lessons, in teaching order. They are for everyone, whatever the region. */
 export const lessonsForSkill = (lessons: KoraLessonCard[], skill: string) => lessons.filter((l) => l.skill === skill);
+
+/** The lesson that introduces a university course, if there is one. */
+export const lessonForCourse = (lessons: KoraLessonCard[], course: string) => lessons.find((l) => l.course === course);
 
 /** "3 min" style length, rounded to the nearest half minute's whole number. */
 export const lessonMinutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));

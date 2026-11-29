@@ -1,0 +1,100 @@
+{
+ "code": "DAM212",
+ "school": "noun-ng",
+ "title": "Database Laboratory",
+ "summary": "DAM212: Database Laboratory is a practical, hands-on course that teaches students how to design, create, populate, query and maintain relational databases using a database management system such as MySQL or SQL Server. It builds the practical skills that support database theory: writing SQL, building tables with proper keys and constraints, and producing simple reports from data. The course matters because almost every real information system in banking, education, health and government depends on a well-built relational database, and employers expect graduates to be able to work with one confidently.",
+ "keyTopics": [
+  {
+   "title": "Relational Database Concepts and the DBMS Environment",
+   "notes": "A **relational database** stores data in **tables** (relations) made of **rows** (records/tuples) and **columns** (fields/attributes). Each table represents one entity, such as Students or Courses, and each row is one instance of that entity.\n\nKey terms you must know:\n- **Primary key**: a column (or set of columns) that uniquely identifies each row; it cannot be NULL and cannot repeat.\n- **Foreign key**: a column that refers to the primary key of another table, creating a **relationship** and enforcing **referential integrity**.\n- **Candidate key**: any column that could serve as primary key; one is chosen, the rest become **alternate keys**.\n- **NULL**: means unknown or not applicable, not zero and not blank.\n\nA **DBMS** (Database Management System) is the software that stores, manages and secures the data, e.g. MySQL, PostgreSQL, Oracle, SQL Server. A **database server** holds the data; a **client** (command line, workbench, or an application) sends SQL to it.\n\nExample: in a Nigerian university records system, a Students table has StudentID as primary key, and an Enrolments table stores StudentID and CourseCode as foreign keys pointing to Students and Courses. This prevents enrolling a student who does not exist."
+  },
+  {
+   "title": "Creating and Modifying Tables with SQL (DDL)",
+   "notes": "**DDL (Data Definition Language)** commands define and change the structure of the database. The main ones are CREATE, ALTER, DROP and TRUNCATE.\n\nCreating a table:\nCREATE TABLE Students (\n  StudentID CHAR(8) PRIMARY KEY,\n  FullName VARCHAR(60) NOT NULL,\n  State VARCHAR(20),\n  YearAdmitted INT\n);\n\nImportant **constraints**:\n- **NOT NULL** forces a value to be supplied.\n- **UNIQUE** forbids duplicate values.\n- **CHECK** restricts allowed values, e.g. CHECK (YearAdmitted >= 2000).\n- **DEFAULT** supplies a value when none is given.\n- **FOREIGN KEY ... REFERENCES** links to another table.\n\nALTER TABLE adds, removes or changes columns, e.g. ALTER TABLE Students ADD Email VARCHAR(50); DROP TABLE deletes the whole table; TRUNCATE removes all rows but keeps the structure.\n\nChoosing correct **data types** matters: INT for whole numbers, DECIMAL for money (never FLOAT for naira amounts, because of rounding), VARCHAR for variable text, DATE for dates. Example: a Fees table should use DECIMAL(10,2) for Amount so that 25000.50 is stored exactly."
+  },
+  {
+   "title": "Data Manipulation: INSERT, UPDATE, DELETE",
+   "notes": "**DML (Data Manipulation Language)** commands change the data inside tables: INSERT, UPDATE and DELETE.\n\nInserting rows:\nINSERT INTO Students (StudentID, FullName, State, YearAdmitted)\nVALUES ('NOU00123', 'Amina Bello', 'Kano', 2023);\n\nYou can insert several rows in one statement by separating value lists with commas. If column names are omitted, values must follow the table's column order exactly, which is risky and discouraged.\n\nUpdating rows:\nUPDATE Students SET State = 'Kaduna' WHERE StudentID = 'NOU00123';\n\nDeleting rows:\nDELETE FROM Students WHERE YearAdmitted < 2015;\n\n**The WHERE clause is critical.** Without WHERE, UPDATE changes every row and DELETE removes every row. Always test the WHERE clause with a SELECT first.\n\nA **transaction** groups statements so they succeed or fail together; COMMIT saves the changes and ROLLBACK undoes uncommitted ones. Foreign keys affect deletion: deleting a parent row that is still referenced by child rows is blocked unless you delete the children first or define ON DELETE CASCADE. Example: you cannot delete a Course row while Enrolments rows still refer to it."
+  },
+  {
+   "title": "Querying with SELECT: Filtering, Sorting and Functions",
+   "notes": "**SELECT** retrieves data. Basic form:\nSELECT columns FROM table WHERE condition ORDER BY column ASC|DESC;\n\nFiltering with **operators**: =, <>, >, <, >=, <=, BETWEEN, IN, LIKE, IS NULL. Combine conditions with AND, OR, NOT; use brackets to control precedence.\n- LIKE uses wildcards: 'A%' means starts with A, '%ade' means ends with ade, '_b%' means second character is b.\n- IS NULL tests for missing values; = NULL never works.\n\n**Sorting**: ORDER BY sorts results; ASC is ascending (default), DESC descending. You can sort by several columns.\n\n**Aggregate functions** summarise many rows into one value: COUNT, SUM, AVG, MIN, MAX. They ignore NULLs (except COUNT(*)).\n\n**GROUP BY** groups rows so aggregates apply per group, and **HAVING** filters those groups (WHERE filters rows before grouping).\n\nExample: to find the number of students per state:\nSELECT State, COUNT(*) AS NumStudents FROM Students GROUP BY State HAVING COUNT(*) > 10;\n\n**DISTINCT** removes duplicate rows from output. Aliases with AS rename columns in the result for readability."
+  },
+  {
+   "title": "Joins, Views and Basic Database Security",
+   "notes": "Real queries usually need data from more than one table, so you combine tables with **joins** using matching key columns.\n\n- **INNER JOIN**: returns only rows with matches in both tables.\n- **LEFT JOIN**: all rows from the left table plus matches from the right; unmatched right columns are NULL.\n- **RIGHT JOIN**: the reverse of LEFT JOIN.\n- **FULL OUTER JOIN**: all rows from both tables (not supported directly in MySQL).\n\nExample:\nSELECT s.FullName, c.CourseTitle\nFROM Students s\nINNER JOIN Enrolments e ON s.StudentID = e.StudentID\nINNER JOIN Courses c ON e.CourseCode = c.CourseCode;\n\nA **view** is a saved query that behaves like a virtual table:\nCREATE VIEW ScienceStudents AS SELECT * FROM Students WHERE Programme = 'Science';\nViews simplify repeated queries and can hide sensitive columns.\n\n**Security basics**: create separate **users** and grant only the privileges they need (GRANT SELECT ON db.* TO user; REVOKE ... removes them). Use strong passwords, back up regularly, and never store passwords in plain text; store a hash instead. This **principle of least privilege** limits damage if an account is compromised."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which column property guarantees that no two rows share the same value and that the value is never empty?",
+   "options": [
+    "Check constraint",
+    "Primary key",
+    "Default value",
+    "Foreign key"
+   ],
+   "answer": 1,
+   "why": "A primary key uniquely identifies each row and cannot contain NULL or duplicate values, while foreign keys only link to other tables."
+  },
+  {
+   "q": "A Fees table stores naira amounts. Which data type is most appropriate for the Amount column?",
+   "options": [
+    "FLOAT",
+    "VARCHAR(10)",
+    "DECIMAL(10,2)",
+    "DATE"
+   ],
+   "answer": 2,
+   "why": "DECIMAL stores exact values with a fixed number of decimal places, avoiding the rounding errors that FLOAT can introduce with money."
+  },
+  {
+   "q": "What happens if you run DELETE FROM Students; with no WHERE clause?",
+   "options": [
+    "The table itself is removed from the database",
+    "Every row in the table is deleted but the table structure remains",
+    "Only the first row is deleted",
+    "An error occurs because WHERE is required"
+   ],
+   "answer": 1,
+   "why": "Without a WHERE clause, DELETE applies to all rows; the table and its columns still exist, unlike DROP TABLE."
+  },
+  {
+   "q": "Which clause filters groups produced by GROUP BY?",
+   "options": [
+    "ORDER BY",
+    "WHERE",
+    "DISTINCT",
+    "HAVING"
+   ],
+   "answer": 3,
+   "why": "WHERE filters individual rows before grouping, whereas HAVING filters the grouped results after aggregation."
+  },
+  {
+   "q": "You want all students listed, including those who have not enrolled in any course, with NULL in the course columns for those students. Which join do you use?",
+   "options": [
+    "INNER JOIN",
+    "CROSS JOIN",
+    "LEFT JOIN from Students to Enrolments",
+    "RIGHT JOIN from Students to Enrolments"
+   ],
+   "answer": 2,
+   "why": "A LEFT JOIN keeps every row from the left table (Students) and fills unmatched right-side columns with NULL, which INNER JOIN would drop."
+  },
+  {
+   "q": "Which statement best applies the principle of least privilege?",
+   "options": [
+    "Sharing one administrator password among all staff",
+    "Giving a reporting user only SELECT permission on the tables they need",
+    "Granting every user full administrative rights so nobody is blocked",
+    "Storing user passwords in plain text for easy recovery"
+   ],
+   "answer": 1,
+   "why": "Least privilege means granting each user only the permissions required for their task, which limits the damage a compromised account can cause."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

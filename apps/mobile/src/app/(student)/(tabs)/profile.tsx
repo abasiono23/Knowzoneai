@@ -13,6 +13,7 @@ import { MONTHLY_CREDITS, PLANS } from '@/lib/billing/plans';
 import { useCourses } from '@/lib/courses/store';
 import { useLibrary } from '@/lib/library-store';
 import { useActivity } from '@/lib/rewards/activity';
+import { schoolHref, useMySchool } from '@/lib/schools';
 import { useSession } from '@/lib/session';
 import { useMaterials } from '@/lib/studio/store';
 import { useVideos } from '@/lib/videos/store';
@@ -39,6 +40,8 @@ export default function ProfileScreen() {
   const { materials } = useMaterials();
   const { generated } = useVideos();
   const { t } = useTranslation('settings');
+  const { t: tSchools } = useTranslation('schools');
+  const { mine: mySchool } = useMySchool();
   if (!user) return null;
 
   const invite = () =>
@@ -92,6 +95,14 @@ export default function ProfileScreen() {
       meta: t('profile.tiles.made', { count: videos }),
       href: '/me/videos',
       color: Colors.danger,
+    },
+    // The school the student chose in Schools, with their programme and course codes behind it.
+    {
+      icon: 'business',
+      label: tSchools('card.profile'),
+      meta: mySchool?.school?.short ?? tSchools('card.profileNone'),
+      href: mySchool?.school ? schoolHref(mySchool.school.id) : '/schools',
+      color: Colors.primary,
     },
     {
       icon: 'flag',

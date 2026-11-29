@@ -1,0 +1,100 @@
+{
+ "code": "LIS318",
+ "school": "noun-ng",
+ "title": "Database Design and Management",
+ "summary": "This course introduces the principles and practice of designing and managing relational databases, from requirements gathering and conceptual modelling through to normalisation, SQL implementation and day-to-day administration. It matters because almost every information system — library catalogues, bank records, hospital files, school registries — depends on well-structured data that can be stored, queried and protected reliably.",
+ "keyTopics": [
+  {
+   "title": "Database Concepts and the Database Environment",
+   "notes": "A **database** is an organised collection of related data stored so that it can be accessed, managed and updated efficiently. A **database management system (DBMS)** is the software that sits between users and the stored data, handling storage, retrieval, concurrency, security and recovery. Together, the database, the DBMS, the applications and the people who use and administer them form a **database system**.\n\nEarly data processing used separate **file-based systems**, where each application kept its own files. This caused problems: **data redundancy** (the same fact stored many times), **data inconsistency** (copies disagreeing), difficulty sharing data, and programs tightly coupled to file formats. The database approach centralises data and separates it from the programs that use it.\n\nKey advantages of the database approach include controlled redundancy, shared data, **data independence** (changing storage does not force changes to programs), integrity enforcement, backup and recovery, and centralised security.\n\nExample: a Nigerian university registry might keep student records in one database shared by admissions, examinations and the bursary, instead of three separate files that drift out of step. Roles include the **database administrator (DBA)**, who manages the system, **designers**, who model the data, **application developers**, and **end users**."
+  },
+  {
+   "title": "The Relational Model and Data Modelling",
+   "notes": "The **relational model**, proposed by E. F. Codd, represents data as **relations** (tables) made of **tuples** (rows) and **attributes** (columns). Each table has a **schema** naming its attributes and their domains. A **key** uniquely identifies rows: a **primary key** is the chosen unique identifier, a **candidate key** is any attribute set that could serve, and a **foreign key** in one table references a primary key in another, expressing relationships.\n\nDesign usually begins with **requirements collection** and a **conceptual model**, often an **entity–relationship (ER) diagram**. **Entities** are things about which we store data (Student, Course); **attributes** describe them; **relationships** link them, with **cardinality** (one-to-one, one-to-many, many-to-many) and optional **participation** constraints. ER diagrams are then mapped to tables, with many-to-many relationships becoming separate junction tables.\n\nExample: in a library system, a **Member** entity borrows many **Books**, and a book can be borrowed by many members over time, so a Loan table records member, book and dates, with foreign keys to both.\n\n**Integrity constraints** protect correctness: **entity integrity** (primary keys cannot be null) and **referential integrity** (a foreign key must match an existing primary key or be null)."
+  },
+  {
+   "title": "Normalisation and Logical Database Design",
+   "notes": "**Normalisation** is a step-by-step process of organising attributes into tables to reduce redundancy and avoid **update anomalies** — the insertion, deletion and modification problems that arise when one fact is stored in many places.\n\n- **First normal form (1NF):** all attributes hold atomic values; no repeating groups or multi-valued cells.\n- **Second normal form (2NF):** in 1NF and every non-key attribute depends on the whole primary key, not part of a composite key (removes partial dependencies).\n- **Third normal form (3NF):** in 2NF and no non-key attribute depends on another non-key attribute (removes transitive dependencies).\n- **Boyce–Codd normal form (BCNF):** a stricter version of 3NF dealing with certain overlapping candidate keys.\n\nA **functional dependency** X → Y means the value of X determines Y; normalisation works by examining these dependencies. **Decomposition** splits a badly structured table into smaller ones, and should be **lossless** (no information lost) and preferably **dependency-preserving**.\n\nExample: a table StudentCourse(StudentID, StudentName, CourseCode, CourseTitle, Lecturer) has redundancy because StudentName depends only on StudentID and CourseTitle only on CourseCode. Decomposing into Student, Course and Enrolment tables removes the repetition. Over-normalisation can hurt performance, so designers sometimes **denormalise** deliberately."
+  },
+  {
+   "title": "SQL and Physical Design",
+   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases, grouped into **DDL** (data definition: CREATE, ALTER, DROP), **DML** (data manipulation: SELECT, INSERT, UPDATE, DELETE) and **DCL** (data control: GRANT, REVOKE).\n\nA typical query: SELECT StudentName FROM Student WHERE Level = 300 ORDER BY StudentName; Joins combine tables through keys, for example SELECT s.StudentName, c.CourseTitle FROM Student s JOIN Enrolment e ON s.StudentID = e.StudentID JOIN Course c ON e.CourseCode = c.CourseCode. **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) with GROUP BY summarise data.\n\n**Physical design** decides how data is actually stored: file organisation, **indexes** to speed up searches on frequently queried columns, and storage allocation. Indexes trade faster reads for slower writes and extra space. **Views** are stored queries that present a tailored, often restricted, picture of the data.\n\nExample: a hospital records system might index PatientID and create a view exposing only appointment times to reception staff, hiding clinical notes. Good physical design balances query speed against storage and update cost."
+  },
+  {
+   "title": "Database Administration, Security and Transactions",
+   "notes": "The **database administrator (DBA)** keeps the database available, secure, fast and recoverable. Duties include installation and configuration, user account management, backup and recovery planning, performance tuning, and monitoring.\n\nA **transaction** is a logical unit of work that must satisfy the **ACID** properties: **Atomicity** (all or nothing), **Consistency** (moves the database from one valid state to another), **Isolation** (concurrent transactions do not interfere), and **Durability** (committed changes survive failure). The DBMS enforces these through mechanisms such as locking, logging and commit/rollback.\n\n**Concurrency control** prevents problems like lost updates and dirty reads when many users work at once. **Security** covers authentication (who you are), authorisation (what you may do, often via GRANT and REVOKE), and protection of data in transit and at rest. **Backup and recovery** strategies include full and incremental backups and transaction logs.\n\nExample: during course registration at a Nigerian university, thousands of students update records at once; transactions ensure a place is not double-allocated and that a failed payment does not leave a half-completed registration. The DBA also plans recovery so a power failure does not lose committed data."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which problem is most directly caused by storing the same fact in several separate files?",
+   "options": [
+    "Increased data independence",
+    "Data redundancy and possible inconsistency",
+    "Faster query processing",
+    "Improved referential integrity"
+   ],
+   "answer": 1,
+   "why": "Duplicating facts across files means updates must be made in several places, so copies can disagree, producing redundancy and inconsistency."
+  },
+  {
+   "q": "In the relational model, what does a foreign key do?",
+   "options": [
+    "It references a primary key in another table to express a relationship",
+    "It encrypts sensitive columns",
+    "It uniquely identifies each row of its own table",
+    "It stores aggregated results of queries"
+   ],
+   "answer": 0,
+   "why": "A foreign key holds values matching a primary key in another table, linking the two tables and supporting referential integrity."
+  },
+  {
+   "q": "A table is in 1NF but a non-key attribute depends on only part of a composite primary key. Which normal form does it violate?",
+   "options": [
+    "Boyce–Codd normal form",
+    "Third normal form",
+    "Second normal form",
+    "First normal form"
+   ],
+   "answer": 2,
+   "why": "Second normal form requires every non-key attribute to depend on the whole primary key, so partial dependency on part of a composite key breaks 2NF."
+  },
+  {
+   "q": "Which SQL statement belongs to data definition language (DDL)?",
+   "options": [
+    "CREATE TABLE",
+    "UPDATE",
+    "SELECT",
+    "INSERT"
+   ],
+   "answer": 0,
+   "why": "DDL defines and changes structures such as tables, and CREATE TABLE is a definition statement, while SELECT, INSERT and UPDATE manipulate data."
+  },
+  {
+   "q": "Why might a designer deliberately denormalise a database?",
+   "options": [
+    "To eliminate the need for primary keys",
+    "To guarantee referential integrity",
+    "To remove all functional dependencies",
+    "To improve read performance at the cost of some redundancy"
+   ],
+   "answer": 3,
+   "why": "Denormalisation reintroduces controlled redundancy, often to reduce costly joins and speed up frequent read queries."
+  },
+  {
+   "q": "A bank transfer debits one account and credits another, and either both steps happen or neither does. Which ACID property is this?",
+   "options": [
+    "Isolation",
+    "Consistency",
+    "Atomicity",
+    "Durability"
+   ],
+   "answer": 2,
+   "why": "Atomicity treats a transaction as all-or-nothing, so a partial transfer cannot be left in the database."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

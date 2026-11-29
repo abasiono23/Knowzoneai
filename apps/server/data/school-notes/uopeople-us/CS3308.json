@@ -1,0 +1,100 @@
+{
+ "code": "CS3308",
+ "school": "uopeople-us",
+ "title": "Information Retrieval",
+ "summary": "CS3308 examines how computer systems store, organise and retrieve unstructured digital information such as web pages and documents. It covers automatic index construction, retrieval models, textual representations, efficiency concerns, search engines, text classification and multilingual retrieval. These ideas matter because search underpins everything from library catalogues and e-commerce to research tools, and understanding the underlying algorithms helps build systems that return relevant results quickly across many languages.",
+ "keyTopics": [
+  {
+   "title": "Automatic Index Construction",
+   "notes": "An **index** is a data structure that maps terms to the places they occur, so a system can find relevant documents without scanning every one. Building it automatically means a program parses each document, extracts **tokens** (words or terms), normalises them, and records where each term appears.\n\nKey steps in the pipeline:\n- **Tokenisation**: split text into words, handling punctuation and numbers.\n- **Normalisation**: lowercase, remove accents, and apply **stemming** or **lemmatisation** so 'running' and 'runs' map to the same term.\n- **Stop-word removal**: drop very common words like 'the' and 'and' that carry little meaning.\n- **Postings lists**: for each term, store a list of document IDs (and sometimes positions) where it occurs.\n\nThe result is an **inverted index**: instead of document-to-words, it maps words-to-documents. For example, a Nigerian news archive indexing articles about 'Lagos' would keep a postings list of every article mentioning Lagos, so a query for Lagos is answered by looking up one list rather than reading thousands of articles. Indexes are usually stored on disk in sorted form and compressed to save space.\n\nWhy it matters: the index is what makes fast retrieval possible; a good construction pipeline determines both speed and the quality of matches later."
+  },
+  {
+   "title": "Retrieval Models",
+   "notes": "A **retrieval model** is the rule that decides how well a document matches a query and ranks results. Three classic families dominate.\n\n**Boolean model**: a document either matches or not, based on AND, OR and NOT. It is simple and precise but gives no ranking, so all matching documents look equally good.\n\n**Vector space model**: represent each document and the query as vectors of term weights, then measure similarity with **cosine similarity**: cos = (d . q) / (|d| |q|). Weights often use **tf-idf**: term frequency (how often a term appears) multiplied by inverse document frequency (how rare it is). Rare, informative terms get high weight; common terms get low weight.\n\n**Probabilistic models**, including **BM25**, estimate the probability that a document is relevant. BM25 balances term frequency, document length and term rarity and is a strong default in modern search engines.\n\nExample: searching a university portal for 'scholarship deadline'. A Boolean system returns every page containing both words; a tf-idf vector model ranks the page that repeats 'scholarship' and 'deadline' and is short and focused highest, which is usually what the user wants."
+  },
+  {
+   "title": "Textual Representations and Efficiency",
+   "notes": "Before retrieval, text must be turned into a machine-usable form. **Textual representation** covers tokenisation, normalisation, stemming and weighting, and also **feature representations** such as bag-of-words vectors, where each document is a sparse vector over the vocabulary.\n\nEfficiency is the other half of the problem. Real collections are huge, so systems must control time and space:\n- **Compression**: postings lists and dictionaries are compressed (for example, gap encoding of document IDs) to reduce disk use.\n- **Index organisation**: a single inverted index can be split into **shards** across machines, and queries are sent to all shards in parallel.\n- **Caching**: popular queries and their results are cached.\n- **Top-k retrieval**: algorithms such as **WAND** or **impact-ordered** processing skip documents that cannot enter the top results, avoiding full scoring of every candidate.\n- **Distributed search**: a broker combines ranked lists from many shards, often using rank fusion.\n\nExample: a search engine serving millions of Nigerian users cannot score every page for every query; it uses compressed indexes, sharding and early termination so results return in milliseconds. Efficiency work is what makes large-scale search practical without sacrificing too much relevance."
+  },
+  {
+   "title": "Search Engines",
+   "notes": "A **search engine** is a complete system that crawls, indexes, retrieves and ranks web content. Its main components:\n\n- **Crawler (spider)**: fetches pages by following links, respecting robots rules, and stores them.\n- **Indexer**: builds the inverted index from crawled pages, often removing duplicates and spam.\n- **Query processor**: parses the user's query, expands it (synonyms, spelling correction) and sends it to the index.\n- **Ranker**: scores candidates with a retrieval model plus signals such as link popularity (for example **PageRank**, which treats a link as a vote) and freshness.\n- **Result presentation**: shows snippets, titles and links, often with pagination.\n\nQuery processing also handles **boolean operators**, phrase queries (using positions in postings lists) and **query expansion** to improve recall.\n\nExample: a student searching 'NYSC registration' on a general engine expects the official portal near the top; the engine combines term matching with link authority and freshness so the current official page outranks old blog posts. Search engines are the practical face of information retrieval, combining indexing, modelling and efficiency into one pipeline."
+  },
+  {
+   "title": "Text Classification and Multilingual Retrieval",
+   "notes": "**Text classification** assigns predefined categories to documents, for example spam versus not-spam, or news topics such as politics, sport and business. A common pipeline: represent text as features (bag-of-words or tf-idf), train a classifier on labelled examples, then predict labels for new documents. Standard methods include **Naive Bayes**, **logistic regression**, **support vector machines** and, more recently, neural networks. Evaluation uses **precision** (of predicted positives, how many are correct) and **recall** (of true positives, how many were found), often combined as the F1 score.\n\nExample: a Nigerian bank could classify incoming customer messages into 'card issue', 'transfer problem' and 'account enquiry' to route them to the right team.\n\n**Multilingual retrieval** lets users search collections in languages other than the query language. Approaches include:\n- **Query translation**: translate the query into document languages.\n- **Document translation**: translate documents into the query language.\n- **Cross-language techniques** using multilingual embeddings or dictionaries.\n\nChallenges include translation ambiguity, different scripts, and languages with little training data, such as many African languages. Example: a user searching in English for health information should still find relevant pages written in Yoruba or Hausa, which requires cross-language matching rather than simple keyword overlap."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main purpose of an inverted index?",
+   "options": [
+    "To translate queries between languages",
+    "To store full copies of every document for display",
+    "To rank documents using link popularity",
+    "To map each term to the list of documents containing it"
+   ],
+   "answer": 3,
+   "why": "An inverted index reverses the document-to-term relationship, storing for each term a postings list of documents, which enables fast lookup instead of scanning all documents."
+  },
+  {
+   "q": "In the tf-idf weighting scheme, a term that appears in almost every document receives:",
+   "options": [
+    "A low weight because its inverse document frequency is small",
+    "A weight equal to the document length",
+    "A high weight because it appears often",
+    "Zero weight in every retrieval model"
+   ],
+   "answer": 0,
+   "why": "Inverse document frequency is small for terms found in many documents, so tf-idf down-weights common terms that are poor discriminators."
+  },
+  {
+   "q": "Which retrieval model returns documents with no ranking, only a match or no-match decision?",
+   "options": [
+    "BM25",
+    "Vector space model",
+    "Boolean model",
+    "Probabilistic model"
+   ],
+   "answer": 2,
+   "why": "The Boolean model applies AND, OR and NOT and treats all matching documents equally, producing no relevance ranking."
+  },
+  {
+   "q": "A search system splits its index across several machines and sends each query to all of them. This technique is called:",
+   "options": [
+    "Sharding",
+    "Lemmatisation",
+    "Tokenisation",
+    "Stemming"
+   ],
+   "answer": 0,
+   "why": "Sharding partitions the index across machines so queries can be processed in parallel, improving efficiency on large collections."
+  },
+  {
+   "q": "A classifier is evaluated on 100 predicted 'spam' messages, of which 80 are truly spam. Which measure is 0.8?",
+   "options": [
+    "F1 score",
+    "Recall",
+    "Precision",
+    "Document frequency"
+   ],
+   "answer": 2,
+   "why": "Precision is the fraction of predicted positives that are correct, here 80 out of 100, giving 0.8."
+  },
+  {
+   "q": "Which approach to multilingual retrieval translates the user's query into the languages of the document collection?",
+   "options": [
+    "Stemming",
+    "Query translation",
+    "Document translation",
+    "PageRank"
+   ],
+   "answer": 1,
+   "why": "Query translation converts the query into document languages so it can be matched against indexes in those languages, one standard cross-language strategy."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

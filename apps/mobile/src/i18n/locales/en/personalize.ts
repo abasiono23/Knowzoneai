@@ -20,12 +20,6 @@ const personalize = {
     titleNamed: 'Which best describes you, {{name}}?',
     subtitle: 'We’ll shape your lessons, exams and goals around this.',
   },
-  age: {
-    title: 'How old are you?',
-    subtitle: 'This keeps your content age-appropriate. We never show your age to anyone.',
-    under13Notice:
-      'We’ll ask a parent or guardian to confirm your account, and keep chat and sharing features off until they do.',
-  },
   education: {
     title: 'What level are you at?',
     titleWorking: 'What’s your highest level of education?',
@@ -117,7 +111,6 @@ const personalize = {
       learnerType: 'I am a',
       teacherRole: 'Teaching role',
       teachLevels: 'Students',
-      age: 'Age group',
       education: 'Level',
       region: 'Study region',
       pathway: 'Pathway',
@@ -239,6 +232,8 @@ const personalize = {
     dashboard: 'Go to my dashboard',
   },
   teacherRole: {
+    school: 'School or organisation (optional)',
+    schoolPlaceholder: 'e.g. Unity College, Ibadan',
     title: 'How do you teach?',
     subtitle: 'We’ll set up classes, reports and tools that fit the way you work.',
   },
@@ -292,14 +287,6 @@ const personalize = {
     'exam-ready': 'Get students exam-ready',
     grading: 'Spend less time marking',
     parents: 'Share progress with parents',
-  },
-  ageGroups: {
-    'under-13': 'Under 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

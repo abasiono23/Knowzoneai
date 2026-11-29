@@ -1,0 +1,100 @@
+{
+ "code": "CIT236",
+ "school": "noun-ng",
+ "title": "Analog and Digital Electronics",
+ "summary": "This course introduces the physical devices and circuit techniques that underpin modern electronics, from bipolar and field-effect transistors to operational amplifiers and digital logic. You learn how to bias transistors, analyse small-signal amplifiers, design power supplies and regulators, and simplify logic circuits with Boolean algebra and Karnaugh maps. These skills matter because almost every electronic system — radios, phones, inverters, solar charge controllers and computers — is built from these building blocks.",
+ "keyTopics": [
+  {
+   "title": "Bipolar Junction Transistor Biasing and Load Lines",
+   "notes": "A **bipolar junction transistor (BJT)** has three terminals — emitter, base and collector — and two junctions. In the active region the base-emitter junction is forward biased and the base-collector junction reverse biased, giving collector current I_C = beta x I_B, where **beta** is the DC current gain. Because beta varies widely between devices and with temperature, the circuit must be **biased** so the operating point (Q-point) stays stable.\n\n**Common-emitter bias** uses a base resistor from V_CC to the base and a collector resistor R_C. The DC load line is drawn on the output characteristics: it runs from V_CE = V_CC (when I_C = 0) to I_C = V_CC / R_C (when V_CE = 0). The Q-point is where the load line crosses the characteristic curve for the chosen I_B.\n\n- **Voltage-divider bias** (R1, R2 at the base plus an emitter resistor R_E) is preferred because the base voltage is fixed by the divider, making I_C almost independent of beta.\n- **Emitter resistor** provides negative feedback: if I_C rises, V_E rises, V_BE falls and I_C is pulled back.\n\nExample: a 12 V supply with R_C = 2.2 kOhm gives a load-line intercept of about 5.5 mA; the designer picks I_B so the Q-point sits near the middle of the line for maximum swing."
+  },
+  {
+   "title": "Small-Signal Amplifiers and Hybrid Parameters",
+   "notes": "Once biased, the transistor amplifies a small AC signal superimposed on the DC operating point. We replace the transistor by a **small-signal model** valid around the Q-point. The **hybrid (h) parameters** describe this two-port network:\n\n- **h_ie** — input impedance (about beta x r_e, typically 1–2 kOhm)\n- **h_fe** — forward current gain (same as beta, e.g. 100)\n- **h_re** — reverse voltage feedback ratio (very small, often neglected)\n- **h_oe** — output admittance (very small, often neglected)\n\nFor a common-emitter amplifier the key results are: current gain A_i = -h_fe / (1 + h_oe R_L), voltage gain A_v = -h_fe R_L / h_ie, input resistance R_in = h_ie, and output resistance R_out = 1 / h_oe. The minus sign means the output is **180 degrees out of phase** with the input.\n\nA **single-stage amplifier** analysis combines the biasing resistors with these h-parameter formulas to find overall gain, input and output resistance. Example: with h_fe = 100, h_ie = 1 kOhm and R_L = 2 kOhm, A_v = -(100 x 2000)/1000 = -200, i.e. a gain of 200 with phase inversion."
+  },
+  {
+   "title": "Field Effect Transistors",
+   "notes": "The **field-effect transistor (FET)** controls current with an electric field rather than by base current, so its input resistance is extremely high (often above 10^9 Ohm). The **JFET** has a gate-channel junction that is reverse biased; the **MOSFET** has an insulated gate. Both are **voltage-controlled** devices: gate-source voltage V_GS sets drain current I_D.\n\nKey ideas:\n- **Transfer characteristic**: I_D = I_DSS (1 - V_GS/V_P)^2 in the depletion mode, where I_DSS is the saturation current and V_P the pinch-off voltage.\n- **Transconductance** g_m = 2 I_DSS / |V_P| x (1 - V_GS/V_P) relates small changes in I_D to changes in V_GS.\n- The **output characteristic** has ohmic, saturation (active) and cutoff regions; amplifiers operate in saturation.\n\nA **common-source amplifier** uses a drain resistor R_D; its voltage gain is approximately A_v = -g_m R_D. Because the gate draws almost no current, the input resistance is set by the bias resistors, which suits high-impedance sensors.\n\nExample: a JFET with I_DSS = 10 mA and V_P = -4 V biased at V_GS = -2 V gives I_D = 10(1 - 0.5)^2 = 2.5 mA, and g_m = 2 x 10/4 x 0.5 = 2.5 mS."
+  },
+  {
+   "title": "Feedback, Operational Amplifiers and DC Power Supplies",
+   "notes": "**Negative feedback** returns a fraction of the output to the input in opposition, reducing gain but improving bandwidth, linearity and input/output impedance. The closed-loop gain is A_f = A / (1 + A x beta), where beta is the feedback fraction. If A is very large, A_f is approximately 1/beta — set by resistors alone.\n\nAn **operational amplifier (op-amp)** is a high-gain differential amplifier; with negative feedback it gives predictable circuits:\n- **Inverting amplifier**: A_v = -R_f / R_in\n- **Non-inverting amplifier**: A_v = 1 + R_f / R_in\n- **Voltage follower**: A_v = 1, used as a buffer\n\nA **DC power supply** chain is: transformer (steps AC down) -> rectifier (diodes convert to pulsating DC) -> filter (capacitor smooths ripple) -> **regulator**. A series regulator such as the 78xx family holds the output fixed (e.g. 7805 gives +5 V); a **Zener diode** regulator is simpler but less efficient. **Heat sinks** keep regulator and power transistors within their temperature limits, since excess power appears as heat.\n\nExample: a 7805 fed from a smoothed 12 V rail supplies a stable 5 V to a microcontroller board."
+  },
+  {
+   "title": "Boolean Algebra, Logic Gates and Karnaugh Maps",
+   "notes": "**Boolean algebra** manipulates binary variables with operations AND (.), OR (+) and NOT (bar). Standard identities include A + A = A, A . A = A, A + A_bar = 1, A . A_bar = 0, and **De Morgan's laws**: (A . B)_bar = A_bar + B_bar and (A + B)_bar = A_bar . B_bar.\n\n**Logic gates** implement these operations: AND, OR, NOT, NAND, NOR, XOR and XNOR. NAND and NOR are called **universal gates** because any other gate can be built from them alone.\n\nA **Karnaugh map** is a grid arrangement of a truth table in Gray code, so adjacent cells differ by one variable. Grouping 1s in powers of two (1, 2, 4, 8) eliminates variables and yields a minimal sum-of-products expression. Larger groups give simpler terms; overlapping groups are allowed.\n\nExample: F = A_bar B + A B simplifies to F = B, because both cells form a group of two that removes A. In practice, minimising logic reduces the number of gates and chips needed — valuable when designing control circuits for equipment such as solar inverters or traffic-light controllers."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a common-emitter circuit, the DC load line is drawn between which two points on the output characteristics?",
+   "options": [
+    "V_CE = V_CC and I_C = V_CC x R_C",
+    "V_BE = 0.7 V and I_B = 0",
+    "V_CE = V_CC and I_C = V_CC / R_C",
+    "V_CE = 0 and I_C = 0"
+   ],
+   "answer": 2,
+   "why": "The load line runs from the supply voltage with zero collector current to the maximum current with zero collector-emitter voltage, found by setting V_CE to zero in the loop equation."
+  },
+  {
+   "q": "Why is voltage-divider bias usually preferred over simple base-resistor bias?",
+   "options": [
+    "It increases the transistor's current gain",
+    "It makes the operating point largely independent of transistor beta",
+    "It removes the need for a collector resistor",
+    "It allows the transistor to work without any supply voltage"
+   ],
+   "answer": 1,
+   "why": "Fixing the base voltage with a divider and using an emitter resistor stabilises the collector current, so device-to-device variations in beta matter much less."
+  },
+  {
+   "q": "A common-emitter amplifier has h_fe = 100, h_ie = 1 kOhm and a load of 2 kOhm. What is the approximate voltage gain?",
+   "options": [
+    "-0.05",
+    "+200",
+    "-100",
+    "-200"
+   ],
+   "answer": 3,
+   "why": "Voltage gain is -h_fe x R_L / h_ie = -(100 x 2000)/1000 = -200, and the negative sign shows phase inversion."
+  },
+  {
+   "q": "Which statement about a field-effect transistor is correct?",
+   "options": [
+    "It is voltage-controlled and has very high input resistance",
+    "Its drain current is independent of gate-source voltage",
+    "It cannot be used in amplifier circuits",
+    "It is controlled by base current and has low input resistance"
+   ],
+   "answer": 0,
+   "why": "An FET controls drain current through the gate-source voltage and its insulated or reverse-biased gate gives extremely high input resistance."
+  },
+  {
+   "q": "An inverting op-amp amplifier has R_in = 2 kOhm and R_f = 20 kOhm. What is its voltage gain?",
+   "options": [
+    "+11",
+    "-10",
+    "+10",
+    "-11"
+   ],
+   "answer": 1,
+   "why": "For the inverting configuration the gain is -R_f / R_in = -20/2 = -10."
+  },
+  {
+   "q": "Using a Karnaugh map, the expression F = A_bar B + A B reduces to which minimal form?",
+   "options": [
+    "F = A + B",
+    "F = B",
+    "F = A",
+    "F = A_bar B"
+   ],
+   "answer": 1,
+   "why": "The two terms differ only in A, so the adjacent cells form a group of two that eliminates A and leaves F = B."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

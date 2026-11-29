@@ -19,7 +19,11 @@ export type Template =
   | 'friendAccepted'
   | 'studyRoomInvite'
   | 'studyRoomScheduled'
-  | 'studyRoomStarting';
+  | 'studyRoomStarting'
+  | 'classAssignment'
+  | 'classAnnouncement'
+  | 'classReminder'
+  | 'classJoined';
 
 export async function notify(
   userId: string,

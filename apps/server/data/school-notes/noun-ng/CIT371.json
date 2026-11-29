@@ -1,0 +1,78 @@
+{
+ "code": "CIT371",
+ "school": "noun-ng",
+ "title": "Introduction to Computer Graphics and Animations",
+ "summary": "This course introduces the principles and practice of computer graphics and animation: how digital images are represented, how geometric objects are modelled and transformed, how they are rendered to the screen, and how animation is produced from keyframes and motion. It matters because graphics and animation underpin games, film, simulation, data visualisation and modern interfaces, and the course gives students the mathematical and practical foundation to build and animate their own 2D and 3D scenes.",
+ "keyTopics": [
+  {
+   "title": "Graphics Systems, Pixels and Colour",
+   "notes": "Computer graphics is the generation and manipulation of images by computer. The **raster display** is the dominant output device: the screen is a grid of picture elements, or **pixels**, each holding a colour value. The **frame buffer** is the memory area holding the colour of every pixel; its size in bits per pixel sets the **colour depth**.\n\nCommon colour models:\n- **RGB** (red, green, blue) is additive and used for screens. With 8 bits per channel, each pixel has 24 bits, giving 2^24 = 16,777,216 colours.\n- **CMYK** is subtractive and used for printing.\n- **HSV** describes hue, saturation and value and is convenient for colour selection.\n\nResolution is the number of pixels across and down, e.g. 1920 x 1080. A higher resolution shows finer detail but needs more memory: a 1920 x 1080 image at 24 bits per pixel needs 1920 x 1080 x 3 bytes, about 6 MB uncompressed.\n\nGraphics hardware includes the **GPU**, which performs parallel pixel and vertex work, and the **display processor**, which scans the frame buffer to refresh the screen. Example: a phone screen in Lagos displaying a photo is repeatedly reading its frame buffer and lighting RGB sub-pixels; changing the buffer changes the picture."
+  },
+  {
+   "title": "2D Primitives and Scan Conversion",
+   "notes": "Graphics primitives are basic shapes such as points, lines, circles and filled polygons. Because a screen is a grid, smooth shapes must be **scan-converted**: deciding which pixels to switch on to approximate the shape. This causes **aliasing**, the jagged staircase effect on slanted lines; **anti-aliasing** reduces it by blending edge pixels with intermediate colours.\n\nKey algorithms:\n- **DDA (Digital Differential Analyser)** steps along the line in unit steps on the dominant axis, computing the other coordinate with floating-point addition and rounding.\n- **Bresenham's line algorithm** uses only integer addition and comparison to choose between two candidate pixels at each step, so it is fast in hardware. For a line from (0,0) to (6,3), it steps one pixel in x each time and increments y whenever an error term crosses a threshold, producing a clean 45-degree-ish slope.\n- **Midpoint circle algorithm** exploits the circle's symmetry, computing one octant and reflecting it to the other seven.\n\nPolygons are filled using **scan-line fill**: for each horizontal scan line, find where it crosses the polygon edges, sort the crossings, and fill between pairs. Example: drawing the outline of a map of Nigeria on a low-resolution screen shows visible stair-steps on the curved coastline unless anti-aliasing is used."
+  },
+  {
+   "title": "Geometric Transformations and Coordinates",
+   "notes": "Objects are defined in their own **model coordinates** and placed in the scene using transformations. In 2D, a point (x, y) can be transformed by:\n- **Translation**: x' = x + tx, y' = y + ty.\n- **Scaling**: x' = sx * x, y' = sy * y, about the origin unless a fixed point is used.\n- **Rotation** by angle a about the origin: x' = x cos a - y sin a, y' = x sin a + y cos a.\n\nUsing **homogeneous coordinates** (x, y, 1), all three become 3 x 3 matrix multiplications, so several transformations can be combined into one matrix by multiplication. Order matters: rotating then translating differs from translating then rotating.\n\nIn 3D, points become (x, y, z, 1) and transformations are 4 x 4 matrices, adding rotation about each axis. The **viewing pipeline** takes model coordinates through modelling, viewing and projection transformations to **normalised device coordinates** and finally to screen pixels. Example: a designer placing a logo on a poster can scale it, rotate it and move it by composing matrices, then apply the single combined matrix to every corner point."
+  },
+  {
+   "title": "3D Modelling, Projection and Rendering",
+   "notes": "3D scenes are built from **polygonal meshes** (often triangles) plus surface properties. **Projection** maps 3D points to 2D:\n- **Parallel (orthographic)** projection keeps parallel lines parallel and preserves relative size; used in engineering drawings.\n- **Perspective** projection makes distant objects smaller, using a centre of projection; it gives realism.\n\nA standard perspective mapping divides by depth: x_screen proportional to x / z, so larger z (farther away) gives smaller images.\n\n**Rendering** turns the model into an image. Two classic approaches:\n- **Object-space / painter's algorithm**: draw far objects first, near ones later, so nearer polygons cover farther ones.\n- **Image-space / z-buffer**: store the depth of the nearest surface at each pixel and keep only fragments closer than the stored depth, which correctly handles overlapping polygons.\n\n**Shading** models light: **flat shading** uses one normal per face, **Gouraud shading** interpolates vertex colours, and **Phong shading** interpolates normals for smoother highlights. **Hidden-surface removal** and **clipping** keep only visible geometry. Example: a 3D model of a Lagos skyline uses perspective projection so distant buildings shrink, and a z-buffer so nearer buildings correctly hide farther ones."
+  },
+  {
+   "title": "Animation Principles and Techniques",
+   "notes": "Animation is the rapid display of successive images that differ slightly, creating **persistence of vision** and apparent motion. Frame rate is measured in frames per second (fps); film traditionally uses 24 fps and smooth interactive graphics often 60 fps. **Keyframes** are the important poses; **in-betweening** (tweening) generates the intermediate frames by **interpolation**.\n\nCommon techniques:\n- **Frame-by-frame (cel) animation**: each frame drawn, giving full control but high cost.\n- **Keyframe interpolation**: positions, rotations and colours are interpolated between keys, often with easing so motion accelerates and decelerates.\n- **Procedural animation**: motion computed from rules or physics, e.g. a bouncing ball following gravity.\n- **Motion capture**: real movement is recorded and mapped to a character.\n\nClassic principles include **squash and stretch**, **anticipation**, **timing** and **slow in/slow out**. Example: a simple bouncing-ball animation stores keyframes at the top and bottom of each bounce; linear interpolation of position between them, plus squash on impact, produces believable motion. In 3D, the same idea animates a skeleton of bones, with each bone's transform changing per frame."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why is Bresenham's line algorithm preferred in graphics hardware over a floating-point DDA?",
+   "options": [
+    "It uses only integer arithmetic, making it fast and exact",
+    "It removes the need for a frame buffer",
+    "It guarantees anti-aliasing",
+    "It produces curved lines automatically"
+   ],
+   "answer": 0,
+   "why": "Bresenham's method decides each pixel using integer addition and comparison, avoiding floating-point rounding and cost."
+  },
+  {
+   "q": "In a perspective projection, what happens to an object as its depth z increases?",
+   "options": [
+    "Its projected image stays the same size",
+    "Its projected image becomes smaller",
+    "Its colour depth decreases",
+    "Its projected image becomes larger"
+   ],
+   "answer": 1,
+   "why": "Perspective divides by depth, so greater z gives a smaller projected size, which is why distant objects look small."
+  },
+  {
+   "q": "Which technique stores the nearest depth at each pixel so that closer surfaces correctly hide farther ones?",
+   "options": [
+    "Z-buffer",
+    "Gouraud shading",
+    "Painter's algorithm",
+    "Scan-line fill"
+   ],
+   "answer": 0,
+   "why": "The z-buffer keeps the closest depth per pixel, resolving visibility correctly regardless of drawing order."
+  },
+  {
+   "q": "An animator sets keyframes for a ball at the top and bottom of a bounce and lets the software generate the frames between them. What is this called?",
+   "options": [
+    "Procedural animation",
+    "Tweening by interpolation",
+    "Motion capture",
+    "Squash and stretch"
+   ],
+   "answer": 1,
+   "why": "Generating intermediate frames between keyframes by interpolating values is tweening, or in-betweening."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

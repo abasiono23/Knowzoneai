@@ -1,0 +1,100 @@
+{
+ "code": "CIT217",
+ "school": "noun-ng",
+ "title": "Foundation of Sequential Program",
+ "summary": "CIT217 introduces how high-level programs are actually executed by a computer: the underlying machine architecture, how assembly language is specified and translated, how block-structured languages are translated (lexing, parsing, symbol tables, code generation), and how parameters move between calling and called routines. It matters because a programmer who understands these layers can write more efficient, correct code and debug problems that surface at the machine level, and it builds the conceptual base for compilers, operating systems and systems programming.",
+ "keyTopics": [
+  {
+   "title": "High-Level Languages and Computer Architecture",
+   "notes": "A **high-level language** (HLL) such as C, Java or Python lets programmers write in abstractions — variables, expressions, loops, functions — that the hardware cannot execute directly. The **computer architecture** underneath provides only a small instruction set operating on registers and memory. Bridging the gap is the job of translators: a **compiler** translates the whole program ahead of time into machine code, an **interpreter** executes statements one at a time, and a **hybrid** approach (as in Java) compiles to an intermediate **bytecode** that a virtual machine then runs.\n\nThe **instruction set architecture (ISA)** is the contract between software and hardware: it defines the instructions, registers and addressing modes a machine offers. HLL constructs map onto ISA operations in predictable ways — a variable becomes a memory location or register, `a = b + c` becomes load, add, store, and a loop becomes a compare plus a conditional branch.\n\nExample: a Nigerian fintech's payment service written in Java is compiled to bytecode and run by the JVM, so the same program runs on servers with different processors. Understanding this mapping explains why some HLL code is fast and some is slow.\n\n- HLLs raise **abstraction** and portability.\n- The **ISA** fixes what the machine can do.\n- Translators (compilers, interpreters, VMs) close the gap."
+  },
+  {
+   "title": "Basic Machine Architecture",
+   "notes": "A simple stored-program machine has a **CPU**, **memory** and **I/O**, connected by buses. The CPU contains an **arithmetic logic unit (ALU)** for arithmetic and logic, **registers** for fast temporary storage, and a **control unit** that sequences operations. Key registers include the **program counter (PC)**, which holds the address of the next instruction, the **instruction register (IR)**, which holds the instruction being executed, and general-purpose registers for data.\n\nExecution follows the **fetch–decode–execute cycle**: fetch the instruction at the address in the PC, decode it in the control unit, execute it (perhaps reading operands from registers or memory), then update the PC. Memory is a linear array of addressed **words** or bytes; the **von Neumann** design stores both instructions and data in the same memory.\n\nInstructions are grouped as data movement (load/store), arithmetic/logic, control transfer (jumps, branches, calls) and I/O. **Addressing modes** — immediate, direct, indirect, register, indexed — say how an operand's location is computed.\n\nExample: on a simple machine, adding two numbers stored in memory means loading each into a register, adding them in the ALU, and storing the result back — three or four machine instructions for one HLL statement."
+  },
+  {
+   "title": "Assembler Specification and Translation",
+   "notes": "**Assembly language** is a low-level, human-readable notation for a machine's ISA, using **mnemonics** (such as MOV, ADD, JMP) instead of binary opcodes. An **assembler** translates assembly source into machine code. Its specification covers the instruction formats, the **symbol table** of labels and their addresses, directives (pseudo-ops) that control assembly without producing instructions, and the output object format.\n\nTranslation typically proceeds in **two passes**. Pass one scans the source, assigns addresses to instructions, and builds the **symbol table** mapping labels to addresses. Pass two reads the symbol table to resolve label references and emits the binary opcodes and operands. This two-pass design handles **forward references**, where a jump targets a label defined later in the file.\n\nExample: in a small routine, the line `LOOP: ADD R1, R2` gives the label LOOP the address of that instruction; a later `JMP LOOP` is encoded using the address found in the symbol table. Assemblers may also support **macros**, which expand a named block of instructions wherever it is invoked.\n\n- **Mnemonics** map to opcodes.\n- **Symbol table** resolves labels.\n- **Two passes** handle forward references."
+  },
+  {
+   "title": "Block-Structured Language Translation",
+   "notes": "A **block-structured language** (Pascal, C, Algol) lets blocks — function bodies, loops, `if` statements — nest, with declarations scoped to their block. Translating such a language follows the classic **compiler phases**: **lexical analysis** turns characters into tokens; **syntax analysis (parsing)** checks the tokens against the grammar and builds a **parse tree** or abstract syntax tree; **semantic analysis** checks types and builds the **symbol table**; **intermediate code generation**, **optimisation** and **target code generation** follow.\n\nParsing uses a **context-free grammar**; recursive-descent parsers are common for teaching because each grammar rule becomes a procedure. **Scope rules** matter: a name declared in an inner block hides an outer one, and the symbol table must track this nesting, often as a stack of scopes.\n\nExample: in a C function containing a `for` loop with its own counter variable, the translator must keep the loop variable's scope separate from the function's other variables so that references resolve correctly. Errors such as a missing semicolon are caught at the syntax phase, while using an undeclared variable is caught at semantic analysis."
+  },
+  {
+   "title": "Parameter Passing Mechanisms",
+   "notes": "When one routine calls another, **parameters** carry data in. The main mechanisms are **call by value**, **call by reference**, **call by value-result** and **call by name** (mostly historical).\n\nIn **call by value**, the caller evaluates the argument and copies its value into the callee's parameter; changes inside the callee do not affect the caller's variable. In **call by reference**, the caller passes the address of the argument, so the callee can modify the original variable. **Call by value-result** copies the value in and copies the final value back on return. **Call by name** substitutes the argument expression textually, which can cause repeated evaluation and surprising side effects.\n\nImplementation uses a **stack frame** (activation record) holding parameters, local variables and the return address. The **calling convention** decides who cleans the stack and in what order arguments are pushed.\n\nExample: a procedure `swap(x, y)` only exchanges the caller's variables if x and y are passed by reference; passed by value, the swap affects only local copies. Choosing the wrong mechanism is a classic source of bugs in C and Pascal programs."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes the role of an instruction set architecture (ISA)?",
+   "options": [
+    "It is the program that translates assembly language into machine code",
+    "It is the contract defining the instructions, registers and addressing modes a machine offers to software",
+    "It is the part of memory that stores only data, not instructions",
+    "It is a high-level language used to write portable application programs"
+   ],
+   "answer": 1,
+   "why": "The ISA is the interface between hardware and software, specifying what instructions and resources the machine exposes. The other descriptions refer to an HLL, an assembler, and a memory region, not the ISA."
+  },
+  {
+   "q": "During the fetch–decode–execute cycle, which register holds the address of the next instruction to be fetched?",
+   "options": [
+    "The instruction register (IR)",
+    "The arithmetic logic unit (ALU)",
+    "The accumulator used for arithmetic",
+    "The program counter (PC)"
+   ],
+   "answer": 3,
+   "why": "The program counter stores the address of the next instruction, which is fetched and then the PC is updated. The IR holds the current instruction, the ALU performs operations, and the accumulator holds data."
+  },
+  {
+   "q": "Why does a typical assembler use two passes over the source code?",
+   "options": [
+    "To allow the programmer to run the program twice for testing",
+    "To translate the program into a high-level language before assembly",
+    "To remove all comments and blank lines before producing machine code",
+    "To build a symbol table in the first pass so forward label references can be resolved in the second"
+   ],
+   "answer": 3,
+   "why": "Pass one assigns addresses and records labels in the symbol table; pass two uses those addresses to encode references, including forward references. The other options are not the purpose of two-pass assembly."
+  },
+  {
+   "q": "A C function declares a variable named count inside a for loop while the enclosing function also has a variable named count. What must the translator do?",
+   "options": [
+    "Track the nested scopes so the inner declaration hides the outer one within the loop",
+    "Treat the loop variable as global to the whole program",
+    "Reject the program because a name may never be reused",
+    "Merge both declarations into a single variable to save memory"
+   ],
+   "answer": 0,
+   "why": "Block-structured scope rules let an inner declaration hide an outer one, and the symbol table must record the nesting. Merging, rejecting, or making it global would all violate standard scope rules."
+  },
+  {
+   "q": "A procedure swap(a, b) is intended to exchange the caller's two variables. Under which parameter-passing mechanism will it actually do so?",
+   "options": [
+    "Call by value-result only when the values are equal",
+    "Call by name with constant arguments",
+    "Call by value",
+    "Call by reference"
+   ],
+   "answer": 3,
+   "why": "Call by reference passes addresses, so assignments inside the procedure change the caller's variables. Call by value only changes local copies, and the other options do not reliably exchange the caller's variables."
+  },
+  {
+   "q": "Which compiler phase is responsible for checking that a variable has been declared before it is used?",
+   "options": [
+    "Lexical analysis",
+    "Syntax analysis (parsing)",
+    "Semantic analysis",
+    "Target code generation"
+   ],
+   "answer": 2,
+   "why": "Semantic analysis uses the symbol table to check declarations, types and scope, catching undeclared identifiers. Lexical analysis forms tokens, parsing checks grammar structure, and code generation emits target instructions."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

@@ -19,12 +19,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Wanne ne ya fi bayyana ka, {{name}}?',
     subtitle: 'Za mu tsara darussanka, jarrabawoyinka da burinka bisa wannan.',
   },
-  age: {
-    title: 'Shekarunka nawa?',
-    subtitle: 'Wannan yana sa abubuwan da kake gani su dace da shekarunka. Ba za mu taɓa nuna shekarunka ga kowa ba.',
-    under13Notice:
-      'Za mu nemi iyaye ko mai kula da kai su tabbatar da asusunka, kuma za mu kashe hira da rabawa har sai sun yi hakan.',
-  },
   education: {
     title: 'A wane mataki kake?',
     titleWorking: 'Mene ne matakin karatunka mafi girma?',
@@ -116,7 +110,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Ni',
       teacherRole: 'Matsayin koyarwa',
       teachLevels: 'Ɗalibai',
-      age: 'Rukunin shekaru',
       education: 'Mataki',
       region: 'Ƙasar karatu',
       pathway: 'Hanya',
@@ -238,6 +231,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Je zuwa allon bayanaina',
   },
   teacherRole: {
+    school: 'Makaranta ko ƙungiya (ba dole ba)',
+    schoolPlaceholder: 'misali Unity College, Kano',
     title: 'Ta yaya kake koyarwa?',
     subtitle: 'Za mu shirya azuzuwa, rahotanni da kayan aiki da suka dace da yadda kake aiki.',
   },
@@ -291,14 +286,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Shirya ɗalibai don jarrabawa',
     grading: 'Rage lokacin gyaran aiki',
     parents: 'Raba ci gaba da iyaye',
-  },
-  ageGroups: {
-    'under-13': 'Ƙasa da 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

@@ -32,7 +32,7 @@ export default function UpgradePromptScreen() {
   return (
     <Screen withTabBar={false}>
       <View style={styles.close}>
-        <Button variant="ghost" title={t('actions.notNow', { ns: 'common' })} onPress={() => goBack('/home')} />
+        <Button variant="ghost" title={t('actions.notNow', { ns: 'common' })} onPress={() => goBack('/')} />
       </View>
       <View style={{ alignItems: 'center', gap: Spacing.sm }}>
         <LinearGradient colors={PLANS.PLUS.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>

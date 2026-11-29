@@ -10,6 +10,7 @@ import { Rail } from '@/components/content/rail';
 import { SectionHeader, Screen, Text } from '@/components/ui';
 import { CoursesRail } from '@/components/courses/courses-rail';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { YourSchoolCard } from '@/components/schools/school-card';
 import { booksSummary, useBooksProfile } from '@/lib/books';
 import { CATEGORIES, categoryName, trending } from '@/lib/catalog';
 import { useLibrary } from '@/lib/library-store';
@@ -59,6 +60,8 @@ export default function ExploreScreen() {
       </ScrollView>
 
       <BooksCard />
+
+      <YourSchoolCard />
 
       <Rail title={t('home.recommended')} onSeeAll={() => router.push('/recommended')}>
         {recs.map((r) => (

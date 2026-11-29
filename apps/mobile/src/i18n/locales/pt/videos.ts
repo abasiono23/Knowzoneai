@@ -488,6 +488,7 @@ const videos: Translation<typeof en> = {
       exam: 'Para {{exams}}',
       cyber: 'Cibersegurança',
       skills: 'Técnicas de estudo',
+      courses: 'Cursos universitários',
     },
     start: 'Começar a aula',
     loading: 'A carregar a aula…',
@@ -502,6 +503,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'Bom trabalho. Experimenta outra aula, ou pergunta à Kora o que não ficou claro.',
     moreLessons: 'Mais aulas',
     lessonTag: 'Aula com a Kora',
+    startHere: 'Começa aqui',
+    searchCourses: 'Procurar um curso',
+    noCourse: 'Nenhum curso corresponde a “{{q}}”.',
   },
 };
 

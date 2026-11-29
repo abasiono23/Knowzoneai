@@ -1,0 +1,100 @@
+{
+ "code": "CIT292",
+ "school": "noun-ng",
+ "title": "Computer Laboratory I",
+ "summary": "CIT292 introduces the fundamentals of digital logic: how binary signals are combined by gates, simplified with Boolean algebra and Karnaugh maps, and stored in latches and flip-flops. It then applies these building blocks to binary arithmetic and to synchronous counters that count up or down. These ideas underpin every digital system, from a phone's processor to the electronic scoreboards and traffic-light controllers used across Nigeria, so the laboratory work builds the practical foundation for later computer hardware and architecture courses.",
+ "keyTopics": [
+  {
+   "title": "Basic Logic Operations and Combinational Logic",
+   "notes": "Digital circuits work with two voltage levels, conventionally written as **logic 1** (high) and **logic 0** (low). The three basic operations are:\n\n- **AND**: output is 1 only when all inputs are 1. Written A.B or AB.\n- **OR**: output is 1 when at least one input is 1. Written A + B.\n- **NOT** (inverter): output is the complement of the input. Written A' or A-bar.\n\nFrom these we derive **NAND** (NOT-AND), **NOR** (NOT-OR) and **XOR** (exclusive-OR, output 1 when inputs differ). NAND and NOR are called **universal gates** because either one alone can build all other gates.\n\n**Combinational logic** is a circuit whose output depends only on the present inputs, with no memory. You describe it with a **truth table** listing every input combination and the required output, then derive a Boolean expression and implement it with gates.\n\nExample: a security light for a shop in Kano that switches on when it is dark AND the switch is on. With D = 1 for dark and S = 1 for switch on, the lamp L = D.S, built with one AND gate. A second lamp that comes on when either condition holds uses L = D + S, one OR gate. Combinational circuits include adders, multiplexers, decoders and comparators."
+  },
+  {
+   "title": "Karnaugh Maps",
+   "notes": "A **Karnaugh map (K-map)** is a grid that arranges a truth table so that adjacent cells differ in exactly one variable. Grouping adjacent 1s lets you simplify a Boolean expression by eye, removing variables that change within a group.\n\nRules for grouping:\n- Group 1s in blocks of 1, 2, 4, 8 and so on (powers of two).\n- Groups may wrap around the edges of the map, and the same 1 may be used in more than one group.\n- Make each group as large as possible, and use as few groups as possible.\n- Each group gives one product term; variables that stay constant in the group appear in the term (uncomplemented if 1, complemented if 0).\n\nExample: for F = A'B' + A'B + AB, a two-variable map has 1s in three cells. The pair covering A'B' and A'B gives A', and the pair covering A'B and AB gives B, so F = A' + B, saving gates.\n\nFor three or four variables the map is labelled in **Gray code** order (00, 01, 11, 10) so neighbouring cells differ by one bit. K-maps are practical up to about four or five variables; beyond that, tabular methods or software are used. Always double-check by expanding the simplified expression back to the original."
+  },
+  {
+   "title": "Latches, Clocked and J-K Flip-Flops",
+   "notes": "A **latch** is the simplest memory element: it holds one bit. The **SR latch** built from two cross-coupled NOR gates has inputs S (set) and R (reset). S = 1 makes Q = 1; R = 1 makes Q = 0; S = R = 0 holds the previous state; S = R = 1 is an invalid/forbidden input for the NOR version because both outputs go to 0 and the next state is unpredictable.\n\nA **clocked (gated) latch** adds an enable input, so the latch responds to S and R only while the clock is high. This still allows **transparency**, where output follows input during the whole high period.\n\nA **flip-flop** is edge-triggered: it changes state only at a clock edge (rising or falling), which removes transparency and makes circuits predictable. The **D flip-flop** has one data input; on the active clock edge Q takes the value of D, so it is the standard 1-bit register.\n\nThe **J-K flip-flop** removes the SR invalid state: J = 1, K = 0 sets; J = 0, K = 1 resets; J = K = 0 holds; J = K = 1 **toggles** Q. Example: a counter stage built from a J-K flip-flop with J = K = 1 flips on every clock pulse, dividing the clock frequency by two, which is how ripple counters are chained."
+  },
+  {
+   "title": "Binary Addition",
+   "notes": "Binary addition follows the same column-by-column method as decimal, with four rules: 0+0 = 0; 0+1 = 1; 1+0 = 1; 1+1 = 10 (sum 0, carry 1).\n\nThe **half adder** adds two bits A and B and produces Sum = A XOR B and Carry = A AND B. It cannot accept an incoming carry.\n\nThe **full adder** adds A, B and a carry-in Cin, giving Sum = A XOR B XOR Cin and Carry-out = AB + BCin + ACin. Chaining full adders with each carry-out feeding the next carry-in gives a **ripple-carry adder** for multi-bit numbers. Its drawback is carry propagation delay, which grows with word length; faster designs use carry-lookahead logic.\n\nExample: add 1011 (11) and 0110 (6).\n\n- Bit 0: 1+0 = 1\n- Bit 1: 1+1 = 0 carry 1\n- Bit 2: 0+1+1 = 0 carry 1\n- Bit 3: 1+0+1 = 0 carry 1\n\nResult: 10001, which is 17, correct. Subtraction is done by adding the two's complement of the subtrahend, so the same adder hardware serves both operations."
+  },
+  {
+   "title": "Synchronous Counters, Up and Down",
+   "notes": "A **counter** is a register that steps through a fixed sequence of states on each clock pulse. In an **asynchronous (ripple) counter**, each flip-flop is clocked by the output of the previous stage, so delays accumulate and the count briefly shows wrong values as the ripple passes through.\n\nIn a **synchronous counter**, all flip-flops receive the same clock simultaneously, so every stage changes together and there is no ripple delay. The next state is decided by combinational logic feeding the J and K inputs. For a J-K up-counter, the rule is: stage 0 has J = K = 1 (always toggles); each later stage toggles only when all lower stages are 1. So for stage 1, J = K = Q0; for stage 2, J = K = Q0.Q1.\n\nAn **up counter** counts 0, 1, 2, 3 ... and a **down counter** counts in reverse. A **up/down counter** has a direction control U: when U = 1 it counts up, and when U = 0 it counts down, with the combinational logic selecting whether each stage looks at the lower stages' 1s (up) or 0s (down).\n\nExample: a 4-bit synchronous counter drives a digital clock display in a lecture hall, showing seconds from 0 to 15 and rolling over to 0 on the next pulse, with all bits changing on the same clock edge."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which gate produces an output of 1 only when both of its inputs are 1?",
+   "options": [
+    "OR gate",
+    "NOR gate",
+    "AND gate",
+    "XOR gate"
+   ],
+   "answer": 2,
+   "why": "The AND operation gives 1 only for the input combination 1,1; OR gives 1 for three combinations, XOR for two, and NOR is the inverse of OR."
+  },
+  {
+   "q": "A combinational circuit is best described as one whose output depends on:",
+   "options": [
+    "the number of gates used",
+    "the present inputs only",
+    "the clock frequency only",
+    "the present inputs and the stored previous state"
+   ],
+   "answer": 1,
+   "why": "Combinational logic has no memory, so its output is fully determined by the current inputs; dependence on past state is the defining feature of sequential circuits."
+  },
+  {
+   "q": "In a Karnaugh map, why are adjacent cells labelled in Gray code order?",
+   "options": [
+    "To ensure every cell contains a 1",
+    "So that neighbouring cells differ in exactly one variable, allowing single-variable elimination",
+    "To convert the expression into binary numbers",
+    "To make the map easier to draw on squared paper"
+   ],
+   "answer": 1,
+   "why": "Grouping works by removing the variable that changes between adjacent cells, and Gray code ordering guarantees only one variable changes between neighbours, including at the wrapped edges."
+  },
+  {
+   "q": "For a NOR-based SR latch, which input combination is invalid because it makes the next state unpredictable?",
+   "options": [
+    "S = 0, R = 0",
+    "S = 0, R = 1",
+    "S = 1, R = 1",
+    "S = 1, R = 0"
+   ],
+   "answer": 2,
+   "why": "With both inputs active in the NOR latch, both outputs are forced to 0, and when the inputs are then released the resulting state depends on gate delays rather than on a defined rule."
+  },
+  {
+   "q": "A full adder has inputs A = 1, B = 1 and Cin = 1. What are Sum and Carry-out?",
+   "options": [
+    "Sum = 1, Carry-out = 1",
+    "Sum = 0, Carry-out = 0",
+    "Sum = 1, Carry-out = 0",
+    "Sum = 0, Carry-out = 1"
+   ],
+   "answer": 0,
+   "why": "1+1+1 equals 3, which in binary is 11, so the sum bit is 1 and a carry of 1 goes to the next stage; this matches Sum = A XOR B XOR Cin and Carry = AB + BCin + ACin."
+  },
+  {
+   "q": "In a synchronous J-K up-counter, what should the J and K inputs of the second stage (Q1) be connected to?",
+   "options": [
+    "J = K = Q1",
+    "J = Q1, K = Q0",
+    "J = K = Q0",
+    "J = K = 1 always"
+   ],
+   "answer": 2,
+   "why": "A stage toggles only when all lower stages are 1, so the second stage toggles on the clock only while Q0 is 1, giving J = K = Q0; tying it to 1 always would make it toggle every clock regardless of Q0."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

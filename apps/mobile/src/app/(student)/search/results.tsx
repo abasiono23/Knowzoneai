@@ -16,6 +16,7 @@ import { catalogueFor, useBooksProfile } from '@/lib/books';
 import { regionOf } from '@/lib/region';
 import { useSession } from '@/lib/session';
 import { useLibrary } from '@/lib/library-store';
+import { courseHref, schoolHref, schoolsApi, type SchoolSearch } from '@/lib/schools';
 import { NO_RESULTS, searchAll, searchSmart, withSmart, type SearchResults, type SmartItem } from '@/lib/search-all';
 
 const TABS = ['all', 'videos', 'summaries', 'books', 'lessons', 'more', 'subjects', 'topics'] as const;
@@ -26,6 +27,7 @@ export default function SearchResultsScreen() {
   const { addSearch } = useLibrary();
   const { t } = useTranslation('home');
   const { t: tExams } = useTranslation('exams');
+  const { t: tSchools } = useTranslation('schools');
   const [input, setInput] = useState(params.q ?? '');
   const [q, setQ] = useState(params.q ?? '');
   const [tab, setTab] = useState<(typeof TABS)[number]>('all');
@@ -58,21 +60,37 @@ export default function SearchResultsScreen() {
       stale = true;
     };
   }, [q, country, region]);
+  // Schools and their course codes ("CIT101") come from their own list.
+  const [schools, setSchools] = useState<({ q: string } & SchoolSearch) | null>(null);
+  useEffect(() => {
+    let stale = false;
+    if (q.trim().length < 2) return;
+    schoolsApi
+      .search(q)
+      .then((r) => !stale && setSchools({ q, ...r }))
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [q]);
+  const inSchools = schools?.q === q ? schools : null;
+  const schoolCount = inSchools ? inSchools.schools.length + inSchools.courses.length : 0;
   // "No results" waits for it: it often finds what the words alone didn't.
   const smartPending = q.trim().length >= 2 && smart?.q !== q;
   const all = useMemo(
     () => (found?.q === q ? withSmart(found.results, smart?.q === q ? smart.items : null) : null),
     [found, smart, q],
   );
-  const more = all
-    ? all.courses.length + all.exams.length + all.reels.length + all.skills.length + all.questions.length
-    : 0;
+  const more =
+    (all ? all.courses.length + all.exams.length + all.reels.length + all.skills.length + all.questions.length : 0) +
+    schoolCount;
   const lessons = format ? results.lessons.filter((l) => l.format === format) : results.lessons;
   const total =
     results.lessons.length +
     results.subjects.length +
     results.topics.length +
-    (all ? all.videos.length + all.summaries.length + all.books.length + more : 0);
+    (all ? all.videos.length + all.summaries.length + all.books.length : 0) +
+    more;
   const counts = {
     all: total,
     videos: all?.videos.length ?? 0,
@@ -223,7 +241,39 @@ export default function SearchResultsScreen() {
               ))}
             </View>
           )}
-          {all && (tab === 'all' || tab === 'more') && more > 0 && (
+          {inSchools && (tab === 'all' || tab === 'more') && inSchools.courses.length > 0 && (
+            <View style={{ gap: Spacing.xs }}>
+              <Text variant="label" color={Colors.textMuted}>
+                {tSchools('search.courses').toUpperCase()}
+              </Text>
+              {(tab === 'all' ? inSchools.courses.slice(0, 4) : inSchools.courses).map((c) => (
+                <TextResult
+                  key={`${c.school}/${c.code}`}
+                  icon="reader"
+                  title={`${c.code} · ${c.title}`}
+                  body={c.schoolName}
+                  onPress={() => router.push(courseHref(c.school, c.code) as Href)}
+                />
+              ))}
+            </View>
+          )}
+          {inSchools && (tab === 'all' || tab === 'more') && inSchools.schools.length > 0 && (
+            <View style={{ gap: Spacing.xs }}>
+              <Text variant="label" color={Colors.textMuted}>
+                {tSchools('search.schools').toUpperCase()}
+              </Text>
+              {(tab === 'all' ? inSchools.schools.slice(0, 3) : inSchools.schools).map((s) => (
+                <TextResult
+                  key={s.id}
+                  icon="business"
+                  title={s.name}
+                  body={`${s.country} · ${s.programmes ? tSchools('find.programmes', { count: s.programmes }) : tSchools('find.soon')}`}
+                  onPress={() => router.push(schoolHref(s.id) as Href)}
+                />
+              ))}
+            </View>
+          )}
+          {all && (tab === 'all' || tab === 'more') && more > schoolCount && (
             <View style={{ gap: Spacing.xs }}>
               <Text variant="label" color={Colors.textMuted}>
                 {t('results.more')}

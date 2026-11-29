@@ -1,0 +1,100 @@
+{
+ "code": "CIT427",
+ "school": "noun-ng",
+ "title": "Database System and Management",
+ "summary": "CIT427 introduces the theory and practice of database systems: how data is modelled, stored, queried, and protected in modern organisations. It moves from conceptual design (ER modelling and normalisation) through the relational model and SQL to transactions, recovery, and concurrency control, ending with database administration and security. The course matters because almost every information system in banking, government, health, and education depends on a well-designed, reliable database, and graduates must be able to design, query, and manage one correctly.",
+ "keyTopics": [
+  {
+   "title": "Database Concepts and Architecture",
+   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, retrieves, and controls access to it. The DBMS hides physical storage details behind a **three-level architecture**: the *internal* (physical) level, the *conceptual* (logical) level, and the *external* (view) level, with **mappings** between them. This separation gives **data independence** — changing storage structures need not change application programs.\n\nKey advantages of the database approach over file processing:\n- **Controlled redundancy** and consistency: data is stored once and shared.\n- **Data integrity** through constraints.\n- **Concurrent access** for many users safely.\n- **Security** via authorisation and views.\n- **Backup and recovery** facilities.\n\nA **data model** is a way of describing data, relationships, and constraints; common ones are the relational, hierarchical, network, and object models. The **schema** is the database structure (rarely changed), while an **instance** is the data at a particular moment (changes constantly). A **data dictionary** or system catalog stores metadata about tables, columns, and constraints.\n\nExample: a Nigerian bank keeps customer, account, and transaction data in one DBMS; tellers see only a view of their branch's accounts, while the physical files on disk are managed by the DBMS."
+  },
+  {
+   "title": "Entity-Relationship Modelling and Relational Design",
+   "notes": "**Entity-Relationship (ER) modelling** captures requirements before any tables are built. An **entity** is a thing of interest (Student, Course); an **attribute** describes it (MatricNo, Title); a **relationship** links entities (Student *enrols in* Course). Attributes have **domains** (allowed values), and each entity type has a **key** that uniquely identifies instances.\n\nImportant ER concepts:\n- **Cardinality**: one-to-one, one-to-many, many-to-many (a student takes many courses; a course has many students).\n- **Participation**: total or partial — every account must belong to a customer, but not every customer must have a loan.\n- **Weak entity**: depends on another entity for its identity (a dependent identified by employee plus name).\n- **Generalisation/specialisation**: a superclass (Person) with subclasses (Student, Staff).\n\nMapping ER to relations: each entity becomes a table; a one-to-many relationship puts the key of the \"one\" side as a **foreign key** in the \"many\" side; a many-to-many relationship becomes its own table with both keys. **Normalisation** then refines tables to reduce redundancy: 1NF removes repeating groups, 2NF removes partial dependencies on part of a composite key, 3NF removes transitive dependencies (non-key attributes depending on other non-key attributes), and BCNF tightens 3NF further. Over-normalisation can hurt performance, so designers sometimes **denormalise** deliberately.\n\nExample: in a school records system, storing a student's department name in every result row causes an update anomaly; splitting Department into its own table with a foreign key fixes it."
+  },
+  {
+   "title": "The Relational Model and Relational Algebra",
+   "notes": "The **relational model** represents data as **relations** (tables) of **tuples** (rows) and **attributes** (columns). A **relation schema** names the table and its attributes; a **relation instance** is the current set of rows. The model rests on **keys**: a **superkey** uniquely identifies tuples, a **candidate key** is a minimal superkey, the **primary key** is the chosen candidate key, and a **foreign key** references a primary key in another relation, enforcing **referential integrity**. **Entity integrity** requires primary keys to be non-null.\n\n**Relational algebra** is a formal query language with operations on relations:\n- **Selection** (sigma): pick rows satisfying a condition, e.g. students with level = 400.\n- **Projection** (pi): pick columns, removing duplicates.\n- **Union, intersection, difference**: set operations on compatible relations.\n- **Cartesian product** and **join**: combine relations. A **natural join** matches on common attribute names; a **theta join** uses an arbitrary condition; an **outer join** keeps unmatched rows with nulls.\n- **Rename** (rho) changes attribute or relation names.\n\nExample: to list names of students who scored above 70, select rows from Result where Score > 70, then project MatricNo, and natural-join with Student to get Name. Relational algebra underpins SQL: the DBMS **query optimiser** rewrites a query into an equivalent algebraic expression and chooses an efficient execution plan."
+  },
+  {
+   "title": "SQL: Data Definition, Manipulation and Queries",
+   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases, divided into **DDL** (defining structures), **DML** (changing data), and **DCL** (access control).\n\nDDL examples:\n- CREATE TABLE Student (MatricNo CHAR(10) PRIMARY KEY, Name VARCHAR(50) NOT NULL, DeptID INT REFERENCES Department(DeptID));\n- ALTER TABLE adds or changes columns; DROP TABLE removes a table.\n\nDML: **INSERT** adds rows, **UPDATE** modifies them, **DELETE** removes them. The core query is **SELECT**, with clauses evaluated logically in the order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) summarise groups; WHERE filters rows before grouping and HAVING filters groups after. **Joins** combine tables, and **subqueries** nest one SELECT inside another. **NULL** means unknown, so comparisons need IS NULL, and aggregates ignore nulls.\n\nDCL: **GRANT** and **REVOKE** give and withdraw privileges. **Views** are stored queries acting as virtual tables, useful for security and simplification. **Indexes** speed up lookups on columns at the cost of extra storage and slower writes.\n\nExample: SELECT DeptID, AVG(Score) FROM Result GROUP BY DeptID HAVING AVG(Score) > 60; lists departments whose average score exceeds 60 — a typical report in a Nigerian university records system."
+  },
+  {
+   "title": "Transactions, Concurrency Control, Recovery and Administration",
+   "notes": "A **transaction** is a logical unit of work that must be **atomic** (all or nothing), **consistent** (moves the database between valid states), **isolated** (concurrent transactions do not interfere), and **durable** (committed changes survive failure) — the **ACID** properties. Transactions end with **COMMIT** or **ROLLBACK**.\n\nWhen transactions run concurrently without control, problems arise: **lost update**, **dirty read** (reading uncommitted data), and **unrepeatable read**. **Concurrency control** prevents these using **locking** (shared and exclusive locks, two-phase locking) or **timestamp ordering**; **serialisability** means the concurrent result equals some serial order. Deadlock can occur when transactions wait on each other, handled by detection and rollback or by prevention.\n\n**Recovery** restores the database after failure using the **log**: undo uncommitted transactions and redo committed ones (write-ahead logging), with **checkpoints** limiting how far back recovery must scan. **Backup** strategies include full and incremental dumps.\n\n**Database administration** covers user management, privileges, tuning, and monitoring. **Security** includes authentication, authorisation, views, and encryption; **SQL injection** is a major threat, prevented by parameterised queries and input validation. Physical design concerns file organisation, indexing, and storage allocation.\n\nExample: a transfer of money between two bank accounts must debit and credit atomically — a crash mid-transfer must roll back the debit so no money disappears."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a transaction guarantees that its effects survive a system crash after it has committed?",
+   "options": [
+    "Atomicity",
+    "Isolation",
+    "Consistency",
+    "Durability"
+   ],
+   "answer": 3,
+   "why": "Durability means committed changes are permanently recorded, typically through logging, so they survive failures. Atomicity concerns all-or-nothing execution, not survival after commit."
+  },
+  {
+   "q": "A relation has a composite candidate key (A, B). An attribute C depends on B alone. Which normal form does the relation violate?",
+   "options": [
+    "Second normal form",
+    "First normal form",
+    "Boyce-Codd normal form",
+    "Third normal form"
+   ],
+   "answer": 0,
+   "why": "Second normal form forbids partial dependencies, where a non-key attribute depends on only part of a composite key. C depending on B alone is exactly such a partial dependency."
+  },
+  {
+   "q": "In a one-to-many relationship between Department and Lecturer, how is it typically mapped to relations?",
+   "options": [
+    "Put the Department primary key as a foreign key in the Lecturer table",
+    "Create a separate junction table containing both primary keys",
+    "Put the Lecturer primary key as a foreign key in the Department table",
+    "Merge both entities into a single table with no keys"
+   ],
+   "answer": 0,
+   "why": "For one-to-many, the key of the 'one' side is placed as a foreign key on the 'many' side, so each lecturer records its department. A junction table is used for many-to-many relationships."
+  },
+  {
+   "q": "What does the SQL clause HAVING do?",
+   "options": [
+    "Removes duplicate rows from the output",
+    "Sorts the final result set",
+    "Filters individual rows before grouping",
+    "Filters groups after aggregation"
+   ],
+   "answer": 3,
+   "why": "HAVING applies conditions to groups produced by GROUP BY, often using aggregate results. Row-level filtering before grouping is done by WHERE."
+  },
+  {
+   "q": "Two transactions each hold a lock the other needs and neither can proceed. This situation is called:",
+   "options": [
+    "Lost update",
+    "Phantom read",
+    "Deadlock",
+    "Dirty read"
+   ],
+   "answer": 2,
+   "why": "Deadlock is a circular wait in which each transaction holds a resource the other requires. A dirty read is reading uncommitted data, a different concurrency problem."
+  },
+  {
+   "q": "A teller application builds SQL by concatenating user input directly into the query string. Which risk is most directly created?",
+   "options": [
+    "Data fragmentation",
+    "SQL injection",
+    "Loss of durability",
+    "Deadlock"
+   ],
+   "answer": 1,
+   "why": "Unsanitised input concatenated into SQL lets a user insert malicious SQL fragments, which is SQL injection. Parameterised queries and validation prevent it."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

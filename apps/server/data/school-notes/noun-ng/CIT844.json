@@ -1,0 +1,100 @@
+{
+ "code": "CIT844",
+ "school": "noun-ng",
+ "title": "Advanced Database Management Systems",
+ "summary": "This course examines the architecture, design and management of advanced database systems beyond the introductory level, covering storage and indexing, query processing and optimisation, transaction management and recovery, distributed and parallel databases, and modern data models such as NoSQL and object-relational systems. It matters because large organisations — banks, telecoms, government agencies and universities — depend on databases that remain correct, fast and available under heavy concurrent load, so graduates must understand both the theory and the engineering trade-offs behind these systems.",
+ "keyTopics": [
+  {
+   "title": "Database System Architecture and Storage Management",
+   "notes": "An advanced DBMS is layered: a **query interface** at the top, then a **query processor** (parser, optimiser, executor), a **transaction manager**, and a **storage engine** that talks to disk. Understanding this layering explains why the same SQL can perform very differently depending on the engine beneath it.\n\nData is stored in **pages** (blocks), typically 4–8 KB, because disk and flash devices transfer data in blocks. A **buffer pool** caches pages in RAM; when it is full, a **replacement policy** such as LRU or clock decides which page to evict. The **buffer manager** must also track **dirty pages** and write them safely.\n\nRecords are placed in **slots** within pages using a page directory or slotted-page structure, allowing variable-length records to move without breaking references. Large objects (BLOBs) are often stored separately.\n\n**Example:** A Nigerian bank storing millions of account records keeps hot pages (recently active accounts) in the buffer pool; if the pool is too small, every query hits disk and throughput collapses. Tuning buffer size is therefore a first-order performance decision, not a detail."
+  },
+  {
+   "title": "Indexing and Query Processing",
+   "notes": "An **index** is an auxiliary structure that speeds up access to rows. The **B+ tree** is the dominant index: all data in leaf nodes, internal nodes only for routing, leaves linked for range scans, and height typically 3–4 for millions of rows. A **hash index** gives O(1) equality lookup but cannot support range queries.\n\nA **primary index** is on the sort key of the file; a **secondary index** is on any other attribute and stores pointers to records. **Clustered** indexes determine physical order; **unclustered** ones do not, so range scans may cause many random reads.\n\nQuery processing proceeds: parse → **logical plan** → rewrite → **physical plan** → execute. The optimiser estimates **cost** using statistics such as cardinality, selectivity and index height. Cost model (simplified): cost of a scan ≈ pages read; cost of an index lookup ≈ tree height + matching pages. **Selectivity** = matching rows / total rows.\n\n**Example:** A telecoms company querying call records by date range benefits enormously from a clustered B+ tree on the date column, while an unclustered index on the same column may be slower than a full scan."
+  },
+  {
+   "title": "Transactions, Concurrency Control and Recovery",
+   "notes": "A **transaction** is a unit of work that must satisfy **ACID**: Atomicity (all or nothing), Consistency (preserves constraints), Isolation (concurrent transactions do not interfere), Durability (committed work survives crashes).\n\nThe **scheduler** interleaves operations. **Serialisability** is the correctness criterion: the interleaved execution must be equivalent to some serial order. **Conflict serialisability** is checked with a **precedence graph**; a cycle means non-serialisable. **Two-phase locking (2PL)** guarantees conflict serialisability: a growing phase acquires locks, a shrinking phase releases them; **strict 2PL** holds exclusive locks until commit to avoid cascading aborts. **Timestamp ordering** and **optimistic concurrency control** are alternatives.\n\n**Recovery** uses a **write-ahead log (WAL)**: log records must reach stable storage before the corresponding data page. **Undo** rolls back uncommitted transactions; **redo** reapplies committed ones. **Checkpoints** limit how far recovery must scan.\n\n**Example:** A Nigerian payment switch transferring money between two bank accounts must lock both rows (or use strict 2PL) so that a crash mid-transfer is undone by the log, never leaving money debited but not credited."
+  },
+  {
+   "title": "Distributed and Parallel Databases",
+   "notes": "A **distributed database** stores data across multiple sites connected by a network. **Fragmentation** splits relations horizontally (rows by predicate) or vertically (columns); **replication** keeps copies for availability; **allocation** decides where fragments live. **Distributed transparency** means users write queries without knowing placement.\n\n**Distributed query processing** pushes selections and projections to sites to reduce data transfer, then joins. **Semi-join** strategies reduce shipping of large relations. **Distributed transactions** need a **commit protocol**: **two-phase commit (2PC)** has a prepare phase and a commit phase; the coordinator decides, and participants must be able to recover. 2PC blocks if the coordinator fails, motivating three-phase commit and consensus protocols such as Paxos/Raft.\n\n**Parallel databases** use shared-memory, shared-disk or shared-nothing architectures; shared-nothing scales best but requires careful partitioning to avoid skew.\n\n**Example:** A pan-African retailer with warehouses in Lagos, Nairobi and Accra fragments sales by country; a query for total regional sales runs locally at each site and only aggregates are shipped back, rather than moving every row."
+  },
+  {
+   "title": "Advanced Data Models: Object-Relational, NoSQL and Big Data",
+   "notes": "The **relational model** handles structured data well but struggles with complex objects, semi-structured data and horizontal scale. **Object-relational** systems extend SQL with user-defined types, inheritance, arrays and methods; **object-oriented** databases persist objects directly, useful for CAD and multimedia.\n\n**NoSQL** systems trade some ACID guarantees for scale and flexibility:\n- **Key-value stores** (e.g. Redis) map keys to opaque values.\n- **Document stores** (e.g. MongoDB) hold JSON-like documents.\n- **Column-family stores** (e.g. Cassandra) organise data by row key and column families for wide sparse tables.\n- **Graph databases** (e.g. Neo4j) store nodes and edges for traversal queries.\n\nMany NoSQL systems follow **BASE** (Basically Available, Soft state, Eventually consistent) and the **CAP theorem**: under a network partition a system must choose consistency or availability. **Sharding** partitions data by key; **replication** provides fault tolerance; **MapReduce** processes large datasets in parallel map and reduce phases.\n\n**Example:** A Nigerian social platform storing millions of user posts and follower graphs may use a document store for posts and a graph database for friend-of-friend queries, rather than forcing everything into one relational schema."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main advantage of a B+ tree over a hash index?",
+   "options": [
+    "It eliminates the need for a buffer pool",
+    "It supports efficient range queries because leaf nodes are linked in order",
+    "It uses less memory than any other index structure",
+    "It guarantees O(1) lookup for equality predicates"
+   ],
+   "answer": 1,
+   "why": "B+ tree leaves are ordered and linked, enabling range scans, whereas hash indexes only support equality lookups efficiently."
+  },
+  {
+   "q": "In strict two-phase locking, when are exclusive locks released?",
+   "options": [
+    "Only at transaction commit or abort",
+    "When the buffer pool evicts the page",
+    "At the end of the growing phase",
+    "Immediately after each read operation"
+   ],
+   "answer": 0,
+   "why": "Strict 2PL holds exclusive locks until commit or abort, which prevents cascading aborts and dirty reads."
+  },
+  {
+   "q": "A log record must be written to stable storage before the corresponding data page is written. This rule is called:",
+   "options": [
+    "Checkpointing",
+    "Two-phase commit",
+    "Shadow paging",
+    "Write-ahead logging"
+   ],
+   "answer": 3,
+   "why": "Write-ahead logging requires the log record to reach stable storage before the data page, enabling undo and redo after a crash."
+  },
+  {
+   "q": "According to the CAP theorem, during a network partition a distributed system must sacrifice which property?",
+   "options": [
+    "Atomicity only",
+    "Neither consistency nor availability",
+    "Either consistency or availability",
+    "Durability only"
+   ],
+   "answer": 2,
+   "why": "CAP states that under a partition you can keep consistency or availability, but not both simultaneously."
+  },
+  {
+   "q": "A query selects 2% of rows from a large table using an unclustered index on the filter column. Why might the optimiser still choose a full table scan?",
+   "options": [
+    "Because unclustered indexes cannot be used for range predicates",
+    "Because the optimiser never uses indexes for small tables",
+    "Because a full scan avoids reading the buffer pool",
+    "Because unclustered index access causes many random page reads, making it costlier than a sequential scan"
+   ],
+   "answer": 3,
+   "why": "With an unclustered index, matching rows are scattered across many pages, so random I/O can exceed the cost of a sequential full scan."
+  },
+  {
+   "q": "In two-phase commit, what happens if the coordinator fails after some participants have voted to prepare but before the decision is broadcast?",
+   "options": [
+    "Participants automatically commit to preserve availability",
+    "Participants automatically abort and release all locks",
+    "Participants may remain blocked holding resources until the coordinator recovers",
+    "The transaction is guaranteed to be durable without any decision"
+   ],
+   "answer": 2,
+   "why": "2PC is a blocking protocol: prepared participants cannot decide unilaterally and must wait for the coordinator, which is why three-phase commit and consensus protocols are used."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -472,6 +472,7 @@ const videos = {
       exam: 'For {{exams}}',
       cyber: 'Cybersecurity',
       skills: 'Study skills',
+      courses: 'University courses',
     },
     start: 'Start lesson',
     loading: 'Loading the lesson…',
@@ -486,6 +487,9 @@ const videos = {
     finishedBody: 'Nice work. Try another lesson, or ask Kora about anything you’re unsure of.',
     moreLessons: 'More lessons',
     lessonTag: 'Lesson with Kora',
+    startHere: 'Start here',
+    searchCourses: 'Search a course',
+    noCourse: 'No course matches “{{q}}”.',
   },
 };
 

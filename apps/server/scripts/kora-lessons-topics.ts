@@ -3,6 +3,9 @@
  * shows a lesson to the regions that sit one of its exams; none means everyone). `brief` is what the
  * script must get right; the writer and the reviewer both see it.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
 export type Spelling = 'US' | 'UK' | 'WA';
 
 export type Topic = {
@@ -11,7 +14,9 @@ export type Topic = {
   subject: string;
   /** The label on the card: the exam, or the kind of lesson. */
   label: string;
-  group: 'cyber' | 'skills' | 'exam' | 'future';
+  group: 'cyber' | 'skills' | 'exam' | 'future' | 'course';
+  /** The university course it introduces (a course id from src/services/summaries.ts): the app shows it on that course's page. */
+  course?: string;
   /** The Future skills subject it belongs to (apps/server/data/skills): the app lists it there beside the YouTube lessons. */
   skill?: 'coding' | 'ui-ux' | 'cybersecurity' | 'ai-prompting' | 'data-science';
   exams: ('sat' | 'gcse' | 'jamb' | 'waec')[];
@@ -24,7 +29,7 @@ export type Topic = {
 const CYBER_RULES =
   'This is a defensive, educational lesson. Explain how attacks work as ideas, and how to defend against them. Never give step-by-step instructions for breaking into anything, never name a tool with instructions for using it against someone, never name a real target. Say plainly that touching systems without permission is illegal.';
 
-export const TOPICS: Topic[] = [
+const SCHOOL_TOPICS: Topic[] = [
   {
     id: 'cybersecurity-basics',
     title: 'What is cybersecurity?',
@@ -597,3 +602,55 @@ export const TOPICS: Topic[] = [
     brief: "How a data science project works, from question to answer. Cover the steps in order. One, ask a clear question that data can answer and that someone will act on ('Which month do our sales drop, and why?', not 'Tell me about sales'). Two, collect the data, or find existing data, and note where it came from. Three, clean it: missing values, duplicates, wrong formats. Four, explore it: summary numbers such as the mean, median and range, and charts, to see patterns and surprises; this is called exploratory data analysis. Five, analyse or model: find relationships, compare groups, or build a model that predicts; machine learning means a program learns patterns from past examples to make predictions on new data; test a model on data it has not seen. Six, communicate: a clear chart and one or two plain sentences that answer the question, with the limits stated honestly; then someone decides and acts. The steps loop: exploring often sends you back to collect or clean more. Tools: a spreadsheet is enough to start; then the languages Python and R, and SQL for asking questions of databases. Ethics: protect people's personal data, and do not hide results you dislike. Worked example: a school canteen asks 'Which meals are wasted most?'; it records meals served and thrown away for four weeks, cleans the sheet, charts waste by meal, finds one dish wasted twice as much as the others, and changes the menu, then measures again. Quick check: put these in order: clean the data, ask a question, communicate the result, explore the data, collect the data. (Ask, collect, clean, explore, communicate.) Common mistakes: starting with the data instead of the question, skipping cleaning, building a complicated model before a simple chart, reporting numbers without saying what they mean, claiming causes the data cannot show. For a beginner anywhere in the world, from secondary school to university and people learning on their own. Assume no background. Do not name a country's exam.",
   },
 ];
+
+// ─── University courses ───────────────────────────────────────────────────────
+
+type CourseSummary = {
+  id: string;
+  name: { en: string };
+  overview: { en: { short: string; sections: { heading: string; text: string }[]; keyPoints: string[] } };
+  topics: { id: string; stage: string; text: { en: { title: string } } }[];
+};
+
+/**
+ * One lesson for each university course that has a summary (data/summaries/uni-<course>.json):
+ * "<Course>: what you'll study and why it matters". Its brief is that course's own overview, so the
+ * lesson says what the app's summaries say.
+ */
+function courseTopics(): Topic[] {
+  const dir = resolve(import.meta.dirname, '../data/summaries');
+  return readdirSync(dir)
+    .filter((f) => /^uni-.+\.json$/.test(f))
+    .sort()
+    .map((f) => {
+      const c = JSON.parse(readFileSync(join(dir, f), 'utf8')) as CourseSummary;
+      const o = c.overview.en;
+      const name = c.name.en;
+      const overview = o.sections.map((x) => `${x.heading}: ${x.text}`).join('\n').slice(0, 5200);
+      const areas = c.topics.map((t) => t.text.en.title).slice(0, 30).join('; ');
+      return {
+        id: c.id,
+        title: `${name}: what you'll study and why it matters`,
+        subject: name,
+        label: 'University',
+        group: 'course' as const,
+        course: c.id.replace(/^uni-/, ''),
+        exams: [],
+        spelling: 'UK' as const,
+        pictures: false,
+        brief: `An introduction to ${name} as a university, polytechnic or college course: what you will study and why it matters. The learner is choosing the course, starting it, or studying it on their own, anywhere in the world. Do not name a country's exam, and do not state how long the degree takes, what it is called or how professionals are licensed as if it were the same everywhere: those differ by country, so say so in a few words where it matters.
+
+Use the sections like this: the hook is an everyday situation or question that this field answers. The explanation gives the core idea of the field in plain words, and then the main areas a student meets, in the order they are usually taught (a second explanation section if needed). The example is ONE worked example or concrete case that shows how people in this field actually think or work, with real steps, and with numbers only if they are simple and exactly right. The quick check is one question on the core idea or the example that can be answered in ten seconds. The mistakes section is the honest view of the field (its section label can be "Honest view"): what the work is really like, what is hard about the course, the kinds of jobs it leads to, and one common wrong idea about it, without hype and without promising a salary or a job. The recap is three short points, the top tip, and the sign-off.
+
+Everything must agree with Knowzone's own summary of the course, below. Use its terms. Do not add facts, names, dates or figures that are not in it unless you are certain of them; no invented statistics.
+
+=== KNOWZONE'S SUMMARY OF ${name.toUpperCase()} ===
+${o.short}
+${overview}
+Key points: ${o.keyPoints.join(' ')}
+Topics in the course: ${areas}`,
+      };
+    });
+}
+
+export const TOPICS: Topic[] = [...SCHOOL_TOPICS, ...courseTopics()];

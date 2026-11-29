@@ -18,12 +18,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Ni kipi kinakuelezea vizuri zaidi, {{name}}?',
     subtitle: 'Tutapanga masomo, mitihani na malengo yako kulingana na hili.',
   },
-  age: {
-    title: 'Una umri gani?',
-    subtitle: 'Hii inahakikisha maudhui yanafaa umri wako. Hatumwonyeshi mtu yeyote umri wako kamwe.',
-    under13Notice:
-      'Tutamwomba mzazi au mlezi athibitishe akaunti yako, na vipengele vya mazungumzo na kushiriki vitabaki vimezimwa hadi atakapofanya hivyo.',
-  },
   education: {
     title: 'Uko katika kiwango gani?',
     titleWorking: 'Kiwango chako cha juu zaidi cha elimu ni kipi?',
@@ -115,7 +109,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Mimi ni',
       teacherRole: 'Nafasi ya kufundisha',
       teachLevels: 'Wanafunzi',
-      age: 'Kundi la umri',
       education: 'Kiwango',
       region: 'Nchi ya masomo',
       pathway: 'Njia',
@@ -236,6 +229,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Nenda kwenye dashibodi yangu',
   },
   teacherRole: {
+    school: 'Shule au shirika (si lazima)',
+    schoolPlaceholder: 'mf. Shule ya Sekondari Azania, Dar es Salaam',
     title: 'Unafundisha vipi?',
     subtitle: 'Tutaandaa madarasa, ripoti na zana zinazoendana na jinsi unavyofanya kazi.',
   },
@@ -288,14 +283,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Waandae wanafunzi kwa mitihani',
     grading: 'Tumia muda mchache kusahihisha',
     parents: 'Shiriki maendeleo na wazazi',
-  },
-  ageGroups: {
-    'under-13': 'Chini ya 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

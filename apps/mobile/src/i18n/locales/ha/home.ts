@@ -118,8 +118,9 @@ const home: Translation<typeof en> = {
     error: 'Ba a iya shiga ajin ba',
     joinedTitle: 'Ka shiga!',
     joinedBody:
-      'Ka shiga {{className}} tare da {{teacherName}}. Ayyukan gida daga malaminka za su bayyana a shafinka na gida.',
+      'Ka shiga {{className}} tare da {{teacherName}}. Ayyuka daga malaminka za su bayyana a shafinka na gida.',
     backHome: 'Koma gida',
+    openClass: 'Buɗe ajin',
   },
   lists: {
     exploreLessons: 'Bincika darussa',
@@ -323,6 +324,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} zai fara mayar da hankali da {{time}}. Ka haɗu da abokanka!',
         detail: 'Duk wanda ke cikin ɗakin lokacin da zaman mayar da hankali ya ƙare yana samun lokacin karatu da XP.',
         cta: 'Buɗe ɗaki',
+      },
+      classAssignment: {
+        title: 'Sabon aikin aji: {{title}}',
+        body: 'Malaminka ya ba da sabon aiki ga {{className}}.',
+        detail: 'Buɗe shi don ganin abin da za ka yi da ranar ƙarshe. Malaminka zai ga lokacin da ka miƙa shi.',
+        cta: 'Buɗe aikin',
+      },
+      classAnnouncement: {
+        title: 'Sanarwa ga {{className}}',
+        body: '{{text}}',
+        detail: 'Malaminka ya aika sanarwa ga ajin. Buɗe ajin don karanta duk sanarwa.',
+        cta: 'Buɗe ajin',
+      },
+      classReminder: {
+        title: 'Tunatarwa: {{title}}',
+        body: 'Ba ka miƙa wannan ba tukuna a {{className}}.',
+        detail: 'Malaminka ya aiko tunatarwa game da wannan aiki. Buɗe shi don ka kammala ka miƙa.',
+        cta: 'Buɗe aikin',
+      },
+      classJoined: {
+        title: '{{name}} ya shiga {{className}}',
+        body: 'Akwai sabon ɗalibi a ajinka.',
+        detail: 'Yanzu zai iya ganin ayyukan da ka ba ajin, kai kuma za ka iya ganin ci gabansa.',
+        cta: 'Buɗe ajin',
       },
       generic: {
         title: 'Knowzone',

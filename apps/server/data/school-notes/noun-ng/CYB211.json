@@ -1,0 +1,100 @@
+{
+ "code": "CYB211",
+ "school": "noun-ng",
+ "title": "Web Hacking",
+ "summary": "This course introduces the principles and practice of web application security from an attacker's perspective, so that students understand how common web vulnerabilities arise and how they are fixed. It covers the HTTP protocol and web architecture, reconnaissance and mapping of web applications, the major classes of web vulnerabilities (injection, broken authentication and access control, and client-side flaws), and the tools and defences used in web security testing. The knowledge matters because web applications carry most of the sensitive data organisations hold, and understanding attacks is the foundation for building and defending secure systems.",
+ "keyTopics": [
+  {
+   "title": "Web Architecture and the HTTP Protocol",
+   "notes": "Web applications are **client-server systems**. The browser (client) sends an **HTTP request** to a web server, which returns an **HTTP response**. HTTP is **stateless**: each request is independent, so applications use cookies and sessions to remember users.\n\nAn HTTP request has a **method**, a **URL/path**, **headers** and an optional **body**:\n\n- Common methods: GET (retrieve), POST (submit data), PUT/PATCH (update), DELETE (remove).\n- Headers carry metadata such as Host, User-Agent, Cookie and Content-Type.\n- The response contains a **status code** (200 OK, 301 redirect, 403 forbidden, 404 not found, 500 server error), headers and a body.\n\nMost web applications are **three-tier**: presentation (browser), application logic (server-side code such as PHP, Python or Node.js) and data storage (a database). The server-side tier is where input from users is processed, and it is the main target of web attacks.\n\n**Example:** a student checks results on a Nigerian university portal. The browser sends GET /results?student=123 to the server; the server queries the database and returns an HTML page with the grades. Because HTTP is stateless, a session cookie identifies the logged-in student on each request."
+  },
+  {
+   "title": "Reconnaissance and Mapping the Web Application",
+   "notes": "Before attacking or testing a web application, a security tester performs **reconnaissance** and **mapping**. This is the information-gathering phase and follows the principle of knowing the target before probing it.\n\n**Passive reconnaissance** collects information without directly touching the target: WHOIS records, DNS records, search engines, social media and public code repositories. **Active reconnaissance** interacts with the target: DNS queries, port scanning and service detection (for example with Nmap), and directory/file enumeration.\n\nKey mapping activities include:\n\n- **Fingerprinting** the server and technologies: web server type, programming language, frameworks and database, often revealed by headers, error pages or file extensions.\n- **Content discovery**: finding hidden pages, admin panels and backup files using wordlists (for example with tools such as Gobuster or Dirb).\n- **Mapping input points**: forms, URL parameters, cookies and headers that accept user data, because these are potential entry points for attacks.\n\n**Example:** a tester enumerating a Nigerian e-commerce site discovers /admin/login and /backup.zip; the backup file may expose source code that reveals how the application validates input. Reconnaissance is legal only with **authorisation**; scanning systems without permission is an offence."
+  },
+  {
+   "title": "Injection Attacks: SQL Injection and Command Injection",
+   "notes": "**Injection** occurs when untrusted user input is interpreted as code or commands by the server. It is one of the most damaging web vulnerability classes.\n\n**SQL injection (SQLi)** happens when an application builds database queries by concatenating user input. If a login query is built as SELECT * FROM users WHERE username = 'input' AND password = 'pass', an attacker entering a crafted string can change the query's logic. A classic payload such as ' OR '1'='1 makes the condition always true and can bypass authentication. SQLi can also be used to extract, modify or delete data, and **blind SQLi** infers data from true/false responses.\n\nDefences: **parameterised queries (prepared statements)**, input validation, least-privilege database accounts, and escaping as a secondary measure.\n\n**Command injection** occurs when user input is passed to a system shell, for example a ping utility that runs ping input. Adding a separator such as ; or && lets an attacker run extra operating-system commands.\n\n**Example:** a Nigerian results portal with a search box that concatenates the search term into SQL can be tricked into returning all students' records. The fix is to use prepared statements so input is treated strictly as data, never as SQL code."
+  },
+  {
+   "title": "Broken Authentication and Access Control",
+   "notes": "**Authentication** verifies who a user is; **authorisation** (access control) decides what that user may do. Flaws in either are among the most common web weaknesses.\n\nCommon authentication weaknesses:\n\n- **Weak passwords** and no account lockout, allowing brute-force or credential-stuffing attacks.\n- **Session flaws**: predictable session tokens, tokens that are not rotated after login, or cookies sent without the Secure and HttpOnly flags.\n- **Insecure password storage**: storing passwords in plain text or with fast hashes instead of salted, slow hashes such as bcrypt.\n- **Broken password reset** flows that leak tokens or allow account takeover.\n\n**Broken access control** includes **Insecure Direct Object References (IDOR)**, where an application exposes an internal identifier and fails to check ownership. If /invoice?id=1001 shows your invoice, changing it to id=1002 may show another customer's invoice.\n\nDefences: enforce authentication on every protected page, use strong salted password hashing, apply **multi-factor authentication**, set secure cookie flags, and check authorisation on the server for every request rather than trusting the client.\n\n**Example:** a Nigerian bank's mobile web portal that lets a user change /account/501 to /account/502 and view another customer's balance suffers from IDOR; the server must verify that the logged-in user owns the requested account."
+  },
+  {
+   "title": "Client-Side Attacks, Tools and Defences",
+   "notes": "Client-side vulnerabilities target the user's browser rather than the server.\n\n**Cross-Site Scripting (XSS)** occurs when an application includes untrusted input in a page without proper encoding, so an attacker's JavaScript runs in victims' browsers. It can steal session cookies, redirect users or perform actions as the victim. Types are **reflected** (payload in the request and echoed back), **stored** (payload saved on the server, for example in a comment) and **DOM-based** (manipulation of the page by client-side script). Defences include output encoding, input validation and a **Content Security Policy**.\n\n**Cross-Site Request Forgery (CSRF)** tricks a logged-in user's browser into sending a state-changing request to a site where they are authenticated; defences include anti-CSRF tokens and SameSite cookies.\n\nSecurity testers use tools such as **Burp Suite** and **OWASP ZAP** as intercepting proxies to inspect and modify requests, plus browser developer tools. Testing must always be authorised.\n\n**Example:** a Nigerian social site that displays comments without encoding allows a stored XSS payload in a comment; every visitor's browser runs it. Encoding the output and setting a Content Security Policy prevents this."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which HTTP property means that each request is independent and the server does not automatically remember previous requests?",
+   "options": [
+    "Idempotence",
+    "Statelessness",
+    "Caching",
+    "Encryption"
+   ],
+   "answer": 1,
+   "why": "HTTP is stateless, so applications use cookies and sessions to maintain user state across requests. Idempotence concerns repeating a request safely, not memory of past requests."
+  },
+  {
+   "q": "A tester uses WHOIS records, DNS records and search engines to learn about a target without directly interacting with its servers. This is best described as:",
+   "options": [
+    "Active reconnaissance",
+    "SQL injection",
+    "Brute-force login",
+    "Passive reconnaissance"
+   ],
+   "answer": 3,
+   "why": "Passive reconnaissance gathers information without touching the target's systems directly. Active reconnaissance involves direct interaction such as port scanning."
+  },
+  {
+   "q": "Why do prepared statements (parameterised queries) prevent SQL injection?",
+   "options": [
+    "They store passwords using bcrypt",
+    "They encrypt the database so queries cannot be read",
+    "They treat user input strictly as data rather than as part of the SQL code",
+    "They block all users who type special characters"
+   ],
+   "answer": 2,
+   "why": "Prepared statements separate the query structure from the data, so input cannot change the query's logic. Encryption and password hashing address different problems."
+  },
+  {
+   "q": "A web application shows /invoice?id=1001 to a logged-in user. Changing the id to 1002 displays another customer's invoice. This is an example of:",
+   "options": [
+    "Insecure Direct Object Reference",
+    "Cross-Site Request Forgery",
+    "Cross-Site Scripting",
+    "Command injection"
+   ],
+   "answer": 0,
+   "why": "IDOR occurs when an application exposes an internal identifier and fails to check that the user is authorised for that object. XSS and CSRF are client-side attacks, and command injection targets the operating system."
+  },
+  {
+   "q": "Which measure best defends against stored Cross-Site Scripting in user comments?",
+   "options": [
+    "Storing passwords with a salted slow hash",
+    "Encoding output when rendering comments and applying a Content Security Policy",
+    "Using parameterised database queries",
+    "Setting the SameSite attribute on cookies"
+   ],
+   "answer": 1,
+   "why": "Output encoding stops injected script from executing, and a Content Security Policy limits what scripts may run. Password hashing, prepared statements and SameSite cookies address other vulnerability classes."
+  },
+  {
+   "q": "An attacker submits the string ' OR '1'='1 into a login form whose query is built by concatenation, and the login is bypassed. Which defence most directly prevents this?",
+   "options": [
+    "Adding a CAPTCHA to the login page",
+    "Enabling HTTPS on the site",
+    "Using prepared statements for the login query",
+    "Sending cookies with the HttpOnly flag"
+   ],
+   "answer": 2,
+   "why": "Prepared statements stop input from altering the SQL logic, which is the root cause of the bypass. CAPTCHAs, cookie flags and HTTPS do not fix the injection flaw itself."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

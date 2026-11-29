@@ -1,0 +1,100 @@
+{
+ "code": "CS4408",
+ "school": "uopeople-us",
+ "title": "Artificial Intelligence",
+ "summary": "CS4408 introduces the core ideas behind artificial intelligence: how agents represent knowledge and reason with it, how problems are formulated and solved by systematic search, and how search can be made efficient through informed heuristics and optimisation. These ideas underpin everything from route planning and scheduling to game playing and modern AI systems, and they give you the conceptual toolkit to build and evaluate intelligent agents.",
+ "keyTopics": [
+  {
+   "title": "Agents, Knowledge Representation and Reasoning",
+   "notes": "An **agent** is anything that perceives its environment through sensors and acts on it through actuators. A **rational agent** chooses actions expected to maximise its performance measure given what it perceives and knows. Reasoning is the process of deriving new conclusions from stored knowledge.\n\n**Knowledge representation** encodes facts about the world in a formal language so a machine can manipulate them. Common schemes include:\n\n- **Propositional logic**: facts as true/false symbols combined with AND, OR, NOT, IMPLIES. Simple but cannot express objects or relations.\n- **First-order logic (FOL)**: adds objects, predicates and quantifiers (for all, there exists), e.g. for all x, Student(x) implies NeedsLibraryCard(x).\n- **Production rules**: IF condition THEN action, used in expert systems.\n\n**Inference** draws conclusions: **forward chaining** starts from known facts and fires rules until the goal is reached; **backward chaining** starts from a goal and works back to supporting facts. Reasoning must be **sound** (only true conclusions) and, ideally, **complete** (all true conclusions reachable).\n\nExample: a Lagos traffic-management rule base might hold IF road flooded AND rain ongoing THEN advise alternate route. Forward chaining fires it from sensor facts; backward chaining asks whether an alternate route is advisable and checks the conditions."
+  },
+  {
+   "title": "Problem Formulation and Uninformed Search",
+   "notes": "A **search problem** has: an initial state, a set of actions, a transition model (result of an action), a goal test, and a path cost. A **solution** is a path from start to goal; an **optimal** solution has lowest cost.\n\n**Uninformed (blind) search** uses only the problem definition:\n\n- **Breadth-first search (BFS)**: expands the shallowest node first using a FIFO queue. Complete and optimal when every step costs the same, but memory grows exponentially with depth.\n- **Depth-first search (DFS)**: expands the deepest node using a stack. Memory-light but not optimal and can loop without cycle checking.\n- **Uniform-cost search (UCS)**: expands the node with lowest path cost g(n); optimal for non-negative costs.\n- **Depth-limited and iterative deepening**: DFS with a depth cap, increasing the cap each round; combines DFS memory economy with BFS-like completeness.\n\nSearch trees have **branching factor** b and depth d; time and space complexity are usually expressed in these terms, e.g. BFS space is O(b^d).\n\nExample: finding a route from Ikeja to Yaba in Lagos. States are junctions, actions are road segments, cost is travel time. BFS finds the fewest-road route; UCS finds the fastest route when roads differ in congestion."
+  },
+  {
+   "title": "Heuristics and Informed Search",
+   "notes": "**Informed search** uses a **heuristic** h(n), an estimate of the cost from node n to the goal, to guide expansion and cut wasted work.\n\n- **Greedy best-first search** expands the node with smallest h(n). Fast but not optimal.\n- **A\\* search** expands the node with smallest f(n) = g(n) + h(n), where g(n) is cost so far. A\\* is optimal if h is **admissible** (never overestimates true cost) and, for graph search, **consistent** (h(n) <= step cost + h(next)).\n\nA good heuristic comes from **relaxed problems**: drop a constraint and solve the easier version. For route finding, straight-line distance is admissible because no road is shorter than the straight line.\n\nHeuristic quality is measured by **effective branching factor**: the closer h is to the true cost, the fewer nodes A\\* expands.\n\nExample: in a Nigerian intercity trip planner, h could be straight-line distance from each city to Abuja. A\\* then prefers cities that are both cheap to reach and geographically close to the goal, expanding far fewer nodes than UCS while still returning the cheapest route."
+  },
+  {
+   "title": "Adversarial Search and Game Playing",
+   "notes": "In **adversarial search** two or more agents have opposing goals, as in chess, draughts or Mancala. Games are defined by states, players, legal moves, terminal tests and **utility** values at terminal states.\n\n**Minimax** computes each node's value assuming both players play optimally: MAX picks the maximum child value, MIN picks the minimum. It is correct but explores the whole tree.\n\n**Alpha-beta pruning** keeps two bounds, alpha (best MAX can guarantee) and beta (best MIN can guarantee), and prunes branches that cannot affect the result. With good move ordering it roughly halves the effective depth exponent, allowing deeper search in the same time. Pruning never changes the minimax value.\n\n**Evaluation functions** estimate utility at non-terminal states when the full tree is too deep, combining features (e.g. material balance and mobility). **Depth limits** with evaluation give practical play.\n\nExample: a simple Mancala agent can search a few plies deep, evaluate boards by seed difference plus extra-turn potential, and use alpha-beta to skip moves that are clearly refuted, letting it choose strong moves quickly."
+  },
+  {
+   "title": "Search Optimisation and Local Search",
+   "notes": "When the path matters less than the final configuration, **local search** works on complete states and moves to neighbours, optimising an **objective function**.\n\n- **Hill climbing**: move to a better neighbour; stops at local maxima and plateaus. Variants include steepest ascent and stochastic hill climbing.\n- **Simulated annealing**: sometimes accepts worse moves, with probability decreasing over time, to escape local optima.\n- **Genetic algorithms**: maintain a population of candidate solutions, select fitter ones, and combine them by crossover and mutation.\n\n**Constraint satisfaction problems (CSPs)** define variables, domains and constraints; backtracking search with **forward checking** and **constraint propagation** prunes impossible assignments early. **Optimisation** seeks the best solution under a cost or objective, and **metaheuristics** trade guaranteed optimality for speed on large problems.\n\nExample: timetabling lectures across Nigerian university halls is a CSP (no room double-booked, no lecturer in two places at once). Backtracking with forward checking finds a valid timetable far faster than brute force, and local search can repair a nearly valid timetable by swapping slots."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property must a heuristic satisfy for A* tree search to be guaranteed optimal?",
+   "options": [
+    "It must be admissible, never overestimating the true cost to the goal",
+    "It must be consistent, always equal to the true cost",
+    "It must be the straight-line distance",
+    "It must be monotonic, always increasing along a path"
+   ],
+   "answer": 0,
+   "why": "A* is optimal in tree search when the heuristic never overestimates the remaining cost, which is exactly admissibility. Consistency is stronger and needed for graph search, and no heuristic must equal the true cost."
+  },
+  {
+   "q": "A search problem uses breadth-first search where every action costs the same. What is guaranteed about the first goal node found?",
+   "options": [
+    "It is found with less memory than depth-first search",
+    "It has the fewest actions among all goal paths",
+    "It is always the deepest goal node",
+    "It has the lowest total path cost only if costs differ"
+   ],
+   "answer": 1,
+   "why": "BFS expands nodes level by level, so the first goal reached is at the smallest depth, meaning fewest steps when step costs are equal. BFS uses more memory than DFS, not less."
+  },
+  {
+   "q": "In minimax with alpha-beta pruning, what happens to the final value computed at the root?",
+   "options": [
+    "It stays the same as plain minimax",
+    "It becomes smaller because branches are cut",
+    "It becomes larger because fewer nodes are evaluated",
+    "It depends on the order in which pruning removes nodes"
+   ],
+   "answer": 0,
+   "why": "Alpha-beta pruning only skips branches that cannot influence the outcome, so the root value is identical to full minimax. Move ordering affects how much is pruned, not the result."
+  },
+  {
+   "q": "A delivery company models routes as states with road segments as actions and travel time as cost. It wants the fastest route, not the shortest in steps. Which algorithm is most appropriate?",
+   "options": [
+    "Uniform-cost search",
+    "Depth-first search",
+    "Iterative deepening depth-first search",
+    "Greedy best-first search with an inadmissible heuristic"
+   ],
+   "answer": 0,
+   "why": "Uniform-cost search expands the lowest path-cost node and is optimal for non-negative costs such as travel time. DFS and iterative deepening ignore cost, and an inadmissible heuristic can break optimality."
+  },
+  {
+   "q": "Which statement best describes forward chaining in a rule-based reasoning system?",
+   "options": [
+    "It randomly samples rules until a fact matches",
+    "It only works with first-order logic quantifiers",
+    "It starts from known facts and applies rules to derive new facts",
+    "It starts from a goal and works back to supporting facts"
+   ],
+   "answer": 2,
+   "why": "Forward chaining is data-driven: it begins with the facts given and fires rules whose conditions are satisfied, adding conclusions. Backward chaining is the goal-driven alternative."
+  },
+  {
+   "q": "Timetabling lectures so that no room is double-booked and no lecturer is in two places at once is best modelled as which kind of problem?",
+   "options": [
+    "A constraint satisfaction problem",
+    "An admissible heuristic search",
+    "A two-player zero-sum game",
+    "A minimax game tree"
+   ],
+   "answer": 0,
+   "why": "The task involves variables (lectures), domains (slots and rooms) and constraints that must all hold, which defines a constraint satisfaction problem. Games and heuristics do not capture the constraint structure directly."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

@@ -52,7 +52,7 @@ export default function PaymentSuccessScreen() {
       <Text variant="small" color={Colors.textMuted} center>
         {t('success.note')}
       </Text>
-      <Button title={t('success.start')} icon="sparkles" onPress={() => router.dismissTo('/home')} />
+      <Button title={t('success.start')} icon="sparkles" onPress={() => router.dismissTo('/')} />
       <Button
         variant="secondary"
         title={t('success.viewReceipt')}

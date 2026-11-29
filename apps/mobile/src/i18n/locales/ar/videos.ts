@@ -519,6 +519,7 @@ const videos: Translation<typeof en> = {
       exam: 'لامتحانات {{exams}}',
       cyber: 'الأمن السيبراني',
       skills: 'مهارات المذاكرة',
+      courses: 'المقررات الجامعية',
     },
     start: 'ابدأ الدرس',
     loading: 'جارٍ تحميل الدرس…',
@@ -533,6 +534,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'أحسنت. جرّب درسًا آخر، أو اسأل كورا عن أي شيء لم يتضح لك.',
     moreLessons: 'دروس أخرى',
     lessonTag: 'درس مع كورا',
+    startHere: 'ابدأ من هنا',
+    searchCourses: 'ابحث عن مقرر',
+    noCourse: 'لا يوجد مقرر يطابق «{{q}}».',
   },
 };
 

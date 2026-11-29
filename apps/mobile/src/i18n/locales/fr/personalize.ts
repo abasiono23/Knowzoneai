@@ -19,12 +19,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Qu’est-ce qui te correspond le mieux, {{name}} ?',
     subtitle: 'On adaptera tes leçons, tes examens et tes objectifs en fonction de ça.',
   },
-  age: {
-    title: 'Quel âge as-tu ?',
-    subtitle: 'Ça permet de garder un contenu adapté à ton âge. On ne montre jamais ton âge à personne.',
-    under13Notice:
-      'On demandera à un parent ou tuteur légal de confirmer ton compte, et les fonctions de discussion et de partage resteront désactivées en attendant.',
-  },
   education: {
     title: 'Tu es à quel niveau ?',
     titleWorking: 'Quel est ton plus haut niveau d’études ?',
@@ -121,7 +115,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Je suis',
       teacherRole: 'Rôle d’enseignant',
       teachLevels: 'Élèves',
-      age: 'Tranche d’âge',
       education: 'Niveau',
       region: 'Pays d’études',
       pathway: 'Parcours',
@@ -245,6 +238,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Aller à mon tableau de bord',
   },
   teacherRole: {
+    school: 'École ou organisation (facultatif)',
+    schoolPlaceholder: 'ex. Unity College, Ibadan',
     title: 'Comment enseignes-tu ?',
     subtitle: 'On configurera des classes, des rapports et des outils adaptés à ta façon de travailler.',
   },
@@ -297,14 +292,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Préparer les élèves aux examens',
     grading: 'Passer moins de temps à corriger',
     parents: 'Partager les progrès avec les parents',
-  },
-  ageGroups: {
-    'under-13': 'Moins de 13 ans',
-    '13-15': '13–15 ans',
-    '16-18': '16–18 ans',
-    '19-24': '19–24 ans',
-    '25-34': '25–34 ans',
-    '35+': '35 ans et +',
   },
   educationLevels: {
     school: {

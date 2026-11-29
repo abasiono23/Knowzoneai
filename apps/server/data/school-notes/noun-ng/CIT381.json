@@ -1,0 +1,100 @@
+{
+ "code": "CIT381",
+ "school": "noun-ng",
+ "title": "File Processing and Management",
+ "summary": "CIT381 introduces how operating systems and application programs store, organise, retrieve and protect files on secondary storage. It covers file concepts and attributes, directory structures and allocation methods, disk space and free-space management, and basic file protection and access control, with attention to efficiency and reliability. These ideas matter because almost every real system — from a bank's transaction records in Lagos to a student's project folder — depends on files being stored correctly and found quickly.",
+ "keyTopics": [
+  {
+   "title": "File Concepts, Attributes and Operations",
+   "notes": "A **file** is a named collection of related information recorded on secondary storage, treated by the operating system as a logical unit. The file system hides disk details and gives programs a simple view: a name, a size, and a stream of bytes or records.\n\nImportant **file attributes** kept in the directory or file control block include:\n- **Name** and **identifier** (an internal number used by the OS)\n- **Type** (text, executable, image), **location** on disk, **size**\n- **Protection** bits (who may read, write, execute)\n- **Time stamps** (created, last modified, last accessed)\n- **Owner**\n\n**File operations** provided by the OS include create, open, read, write, reposition (seek), delete, truncate and close. Opening a file returns a handle or file descriptor, and the OS keeps a per-process **open-file table** plus a system-wide table so that several processes can share one open file safely.\n\nExample: a Nigerian bank's core application writes each transaction to a log file. The log has a name, an owner (the application account), a size that grows with each record, and protection bits that stop ordinary users from modifying it, while auditors get read access."
+  },
+  {
+   "title": "File Organisation and Access Methods",
+   "notes": "**File organisation** is how records inside a file are arranged; **access method** is how they are read or written. The main organisations are:\n- **Sequential**: records stored one after another; reading record n requires passing records 1 to n-1. Simple and good for batch processing.\n- **Direct/relative**: each record has a key or relative number, so the system can jump close to it; used for random access.\n- **Indexed**: an index (like a small table of key-to-address entries) is kept so records can be found without scanning the whole file.\n\nCommon **access methods** are sequential access (tape-like), direct access (disk-like, seek to a block), and indexed access through an index file. **Indexed sequential** files combine a sorted data file with an index, supporting both batch scans and quick key lookup.\n\nChoosing wrongly costs time. A payroll file processed once a month in employee-number order suits sequential organisation; a student records system where a clerk looks up one matriculation number at a time needs direct or indexed access. In general, sequential is cheapest in storage overhead, while indexed access trades extra index space for speed."
+  },
+  {
+   "title": "Directory Structures and File System Implementation",
+   "notes": "A **directory** is a table that maps file names to their attributes and disk locations. It is itself a file in most modern systems. Directory structures evolved from **single-level** (one directory for all users, causing name clashes) to **two-level** (one directory per user) to **tree-structured** (directories inside directories, giving paths such as /home/ada/report.txt).\n\nA **path name** identifies a file: absolute paths start from the root, relative paths start from the current directory. The OS resolves a path component by component, checking permissions at each step.\n\nImplementation uses structures such as:\n- **File control block (FCB)** or inode: stores attributes and block pointers\n- **Mount table**: records which file systems are attached where\n- **Caches**: the directory cache and buffer cache speed repeated lookups\n\nWhen a file is opened, the OS searches the directory, loads the FCB, checks permissions, and sets up an entry in the open-file table. Example: on a shared university server, two students may both have a file called assignment.docx; the tree structure keeps them apart as /students/ada/assignment.docx and /students/bola/assignment.docx."
+  },
+  {
+   "title": "Disk Space Allocation and Free-Space Management",
+   "notes": "**Allocation methods** decide how disk blocks are given to a file:\n- **Contiguous**: each file occupies a run of consecutive blocks. Fast for sequential and direct access, but suffers **external fragmentation** and makes file growth hard.\n- **Linked**: each block holds a pointer to the next. No external fragmentation, but only sequential access is efficient and one damaged pointer breaks the chain.\n- **Indexed**: an index block holds the addresses of the file's data blocks; supports direct access with no external fragmentation, at the cost of index-block space.\n\n**Free-space management** tracks unused blocks using a **bitmap** (one bit per block, 1 = free), a **free list** (linked list of free blocks), or grouping/counting schemes. A bitmap of a 1 TB disk with 4 KB blocks needs about 32 MB, which is acceptable and allows fast searching for runs of free blocks.\n\nExample: a video streaming server storing large lecture videos benefits from contiguous or extent-based allocation for fast playback, while a mail server with many small, growing files is better served by indexed allocation."
+  },
+  {
+   "title": "File Protection, Access Control and Reliability",
+   "notes": "**Protection** controls who may access a file and how; **security** protects against deliberate attack. Basic mechanisms:\n- **Access-control lists (ACLs)**: list each user and permitted operations (read, write, execute, delete).\n- **Permission bits**: a compact scheme with owner, group and others, each having read/write/execute bits, as in Unix-style systems.\n- **Passwords** per file: simple but weak, since one password grants all rights and is hard to manage at scale.\n\n**Reliability** concerns keeping data consistent after crashes. Techniques include **backup** (periodic copies to separate media), **journaling** (write intended changes to a log before applying them, so recovery can replay or undo), and **consistency checking** programs that scan metadata after an unclean shutdown. **RAID** uses redundancy across disks to survive disk failure.\n\nExample: a hospital records system should use ACLs so only authorised clinicians read patient files, journaling so a power cut does not corrupt the record index, and nightly backups stored off-site. Protection alone is not enough; without backup and journaling, a hardware fault can still destroy correct data."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which file attribute is used internally by the operating system to identify a file uniquely, independent of its human-readable name?",
+   "options": [
+    "The file extension",
+    "The last-modified time stamp",
+    "The file identifier",
+    "The owner name"
+   ],
+   "answer": 2,
+   "why": "The identifier is the internal number the OS uses to refer to a file, whereas the name, extension and time stamp are separate attributes."
+  },
+  {
+   "q": "A monthly payroll file is processed from the first record to the last in employee-number order. Which file organisation is most natural?",
+   "options": [
+    "Direct",
+    "Sequential",
+    "Indexed",
+    "Random"
+   ],
+   "answer": 1,
+   "why": "Sequential organisation stores records one after another and suits batch processing that reads every record in order."
+  },
+  {
+   "q": "Why does a tree-structured directory avoid the name clashes of a single-level directory?",
+   "options": [
+    "It forbids two users from creating files",
+    "It stores each file in a separate disk partition",
+    "It allows the same file name in different directories, distinguished by path",
+    "It automatically renames duplicate files"
+   ],
+   "answer": 2,
+   "why": "In a tree, files are identified by their full path, so identical names can exist in different directories without conflict."
+  },
+  {
+   "q": "Which allocation method supports efficient direct access to any block of a file while avoiding external fragmentation?",
+   "options": [
+    "Indexed allocation",
+    "Linked allocation",
+    "Single-level directory allocation",
+    "Contiguous allocation"
+   ],
+   "answer": 0,
+   "why": "An index block holds the addresses of the file's data blocks, so any block can be reached directly and blocks need not be consecutive."
+  },
+  {
+   "q": "A 1 TB disk uses 4 KB blocks. Approximately how much space does a bitmap free-space map require?",
+   "options": [
+    "About 1 GB",
+    "About 32 MB",
+    "About 256 KB",
+    "About 4 KB"
+   ],
+   "answer": 1,
+   "why": "There are about 268 million blocks; one bit each gives roughly 32 MB, since 8 bits make a byte."
+  },
+  {
+   "q": "After an unexpected power failure, a file system replays its log to bring metadata back to a consistent state. Which reliability technique is this?",
+   "options": [
+    "Access-control lists",
+    "Permission bits",
+    "Journaling",
+    "Contiguous allocation"
+   ],
+   "answer": 2,
+   "why": "Journaling records intended changes in a log before applying them, so recovery can replay or undo them after a crash."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

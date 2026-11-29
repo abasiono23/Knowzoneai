@@ -1,0 +1,100 @@
+{
+ "code": "CIT315",
+ "school": "noun-ng",
+ "title": "Operating System",
+ "summary": "CIT315 introduces the core ideas of how an operating system manages concurrency and memory: how processes move between states, how the CPU is shared, how processes coordinate and avoid deadlock, and how memory is allocated, paged and protected. These ideas explain why computers can run many programs at once without corrupting data, and they underpin every later topic in systems programming, networking and database design.",
+ "keyTopics": [
+  {
+   "title": "Concurrency, Process States and Context Switching",
+   "notes": "A **process** is a program in execution with its own address space, program counter, registers and stack. Because a single CPU can only run one instruction stream at a time, the OS creates the illusion of concurrency by rapidly switching between processes.\n\nA process typically moves through these **states**:\n- **New**: being created.\n- **Ready**: able to run, waiting for the CPU.\n- **Running**: currently executing on the CPU.\n- **Blocked (waiting)**: waiting for an event such as I/O completion or a signal.\n- **Terminated**: finished or killed.\n\nA **state diagram** shows the legal transitions: Ready to Running (dispatch), Running to Ready (preemption or time slice expiry), Running to Blocked (waiting for I/O), Blocked to Ready (event occurs), and Running to Terminated.\n\n**Context switching** is the act of saving the running process's context (registers, program counter, status) into its **process control block (PCB)** and loading another process's saved context. It is pure overhead: no useful user work happens during the switch, and it costs more on systems with large register sets and cache effects.\n\nExample: a Lagos cybercafé PC running a browser and a music player. While the browser waits for a web page to download (Blocked), the OS dispatches the music player (Ready to Running) so audio keeps playing."
+  },
+  {
+   "title": "Interrupts and Concurrent Execution",
+   "notes": "An **interrupt** is a signal that causes the CPU to suspend its current instruction stream and transfer control to a handler routine. Interrupts make concurrency practical because the CPU does not have to poll devices constantly.\n\nTypes include:\n- **Hardware (external) interrupts**: raised by devices, e.g. a keyboard press or a disk completing a transfer.\n- **Software interrupts / traps**: caused by instructions, e.g. a system call or a divide-by-zero fault.\n- **Timer interrupts**: generated periodically by a hardware timer so the OS can regain control and preempt a running process.\n\nWhen an interrupt occurs, the CPU saves minimal state, looks up the handler address in the **interrupt vector table**, runs the handler, and then returns to the interrupted instruction.\n\n**Concurrent execution** means several processes are logically in progress at the same time. On one CPU this is interleaved (pseudo-parallel); on multiple CPUs it can be truly simultaneous. Concurrency creates **race conditions**, where the result depends on the exact timing of interleaved accesses to shared data. A classic example: two processes both execute balance = balance + 100 on a shared bank account; if both read the old value before either writes, one update is lost.\n\nExample: an ATM in Abuja and a mobile banking app both debiting the same account at the same moment illustrate why concurrent access must be controlled."
+  },
+  {
+   "title": "Mutual Exclusion, Deadlock and Synchronization Mechanisms",
+   "notes": "The **critical section** is the part of a program that accesses shared data. **Mutual exclusion** requires that at most one process be inside its critical section at a time. A correct solution must satisfy: mutual exclusion, progress (a waiting process must eventually get in), and bounded waiting (no process waits forever).\n\n**Synchronization mechanisms** include:\n- **Locks / spinlocks**: a process acquires the lock before entering; spinlocks busy-wait and suit short critical sections on multiprocessors.\n- **Semaphores**: an integer with atomic wait (P) and signal (V) operations. A counting semaphore controls access to N resources; a binary semaphore acts as a lock.\n- **Monitors**: a high-level construct bundling shared data with procedures, with implicit locking and condition variables for waiting.\n\n**Deadlock** occurs when a set of processes each hold a resource and wait for one held by another. The four **Coffman conditions** must all hold: mutual exclusion, hold-and-wait, no preemption, and circular wait. Handling strategies are prevention (break a condition, e.g. impose a global ordering on resources), avoidance (e.g. Banker's algorithm), detection with recovery, or ignoring it.\n\nExample: two processes each lock file A and file B in opposite order; each waits forever for the other's file. Imposing a rule that locks are always acquired in alphabetical order prevents the circular wait."
+  },
+  {
+   "title": "Producer-Consumer and Multiprocessor Issues",
+   "notes": "The **producer-consumer problem** models processes sharing a bounded buffer: producers add items, consumers remove them. Correctness requires: a producer must not insert into a full buffer, a consumer must not remove from an empty one, and no two processes may modify the buffer simultaneously.\n\nThe standard solution uses three semaphores:\n- **mutex** (binary, initial 1): protects the buffer itself.\n- **empty** (counting, initial N): number of free slots.\n- **full** (counting, initial 0): number of items available.\n\nA producer does wait(empty), wait(mutex), insert, signal(mutex), signal(full). A consumer does wait(full), wait(mutex), remove, signal(mutex), signal(empty). The order matters: acquiring mutex before empty would deadlock when the buffer is full.\n\n**Multiprocessor issues** arise because several CPUs execute truly in parallel:\n- **Cache coherence**: each CPU caches shared data; a write on one CPU must be made visible to others (e.g. via snooping or directory protocols).\n- **Memory consistency**: the order in which writes become visible differs from program order unless constrained.\n- **Scalability and lock contention**: a global lock serialises all CPUs, so fine-grained locking and per-CPU data are preferred.\n- **Load balancing**: work must be spread across processors, and a process may migrate between them.\n\nExample: a university result-processing server with four CPUs updating a shared result table needs coherent caches and careful locking to avoid lost updates."
+  },
+  {
+   "title": "Scheduling, Dispatching and Memory Management",
+   "notes": "**Scheduling** decides which ready process gets the CPU. **Dispatching** is the low-level act of handing the CPU to the chosen process, which involves a context switch. Common policies:\n- **FCFS**: simple, but a long job delays everyone (convoy effect).\n- **SJF**: shortest job first, optimal average waiting time but needs burst estimates and can starve long jobs.\n- **Round robin**: each process gets a time quantum; good response time, more context switches with a small quantum.\n- **Priority scheduling**: highest priority runs first; ageing prevents starvation.\n\n**Memory management** allocates main memory among processes. **Overlays** let a program larger than memory run by loading segments on demand. **Swapping** moves whole processes between memory and disk. **Partitions** divide memory into fixed or variable blocks, causing **external fragmentation** (scattered free holes) or **internal fragmentation** (wasted space inside a block).\n\n**Paging** divides memory into fixed-size **frames** and logical memory into **pages**, eliminating external fragmentation; a **page table** maps pages to frames. **Segmentation** uses variable-size logical segments (code, data, stack), matching program structure but risking external fragmentation.\n\nPlacement and replacement policies decide where to load and which page to evict (e.g. FIFO, LRU). A **working set** is the set of pages a process is actively using; if the sum of working sets exceeds physical memory, the system **thrashes**, spending most time paging rather than computing. **Caching** keeps frequently used data in fast memory to reduce access time.\n\nExample: a small laptop with 4 GB RAM running many browser tabs thrashes as the working sets exceed memory, and the disk light stays on constantly."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which transition in a process state diagram occurs when a running process waits for disk I/O to complete?",
+   "options": [
+    "Blocked to Ready",
+    "Running to Blocked",
+    "Running to Terminated",
+    "Ready to Running"
+   ],
+   "answer": 1,
+   "why": "A process that must wait for an event such as I/O completion leaves the running state and enters the blocked (waiting) state."
+  },
+  {
+   "q": "Why does a context switch reduce useful CPU work?",
+   "options": [
+    "It increases the size of main memory",
+    "It saves and restores process state without executing user instructions",
+    "It permanently deletes the process control block",
+    "It converts a blocked process into a terminated one"
+   ],
+   "answer": 1,
+   "why": "The switch only saves one process's context and loads another's; no user computation happens during that time, so it is pure overhead."
+  },
+  {
+   "q": "A counting semaphore is initialised to 5 and protects 5 identical printers. What does it represent after 3 successful wait operations?",
+   "options": [
+    "The semaphore is permanently locked",
+    "2 resources are still free",
+    "3 resources are still free",
+    "5 resources are still free"
+   ],
+   "answer": 1,
+   "why": "Each wait decrements the count, so 5 minus 3 leaves 2 free units available for future acquisitions."
+  },
+  {
+   "q": "Which condition is NOT one of the four Coffman conditions required for deadlock?",
+   "options": [
+    "Mutual exclusion",
+    "Circular wait",
+    "Hold-and-wait",
+    "Priority inversion"
+   ],
+   "answer": 3,
+   "why": "Priority inversion is a scheduling problem, not one of the four necessary deadlock conditions, which are mutual exclusion, hold-and-wait, no preemption and circular wait."
+  },
+  {
+   "q": "In the bounded-buffer producer-consumer solution, why must a producer call wait(empty) before wait(mutex)?",
+   "options": [
+    "It removes the need for a full semaphore",
+    "It makes the buffer larger automatically",
+    "Acquiring mutex first and then blocking on a full buffer would hold the lock and deadlock consumers",
+    "It guarantees the producer runs faster than consumers"
+   ],
+   "answer": 2,
+   "why": "If the producer held mutex while waiting for a free slot, consumers could never enter to free a slot, so the system would deadlock."
+  },
+  {
+   "q": "A system spends most of its time moving pages between memory and disk because the combined working sets exceed physical memory. This condition is called:",
+   "options": [
+    "Paging",
+    "Dispatching",
+    "Thrashing",
+    "Segmentation"
+   ],
+   "answer": 2,
+   "why": "Thrashing is the state where excessive page faults cause the system to page continuously, leaving little time for actual computation."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

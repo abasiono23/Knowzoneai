@@ -19,6 +19,7 @@ export const COVERS: Record<Lesson['group'], readonly [string, string]> = {
   exam: ['#2A1290', '#6A45FF'],
   cyber: ['#0D2B5E', '#1C82D1'],
   future: ['#3B1D8F', '#B04CFF'],
+  course: ['#123C69', '#2E86C1'],
   skills: ['#0B5D55', '#14B8A6'],
 };
 
@@ -70,9 +71,11 @@ export function KoraLessonsRail() {
   const { user } = useSession();
   const lessons = useKoraLessons(regionOf(user));
   const watched = useWatchedLessons();
-  if (!lessons?.length) return null;
+  // The university course lessons are many, and each belongs on its course's page: they stay out of this short row.
+  const shown = (lessons ?? []).filter((l) => l.group !== 'course');
+  if (!shown.length) return null;
   // What is still to watch comes first.
-  const sorted = [...lessons.filter((l) => !watched.has(l.id)), ...lessons.filter((l) => watched.has(l.id))];
+  const sorted = [...shown.filter((l) => !watched.has(l.id)), ...shown.filter((l) => watched.has(l.id))];
   return (
     <Rail title={t('kora.title')} onSeeAll={() => router.push('/kora')}>
       {sorted.slice(0, 8).map((l) => (

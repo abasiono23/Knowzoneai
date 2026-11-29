@@ -254,7 +254,7 @@ const startProcessing = (id: string) => {
   processMaterial(id).catch((e) => console.error('Study pack crashed', id, e));
 };
 
-async function holdCredit(userId: string) {
+export async function holdCredit(userId: string) {
   const held = await prisma.user.updateMany({
     where: { id: userId, aiCredits: { gte: PACK_CREDITS } },
     data: { aiCredits: { decrement: PACK_CREDITS } },

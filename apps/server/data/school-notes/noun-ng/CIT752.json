@@ -1,0 +1,100 @@
+{
+ "code": "CIT752",
+ "school": "noun-ng",
+ "title": "Operating System Concepts",
+ "summary": "This course examines how operating systems manage hardware and software resources, covering processes, memory, storage, file systems and concurrency, with attention to both theory and practical design trade-offs. It matters because every application, from a bank's core system to a mobile money app, depends on the operating system to share CPU time, protect memory and organise data reliably.",
+ "keyTopics": [
+  {
+   "title": "Introduction to Operating Systems and Their Structure",
+   "notes": "An **operating system (OS)** is the system software that manages hardware resources and provides services to application programs. It acts as an intermediary: applications request services through **system calls**, and the OS translates these into hardware operations while enforcing protection between users and programs.\n\nCore functions include **process management**, **memory management**, **file and storage management**, **device (I/O) management** and **security**. The OS also provides a **user interface** — a command-line shell or a graphical interface.\n\nCommon structures:\n- **Monolithic kernel**: most services run in kernel mode for speed, but a fault can crash the whole system (traditional Unix).\n- **Microkernel**: only essential services in the kernel; others run as user processes, improving reliability at some performance cost.\n- **Layered and modular** designs organise services in levels or loadable modules.\n\nA **kernel** is the privileged core that runs in kernel mode; user programs run in user mode. **Dual-mode operation** protects the system: privileged instructions (such as changing memory maps or disabling interrupts) are allowed only in kernel mode.\n\nExample: when a student opens a file in a word processor, the application issues a system call; the kernel checks permissions, reads the disk blocks through a device driver and copies data into the program's memory."
+  },
+  {
+   "title": "Processes, Threads and CPU Scheduling",
+   "notes": "A **process** is a program in execution, with its own address space, program counter, registers and stack. A **thread** is a unit of execution within a process; threads of one process share memory, so they communicate cheaply but must synchronise carefully.\n\nA process moves through states: **new, ready, running, waiting (blocked), terminated**. The OS keeps a **process control block (PCB)** per process holding its state, registers and scheduling information. A **context switch** saves one process's state and restores another's; it costs time and does no useful user work.\n\n**CPU scheduling** decides which ready process runs next. Common algorithms:\n- **First-Come, First-Served (FCFS)**: simple, but short jobs wait behind long ones (convoy effect).\n- **Shortest Job First (SJF)**: optimal average waiting time but needs known burst times.\n- **Round Robin (RR)**: each process gets a time quantum; good response time for interactive users.\n- **Priority scheduling**: higher-priority processes run first; ageing prevents starvation.\n\nMetrics include **CPU utilisation**, **throughput**, **turnaround time**, **waiting time** and **response time**. Example: with RR and a quantum of 4 ms, three ready processes each get at most 4 ms before the scheduler rotates them, giving all users a fair share of the CPU."
+  },
+  {
+   "title": "Concurrency, Synchronisation and Deadlock",
+   "notes": "When processes or threads share data, **race conditions** can occur: the result depends on the exact interleaving of operations. The **critical section** is the part of code that accesses shared data and must be executed by only one process at a time.\n\nRequirements for a correct solution: **mutual exclusion**, **progress** and **bounded waiting**. Tools include:\n- **Locks and semaphores**: a semaphore is an integer with atomic wait (P) and signal (V) operations; a binary semaphore acts as a mutex.\n- **Monitors**: language-level constructs that combine mutual exclusion with condition variables.\n- **Message passing**: processes communicate without shared memory.\n\n**Deadlock** occurs when a set of processes wait indefinitely for resources held by each other. Four necessary conditions: **mutual exclusion**, **hold and wait**, **no preemption** and **circular wait**. Handling strategies are prevention (break one condition), avoidance (e.g. Banker's algorithm), detection with recovery, and ignoring it.\n\n**Starvation** differs from deadlock: a process is runnable but never scheduled. Example: two bank transaction processes each hold one account lock and request the other's; if neither releases, both wait forever — a circular wait deadlock."
+  },
+  {
+   "title": "Memory Management and Virtual Memory",
+   "notes": "**Memory management** allocates main memory among processes and protects them from each other. Early systems used **contiguous allocation**; modern systems use **paging**, dividing memory into fixed-size **frames** and logical memory into **pages**, with a **page table** mapping pages to frames. **Segmentation** divides memory by logical units (code, data, stack) of variable size.\n\n**Virtual memory** lets a process use more address space than physical RAM. Only active pages need be in memory; others live on disk in the **swap area**. A reference to a page not in memory causes a **page fault**; the OS loads the page, possibly evicting another.\n\n**Page replacement algorithms**:\n- **FIFO**: evict the oldest page; can suffer **Belady's anomaly** (more frames, more faults).\n- **LRU (Least Recently Used)**: evict the page unused longest; good but needs tracking.\n- **Optimal**: evict the page used farthest in the future; a benchmark, not implementable.\n\n**Thrashing** is excessive paging that leaves little CPU work; it is controlled by **working-set** or page-fault-frequency strategies. **Fragmentation** wastes memory: internal (within fixed blocks) and external (scattered free gaps). Example: a phone with 4 GB RAM runs many apps because inactive pages are swapped out and reloaded on demand."
+  },
+  {
+   "title": "File Systems, I/O and Storage Management",
+   "notes": "A **file system** organises data on storage into files and directories, providing naming, access control and persistence. A file has attributes (name, size, owner, permissions) and operations (create, read, write, seek, delete). **Directories** form a tree (or graph with links) mapping names to files.\n\n**Allocation methods**:\n- **Contiguous**: fast access, but external fragmentation and hard growth.\n- **Linked**: flexible, but random access is slow.\n- **Indexed**: an index block holds pointers to data blocks; good for random access.\n\n**Free-space management** uses bitmaps or linked lists of free blocks. **Disk scheduling** orders requests to reduce seek time: **FCFS**, **SSTF** (shortest seek first, may starve far requests), **SCAN** (elevator) and **C-SCAN**.\n\n**I/O management** uses device drivers and buffering/caching to smooth speed differences; **RAID** combines disks for reliability or speed. **Journaling** writes changes to a log first so a crash does not corrupt the file system. **Access control** via permissions protects files.\n\nExample: a Nigerian fintech server logs transactions to a journal before committing them, so a power failure mid-write can be recovered consistently on restart."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main purpose of dual-mode operation in an operating system?",
+   "options": [
+    "To eliminate the need for system calls",
+    "To increase the number of processes that can run at once",
+    "To allow user programs to execute privileged instructions directly",
+    "To protect the system by restricting privileged instructions to kernel mode"
+   ],
+   "answer": 3,
+   "why": "Dual-mode operation separates privileged kernel code from user code so that dangerous instructions cannot be executed by ordinary programs."
+  },
+  {
+   "q": "Which scheduling algorithm gives the minimum average waiting time when all burst times are known in advance?",
+   "options": [
+    "First-Come, First-Served",
+    "Round Robin",
+    "Shortest Job First",
+    "Priority scheduling without ageing"
+   ],
+   "answer": 2,
+   "why": "SJF always runs the shortest available job, which provably minimises average waiting time when burst times are known."
+  },
+  {
+   "q": "Two processes each hold one resource and request the resource held by the other. Which condition of deadlock does this directly illustrate?",
+   "options": [
+    "Internal fragmentation",
+    "Belady's anomaly",
+    "Bounded waiting",
+    "Circular wait"
+   ],
+   "answer": 3,
+   "why": "Each process waits for a resource held by the other, forming a cycle of waiting, which is the circular-wait condition."
+  },
+  {
+   "q": "A program references a page that is not currently in physical memory. What happens?",
+   "options": [
+    "A page fault occurs and the OS loads the page from disk",
+    "The page table is deleted",
+    "The process is terminated immediately",
+    "The CPU switches permanently to kernel mode"
+   ],
+   "answer": 0,
+   "why": "A reference to a non-resident page triggers a page fault, and the OS brings the page into memory, evicting another if needed."
+  },
+  {
+   "q": "Which file allocation method uses an index block containing pointers to the file's data blocks?",
+   "options": [
+    "Indexed allocation",
+    "Linked allocation",
+    "Contiguous allocation",
+    "Bitmap allocation"
+   ],
+   "answer": 0,
+   "why": "Indexed allocation stores pointers to data blocks in an index block, which supports efficient random access."
+  },
+  {
+   "q": "Why is journaling used in file systems?",
+   "options": [
+    "To compress files automatically",
+    "To increase the physical size of the disk",
+    "To schedule disk requests by shortest seek time",
+    "To record changes before committing so the file system can recover after a crash"
+   ],
+   "answer": 3,
+   "why": "Journaling logs pending changes first, allowing consistent recovery if a crash interrupts a write."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

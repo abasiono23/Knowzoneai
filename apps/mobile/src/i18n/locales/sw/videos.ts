@@ -472,6 +472,7 @@ const videos: Translation<typeof en> = {
       exam: 'Kwa {{exams}}',
       cyber: 'Usalama wa mtandao',
       skills: 'Mbinu za kusoma',
+      courses: 'Kozi za chuo kikuu',
     },
     start: 'Anza somo',
     loading: 'Somo linapakia…',
@@ -486,6 +487,9 @@ const videos: Translation<typeof en> = {
     finishedBody: 'Kazi nzuri. Jaribu somo lingine, au muulize Kora chochote ambacho hujaelewa.',
     moreLessons: 'Masomo zaidi',
     lessonTag: 'Somo na Kora',
+    startHere: 'Anza hapa',
+    searchCourses: 'Tafuta kozi',
+    noCourse: 'Hakuna kozi inayolingana na “{{q}}”.',
   },
 };
 

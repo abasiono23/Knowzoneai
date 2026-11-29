@@ -1,0 +1,100 @@
+{
+ "code": "CIT723",
+ "school": "noun-ng",
+ "title": "Operating System Design and Programming",
+ "summary": "This course examines how operating systems are structured and how their core functions are implemented in software, moving from design principles to programming techniques. It covers processes and threads, CPU scheduling, memory management, file systems, and concurrency, with attention to how these ideas are realised in real systems. The material matters because it underpins reliable, efficient software and prepares students to reason about performance, resource sharing and system-level programming.",
+ "keyTopics": [
+  {
+   "title": "Operating System Structure and Design Principles",
+   "notes": "An **operating system (OS)** is the system software that manages hardware resources and provides services to application programs. Design begins with the **interface** the OS exposes: system calls for processes, files, memory and devices, and the abstractions (process, file, address space) built on them.\n\nCommon structural designs include:\n\n- **Monolithic kernel**: all core services run in kernel mode in one address space. Fast calls between services, but a fault can crash the whole kernel. Classic Unix is the standard example.\n- **Microkernel**: only minimal services (scheduling, inter-process communication, basic memory) stay in the kernel; file systems and drivers run as user processes. Better isolation and easier extension, but more message-passing overhead.\n- **Layered and modular designs**: services arranged in layers or loadable modules, improving clarity and maintainability.\n\nKey design goals are **abstraction** (hiding hardware detail), **efficiency**, **protection** between users, **reliability** and **portability**. The **kernel** runs in privileged mode; user programs run in unprivileged mode and enter the kernel through **system calls**, which switch mode under controlled entry points. Example: a Nigerian university's computer laboratory server runs Linux, a monolithic kernel, so a faulty network driver can affect the whole machine, whereas a microkernel design would isolate that driver failure."
+  },
+  {
+   "title": "Processes, Threads and CPU Scheduling",
+   "notes": "A **process** is a program in execution, with its own address space, program counter, registers and state (new, ready, running, waiting, terminated). A **thread** is a unit of execution within a process; threads of one process share code, data and open files but have separate stacks and registers. Threads make concurrency cheaper than separate processes.\n\nThe **process control block (PCB)** stores a process's state so the OS can switch between processes (**context switch**). Scheduling decides which ready process gets the CPU. Standard algorithms:\n\n- **First-Come First-Served (FCFS)**: simple, but a long job delays others (convoy effect).\n- **Shortest Job First (SJF)**: optimal average waiting time if burst lengths are known; hard to predict in practice.\n- **Round Robin (RR)**: each process gets a fixed time slice (quantum), giving fair response time for interactive users.\n- **Priority scheduling**: highest priority runs first; ageing prevents starvation.\n\nMetrics include **CPU utilisation**, **throughput**, **turnaround time** and **waiting time**. Example: a campus cybercafé running many short browsing sessions alongside one long download benefits from Round Robin, because short interactive jobs are not stuck behind the long transfer as they would be under FCFS."
+  },
+  {
+   "title": "Memory Management and Virtual Memory",
+   "notes": "**Memory management** allocates physical memory to processes and protects them from one another. Early systems used fixed **partitions**; modern systems use **paging**, dividing memory into fixed-size **pages** and **frames**, with a **page table** mapping virtual to physical addresses. **Segmentation** divides programs into logical units (code, data, stack).\n\n**Virtual memory** lets a process use more address space than physical RAM by keeping only active pages in memory and the rest on disk (the **swap area**). A reference to a page not in memory causes a **page fault**; the OS loads the page, possibly evicting another using a replacement policy such as **FIFO**, **LRU** (least recently used) or **Optimal**. **Thrashing** occurs when processes spend most time paging rather than computing, usually because too many processes compete for too little memory.\n\n**Address translation** uses the page number and offset: physical address = frame number x page size + offset. Example: with 4 KB pages, a virtual address of 12,300 bytes has page number 3 and offset 12; if page 3 maps to frame 20, the physical address is 20 x 4096 + 12 = 81,932. Protection bits in page tables stop one process reading another's memory."
+  },
+  {
+   "title": "File Systems and I/O Management",
+   "notes": "A **file system** organises data on storage as files and directories, giving users a named, persistent view. It must track **allocation** of disk blocks, **free space**, file **metadata** (size, owner, permissions, timestamps) and directory structure.\n\nAllocation methods:\n\n- **Contiguous**: each file occupies consecutive blocks; fast sequential access but suffers **external fragmentation**.\n- **Linked**: blocks chained by pointers; no fragmentation but slow random access.\n- **Indexed**: an index block holds pointers to the file's blocks, supporting direct access (the inode approach in Unix-like systems).\n\n**Free-space management** uses bitmaps or linked lists of free blocks. **Caching** and **buffering** speed I/O, and **disk scheduling** (FCFS, SSTF, SCAN) reduces head movement on mechanical disks.\n\n**I/O management** hides device differences behind **device drivers** and a uniform interface, using interrupts and DMA for efficiency. Example: a Lagos-based records office storing scanned documents benefits from indexed allocation, because staff can jump directly to a record rather than following a chain of blocks as in linked allocation."
+  },
+  {
+   "title": "Concurrency, Synchronisation and Deadlock",
+   "notes": "**Concurrency** arises when multiple processes or threads access shared data. Without control, **race conditions** produce incorrect results. A **critical section** is code that must not be executed by two threads at once; a correct solution needs **mutual exclusion**, **progress** and **bounded waiting**.\n\nSynchronisation tools include **locks**, **semaphores** (counting and binary), **mutexes** and **monitors**. A classic example is the bounded-buffer problem: a producer and consumer share a buffer, and semaphores count empty and full slots so neither overwrites data nor reads empty space.\n\n**Deadlock** occurs when processes wait forever for resources held by each other. Its four necessary conditions are **mutual exclusion**, **hold and wait**, **no preemption** and **circular wait**. Handling strategies are prevention (break a condition, e.g. order resource requests to remove circular wait), avoidance (e.g. the banker's algorithm), detection with recovery, and ignoring it. **Starvation** differs from deadlock: a process is runnable but perpetually passed over. Example: two programs on a shared printer and scanner each hold one device and request the other, producing deadlock unless requests are ordered consistently."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which scheduling algorithm gives the best average waiting time when process burst lengths are known in advance?",
+   "options": [
+    "Round Robin",
+    "First-Come First-Served",
+    "Priority scheduling",
+    "Shortest Job First"
+   ],
+   "answer": 3,
+   "why": "SJF always runs the shortest available job first, which minimises average waiting time when burst lengths are known. FCFS and Round Robin do not order by burst length, and priority scheduling orders by priority rather than length."
+  },
+  {
+   "q": "In a paging system with 4 KB pages, a virtual address of 12,300 bytes maps to page number 3 with offset 12. If page 3 is in frame 20, what is the physical address?",
+   "options": [
+    "80,000",
+    "12,320",
+    "20,012",
+    "81,932"
+   ],
+   "answer": 3,
+   "why": "The physical address is frame number times page size plus offset: 20 x 4096 + 12 = 81,932. The other values confuse the frame, page or offset arithmetic."
+  },
+  {
+   "q": "What is the main advantage of a microkernel design over a monolithic kernel?",
+   "options": [
+    "It isolates core services so a failure in one service is less likely to crash the whole kernel",
+    "It eliminates the need for system calls",
+    "It runs all device drivers in privileged mode",
+    "It guarantees faster inter-process communication"
+   ],
+   "answer": 0,
+   "why": "A microkernel keeps only minimal services in the kernel and runs others as user processes, so a fault in a service is contained. It still needs system calls, and message passing typically adds overhead rather than guaranteeing speed."
+  },
+  {
+   "q": "A process repeatedly references pages that are not in memory, so the system spends most of its time paging. This condition is called:",
+   "options": [
+    "Starvation",
+    "Thrashing",
+    "Deadlock",
+    "Fragmentation"
+   ],
+   "answer": 1,
+   "why": "Thrashing is excessive paging that leaves little time for useful computation, usually when too many processes compete for too little memory. Fragmentation, starvation and deadlock refer to different problems."
+  },
+  {
+   "q": "Which of the following is one of the four necessary conditions for deadlock?",
+   "options": [
+    "Preemption of held resources",
+    "Priority inversion",
+    "Circular wait",
+    "Bounded waiting"
+   ],
+   "answer": 2,
+   "why": "Circular wait is one of the four necessary conditions, along with mutual exclusion, hold and wait, and no preemption. Preemption would actually help prevent deadlock, and bounded waiting and priority inversion are unrelated concepts."
+  },
+  {
+   "q": "A file system uses index blocks that hold pointers to a file's data blocks. Which benefit does this provide over linked allocation?",
+   "options": [
+    "It supports direct access to any block of the file",
+    "It guarantees contiguous physical storage",
+    "It removes the need for free-space management",
+    "It eliminates external fragmentation entirely"
+   ],
+   "answer": 0,
+   "why": "Index blocks let the system locate any data block directly through the index, enabling fast random access. Linked allocation requires following a chain, and indexed allocation does not guarantee contiguity or remove the need to track free space."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

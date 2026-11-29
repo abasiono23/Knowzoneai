@@ -14,6 +14,7 @@ import business from './business';
 import exams from './exams';
 import reels from './reels';
 import rooms from './rooms';
+import schools from './schools';
 import home from './home';
 import personalize from './personalize';
 import referrals from './referrals';
@@ -47,6 +48,7 @@ const en = {
   reels,
   rooms,
   books,
+  schools,
   rewards,
   referrals,
   settings,

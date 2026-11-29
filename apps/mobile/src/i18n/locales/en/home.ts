@@ -116,8 +116,9 @@ const home = {
     error: 'Could not join the class',
     joinedTitle: 'You’re in!',
     joinedBody:
-      'You joined {{className}} with {{teacherName}}. Assignments from your teacher will appear on your home screen.',
+      'You joined {{className}} with {{teacherName}}. Work from your teacher will appear on your home screen.',
     backHome: 'Back to home',
+    openClass: 'Open the class',
   },
   lists: {
     exploreLessons: 'Explore lessons',
@@ -323,6 +324,30 @@ const home = {
         body: '{{room}} starts focusing at {{time}}. Join your friends!',
         detail: 'Everyone in the room when a focus session ends earns study time and XP.',
         cta: 'Open room',
+      },
+      classAssignment: {
+        title: 'New class work: {{title}}',
+        body: 'Your teacher set new work for {{className}}.',
+        detail: 'Open it to see what to do and when it is due. Your teacher sees when you hand it in.',
+        cta: 'Open the work',
+      },
+      classAnnouncement: {
+        title: 'Notice for {{className}}',
+        body: '{{text}}',
+        detail: 'Your teacher posted a notice for the class. Open the class to read all notices.',
+        cta: 'Open the class',
+      },
+      classReminder: {
+        title: 'Reminder: {{title}}',
+        body: 'You haven’t handed this in for {{className}} yet.',
+        detail: 'Your teacher sent a reminder about this work. Open it to finish and hand it in.',
+        cta: 'Open the work',
+      },
+      classJoined: {
+        title: '{{name}} joined {{className}}',
+        body: 'A new student is in your class.',
+        detail: 'They can now see the work you set for the class, and you can see their progress.',
+        cta: 'Open the class',
       },
       generic: {
         title: 'Knowzone',

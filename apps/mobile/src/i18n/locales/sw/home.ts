@@ -123,6 +123,7 @@ const home: Translation<typeof en> = {
     joinedBody:
       'Umejiunga na {{className}} pamoja na {{teacherName}}. Kazi kutoka kwa mwalimu wako zitaonekana kwenye skrini yako ya nyumbani.',
     backHome: 'Rudi nyumbani',
+    openClass: 'Fungua darasa',
   },
   lists: {
     exploreLessons: 'Gundua masomo',
@@ -326,6 +327,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} kitaanza umakini saa {{time}}. Jiunge na marafiki zako!',
         detail: 'Kila aliye chumbani kipindi cha umakini kinapoisha hupata muda wa kusoma na XP.',
         cta: 'Fungua chumba',
+      },
+      classAssignment: {
+        title: 'Kazi mpya ya darasa: {{title}}',
+        body: 'Mwalimu wako ametoa kazi mpya kwa {{className}}.',
+        detail: 'Ifungue uone cha kufanya na tarehe ya mwisho. Mwalimu wako ataona utakapoiwasilisha.',
+        cta: 'Fungua kazi',
+      },
+      classAnnouncement: {
+        title: 'Tangazo kwa {{className}}',
+        body: '{{text}}',
+        detail: 'Mwalimu wako amechapisha tangazo kwa darasa. Fungua darasa usome matangazo yote.',
+        cta: 'Fungua darasa',
+      },
+      classReminder: {
+        title: 'Kikumbusho: {{title}}',
+        body: 'Bado hujawasilisha kazi hii ya {{className}}.',
+        detail: 'Mwalimu wako ametuma kikumbusho kuhusu kazi hii. Ifungue uimalize na kuiwasilisha.',
+        cta: 'Fungua kazi',
+      },
+      classJoined: {
+        title: '{{name}} amejiunga na {{className}}',
+        body: 'Kuna mwanafunzi mpya katika darasa lako.',
+        detail: 'Sasa anaweza kuona kazi unazolipa darasa, nawe unaweza kuona maendeleo yake.',
+        cta: 'Fungua darasa',
       },
       generic: {
         title: 'Knowzone',

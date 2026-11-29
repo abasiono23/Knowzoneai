@@ -13,6 +13,12 @@ const Env = z.object({
   CORS_ORIGIN: z.string().default('*'),
   /** Comma-separated emails allowed into the staff dashboard (knowzoneai.com/admin). Empty: nobody. */
   ADMIN_EMAILS: z.string().default(''),
+  /**
+   * Schools whose official course material may be read inside the app (comma-separated school ids, e.g.
+   * "noun-ng"). Only for schools that have agreed to it in writing. Empty: every school's material opens
+   * on the school's own site, in the browser.
+   */
+  COURSEWARE_IN_APP: z.string().default(''),
   /** Public web address, used in invite links and emails. */
   APP_URL: z.string().default('https://knowzoneai.com'),
 

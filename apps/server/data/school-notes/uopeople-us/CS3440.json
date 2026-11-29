@@ -1,0 +1,100 @@
+{
+ "code": "CS3440",
+ "school": "uopeople-us",
+ "title": "Big Data",
+ "summary": "This course introduces the core ideas and tools behind big data systems, focusing on practice: how data is stored, processed, and served at scale across many machines. It covers the big data ecosystem, distributed batch processing, distributed databases, and real-time processing. These skills matter because modern applications—from mobile payments to health records—generate data too large and fast for a single computer, so engineers must design reliable distributed systems.",
+ "keyTopics": [
+  {
+   "title": "The Big Data Ecosystem",
+   "notes": "**Big data** refers to datasets whose volume, velocity, or variety exceeds what a single machine can comfortably store and process. The ecosystem is the collection of tools and layers that work together:\n\n- **Storage layer**: distributed file systems such as **HDFS** split files into blocks and replicate them across machines for fault tolerance.\n- **Compute layer**: engines like **MapReduce** and **Spark** run work across many nodes.\n- **Coordination and resource management**: systems like **YARN** and **ZooKeeper** schedule jobs and keep cluster state consistent.\n- **Ingestion and messaging**: tools like **Kafka** move streams of events into the system.\n- **Query and serving**: SQL engines and NoSQL stores answer queries over the processed data.\n\nA useful mental model is a pipeline: data arrives (ingestion), is stored durably, is transformed (batch or stream), and is served to applications. Each layer trades off latency, cost, and consistency.\n\n**Example**: A Nigerian fintech processing millions of mobile-money transactions might stream events through Kafka, store raw records in HDFS, aggregate daily totals with Spark, and serve dashboards from a query engine. No single tool does everything; the ecosystem is the combination."
+  },
+  {
+   "title": "Distributed Batch Processing",
+   "notes": "**Batch processing** handles large, bounded datasets by running jobs over the whole input, usually on a schedule. **Distributed** batch processing spreads that work across a cluster.\n\nThe classic model is **MapReduce**:\n\n- **Map** phase: each worker transforms input records into key-value pairs.\n- **Shuffle** phase: pairs are grouped by key and moved across the network.\n- **Reduce** phase: each key's values are combined into a result.\n\nFault tolerance comes from **recomputation**: if a node fails, its tasks rerun on another node, and replicated storage keeps input safe. **Spark** generalizes this with in-memory processing and a DAG of stages, often much faster for iterative work.\n\nBatch jobs favor **throughput** over latency: results may take minutes or hours, which is fine for reports and model training.\n\n**Example**: A university in Ghana could batch-process a term's worth of student login logs each night to compute usage statistics and flag inactive accounts, rather than reacting to each login in real time."
+  },
+  {
+   "title": "Distributed Databases",
+   "notes": "A **distributed database** stores data across multiple machines but is queried as one logical database. Distribution helps with scale and availability, but introduces coordination problems.\n\nKey ideas:\n\n- **Partitioning (sharding)**: data is split by a key so each node holds a subset. Good keys spread load evenly.\n- **Replication**: copies of data live on several nodes, so reads can be served locally and failures do not lose data.\n- **CAP theorem**: under a network partition, a system must choose between **consistency** and **availability**; it cannot guarantee both.\n- **Consistency models**: strong consistency makes every read see the latest write; **eventual consistency** allows temporary staleness in exchange for availability and speed.\n- **ACID vs BASE**: traditional relational databases favor ACID transactions; many distributed NoSQL stores favor BASE (basically available, soft state, eventual consistency).\n\n**Example**: A pan-African e-commerce platform might shard orders by country so each region's data sits near its users, while replicating each shard so a single data-center outage does not stop checkout."
+  },
+  {
+   "title": "Real-Time Processing",
+   "notes": "**Real-time processing** handles unbounded streams of events with low latency, often within milliseconds to seconds. Instead of processing stored data, stream processors act on records as they arrive.\n\nCore concepts:\n\n- **Streams**: continuous sequences of events, often carried by systems like **Kafka**.\n- **Windows**: bounded slices of a stream (tumbling, sliding, or session windows) used to compute aggregates like counts per minute.\n- **Event time vs processing time**: events may arrive late or out of order, so systems track when an event happened versus when it was handled.\n- **Watermarks**: markers estimating how far event time has progressed, letting the system decide when a window is complete.\n- **Exactly-once semantics**: processing each event once despite retries, achieved with checkpoints and idempotent writes.\n\nReal-time systems trade some throughput and simplicity for **low latency**, and are used for alerts, fraud detection, and live dashboards.\n\n**Example**: A Kenyan mobile-money provider can score each transaction as it arrives, blocking suspicious transfers within seconds rather than discovering fraud in next-day reports."
+  },
+  {
+   "title": "Choosing Batch, Database, or Streaming",
+   "notes": "Real systems combine the four areas, and the engineering skill is matching the tool to the workload.\n\nGuiding questions:\n\n- **Is the data bounded or unbounded?** Bounded data suits batch processing; unbounded data suits streaming.\n- **What latency is required?** Reports can wait (batch); fraud alerts and dashboards cannot (streaming).\n- **What consistency is needed?** Financial balances often need strong consistency; view counters can tolerate eventual consistency.\n- **How will data be partitioned and replicated?** Choose keys that balance load and replication that survives failures.\n\nA common pattern is the **lambda-style architecture**: a batch layer recomputes accurate historical views, a speed layer gives approximate real-time results, and a serving layer merges them. Simpler **streaming-first** designs are increasingly common as stream engines mature.\n\n**Example**: A Nigerian logistics company might stream GPS pings for live tracking, batch-process the day's routes for billing and optimization, and store driver profiles in a replicated distributed database—three tools for three different needs within one system."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the MapReduce model, which phase groups intermediate key-value pairs by key and moves them across the network?",
+   "options": [
+    "The reduce phase",
+    "The map phase",
+    "The shuffle phase",
+    "The replication phase"
+   ],
+   "answer": 2,
+   "why": "The shuffle phase groups values by key and transfers them to the reducers; map transforms records and reduce combines grouped values."
+  },
+  {
+   "q": "A system must keep serving reads during a network partition. According to the CAP theorem, what must it sacrifice?",
+   "options": [
+    "The ability to partition data",
+    "Strong consistency",
+    "Partition tolerance",
+    "The ability to replicate data"
+   ],
+   "answer": 1,
+   "why": "Under a partition, a system chooses between consistency and availability, so prioritizing availability means giving up strong consistency."
+  },
+  {
+   "q": "Which characteristic best distinguishes real-time stream processing from batch processing?",
+   "options": [
+    "It requires no replication of data",
+    "It processes unbounded data with low latency as events arrive",
+    "It can only run on a single machine",
+    "It always produces more accurate results than batch jobs"
+   ],
+   "answer": 1,
+   "why": "Stream processing handles continuous, unbounded event streams with low latency, while batch jobs process bounded datasets with higher throughput but more delay."
+  },
+  {
+   "q": "Why does HDFS replicate each block across multiple machines?",
+   "options": [
+    "To convert the data into a relational format",
+    "To make queries run faster by caching results",
+    "To allow fault tolerance so data survives node failures",
+    "To reduce the total amount of storage used"
+   ],
+   "answer": 2,
+   "why": "Replication keeps copies on several nodes so a failed machine does not cause data loss; it actually increases storage use rather than reducing it."
+  },
+  {
+   "q": "A fintech wants to block suspicious mobile-money transfers within seconds of arrival. Which approach fits best?",
+   "options": [
+    "A distributed file system storing raw logs only",
+    "A weekly report generated from a data warehouse",
+    "A stream processor scoring each transaction as it arrives",
+    "A nightly batch job over the previous day's transactions"
+   ],
+   "answer": 2,
+   "why": "Detecting fraud within seconds requires low-latency processing of each event as it arrives, which is what stream processing provides."
+  },
+  {
+   "q": "What does eventual consistency allow in a replicated distributed database?",
+   "options": [
+    "Every read always returns the most recent write",
+    "Reads may temporarily return stale data but converge over time",
+    "The database can never be partitioned",
+    "Transactions are always fully ACID compliant"
+   ],
+   "answer": 1,
+   "why": "Eventual consistency permits temporary staleness in exchange for availability and speed, with replicas converging once updates propagate."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

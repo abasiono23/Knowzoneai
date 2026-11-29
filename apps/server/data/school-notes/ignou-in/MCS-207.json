@@ -1,0 +1,100 @@
+{
+ "code": "MCS-207",
+ "school": "ignou-in",
+ "title": "Database Management Systems",
+ "summary": "This course introduces the principles and practice of database management systems, from conceptual design through to implementation and safe operation. You learn to model data with E-R diagrams, convert models into normalized relational schemas, and query them with relational algebra and SQL, both static and dynamic. It also covers transactions, recovery, concurrency control and security, which are the foundations of any reliable information system such as a bank, hospital records system or e-commerce platform.",
+ "keyTopics": [
+  {
+   "title": "DBMS Features and Database Models",
+   "notes": "A **database** is an organised collection of related data; a **Database Management System (DBMS)** is the software that stores, retrieves and controls access to that data. A DBMS gives **data independence** (programs do not depend on how data is physically stored), **controlled redundancy**, **integrity constraints**, **concurrent access**, **backup and recovery**, and **security**. Without a DBMS, file-based systems suffer from duplicated data, inconsistency and programs tightly coupled to file formats.\n\nMain **data models**:\n- **Hierarchical**: records in a tree, each child has one parent (e.g., an old bank branch-to-account structure).\n- **Network**: records linked as a graph, a child may have several parents.\n- **Relational**: data as tables (relations) of rows and columns; the dominant model today.\n- **Object-oriented / object-relational**: objects with methods, used for complex data.\n\nA DBMS has three schema levels: **internal** (physical storage), **conceptual** (logical structure) and **external** (user views). Example: a Nigerian bank keeps one conceptual schema for accounts and customers, while tellers and auditors see different external views."
+  },
+  {
+   "title": "Conceptual Modelling with E-R Diagrams",
+   "notes": "The **Entity-Relationship (E-R) model** describes data at a conceptual level before any tables exist. An **entity** is a thing of interest (Student, Course, Account); an **attribute** describes it (MatricNo, Name); a **relationship** links entities (a Student *enrols in* a Course).\n\nKey ideas:\n- **Key attribute**: uniquely identifies an entity instance, underlined in the diagram (e.g., MatricNo).\n- **Cardinality**: one-to-one, one-to-many, many-to-many. A customer may hold many accounts, but each account belongs to one branch: one-to-many from Branch to Account.\n- **Participation**: total (every entity must take part) or partial.\n- **Weak entity**: has no key of its own and depends on an owner entity; shown with a double rectangle.\n- **Specialisation/generalisation**: an ISA hierarchy, e.g., Person specialised into Student and Staff.\n\nExample: for a Nigerian microfinance bank, model Customer, Account and Transaction. Customer–Account is many-to-many (joint accounts), Account–Transaction is one-to-many, and Transaction is a weak entity identified by (AccountNo, TxnNo). The E-R diagram is then mapped to tables: entities become relations, many-to-many relationships become new relations with the keys of both sides."
+  },
+  {
+   "title": "Relational Database Design, Algebra and SQL",
+   "notes": "A **relational database** stores data in **relations** (tables). A **tuple** is a row, an **attribute** is a column, and a **relation schema** names the table and its attributes. A **superkey** uniquely identifies a tuple; a **candidate key** is a minimal superkey; the chosen one is the **primary key**. A **foreign key** in one table references the primary key of another and enforces **referential integrity**.\n\n**Relational algebra** is a formal query language with operators:\n- Selection: sigma (condition) picks rows.\n- Projection: pi (attributes) picks columns.\n- Union, set difference, Cartesian product.\n- Join: combines related tuples; natural join matches on common attribute names.\n\n**SQL** implements these ideas. Example: list customers of a Lagos branch with balances above 50,000:\n\nSELECT c.Name, a.Balance\nFROM Customer c JOIN Account a ON c.CustID = a.CustID\nWHERE a.Branch = 'Lagos' AND a.Balance > 50000;\n\n**Static SQL** is fixed at compile time (embedded in a program, known columns); **dynamic SQL** is built as a string at run time and prepared/executed, useful for ad-hoc queries and flexible search forms. Dynamic SQL needs care with parameter binding to avoid SQL injection."
+  },
+  {
+   "title": "Database Normalization",
+   "notes": "**Normalization** organises relations to reduce redundancy and avoid **update anomalies** (insert, delete and modification anomalies). It uses **functional dependencies (FDs)**: X -> Y means each X value determines exactly one Y value, e.g., MatricNo -> StudentName.\n\nNormal forms:\n- **1NF**: all attributes atomic; no repeating groups or multi-valued cells.\n- **2NF**: in 1NF and every non-key attribute fully depends on the whole primary key (no partial dependency).\n- **3NF**: in 2NF and no transitive dependency; non-key attributes depend only on keys, not on other non-key attributes.\n- **BCNF**: every determinant is a candidate key; stricter than 3NF.\n\nExample: a table Enrolment(MatricNo, CourseCode, StudentName, CourseTitle, Grade). StudentName depends only on MatricNo and CourseTitle only on CourseCode, so these are partial dependencies and the table is not in 2NF. Decompose into Student(MatricNo, StudentName), Course(CourseCode, CourseTitle) and Enrolment(MatricNo, CourseCode, Grade). The result removes duplication and update anomalies while preserving the data through lossless join decomposition."
+  },
+  {
+   "title": "Transactions, Recovery, Concurrency and Security",
+   "notes": "A **transaction** is a logical unit of work that must be all-or-nothing. It has **ACID** properties: **Atomicity** (all or nothing), **Consistency** (moves the database between valid states), **Isolation** (concurrent transactions do not interfere), **Durability** (committed changes survive failure). Example: transferring 10,000 naira from one account to another is a debit plus a credit; both must succeed or neither.\n\n**Recovery** restores the database after failure. A **log** records before/after values; **undo** rolls back uncommitted transactions and **redo** reapplies committed ones. **Checkpoints** limit how much log must be processed. **Shadow paging** keeps an old copy of pages until commit.\n\n**Concurrency control** prevents interference. Problems include **lost update**, **dirty read** and **unrepeatable read**. **Locking** (shared and exclusive locks) with **two-phase locking** (growing then shrinking phase) ensures **serializability**; **timestamp ordering** and **optimistic control** are alternatives. Deadlock is handled by prevention, detection (wait-for graph) or timeout.\n\n**Security** protects data: **authentication** verifies users, **authorisation** grants privileges with SQL GRANT and REVOKE, **views** hide sensitive columns, and **encryption** protects stored and transmitted data. A hospital system, for instance, lets doctors see patient records but restricts billing staff to payment fields only."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a transaction guarantees that a transfer of funds is either fully completed or not applied at all?",
+   "options": [
+    "Consistency",
+    "Isolation",
+    "Durability",
+    "Atomicity"
+   ],
+   "answer": 3,
+   "why": "Atomicity treats the transaction as a single indivisible unit, so partial effects are never left in the database."
+  },
+  {
+   "q": "A relation has primary key (MatricNo, CourseCode), and StudentName depends only on MatricNo. Which normal form does it violate?",
+   "options": [
+    "2NF",
+    "1NF",
+    "BCNF",
+    "3NF"
+   ],
+   "answer": 0,
+   "why": "A non-key attribute depending on only part of a composite key is a partial dependency, which 2NF forbids."
+  },
+  {
+   "q": "In an E-R diagram for a bank, one branch has many accounts and each account belongs to exactly one branch. This relationship is:",
+   "options": [
+    "a weak entity relationship",
+    "one-to-many",
+    "many-to-many",
+    "one-to-one"
+   ],
+   "answer": 1,
+   "why": "One branch instance links to many account instances while each account links back to a single branch, which is one-to-many."
+  },
+  {
+   "q": "What is the main advantage of dynamic SQL over static SQL?",
+   "options": [
+    "It removes the need for a database schema",
+    "It can build and prepare queries at run time for flexible conditions",
+    "It automatically normalizes the tables",
+    "It always runs faster than static SQL"
+   ],
+   "answer": 1,
+   "why": "Dynamic SQL constructs the statement during execution, which suits ad-hoc or variable search conditions, unlike a query fixed at compile time."
+  },
+  {
+   "q": "Two transactions each hold a lock the other needs and both wait forever. This situation is called:",
+   "options": [
+    "Deadlock",
+    "Dirty read",
+    "Phantom read",
+    "Lost update"
+   ],
+   "answer": 0,
+   "why": "Deadlock is a cycle of transactions each waiting for a resource held by another, so none can proceed."
+  },
+  {
+   "q": "Which SQL statement gives a user permission to read a table?",
+   "options": [
+    "COMMIT",
+    "GRANT",
+    "CHECKPOINT",
+    "ROLLBACK"
+   ],
+   "answer": 1,
+   "why": "GRANT assigns privileges such as SELECT to a user, while the other statements concern transactions or recovery."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

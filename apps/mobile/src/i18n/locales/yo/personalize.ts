@@ -18,12 +18,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Èwo ló ṣàpèjúwe rẹ jù, {{name}}?',
     subtitle: 'A ó ṣe àwọn ẹ̀kọ́, ìdánwò àti àfojúsùn rẹ yí èyí ká.',
   },
-  age: {
-    title: 'Ọmọ ọdún mélòó ni ọ́?',
-    subtitle: 'Èyí ń jẹ́ kí àkóónú rẹ bá ọjọ́ orí rẹ mu. A kò ní fi ọjọ́ orí rẹ han ẹnikẹ́ni láéláé.',
-    under13Notice:
-      'A ó béèrè lọ́wọ́ òbí tàbí alágbàtọ́ rẹ láti jẹ́rìísí àkọọ́lẹ̀ rẹ, a ó sì pa ìfọ̀rọ̀wérọ̀ àti ìpínpín mọ́ títí wọn yóò fi ṣe bẹ́ẹ̀.',
-  },
   education: {
     title: 'Ìpele wo ni o wà?',
     titleWorking: 'Kí ni ìpele ẹ̀kọ́ rẹ tó ga jù?',
@@ -115,7 +109,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Èmi ni',
       teacherRole: 'Ipa ìkọ́ni',
       teachLevels: 'Akẹ́kọ̀ọ́',
-      age: 'Ẹgbẹ́ ọjọ́ orí',
       education: 'Ìpele',
       region: 'Orílẹ̀-èdè ẹ̀kọ́',
       pathway: 'Ọ̀nà',
@@ -236,6 +229,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Lọ sí pẹpẹ ìṣàkóso mi',
   },
   teacherRole: {
+    school: 'Ilé-ìwé tàbí àjọ (kò pọn dandan)',
+    schoolPlaceholder: 'àpẹẹrẹ: Unity College, Ibadan',
     title: 'Báwo lo ṣe ń kọ́ni?',
     subtitle: 'A ó ṣètò kíláàsì, ìjábọ̀ àti irinṣẹ́ tó bá ọ̀nà iṣẹ́ rẹ mu.',
   },
@@ -288,14 +283,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Múra àwọn akẹ́kọ̀ọ́ sílẹ̀ fún ìdánwò',
     grading: 'Lo àkókò díẹ̀ fún ìmáàkì',
     parents: 'Pín ìlọsíwájú pẹ̀lú àwọn òbí',
-  },
-  ageGroups: {
-    'under-13': 'Kò tíì pé 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

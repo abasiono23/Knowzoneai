@@ -1,0 +1,100 @@
+{
+ "code": "MMT-007",
+ "school": "ignou-in",
+ "title": "Differential Equations and Numerical Solutions",
+ "summary": "MMT-007 bridges classical analytical techniques for differential equations with the numerical methods needed when no closed form exists, and it ties both to hands-on C programming. It matters because most real engineering, physics and finance models — from cooling systems to groundwater flow — must be solved approximately on a computer, so a graduate needs to know when a series or exact method works and how to build a stable numerical scheme when it does not.",
+ "keyTopics": [
+  {
+   "title": "Analytical solution methods for ODEs and PDEs",
+   "notes": "Analytical methods aim at an exact closed-form solution. For **first-order ODEs**, the standard tools are **separation of variables**, **integrating factors** for linear equations of the form dy/dx + P(x)y = Q(x), and **exact differential equations** where the condition dM/dy = dN/dx holds. For **second-order linear ODEs** with constant coefficients, you form the **auxiliary (characteristic) equation** and classify roots as real distinct, repeated, or complex conjugate, giving complementary functions plus a particular integral found by undetermined coefficients or variation of parameters.\n\nFor **PDEs**, the classical approach is **separation of variables**: assume u(x,t) = X(x)T(t), substitute, and split into two ODEs linked by a separation constant. Boundary conditions then select allowed values (eigenvalues), and an infinite series is assembled to match the initial condition — the basis of the heat and wave equation solutions.\n\nExample: the heat equation for a metal rod with ends held at zero temperature separates into X'' + k^2 X = 0 and T' + a^2 k^2 T = 0, giving decaying exponentials in time and sines in space — a model directly useful in studying cooling of metal components in workshops."
+  },
+  {
+   "title": "Series solutions of differential equations",
+   "notes": "When coefficients are variable, closed forms often fail, so we seek a **power series solution** y = sum of a_n (x - x0)^n. The method of **Frobenius** extends this to **regular singular points**, where the indicial equation determines possible exponents r and the recursion relation gives the coefficients.\n\nKey ideas:\n- A point x0 is **ordinary** if the coefficient functions are analytic there; otherwise it is **singular**.\n- A singular point is **regular** if (x - x0)P/Q and (x - x0)^2 R/Q are analytic.\n- The **indicial equation** comes from the lowest power of x after substitution; its roots may differ by a non-integer, giving two independent series, or by an integer, requiring a logarithmic second solution.\n\n**Legendre** and **Bessel** equations are the classic examples; their polynomial and oscillatory solutions appear in spherical and cylindrical geometries. Series methods also justify numerical schemes by showing how fast terms decay.\n\nExample: solving y'' - xy = 0 about x = 0 (an ordinary point) yields the recursion a_(n+2) = a_(n-1)/((n+2)(n+1)), producing the Airy-type series used in optics and in modelling beam deflection."
+  },
+  {
+   "title": "Numerical methods for ordinary differential equations",
+   "notes": "When an ODE cannot be solved in closed form, we march forward in steps of size h. The **Euler method** uses y_(n+1) = y_n + h f(x_n, y_n): simple but only first-order accurate, so errors shrink linearly with h. **Taylor series methods** add higher derivative terms for better accuracy.\n\n**Runge-Kutta methods** evaluate f at several points within a step; the classic **fourth-order RK (RK4)** achieves error of order h^4 without needing derivatives. **Predictor-corrector** schemes (Adam-Bashforth plus Adam-Moulton) use past values to predict and then refine.\n\nTwo properties matter most:\n- **Consistency**: the scheme reproduces the ODE as h tends to zero.\n- **Stability**: errors must not grow; stiff equations force very small h for explicit methods, so **implicit methods** (backward Euler, trapezoidal) are preferred.\n\nExample: modelling the spread of an epidemic in a Nigerian city with a simple SIR-type ODE system — RK4 with a small step gives smooth, accurate curves, while plain Euler with a large step can oscillate wildly."
+  },
+  {
+   "title": "Numerical methods for partial differential equations",
+   "notes": "PDEs are discretised on a **grid**. For the **heat equation** u_t = alpha u_xx, the **explicit finite difference** scheme uses u_i^(n+1) = u_i^n + r(u_(i+1)^n - 2u_i^n + u_(i-1)^n) with r = alpha dt/dx^2. It is stable only when r <= 1/2; otherwise errors explode. The **implicit (Crank-Nicolson or backward-time)** schemes are unconditionally stable but require solving a tridiagonal system each step.\n\nFor the **wave equation**, the central-difference scheme needs the **Courant condition** c dt/dx <= 1. For **Laplace's equation**, **Gauss-Seidel** or **successive over-relaxation** iterates on the interior grid points until convergence.\n\nKey vocabulary: **truncation error**, **consistency**, **stability**, and **convergence** (Lax equivalence: consistency plus stability gives convergence for linear problems).\n\nExample: groundwater seepage under a dam near Kano can be modelled with Laplace's equation on a rectangular grid, solved by Gauss-Seidel to map the potential field and estimate flow."
+  },
+  {
+   "title": "C programming practicals for numerical schemes",
+   "notes": "The practical component turns the algorithms into working code. A typical program:\n- reads parameters (step size, number of steps, boundary values),\n- allocates arrays for the grid or the solution history,\n- loops over the scheme, and\n- prints or writes results for plotting.\n\nFor an ODE solver you write a function `double f(double x, double y)` and call it inside the RK4 loop. For a PDE you use a two-dimensional array, apply boundary conditions before each sweep, and loop until the change between iterations falls below a tolerance.\n\nGood practice: use **double** precision, keep step sizes in named constants, check for **division by zero** and array bounds, and validate against a known exact solution (for example, y' = y with y(0) = 1, whose solution is e^x).\n\nExample: a student can code Euler and RK4 for the decay of a radioactive tracer, compare both against the exact exponential, and tabulate the error as h halves — seeing the order of accuracy in practice rather than only in theory."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which condition identifies an exact first-order differential equation M dx + N dy = 0?",
+   "options": [
+    "dM/dy = dN/dx",
+    "dM/dx = dN/dy",
+    "dM/dx + dN/dy = 0",
+    "M = N"
+   ],
+   "answer": 0,
+   "why": "Exactness requires the mixed partial derivatives of the potential function to match, which is the condition that the partial of M with respect to y equals the partial of N with respect to x."
+  },
+  {
+   "q": "For a second-order linear ODE with constant coefficients, repeated roots of the auxiliary equation give a complementary function of which form?",
+   "options": [
+    "Ae^(rx) only",
+    "(A + Bx)e^(rx)",
+    "A cos(rx) + B sin(rx)",
+    "Ae^(rx) + Be^(-rx)"
+   ],
+   "answer": 1,
+   "why": "A repeated root r needs a second independent solution x e^(rx), so the general solution multiplies the exponential by a linear polynomial."
+  },
+  {
+   "q": "In the Frobenius method, the indicial equation is obtained by",
+   "options": [
+    "differentiating the series twice",
+    "substituting the series into the ODE and equating the lowest power of x to zero",
+    "setting all coefficients a_n equal to zero",
+    "applying the boundary conditions first"
+   ],
+   "answer": 1,
+   "why": "Substitution produces a recursion; the coefficient of the lowest power of x must vanish, and that equation determines the exponent r."
+  },
+  {
+   "q": "The explicit finite difference scheme for the heat equation with r = alpha dt/dx^2 is stable only when",
+   "options": [
+    "r can be any positive value",
+    "r = 1 exactly",
+    "r <= 1/2",
+    "r >= 1"
+   ],
+   "answer": 2,
+   "why": "Von Neumann analysis shows the amplification factor stays within unity only if alpha dt/dx^2 does not exceed one half."
+  },
+  {
+   "q": "Why is the fourth-order Runge-Kutta method generally preferred over Euler's method?",
+   "options": [
+    "It is unconditionally stable for all equations",
+    "It needs no function evaluations",
+    "It achieves much smaller error for the same step size",
+    "It avoids the need to choose a step size"
+   ],
+   "answer": 2,
+   "why": "RK4 has local truncation error of order h^5, so its global error is order h^4, far smaller than Euler's order h for the same h."
+  },
+  {
+   "q": "In a C program solving Laplace's equation by Gauss-Seidel iteration, what should be done before each sweep of the interior points?",
+   "options": [
+    "Reallocate the grid array",
+    "Apply the boundary values to the edge nodes",
+    "Reset all interior values to zero",
+    "Increase the step size"
+   ],
+   "answer": 1,
+   "why": "Boundary conditions are fixed data for the problem; they must be imposed on the edge nodes so the interior updates converge to the correct solution."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

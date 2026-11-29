@@ -1,283 +1,454 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from '@/components/ui/gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ProgressBar, Screen, ScreenHeader, Text } from '@/components/ui';
-import { Colors, Gradients, Radius, Spacing } from '@/constants/theme';
+import { JoinCard } from '@/components/teacher/join-card';
+import {
+  Avatar,
+  Bar,
+  Column,
+  Columns,
+  Empty,
+  Mark,
+  Page,
+  Panel,
+  pct,
+  Pill,
+  Row,
+  scoreColor,
+  Segment,
+  Stat,
+  StatGrid,
+  TextArea,
+  TextButton,
+} from '@/components/teacher/ui';
+import { ActionSheet, Button, IconButton, ScreenHeader, SectionHeader, Text, type SheetOption } from '@/components/ui';
+import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
+import { errorText } from '@/i18n/errors';
 import { subjectLabel } from '@/lib/personalization';
-import { isPast, relativeDue, teacherApi, type ClassDetail } from '@/lib/teacher';
+import {
+  KIND_ICON,
+  isPast,
+  relativeDue,
+  saveCsv,
+  teacherApi,
+  type Assignment,
+  type ClassDetail,
+  type Student,
+} from '@/lib/teacher';
+import { timeAgoMs } from '@/lib/tutor/format';
 
-const TABS = ['insights', 'students', 'assignments'] as const;
-
-const masteryColor = (m: number) => (m >= 0.75 ? Colors.success : m >= 0.55 ? Colors.reward : Colors.danger);
-const pct = (n: number) => formatNumber(n, { style: 'percent', maximumFractionDigits: 0 });
-const daysAgo = (iso: string, t: TFunction<'teacher'>) => {
-  const d = Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  return d === 0
-    ? t('classDetail.activeToday')
-    : d === 1
-      ? t('classDetail.activeYesterday')
-      : t('classDetail.activeDaysAgo', { count: d });
-};
+const TABS = ['overview', 'students', 'work', 'announcements'] as const;
+type Tab = (typeof TABS)[number];
 
 export default function ClassDetailScreen() {
   const { t } = useTranslation('teacher');
   const { id } = useLocalSearchParams<{ id: string }>();
   const [c, setC] = useState<ClassDetail | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>('insights');
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('overview');
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState<{ title: string; option: SheetOption } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [posting, setPosting] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      teacherApi
-        .classDetail(id)
-        .then((r) => setC(r.class))
-        .catch(() => {});
-    }, [id]),
-  );
+  const load = useCallback(() => {
+    teacherApi
+      .classDetail(id)
+      .then((r) => {
+        setC(r.class);
+        setError(null);
+      })
+      .catch((e) => setError(errorText(e, t('loadFailed'))));
+  }, [id, t]);
+  useFocusEffect(load);
+
+  /** Runs a change, shows what went wrong if it fails, and reloads the class. */
+  const run = async (action: () => Promise<unknown>, done?: string) => {
+    setNotice(null);
+    try {
+      await action();
+      if (done) setNotice(done);
+      load();
+    } catch (e) {
+      setNotice(errorText(e, t('actionFailed')));
+    }
+  };
 
   if (!c) {
     return (
-      <Screen withTabBar={false}>
+      <Page>
         <ScreenHeader />
-        <ActivityIndicator color={Colors.primary} />
-      </Screen>
+        {error ? (
+          <Empty icon="cloud-offline-outline" title={error}>
+            <TextButton title={t('retry')} icon="refresh" onPress={load} />
+          </Empty>
+        ) : (
+          <ActivityIndicator color={Colors.primary} />
+        )}
+      </Page>
     );
   }
 
   const assign = (topic?: string) =>
     router.push({ pathname: '/assignment/new', params: { classId: c.id, ...(topic ? { topic } : {}) } });
+  const exportCsv = () =>
+    run(async () => {
+      const file = await teacherApi.exportCsv(c.id);
+      await saveCsv(file.filename, file.csv);
+    }, t('classDetail.exported'));
+  const post = async () => {
+    setPosting(true);
+    await run(async () => {
+      await teacherApi.announce(c.id, message.trim());
+      setMessage('');
+    }, t('announcements.posted'));
+    setPosting(false);
+  };
+
+  const options: SheetOption[] = [
+    { label: t('classDetail.exportCsv'), icon: 'download-outline', onPress: exportCsv },
+    {
+      label: t('classDetail.newCode'),
+      icon: 'refresh-outline',
+      onPress: () =>
+        setConfirm({
+          title: t('classDetail.newCodeConfirm'),
+          option: {
+            label: t('classDetail.newCode'),
+            icon: 'refresh-outline',
+            onPress: () => run(() => teacherApi.newCode(c.id), t('classDetail.newCodeDone')),
+          },
+        }),
+    },
+    c.archived
+      ? {
+          label: t('classDetail.unarchive'),
+          icon: 'arrow-undo-outline',
+          onPress: () => run(() => teacherApi.updateClass(c.id, { archived: false })),
+        }
+      : {
+          label: t('classDetail.archive'),
+          icon: 'archive-outline',
+          destructive: true,
+          onPress: () =>
+            setConfirm({
+              title: t('classDetail.archiveConfirm'),
+              option: {
+                label: t('classDetail.archive'),
+                icon: 'archive-outline',
+                destructive: true,
+                onPress: () => run(() => teacherApi.updateClass(c.id, { archived: true }), t('classDetail.archived')),
+              },
+            }),
+        },
+  ];
+
+  const ready = c.assignments.filter((a) => a.status === 'ready');
+  const done = ready.reduce((n, a) => n + a.submitted, 0);
+  const possible = ready.length * c.studentCount;
 
   return (
-    <Screen withTabBar={false}>
-      <ScreenHeader eyebrow={subjectLabel(c.subject).toUpperCase()} title={c.name} />
+    <Page>
+      <ScreenHeader
+        eyebrow={subjectLabel(c.subject).toUpperCase()}
+        title={c.name}
+        right={<IconButton icon="ellipsis-horizontal" label={t('classDetail.more')} onPress={() => setMenu(true)} />}
+      />
 
-      <LinearGradient
-        colors={[c.color, c.color + '88']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}>
-        <View style={styles.heroStats}>
-          <HeroStat
-            value={formatNumber(c.studentCount)}
-            label={t('classDetail.heroStudents', { count: c.studentCount })}
-          />
-          <HeroStat value={pct(c.avgMastery)} label={t('classDetail.heroMastery')} />
-          <HeroStat
-            value={formatNumber(c.activeAssignments)}
-            label={t('classDetail.heroActive', { count: c.activeAssignments })}
-          />
-        </View>
-        <Pressable
-          onPress={() => Share.share({ message: t('classDetail.shareMessage', { name: c.name, code: c.joinCode }) })}
-          accessibilityRole="button"
-          accessibilityLabel={t('classDetail.shareA11y', { code: c.joinCode })}
-          style={styles.code}>
-          <Ionicons name="key" size={16} color={Colors.text} />
-          <Text variant="bodyStrong" style={{ letterSpacing: 2 }}>
-            {c.joinCode}
+      {c.archived && (
+        <Panel style={styles.banner}>
+          <Text variant="small" color={Colors.textSecondary} style={{ flex: 1 }}>
+            {t('classDetail.archivedNote')}
           </Text>
-          <Ionicons name="share-social" size={16} color={Colors.text} />
-        </Pressable>
-      </LinearGradient>
-
-      <View style={styles.segment}>
-        {TABS.map((k) => (
-          <Pressable
-            key={k}
-            onPress={() => setTab(k)}
-            accessibilityRole="tab"
-            accessibilityLabel={t(`classDetail.tabs.${k}`)}
-            accessibilityState={{ selected: tab === k }}
-            style={[styles.segmentItem, tab === k && styles.segmentActive]}>
-            <Text variant="small" color={tab === k ? Colors.text : Colors.textSecondary}>
-              {t(`classDetail.tabs.${k}`)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {c.studentCount === 0 && (
-        <Card style={{ gap: Spacing.xs }}>
-          <Text variant="bodyStrong">{t('classDetail.noStudents')}</Text>
-          <Text variant="small" color={Colors.textSecondary}>
-            {t('classDetail.noStudentsHint', { code: c.joinCode })}
-          </Text>
-        </Card>
+          <TextButton title={t('classDetail.unarchive')} onPress={options[2]!.onPress} />
+        </Panel>
+      )}
+      {notice && (
+        <Text variant="small" color={Colors.textSecondary} accessibilityLiveRegion="polite">
+          {notice}
+        </Text>
       )}
 
-      {tab === 'insights' && c.studentCount > 0 && (
-        <View style={{ gap: Spacing.md }}>
-          {c.gaps.length > 0 && (
-            <View style={{ gap: Spacing.sm }}>
-              <Text variant="heading">{t('classDetail.gaps')}</Text>
-              {c.gaps.map((g) => (
-                <Card key={g.topic} style={{ gap: Spacing.sm, borderColor: Colors.danger + '55' }}>
-                  <View style={styles.rowBetween}>
-                    <Text variant="bodyStrong">{g.topic}</Text>
-                    <View style={styles.pill}>
-                      <Text variant="label" color={Colors.danger}>
-                        {t('classDetail.struggling', { n: formatNumber(g.studentsStruggling) })}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.tip}>
-                    <Ionicons name="sparkles" size={16} color={Colors.primary} />
-                    <Text variant="small" color={Colors.textSecondary} style={{ flex: 1 }}>
-                      {g.suggestion}
-                    </Text>
-                  </View>
-                  <Button
-                    variant="secondary"
-                    icon="paper-plane"
-                    title={t('classDetail.assignPractice', { topic: g.topic })}
-                    onPress={() => assign(g.topic)}
-                  />
-                </Card>
-              ))}
-            </View>
-          )}
-          <Text variant="heading">{t('classDetail.masteryByTopic')}</Text>
-          <Card style={{ gap: Spacing.md }}>
-            {c.topicMastery.map((m) => (
-              <View key={m.topic} style={{ gap: 6 }}>
-                <View style={styles.rowBetween}>
-                  <Text variant="small">{m.topic}</Text>
-                  <Text variant="small" color={masteryColor(m.mastery)}>
-                    {pct(m.mastery)}
-                  </Text>
+      <Segment
+        value={tab}
+        onChange={setTab}
+        options={TABS.map((k) => ({ id: k, label: t(`classDetail.tabs.${k}`) }))}
+      />
+
+      {tab === 'overview' && (
+        <>
+          <StatGrid>
+            <Stat
+              icon="people"
+              value={formatNumber(c.studentCount)}
+              label={t('classDetail.heroStudents', { count: c.studentCount })}
+            />
+            <Stat icon="trending-up" color={Colors.success} value={pct(c.avgScore)} label={t('classDetail.avgScore')} />
+            <Stat
+              icon="checkmark-done"
+              color={Colors.info}
+              value={pct(possible ? done / possible : null)}
+              label={t('classDetail.completion')}
+            />
+            <Stat
+              icon="document-text"
+              color={Colors.reward}
+              value={formatNumber(c.activeAssignments)}
+              label={t('classDetail.heroActive', { count: c.activeAssignments })}
+            />
+          </StatGrid>
+
+          <Columns>
+            <Column>
+              {!c.archived && (
+                <View style={styles.section}>
+                  <SectionHeader title={t('join.title')} />
+                  <JoinCard name={c.name} code={c.joinCode} />
                 </View>
-                <ProgressBar
-                  progress={m.mastery}
-                  height={8}
-                  colors={m.mastery >= 0.6 ? Gradients.mastery : Gradients.streak}
-                />
+              )}
+              <View style={styles.section}>
+                <SectionHeader title={t('classDetail.recentWork')} action={t('classDetail.exportCsv')} onAction={exportCsv} />
+                {ready.length === 0 ? (
+                  <Empty icon="document-text-outline" title={t('classDetail.noWork')}>
+                    {!c.archived && <TextButton title={t('classDetail.newAssignment')} icon="add" onPress={() => assign()} />}
+                  </Empty>
+                ) : (
+                  <Panel>
+                    {ready.slice(0, 5).map((a, i) => (
+                      <WorkRow key={a.id} a={a} first={i === 0} />
+                    ))}
+                  </Panel>
+                )}
               </View>
-            ))}
-          </Card>
-        </View>
+            </Column>
+            <Column>
+              <View style={styles.section}>
+                <SectionHeader title={t('classDetail.topics')} />
+                {c.topics.length === 0 ? (
+                  <Empty icon="analytics-outline" title={t('classDetail.noTopics')} body={t('classDetail.noTopicsBody')} />
+                ) : (
+                  <Panel style={{ padding: 14, gap: Spacing.md }}>
+                    {c.topics.slice(0, 8).map((m) => {
+                      const rate = m.right / m.total;
+                      return (
+                        <View key={m.topic} style={{ gap: 6 }}>
+                          <View style={styles.between}>
+                            <Text variant="small" style={{ flex: 1, fontFamily: Fonts.semibold }} numberOfLines={1}>
+                              {m.topic}
+                            </Text>
+                            <Text variant="small" color={scoreColor(rate)} style={{ fontFamily: Fonts.bold }}>
+                              {pct(rate)}
+                            </Text>
+                          </View>
+                          <Bar value={rate} />
+                          {rate < 0.6 && m.studentsStruggling > 0 && !c.archived && (
+                            <View style={styles.between}>
+                              <Text variant="small" color={Colors.textSecondary} style={{ flex: 1, fontSize: 13 }}>
+                                {t('classDetail.struggling', { count: m.studentsStruggling })}
+                              </Text>
+                              <TextButton title={t('classDetail.assignPractice')} onPress={() => assign(m.topic)} />
+                            </View>
+                          )}
+                        </View>
+                      );
+                    })}
+                  </Panel>
+                )}
+              </View>
+            </Column>
+          </Columns>
+        </>
       )}
 
       {tab === 'students' &&
-        [...c.students]
-          .sort((a, b) => a.mastery - b.mastery)
-          .map((s) => (
-            <Card key={s.id} style={{ gap: Spacing.sm }}>
-              <View style={styles.student}>
-                <View style={[styles.avatar, { backgroundColor: masteryColor(s.mastery) + '33' }]}>
-                  <Text variant="bodyStrong" color={masteryColor(s.mastery)}>
-                    {s.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text variant="bodyStrong">{s.name}</Text>
-                  <Text variant="small" color={Colors.textSecondary}>
-                    {t('classDetail.studentMeta', {
-                      active: daysAgo(s.lastActive, t),
-                      count: s.completed,
-                      streak: formatNumber(s.streak),
-                    })}
-                  </Text>
-                </View>
-                <Text variant="heading" color={masteryColor(s.mastery)}>
-                  {pct(s.mastery)}
-                </Text>
-              </View>
-              {s.weakTopics.length > 0 && (
-                <View style={styles.weakRow}>
-                  {s.weakTopics.map((topic) => (
-                    <View key={topic} style={styles.weak}>
-                      <Text variant="small" color={Colors.textSecondary} style={{ fontSize: 12 }}>
-                        {t('classDetail.needsHelp', { topic })}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </Card>
-          ))}
+        (c.students.length === 0 ? (
+          <Empty icon="people-outline" title={t('classDetail.noStudents')} body={t('classDetail.noStudentsHint', { code: c.joinCode })} />
+        ) : (
+          <Panel>
+            {[...c.students]
+              .sort((a, b) => (a.avgScore ?? 2) - (b.avgScore ?? 2))
+              .map((s, i) => (
+                <StudentRow
+                  key={s.id}
+                  s={s}
+                  first={i === 0}
+                  onOpen={() => router.push(`/class/${c.id}/student/${s.id}`)}
+                  onRemove={() =>
+                    setConfirm({
+                      title: t('classDetail.removeConfirm', { name: s.name }),
+                      option: {
+                        label: t('classDetail.remove'),
+                        icon: 'person-remove-outline',
+                        destructive: true,
+                        onPress: () =>
+                          run(() => teacherApi.removeStudent(c.id, s.id), t('classDetail.removed', { name: s.name })),
+                      },
+                    })
+                  }
+                />
+              ))}
+          </Panel>
+        ))}
 
-      {tab === 'assignments' && (
-        <View style={{ gap: Spacing.sm }}>
-          <Button title={t('classDetail.newAssignment')} icon="add" onPress={() => assign()} />
-          {c.assignments.map((a) => (
-            <Pressable key={a.id} onPress={() => router.push(`/assignment/${a.id}`)} accessibilityRole="button">
-              <Card style={{ gap: Spacing.sm }}>
-                <View style={styles.rowBetween}>
-                  <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>
-                    {a.title}
-                  </Text>
-                  <Text variant="small" color={isPast(a.dueAt) ? Colors.textMuted : Colors.reward}>
-                    {relativeDue(a.dueAt)}
-                  </Text>
-                </View>
-                <ProgressBar progress={a.total ? a.submitted / a.total : 0} height={6} />
-                <Text variant="small" color={Colors.textSecondary}>
-                  {a.avgScore !== null
-                    ? t('classDetail.submittedWithAverage', {
-                        submitted: formatNumber(a.submitted),
-                        total: formatNumber(a.total),
-                        average: pct(a.avgScore),
-                      })
-                    : t('classDetail.submitted', {
-                        submitted: formatNumber(a.submitted),
-                        total: formatNumber(a.total),
-                      })}
-                </Text>
-              </Card>
-            </Pressable>
-          ))}
+      {tab === 'work' && (
+        <View style={styles.section}>
+          {!c.archived && <Button title={t('classDetail.newAssignment')} icon="add" onPress={() => assign()} />}
+          {c.assignments.length === 0 ? (
+            <Empty icon="document-text-outline" title={t('classDetail.noWork')} body={t('classDetail.noWorkBody')} />
+          ) : (
+            <Panel>
+              {c.assignments.map((a, i) => (
+                <WorkRow key={a.id} a={a} first={i === 0} />
+              ))}
+            </Panel>
+          )}
         </View>
       )}
-    </Screen>
+
+      {tab === 'announcements' && (
+        <Columns>
+          {!c.archived && (
+            <Column>
+              <View style={styles.section}>
+                <TextArea
+                  label={t('announcements.label')}
+                  placeholder={t('announcements.placeholder')}
+                  value={message}
+                  onChangeText={setMessage}
+                  maxLength={1000}
+                />
+                <Button
+                  title={t('announcements.post')}
+                  icon="megaphone-outline"
+                  onPress={post}
+                  loading={posting}
+                  disabled={!message.trim()}
+                />
+                <Text variant="small" color={Colors.textMuted}>
+                  {t('announcements.hint')}
+                </Text>
+              </View>
+            </Column>
+          )}
+          <Column>
+            {c.announcements.length === 0 ? (
+              <Empty icon="megaphone-outline" title={t('announcements.empty')} />
+            ) : (
+              <Panel>
+                {c.announcements.map((n, i) => (
+                  <View key={n.id} style={[styles.announcement, i > 0 && styles.line]}>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={{ fontSize: 15 }}>{n.body}</Text>
+                      <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
+                        {timeAgoMs(new Date(n.createdAt).getTime())}
+                      </Text>
+                    </View>
+                    <IconButton
+                      icon="trash-outline"
+                      label={t('announcements.delete')}
+                      onPress={() =>
+                        setConfirm({
+                          title: t('announcements.deleteConfirm'),
+                          option: {
+                            label: t('announcements.delete'),
+                            icon: 'trash-outline',
+                            destructive: true,
+                            onPress: () => run(() => teacherApi.deleteAnnouncement(n.id)),
+                          },
+                        })
+                      }
+                    />
+                  </View>
+                ))}
+              </Panel>
+            )}
+          </Column>
+        </Columns>
+      )}
+
+      <ActionSheet visible={menu} title={c.name} options={options} onClose={() => setMenu(false)} />
+      <ActionSheet
+        visible={!!confirm}
+        title={confirm?.title}
+        options={confirm ? [confirm.option] : []}
+        onClose={() => setConfirm(null)}
+      />
+    </Page>
   );
 }
 
-function HeroStat({ value, label }: { value: string; label: string }) {
+function WorkRow({ a, first }: { a: Assignment; first: boolean }) {
+  const { t } = useTranslation('teacher');
+  const status =
+    a.status === 'preparing'
+      ? t('work.preparing')
+      : a.status === 'failed'
+        ? t('work.failed')
+        : a.avgScore !== null
+          ? t('classDetail.submittedWithAverage', {
+              submitted: formatNumber(a.submitted),
+              total: formatNumber(a.total),
+              average: pct(a.avgScore),
+            })
+          : t('classDetail.submitted', { submitted: formatNumber(a.submitted), total: formatNumber(a.total) });
   return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text variant="title">{value}</Text>
-      <Text variant="small" color="rgba(255,255,255,0.85)">
-        {label}
-      </Text>
-    </View>
+    <Row
+      first={first}
+      mark={<Mark icon={KIND_ICON[a.kind]} color={a.status === 'failed' ? Colors.danger : Colors.primary} />}
+      title={a.title}
+      subtitle={`${t(`kinds.${a.kind}`)} · ${status}`}
+      end={<Pill text={relativeDue(a.dueAt)} color={isPast(a.dueAt) ? Colors.textMuted : Colors.reward} />}
+      onPress={() => router.push(`/assignment/${a.id}`)}
+    />
+  );
+}
+
+function StudentRow({
+  s,
+  first,
+  onOpen,
+  onRemove,
+}: {
+  s: Student;
+  first: boolean;
+  onOpen: () => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation('teacher');
+  const meta = [
+    t('classDetail.doneOf', { done: formatNumber(s.completed), total: formatNumber(s.assigned) }),
+    s.lastActiveAt ? timeAgoMs(new Date(s.lastActiveAt).getTime()) : t('classDetail.notStarted'),
+    ...(s.weakTopics.length ? [t('classDetail.needsHelp', { topic: s.weakTopics[0] })] : []),
+  ].join(' · ');
+  return (
+    <Row
+      first={first}
+      mark={<Avatar name={s.name} color={scoreColor(s.avgScore)} />}
+      title={s.name}
+      subtitle={meta}
+      chevron={false}
+      onPress={onOpen}
+      label={t('classDetail.studentA11y', { name: s.name, score: pct(s.avgScore) })}
+      end={
+        <Text variant="bodyStrong" color={scoreColor(s.avgScore)}>
+          {pct(s.avgScore)}
+        </Text>
+      }
+      after={
+        <IconButton icon="person-remove-outline" label={t('classDetail.removeA11y', { name: s.name })} onPress={onRemove} />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.md },
-  heroStats: { flexDirection: 'row' },
-  code: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
-    backgroundColor: 'rgba(0,0,0,0.22)',
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.xs,
-  },
-  segment: {
-    flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  segmentItem: { flex: 1, alignItems: 'center', paddingVertical: Spacing.xs, borderRadius: Radius.sm },
-  segmentActive: { backgroundColor: Colors.primary },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
-  pill: { backgroundColor: Colors.dangerSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.pill },
-  tip: { flexDirection: 'row', gap: Spacing.xs, alignItems: 'flex-start' },
-  student: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  avatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  weakRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  weak: { backgroundColor: Colors.surfaceRaised, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.pill },
+  section: { gap: Spacing.sm },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: 14, backgroundColor: Colors.surfaceRaised },
+  announcement: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: 14 },
+  line: { borderTopWidth: 1, borderTopColor: Colors.border },
 });

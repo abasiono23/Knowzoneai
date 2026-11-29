@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 
 import { CourseShelf } from '@/components/books/course-shelf';
+import { YourSchoolCard } from '@/components/schools/school-card';
 import { SubjectShelves } from '@/components/books/shelves';
 import { Button, Card, ProgressBar, Screen, ScreenHeader, Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
@@ -295,7 +296,11 @@ export default function Books() {
             {profile.stage === 'secondary' ? (
               <SubjectShelves catalogue={profile.catalogue} level={profile.level} stream={profile.stream} />
             ) : (
-              <CourseShelf course={profile.course} stage={profile.stage} />
+              <>
+                <CourseShelf course={profile.course} stage={profile.stage} />
+                {/* University, polytechnic and college students study by course code: their school has them. */}
+                <YourSchoolCard />
+              </>
             )}
             <Button
               title={t('done.change')}

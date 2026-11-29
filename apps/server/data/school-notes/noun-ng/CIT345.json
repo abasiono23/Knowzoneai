@@ -1,0 +1,100 @@
+{
+ "code": "CIT345",
+ "school": "noun-ng",
+ "title": "Introduction to Computer Design",
+ "summary": "This course introduces the digital foundations of computing: how numbers and codes are represented in binary, how combinational and sequential logic circuits are built and analysed, and how these building blocks form memory, CPUs and simple assembly programs. It matters because every computer, phone and embedded controller is ultimately a network of logic gates, and understanding that layer lets you reason about performance, hardware design and low-level programming.",
+ "keyTopics": [
+  {
+   "title": "Numbers, Codes and Data Representation",
+   "notes": "Digital systems store everything as binary digits (**bits**), each 0 or 1. A group of 8 bits is a **byte**. Positional notation works in base 2: the binary number 1011 equals 1x8 + 0x4 + 1x2 + 1x1 = 11 in decimal. **Hexadecimal** (base 16) is used as shorthand because one hex digit maps exactly to four bits: 1011 1100 = BC in hex.\n\nCommon codes:\n- **BCD (binary-coded decimal)**: each decimal digit is encoded in 4 bits, e.g. 47 = 0100 0111. Simple for displays but wasteful.\n- **ASCII**: 7-bit code for characters; 'A' = 65, 'a' = 97, '0' = 48.\n- **Parity bit**: an extra bit added so the total number of 1s is even (even parity) or odd, giving simple error detection.\n\nNegative numbers are usually held in **two's complement**: invert all bits and add 1. In 8 bits, -5 is 11111011. This lets the same adder circuit handle subtraction. **Overflow** occurs when a result needs more bits than the register holds, e.g. adding 100 + 100 in 8-bit signed form gives a negative value.\n\nExample: a Lagos-based vending machine might store prices in BCD so each decimal digit can drive a seven-segment display directly."
+  },
+  {
+   "title": "Combinational Logic Design",
+   "notes": "**Combinational logic** produces outputs that depend only on the present inputs, with no memory. The basic gates are AND, OR, NOT, NAND, NOR and XOR. Any Boolean function can be built from NAND gates alone, which is why NAND is called a universal gate.\n\nDesign follows a standard flow:\n1. Write the truth table from the word problem.\n2. Derive a Boolean expression (sum of minterms).\n3. Simplify using **Boolean algebra** or a **Karnaugh map (K-map)**.\n4. Implement with gates.\n\nKey identities: A + A' = 1, A.A' = 0, A + AB = A (absorption), and De Morgan's laws: (A.B)' = A' + B' and (A + B)' = A'.B'.\n\nExample: a security light that turns on when it is dark OR when the motion sensor is triggered, but only if the master switch is on, gives L = S.(D + M). A K-map would confirm this is already minimal.\n\nSimplification matters in practice: fewer gates mean lower cost, less power and shorter propagation delay. **Propagation delay** is the time a signal takes to pass through a gate, and it limits how fast a circuit can run."
+  },
+  {
+   "title": "Adders, Decoders and Multiplexers",
+   "notes": "These are standard combinational building blocks.\n\n**Adders**: a **half adder** adds two bits, giving Sum = A XOR B and Carry = A AND B. A **full adder** adds A, B and a carry-in, giving Sum = A XOR B XOR Cin and Cout = A.B + Cin.(A XOR B). Chaining n full adders with the carry rippling through gives a **ripple-carry adder**, simple but slow because each stage waits for the previous carry. **Carry look-ahead** computes carries in parallel to speed this up.\n\n**Decoders**: an n-to-2^n decoder activates exactly one output line for each input code. A 2-to-4 decoder with inputs A,B activates output 0 when AB = 00, output 1 when AB = 01, and so on. Decoders are used in memory addressing and to select one device among many.\n\n**Multiplexers (MUX)**: a 2^n-to-1 MUX selects one of many inputs and routes it to a single output, controlled by n select lines. A 4-to-1 MUX with select lines S1 S0 outputs input 0 when S1S0 = 00, input 1 when 01, etc. A MUX can also implement any Boolean function by tying inputs to 0 or 1.\n\nExample: a campus bell system could use a decoder to ring one of eight bells based on a 3-bit time-slot code."
+  },
+  {
+   "title": "Sequential Logic, Flip-Flops and Finite State Machines",
+   "notes": "**Sequential logic** has memory: outputs depend on present inputs and past state. The storage element is the **flip-flop**, which changes state on a clock edge.\n\n- **SR latch**: set and reset inputs; S=1 sets, R=1 resets, S=R=1 is invalid.\n- **D flip-flop**: output Q takes the value of D at the clock edge; the workhorse of registers.\n- **JK flip-flop**: like SR but J=K=1 toggles.\n- **T flip-flop**: toggles when T=1.\n\nA **register** is a group of D flip-flops sharing a clock, storing a word. A **shift register** moves bits one position per clock, useful for serial-to-parallel conversion.\n\nA **finite state machine (FSM)** has a fixed set of states, transitions on inputs, and outputs. In a **Moore** machine outputs depend only on state; in a **Mealy** machine they depend on state and input. Design steps: draw the state diagram, build the state table, assign binary codes, derive next-state and output logic, then implement with flip-flops.\n\nExample: a traffic-light controller cycles Red, Green, Yellow on a timer, a classic Moore FSM. A counter built from T flip-flops is a simple FSM with no external input."
+  },
+  {
+   "title": "Memory Devices, CPU Architecture and Assembly Programming",
+   "notes": "**Memory**: **ROM** is non-volatile and read-only in normal operation; it stores firmware such as a router's boot code. **RAM** is volatile and read/write; **SRAM** uses flip-flops (fast, costly, used for cache) while **DRAM** uses capacitors needing refresh (dense, cheap, used for main memory). Memory is organised as words at addresses; a chip with 10 address lines holds 2^10 = 1024 locations.\n\n**CPU architecture**: the **ALU** performs arithmetic and logic; **registers** hold operands; the **control unit** decodes instructions and sequences operations. The **program counter (PC)** holds the next instruction address, the **instruction register (IR)** holds the current one. Execution cycles through fetch, decode, execute. **Addressing modes** include immediate (operand in the instruction), direct (address in the instruction), indirect (address points to the address) and register.\n\n**Assembly language** uses mnemonics: MOV, ADD, SUB, CMP, JMP, JZ, CALL, RET. **Branching** changes the PC conditionally, **loops** repeat a block until a counter or condition ends, and **subroutines** are reusable blocks called with CALL and returned from with RET. Example: a loop that adds the numbers 1 to 10 uses a counter register, a compare, and a conditional jump back to the loop label."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the decimal value of the binary number 1101?",
+   "options": [
+    "13",
+    "11",
+    "9",
+    "14"
+   ],
+   "answer": 0,
+   "why": "1x8 + 1x4 + 0x2 + 1x1 = 13."
+  },
+  {
+   "q": "Why is two's complement widely used for negative numbers?",
+   "options": [
+    "It allows subtraction to be done with the same adder circuit used for addition",
+    "It doubles the range of positive numbers",
+    "It removes the need for a carry bit",
+    "It stores negative numbers as plain sign-and-magnitude bits"
+   ],
+   "answer": 0,
+   "why": "In two's complement, adding a negative value is equivalent to subtracting, so one adder handles both operations."
+  },
+  {
+   "q": "A 3-to-8 decoder has how many output lines, and how many are active for any given input?",
+   "options": [
+    "8 outputs, exactly 1 active",
+    "16 outputs, exactly 1 active",
+    "3 outputs, exactly 1 active",
+    "8 outputs, all active"
+   ],
+   "answer": 0,
+   "why": "An n-to-2^n decoder has 2^3 = 8 outputs and activates the single line matching the input code."
+  },
+  {
+   "q": "Which statement correctly distinguishes a Moore machine from a Mealy machine?",
+   "options": [
+    "Mealy machines cannot use flip-flops",
+    "Moore machines have no states, while Mealy machines do",
+    "Moore machines always run faster than Mealy machines",
+    "Moore outputs depend only on the current state, while Mealy outputs depend on state and input"
+   ],
+   "answer": 3,
+   "why": "By definition, Moore outputs are a function of state alone; Mealy outputs also depend on the present input."
+  },
+  {
+   "q": "Which type of memory is volatile and commonly used as main memory because it is dense and inexpensive?",
+   "options": [
+    "ROM",
+    "Flash memory",
+    "DRAM",
+    "Mask-programmed ROM"
+   ],
+   "answer": 2,
+   "why": "DRAM stores bits as charge on capacitors, needs refreshing, and is volatile, making it the standard for main memory."
+  },
+  {
+   "q": "In assembly language, what is the role of a CALL instruction paired with RET?",
+   "options": [
+    "It transfers control to a subroutine and later returns to the instruction after the call",
+    "It loads an immediate value into a register",
+    "It compares two registers and sets flags",
+    "It jumps unconditionally and never returns"
+   ],
+   "answer": 0,
+   "why": "CALL saves the return address and jumps to a subroutine; RET uses that address to resume the main program."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

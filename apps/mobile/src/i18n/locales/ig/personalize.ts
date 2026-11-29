@@ -18,12 +18,6 @@ const personalize: Translation<typeof en> = {
     titleNamed: 'Kedu nke kacha kọwaa gị, {{name}}?',
     subtitle: 'Anyị ga-ahazi ihe ọmụmụ, ule na ebumnuche gị dabere na nke a.',
   },
-  age: {
-    title: 'Afọ ole ka ị dị?',
-    subtitle: 'Nke a na-eme ka ọdịnaya gị dabara n’afọ gị. Anyị anaghị egosi onye ọ bụla afọ gị.',
-    under13Notice:
-      'Anyị ga-arịọ nne, nna ma ọ bụ onye nlekọta gị ka o kwado akaụntụ gị, anyị ga-emechikwa ịkparịta ụka na ịkesa ihe ruo mgbe ha mere ya.',
-  },
   education: {
     title: 'Kedu ọkwa ị nọ?',
     titleWorking: 'Kedu ọkwa agụmakwụkwọ kachasị elu ị ruru?',
@@ -115,7 +109,6 @@ const personalize: Translation<typeof en> = {
       learnerType: 'Abụ m',
       teacherRole: 'Ọrụ nkuzi',
       teachLevels: 'Ụmụ akwụkwọ',
-      age: 'Otu afọ',
       education: 'Ọkwa',
       region: 'Obodo ọmụmụ',
       pathway: 'Ụzọ',
@@ -236,6 +229,8 @@ const personalize: Translation<typeof en> = {
     dashboard: 'Gaa na dashboard m',
   },
   teacherRole: {
+    school: 'Ụlọ akwụkwọ ma ọ bụ òtù (ọ bụghị iwu)',
+    schoolPlaceholder: 'dịka Unity College, Ibadan',
     title: 'Olee otú ị si akụzi ihe?',
     subtitle: 'Anyị ga-ahazi klaasị, akụkọ na ngwaọrụ dabara n’ụzọ ị si arụ ọrụ.',
   },
@@ -288,14 +283,6 @@ const personalize: Translation<typeof en> = {
     'exam-ready': 'Mee ka ụmụ akwụkwọ dị njikere maka ule',
     grading: 'Were obere oge na-akara akwụkwọ',
     parents: 'Kesaa ọganihu na nne na nna',
-  },
-  ageGroups: {
-    'under-13': 'N’okpuru 13',
-    '13-15': '13–15',
-    '16-18': '16–18',
-    '19-24': '19–24',
-    '25-34': '25–34',
-    '35+': '35+',
   },
   educationLevels: {
     school: {

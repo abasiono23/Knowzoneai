@@ -118,8 +118,9 @@ const home: Translation<typeof en> = {
     error: 'A kò lè darapọ̀ mọ́ kíláàsì náà',
     joinedTitle: 'O ti wọlé!',
     joinedBody:
-      'O ti darapọ̀ mọ́ {{className}} pẹ̀lú {{teacherName}}. Iṣẹ́ àṣetiléwá láti ọ̀dọ̀ olùkọ́ rẹ yóò hàn lójú-ìwé ilé rẹ.',
+      'O ti darapọ̀ mọ́ {{className}} pẹ̀lú {{teacherName}}. Iṣẹ́ láti ọ̀dọ̀ olùkọ́ rẹ yóò hàn lójú-ìwé ilé rẹ.',
     backHome: 'Padà sí ilé',
+    openClass: 'Ṣí kíláàsì náà',
   },
   lists: {
     exploreLessons: 'Ṣàwárí àwọn ẹ̀kọ́',
@@ -321,6 +322,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} yóò bẹ̀rẹ̀ ìfọkànsí ní {{time}}. Darapọ̀ mọ́ àwọn ọ̀rẹ́ rẹ!',
         detail: 'Gbogbo ẹni tó wà nínú yàrá nígbà tí ìpele ìfọkànsí bá parí ń gba àkókò ìkẹ́kọ̀ọ́ àti XP.',
         cta: 'Ṣí yàrá',
+      },
+      classAssignment: {
+        title: 'Iṣẹ́ kíláàsì tuntun: {{title}}',
+        body: 'Olùkọ́ rẹ ti fún {{className}} ní iṣẹ́ tuntun.',
+        detail: 'Ṣí i láti rí ohun tí o máa ṣe àti ọjọ́ ìfisílẹ̀ rẹ̀. Olùkọ́ rẹ yóò rí i nígbà tí o bá fi sílẹ̀.',
+        cta: 'Ṣí iṣẹ́ náà',
+      },
+      classAnnouncement: {
+        title: 'Ìkéde fún {{className}}',
+        body: '{{text}}',
+        detail: 'Olùkọ́ rẹ fi ìkéde ránṣẹ́ sí kíláàsì. Ṣí kíláàsì náà láti ka gbogbo ìkéde.',
+        cta: 'Ṣí kíláàsì náà',
+      },
+      classReminder: {
+        title: 'Ìránnilétí: {{title}}',
+        body: 'O kò tíì fi èyí sílẹ̀ fún {{className}}.',
+        detail: 'Olùkọ́ rẹ fi ìránnilétí ránṣẹ́ nípa iṣẹ́ yìí. Ṣí i láti parí rẹ̀ kí o sì fi sílẹ̀.',
+        cta: 'Ṣí iṣẹ́ náà',
+      },
+      classJoined: {
+        title: '{{name}} ti darapọ̀ mọ́ {{className}}',
+        body: 'Akẹ́kọ̀ọ́ tuntun ti wà nínú kíláàsì rẹ.',
+        detail: 'Ó lè rí iṣẹ́ tí o fún kíláàsì báyìí, ìwọ náà sì lè rí ìlọsíwájú rẹ̀.',
+        cta: 'Ṣí kíláàsì náà',
       },
       generic: {
         title: 'Knowzone',

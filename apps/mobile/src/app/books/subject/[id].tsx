@@ -8,11 +8,13 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { SummariesTab } from '@/components/books/summaries-tab';
 import { VideosTab } from '@/components/books/videos-tab';
+import { KoraLessonRow } from '@/components/kora/lesson-row';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
 import { booksApi, levelName, SUBJECT_LOOK, subjectName, type ShelfBook } from '@/lib/books';
+import { lessonForCourse, loadKoraLessons, type KoraLessonCard } from '@/lib/kora/lessons';
 import { megabytes, removeBook, saveBook, savedBook } from '@/lib/reader';
 
 type Tab = 'textbooks' | 'summaries' | 'videos';
@@ -23,6 +25,7 @@ type Tab = 'textbooks' | 'summaries' | 'videos';
  */
 export default function SubjectBooks() {
   const { t } = useTranslation('books');
+  const { t: tv } = useTranslation('videos');
   const tx = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const params = useLocalSearchParams<{
     id: string;
@@ -51,6 +54,19 @@ export default function SubjectBooks() {
   }, [catalogue, id, level, stage, t]);
   useEffect(load, [load]);
 
+  // A university course has a three-minute introduction from Kora: what you'll study and why it matters.
+  const [intro, setIntro] = useState<KoraLessonCard | null>(null);
+  useEffect(() => {
+    if (!stage) return;
+    let live = true;
+    loadKoraLessons()
+      .then((all) => live && setIntro(lessonForCourse(all, id) ?? null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id, stage]);
+
   const free = books?.filter((b) => b.free) ?? [];
   const paid = books?.filter((b) => !b.free) ?? [];
 
@@ -60,6 +76,15 @@ export default function SubjectBooks() {
         eyebrow={(stage ? t('shelf.courseBooks') : levelName(level, tx)).toUpperCase()}
         title={stage ? tx(`courses.${id}`) : subjectName(id, tx, name)}
       />
+
+      {stage && intro && (
+        <Card style={styles.intro}>
+          <Text variant="label" color={Colors.primary}>
+            {tv('kora.startHere').toUpperCase()}
+          </Text>
+          <KoraLessonRow lesson={intro} />
+        </Card>
+      )}
 
       <View style={styles.tabs}>
         {(['textbooks', 'summaries', 'videos'] as const).map((k) => (
@@ -323,6 +348,7 @@ const styles = StyleSheet.create({
   },
   saveBar: { width: 60, height: 6, borderRadius: 3, backgroundColor: Colors.primarySoft, overflow: 'hidden' },
   saveFill: { height: 6, backgroundColor: Colors.primary },
+  intro: { gap: Spacing.sm },
   tabs: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: Radius.pill, backgroundColor: Colors.surfaceRaised },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: Radius.pill },
   tabOn: { backgroundColor: Colors.primary },

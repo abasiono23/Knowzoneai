@@ -333,7 +333,7 @@
   }
 
   function setCounts({ queues: q }) {
-    counts = { support: q.support, reports: q.videoReports + q.comments + q.copyright, billing: q.billing };
+    counts = { support: q.support, reports: q.videoReports + q.comments + q.copyright + (q.schoolUploads ?? 0), billing: q.billing };
     renderNav();
   }
 
@@ -386,7 +386,7 @@
     const q = d.queues;
     setCounts(d);
     const plans = [...d.plans].sort((a, b) => b.count - a.count);
-    const waiting = q.support + q.billing + q.videoReports + q.comments + q.copyright;
+    const waiting = q.support + q.billing + q.videoReports + q.comments + q.copyright + (q.schoolUploads ?? 0);
     const hour = new Date().getHours();
     const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     const first = (me.name ?? '').split(/\s+/)[0];
@@ -407,7 +407,7 @@
             { class: 'hero-actions' },
             shortcut(q.support, 'support', 'support'),
             shortcut(q.billing, 'billing', 'billing'),
-            shortcut(q.videoReports + q.comments + q.copyright, 'reports', 'reports'),
+            shortcut(q.videoReports + q.comments + q.copyright + (q.schoolUploads ?? 0), 'reports', 'reports'),
           ),
       ),
       h(
@@ -758,13 +758,18 @@
       await post(path, value);
       reload();
     };
-    const statuses = view === 'copyright' ? STATUS_ALL('open', 'actioned', 'rejected') : STATUS_ALL('open', 'reviewed', 'dismissed');
+    const statuses =
+      view === 'copyright'
+        ? STATUS_ALL('open', 'actioned', 'rejected')
+        : view === 'uploads'
+          ? [['waiting', 'Waiting for a decision'], ['held', 'Held'], ['live', 'Showing'], ['removed', 'Removed'], ['all', 'All']]
+          : STATUS_ALL('open', 'reviewed', 'dismissed');
     const filters = h(
       'div',
       { class: 'bar' },
-      select('Type of report', view, [['videos', 'Video reports'], ['comments', 'Reel comments'], ['copyright', 'Copyright notices']], (v) => {
+      select('Type of report', view, [['videos', 'Video reports'], ['comments', 'Reel comments'], ['uploads', 'School uploads'], ['copyright', 'Copyright notices']], (v) => {
         reportsState.view = v;
-        reportsState.status = 'open';
+        reportsState.status = v === 'uploads' ? 'waiting' : 'open';
         reportsState.page = 1;
         reload();
       }),
@@ -823,6 +828,50 @@
                   note,
                   work: setStatus(`/admin/comments/${encodeURIComponent(c.id)}`, { hidden: !c.hidden }),
                 }),
+              ]),
+            )
+          : empty('Nothing here.'),
+        paging(data),
+      ];
+    } else if (view === 'uploads') {
+      // Files students and lecturers shared on a course-code page: held by the automatic check, or reported.
+      const data = await api(`/admin/school-uploads?${params}`);
+      const decide = (u, body) => setStatus(`/admin/school-uploads/${encodeURIComponent(u.id)}`, body);
+      const HELD = { safety: 'the safety check', copyright: 'a publisher’s notice in the file', reports: 'several reports' };
+      list = [
+        h('p', { class: 'muted' }, 'Files shared for a course code that the automatic check held, or that people reported. Open the file, then approve it or remove it. Removing deletes the file for good.'),
+        data.items.length
+          ? table(
+              ['File', 'Shared by', 'Reports', 'Status', 'Action'],
+              data.items.map((u) => [
+                [
+                  h('div', null, u.url ? h('a', { href: u.url, target: '_blank', rel: 'noopener noreferrer' }, u.title) : u.title),
+                  h('div', { class: 'muted' }, `${u.schoolName} ${u.courseCode} · ${u.kind} · ${u.fileName} · ${date(u.createdAt)}`),
+                  u.removedReason && h('div', { class: 'muted wrap' }, `Removed by ${u.removedBy}: ${u.removedReason}`),
+                ],
+                h('button', { type: 'button', class: 'link', onClick: () => show(() => userPage(u.user.id)) }, u.user.email),
+                [
+                  h('div', null, String(u.reports)),
+                  ...u.reportList.map((r) => h('div', { class: 'muted wrap' }, `${r.reason}${r.details ? `: ${r.details}` : ''} (${r.by})`)),
+                ],
+                [tag(u.status), u.heldFor && h('div', { class: 'muted' }, `Held for ${HELD[u.heldFor] ?? u.heldFor}`)],
+                u.status === 'removed'
+                  ? '—'
+                  : h(
+                      'div',
+                      { class: 'row' },
+                      (u.status === 'held' || u.reports > 0) && button('Approve', { note, work: decide(u, { action: 'approve' }) }),
+                      button('Remove', {
+                        kind: 'danger',
+                        note,
+                        work: async () => {
+                          const reason = window.prompt(`Remove “${u.title}” and delete its file? Why? (at least 3 letters)`, '');
+                          if (reason === null) return;
+                          if (reason.trim().length < 3) throw new Error('Write a reason of at least 3 letters. Nothing was removed.');
+                          await decide(u, { action: 'remove', reason: reason.trim() })();
+                        },
+                      }),
+                    ),
               ]),
             )
           : empty('Nothing here.'),

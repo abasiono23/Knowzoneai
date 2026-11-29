@@ -10,6 +10,7 @@ import { DAY, ms } from '../lib/time.js';
 import { connectionsOf, mergeSettings, ProfilePatch, settingsOf, SettingsPatch } from '../services/account.js';
 import { emails, sendEmail } from '../services/mailer.js';
 import { Personalization, settingsFromPersonalization } from '../services/personalization.js';
+import { createClass } from './classes.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { toPublicUser } from '../services/users.js';
 
@@ -51,10 +52,20 @@ accountRouter.post('/me/personalization', async (req, res) => {
 accountRouter.post('/me/onboarding/complete', async (req, res) => {
   const current = me(req);
   const teacher = (current.personalization as { learnerType?: string } | null)?.learnerType === 'teacher';
+  const answers = current.personalization as { institution?: string; firstClass?: { name: string; subject: string; level: string } | null } | null;
+  const school = answers?.institution?.trim();
   const user = await prisma.user.update({
     where: { id: current.id },
-    data: { onboardingComplete: true, ...(teacher && { role: 'teacher' }) },
+    data: {
+      onboardingComplete: true,
+      // Teachers get the teaching app, with the school they named on their profile.
+      ...(teacher && { role: 'teacher', ...(school && !current.school && { school }) }),
+    },
   });
+  // The class a teacher named while signing up is made once, ready with its join code.
+  const first = teacher ? answers?.firstClass : null;
+  if (first?.name && first.subject && !(await prisma.teachClass.count({ where: { teacherId: user.id } })))
+    await createClass(user.id, { name: first.name, subject: first.subject, level: first.level || 'sss' });
   res.json({ user: toPublicUser(user) });
 });
 
@@ -148,6 +159,10 @@ async function exportFor(userId: string) {
       helpTickets: { orderBy: { createdAt: 'desc' }, include: withMessages },
       blockedUsers: true,
       hiddenItems: true,
+      schoolUploads: {
+        orderBy: { createdAt: 'desc' },
+        select: { schoolId: true, courseCode: true, title: true, kind: true, fileName: true, status: true, createdAt: true },
+      },
     },
   });
   return {
@@ -181,6 +196,8 @@ async function exportFor(userId: string) {
     helpRequests: user.helpTickets.map(toPublicTicket),
     blockedPlayers: user.blockedUsers.map((b) => ({ id: b.blockedId, name: b.name, at: ms(b.createdAt) })),
     hiddenContent: user.hiddenItems.map((h) => ({ type: h.type, id: h.itemId, title: h.title, at: ms(h.createdAt) })),
+    // Files shared on course-code pages (Schools).
+    schoolUploads: user.schoolUploads.map((u) => ({ ...u, createdAt: ms(u.createdAt) })),
   };
 }
 

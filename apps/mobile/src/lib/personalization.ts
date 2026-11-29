@@ -13,7 +13,6 @@ export type FirstClass = { name: string; subject: string; level: string };
 
 export type Personalization = {
   learnerType: UserType | null;
-  ageGroup: string | null;
   educationLevel: string | null;
   /** Stream (Science/Arts/Commercial), field of study or career track. */
   track: string | null;
@@ -43,7 +42,6 @@ export type Personalization = {
 
 export const EMPTY_PROFILE: Personalization = {
   learnerType: null,
-  ageGroup: null,
   educationLevel: null,
   track: null,
   institution: '',
@@ -70,7 +68,6 @@ export const EMPTY_PROFILE: Personalization = {
 const LEARNER_STEPS = [
   'learner-type',
   'region',
-  'age',
   'education',
   'pathway',
   'exams',
@@ -84,7 +81,10 @@ const LEARNER_STEPS = [
   'review',
 ] as const;
 
-/** Educator branch: who they teach and what they need, then their first class. */
+/**
+ * Educator branch, kept short: role and school, the levels and subjects they teach, what they want
+ * from Knowzone, then their first class. Teachers aren't asked for study reminders.
+ */
 const TEACHER_STEPS = [
   'learner-type',
   'region',
@@ -94,7 +94,6 @@ const TEACHER_STEPS = [
   'teacher-goals',
   'first-class',
   'language',
-  'reminders',
   'review',
 ] as const;
 
@@ -197,18 +196,6 @@ export const TEACHER_GOALS: Option[] = localized<{ id: string; icon: Icon }>(
     { id: 'parents', icon: 'people' },
   ],
   (o) => `teacherGoalOptions.${o.id}`,
-);
-
-export const AGE_GROUPS: Option[] = localized(
-  [
-    { id: 'under-13', emoji: '🧒' },
-    { id: '13-15', emoji: '🎒' },
-    { id: '16-18', emoji: '📚' },
-    { id: '19-24', emoji: '🎓' },
-    { id: '25-34', emoji: '💼' },
-    { id: '35+', emoji: '🌟' },
-  ],
-  (o) => `ageGroups.${o.id}`,
 );
 
 const educationLevels = (type: LearnerType, items: { id: string; icon: Icon }[]): Option[] =>

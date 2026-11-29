@@ -1,0 +1,89 @@
+{
+ "code": "CYB213",
+ "school": "noun-ng",
+ "title": "Information Security Models",
+ "summary": "This course introduces the main models used to think about and enforce information security: how confidentiality, integrity and availability are defined and protected, how access control and policy models constrain who may do what, and how formal security models support system design and evaluation. It matters because anyone building or managing systems in Nigeria or elsewhere needs a structured way to decide what to protect, from whom, and with which controls, rather than relying on ad hoc measures.",
+ "keyTopics": [
+  {
+   "title": "Security Fundamentals and the CIA Triad",
+   "notes": "Information security is the protection of information and information systems from unauthorised access, use, disclosure, disruption, modification or destruction. The standard core goals are summarised in the **CIA triad**:\n\n- **Confidentiality**: information is disclosed only to authorised parties. Example: a hospital in Lagos must keep a patient's HIV status visible only to clinicians who need it.\n- **Integrity**: information is accurate and has not been altered improperly. Example: a bank must ensure a transfer of 5,000 naira is not silently changed to 50,000 naira in transit.\n- **Availability**: systems and data are accessible to authorised users when needed. Example: an examination portal must stay up during registration week.\n\nTwo related goals are often added: **authenticity** (a message really comes from the claimed sender) and **non-repudiation** (a sender cannot later deny having sent a message), which is often supported by digital signatures.\n\nSecurity is also described through **threats** (potential causes of harm, such as a malicious insider), **vulnerabilities** (weaknesses that a threat can exploit, such as an unpatched server), **risks** (the likelihood and impact of a threat exploiting a vulnerability) and **controls** or **countermeasures** (safeguards that reduce risk). Controls may be preventive, detective or corrective, and may be technical, administrative or physical. A useful principle is **defence in depth**: layering several independent controls so that failure of one does not collapse security."
+  },
+  {
+   "title": "Access Control Concepts and Discretionary vs Mandatory Models",
+   "notes": "**Access control** decides which subjects (users, processes) may perform which operations on which objects (files, records, devices). The classic elements are **identification** (claiming an identity), **authentication** (proving it, by something you know, have or are), **authorisation** (deciding what the identity may do) and **accountability** (logging actions to the identity).\n\nTwo broad families of access control models are standard:\n\n- **Discretionary Access Control (DAC)**: the owner of an object decides who else may access it. This is the model behind ordinary file permissions. It is flexible but weak against malicious insiders, because a user who can read a file can often copy or share it.\n- **Mandatory Access Control (MAC)**: access is decided by system-wide rules set by a central authority, not by the object's owner. Each subject and object carries a **security label** (a classification such as public, confidential, secret), and access is granted only if the labels satisfy the rules. Users cannot pass on access at their discretion.\n\nA practical Nigerian example: in a university records office, DAC might let a clerk share a student's transcript file with a colleague, while a MAC-style system would block that sharing unless the colleague's clearance label permits it. **Role-Based Access Control (RBAC)** is a widely used middle path: permissions are attached to roles (cashier, lecturer, auditor) and users are assigned to roles, which simplifies administration and supports the **principle of least privilege** — giving each user only the access needed for the job."
+  },
+  {
+   "title": "The Bell-LaPadula Confidentiality Model",
+   "notes": "The **Bell-LaPadula (BLP)** model is a formal state-machine model focused on **confidentiality**. Subjects and objects each have a security level (for example unclassified, confidential, secret, top secret). Access is governed by three properties:\n\n- **Simple Security Property (no read up)**: a subject may read an object only if the subject's level is at least the object's level. A confidential clerk cannot read a secret file.\n- **Star Property (*-property, no write down)**: a subject may write to an object only if the object's level is at least the subject's level. A secret-level user cannot write into an unclassified file, because that could leak secrets downward.\n- **Discretionary Security Property**: access also requires ordinary discretionary permission, so BLP combines MAC rules with an access matrix.\n\nA useful extension is the **tranquility principle**: labels should not change while data is being used, otherwise the guarantees break. BLP is strong for protecting secrets such as military plans, but it says nothing about integrity: it permits a low-integrity user to write into a high-level file, which could corrupt important data. It also tends to restrict legitimate work, since users at high levels cannot easily pass information down to lower levels. In practice, systems implement it with labels and reference monitors that check every access against the rules."
+  },
+  {
+   "title": "The Biba Integrity Model",
+   "notes": "The **Biba model** is the integrity counterpart to Bell-LaPadula. It reverses the direction of the rules so that data cannot be corrupted from below. Subjects and objects carry integrity levels, and the core properties are:\n\n- **Simple Integrity Property (no read down)**: a subject may read an object only if the subject's integrity level is no higher than the object's. A high-integrity process should not read low-integrity data, because that data may be wrong.\n- **Integrity Star Property (*-property, no write up)**: a subject may write to an object only if the object's integrity level is no lower than the subject's. Low-integrity users cannot modify high-integrity files.\n\nTwo further rules are often stated: the **invocation property** (a subject cannot request services from a higher-integrity subject) and the **access control property** (a subject can only modify an object if its integrity level dominates the object's).\n\nA concrete example: a payroll master file in a Nigerian civil service office should have high integrity. Under Biba, a clerk working from unverified paper records (low integrity) cannot write directly into the master file; the data must pass through a verified, higher-integrity process. Biba protects against contamination and fraud but, like BLP, is one-sided: it does not protect confidentiality. Real systems often combine both ideas, applying confidentiality rules to secret data and integrity rules to critical data."
+  },
+  {
+   "title": "Policy, Formal Models and Their Practical Use",
+   "notes": "Security models are abstractions that let designers reason about whether a system can enforce a **security policy** — a statement of what is and is not allowed. A formal model typically defines a **state** (the current access rights and labels), **rules** for moving between states, and **security properties** that every reachable state must satisfy. A **reference monitor** is the abstract component that checks every access against the policy; it must be tamper-proof, always invoked, and small enough to be verified. The **Trusted Computing Base (TCB)** is the set of hardware and software that must be trusted for the policy to hold.\n\nModels also support evaluation: the **Orange Book** (TCSEC) used BLP-style confidentiality requirements for its higher evaluation classes, and the **Common Criteria** provides an international framework for specifying and evaluating security requirements. Other standard models include the **Clark-Wilson model**, which enforces integrity through well-formed transactions and separation of duties, and the **Brewer-Nash (Chinese Wall)** model, which prevents conflicts of interest — for example, an auditor in a Lagos firm who has worked for one bank should not then access files of a competing bank.\n\nIn practice, models guide real decisions: choosing labels for classified government data, defining roles in an RBAC system, or deciding that a payroll database needs Biba-style integrity rules while a defence archive needs Bell-LaPadula confidentiality rules. The model is not the implementation, but it gives a clear, testable statement of what the system must guarantee."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A clerk can read a confidential file but cannot read a secret file. Which Bell-LaPadula property does this illustrate?",
+   "options": [
+    "The simple security property",
+    "The tranquility principle",
+    "The discretionary security property",
+    "The star property"
+   ],
+   "answer": 0,
+   "why": "The simple security property forbids reading up, so a lower-level subject cannot read a higher-level object."
+  },
+  {
+   "q": "Under the Biba model, why is a low-integrity user prevented from writing to a high-integrity file?",
+   "options": [
+    "To stop secrets leaking downward",
+    "To enforce separation of duties",
+    "To stop untrusted data corrupting trusted data",
+    "To ensure availability during peak load"
+   ],
+   "answer": 2,
+   "why": "Biba protects integrity by preventing low-integrity subjects from writing up into higher-integrity objects."
+  },
+  {
+   "q": "In a university, permissions are attached to roles such as lecturer, cashier and auditor, and users are assigned to roles. This is best described as:",
+   "options": [
+    "Mandatory Access Control",
+    "Role-Based Access Control",
+    "Discretionary Access Control",
+    "The Chinese Wall model"
+   ],
+   "answer": 1,
+   "why": "Attaching permissions to roles and assigning users to roles is the defining feature of RBAC."
+  },
+  {
+   "q": "What is the main purpose of a reference monitor?",
+   "options": [
+    "To assign security labels to new users",
+    "To encrypt all data at rest",
+    "To check every access against the security policy",
+    "To back up the audit log daily"
+   ],
+   "answer": 2,
+   "why": "A reference monitor mediates every access request and enforces the policy, and must be tamper-proof and always invoked."
+  },
+  {
+   "q": "An auditor who has worked for one bank is blocked from accessing files of a competing bank. Which model does this reflect?",
+   "options": [
+    "Brewer-Nash (Chinese Wall)",
+    "Bell-LaPadula",
+    "Biba",
+    "Clark-Wilson"
+   ],
+   "answer": 0,
+   "why": "The Brewer-Nash or Chinese Wall model prevents conflicts of interest by restricting access across competing organisations."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -131,6 +131,7 @@ const home: Translation<typeof en> = {
     joinedBody:
       'Te uniste a {{className}} con {{teacherName}}. Las tareas de tu profesor aparecerán en tu pantalla de inicio.',
     backHome: 'Volver al inicio',
+    openClass: 'Abrir la clase',
   },
   lists: {
     exploreLessons: 'Explorar lecciones',
@@ -337,6 +338,30 @@ const home: Translation<typeof en> = {
         detail:
           'Todos los que estén en la sala cuando termine una sesión de concentración ganan tiempo de estudio y XP.',
         cta: 'Abrir sala',
+      },
+      classAssignment: {
+        title: 'Nueva tarea de clase: {{title}}',
+        body: 'Tu profesor asignó una nueva tarea a {{className}}.',
+        detail: 'Ábrela para ver qué hay que hacer y cuándo vence. Tu profesor ve cuándo la entregas.',
+        cta: 'Abrir la tarea',
+      },
+      classAnnouncement: {
+        title: 'Aviso para {{className}}',
+        body: '{{text}}',
+        detail: 'Tu profesor publicó un aviso para la clase. Abre la clase para leer todos los avisos.',
+        cta: 'Abrir la clase',
+      },
+      classReminder: {
+        title: 'Recordatorio: {{title}}',
+        body: 'Aún no has entregado esto para {{className}}.',
+        detail: 'Tu profesor envió un recordatorio sobre esta tarea. Ábrela para terminarla y entregarla.',
+        cta: 'Abrir la tarea',
+      },
+      classJoined: {
+        title: '{{name}} se unió a {{className}}',
+        body: 'Hay un nuevo estudiante en tu clase.',
+        detail: 'Ya puede ver las tareas que asignas a la clase, y tú puedes ver su progreso.',
+        cta: 'Abrir la clase',
       },
       generic: {
         title: 'Knowzone',

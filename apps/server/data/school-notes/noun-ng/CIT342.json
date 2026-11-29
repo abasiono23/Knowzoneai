@@ -1,0 +1,100 @@
+{
+ "code": "CIT342",
+ "school": "noun-ng",
+ "title": "Formal Languages and Automata Theory",
+ "summary": "This course introduces the mathematical foundations of computation: how languages are defined and represented, how grammars generate sentences, and how abstract machines recognise them. It connects the Chomsky hierarchy of grammars to finite automata, push-down automata and recursive languages, giving you the tools to reason about what computers can and cannot do.",
+ "keyTopics": [
+  {
+   "title": "Languages, Alphabets and Representations",
+   "notes": "A **language** is a set of strings built from symbols in a finite **alphabet** (usually written Sigma). A **string** is a finite sequence of symbols; the **empty string** is written epsilon and has length 0. Over Sigma = {a, b}, examples of strings are a, ab, bba, and epsilon. The set of all strings over Sigma is Sigma* (Kleene star); Sigma+ is Sigma* without epsilon.\n\nOperations on languages include union, concatenation and Kleene star. If L1 = {a, b} and L2 = {b, bb}, then L1L2 = {ab, abb, bb, bbb}. A language is **finite** if it has finitely many strings, otherwise **infinite**. Infinite languages must be described by a rule, not by listing.\n\nLanguages can be represented in several ways:\n- **Enumeration** for finite languages, e.g. L = {lagos, abuja, kano}.\n- **Set-builder notation**, e.g. L = {a^n b^n | n >= 0}.\n- **Grammars** that generate the strings.\n- **Automata** that accept the strings.\n\nExample: the set of valid Nigerian phone numbers beginning with 080, 081, 070 or 090 followed by eight digits is an infinite language described by a pattern rather than a list. Recognising such patterns is exactly what formal language theory formalises."
+  },
+  {
+   "title": "Grammars, Derivations and Chomsky Hierarchy",
+   "notes": "A **grammar** G = (V, T, P, S) has a set of variables (nonterminals) V, terminals T, productions P, and a start symbol S in V. A **production** rewrites a string containing a variable into another string, e.g. S -> aSb | epsilon.\n\nA **derivation** is a sequence of rewrites from S to a string of terminals. In a **leftmost derivation** the leftmost variable is always replaced first. The **language generated** by G, written L(G), is the set of all terminal strings derivable from S. A **sentential form** is any string reachable from S, possibly still containing variables.\n\n**Chomsky hierarchy** (by production form):\n- **Type 0 (unrestricted)**: any production; recognised by Turing machines.\n- **Type 1 (context-sensitive)**: alpha A beta -> alpha gamma beta with gamma non-empty; recognised by linear-bounded automata.\n- **Type 2 (context-free)**: A -> gamma, A a single variable; recognised by push-down automata.\n- **Type 3 (regular)**: A -> aB or A -> a (right-linear); recognised by finite automata.\n\nEach level strictly contains the one below it. Example: L = {a^n b^n | n >= 0} is context-free (grammar S -> aSb | epsilon) but not regular, because no finite automaton can count unboundedly many a's."
+  },
+  {
+   "title": "Ambiguity and Syntax",
+   "notes": "A context-free grammar is **ambiguous** if some string in L(G) has two or more distinct parse trees (equivalently, two distinct leftmost derivations). Ambiguity matters because a compiler or parser must assign one meaning to a program; ambiguous syntax leads to inconsistent interpretation.\n\nClassic example: G with S -> S + S | S * S | a. The string a + a * a has two parse trees: one grouping (a + a) * a and one grouping a + (a * a). The grammar is ambiguous. Adding precedence levels removes the ambiguity, e.g. S -> S + T | T, T -> T * F | F, F -> a. Now multiplication binds tighter, matching normal arithmetic.\n\nPoints to remember:\n- Ambiguity is a property of the **grammar**, not of the language; a language is called inherently ambiguous if every grammar for it is ambiguous (a rarer situation).\n- **Inherent ambiguity** exists for some context-free languages but not for regular ones.\n- **Syntax** concerns the form of strings; **semantics** concerns meaning. A syntactically valid sentence can be meaningless, e.g. 'the lagos is green'.\n\nIn natural-language terms, 'I saw the man with the telescope' is ambiguous because the phrase can attach to either the seeing or the man; formal grammars capture exactly this structural ambiguity."
+  },
+  {
+   "title": "Finite State Automata",
+   "notes": "A **deterministic finite automaton (DFA)** is M = (Q, Sigma, delta, q0, F): states Q, alphabet Sigma, transition function delta: Q x Sigma -> Q, start state q0, accepting states F. It reads input left to right, one symbol per step, and accepts if it ends in F.\n\nA **nondeterministic finite automaton (NFA)** allows delta to return sets of states (and epsilon-moves). NFAs and DFAs accept exactly the same class: the **regular languages**. Every NFA can be converted to an equivalent DFA by the **subset construction**, where DFA states are sets of NFA states.\n\nExample: a DFA over {0,1} accepting strings that end in 01. States: q0 (start), q1 (saw 0), q2 (saw 01, accepting). Transitions: q0 on 0 -> q1, q0 on 1 -> q0; q1 on 0 -> q1, q1 on 1 -> q2; q2 on 0 -> q1, q2 on 1 -> q0. The string 1101 is accepted; 1100 is not.\n\nRegular languages are also described by **regular expressions** (union, concatenation, star), and DFAs, NFAs and regular expressions are all equivalent in power. A useful practical check: a language requiring unbounded counting, like {a^n b^n}, is not regular, so no DFA can accept it."
+  },
+  {
+   "title": "CFG Simplification, Normal Forms and Push-Down Automata",
+   "notes": "Context-free grammars can be **simplified** without changing the language: remove useless productions (variables that never derive terminals or are unreachable), remove epsilon-productions (except possibly S -> epsilon), and remove unit productions (A -> B). These steps make grammars easier to analyse and to convert.\n\n**Chomsky Normal Form (CNF)**: every production is A -> BC or A -> a (plus possibly S -> epsilon). Any CFG can be converted to CNF. **Greibach Normal Form (GNF)**: every production is A -> a alpha, where a is a terminal and alpha is a string of variables. Any CFG without epsilon (except possibly at S) can be converted to GNF.\n\nA **push-down automaton (PDA)** is a finite automaton plus a **stack**, giving it unbounded memory. A PDA is M = (Q, Sigma, Gamma, delta, q0, Z0, F) with stack alphabet Gamma and initial stack symbol Z0. PDAs accept exactly the **context-free languages** (nondeterministic PDAs; deterministic PDAs are strictly weaker).\n\nExample: a PDA accepts {a^n b^n | n >= 0} by pushing an X for each a, then popping an X for each b, accepting when the stack returns to Z0. This unbounded counting is why a finite automaton cannot do the job.\n\n**Recursive languages** are those accepted by a Turing machine that always halts; they are a subset of the recursively enumerable languages, which Turing machines accept but may loop on. **LR(k) grammars** are a deterministic parsing class used in compilers, where k lookahead symbols decide each parsing action."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which of the following languages is NOT regular?",
+   "options": [
+    "The set of strings over {a} of length divisible by 3",
+    "The set of strings over {a, b} that end in ab",
+    "The set of strings over {a, b} of even length",
+    "The set of strings a^n b^n for n >= 0"
+   ],
+   "answer": 3,
+   "why": "A finite automaton cannot count unboundedly many a's and match them with the same number of b's, so a^n b^n is context-free but not regular. The other three languages need only finite memory."
+  },
+  {
+   "q": "In the grammar S -> aSb | epsilon, which string is generated?",
+   "options": [
+    "abab",
+    "aabb",
+    "baab",
+    "abba"
+   ],
+   "answer": 1,
+   "why": "Each application of S -> aSb adds one a on the left and one b on the right, so derivable strings are a^n b^n, and aabb is the case n = 2. The other strings do not have all a's before all b's in matching counts."
+  },
+  {
+   "q": "A grammar has productions S -> S + S | S * S | a. What is the correct description of this grammar?",
+   "options": [
+    "It is unambiguous because every string has a parse tree",
+    "It generates no strings at all",
+    "It is ambiguous because a + a * a has two distinct parse trees",
+    "It is in Chomsky Normal Form"
+   ],
+   "answer": 2,
+   "why": "The string a + a * a can be grouped as (a + a) * a or as a + (a * a), giving two distinct parse trees, which is the definition of ambiguity. The productions are not in CNF and the grammar clearly generates strings."
+  },
+  {
+   "q": "Which machine model recognises exactly the context-free languages?",
+   "options": [
+    "Push-down automaton",
+    "Deterministic finite automaton",
+    "Turing machine",
+    "Linear-bounded automaton"
+   ],
+   "answer": 0,
+   "why": "A push-down automaton adds an unbounded stack to a finite automaton, and this extra memory is exactly what context-free languages require. Finite automata handle regular languages, while linear-bounded automata handle context-sensitive languages."
+  },
+  {
+   "q": "In Chomsky Normal Form, every production (apart from possibly S -> epsilon) has which form?",
+   "options": [
+    "A -> alpha, where alpha is any string",
+    "A -> aB, where a is a terminal and B a variable",
+    "alpha A beta -> alpha gamma beta",
+    "A -> BC or A -> a, where B and C are variables and a is a terminal"
+   ],
+   "answer": 3,
+   "why": "CNF restricts productions to either two variables on the right or a single terminal, which simplifies parsing algorithms. The form A -> aB is right-linear (regular grammar), and the last form is context-sensitive."
+  },
+  {
+   "q": "A DFA is defined as M = (Q, Sigma, delta, q0, F). What does F represent?",
+   "options": [
+    "The start state",
+    "The input alphabet",
+    "The set of accepting states",
+    "The transition function"
+   ],
+   "answer": 2,
+   "why": "F is the set of final or accepting states, and the automaton accepts a string if it finishes in one of them. The transition function is delta, the start state is q0, and the alphabet is Sigma."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

@@ -143,6 +143,11 @@ model User {
   leagueMembers     LeagueMember[]
   friendsAsked      Friendship[]        @relation("friendRequester")
   friendsAnswered   Friendship[]        @relation("friendAddressee")
+  classesTaught     TeachClass[]
+  classMemberships  ClassMember[]
+  classSubmissions  AssignmentSubmission[]
+  schoolUploads     SchoolUpload[]
+  schoolUploadReports SchoolUploadReport[]
 }
 
 /// One signed-in device, keyed by the Supabase session id in the access token. A revoked row
@@ -1429,4 +1434,160 @@ model WaitlistEntry {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ─── Teachers: classes, assignments and announcements ─────────────────────────
+
+/// A teacher's class. Students join with `joinCode` (typed, or carried by the share link).
+model TeachClass {
+  id         String    @id @default(cuid())
+  teacherId  String
+  teacher    User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  name       String
+  /// English subject name, as in the catalogue ("Mathematics").
+  subject    String
+  /// A teach-level id from onboarding (primary, jss, sss, university…).
+  level      String
+  joinCode   String    @unique
+  color      String
+  /// Archived classes take no new students or work; their reports stay readable.
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  members       ClassMember[]
+  assignments   ClassAssignment[]
+  announcements ClassAnnouncement[]
+
+  @@index([teacherId, createdAt])
+}
+
+model ClassMember {
+  id       String     @id @default(cuid())
+  classId  String
+  class    TeachClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime   @default(now())
+
+  @@unique([classId, userId])
+  @@index([userId])
+}
+
+/// Work set for a class: a quiz (marked automatically), reading, a video or a Kora lesson.
+model ClassAssignment {
+  id           String     @id @default(cuid())
+  classId      String
+  class        TeachClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  /// quiz | reading | video | kora
+  kind         String
+  title        String
+  topic        String     @default("")
+  instructions String     @default("")
+  dueAt        DateTime
+  /// preparing (the AI is still writing the quiz) | ready | failed
+  status       String     @default("ready")
+  /// Where the work came from: { type: ai | pack | paper | notes | library | link, … }
+  source       Json
+  /// Quiz: [{ id, question, options, correctIndex, explanation, topic }]. Answers never go to students before they submit.
+  questions    Json       @default("[]")
+  /// Reading, video and Kora: { title?, href?, url?, text?, summary?, notes? }
+  content      Json?
+  /// The study pack an AI quiz is being made from (the teacher's own).
+  materialId   String?
+  allowRetries Boolean    @default(true)
+  showAnswers  Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  submissions AssignmentSubmission[]
+
+  @@index([classId, dueAt])
+}
+
+/// One student's work on an assignment: their latest answers and score (quizzes), or that they finished it.
+model AssignmentSubmission {
+  id           String          @id @default(cuid())
+  assignmentId String
+  assignment   ClassAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The option picked for each question (null = skipped); empty for reading, video and Kora.
+  answers      Json            @default("[]")
+  score        Int             @default(0)
+  total        Int             @default(0)
+  /// Topics of the questions answered wrong.
+  weakTopics   String[]        @default([])
+  attempts     Int             @default(1)
+  submittedAt  DateTime        @default(now())
+
+  @@unique([assignmentId, userId])
+  @@index([userId])
+}
+
+model ClassAnnouncement {
+  id        String     @id @default(cuid())
+  classId   String
+  class     TeachClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@index([classId, createdAt])
+}
+
+// ─── Schools: study material shared for a course code ─────────────────────────
+
+/// A file a student or lecturer shared for one course code of a school (data/schools). Stored in the
+/// database and served by an unguessable token, like study pack files.
+model SchoolUpload {
+  id            String   @id @default(cuid())
+  token         String   @unique
+  /// A school id from data/schools ("noun-ng") and a course code as that school writes it ("CIT101").
+  schoolId      String
+  courseCode    String
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  /// notes | past-questions | handout | assignment
+  kind          String
+  fileName      String
+  mimeType      String
+  size          Int
+  /// Of the file, so the same file isn't shared twice for a course.
+  sha256        String
+  /// Emptied when staff remove the upload.
+  data          Bytes
+  /// When the uploader ticked "I created this or have permission to share it".
+  rightsAt      DateTime
+  /// live | held (waiting for staff: the automatic check or several reports) | removed
+  status        String   @default("live")
+  /// Why it's held: safety | copyright | reports
+  heldFor       String?
+  /// Open reports. Staff approving the upload clears them.
+  reports       Int      @default(0)
+  removedBy     String?
+  removedReason String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  reportList SchoolUploadReport[]
+
+  @@index([schoolId, courseCode, status, createdAt])
+  @@index([status, reports])
+  @@index([userId, createdAt])
+}
+
+/// One person's report of an upload (one each).
+model SchoolUploadReport {
+  id        String       @id @default(cuid())
+  uploadId  String
+  upload    SchoolUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// copyright | wrong-course | inappropriate | spam | other
+  reason    String
+  details   String       @default("")
+  createdAt DateTime     @default(now())
+
+  @@unique([uploadId, userId])
+  @@index([userId, createdAt])
 }

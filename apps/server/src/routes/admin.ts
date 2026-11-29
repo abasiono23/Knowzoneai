@@ -10,6 +10,7 @@ import { decideAppeal, staffReply, type Restriction } from '../services/help.js'
 import { requireAuth } from '../services/sessions.js';
 import { recordAction, staffRole } from '../services/staff.js';
 import { adminLibraryRouter } from './admin-library.js';
+import { adminSchoolsRouter, uploadsWaiting } from './admin-schools.js';
 import { adminSettingsRouter } from './admin-settings.js';
 import { adminBlogRouter } from './blog.js';
 import { allSkills } from '../services/skills.js';
@@ -35,6 +36,7 @@ async function onlyStaff(req: Request, res: Response, next: NextFunction) {
 
 adminRouter.use('/admin', requireAuth, onlyStaff);
 adminRouter.use(adminLibraryRouter);
+adminRouter.use(adminSchoolsRouter);
 adminRouter.use(adminSettingsRouter);
 adminRouter.use(adminBlogRouter);
 
@@ -74,6 +76,7 @@ adminRouter.get('/admin/overview', async (_req, res) => {
     waitlist,
     waitlistWeek,
     ai,
+    schoolUploads,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { createdAt: { gte: week } } }),
@@ -99,6 +102,7 @@ adminRouter.get('/admin/overview', async (_req, res) => {
       _count: true,
       _sum: { inputTokens: true, outputTokens: true },
     }),
+    uploadsWaiting(),
   ]);
   const signups = await prisma.$queryRaw<{ day: Date; count: number }[]>`
     SELECT date_trunc('day', "createdAt") AS day, count(*)::int AS count FROM "User"
@@ -115,7 +119,7 @@ adminRouter.get('/admin/overview', async (_req, res) => {
       activeSubscriptions: subscriptions,
       last30Days: revenue.map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0, payments: r._count })),
     },
-    queues: { support: tickets, billing, videoReports, comments, copyright },
+    queues: { support: tickets, billing, videoReports, comments, copyright, schoolUploads },
     waitlist: { total: waitlist, newThisWeek: waitlistWeek },
     ai: {
       requests: ai._count,

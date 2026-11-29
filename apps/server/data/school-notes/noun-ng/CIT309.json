@@ -1,0 +1,100 @@
+{
+ "code": "CIT309",
+ "school": "noun-ng",
+ "title": "Computer Architechture",
+ "summary": "CIT309 introduces the structure and behaviour of computer systems, from the organisation of the CPU and its instruction set through to logic design, control units, arithmetic hardware, pipelining and the memory hierarchy. It matters because programmers and engineers who understand what happens beneath the source code can write faster, more reliable software and reason about performance, cost and correctness.",
+ "keyTopics": [
+  {
+   "title": "Basic Computer Organisation and the Instruction Set",
+   "notes": "A computer is organised around the **CPU**, **memory** and **I/O**, joined by buses. The CPU contains the **ALU**, **control unit** and **registers** such as the program counter (PC), instruction register (IR) and accumulator. Execution follows the **fetch–decode–execute** cycle: fetch the instruction at the address in the PC, decode it in the control unit, then execute it, possibly reading or writing memory or registers.\n\nAn **instruction format** is the layout of bits in an instruction, typically an **opcode** plus operand fields (register numbers or memory addresses). Fixed-length formats simplify decoding; variable-length formats save space. The **instruction set** is the collection of operations a machine can perform, grouped into data transfer, arithmetic/logic, control flow and I/O.\n\n**Addressing modes** say how an operand is located: immediate (value in the instruction), direct (address in the instruction), indirect (address stored in memory), register, and indexed or base-relative (address = base register + offset).\n\nExample: a simple load instruction might be encoded as opcode LOAD, register R1, address 200, meaning \"copy the contents of memory location 200 into R1\". A branch instruction instead writes a new value into the PC, changing which instruction is fetched next."
+  },
+  {
+   "title": "Boolean Algebra, ALU Design and Karnaugh Maps",
+   "notes": "**Boolean algebra** describes logic with variables taking 0 or 1. Core identities include A + 0 = A, A . 1 = A, A + A' = 1, A . A' = 0, and De Morgan's laws: (A + B)' = A' . B' and (A . B)' = A' + B'. These let you simplify expressions before building hardware.\n\nThe **ALU** performs arithmetic and logic operations. A **half adder** adds two bits, producing sum S = A XOR B and carry C = A AND B. A **full adder** adds three bits (A, B, carry-in) and is built from two half adders plus an OR gate. Chaining full adders gives a **ripple-carry adder**; a subtracter reuses it by adding the two's complement (invert the bits and add 1). Logic operations (AND, OR, XOR, NOT) are selected by a multiplexer under control signals.\n\nA **Karnaugh map** is a grid of cells arranged in Gray code order so adjacent cells differ in one variable. You group 1s in rectangles of size 1, 2, 4, 8 and read off the simplified product terms. For example, F = A'B + AB simplifies to F = B, because the pair of adjacent cells differs only in A.\n\nExample: a campus lab door alarm that sounds when the door is open (D) and the alarm is armed (A) is simply F = D . A, needing one AND gate."
+  },
+  {
+   "title": "Datapath and Control: Hardwired and Microprogrammed",
+   "notes": "The **datapath** is the collection of registers, the ALU, multiplexers and buses that carry and transform data. The **control unit** generates the signals that steer the datapath: which register writes, which ALU operation runs, whether memory is read or written.\n\nIn **hardwired control**, the control signals are produced by fixed combinational logic driven by the opcode and a step counter. It is fast but rigid: changing the instruction set means redesigning the logic.\n\nIn **microprogrammed control**, each machine instruction is implemented as a sequence of **microinstructions** stored in a control memory. A microinstruction specifies the control signals and the next microinstruction address. This is flexible and easier to modify, but slower because each machine instruction needs several microinstruction fetches.\n\nA useful comparison:\n- Hardwired: faster, suited to small simple instruction sets, expensive to change.\n- Microprogrammed: slower, suited to complex instruction sets, easy to extend.\n\nExample: a multiply instruction in a microprogrammed machine might be a loop of microinstructions that repeatedly adds and shifts, whereas a hardwired machine would need dedicated sequencing logic for the same loop."
+  },
+  {
+   "title": "Arithmetic Operations, RISC and Pipelining",
+   "notes": "**Multiplication** in hardware is repeated shift-and-add: examine each multiplier bit, add the multiplicand shifted appropriately, and accumulate. **Division** uses shift-and-subtract, restoring or non-restoring the partial remainder. **Floating point** represents numbers as sign, exponent and mantissa; addition requires aligning exponents, adding mantissas and normalising the result, and special cases (zero, infinity, NaN) must be handled.\n\n**RISC** (Reduced Instruction Set Computer) machines favour a small set of simple, fixed-length instructions, many registers, and load/store memory access only. Simple instructions suit fast decoding and pipelining. CISC machines instead offer complex, variable-length instructions.\n\n**Pipelining** overlaps instruction execution in stages, for example fetch, decode, execute, memory, write-back. Ideally one instruction completes per cycle, giving a speedup close to the number of stages. **Hazards** limit this:\n- Structural hazards: two instructions need the same hardware.\n- Data hazards: an instruction needs a result not yet written; fixed by forwarding or stalling.\n- Control hazards: a branch changes the next instruction; fixed by prediction or delayed slots.\n\nExample: a five-stage pipeline running at 1 GHz can in principle finish about one instruction per nanosecond, but a data dependency may force a stall that reduces that rate."
+  },
+  {
+   "title": "Memory Systems, Caches and Error Coding",
+   "notes": "The **memory hierarchy** places small fast memory near the CPU and large slow memory further away: registers, then **cache**, then main memory, then disk. This works because programs show **locality of reference**: temporal locality (recently used items are reused soon) and spatial locality (nearby addresses are used soon).\n\nA **cache** stores copies of recently used main-memory blocks. On a hit the CPU reads quickly; on a miss the block is fetched and the cache updated. Mapping schemes include direct-mapped, fully associative and set-associative. **Replacement policies** (LRU, FIFO, random) choose which block to evict, and **write policies** are write-through or write-back. Average access time depends on hit rate: T = hit time + miss rate x miss penalty.\n\n**Error detection and correction** adds redundant bits. A **parity bit** detects single-bit errors but cannot correct them. **Hamming codes** place check bits at power-of-two positions and use overlapping parity groups to locate and correct a single-bit error, while an extra overall parity bit can detect double errors.\n\nExample: a library in Kano keeps a small shelf of the most-requested books near the desk (cache) and the full stock in the back store (main memory); most requests are served from the near shelf."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which register holds the address of the next instruction to be fetched?",
+   "options": [
+    "Accumulator",
+    "Memory address register",
+    "Program counter",
+    "Instruction register"
+   ],
+   "answer": 2,
+   "why": "The program counter stores the address of the next instruction, while the instruction register holds the instruction currently being decoded."
+  },
+  {
+   "q": "Using Boolean algebra, what does A'B + AB simplify to?",
+   "options": [
+    "B",
+    "A + B",
+    "A",
+    "A' + B"
+   ],
+   "answer": 0,
+   "why": "The two terms differ only in A, so A factors out as A' + A = 1, leaving B."
+  },
+  {
+   "q": "A full adder adds how many input bits in total, including the carry-in?",
+   "options": [
+    "Four",
+    "One",
+    "Two",
+    "Three"
+   ],
+   "answer": 3,
+   "why": "A full adder takes two operand bits plus a carry-in, giving three inputs, and produces a sum and a carry-out."
+  },
+  {
+   "q": "What is the main advantage of microprogrammed control over hardwired control?",
+   "options": [
+    "It needs no control memory",
+    "It always executes faster",
+    "It removes the need for an ALU",
+    "It is easier to modify and extend"
+   ],
+   "answer": 3,
+   "why": "Because control is stored as microinstructions, changing or adding instructions means editing the control store rather than redesigning fixed logic."
+  },
+  {
+   "q": "In a pipelined processor, a data hazard occurs when:",
+   "options": [
+    "A branch changes the next instruction address",
+    "Two instructions need the same hardware unit at once",
+    "The cache misses on a memory read",
+    "An instruction needs a result that a preceding instruction has not yet produced"
+   ],
+   "answer": 3,
+   "why": "A data hazard is a dependency on a result not yet written; competing hardware is a structural hazard and a branch is a control hazard."
+  },
+  {
+   "q": "A cache has a hit time of 2 ns, a miss rate of 10 percent and a miss penalty of 50 ns. What is the average access time?",
+   "options": [
+    "2 ns",
+    "5 ns",
+    "7 ns",
+    "52 ns"
+   ],
+   "answer": 2,
+   "why": "Average time = hit time + miss rate x miss penalty = 2 + 0.1 x 50 = 7 ns."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

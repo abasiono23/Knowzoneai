@@ -26,6 +26,10 @@
  *
  *   npx tsx scripts/kora-lessons.ts                          # every lesson, every step
  *   npx tsx scripts/kora-lessons.ts --only phishing,passwords
+ *   npx tsx scripts/kora-lessons.ts --group course            # one kind of lesson: exam, cyber, skills, future, course
+ *   npx tsx scripts/kora-lessons.ts --group course --share 1/3   # one of three workers run side by side (then --steps index)
+ *   npx tsx scripts/kora-lessons.ts --group course --units    # fewer, longer speech requests: quicker under a requests-a-minute limit
+ *   npx tsx scripts/kora-lessons.ts --steps index             # write index.json from the lessons that are built
  *   npx tsx scripts/kora-lessons.ts --steps script,board     # stop after these steps
  *   npx tsx scripts/kora-lessons.ts --steps build            # rebuild the app files from what's saved
  *   npx tsx scripts/kora-lessons.ts --cap 38 --parallel 4 --lessons 3
@@ -75,8 +79,20 @@ function spend(what: string, model: string, cost: number, note = '') {
   spent += cost;
   appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), what, model, cost, note }) + '\n');
 }
-/** Call before a paid request: refuses one that could take the total past the cap. */
+const ledgerTotal = () =>
+  existsSync(LEDGER) ? readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean).reduce((a, l) => a + cost(l), 0) : 0;
+/** A ledger line's cost; a line another worker is still writing counts as nothing yet. */
+function cost(line: string) {
+  try {
+    return JSON.parse(line).cost as number;
+  } catch {
+    return 0;
+  }
+}
+let budgetChecks = 0;
+/** Call before a paid request: refuses one that could take the total past the cap. Other workers spend too, so the total is read from the ledger now and then. */
 function budget(next: number) {
+  if (++budgetChecks % 20 === 0) spent = Math.max(spent, ledgerTotal());
   if (spent + next > CAP) throw new Error(`Budget stop: spent $${spent.toFixed(2)} of $${CAP}`);
 }
 
@@ -238,7 +254,7 @@ const SECTION_IDS = ['hook', 'explain', 'explain2', 'example', 'check', 'answer'
 const PAUSE_LINE = "Pause here and try it. I'll wait.";
 
 const ScriptSchema = z.object({
-  title: z.string().min(3).max(70),
+  title: z.string().min(3).max(120),
   sections: z
     .array(z.object({ id: z.enum(SECTION_IDS), title: z.string().min(2).max(22), lines: z.array(z.string().min(3).max(260)).min(1).max(14) }))
     .min(6)
@@ -274,7 +290,7 @@ SECTIONS, in this order (use these ids exactly)
 4 example   - one worked example, said step by step.
 5 check     - one quick question the student can answer in their head or on paper in about ten seconds. The last line of this section must be exactly: "${PAUSE_LINE}"
 6 answer    - the answer and the one-sentence reason.
-7 mistakes  - two or three common mistakes and how to avoid each.
+7 mistakes  - ${t.group === 'course' ? 'an honest view of the field, in four to six lines: what the work is really like day to day, what students find hard about the course, the kinds of jobs it leads to, and one common wrong idea people have about it. No hype, and no promise of a salary or a job.' : 'two or three common mistakes and how to avoid each.'}
 8 recap     - three short recap points, then one line beginning ${tip}, then a warm one-sentence sign-off that mentions Knowzone.
 
 Return JSON only, in this shape:
@@ -413,7 +429,7 @@ RULES
 - Never put anything on the board that the script does not say or directly imply. Never contradict the script. Every number and formula must be exactly right.
 - The check section (the quick question) gets exactly one scene with a single "text" item; the app shows the question itself from "check".
 - The answer must not appear on the board before the answer section.
-${
+${t.group === 'course' ? '- In this lesson the mistakes section is an honest view of the field (the work, what is hard, the jobs it leads to): use "text" items there, and a "wrong" and "right" pair only for the one wrong idea it corrects.\n' : ''}${
   t.pictures
     ? `- Pictures: at most 2 in the whole lesson, only where a real photograph or a standard diagram makes the idea clearer. For each, give in "images": an id, a caption (at most 50 characters), "wiki" (search words that would find it on Wikimedia Commons, e.g. "human heart diagram chambers"), and "ai" (a prompt for a clean illustration with NO words, letters or labels, used only if no real picture fits). A scene with a picture has at most 2 other items.`
     : `- No pictures in this lesson: leave "images" empty and use no "image" items.`
@@ -479,7 +495,7 @@ async function makeBoard(t: Topic, s: Script, dir: string): Promise<Board> {
 Check every heading and item against the script. Fix:
 1. Any fact, number, formula, symbol, unit, spelling or line of working that is wrong or disagrees with the script. Work every calculation yourself.
 2. Anything on the board the script does not say or imply; the answer to the quick check appearing before the answer section; a "check" question or answer that does not match the script's.
-3. Anything over its length limit, an item placed at a line where the teacher is not talking about it, or a mistakes section without "wrong" and "right" pairs.
+3. Anything over its length limit, an item placed at a line where the teacher is not talking about it, ${t.group === 'course' ? 'or an honest-view section turned into a list of mistakes.' : 'or a mistakes section without "wrong" and "right" pairs.'}
 Keep what is right exactly as it is.
 
 Return JSON only: {"issues":["each problem you found and what you changed"],"board":{...the full corrected board in the same shape...}}
@@ -600,19 +616,48 @@ const GAP = 0.3; // between lines
 const SECTION_GAP = 0.85;
 const TAIL = 0.6;
 
-/** Joins the line clips into one narration and says where every line landed. */
-function joinClips(s: Script, voiceDir: string): { wav: Wav; narration: Narration } {
+/**
+ * What is spoken in one request: a line of the script, or (with --units) two or three neighbouring lines
+ * of a section said in one breath. The speech service takes a fixed number of requests a minute, so
+ * fewer, longer requests make a lesson's voice sooner; where each line starts inside a clip is then
+ * taken from the aligner.
+ */
+type Unit = { section: number; first: number; count: number; text: string; file: string; last: boolean };
+
+function voiceUnits(s: Script, grouped: boolean): Unit[] {
+  const units: Unit[] = [];
+  let n = 0;
+  for (const [si, sec] of s.sections.entries()) {
+    let i = 0;
+    while (i < sec.lines.length) {
+      let count = 1;
+      let words = sec.lines[i].split(/\s+/).length;
+      while (grouped && count < 3 && i + count < sec.lines.length && words + sec.lines[i + count].split(/\s+/).length <= 44) {
+        words += sec.lines[i + count].split(/\s+/).length;
+        count++;
+      }
+      const first = n + i;
+      units.push({ section: si, first, count, text: sec.lines.slice(i, i + count).join(' '), file: grouped ? `u${first}-${count}.wav` : `${first}.wav`, last: i + count === sec.lines.length });
+      i += count;
+    }
+    n += sec.lines.length;
+  }
+  return units;
+}
+
+/** Joins the clips into one narration and says where every line landed (inside a clip of several lines, by their share of its letters, until the aligner says better). */
+function joinClips(s: Script, voiceDir: string, units: Unit[]): { wav: Wav; narration: Narration } {
+  const texts = s.sections.flatMap((x) => x.lines);
   let rate = 0;
   let t = LEAD;
-  let n = 0;
   const parts: { at: number; samples: Float32Array }[] = [];
   const lines: LineTime[] = [];
   const sections: { start: number; end: number }[] = [];
   let pauseAt = 0;
   for (const [si, sec] of s.sections.entries()) {
     const start = si === 0 ? 0 : t - SECTION_GAP / 2;
-    for (const [i, text] of sec.lines.entries()) {
-      const clip = trimWav(readWav(readFileSync(join(voiceDir, `${n++}.wav`))));
+    for (const u of units.filter((x) => x.section === si)) {
+      const clip = trimWav(readWav(readFileSync(join(voiceDir, u.file))));
       rate ||= clip.rate;
       if (clip.rate !== rate) throw new Error('Mixed sample rates');
       // Fade the ends so joins never click.
@@ -623,8 +668,15 @@ function joinClips(s: Script, voiceDir: string): { wav: Wav; narration: Narratio
       }
       const seconds = clip.samples.length / rate;
       parts.push({ at: t, samples: clip.samples });
-      lines.push({ section: si, text, start: +t.toFixed(3), end: +(t + seconds).toFixed(3) });
-      t += seconds + (i === sec.lines.length - 1 ? 0 : GAP + (/\?$/.test(text) ? 0.15 : 0));
+      const own = texts.slice(u.first, u.first + u.count);
+      const letters = own.reduce((n, x) => n + x.length, 0);
+      let at = t;
+      for (const text of own) {
+        const share = (text.length / letters) * seconds;
+        lines.push({ section: si, text, start: +at.toFixed(3), end: +(at + share).toFixed(3) });
+        at += share;
+      }
+      t += seconds + (u.last ? 0 : GAP + (/\?$/.test(u.text) ? 0.15 : 0));
     }
     if (sec.id === 'check') pauseAt = +(t + 0.25).toFixed(3);
     t += SECTION_GAP;
@@ -639,6 +691,21 @@ function joinClips(s: Script, voiceDir: string): { wav: Wav; narration: Narratio
   for (const v of all) peak = Math.max(peak, Math.abs(v));
   for (let i = 0; i < all.length; i++) all[i] *= 0.84 / (peak || 1);
   return { wav: { rate, samples: all }, narration: { rate, duration: +duration.toFixed(3), lines, sections, pauseAt } };
+}
+
+/** Inside a clip of several lines, each line starts where the aligner heard its first word. */
+function placeLines(narration: Narration, units: Unit[], aligned: Aligned) {
+  for (const u of units) {
+    for (let k = 1; k < u.count; k++) {
+      const i = u.first + k;
+      const heard = aligned.lines.find((l) => l.index === i);
+      const from = narration.lines[i - 1].start + 0.3;
+      const to = narration.lines[u.first + u.count - 1].end - 0.3;
+      if (!heard || !heard.certain || !(heard.start > from && heard.start < to)) continue;
+      narration.lines[i].start = +heard.start.toFixed(3);
+      narration.lines[i - 1].end = +Math.max(narration.lines[i - 1].start + 0.2, heard.start - 0.08).toFixed(3);
+    }
+  }
 }
 
 async function align(wav: Buffer, lines: string[], seconds: number): Promise<Aligned> {
@@ -659,23 +726,33 @@ async function makeVoice(t: Topic, s: Script, dir: string): Promise<{ narration:
   mkdirSync(voiceDir, { recursive: true });
   const texts = s.sections.flatMap((x) => x.lines);
   const scriptKey = JSON.stringify(texts);
-  const keyFile = join(voiceDir, 'lines.json');
-  // A changed script changes its clips: only the lines that differ are spoken again.
-  const before = existsSync(keyFile) ? readJson<string[]>(keyFile) : [];
+  // What each clip says. (Lessons voiced line by line before clips.json kept the list as lines.json.)
+  const keyFile = join(voiceDir, 'clips.json');
+  const oldKeyFile = join(voiceDir, 'lines.json');
+  const before: Record<string, string> = existsSync(keyFile)
+    ? readJson<Record<string, string>>(keyFile)
+    : existsSync(oldKeyFile)
+      ? Object.fromEntries(readJson<string[]>(oldKeyFile).map((text, i) => [`${i}.wav`, text]))
+      : {};
+  // A lesson already voiced line by line stays that way; a new one is voiced in units when asked.
+  const byLine = existsSync(oldKeyFile) || existsSync(join(voiceDir, '0.wav')) || Object.keys(before).some((f) => /^\d+\.wav$/.test(f));
+  const units = voiceUnits(s, UNITS && !byLine);
+  // A changed script changes its clips: only those that differ are spoken again.
   // (A run that was cut off leaves clips but no list: those clips are kept.)
-  const stale = texts.map((text, i) => (before.length > 0 && before[i] !== text) || !existsSync(join(voiceDir, `${i}.wav`)));
-  await pool(texts, PARALLEL, async (text, i) => {
-    if (stale[i]) await speakLine(text, join(voiceDir, `${i}.wav`), 100 + i);
+  const known = Object.keys(before).length > 0;
+  const stale = units.map((u) => (known && before[u.file] !== undefined && before[u.file] !== u.text) || !existsSync(join(voiceDir, u.file)));
+  await pool(units, PARALLEL, async (u, k) => {
+    if (stale[k]) await speakLine(u.text, join(voiceDir, u.file), 100 + u.first);
   });
-  saveJson(keyFile, texts);
+  saveJson(keyFile, Object.fromEntries(units.map((u) => [u.file, u.text])));
 
   const alignFile = join(dir, 'alignment.json');
   let aligned = existsSync(alignFile) && !stale.some(Boolean) ? readJson<Aligned & { key?: string }>(alignFile) : null;
   if (aligned && (aligned as { key?: string }).key !== scriptKey) aligned = null;
-  let joined = joinClips(s, voiceDir);
+  let joined = joinClips(s, voiceDir, units);
   for (let round = 0; !aligned && round < 3; round++) {
     const al = await align(writeWav(joined.wav), texts, joined.narration.duration);
-    // A line the aligner isn't sure it heard was probably misread: say it again with another seed.
+    // A line the aligner isn't sure it heard was probably misread: its clip is said again with another seed.
     const doubtful = al.lines.filter((l) => !l.certain || l.score < 0.55).map((l) => l.index);
     if (!doubtful.length || round === 2) {
       aligned = al;
@@ -683,9 +760,11 @@ async function makeVoice(t: Topic, s: Script, dir: string): Promise<{ narration:
       break;
     }
     console.log(`  ${t.id}: saying ${doubtful.length} doubtful line(s) again (${doubtful.join(', ')})`);
-    await pool(doubtful, PARALLEL, async (i) => speakLine(texts[i], join(voiceDir, `${i}.wav`), 5000 + round * 777 + i));
-    joined = joinClips(s, voiceDir);
+    const again = units.filter((u) => doubtful.some((i) => i >= u.first && i < u.first + u.count));
+    await pool(again, PARALLEL, async (u) => speakLine(u.text, join(voiceDir, u.file), 5000 + round * 777 + u.first));
+    joined = joinClips(s, voiceDir, units);
   }
+  placeLines(joined.narration, units, aligned!);
   saveJson(alignFile, { ...aligned, key: scriptKey });
   writeFileSync(join(dir, 'narration.wav'), writeWav(joined.wav));
   saveJson(join(dir, 'narration.json'), joined.narration);
@@ -880,7 +959,7 @@ async function build(t: Topic, s: Script, board: Board, narration: Narration, al
 function writeIndex() {
   const lessons = TOPICS.filter((t) => existsSync(join(OUT, t.id, 'lesson.json'))).map((t) => {
     const l = readJson<LessonFile>(join(OUT, t.id, 'lesson.json'));
-    return { id: l.id, title: l.title, subject: l.subject, label: l.label, group: t.group, ...(t.skill ? { skill: t.skill } : {}), exams: l.exams, language: l.language, seconds: l.seconds };
+    return { id: l.id, title: l.title, subject: l.subject, label: l.label, group: t.group, ...(t.skill ? { skill: t.skill } : {}), ...(t.course ? { course: t.course } : {}), exams: l.exams, language: l.language, seconds: l.seconds };
   });
   writeFileSync(join(OUT, 'index.json'), JSON.stringify({ version: 1, lessons }));
   let bytes = 0;
@@ -891,9 +970,16 @@ function writeIndex() {
 
 // ─── Run ──────────────────────────────────────────────────────────────────────
 
-const topics = TOPICS.filter((t) => !ONLY || ONLY.includes(t.id));
+/** Voice two or three neighbouring lines in one request (lessons not yet voiced line by line). */
+const UNITS = args.includes('--units');
+const GROUP = flag('group');
+// Several workers at once: --share 2/3 takes every third lesson, starting from the second. Each worker
+// writes only its own lessons' folders; none of them writes index.json (run --steps index once at the end).
+const [SHARE, SHARES] = (flag('share') ?? '1/1').split('/').map(Number);
+const WORKER = SHARES > 1;
+const topics = TOPICS.filter((t) => (!ONLY || ONLY.includes(t.id)) && (!GROUP || t.group === GROUP)).filter((_, i) => i % SHARES === SHARE - 1);
 const failed: string[] = [];
-await pool(topics, LESSONS_AT_ONCE, async (t) => {
+await pool(STEPS.join() === 'index' ? [] : topics, LESSONS_AT_ONCE, async (t) => {
   const dir = join(WORK, t.id);
   mkdirSync(dir, { recursive: true });
   try {
@@ -922,5 +1008,5 @@ await pool(topics, LESSONS_AT_ONCE, async (t) => {
     console.log(`${t.id}: FAILED ${e instanceof Error ? scrub(e.message) : e}`);
   }
 });
-if (STEPS.includes('build')) writeIndex();
+if ((STEPS.includes('build') && !WORKER) || STEPS.includes('index')) writeIndex();
 console.log(`spent $${spent.toFixed(3)} of $${CAP}${failed.length ? ` · failed: ${failed.join(', ')}` : ''}`);

@@ -123,6 +123,7 @@ const home: Translation<typeof en> = {
     joinedBody:
       'Ị sonyela na {{className}} ya na {{teacherName}}. Ọrụ si n’aka onye nkuzi gị ga-apụta n’ihuenyo ụlọ gị.',
     backHome: 'Laghachi n’ụlọ',
+    openClass: 'Meghee klaasị ahụ',
   },
   lists: {
     exploreLessons: 'Nyochaa ihe ọmụmụ',
@@ -324,6 +325,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} ga-amalite ilekwasị anya n’elekere {{time}}. Sonye ndị enyi gị!',
         detail: 'Onye ọ bụla nọ n’ọnụ ụlọ mgbe agba ilekwasị anya gwụrụ na-enweta oge ọmụmụ na XP.',
         cta: 'Meghee ọnụ ụlọ',
+      },
+      classAssignment: {
+        title: 'Ọrụ klaasị ọhụrụ: {{title}}',
+        body: 'Onye nkuzi gị nyere {{className}} ọrụ ọhụrụ.',
+        detail: 'Meghee ya ka ị hụ ihe ị ga-eme na ụbọchị nnyefe ya. Onye nkuzi gị na-ahụ mgbe ị zigara ya.',
+        cta: 'Meghee ọrụ ahụ',
+      },
+      classAnnouncement: {
+        title: 'Ọkwa maka {{className}}',
+        body: '{{text}}',
+        detail: 'Onye nkuzi gị zigara klaasị ọkwa. Meghee klaasị ahụ ka ị gụọ ọkwa niile.',
+        cta: 'Meghee klaasị ahụ',
+      },
+      classReminder: {
+        title: 'Ncheta: {{title}}',
+        body: 'Ị zibeghị nke a maka {{className}}.',
+        detail: 'Onye nkuzi gị zitere ncheta maka ọrụ a. Meghee ya ka ị mechaa ma ziga ya.',
+        cta: 'Meghee ọrụ ahụ',
+      },
+      classJoined: {
+        title: '{{name}} sonyere na {{className}}',
+        body: 'Nwa akwụkwọ ọhụrụ nọ na klaasị gị.',
+        detail: 'Ọ nwere ike ịhụ ọrụ ị nyere klaasị ugbu a, gị onwe gị nwekwara ike ịhụ ọganihu ya.',
+        cta: 'Meghee klaasị ahụ',
       },
       generic: {
         title: 'Knowzone',

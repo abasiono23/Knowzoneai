@@ -1,0 +1,100 @@
+{
+ "code": "CIT401",
+ "school": "noun-ng",
+ "title": "Organization Programming Language",
+ "summary": "This course introduces the principles behind how programming languages are designed, defined, and processed by computers. It moves from the formal structure of language definitions through data types and structures, control flow, and run-time behaviour, then into how interpreters and compilers analyse and parse source code. Understanding these ideas helps you reason about why languages behave as they do, choose the right constructs for a problem, and appreciate the machinery that turns text into executable programs.",
+ "keyTopics": [
+  {
+   "title": "Language Definition Structure",
+   "notes": "A programming language is defined at several levels. **Syntax** describes which sequences of symbols are well-formed programs; **semantics** describes what those programs mean; **pragmatics** covers practical usage and implementation concerns.\n\nSyntax is usually specified with a **grammar**, often in **Backus-Naur Form (BNF)**. A BNF rule such as\n\n<digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9\n\nsays a digit is any one of those characters. Non-terminals like <digit> are defined by rules; terminals are the actual symbols. A grammar generates a **language**: the set of all strings derivable from the start symbol.\n\nSemantics can be given informally in prose, or formally through **operational**, **denotational**, or **axiomatic** approaches. Operational semantics defines meaning by the steps a machine takes; denotational maps constructs to mathematical objects; axiomatic semantics uses logical assertions about program states.\n\n- A **lexical** level defines tokens (identifiers, numbers, keywords).\n- A **syntactic** level defines how tokens combine.\n- A **semantic** level defines meaning and constraints, such as type rules.\n\nExample: in a simple calculator language, the grammar might be <expr> ::= <expr> + <term> | <term>, which lets us derive 2 + 3 + 4 by repeated application. The grammar alone does not say that + means addition; that is semantics. Separating syntax from semantics is why the same grammar can underlie languages with different meanings, and why tools like parser generators can be built from grammar specifications."
+  },
+  {
+   "title": "Basic Data Types",
+   "notes": "A **data type** is a set of values together with the operations allowed on them. Types give meaning to bit patterns and let compilers check that operations make sense.\n\nCommon **primitive types** include:\n\n- **Integer**: whole numbers, often with fixed width (for example 32-bit), so overflow is possible.\n- **Floating point**: real numbers stored approximately as sign, mantissa and exponent; rounding error is inherent.\n- **Boolean**: true/false values used in conditions.\n- **Character**: a single symbol, often encoded with ASCII or Unicode.\n- **String**: a sequence of characters; in some languages a primitive, in others an array or object.\n\nKey distinctions:\n\n- **Strong vs weak typing**: strong typing restricts implicit mixing of incompatible types; weak typing allows more conversions.\n- **Static vs dynamic typing**: static typing checks types before execution (compile time); dynamic typing checks during execution (run time).\n- **Type equivalence**: two types are the same either by **name** (same declared name) or by **structure** (same layout and operations).\n\nExample: adding an integer and a float in many languages promotes the integer to float, producing an approximate result. In a language with strict typing, the programmer must convert explicitly. Understanding these rules prevents subtle bugs such as integer division truncating 7/2 to 3, or floating-point comparisons failing because 0.1 + 0.2 is not exactly 0.3."
+  },
+  {
+   "title": "Lists and Trees",
+   "notes": "**Data structures** organise values so operations are efficient. Two fundamental structures are lists and trees.\n\nA **list** is a finite sequence of elements. In an **array**, elements sit in contiguous memory and are accessed by index in constant time, but insertion in the middle requires shifting. In a **linked list**, each node holds a value and a pointer to the next node; insertion and deletion are cheap once the position is known, but access is sequential. Variants include singly linked, doubly linked, and circular lists. A **stack** (last-in, first-out) and a **queue** (first-in, first-out) are restricted lists used widely in program execution and scheduling.\n\nA **tree** is a hierarchical structure of nodes with one **root** and no cycles. Each node has children; a node with no children is a **leaf**. A **binary tree** has at most two children per node. A **binary search tree** keeps left-subtree values smaller and right-subtree values larger than the node, giving fast search when balanced. **Traversal** orders include pre-order (node, left, right), in-order (left, node, right, which yields sorted order in a search tree), and post-order (left, right, node).\n\nExample: a university department's course prerequisites form a tree or directed acyclic graph; a file system is a tree of folders and files. In parsing, the **parse tree** represents the grammatical structure of a program, which is exactly why trees matter in language processing. Lists and trees also underpin symbol tables and abstract syntax trees in compilers and interpreters."
+  },
+  {
+   "title": "Control Structures and Data Flow",
+   "notes": "**Control structures** determine the order in which statements execute. They are the backbone of program logic.\n\n- **Sequence**: statements execute one after another.\n- **Selection**: if/else and switch/case choose among alternatives.\n- **Iteration**: while, for, and do-while repeat statements. A loop needs an initialisation, a condition, and an update to terminate.\n- **Recursion**: a function calls itself on a smaller subproblem, with a **base case** to stop.\n\n**Data flow** concerns how values move between statements and variables. Important concepts:\n\n- **Scope** is the region where a name is visible; **lifetime** is how long a variable exists.\n- **Binding** associates a name with a value or storage location; it may be static (fixed at compile time) or dynamic (at run time).\n- **Parameter passing**: **by value** copies the argument; **by reference** passes an alias to the caller's variable; **by value-result** copies in and out.\n- **Side effects** occur when a function changes state outside its local scope, which complicates reasoning.\n\nExample: computing a factorial with a for loop versus recursion shows iteration and recursion solving the same problem. In a loop that sums marks for a class, the accumulator is a variable whose value flows and changes each iteration; forgetting to reset it between classes gives wrong totals. Understanding control flow and data flow is essential for tracing programs, proving termination, and optimising code."
+  },
+  {
+   "title": "Run-time Considerations, Interpretive Languages, Lexical Analysis and Parsing",
+   "notes": "At **run time**, a program needs memory management, a call stack, and support for name resolution. **Storage allocation** may be static (fixed before execution), stack-based (for procedure calls and local variables), or heap-based (dynamic allocation). **Garbage collection** automatically reclaims unreachable heap memory, while manual schemes require explicit free operations and risk leaks or dangling references. The **activation record** (stack frame) holds parameters, locals, and the return address for each call.\n\nAn **interpreted language** executes instructions directly from source or intermediate code rather than compiling to native machine code first. An interpreter reads, analyses, and executes, often repeatedly, which aids portability and interactive development but can be slower. Many systems use a hybrid: compile to **bytecode**, then interpret or just-in-time compile it.\n\nLanguage processing has two front-end stages:\n\n- **Lexical analysis** converts a character stream into **tokens** (identifiers, literals, operators, keywords), discarding whitespace and comments. Tools such as finite automata and regular expressions describe tokens.\n- **Parsing** (syntactic analysis) checks that the token sequence conforms to the grammar and builds a **parse tree** or abstract syntax tree. Techniques include top-down parsing (recursive descent, LL) and bottom-up parsing (LR, shift-reduce).\n\nExample: for the input `total = price * 2;`, the lexer emits tokens such as ID(total), ASSIGN, ID(price), TIMES, NUM(2), SEMI. The parser then groups them according to expression grammar, respecting operator precedence, so multiplication binds before assignment. Errors at each stage are reported differently: a stray character is a lexical error, while a missing parenthesis is a syntax error."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which level of language definition specifies the meaning of constructs rather than their form?",
+   "options": [
+    "Semantics",
+    "Lexical structure",
+    "Syntax",
+    "Pragmatics"
+   ],
+   "answer": 0,
+   "why": "Semantics deals with what programs mean, while syntax concerns well-formed structure and lexical structure concerns tokens."
+  },
+  {
+   "q": "A variable declared as a 32-bit signed integer holds a value beyond its maximum range. What is this called?",
+   "options": [
+    "Type coercion",
+    "Garbage collection",
+    "Rounding error",
+    "Overflow"
+   ],
+   "answer": 3,
+   "why": "Fixed-width integers cannot represent values outside their range, so exceeding the maximum causes overflow; rounding error relates to floating point."
+  },
+  {
+   "q": "In a binary search tree, which traversal visits nodes in ascending sorted order?",
+   "options": [
+    "In-order",
+    "Level-order",
+    "Post-order",
+    "Pre-order"
+   ],
+   "answer": 0,
+   "why": "In-order traversal visits the left subtree, then the node, then the right subtree, which yields sorted order for a binary search tree."
+  },
+  {
+   "q": "A function receives a copy of an argument, so changes inside the function do not affect the caller's variable. Which parameter-passing method is used?",
+   "options": [
+    "By name",
+    "By value",
+    "By reference",
+    "By value-result"
+   ],
+   "answer": 1,
+   "why": "Passing by value copies the argument, isolating the caller's variable; by reference would let the function modify the original."
+  },
+  {
+   "q": "What is the main output of lexical analysis?",
+   "options": [
+    "Machine code",
+    "A stream of tokens",
+    "A parse tree",
+    "An activation record"
+   ],
+   "answer": 1,
+   "why": "The lexer groups characters into tokens; building a parse tree is the parser's job, and machine code comes from code generation."
+  },
+  {
+   "q": "Why can an interpreted program be slower than a compiled one?",
+   "options": [
+    "It stores all data on the stack",
+    "It always lacks a grammar",
+    "It cannot use variables",
+    "Its source or intermediate code is analysed and executed repeatedly at run time"
+   ],
+   "answer": 3,
+   "why": "Interpreters perform analysis and dispatch during execution rather than once ahead of time, adding overhead; the other statements are false generalisations."
+  }
+ ],
+ "generated": "2026-11-26",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

@@ -131,6 +131,7 @@ const home: Translation<typeof en> = {
     joinedBody:
       'Entraste em {{className}} com {{teacherName}}. As tarefas do teu professor vão aparecer no teu ecrã inicial.',
     backHome: 'Voltar ao início',
+    openClass: 'Abrir a turma',
   },
   lists: {
     exploreLessons: 'Explorar lições',
@@ -336,6 +337,30 @@ const home: Translation<typeof en> = {
         body: '{{room}} começa o foco às {{time}}. Junta-te aos teus amigos!',
         detail: 'Todos os que estão na sala quando uma sessão de foco termina ganham tempo de estudo e XP.',
         cta: 'Abrir sala',
+      },
+      classAssignment: {
+        title: 'Nova tarefa da turma: {{title}}',
+        body: 'O teu professor criou uma nova tarefa para {{className}}.',
+        detail: 'Abre-a para veres o que fazer e qual é o prazo. O teu professor vê quando a entregas.',
+        cta: 'Abrir a tarefa',
+      },
+      classAnnouncement: {
+        title: 'Aviso para {{className}}',
+        body: '{{text}}',
+        detail: 'O teu professor publicou um aviso para a turma. Abre a turma para leres todos os avisos.',
+        cta: 'Abrir a turma',
+      },
+      classReminder: {
+        title: 'Lembrete: {{title}}',
+        body: 'Ainda não entregaste isto em {{className}}.',
+        detail: 'O teu professor enviou um lembrete sobre esta tarefa. Abre-a para a terminares e entregares.',
+        cta: 'Abrir a tarefa',
+      },
+      classJoined: {
+        title: '{{name}} entrou em {{className}}',
+        body: 'Há um novo aluno na tua turma.',
+        detail: 'Já pode ver as tarefas que atribuis à turma, e tu podes ver o progresso dele.',
+        cta: 'Abrir a turma',
       },
       generic: {
         title: 'Knowzone',
