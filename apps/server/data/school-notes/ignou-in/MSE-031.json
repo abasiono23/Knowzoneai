@@ -1,0 +1,100 @@
+{
+ "code": "MSE-031",
+ "school": "ignou-in",
+ "title": "Cyber Security using Python",
+ "summary": "This course teaches how to use Python to build, test and automate practical cyber security defences and analyses. It covers the Python foundations needed for security scripting, then applies them to cryptography, network monitoring, host and log analysis, and web application security testing. The skills matter because security teams increasingly rely on custom scripts to detect attacks, harden systems and respond quickly, especially where commercial tools are costly or poorly adapted to local networks.",
+ "keyTopics": [
+  {
+   "title": "Python Foundations for Security Scripting",
+   "notes": "Security work with Python rests on a small set of language features used constantly: **data types** (strings, bytes, lists, dictionaries, sets), **control flow**, **functions**, **modules**, **exception handling** and **file I/O**. The critical distinction is between `str` (text) and `bytes` (raw data): network packets, hashes and ciphertext are bytes, while logs and user input are usually text, so scripts must encode and decode deliberately.\n\nUseful standard-library modules include `os`, `sys`, `subprocess`, `socket`, `hashlib`, `hmac`, `secrets`, `re`, `json`, `argparse` and `logging`. Security scripts should:\n\n- validate and sanitise all external input before use\n- avoid hard-coded credentials; read secrets from environment variables or files with restricted permissions\n- handle errors explicitly rather than crashing silently\n- log actions for auditability\n\n**Example:** a script that reads a list of IP addresses from a file, validates each with Python's `ipaddress` module, and writes rejected entries to a separate error log. This pattern — parse, validate, act, log — recurs throughout security automation."
+  },
+  {
+   "title": "Cryptography with Python",
+   "notes": "Python supports both **symmetric** and **asymmetric** cryptography plus **hashing**. Symmetric ciphers (AES) use one shared key for encryption and decryption and are fast, so they protect bulk data. Asymmetric algorithms (RSA, ECC) use a public key to encrypt or verify and a private key to decrypt or sign, solving key distribution but being slower. **Hashes** (SHA-256) are one-way functions producing fixed-length digests used for integrity checks and password storage.\n\nKey rules at this level:\n\n- never invent your own cipher; use vetted libraries such as `cryptography` or `PyCryptodome`\n- AES needs a unique, unpredictable **initialisation vector (IV)** per message and an authenticated mode such as **GCM** to detect tampering\n- passwords must be stored with a slow, salted **key derivation function** (PBKDF2, scrypt, Argon2), never a plain hash\n- compare secrets with constant-time comparison to avoid timing leaks\n\n**Example:** a Nigerian fintech storing customer PINs should hash them with a per-user random salt and PBKDF2, so a stolen database cannot be reversed with precomputed rainbow tables. Python's `hashlib.pbkdf2_hmac` and `secrets.token_bytes` make this straightforward."
+  },
+  {
+   "title": "Network Security Monitoring and Packet Analysis",
+   "notes": "Python can inspect network traffic and build simple monitoring tools. The `socket` module creates TCP/UDP clients and servers, while `scapy` allows crafting, sending and sniffing packets at the protocol level. A **packet sniffer** captures frames and parses headers (IP addresses, ports, flags, payload) to detect suspicious patterns.\n\nTypical defensive uses:\n\n- **port scanning** your own hosts to find exposed services\n- detecting **SYN floods** by counting half-open connections per source\n- spotting plaintext protocols (Telnet, FTP, HTTP) that should be replaced by SSH, SFTP and HTTPS\n- parsing DNS queries to find contacts with known malicious domains\n\nScripts must respect authorisation: scanning or sniffing networks you do not own is illegal and unethical. Capture only on networks you administer or with written permission.\n\n**Example:** a university campus network administrator in Kenya writes a Scapy script that counts SYN packets per source IP per minute and alerts when one host exceeds a threshold, flagging a possible denial-of-service attempt before services degrade."
+  },
+  {
+   "title": "Host, Log and Malware Analysis",
+   "notes": "Host-level security scripting examines files, processes and logs. Python's `os`, `hashlib`, `subprocess` and `re` modules let analysts compute file hashes, list running processes, check permissions and search logs for indicators of compromise (**IOCs**) such as known malicious hashes, suspicious command lines or unusual login times.\n\nCommon tasks:\n\n- **file integrity monitoring**: store SHA-256 hashes of critical files and re-check them periodically; a changed hash signals tampering\n- **log parsing**: read authentication logs, extract failed-login counts per user, and flag brute-force patterns\n- **IOC matching**: compare observed IPs, domains and hashes against threat-intelligence lists\n- **basic static malware triage**: inspect strings, headers and entropy of a suspicious file without executing it\n\nScripts should run with least privilege, never execute untrusted samples on production systems, and preserve evidence integrity by hashing before analysis.\n\n**Example:** a script that hashes every file in a web server's document root nightly, compares against a stored baseline, and emails the administrator when a new or modified PHP file appears — a common sign of a web shell."
+  },
+  {
+   "title": "Web Application Security Testing with Python",
+   "notes": "Python is widely used to test web applications for the **OWASP Top 10** classes of weakness: injection, broken authentication, sensitive data exposure, security misconfiguration, cross-site scripting and more. The `requests` library sends HTTP requests; `BeautifulSoup` parses HTML; `re` extracts patterns; and tools like `sqlmap` (itself Python-based) automate detection.\n\nCore techniques:\n\n- **input fuzzing**: send malformed or boundary values to parameters and observe errors\n- **authentication testing**: check for weak session tokens, missing logout invalidation or credential stuffing resistance\n- **injection detection**: look for database errors or reflected script in responses when quotes or tags are submitted\n- **header and configuration review**: check for missing security headers, verbose errors and default pages\n\nTesting must be authorised in writing; unauthorised testing violates computer-misuse laws in most countries. Scripts should throttle requests to avoid denial of service and log all actions.\n\n**Example:** a tester for an online banking portal in Ghana writes a `requests` script that submits a single quote into a search field and checks whether a database error appears in the response — a quick signal of possible SQL injection that is then verified manually."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why should passwords be stored using PBKDF2, scrypt or Argon2 rather than a single fast SHA-256 hash?",
+   "options": [
+    "Because SHA-256 produces digests that are too short to store safely",
+    "Because slow, salted key derivation makes brute-force and rainbow-table attacks far more expensive",
+    "Because these functions encrypt the password so it can be decrypted later for verification",
+    "Because SHA-256 cannot process text passwords"
+   ],
+   "answer": 1,
+   "why": "Key derivation functions are deliberately slow and use per-user salts, so attackers cannot cheaply test billions of guesses or reuse precomputed tables. A plain fast hash offers neither property."
+  },
+  {
+   "q": "In AES-GCM encryption, what is the role of the initialisation vector (IV)?",
+   "options": [
+    "It authenticates the sender's identity using a digital certificate",
+    "It is the secret key shared between sender and receiver",
+    "It ensures each message is encrypted differently even when the key is reused, and must be unique per message",
+    "It stores the plaintext length so the receiver can pad the ciphertext"
+   ],
+   "answer": 2,
+   "why": "The IV randomises encryption so identical plaintexts produce different ciphertexts; reusing an IV with the same key in GCM breaks security. It is not secret and is not the key."
+  },
+  {
+   "q": "A campus administrator wants to detect a possible SYN flood on their own network. Which Python approach best fits?",
+   "options": [
+    "Use requests to send HTTP GET requests to each host and time the responses",
+    "Use hashlib to compute SHA-256 of captured packets and compare with a threat list",
+    "Use Scapy to count SYN packets per source IP per time window and alert above a threshold",
+    "Hash every file in the server's document root and compare with a baseline"
+   ],
+   "answer": 2,
+   "why": "A SYN flood is a flood of half-open connection attempts, so counting SYN packets per source over time directly reveals it. File hashing, HTTP timing and digest comparison do not measure connection floods."
+  },
+  {
+   "q": "Which Python type distinction is most important when handling network data and ciphertext?",
+   "options": [
+    "The difference between lists and tuples",
+    "The difference between str (text) and bytes (raw data), requiring explicit encode and decode",
+    "The difference between sets and dictionaries",
+    "The difference between integers and floats"
+   ],
+   "answer": 1,
+   "why": "Packets, hashes and ciphertext are raw bytes, while logs and user input are usually text, so scripts must encode and decode deliberately. The other distinctions matter less for binary security data."
+  },
+  {
+   "q": "A script computes SHA-256 hashes of files in a web server's document root nightly and compares them with a stored baseline. What security purpose does this serve?",
+   "options": [
+    "It encrypts the files so attackers cannot read them",
+    "It detects unauthorised modification, such as a newly uploaded web shell",
+    "It proves the server's identity to visiting browsers",
+    "It speeds up web page loading by caching file contents"
+   ],
+   "answer": 1,
+   "why": "Comparing current hashes with a trusted baseline reveals any file that changed or appeared, which is how tampering like a web shell is caught. Hashing does not encrypt, cache or authenticate the server."
+  },
+  {
+   "q": "Before running a Python script that fuzzes a web application's login form, what must a security tester obtain?",
+   "options": [
+    "A copy of the application's source code",
+    "A static IP address registered with the hosting provider",
+    "Written authorisation from the system owner, plus throttling to avoid disruption",
+    "A commercial vulnerability scanner licence"
+   ],
+   "answer": 2,
+   "why": "Testing systems without permission is unlawful and unethical, and aggressive fuzzing can cause denial of service, so authorisation and rate limiting are essential. Source code, licences and IP registration are not prerequisites."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

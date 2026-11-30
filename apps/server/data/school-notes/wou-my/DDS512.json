@@ -1,0 +1,100 @@
+{
+ "code": "DDS512",
+ "school": "wou-my",
+ "title": "Deep Learning and Neural Networks",
+ "summary": "This course introduces the theory and practice of deep learning, from the biological inspiration of artificial neurons through feedforward networks, training by backpropagation, and specialised architectures such as convolutional and recurrent networks. It builds the mathematical and practical foundations needed to design, train, evaluate and critically assess neural models for real data problems. The material matters because deep learning now underpins speech, vision, language and recommendation systems increasingly deployed across African and global industries.",
+ "keyTopics": [
+  {
+   "title": "Neurons, Perceptrons and Feedforward Networks",
+   "notes": "An artificial **neuron** computes a weighted sum of its inputs plus a bias, then applies a non-linear **activation function**: z = w1x1 + w2x2 + ... + wnxn + b, and output a = f(z). Common activations are the **sigmoid** (squashes to 0-1), **tanh** (-1 to 1) and **ReLU** (max(0, z)), which is popular because it avoids vanishing gradients for positive inputs.\n\nA **perceptron** is a single neuron used for binary classification; it can only separate linearly separable data, so it cannot solve XOR. Stacking neurons into **layers** gives a **multilayer perceptron (MLP)**: an input layer, one or more **hidden layers**, and an output layer. With enough hidden units an MLP can approximate continuous functions (universal approximation), which is why depth matters.\n\n**Forward propagation** passes data through the network to produce a prediction. The output is compared with the true label using a **loss function**, such as mean squared error for regression or **cross-entropy** for classification. Training then adjusts weights to reduce this loss.\n\nExample: a network predicting whether a loan applicant will default could take inputs such as income, age and existing debt, pass them through two hidden ReLU layers, and output a default probability via a sigmoid."
+  },
+  {
+   "title": "Training: Backpropagation, Gradient Descent and Regularisation",
+   "notes": "Training minimises the loss L over weights using **gradient descent**: w := w - alpha * dL/dw, where alpha is the **learning rate**. **Backpropagation** computes those gradients efficiently by applying the chain rule backwards from the output layer to the input, reusing intermediate derivatives.\n\nVariants include **batch** gradient descent (full dataset per step), **stochastic** gradient descent (one sample per step) and **mini-batch** SGD, the usual practical choice. **Momentum** and adaptive methods such as **Adam** speed convergence and stabilise updates.\n\nKey problems:\n- **Vanishing/exploding gradients** in deep or recurrent nets, mitigated by ReLU, careful initialisation and gradient clipping.\n- **Overfitting**, where the model memorises training data. Remedies include **regularisation** (L1/L2 weight penalties), **dropout** (randomly deactivating units during training), **early stopping** and data augmentation.\n- Poor **generalisation**, assessed with a validation set and learning curves.\n\nExample: a mini-batch size of 32-256 with Adam and a decaying learning rate is a standard starting recipe for tabular or image classifiers trained on modest datasets."
+  },
+  {
+   "title": "Convolutional Neural Networks for Images",
+   "notes": "A **convolutional neural network (CNN)** exploits spatial structure. A **convolutional layer** slides small learnable **filters** (kernels) over the input, computing dot products to produce **feature maps**. This gives **weight sharing** (the same filter detects a pattern anywhere) and **local connectivity**, greatly reducing parameters compared with a fully connected layer.\n\nKey components:\n- **Padding** controls output size and preserves border information; **stride** controls how far the filter moves.\n- **Pooling** (max or average) downsamples feature maps, adding translation tolerance.\n- Stacked conv-pool blocks learn a hierarchy: edges, then textures, then object parts.\n\nA typical architecture ends with flattening and fully connected layers for classification, trained with cross-entropy loss. **Data augmentation** (flips, crops, rotations) reduces overfitting on small datasets.\n\nExample: a CNN can classify cassava leaf images into healthy versus diseased classes, a task relevant to African agriculture; early filters detect leaf edges and colour patches, deeper layers combine them into disease patterns."
+  },
+  {
+   "title": "Recurrent Networks and Sequence Modelling",
+   "notes": "**Recurrent neural networks (RNNs)** process sequences by maintaining a **hidden state** that is updated at each time step: h_t = f(Wx_t + Uh_{t-1} + b). This recurrence lets the network carry information across time, making RNNs suited to text, speech and time series.\n\nPlain RNNs suffer from vanishing gradients over long sequences, so they struggle to learn long-range dependencies. **Long short-term memory (LSTM)** and **gated recurrent unit (GRU)** cells add **gates** (input, forget, output) that control what is remembered or discarded, largely solving this.\n\nTraining uses **backpropagation through time**, unrolling the sequence and applying the chain rule across steps. Sequence tasks include many-to-one (sentiment classification), one-to-many (image captioning) and many-to-many (translation, tagging).\n\nExample: an RNN or LSTM can model monthly rainfall records in a region to forecast drought risk, learning seasonal patterns from the sequence of past observations. **Attention** mechanisms and transformers later improved on RNNs for long sequences."
+  },
+  {
+   "title": "Model Evaluation, Ethics and Deployment",
+   "notes": "A trained model must be evaluated honestly and used responsibly. Split data into **training, validation and test** sets; the test set is touched only once. For classification, report **accuracy**, **precision**, **recall** and **F1**, and inspect the **confusion matrix**. Accuracy alone misleads on **imbalanced** data, common in fraud or disease detection, where recall of the minority class matters more.\n\n**Underfitting** means the model is too simple (high bias); **overfitting** means it fits noise (high variance). Learning curves help diagnose which.\n\nEthical and deployment concerns include **bias** in training data, **privacy**, **interpretability** and the **distribution shift** a model faces when deployed in a new population. Models may be compressed via **quantisation** or **pruning** for mobile or low-bandwidth settings.\n\nExample: a mobile health screening app trained on data from one country may misclassify patients elsewhere; monitoring performance after deployment and retraining with local data is essential."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which activation function outputs max(0, z) and is widely used in hidden layers?",
+   "options": [
+    "Sigmoid",
+    "Tanh",
+    "Softmax",
+    "ReLU"
+   ],
+   "answer": 3,
+   "why": "ReLU returns the input if positive and zero otherwise, which helps avoid vanishing gradients for positive inputs. Softmax is used at output layers for class probabilities, not as the standard hidden activation."
+  },
+  {
+   "q": "What is the main purpose of backpropagation?",
+   "options": [
+    "To split data into training and test sets",
+    "To randomly drop units during training",
+    "To generate predictions from input data",
+    "To compute gradients of the loss with respect to weights using the chain rule"
+   ],
+   "answer": 3,
+   "why": "Backpropagation applies the chain rule backwards through the network to obtain weight gradients for gradient descent. Generating predictions is forward propagation, and dropout is a regularisation technique."
+  },
+  {
+   "q": "A model achieves 99% accuracy on training data but only 65% on validation data. What is the most likely problem?",
+   "options": [
+    "Exploding gradients during forward propagation",
+    "Incorrect use of the test set",
+    "Overfitting due to high variance",
+    "Underfitting due to high bias"
+   ],
+   "answer": 2,
+   "why": "A large gap between training and validation performance indicates the model has memorised training noise, which is overfitting (high variance). Underfitting would show poor performance on both sets."
+  },
+  {
+   "q": "Why do convolutional layers use far fewer parameters than fully connected layers on image inputs?",
+   "options": [
+    "They remove the need for activation functions",
+    "They always use larger learning rates",
+    "They skip the loss function during training",
+    "They use weight sharing and local connectivity via small filters"
+   ],
+   "answer": 3,
+   "why": "A small filter is reused across all spatial positions, so the same weights detect a pattern anywhere, drastically reducing parameters. Activation functions and loss computation are still required."
+  },
+  {
+   "q": "Which architecture is specifically designed to handle long-range dependencies in sequences by using input, forget and output gates?",
+   "options": [
+    "Long short-term memory network",
+    "Perceptron",
+    "Multilayer perceptron",
+    "Convolutional neural network"
+   ],
+   "answer": 0,
+   "why": "LSTM cells use gating mechanisms to control what is stored or discarded across time steps, mitigating vanishing gradients in long sequences. CNNs and MLPs lack this recurrent gating structure."
+  },
+  {
+   "q": "In fraud detection with highly imbalanced classes, why is accuracy a poor primary metric?",
+   "options": [
+    "It requires a confusion matrix that does not exist for imbalanced data",
+    "It cannot be computed for binary problems",
+    "It ignores the minority class, so a model predicting only the majority class scores high",
+    "It always equals recall"
+   ],
+   "answer": 2,
+   "why": "When fraud is rare, predicting 'not fraud' for everything yields high accuracy while missing all fraud cases. Precision, recall and F1 better reflect performance on the minority class."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

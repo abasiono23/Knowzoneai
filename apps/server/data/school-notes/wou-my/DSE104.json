@@ -1,0 +1,100 @@
+{
+ "code": "DSE104",
+ "school": "wou-my",
+ "title": "Database Design and Implementation",
+ "summary": "This course introduces the principles and practice of designing and implementing relational databases, from conceptual modelling through to physical implementation and querying with SQL. It covers entity-relationship modelling, the relational model and normalisation, SQL for definition and manipulation, and the basics of transaction management and database application development. These skills matter because almost every software system stores and retrieves structured data, and a well-designed database determines whether an application is correct, efficient and maintainable.",
+ "keyTopics": [
+  {
+   "title": "Database Concepts and the Database Development Life Cycle",
+   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, manages and provides controlled access to that data. Compared with file-based storage, a DBMS reduces redundancy, enforces **integrity** and **security**, supports concurrent access and provides backup and recovery.\n\nKey terms:\n- **Data** are raw facts; **information** is processed data with meaning.\n- **Metadata** is data about data, such as table and column definitions stored in the system catalog.\n- A **schema** is the logical structure of the database; an **instance** is the actual data at a point in time.\n- **Data independence** means changing the physical storage does not require changing application programs.\n\nThe **database development life cycle** typically runs: requirements gathering, conceptual design (ER modelling), logical design (relational schema and normalisation), physical design (indexes, storage), implementation (SQL), and testing/maintenance. Example: a Nigerian bank building a customer-accounts system first interviews staff about what data is needed, draws an ER diagram, converts it to tables, then writes SQL to create and populate them."
+  },
+  {
+   "title": "Entity-Relationship Modelling",
+   "notes": "The **entity-relationship (ER) model** is a conceptual design tool that describes data requirements in terms of entities, attributes and relationships, independent of any DBMS.\n\n- An **entity** is a thing of interest (e.g. Student, Course); an **entity type** is its category and an **instance** is one occurrence.\n- **Attributes** describe entities; a **key attribute** uniquely identifies an instance. A **composite** attribute has parts (Name = First + Last), a **multivalued** attribute has several values (Phone numbers), and a **derived** attribute is computed (Age from DateOfBirth).\n- A **relationship** links entities; its **degree** is the number of participating entity types (binary is most common). **Cardinality** describes how many instances can participate: one-to-one, one-to-many or many-to-many. **Participation** may be total or partial.\n- **Weak entities** depend on an owner entity and use a partial key plus the owner's key.\n\nExample: in a university, a Student *enrols in* many Courses and a Course has many Students, a many-to-many relationship that later becomes its own table. ER diagrams are converted to relational schemas by mapping entities to tables, keys to primary keys, and relationships to foreign keys or junction tables."
+  },
+  {
+   "title": "The Relational Model and Normalisation",
+   "notes": "The **relational model** represents data as **relations (tables)** made of **tuples (rows)** and **attributes (columns)**. A **primary key** uniquely identifies each row; a **foreign key** in one table references the primary key of another and enforces **referential integrity**. **Candidate keys** are minimal unique identifiers, and one is chosen as the primary key.\n\n**Functional dependency** means the value of one attribute determines another (StudentID -> StudentName). **Normalisation** organises attributes into tables to reduce redundancy and avoid **update anomalies** (insertion, deletion and modification anomalies).\n\n- **1NF**: atomic values, no repeating groups.\n- **2NF**: 1NF plus no partial dependency on part of a composite key.\n- **3NF**: 2NF plus no transitive dependency (non-key attribute depending on another non-key attribute).\n- **BCNF**: every determinant is a candidate key.\n\nExample: storing StudentID, StudentName, CourseCode and LecturerName in one table repeats the lecturer for every student, causing update anomalies. Splitting into Student, Course and Enrolment tables removes the redundancy. Normalisation is usually balanced against performance, since more tables mean more joins."
+  },
+  {
+   "title": "SQL: Data Definition and Data Manipulation",
+   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases, divided into **DDL** (defining structures), **DML** (manipulating data) and **DCL** (access control).\n\nDDL statements:\n- CREATE TABLE defines columns, data types and constraints (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK).\n- ALTER TABLE modifies structure; DROP TABLE removes it.\n\nDML statements:\n- INSERT adds rows, UPDATE changes them, DELETE removes them.\n- SELECT retrieves data, with WHERE for filtering, ORDER BY for sorting and DISTINCT to remove duplicates.\n- **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) summarise data, often with GROUP BY and HAVING.\n- **Joins** combine tables: INNER JOIN returns matching rows, LEFT JOIN keeps all left-table rows, and a self-join relates a table to itself.\n- **Subqueries** nest a query inside another.\n\nExample: SELECT c.CourseTitle, COUNT(e.StudentID) AS Enrolled FROM Course c JOIN Enrolment e ON c.CourseCode = e.CourseCode GROUP BY c.CourseTitle; lists each course with its number of enrolled students. Constraints declared in DDL protect data integrity automatically."
+  },
+  {
+   "title": "Transactions, Concurrency and Database Implementation",
+   "notes": "A **transaction** is a logical unit of work that must succeed or fail as a whole. The **ACID** properties define correct behaviour:\n- **Atomicity**: all operations happen or none do.\n- **Consistency**: the database moves between valid states.\n- **Isolation**: concurrent transactions do not interfere.\n- **Durability**: committed changes survive failure.\n\nTransactions end with **COMMIT** or **ROLLBACK**. **Concurrency control** prevents problems such as lost updates and dirty reads, typically using **locking** or timestamping, with **serialisability** as the correctness goal. **Recovery** uses logs and checkpoints to restore consistency after a crash.\n\n**Physical implementation** concerns storage structures and **indexes** (e.g. B-tree indexes on primary keys) that speed up retrieval at the cost of extra space and slower inserts. **Views** are stored queries that simplify access and restrict what users see. **Security** uses GRANT and REVOKE to control privileges.\n\nExample: a transfer of money between two bank accounts must debit one and credit the other atomically; if the system fails midway, rollback ensures no money is lost or created."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a relation in first normal form (1NF) is required?",
+   "options": [
+    "All attribute values are atomic",
+    "Every determinant is a candidate key",
+    "Every table has a foreign key",
+    "All non-key attributes are functionally dependent on the whole key"
+   ],
+   "answer": 0,
+   "why": "1NF requires that each attribute holds a single atomic value with no repeating groups. The other conditions describe higher normal forms or are not requirements of 1NF."
+  },
+  {
+   "q": "In an ER diagram, a Student can enrol in many Courses and each Course can have many Students. What is the cardinality of this relationship?",
+   "options": [
+    "One-to-many",
+    "Many-to-many",
+    "Zero-to-one",
+    "One-to-one"
+   ],
+   "answer": 1,
+   "why": "Both sides can participate with many instances, so the relationship is many-to-many and normally becomes a junction table. One-to-many would mean each course had only one student."
+  },
+  {
+   "q": "A table stores StudentID, StudentName, CourseCode and LecturerName, with StudentID and CourseCode forming the composite key. LecturerName depends only on CourseCode. Which normal form does this violate?",
+   "options": [
+    "2NF",
+    "1NF",
+    "3NF",
+    "BCNF"
+   ],
+   "answer": 0,
+   "why": "A non-key attribute depending on only part of a composite key is a partial dependency, which violates 2NF. 3NF concerns transitive dependencies, not partial ones."
+  },
+  {
+   "q": "Which SQL clause is used to filter groups produced by GROUP BY?",
+   "options": [
+    "WHERE",
+    "DISTINCT",
+    "HAVING",
+    "ORDER BY"
+   ],
+   "answer": 2,
+   "why": "HAVING applies conditions to grouped results after aggregation. WHERE filters individual rows before grouping."
+  },
+  {
+   "q": "A transaction debits one account and credits another, but the system crashes after the debit. The database is restored so neither change remains. Which ACID property does this demonstrate?",
+   "options": [
+    "Durability",
+    "Consistency",
+    "Atomicity",
+    "Isolation"
+   ],
+   "answer": 2,
+   "why": "Atomicity ensures the whole transaction either completes or has no effect, so a partial debit is undone. Durability concerns committed changes surviving failure, not undoing them."
+  },
+  {
+   "q": "What is the main purpose of creating an index on a table column?",
+   "options": [
+    "To enforce referential integrity between tables",
+    "To speed up retrieval of rows based on that column",
+    "To store the table's metadata in the system catalog",
+    "To remove duplicate rows automatically"
+   ],
+   "answer": 1,
+   "why": "An index provides a fast access path for searching and sorting on the indexed column, at the cost of extra storage and slower writes. Referential integrity is enforced by foreign keys, not indexes."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

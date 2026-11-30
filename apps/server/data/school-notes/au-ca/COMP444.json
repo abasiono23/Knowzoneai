@@ -1,0 +1,100 @@
+{
+ "code": "COMP444",
+ "school": "au-ca",
+ "title": "Embedded/Robotic Programming",
+ "summary": "COMP444 introduces the design and programming of embedded and robotic systems, where software must sense the physical world, make decisions in real time, and actuate hardware under tight resource constraints. It covers microcontroller architecture, real-time programming, sensor/actuator interfacing, control logic, and robot motion and communication. The material matters because embedded software runs the machines, vehicles, medical devices, and automation systems that modern engineering depends on, and it demands skills distinct from ordinary desktop programming.",
+ "keyTopics": [
+  {
+   "title": "Embedded Systems Architecture and Microcontrollers",
+   "notes": "An **embedded system** is a computer dedicated to a specific function inside a larger device, usually with limited memory, processing power, and energy. Its core is a **microcontroller (MCU)**, which integrates a CPU, memory, and peripherals on one chip.\n\nKey ideas:\n- **Harvard vs. von Neumann architecture**: Harvard separates program and data memory, allowing simultaneous instruction and data access; many MCUs use a modified Harvard design.\n- **Memory types**: flash for program code, SRAM for variables, and EEPROM for persistent settings.\n- **Peripherals**: timers, GPIO (general-purpose input/output) pins, analog-to-digital converters (ADCs), serial interfaces (UART, SPI, I2C), and interrupt controllers.\n- **Clock and power**: the MCU runs from a crystal or internal oscillator; clock speed and sleep modes trade performance for energy.\n\nExample: a solar-powered irrigation controller in northern Nigeria might use a low-power MCU that sleeps between sensor readings, waking only to check soil moisture and switch a pump, extending battery life through the dry season. Understanding the architecture explains why embedded code must be small, deterministic, and power-aware."
+  },
+  {
+   "title": "Real-Time Programming and Scheduling",
+   "notes": "A **real-time system** must produce correct outputs within specified time bounds. A **deadline** is the latest time a result is acceptable; missing it is a failure, not just a delay.\n\n- **Hard real-time**: a missed deadline can cause catastrophe (airbag deployment, motor control).\n- **Soft real-time**: occasional lateness degrades quality but is tolerable (video streaming).\n\nCommon scheduling approaches:\n- **Cyclic executive**: a main loop that runs tasks in a fixed sequence; simple but inflexible.\n- **Interrupt-driven** designs: urgent events trigger **interrupt service routines (ISRs)** that preempt the main loop.\n- **Priority-based preemptive scheduling**: higher-priority tasks run first; **rate-monotonic scheduling** assigns higher priority to tasks with shorter periods.\n\nA key concept is **worst-case execution time (WCET)**, used to check schedulability. For two tasks, a simple utilization test is U = C1/T1 + C2/T2, where C is execution time and T is period; U below about 0.69 guarantees schedulability under rate-monotonic assumptions for many task sets.\n\nExample: a robot arm controller must service its position sensor every 5 ms; missing that deadline causes jerky, unsafe motion, so the sensing task gets high priority."
+  },
+  {
+   "title": "Sensors, Actuators and Interfacing",
+   "notes": "Embedded and robotic systems bridge the digital and physical worlds through **sensors** (inputs) and **actuators** (outputs).\n\nSensors:\n- **Analog sensors** output a continuous voltage, read via an **ADC**, which converts voltage to a digital number with resolution set by bit depth (a 10-bit ADC gives 1024 levels).\n- **Digital sensors** communicate over buses such as **I2C** (two-wire, addressable devices) or **SPI** (fast, four-wire).\n- Common robot sensors include encoders (shaft position), ultrasonic and infrared distance sensors, IMUs (accelerometers and gyroscopes), and cameras.\n\nActuators:\n- **DC motors** with **PWM (pulse-width modulation)** speed control, where duty cycle sets average voltage.\n- **Servo motors** for precise angular position, and **stepper motors** for discrete steps.\n\n**Signal conditioning** (amplification, filtering) and **debouncing** of switches are practical necessities. Noise and ground loops cause bad readings, so shielding and averaging matter.\n\nExample: a line-following robot in a university lab uses infrared reflectance sensors to detect a black line and PWM-driven DC motors to steer, with an ADC sampling the sensors many times per second."
+  },
+  {
+   "title": "Control Logic and Robot Motion",
+   "notes": "Robots need **control algorithms** that turn sensor readings into actuator commands. The classic is the **closed-loop controller**, which compares a measured value to a desired **setpoint** and acts on the **error**.\n\n- **On-off (bang-bang) control**: actuator fully on or off; simple but oscillates.\n- **Proportional (P) control**: output = Kp * error, where Kp is the gain; larger gain reacts faster but can overshoot.\n- **PID control**: adds an integral term (removes steady-state error) and a derivative term (damps oscillation): output = Kp*e + Ki*integral(e) + Kd*de/dt.\n\nFor mobile robots, **kinematics** relates wheel speeds to motion. For a differential-drive robot with wheel radius r and wheel separation L, linear velocity v = r(w_left + w_right)/2 and angular velocity w = r(w_right - w_left)/L, where w_left and w_right are wheel angular speeds.\n\n**Odometry** estimates position by integrating wheel encoder counts, but errors accumulate, so sensor fusion with IMUs or GPS corrects drift.\n\nExample: a warehouse robot in Lagos using PID control to hold a straight heading will correct drift from uneven floors by adjusting wheel speeds based on gyroscope error."
+  },
+  {
+   "title": "Communication, Reliability and System Integration",
+   "notes": "Embedded and robotic systems rarely work alone; they communicate with other devices and must be reliable.\n\nCommunication:\n- **UART** for simple point-to-point serial links.\n- **I2C and SPI** for on-board peripherals.\n- **CAN bus** for robust multi-node links in vehicles and industrial machines.\n- **Wireless** options such as Bluetooth, Wi-Fi, and LoRa for remote sensing.\n\nReliability concerns:\n- **Watchdog timers** reset the system if software hangs.\n- **Error detection** via checksums and CRC (cyclic redundancy check) on messages.\n- **Fail-safe design**: default to a safe state on fault, e.g., stopping motors.\n- **Memory safety**: avoiding buffer overflows and stack corruption, which are common in C-based firmware.\n\nIntegration means combining sensing, control, and communication into one coherent system, often with a **real-time operating system (RTOS)** managing tasks and queues.\n\nExample: a agricultural sensor network in Kenya might use LoRa to send soil-moisture readings from remote nodes to a gateway, with CRC checks so corrupted readings are rejected and a watchdog ensuring nodes recover from crashes."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which memory type in a typical microcontroller usually stores the program code that must survive power loss?",
+   "options": [
+    "CPU registers",
+    "Stack memory",
+    "SRAM",
+    "Flash memory"
+   ],
+   "answer": 3,
+   "why": "Flash is non-volatile and holds program code, while SRAM, registers, and the stack are volatile and lose contents when power is removed."
+  },
+  {
+   "q": "A task has execution time C = 2 ms and period T = 10 ms. In a rate-monotonic utilization test, what is its utilization contribution?",
+   "options": [
+    "0.5",
+    "0.2",
+    "0.02",
+    "5.0"
+   ],
+   "answer": 1,
+   "why": "Utilization is C/T = 2/10 = 0.2, the fraction of processor time the task consumes."
+  },
+  {
+   "q": "Why is a hard real-time deadline different from a soft one?",
+   "options": [
+    "Missing a hard deadline is considered a system failure",
+    "Hard deadlines only apply to interrupt handlers",
+    "Soft deadlines never affect output quality",
+    "Hard deadlines always have longer periods"
+   ],
+   "answer": 0,
+   "why": "In hard real-time systems a missed deadline is a failure, whereas soft real-time systems tolerate occasional lateness with degraded quality."
+  },
+  {
+   "q": "A 10-bit ADC converts an analog voltage to a digital value. How many discrete levels can it represent?",
+   "options": [
+    "10",
+    "1024",
+    "2048",
+    "100"
+   ],
+   "answer": 1,
+   "why": "A 10-bit converter has 2^10 = 1024 possible output codes, giving its resolution."
+  },
+  {
+   "q": "In a PID controller, which term primarily removes steady-state error?",
+   "options": [
+    "Derivative term",
+    "Setpoint term",
+    "Integral term",
+    "Proportional term"
+   ],
+   "answer": 2,
+   "why": "The integral term accumulates past error and drives it toward zero, eliminating steady-state offset; the derivative term damps oscillation."
+  },
+  {
+   "q": "For a differential-drive robot, what happens when the left and right wheel angular speeds are equal?",
+   "options": [
+    "The robot moves in a straight line",
+    "The robot rotates in place",
+    "The robot reverses direction",
+    "The robot stops completely"
+   ],
+   "answer": 0,
+   "why": "Equal wheel speeds make the angular velocity term zero, so the robot travels straight with linear velocity proportional to wheel speed."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "TMS108",
+ "school": "wou-my",
+ "title": "PLC and HMI Programming",
+ "summary": "This course introduces programmable logic controllers (PLCs) and human-machine interfaces (HMIs) as the core of industrial automation. It covers PLC hardware and wiring, ladder logic and IEC 61131-3 programming, timers and counters, HMI screen design and tag linking, and basic commissioning and troubleshooting. These skills matter because modern plants, packaging lines and utilities in Africa and worldwide depend on reliable PLC/HMI control, and technicians and engineers must be able to read, write and fault-find such programs safely.",
+ "keyTopics": [
+  {
+   "title": "PLC architecture and I/O wiring",
+   "notes": "A **PLC** is an industrial computer built for harsh factory conditions. Its main parts are the **CPU** (executes the program and stores memory), **power supply**, **memory** (program and data), and **I/O modules** that connect field devices. Inputs come from sensors such as pushbuttons, limit switches, proximity sensors and thermocouples; outputs drive contactors, relays, solenoid valves, indicators and variable-speed drives.\n\n**Sinking and sourcing** describe current direction. A sourcing (PNP) sensor supplies current to the input; a sinking (NPN) sensor pulls the input to 0 V. The PLC input common must match. Discrete inputs are typically 24 V DC, while outputs may be relay, transistor or triac types; relay outputs suit mixed AC/DC loads but switch more slowly.\n\n**Scan cycle**: the CPU reads inputs into an image table, solves the program top to bottom, then updates outputs. Scan time is typically a few milliseconds. Because logic sees the input image, a pulse shorter than one scan can be missed.\n\nExample: on a Lagos bottling line, a photoelectric sensor wired as a sourcing input detects each bottle and sets an input bit that ladder logic uses to count bottles and trip a diverter."
+  },
+  {
+   "title": "Ladder logic and IEC 61131-3 languages",
+   "notes": "**Ladder diagram (LD)** mimics relay circuits: two vertical rails, rungs with contacts and coils. **Normally open (NO)** contacts pass power when the bit is 1; **normally closed (NC)** contacts pass when the bit is 0. Coils write a bit. Series contacts form AND, parallel contacts form OR, and an NC contact of the same bit forms NOT.\n\n**Latching (seal-in)**: a start pushbutton in parallel with a holding contact keeps a motor running after the button is released; a stop NC contact breaks the rung. This is the standard motor start/stop circuit.\n\nIEC 61131-3 defines five languages: **LD**, **FBD** (function block diagram), **ST** (structured text, Pascal-like), **IL** (instruction list) and **SFC** (sequential function chart). LD suits discrete logic; ST suits calculations and loops; SFC suits step-by-step sequences.\n\n**Scan-order caution**: never write the same coil in two rungs, because the last rung wins. Use one coil per output and combine conditions with contacts.\n\nExample: a water-treatment pump starts when the level switch is high AND the stop button is not pressed, with a seal-in contact so it keeps running until the low-level switch opens."
+  },
+  {
+   "title": "Timers, counters and data handling",
+   "notes": "Timers and counters are standard function blocks. **TON** (timer on-delay) starts timing when its input is true and sets its output after the preset time; **TOF** (off-delay) keeps output on for a set time after input falls; **RTO** (retentive on-delay) keeps accumulated time when input drops and needs a reset. Time base and preset give the delay, e.g. preset 50 with 100 ms base = 5 s.\n\n**CTU** (count up) increments on each rising edge of its input until the preset, then sets done; **CTD** counts down; both need a reset. Counters are used for batch counts, part counting and position indexing.\n\n**Data types** matter: BOOL for bits, INT for integers, REAL for decimals, and WORD/DWORD for bit patterns. **Scaling** converts a raw analogue value (e.g. 0-27648 from a 4-20 mA card) into engineering units using a linear formula: EU = EU_min + (raw - raw_min) x (EU_max - EU_min) / (raw_max - raw_min).\n\nExample: a tank level sensor gives 4-20 mA for 0-5 m; scaling in the PLC lets the HMI show metres and trigger a high-level alarm at 4.5 m."
+  },
+  {
+   "title": "HMI design, tags and communication",
+   "notes": "An **HMI** is an operator panel or PC screen that displays process values and accepts commands. It does not control the plant itself; it exchanges data with the PLC over a fieldbus such as **Modbus RTU/TCP**, **Profibus**, **Profinet** or **Ethernet/IP**.\n\n**Tags** (variables) link HMI objects to PLC addresses. A read tag displays a value; a write tag sends a setpoint or button command. Tags should be named clearly, e.g. Tank1_Level, not MW100.\n\nGood HMI design follows basic rules:\n- Show the process overview first, with detail screens behind it.\n- Use consistent colours and clear units; reserve red for alarms.\n- Give every screen a navigation path and a home button.\n- Confirm destructive actions such as stop or reset.\n- Show **alarms** with time, tag and acknowledgement, and log them.\n\n**Security**: use password levels so operators cannot change tuning parameters, and restrict remote access.\n\nExample: a Nairobi dairy plant HMI shows pasteuriser temperature, a trend graph and an alarm banner; the operator enters a setpoint that writes to a PLC REAL tag over Modbus TCP."
+  },
+  {
+   "title": "Commissioning, testing and troubleshooting",
+   "notes": "Commissioning moves a system from drawing to running plant. Standard steps: check wiring against drawings, verify power and earthing, test inputs and outputs in **force** mode, download the program, then run through a **dry run** with actuators isolated before live operation.\n\n**Troubleshooting** is systematic. First check power and the PLC run/fault LEDs. Then use the programming software's **online monitoring** to see live rung states and identify which condition is false. Compare the input image with the field device: if the field switch is on but the input bit is 0, suspect wiring, the common connection or the sensor.\n\nFor output faults, check the output LED, the load and the fuse. For communication faults on the HMI link, check cable, baud rate, station address and protocol settings. Always record changes and keep a backup of the program.\n\nExample: a conveyor will not start; online monitoring shows the start rung blocked by an NC contact from a jammed guard switch, so the guard is reset rather than the program changed."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What does the CPU do during the input scan portion of the PLC scan cycle?",
+   "options": [
+    "It resets all counters and timers",
+    "It downloads the program from the HMI",
+    "It writes results directly to field output terminals",
+    "It copies the state of field inputs into the input image table"
+   ],
+   "answer": 3,
+   "why": "The scan begins by reading physical inputs into the input image table so the program works on a consistent snapshot. Outputs are updated at the end of the scan, not during input reading."
+  },
+  {
+   "q": "A motor must keep running after the start pushbutton is released. Which ladder feature provides this?",
+   "options": [
+    "A seal-in contact in parallel with the start contact",
+    "A timer on-delay block",
+    "A counter reset rung",
+    "A normally closed stop contact in series"
+   ],
+   "answer": 0,
+   "why": "The parallel holding contact keeps the rung true after the start button opens, which is the standard latch circuit. The stop contact only breaks the circuit and does not hold it on."
+  },
+  {
+   "q": "A TON timer has a preset of 40 and a time base of 100 ms. How long after its input becomes true does its output turn on?",
+   "options": [
+    "400 s",
+    "0.4 s",
+    "40 s",
+    "4 s"
+   ],
+   "answer": 3,
+   "why": "Preset multiplied by time base gives 40 x 100 ms = 4000 ms, which is 4 s. The other values misplace the decimal point."
+  },
+  {
+   "q": "An analogue input card gives raw values 0-27648 for a 4-20 mA signal representing 0-100 degrees C. What does raw value 13824 represent?",
+   "options": [
+    "50 degrees C",
+    "75 degrees C",
+    "100 degrees C",
+    "25 degrees C"
+   ],
+   "answer": 0,
+   "why": "13824 is half of 27648, so the linear scaling gives half of 100, which is 50 degrees C. The other values do not match the proportional relationship."
+  },
+  {
+   "q": "What is the main role of an HMI in a PLC system?",
+   "options": [
+    "It supplies 24 V power to field sensors",
+    "It displays process values and sends operator commands to the PLC",
+    "It replaces the PLC input modules",
+    "It executes the control program independently of the PLC"
+   ],
+   "answer": 1,
+   "why": "The HMI is a display and command interface that exchanges tags with the PLC; control logic stays in the PLC. It does not run the program or power field devices."
+  },
+  {
+   "q": "During troubleshooting, online monitoring shows a motor start rung blocked by an NC contact that should be closed. What is the best next step?",
+   "options": [
+    "Rewrite the program to bypass the contact",
+    "Check the field device and wiring for that input",
+    "Replace the PLC CPU",
+    "Increase the scan time"
+   ],
+   "answer": 1,
+   "why": "A blocked NC contact usually means the field condition or wiring is wrong, so the input should be checked before any program change. Bypassing logic or replacing hardware does not address the actual fault."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

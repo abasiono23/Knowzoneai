@@ -1,0 +1,100 @@
+{
+ "code": "MCS-221",
+ "school": "ignou-in",
+ "title": "Data Warehousing and Data Mining",
+ "summary": "This course introduces the principles and practice of data warehousing and data mining: how organisations consolidate operational data into analytical stores and then discover patterns in it. It covers warehouse architectures, dimensional modelling, ETL, OLAP, and the main data mining tasks — classification, clustering and association rule mining — with the preprocessing and evaluation steps they require. These skills matter because businesses, banks, telecoms and public agencies increasingly rely on historical data to support reporting and evidence-based decisions.",
+ "keyTopics": [
+  {
+   "title": "Data Warehousing Concepts and Architecture",
+   "notes": "A **data warehouse** is a subject-oriented, integrated, time-variant and non-volatile collection of data used to support management decision-making. It is separated from operational systems so that heavy analytical queries do not slow down day-to-day transaction processing.\n\nKey ideas:\n- **Subject-oriented**: data is organised around subjects such as customer, product or sales, not around applications.\n- **Integrated**: inconsistent codes and formats from different sources are cleaned and unified (for example, a bank merging customer records from branches that used different ID schemes).\n- **Time-variant**: every record carries a time stamp, so history is kept.\n- **Non-volatile**: data is loaded and queried but not updated in place.\n\nTypical architecture layers are the source systems, a staging area, the warehouse itself, and **data marts** (smaller department-level subsets). A **metadata repository** stores definitions of sources, transformations and schema. Loads are usually **refresh**-based: full reloads or incremental updates. A common design choice is between an **enterprise warehouse** built first and dependent marts, and a **bottom-up** approach where marts are built first and later consolidated."
+  },
+  {
+   "title": "Dimensional Modelling and Schema Design",
+   "notes": "Dimensional modelling organises warehouse data for easy querying. A **fact table** holds numeric **measures** (sales amount, quantity) plus foreign keys to **dimension tables**, which hold descriptive attributes (product, store, time, customer).\n\nThe **star schema** has one fact table joined directly to denormalised dimensions. The **snowflake schema** normalises dimensions into sub-dimensions, saving space but adding joins. A **fact constellation** (galaxy schema) shares dimensions across several fact tables.\n\nImportant concepts:\n- **Grain**: the level of detail of a fact row, e.g. one row per product per store per day. Choosing the grain first is essential.\n- **Additive, semi-additive and non-additive measures**: sales amounts can be summed across all dimensions; account balances can be summed across branches but not across time; ratios such as percentages cannot be summed at all.\n- **Slowly changing dimensions (SCD)**: how attribute changes are tracked. Type 1 overwrites the old value; Type 2 adds a new row with validity dates and a current flag; Type 3 keeps a previous-value column.\n\nExample: a Nigerian retail chain could build a star schema with a Sales fact table (quantity, revenue) linked to Product, Store, Date and Customer dimensions, letting managers slice revenue by state and month."
+  },
+  {
+   "title": "ETL, Data Preprocessing and OLAP",
+   "notes": "**ETL** (Extract, Transform, Load) moves data from sources into the warehouse. Extraction pulls data from databases, files or logs; transformation cleans, standardises, deduplicates and derives values; loading writes into fact and dimension tables, often in bulk. Poor-quality source data must be handled here, because mining garbage produces garbage results.\n\n**Data preprocessing** steps include:\n- **Data cleaning**: filling missing values, smoothing noise, removing outliers and resolving inconsistencies.\n- **Data integration**: combining sources and resolving schema and value conflicts.\n- **Data transformation**: normalisation (e.g. min-max scaling to [0,1]), discretisation of continuous values into bins, and attribute construction.\n- **Data reduction**: sampling, dimensionality reduction and aggregation to shrink data volume while preserving information.\n\n**OLAP** (online analytical processing) supports interactive analysis of warehouse data. The core operation is the **data cube**, which lets users **roll up** (aggregate to a coarser level), **drill down** (finer detail), **slice and dice** (select on one or more dimensions), and **pivot** (rotate the view). Example: a telecom operator rolls monthly call revenue up from cell to region, then drills down into one region's districts."
+  },
+  {
+   "title": "Data Mining Tasks: Classification and Clustering",
+   "notes": "**Data mining** is the semi-automatic discovery of patterns in large data sets. Two core supervised and unsupervised tasks are classification and clustering.\n\n**Classification** predicts a discrete class label from labelled training data. Standard methods include **decision trees** (split on attributes that best separate classes, using measures such as information gain), **naive Bayes** (applies Bayes' theorem assuming attribute independence), **k-nearest neighbours** (assigns the majority class of the nearest training points) and neural networks. Models are evaluated on held-out data with **accuracy**, **precision**, **recall** and the **confusion matrix**; **overfitting** occurs when a model fits training noise and generalises poorly. Example: classifying loan applicants as low or high credit risk.\n\n**Clustering** is unsupervised: it groups similar objects without predefined labels. **k-means** iteratively assigns points to the nearest of k centroids and recomputes centroids until stable; **hierarchical clustering** builds a dendrogram by repeated merging or splitting. Distance measures such as Euclidean distance define similarity, and the choice of k or cut level affects results. Example: segmenting mobile subscribers by usage patterns."
+  },
+  {
+   "title": "Association Rule Mining and Pattern Evaluation",
+   "notes": "**Association rule mining** finds items that co-occur frequently in transactional data. For a rule X -> Y, **support** is the fraction of transactions containing both X and Y, and **confidence** is the fraction of transactions with X that also contain Y. The **Apriori** algorithm generates candidate itemsets level by level and prunes those whose subsets are not frequent, using the fact that any subset of a frequent itemset must also be frequent. **FP-growth** avoids candidate generation by building a frequent-pattern tree.\n\nRules are filtered with minimum support and minimum confidence thresholds. **Lift** compares observed confidence with the confidence expected if X and Y were independent, so lift above 1 indicates positive association. Strong rules can still be uninteresting if they are obvious or redundant, so **interestingness measures** and domain knowledge are applied.\n\nExample: a supermarket in Lagos might find that customers buying bread and butter often also buy milk, and use this to arrange shelves and design promotions. Association mining also underlies market-basket analysis in e-commerce recommendation systems."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a data warehouse means that data is organised around subjects such as customer or product rather than around applications?",
+   "options": [
+    "Integrated",
+    "Non-volatile",
+    "Time-variant",
+    "Subject-oriented"
+   ],
+   "answer": 3,
+   "why": "Subject orientation describes organising warehouse data around business subjects rather than around the applications that produced it."
+  },
+  {
+   "q": "In a star schema, what does the fact table primarily contain?",
+   "options": [
+    "Only the primary keys of every source system",
+    "Numeric measures and foreign keys to dimension tables",
+    "Metadata describing ETL transformations",
+    "Descriptive attributes such as product name and store city"
+   ],
+   "answer": 1,
+   "why": "A fact table stores numeric measures plus foreign keys that reference the surrounding dimension tables."
+  },
+  {
+   "q": "A bank stores account balances and wants to sum them across branches but not across months. What kind of measure is a balance?",
+   "options": [
+    "Semi-additive",
+    "Fully additive",
+    "Non-additive",
+    "Derived"
+   ],
+   "answer": 0,
+   "why": "Balances can be aggregated across some dimensions such as branch but not across time, which is the definition of a semi-additive measure."
+  },
+  {
+   "q": "Which OLAP operation aggregates data from a finer level, such as monthly figures, to a coarser level, such as yearly figures?",
+   "options": [
+    "Slice",
+    "Drill down",
+    "Roll up",
+    "Pivot"
+   ],
+   "answer": 2,
+   "why": "Rolling up moves to a coarser level of aggregation, the opposite of drilling down."
+  },
+  {
+   "q": "A classifier achieves very high accuracy on its training data but performs poorly on new, unseen data. What is this problem called?",
+   "options": [
+    "Data reduction",
+    "Discretisation",
+    "Underfitting",
+    "Overfitting"
+   ],
+   "answer": 3,
+   "why": "Overfitting is when a model captures noise in the training data and therefore generalises badly to new data."
+  },
+  {
+   "q": "In association rule mining, a rule X -> Y has support of 0.05 and confidence of 0.80. What does the confidence value mean?",
+   "options": [
+    "Eighty percent of transactions containing X also contain Y",
+    "The rule is true in eighty percent of the mined databases",
+    "Five percent of all transactions contain both X and Y",
+    "Eighty percent of all transactions contain Y"
+   ],
+   "answer": 0,
+   "why": "Confidence is the conditional fraction of transactions containing X that also contain Y."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

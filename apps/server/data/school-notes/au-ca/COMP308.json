@@ -1,0 +1,100 @@
+{
+ "code": "COMP308",
+ "school": "au-ca",
+ "title": "Java for Programmers",
+ "summary": "COMP308: Java for Programmers is a senior undergraduate course that builds on prior programming experience to develop fluency in modern Java, covering object-oriented design, the collections framework, generics, exceptions, file and stream I/O, concurrency basics, and unit testing. It matters because Java remains one of the most widely used languages in enterprise systems, Android development, and large-scale backend services, so these skills transfer directly to real software work.",
+ "keyTopics": [
+  {
+   "title": "Objects, Classes, and Encapsulation",
+   "notes": "Java is a **class-based object-oriented language**: every object is an instance of a class, which defines fields (state) and methods (behaviour). A class is a blueprint; an object is a concrete instance created with `new`.\n\n**Encapsulation** means hiding internal state behind access modifiers. `private` fields are visible only inside the class; `public` methods form the interface. Accessors (`getX`) and mutators (`setX`) let you validate changes rather than exposing raw fields.\n\n**Constructors** initialise objects and share the class name with no return type. **`this`** refers to the current object and resolves shadowed parameter names. **Overloading** means several methods share a name but differ in parameter lists; the compiler picks by signature.\n\n**Inheritance** (`extends`) lets a subclass reuse and specialise a superclass; `super` calls the parent constructor or method. **Polymorphism** means a superclass reference can hold a subclass object, and overridden methods dispatch at runtime. **`@Override`** asks the compiler to verify you are truly overriding.\n\nExample: a `BankAccount` class with a private `balance` field, a constructor setting it, and `deposit`/`withdraw` methods that reject negative amounts — the field cannot be corrupted from outside."
+  },
+  {
+   "title": "Interfaces, Abstract Classes, and Generics",
+   "notes": "An **interface** declares method signatures (and constants) that implementing classes must provide. Since Java 8 interfaces may also carry `default` and `static` methods. A class can implement many interfaces, which gives a form of multiple inheritance of type without the diamond problem of state.\n\nAn **abstract class** cannot be instantiated and may mix concrete and abstract methods; it is used when subclasses share code. Rule of thumb: use interfaces for capability contracts, abstract classes for partial implementations.\n\n**Generics** let classes and methods be parameterised by type, giving compile-time type safety and removing casts. `List<String> names = new ArrayList<>();` guarantees only strings are added. **Type parameters** are written `<T>`; **bounded** parameters like `<T extends Number>` restrict them. **Wildcards** (`? extends Number`, `? super Integer`) express covariance and contravariance in method arguments.\n\n**Type erasure** means generic type information is largely removed at runtime, so you cannot do `new T()` or test `instanceof List<String>`. This explains why generic arrays are awkward.\n\nExample: a generic `Pair<A, B>` class storing two values of independent types, reusable for a name-and-score pair or a coordinate pair without duplicating code."
+  },
+  {
+   "title": "Collections Framework and Algorithms",
+   "notes": "The **Java Collections Framework** is a unified set of interfaces and implementations for storing groups of objects. Core interfaces: `List` (ordered, indexed, allows duplicates), `Set` (no duplicates), `Map` (key-value pairs), and `Queue`/`Deque` (FIFO and double-ended access).\n\nCommon implementations: `ArrayList` (resizable array, fast random access, slow middle insertion), `LinkedList` (fast ends, slow indexing), `HashSet`/`HashMap` (average O(1) lookup via hashing), `TreeSet`/`TreeMap` (sorted, O(log n)), and `ArrayDeque` for stacks and queues.\n\n**Hashing** relies on `hashCode()` and `equals()` being consistent: equal objects must have equal hash codes. Override both together or map lookups fail.\n\n**Iteration**: the enhanced for-loop works on anything implementing `Iterable`. Removing during iteration requires the iterator's own `remove`, else you get `ConcurrentModificationException`.\n\n**Comparable** (`compareTo`) gives natural ordering; **Comparator** supplies external orderings, useful with `Collections.sort` or `List.sort`.\n\nExample: counting word frequencies in a text with a `HashMap<String, Integer>`, then sorting entries by count using a Comparator."
+  },
+  {
+   "title": "Exceptions and File I/O",
+   "notes": "**Exceptions** signal abnormal conditions. The hierarchy: `Throwable` splits into `Error` (serious JVM problems, generally not caught) and `Exception`. **Checked exceptions** (e.g. `IOException`) must be declared with `throws` or handled; **unchecked** ones (`RuntimeException` such as `NullPointerException`, `IllegalArgumentException`) need not be.\n\nUse `try`/`catch`/`finally`; `finally` runs regardless, ideal for cleanup. **Try-with-resources** (`try (BufferedReader r = ...)`) automatically closes anything implementing `AutoCloseable`, avoiding leaks. **Custom exceptions** extend `Exception` or `RuntimeException` to carry domain meaning.\n\n**File I/O** uses `java.nio.file` (`Path`, `Files`) and streams. `Files.readAllLines`, `Files.write`, and `Files.newBufferedReader` are concise. **Byte streams** (`InputStream`/`OutputStream`) handle raw bytes; **character streams** (`Reader`/`Writer`) handle text with encoding. Always specify a charset such as UTF-8 rather than relying on platform defaults.\n\n**Serialization** via `Serializable` converts objects to bytes, but is best used cautiously.\n\nExample: reading a CSV of student scores line by line with try-with-resources, splitting on commas, and writing a summary file, catching `IOException` and reporting a clear message."
+  },
+  {
+   "title": "Concurrency Basics and Unit Testing",
+   "notes": "A **thread** is an independent path of execution. Java threads can be created by extending `Thread` or, preferably, by implementing `Runnable` and passing it to a `Thread` or an `ExecutorService`.\n\n**Race conditions** occur when threads read and write shared mutable state without coordination. The **synchronized** keyword (on a method or block) enforces mutual exclusion via a monitor lock. **`volatile`** guarantees visibility of writes but not atomicity. **Atomic classes** (`AtomicInteger`) provide lock-free atomic operations.\n\nHigher-level tools: `ExecutorService` manages thread pools; `Future` retrieves results; `ConcurrentHashMap` and `BlockingQueue` support safe concurrent collections. **Deadlock** arises when threads wait on locks held by each other; consistent lock ordering prevents it.\n\n**Unit testing** with JUnit: annotate methods `@Test`, use assertions like `assertEquals`, and structure tests as arrange-act-assert. Tests should be isolated, fast, and deterministic. **Test-driven development** writes a failing test first, then code to pass it, then refactors.\n\nExample: a counter incremented by several threads; without `synchronized` or an atomic type the total is often short, and a JUnit test with many threads exposes the bug."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement about encapsulation in Java is correct?",
+   "options": [
+    "Private fields can be read directly by any class in the same package",
+    "Constructors must always be declared private",
+    "Overloading a method requires different return types",
+    "Public methods can expose controlled access to private fields"
+   ],
+   "answer": 3,
+   "why": "Encapsulation hides state behind private fields and exposes it through public methods that can validate access. Package-level access is not private, constructors are commonly public, and overloading depends on parameter lists, not return types."
+  },
+  {
+   "q": "A class implements two interfaces that both declare the same method signature. What must the class do?",
+   "options": [
+    "It must extend an abstract class instead",
+    "It must provide one implementation that satisfies both declarations",
+    "It cannot compile because Java forbids implementing two interfaces",
+    "It must rename the method in one interface"
+   ],
+   "answer": 1,
+   "why": "A single method implementation satisfies identical signatures from multiple interfaces, which is a normal use of interfaces. Java permits multiple interface implementation, and renaming is not possible in the interface contract."
+  },
+  {
+   "q": "Why can generic type information often not be used at runtime in Java?",
+   "options": [
+    "Generics are removed by type erasure, so runtime checks like instanceof List<String> are illegal",
+    "Generic classes cannot be instantiated with new at all",
+    "Generics only work with primitive types",
+    "The compiler converts all generics to Object arrays"
+   ],
+   "answer": 0,
+   "why": "Type erasure removes most generic type parameters at compile time, so runtime tests on parameterised types are not allowed. Generics work with reference types, and generic classes are instantiated normally."
+  },
+  {
+   "q": "You need fast average-case key lookup and do not require sorted order. Which implementation is most appropriate?",
+   "options": [
+    "LinkedList",
+    "HashMap",
+    "TreeMap",
+    "ArrayDeque"
+   ],
+   "answer": 1,
+   "why": "HashMap provides average constant-time lookup through hashing and does not maintain order. TreeMap is sorted with logarithmic operations, LinkedList is a list, and ArrayDeque is a queue structure."
+  },
+  {
+   "q": "Which construct guarantees that a file resource is closed even if an exception is thrown?",
+   "options": [
+    "Using a static initializer block",
+    "Catching RuntimeException only",
+    "Declaring the method throws IOException",
+    "A finally block that calls close, or try-with-resources"
+   ],
+   "answer": 3,
+   "why": "Try-with-resources automatically closes AutoCloseable resources, and a finally block can also ensure cleanup. Declaring throws only passes the problem upward, and catching only runtime exceptions does not close files."
+  },
+  {
+   "q": "Two threads increment a shared int field without synchronization. What is the likely result?",
+   "options": [
+    "The final value is always exactly correct because int increments are atomic",
+    "The program always throws ConcurrentModificationException",
+    "The compiler rejects the code at compile time",
+    "The final value may be less than expected due to a race condition"
+   ],
+   "answer": 3,
+   "why": "Incrementing an int is a read-modify-write sequence, so interleaving threads can lose updates unless synchronized or atomic types are used. The code compiles fine, and ConcurrentModificationException relates to collection iteration, not this case."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

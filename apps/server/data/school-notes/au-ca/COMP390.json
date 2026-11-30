@@ -1,0 +1,100 @@
+{
+ "code": "COMP390",
+ "school": "au-ca",
+ "title": "Computer Graphics",
+ "summary": "COMP390: Computer Graphics introduces the algorithms and mathematics behind generating and displaying 2D and 3D images on computers. It covers the graphics pipeline, geometric transformations, viewing and projection, rasterization and hidden-surface removal, illumination and shading models, and basic modelling techniques. The material matters because these concepts underpin games, animation, CAD, medical imaging, simulation and visualisation, and they connect linear algebra and programming to practical rendering problems.",
+ "keyTopics": [
+  {
+   "title": "The Graphics Pipeline and Raster Displays",
+   "notes": "Computer graphics turns a scene description (geometry, materials, lights, camera) into pixels. The standard model is a **pipeline** with stages: modelling and scene graph traversal, **vertex processing** (transformation, lighting), **primitive assembly**, **clipping**, **rasterization**, **fragment processing** (texturing, depth test, blending) and display. Raster displays store an image as a grid of pixels, each with colour values in a **framebuffer**; the **refresh rate** and **resolution** determine how the image is presented.\n\nKey ideas:\n- **Rasterization** converts continuous primitives (points, lines, triangles) into covered pixel fragments.\n- **Clipping** removes geometry outside the view volume before rasterization to save work.\n- **Double buffering** draws into a back buffer and swaps it to the front to avoid flicker.\n- **Anti-aliasing** reduces jagged edges by sampling coverage or blending neighbouring pixels.\n\nExample: a Nigerian mobile-game studio drawing a football pitch on a phone screen relies on rasterization of many triangles and on double buffering so the ball moves smoothly without tearing. Understanding the pipeline explains why adding many small triangles or large textures slows frame rate."
+  },
+  {
+   "title": "Geometric Transformations and Homogeneous Coordinates",
+   "notes": "Objects are placed in a scene using **affine transformations**: translation, rotation, scaling and shear. In 2D, a point (x, y) becomes (x, y, 1) in **homogeneous coordinates**, allowing translation to be written as a matrix multiply. A 3D point becomes (x, y, z, 1).\n\nStandard operations:\n- Translation by (tx, ty, tz): matrix with identity rotation and the translation in the last column.\n- Scaling by (sx, sy, sz): diagonal matrix.\n- Rotation about an axis: uses sine and cosine of the angle.\n\nTransformations compose by **matrix multiplication**, and order matters: applying rotation then translation differs from translation then rotation. The usual convention is that the rightmost matrix is applied first to a column vector. **Normals** transform differently from points (using the inverse-transpose) so lighting stays correct under non-uniform scaling.\n\nExample: a Lagos animation student rotating a character model 90 degrees about the y-axis then moving it 5 units along x uses T * R, not R * T; swapping the order moves the model along a different path."
+  },
+  {
+   "title": "Viewing, Projection and the Camera",
+   "notes": "The **camera** (viewing transformation) maps world coordinates into **eye coordinates**, with the camera at the origin looking down -z. A **view volume** (frustum) defines what is visible. **Projection** maps 3D to 2D:\n- **Orthographic (parallel) projection**: no perspective; parallel lines stay parallel; used in CAD and engineering drawings.\n- **Perspective projection**: distant objects appear smaller; defined by field of view, aspect ratio, near and far planes.\n\nThe perspective matrix divides by w, producing **perspective division**; the result is **normalized device coordinates** in [-1, 1]. Objects outside the frustum are clipped. The near plane must be positive to avoid division problems.\n\nExample: an architectural visualisation of a proposed Abuja estate uses perspective projection so near buildings look larger, matching how a person would see the site; a floor plan uses orthographic projection so measurements stay true. Choosing the wrong near/far planes causes **z-fighting** or lost depth precision."
+  },
+  {
+   "title": "Hidden-Surface Removal and Depth",
+   "notes": "When triangles overlap, the renderer must decide which is visible. The **painter's algorithm** draws back-to-front but fails with intersecting or cyclic geometry. **Depth buffering (z-buffer)** stores a depth per pixel; a fragment is written only if its depth is closer than the stored value. It is simple, works for most scenes and is standard in hardware, but costs memory and can suffer **z-fighting** when depths are nearly equal.\n\nOther approaches:\n- **Back-face culling** discards triangles facing away from the camera, roughly halving work for closed meshes.\n- **BSP trees** sort polygons for correct painter-style drawing.\n- **Warnock's algorithm** recursively subdivides screen regions.\n\nExample: rendering a crowded market scene in Kano with overlapping stalls, the z-buffer ensures a nearer stall hides the one behind it regardless of drawing order. Increasing depth precision (e.g. a 24-bit buffer) and tightening near/far planes reduces artifacts on distant objects."
+  },
+  {
+   "title": "Illumination, Shading and Texture Mapping",
+   "notes": "**Illumination models** compute colour from light and surface properties. The **Phong model** combines **ambient**, **diffuse** (Lambertian, proportional to the cosine of the angle between normal and light) and **specular** (highlight, using the reflection vector and a shininess exponent) terms. **Shading** applies this per vertex (**Gouraud**) or per fragment (**Phong shading**), with Phong shading giving smoother highlights.\n\n**Texture mapping** assigns an image to surface coordinates (u, v), adding detail without extra geometry. **Mipmaps** store pre-filtered smaller versions to reduce aliasing when textures are minified. **Bump and normal mapping** fake surface detail by perturbing normals.\n\nFormulas: diffuse = kd * max(0, N dot L); specular = ks * max(0, R dot V)^n, where N is normal, L light direction, V view direction, R reflection of L about N.\n\nExample: a game set in a Nigerian village can use a small polygon hut with a thatched-roof texture and normal map instead of modelling every straw, saving memory while looking detailed."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which stage of the graphics pipeline converts triangles into covered pixel fragments?",
+   "options": [
+    "Double buffering",
+    "Vertex processing",
+    "Rasterization",
+    "Clipping"
+   ],
+   "answer": 2,
+   "why": "Rasterization determines which pixels a primitive covers and generates fragments for them; clipping removes geometry outside the view volume before this stage."
+  },
+  {
+   "q": "Why are homogeneous coordinates used in computer graphics?",
+   "options": [
+    "They allow translation to be expressed as a matrix multiplication",
+    "They store colour values for each vertex",
+    "They eliminate the need for a depth buffer",
+    "They automatically anti-alias all lines"
+   ],
+   "answer": 0,
+   "why": "Adding a fourth coordinate lets translation, rotation and scaling all be represented as matrix multiplications, so transformations compose uniformly."
+  },
+  {
+   "q": "A point is rotated 90 degrees about the y-axis and then translated 5 units along x. If column vectors are used, which matrix order applies the rotation first?",
+   "options": [
+    "Rotation matrix plus translation matrix",
+    "Translation matrix times rotation matrix",
+    "Translation matrix minus rotation matrix",
+    "Rotation matrix times translation matrix"
+   ],
+   "answer": 1,
+   "why": "With column vectors the rightmost matrix acts first, so T * R rotates before translating; R * T would translate first."
+  },
+  {
+   "q": "Which projection makes distant objects appear smaller, as in a photograph?",
+   "options": [
+    "Parallel projection",
+    "Perspective projection",
+    "Isometric projection",
+    "Orthographic projection"
+   ],
+   "answer": 1,
+   "why": "Perspective projection divides by depth so farther objects project smaller; orthographic and parallel projections preserve size regardless of distance."
+  },
+  {
+   "q": "What is the main purpose of a depth buffer?",
+   "options": [
+    "To convert world coordinates into eye coordinates",
+    "To store texture coordinates for each vertex",
+    "To increase the display refresh rate",
+    "To decide which overlapping fragment is visible at each pixel"
+   ],
+   "answer": 3,
+   "why": "The z-buffer stores a depth per pixel and keeps the closest fragment, resolving hidden-surface visibility independent of drawing order."
+  },
+  {
+   "q": "In the Phong illumination model, which term produces a shiny highlight?",
+   "options": [
+    "Specular term",
+    "Diffuse term",
+    "Ambient term",
+    "Texture term"
+   ],
+   "answer": 0,
+   "why": "The specular term depends on the angle between the reflection vector and the view direction and uses a shininess exponent, creating highlights; diffuse and ambient terms do not."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

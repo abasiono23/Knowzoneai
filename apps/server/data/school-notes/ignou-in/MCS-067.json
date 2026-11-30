@@ -1,0 +1,100 @@
+{
+ "code": "MCS-067",
+ "school": "ignou-in",
+ "title": "Data Wrangling and Visualization",
+ "summary": "MCS-067 introduces the full data-wrangling and visualization pipeline: acquiring and cleaning messy data, reshaping and transforming it, and communicating findings through well-designed charts. It matters because real datasets are rarely analysis-ready, and sound cleaning plus honest visualization are prerequisites for any reliable data science result.",
+ "keyTopics": [
+  {
+   "title": "Data Acquisition and Sources",
+   "notes": "Data wrangling starts with getting data into a usable environment. Sources include **flat files** (CSV, TSV, JSON, XML), **relational databases** accessed with SQL, **web sources** scraped or pulled through APIs, and **spreadsheets** exported by organisations.\n\nKey concerns at this stage:\n- **File encoding and delimiters**: a CSV may use commas, tabs or semicolons; text may be UTF-8 or another encoding, and mismatches produce garbled characters.\n- **Schema and data types**: numbers may arrive as text, dates in several formats, and missing values as blanks, \"NA\", \"-\" or \"NULL\".\n- **APIs and rate limits**: programmatic access usually returns JSON, and requests must respect quotas.\n\nExample: a Nigerian health ministry exports monthly clinic attendance as CSV, but some states use semicolons and store dates as DD/MM/YYYY while others use YYYY-MM-DD. Before any analysis you must standardise delimiters and parse dates consistently, otherwise records silently fail to load or sort incorrectly. Good acquisition practice records the source, extraction date and any transformations so results are reproducible."
+  },
+  {
+   "title": "Data Cleaning and Quality",
+   "notes": "**Data cleaning** handles the defects that make analysis unreliable. Standard categories are **missing values**, **duplicates**, **outliers**, **inconsistent formats** and **invalid values**.\n\nApproaches to missing data:\n- **Deletion**: drop rows or columns when loss is small and random.\n- **Imputation**: fill with mean, median, mode, or model-based estimates; median is safer with skewed data.\n- **Flagging**: keep a missing-indicator column so the pattern of absence is analysable.\n\nDuplicates are detected on key columns or full-row comparison and removed after review. Outliers are not automatically errors: check them against domain rules before deleting. **Validation rules** catch impossible values, such as a negative age or a height of 300 cm.\n\nExample: a Lagos retail chain's customer file lists \"Lagos\", \"lagos\" and \"LAG\" as three cities. Standardising case and trimming whitespace collapses them into one category, changing counts and averages. Cleaning decisions should be documented, because imputation and deletion both bias results if applied carelessly."
+  },
+  {
+   "title": "Data Transformation and Reshaping",
+   "notes": "Transformation converts clean data into analysis-ready form. Core operations include **filtering** rows, **selecting and renaming** columns, **deriving new variables**, **aggregation** (group-by and summarise), and **joining** tables.\n\nReshaping concerns layout:\n- **Wide format**: one row per subject, a column per measurement occasion or variable.\n- **Long format**: one row per subject-occasion pair, with a variable-name column and a value column.\n- **Pivoting** converts between the two; many plotting and modelling tools expect long format.\n\nJoins combine tables on a key: **inner** keeps matches only, **left** keeps all left rows, **outer** keeps everything. Mismatched keys, such as trailing spaces or differing ID formats, silently drop records.\n\nExample: a Kenyan agricultural survey stores maize yield for 2021, 2022 and 2023 in three columns. Pivoting to long format gives columns farmer, year and yield, which lets you plot yield trends by year and region with a single grouped chart. Always verify row counts before and after a join to catch unexpected losses."
+  },
+  {
+   "title": "Exploratory Analysis and Visualization Design",
+   "notes": "**Exploratory data analysis (EDA)** summarises data before formal modelling: distributions, central tendency, spread, and relationships between variables. Summary statistics include mean, median, standard deviation and interquartile range; **correlation** measures linear association but not causation.\n\nVisualization design follows the data type and the question:\n- **Bar charts** compare categories; **histograms** show one variable's distribution.\n- **Line charts** show change over time; **scatter plots** show relationships between two numeric variables.\n- **Box plots** compare distributions across groups and reveal outliers.\n\nPrinciples: label axes and units, start bar charts at zero, avoid misleading truncated axes, use colour purposefully, and prefer clarity over decoration. Choose the chart before the tool.\n\nExample: plotting average monthly rainfall across Nigerian states as a bar chart ordered by value makes regional patterns immediately visible, whereas an unordered pie chart with 36 slices communicates almost nothing. EDA often reveals data problems, such as a spike caused by a unit error, before they reach a model."
+  },
+  {
+   "title": "Visualization Tools and Communicating Results",
+   "notes": "This topic covers producing and presenting charts with common tools and telling a coherent data story. Typical environments are spreadsheet charting, Python libraries such as **matplotlib** and **seaborn**, and R's **ggplot2**, all following a grammar-of-graphics idea: data, aesthetic mappings, geometric objects, and scales.\n\nPractical workflow:\n- Prepare a tidy dataset, then map variables to x, y, colour or size.\n- Add layers for geoms, labels, titles and annotations.\n- Export at suitable resolution and format for reports or slides.\n\nGood communication means one clear message per chart, a descriptive title stating the finding, minimal clutter, and consistent scales when comparing panels. **Dashboards** combine several views for monitoring, while reports pair charts with short interpretive text.\n\nExample: a Ghanaian NGO studying clinic wait times could show a box plot by region with a reference line at the national median, letting viewers see which regions exceed the target at a glance. Always state the data source and period so audiences can judge the evidence."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A CSV file from a state office uses semicolons as separators and stores dates as DD/MM/YYYY. What is the most appropriate first step before analysis?",
+   "options": [
+    "Average the date column",
+    "Delete all rows containing dates",
+    "Convert every column to text",
+    "Standardise the delimiter and parse dates into one consistent format"
+   ],
+   "answer": 3,
+   "why": "Delimiter and date-format inconsistencies must be resolved at acquisition so records load correctly and sort chronologically. Deleting rows or averaging dates destroys information."
+  },
+  {
+   "q": "A column of household incomes is strongly right-skewed with several missing entries. Which imputation choice is generally most appropriate?",
+   "options": [
+    "Delete the entire dataset",
+    "Fill with zero",
+    "Fill with the maximum income",
+    "Fill with the median income"
+   ],
+   "answer": 3,
+   "why": "The median is robust to skew and extreme values, so it represents a typical household better than the mean or maximum. Zero would wrongly imply no income, and discarding the whole dataset is excessive."
+  },
+  {
+   "q": "A dataset has one row per farmer with separate columns for yield in 2021, 2022 and 2023. You want a single chart of yield trend by year. What reshaping is needed?",
+   "options": [
+    "Pivot from long to wide format",
+    "Pivot from wide to long format with year and yield columns",
+    "Remove the year information",
+    "Join the table to itself"
+   ],
+   "answer": 1,
+   "why": "Long format places year in one column and yield in another, which grouped plotting tools require for a trend chart. Widening would spread values further, and self-joining does not restructure the layout."
+  },
+  {
+   "q": "You left-join a customer table to an orders table on customer ID. What does the result contain?",
+   "options": [
+    "Every possible combination of customers and orders",
+    "All customer rows, with order data where matches exist and missing values otherwise",
+    "Only orders that match a customer",
+    "Only customers who placed at least one order"
+   ],
+   "answer": 1,
+   "why": "A left join preserves every row of the left table and attaches matching right-table values, leaving gaps where no match exists. Keeping only matches describes an inner join, and all combinations describes a cross join."
+  },
+  {
+   "q": "Which chart is most suitable for comparing average monthly rainfall across 36 states?",
+   "options": [
+    "A line chart of a single state over time",
+    "A pie chart with 36 slices",
+    "A bar chart ordered by value",
+    "A scatter plot of two numeric variables"
+   ],
+   "answer": 2,
+   "why": "A bar chart compares many categories clearly, and ordering by value makes regional patterns visible. A 36-slice pie chart is hard to read, and scatter and line charts answer different questions."
+  },
+  {
+   "q": "A scatter plot shows a strong positive correlation between two variables. What can you correctly conclude?",
+   "options": [
+    "The relationship must be non-linear",
+    "The data contain no outliers",
+    "One variable definitely causes the other",
+    "The variables are linearly associated, but causation is not established"
+   ],
+   "answer": 3,
+   "why": "Correlation measures linear association only and says nothing about cause and effect. It also cannot rule out non-linearity elsewhere or guarantee the absence of outliers."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

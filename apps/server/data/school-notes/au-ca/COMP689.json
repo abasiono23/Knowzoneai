@@ -1,0 +1,100 @@
+{
+ "code": "COMP689",
+ "school": "au-ca",
+ "title": "Advanced Distributed Systems",
+ "summary": "COMP689 examines the principles and engineering practice behind large-scale distributed systems: how independent computers coordinate over unreliable networks to provide scalable, fault-tolerant services. It covers system models, replication and consensus, distributed transactions, scalability and partitioning, and modern architectures such as cloud and edge systems. The material matters because nearly all modern software runs across many machines, and graduate engineers must reason rigorously about partial failure, concurrency and consistency trade-offs.",
+ "keyTopics": [
+  {
+   "title": "System Models, Failure and Time",
+   "notes": "Distributed systems are collections of autonomous computers that communicate only by message passing and share no memory or global clock. Because networks delay, drop and reorder messages, the system is **asynchronous** unless timing bounds are assumed. Two classic models matter:\n\n- **Synchronous model**: known bounds on message delay and process speed; algorithms can use timeouts reliably.\n- **Asynchronous model**: no timing bounds; a slow process is indistinguishable from a crashed one.\n\nFailures are classified as **crash-stop**, **crash-recovery** (process may restart and lose volatile state), **omission** (messages lost) and **Byzantine** (arbitrary or malicious behaviour). A key impossibility result is the **FLP theorem**: in a fully asynchronous system with even one crash failure, no deterministic algorithm can guarantee consensus.\n\n**Logical clocks** (Lamport timestamps, vector clocks) order events without physical time. Lamport's rule: each process increments its counter on local events and on receive sets it to max(local, received) + 1. Vector clocks capture causality: event a happens-before b iff every component of a's vector is less than or equal to b's and at least one is strictly less.\n\nExample: a Lagos-based payment switch replicating balances to a Kano data centre cannot rely on wall-clock timestamps to order transfers, since clocks drift; vector clocks or a consensus service give a defensible order."
+  },
+  {
+   "title": "Replication and Consensus",
+   "notes": "**Replication** keeps copies of state on several nodes to improve availability and durability and to serve reads locally. The central problem is keeping copies consistent under concurrent updates and failures.\n\nConsistency models range from **linearizability** (every operation appears to take effect atomically at a single point between its invocation and response) through **sequential consistency** to **eventual consistency** (replicas converge if updates stop). Strong models simplify programming but cost latency; weak models scale but push complexity to applications.\n\n**Consensus** is agreement by a set of processes on a single value despite crashes. It underlies replicated state machines: if all replicas apply the same commands in the same order, they stay identical. **Paxos** and **Raft** are the standard crash-fault-tolerant protocols. Raft elects a leader by majority vote, and the leader replicates a log; an entry commits once stored on a majority. Majority quorums mean a cluster of 2f+1 nodes tolerates f failures.\n\n**CAP** states that a distributed data store cannot simultaneously guarantee consistency, availability and partition tolerance; since partitions happen, systems choose between consistency and availability during a partition. **PACELC** extends this: else (no partition), trade latency against consistency.\n\nExample: a Nigerian fintech running three replicas across Lagos, Abuja and Port Harcourt uses Raft so that a leader failure causes a brief election rather than lost transactions."
+  },
+  {
+   "title": "Distributed Transactions and Concurrency Control",
+   "notes": "A **transaction** groups operations that must appear atomic, isolated and durable. In a distributed setting, a transaction may touch data at several sites, so we need an atomic commit protocol and distributed concurrency control.\n\n**Two-phase commit (2PC)** works in two rounds: a coordinator asks participants to prepare (vote), and if all vote yes it sends commit, otherwise abort. 2PC is atomic but **blocking**: if the coordinator crashes after participants prepare, they hold locks until recovery. **Three-phase commit** reduces blocking under synchronous assumptions but adds latency and still fails under partitions.\n\nConcurrency control options:\n\n- **Two-phase locking (2PL)**: acquire locks before releasing any; guarantees serializability but risks deadlock.\n- **Optimistic concurrency control**: validate at commit; good when conflicts are rare.\n- **Timestamp ordering**: order transactions by timestamp, aborting those that would violate order.\n\n**Distributed deadlock** is detected via wait-for graphs assembled across sites or prevented by global ordering of resources.\n\nModern systems often use **sagas**: a long-lived transaction is a sequence of local transactions with compensating actions for rollback, trading isolation for availability.\n\nExample: booking a flight and a hotel in one trip. A saga reserves the flight, reserves the hotel, and if the hotel fails, compensates by cancelling the flight reservation."
+  },
+  {
+   "title": "Scalability, Partitioning and Distributed Storage",
+   "notes": "**Scalability** is the ability to handle growth in load by adding resources. **Vertical scaling** (bigger machine) is simple but bounded; **horizontal scaling** (more machines) is preferred but introduces coordination. **Amdahl's law** bounds speedup: with fraction p parallelizable, speedup is at most 1 / ((1 - p) + p/N), so serial work limits gains.\n\n**Partitioning (sharding)** splits data across nodes. **Range partitioning** keeps ordered keys together but can create hotspots; **hash partitioning** spreads load evenly but breaks range scans. **Consistent hashing** places nodes and keys on a ring so adding a node moves only a fraction of keys, which is essential for elastic caches and stores.\n\n**Replication plus partitioning** gives both durability and throughput. Reads can be served from followers, but stale reads appear unless read-your-writes or monotonic-read guarantees are enforced. **Quorum** reads and writes (R + W > N) ensure overlap, giving strong consistency in quorum-based stores.\n\n**Distributed file systems** (e.g. GFS/HDFS style) split files into large blocks, replicate blocks, and keep metadata on a master. **MapReduce** processes data where it lives: map emits key-value pairs, shuffle groups by key, reduce aggregates.\n\nExample: a Nigerian telecom storing call detail records partitions by subscriber ID hash across nodes, replicating each partition three times so a node loss does not lose billing data."
+  },
+  {
+   "title": "Modern Architectures: Cloud, Microservices and Edge",
+   "notes": "Contemporary distributed systems are built from loosely coupled services deployed on elastic infrastructure.\n\n**Microservices** decompose an application into independently deployable services communicating over the network (RPC or messaging). Benefits include independent scaling and team autonomy; costs include network latency, partial failure, and operational complexity. Patterns such as **circuit breakers**, **bulkheads**, **retries with backoff and jitter**, and **idempotency keys** make services resilient. **Service discovery** and **API gateways** route traffic; **observability** (logs, metrics, distributed tracing) is required to debug cross-service flows.\n\n**Cloud computing** offers virtual machines, containers and serverless functions with pay-per-use pricing. Key concerns are **elasticity**, multi-tenancy isolation, and consistency of managed storage services. **Containers and orchestration** (e.g. Kubernetes-style schedulers) automate placement and restart, but scheduling itself is a distributed consensus problem.\n\n**Edge computing** pushes computation near users to cut latency; it introduces weak connectivity and geo-distribution, so replication and conflict resolution (e.g. CRDTs, last-writer-wins with care) become central.\n\nExample: a pan-African e-commerce platform runs checkout as a microservice with a circuit breaker so that a slow payment provider does not exhaust threads and take down browsing; it caches product catalogues at edge nodes in Nairobi and Lagos to reduce latency."
+  }
+ ],
+ "practice": [
+  {
+   "q": "According to the FLP result, what is impossible in a fully asynchronous distributed system?",
+   "options": [
+    "Sending messages between processes",
+    "Replicating data on more than one node",
+    "Guaranteeing deterministic consensus with even one crash failure",
+    "Using logical clocks to order events"
+   ],
+   "answer": 2,
+   "why": "FLP shows no deterministic algorithm can guarantee consensus in a fully asynchronous system with a single crash failure; the other activities remain possible."
+  },
+  {
+   "q": "A Raft cluster must tolerate two node failures. What is the minimum cluster size?",
+   "options": [
+    "4",
+    "7",
+    "3",
+    "5"
+   ],
+   "answer": 3,
+   "why": "Tolerating f failures needs 2f+1 nodes, so f = 2 requires five nodes; three tolerates one and four gives no extra fault tolerance over three."
+  },
+  {
+   "q": "In two-phase commit, why is the protocol described as blocking?",
+   "options": [
+    "Participants can commit independently without the coordinator",
+    "Participants must wait for a coordinator decision after voting yes and may hold locks if the coordinator crashes",
+    "Messages are always delayed by the network",
+    "The coordinator must encrypt all votes"
+   ],
+   "answer": 1,
+   "why": "After a yes vote, participants cannot unilaterally decide and may hold locks until the coordinator recovers, which is the blocking problem; the other statements are false."
+  },
+  {
+   "q": "Which consistency model requires every operation to appear to take effect atomically at a single instant between invocation and response?",
+   "options": [
+    "Eventual consistency",
+    "Read-your-writes consistency",
+    "Linearizability",
+    "Causal consistency"
+   ],
+   "answer": 2,
+   "why": "Linearizability is the strong single-instant atomicity guarantee; eventual consistency only promises convergence and the others are weaker session or causal guarantees."
+  },
+  {
+   "q": "A store uses N = 3 replicas. Which read and write quorum pair guarantees overlap and thus strong consistency?",
+   "options": [
+    "W = 2, R = 2",
+    "W = 1, R = 1",
+    "W = 3, R = 0",
+    "W = 1, R = 2"
+   ],
+   "answer": 0,
+   "why": "Overlap requires R + W > N; only 2 + 2 = 4 exceeds 3, while the other pairs sum to 2 or 3 and can miss the latest write."
+  },
+  {
+   "q": "A team splits a product catalogue by hashing product IDs across nodes and later adds a node. Why is consistent hashing preferred over simple modulo hashing?",
+   "options": [
+    "It moves only a small fraction of keys when a node is added",
+    "It encrypts keys before storage",
+    "It removes the need for replication",
+    "It guarantees linearizable reads"
+   ],
+   "answer": 0,
+   "why": "Consistent hashing places keys on a ring so only keys adjacent to the new node move, whereas modulo hashing remaps most keys; it does not provide encryption, replication or strong consistency by itself."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

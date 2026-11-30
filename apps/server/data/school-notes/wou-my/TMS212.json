@@ -1,0 +1,100 @@
+{
+ "code": "TMS212",
+ "school": "wou-my",
+ "title": "Single Board Computer System in Automation",
+ "summary": "This course introduces the single board computer (SBC) as the control and computing element in automation systems, covering its hardware architecture, operating system and programming environment, and the interfacing methods used to connect it to sensors and actuators. It then develops the practical skills of reading inputs, driving outputs, communicating over industrial buses and networks, and building small embedded control applications. The course matters because SBCs such as the Raspberry Pi and BeagleBone give low-cost, flexible computing power for automation in manufacturing, agriculture, energy and laboratory settings, which is directly relevant to mechatronic system design.",
+ "keyTopics": [
+  {
+   "title": "Single Board Computer Architecture and Selection",
+   "notes": "A **single board computer (SBC)** is a complete computer built on one printed circuit board: processor, memory, storage interface, power regulation and input/output connectors are all present, so it runs an operating system without extra boards. Typical SBCs use an **SoC (system on chip)** that combines a CPU with a GPU and peripheral controllers, plus **RAM**, a microSD or eMMC boot device, USB, Ethernet, HDMI and a **GPIO header** exposing general-purpose pins.\n\nKey selection criteria for automation:\n\n- CPU performance and architecture (ARM Cortex-A is common), RAM size and storage endurance.\n- Real-time capability: a general-purpose OS gives soft real time only; hard timing needs a microcontroller or a real-time co-processor.\n- I/O count and voltage levels (usually 3.3 V logic, not 5 V tolerant).\n- Communication interfaces: UART, I2C, SPI, USB, Ethernet, sometimes CAN.\n- Power consumption, operating temperature and long-term availability.\n\n**Example:** a small palm-oil processing plant in southern Nigeria might use a Raspberry Pi to log temperatures and control a motor starter, because it is cheap and well supported, while a separate microcontroller handles the fast motor pulses.\n\nAn SBC differs from a **microcontroller** board: the SBC runs a full OS with files, networking and multiple processes, while a microcontroller runs one bare-metal or RTOS program with deterministic timing."
+  },
+  {
+   "title": "Operating Systems and Programming Environments",
+   "notes": "Most automation SBCs run **Linux** (for example Raspberry Pi OS or a Debian derivative), because it is free, supports many drivers and allows remote access. The OS manages processes, files, memory and devices; device access happens through **device files** such as /dev/i2c-1 or libraries that wrap them. For automation, the OS must boot reliably, survive power cuts (read-only root filesystem or a UPS), and start the control program automatically via a **systemd service**.\n\nThe main programming options are:\n\n- **Python** with libraries such as RPi.GPIO, gpiozero, smbus and pyserial: fast to develop, good for logging and logic.\n- **C/C++** with WiringPi-style or kernel interfaces: faster and closer to hardware.\n- **Node-RED or block-based tools** for quick dashboards and data flows.\n- **PLC-style environments** (for example OpenPLC) that mimic ladder logic on the SBC.\n\nA control program usually follows a **supervisory loop**: read inputs, compute, write outputs, log, repeat, with a fixed delay to give a predictable scan time. Because Linux is not deterministic, timing-critical tasks are pushed to hardware timers or a microcontroller.\n\n**Example:** a Nigerian university laboratory monitoring a solar-powered water pump can run a Python script on a Raspberry Pi that reads a flow sensor every second, logs to a CSV file, and switches a relay when the tank is full, started automatically at boot."
+  },
+  {
+   "title": "GPIO Interfacing: Digital Inputs and Outputs",
+   "notes": "**GPIO (general-purpose input/output)** pins are digital lines the program can set high or low or read. On a 3.3 V SBC, a high output is about 3.3 V and a low is near 0 V. Each pin has a current limit (often around 16 mA per pin), so it cannot drive a motor or lamp directly; it drives a **transistor, MOSFET or relay driver** instead.\n\nCore interfacing rules:\n\n- **Outputs:** use a current-limiting resistor for an LED; use a flyback diode across a relay or solenoid coil to absorb the inductive kick.\n- **Inputs:** never apply more than 3.3 V; use a resistor divider or level shifter for 5 V or 24 V industrial signals.\n- **Pull-up/pull-down resistors** define a pin's state when a switch is open, preventing floating inputs.\n- **Debouncing** (software delay or RC filter) removes contact bounce from mechanical switches.\n- **Isolation** with optocouplers protects the SBC from industrial voltages and earth loops.\n\nGPIO numbering schemes differ: **BCM** numbers refer to the SoC channel, **board** numbers refer to physical pin position, and mixing them causes wiring errors.\n\n**Example:** a bottling line in an African beverage plant uses a photoelectric sensor wired through an optocoupler to a GPIO input to count bottles, and a GPIO output through a MOSFET to switch a 24 V solenoid valve; the flyback diode protects the board when the valve closes."
+  },
+  {
+   "title": "Sensor and Actuator Interfacing with Buses",
+   "notes": "Beyond simple digital pins, SBCs connect to sensors and actuators through **serial buses** and **analog-to-digital conversion**.\n\n- **I2C** uses two wires (SDA data, SCL clock) and addresses many devices on one bus; each device has a 7-bit address. It suits slow sensors such as temperature and humidity. Pull-up resistors are required.\n- **SPI** uses four wires (MOSI, MISO, SCLK, CS) and is faster, used for displays, ADCs and SD cards.\n- **UART** is asynchronous serial (TX, RX) at a set baud rate, used for GPS modules, modems and communication with microcontrollers.\n- **ADC**: most SBCs have no analog input, so an external ADC (often over I2C or SPI) converts 0-3.3 V or 0-5 V sensor signals into digital counts. Resolution follows counts = 2^n, so a 12-bit ADC gives 4096 levels.\n- **Actuators** are driven through relays, MOSFETs or motor driver boards; **PWM (pulse-width modulation)** sets motor speed or LED brightness by varying duty cycle, and **servo** control uses a 50 Hz pulse of 1-2 ms width.\n\n**Example:** a greenhouse in Kenya uses an I2C temperature/humidity sensor and an SPI display on one Raspberry Pi, with a relay bank switching irrigation pumps and fans according to soil-moisture readings."
+  },
+  {
+   "title": "Industrial Communication, Networking and Control Applications",
+   "notes": "Automation systems rarely work alone, so the SBC must communicate with other devices. **Fieldbus and industrial Ethernet** protocols link controllers, sensors and drives:\n\n- **Modbus RTU** over RS-485 and **Modbus TCP** over Ethernet are simple, widely supported and common in African water, power and process plants.\n- **CAN bus** is used in vehicles and mobile machinery.\n- **MQTT** is a lightweight publish/subscribe protocol for sending sensor data to a broker and dashboards over Wi-Fi or mobile networks.\n- **OPC UA** provides structured, secure data exchange between plant systems.\n\nAn SBC can act as a **gateway**: it reads Modbus registers from a PLC, converts them, and publishes them via MQTT to a cloud dashboard. Security matters: change default passwords, use firewalls, and isolate the control network from the internet.\n\nA complete small application combines sensing, logic, actuation and communication, for example a **supervisory control** loop with alarms and data logging. Reliability features include watchdog timers, graceful shutdown on power loss, and local buffering of data when the network fails.\n\n**Example:** a solar mini-grid in rural Tanzania uses a Raspberry Pi to read inverter data over Modbus, publish it by MQTT to a monitoring server, and switch load relays when battery voltage falls below a threshold."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which feature best distinguishes a single board computer from a typical microcontroller board?",
+   "options": [
+    "It can only be programmed in assembly language",
+    "It cannot connect to any sensors",
+    "It runs a full operating system with files and networking",
+    "It has no general-purpose input/output pins"
+   ],
+   "answer": 2,
+   "why": "An SBC runs a complete OS managing processes and files, while a microcontroller typically runs a single bare-metal or RTOS program."
+  },
+  {
+   "q": "Why is a flyback diode placed across a relay coil driven by an SBC output?",
+   "options": [
+    "To absorb the inductive voltage spike when the coil switches off",
+    "To increase the coil current",
+    "To debounce a mechanical switch",
+    "To convert the digital output to an analog signal"
+   ],
+   "answer": 0,
+   "why": "An inductive coil produces a large voltage spike when current is interrupted, and the diode provides a safe path that protects the driving transistor and board."
+  },
+  {
+   "q": "A 12-bit ADC converts a sensor voltage into digital counts. How many discrete levels can it represent?",
+   "options": [
+    "1024",
+    "65536",
+    "12",
+    "4096"
+   ],
+   "answer": 3,
+   "why": "Resolution follows counts = 2^n, so a 12-bit converter gives 2^12 = 4096 levels."
+  },
+  {
+   "q": "Which bus uses only two wires, SDA and SCL, and addresses multiple devices on the same bus?",
+   "options": [
+    "SPI",
+    "I2C",
+    "CAN",
+    "UART"
+   ],
+   "answer": 1,
+   "why": "I2C is a two-wire bus with clock and data lines, and each device has its own address so several can share it."
+  },
+  {
+   "q": "An SBC GPIO pin is rated for about 16 mA, but a 24 V solenoid valve must be switched. What is the correct approach?",
+   "options": [
+    "Remove the pull-up resistor to raise the current",
+    "Use a transistor or relay driver with a flyback diode and isolation",
+    "Apply 24 V directly to the GPIO input",
+    "Connect the solenoid directly to the GPIO pin"
+   ],
+   "answer": 1,
+   "why": "The pin cannot supply the valve current or voltage, so a driver stage with protection and isolation is needed."
+  },
+  {
+   "q": "A plant wants an SBC to read registers from a PLC and publish the values to a remote dashboard. Which combination of protocols fits this gateway role?",
+   "options": [
+    "I2C to read the PLC and GPIO to publish the data",
+    "Modbus to read the PLC and MQTT to publish the data",
+    "UART to read the PLC and PWM to publish the data",
+    "SPI to read the PLC and HDMI to publish the data"
+   ],
+   "answer": 1,
+   "why": "Modbus is a standard field protocol for reading PLC data, and MQTT is a lightweight publish/subscribe protocol suited to sending data to a remote broker and dashboard."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

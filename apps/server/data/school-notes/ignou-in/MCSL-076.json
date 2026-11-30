@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-076",
+ "school": "ignou-in",
+ "title": "Deep Learning Lab",
+ "summary": "This lab course gives hands-on practice in building, training and evaluating deep neural networks using standard Python frameworks. Students implement feedforward networks, convolutional and recurrent models, regularisation and transfer learning, and complete an end-to-end deep learning project. It matters because deep learning underpins modern data science and AI applications, and practical implementation skill is essential for turning theory into working models.",
+ "keyTopics": [
+  {
+   "title": "Setting Up the Deep Learning Environment",
+   "notes": "Deep learning labs need a reproducible Python environment. The standard stack is **Python** with **NumPy** for arrays, **pandas** for tabular data, **Matplotlib** for plots, and a deep learning framework such as **TensorFlow/Keras** or **PyTorch**. Install packages in a virtual environment (venv or conda) so versions do not clash.\n\nKey practical points:\n- Check for a **GPU** with `nvidia-smi`; frameworks use CUDA to speed up matrix operations.\n- Fix **random seeds** (e.g. `numpy.random.seed`, `tensorflow.random.set_seed`) so results are reproducible.\n- Split data into **training, validation and test** sets before any tuning; the test set is touched only once at the end.\n- Normalise inputs (e.g. scale pixel values to 0-1) because large unnormalised inputs slow or destabilise training.\n\n**Example:** a student in Lagos building a crop-disease classifier loads leaf images with Keras `image_dataset_from_directory`, resizes them to 224x224, rescales pixel values by 1/255, and holds out 20% of images as a validation set before training."
+  },
+  {
+   "title": "Building and Training Feedforward Networks",
+   "notes": "A **feedforward neural network** stacks **dense (fully connected) layers**. Each neuron computes z = Wx + b followed by a non-linear **activation** such as ReLU: f(z) = max(0, z). Without non-linearity, stacked layers collapse into one linear map.\n\nTraining uses **backpropagation** and **gradient descent**:\n- Compute the **loss** (e.g. categorical cross-entropy for classification, mean squared error for regression).\n- Backpropagate gradients of the loss with respect to every weight.\n- Update weights: W = W - learning_rate * dW, usually with an optimiser such as **Adam** or SGD with momentum.\n\nIn Keras the workflow is `model = Sequential([...])`, then `model.compile(optimizer, loss, metrics)`, then `model.fit(X_train, y_train, epochs, validation_data)`.\n\n**Example:** predicting whether a loan applicant will default from tabular features uses a small network: an input dense layer of 64 ReLU units, a 32-unit hidden layer, and a single sigmoid output giving default probability. Training curves of loss versus epoch reveal **underfitting** (both losses high) or **overfitting** (training loss falls while validation loss rises)."
+  },
+  {
+   "title": "Convolutional Neural Networks for Images",
+   "notes": "**Convolutional neural networks (CNNs)** exploit spatial structure in images. A **convolution layer** slides small learnable filters over the input, producing **feature maps**; this shares weights across positions, drastically reducing parameters compared with dense layers.\n\nCore components:\n- **Convolution**: filter size (e.g. 3x3), stride, and padding control output size.\n- **Pooling**: max-pooling downsamples feature maps, giving translation tolerance.\n- **Flatten/dense head**: converts feature maps into class scores.\n\nA typical small CNN: Conv(32, 3x3) -> ReLU -> MaxPool -> Conv(64, 3x3) -> ReLU -> MaxPool -> Flatten -> Dense(128) -> Dense(num_classes, softmax).\n\n**Data augmentation** (random flips, rotations, zooms) reduces overfitting on small datasets. **Transfer learning** reuses a pretrained backbone (e.g. MobileNet, ResNet) and retrains only the final layers.\n\n**Example:** classifying cassava leaf images into healthy or diseased classes. With only a few thousand images, a from-scratch CNN overfits; freezing a pretrained MobileNet backbone and training a new softmax head gives much better validation accuracy."
+  },
+  {
+   "title": "Recurrent Networks and Sequence Models",
+   "notes": "**Recurrent neural networks (RNNs)** process sequences by maintaining a **hidden state** updated at each time step: h_t = f(W_h h_(t-1) + W_x x_t + b). This lets the network use past inputs when predicting the current output.\n\nPlain RNNs suffer from **vanishing gradients** over long sequences. **LSTM** and **GRU** cells add gates that control what to remember and forget, making long-range learning practical.\n\nPractical patterns:\n- Shape sequence data as (batch, timesteps, features).\n- Use **padding and masking** for variable-length sequences.\n- For text, convert tokens to indices, then to **embeddings** before the recurrent layer.\n- For many-to-one tasks (sentiment), take the final hidden state; for many-to-many (tagging), take outputs at every step.\n\n**Example:** sentiment classification of customer reviews in English, French or Swahili: embed tokens, pass through an LSTM, and feed the last hidden state to a sigmoid output for positive/negative. Truncating or padding reviews to a fixed length (e.g. 200 tokens) keeps batches rectangular."
+  },
+  {
+   "title": "Regularisation, Evaluation and an End-to-End Project",
+   "notes": "Good lab practice means models that **generalise**, not just fit training data. Standard tools:\n- **Dropout**: randomly zero activations during training to prevent co-adaptation.\n- **Weight decay (L2)** and **early stopping** on validation loss.\n- **Batch normalisation** to stabilise and speed training.\n- **Class weighting** for imbalanced data.\n\nEvaluation must match the task: **accuracy** for balanced classes, **precision, recall and F1** for imbalanced ones, **confusion matrices** to see error patterns, and **ROC-AUC** for ranking. Always report results on the untouched test set.\n\nA complete lab project follows: define the problem, explore and clean data, build a baseline, train and tune with a validation set, evaluate on test data, and save the model (e.g. `model.save`) plus a short report of metrics and errors.\n\n**Example:** a model detecting malaria parasites in blood-smear images is evaluated with recall emphasised, because missing a positive case is costlier than a false alarm; the confusion matrix and per-class recall are reported alongside overall accuracy."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why is a non-linear activation such as ReLU needed between dense layers?",
+   "options": [
+    "It makes the network equivalent to a single linear layer",
+    "It guarantees the loss always decreases",
+    "Without it, stacked layers collapse into one linear transformation",
+    "It removes the need for a loss function"
+   ],
+   "answer": 2,
+   "why": "Composing linear maps gives another linear map, so non-linear activations are what let deep networks represent complex functions."
+  },
+  {
+   "q": "In Keras, which call actually updates the weights over the training data?",
+   "options": [
+    "model.summary",
+    "model.save",
+    "model.fit",
+    "model.compile"
+   ],
+   "answer": 2,
+   "why": "compile configures optimiser and loss, while fit runs the training loop that performs forward passes, backpropagation and weight updates."
+  },
+  {
+   "q": "A CNN uses 3x3 filters instead of dense connections mainly because:",
+   "options": [
+    "Filters always give higher accuracy than dense layers",
+    "Weight sharing across positions greatly reduces parameters and exploits spatial structure",
+    "Pooling layers require filters to exist",
+    "Dense layers cannot process images at all"
+   ],
+   "answer": 1,
+   "why": "Convolution reuses the same small filter at every position, cutting parameters and encoding locality, which suits image data."
+  },
+  {
+   "q": "Training loss keeps falling while validation loss rises. What is the best interpretation?",
+   "options": [
+    "The model is overfitting and regularisation or early stopping is needed",
+    "The learning rate is too small",
+    "The model is underfitting and needs more capacity",
+    "The test set was used during training"
+   ],
+   "answer": 0,
+   "why": "Diverging training and validation curves are the classic sign of overfitting, addressed with dropout, weight decay or early stopping."
+  },
+  {
+   "q": "Which architecture is most appropriate for classifying a variable-length sequence of words?",
+   "options": [
+    "A 3x3 convolution over the raw text characters only",
+    "A linear regression on word counts",
+    "An LSTM over token embeddings with padding and masking",
+    "A single dense layer on flattened one-hot vectors"
+   ],
+   "answer": 2,
+   "why": "Recurrent layers such as LSTMs model order and context across time steps, and padding with masking handles variable lengths."
+  },
+  {
+   "q": "For imbalanced medical image data where missing a positive case is costly, which metric should be emphasised?",
+   "options": [
+    "Number of parameters",
+    "Recall of the positive class",
+    "Training loss only",
+    "Overall accuracy"
+   ],
+   "answer": 1,
+   "why": "Recall measures the fraction of true positives found, which directly reflects the cost of missing positive cases in imbalanced data."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

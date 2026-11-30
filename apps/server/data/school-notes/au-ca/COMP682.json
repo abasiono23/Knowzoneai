@@ -1,0 +1,100 @@
+{
+ "code": "COMP682",
+ "school": "au-ca",
+ "title": "Data Mining",
+ "summary": "COMP682 introduces the core techniques of knowledge discovery from data: preparing and understanding data, then applying classification, association, clustering and evaluation methods to extract patterns that support decisions. It matters because organisations in Africa and worldwide now hold far more data than they can inspect manually, and graduates need both the mathematical foundations and the practical judgement to build models that generalise rather than merely fit.",
+ "keyTopics": [
+  {
+   "title": "Data Preprocessing and the KDD Process",
+   "notes": "Data mining is one step in the wider **Knowledge Discovery in Databases (KDD)** process: selecting data, cleaning it, transforming it, mining it, and interpreting and evaluating the results. Raw data is rarely ready for modelling.\n\nKey preprocessing tasks:\n\n- **Cleaning**: handle missing values (drop records, impute with mean/median/mode, or model the missingness), smooth noise, and remove duplicates.\n- **Integration**: combine sources, resolving schema conflicts and entity duplication.\n- **Transformation**: normalisation (min-max scaling to [0,1], z-score standardisation to mean 0 and standard deviation 1), discretisation of continuous attributes, and encoding of categorical values.\n- **Reduction**: dimensionality reduction (feature selection, principal component analysis) and numerosity reduction (sampling, aggregation).\n\nWhy it matters: distance-based and statistical methods are sensitive to scale and to noise. If one attribute ranges over millions (e.g. transaction amount in naira) and another over 0-1 (a flag), Euclidean distance will be dominated by the large-scale attribute unless data is normalised.\n\nExample: a Lagos-based retailer merging point-of-sale records with loyalty-card data must reconcile customer names spelled differently across systems and impute missing age fields before any segmentation is attempted."
+  },
+  {
+   "title": "Classification: Decision Trees, k-NN and Naive Bayes",
+   "notes": "**Classification** is supervised learning: a model is trained on labelled examples to assign new instances to discrete classes.\n\n- **Decision trees** recursively split data on the attribute that best separates classes, using measures such as information gain (based on entropy) or the Gini index. They are interpretable but prone to overfitting, controlled by pre-pruning (limits on depth, minimum samples per leaf) or post-pruning.\n- **k-nearest neighbours (k-NN)** assigns the majority class among the k closest training points. It is simple and non-parametric but sensitive to the choice of k, the distance metric and feature scaling, and it is computationally expensive at prediction time.\n- **Naive Bayes** applies Bayes' theorem assuming conditional independence of attributes given the class: P(C|X) proportional to P(C) * product of P(xi|C). The assumption is often violated yet the classifier performs well in practice, notably for text.\n\nEvaluation uses a **confusion matrix** (true/false positives and negatives), from which accuracy, precision = TP/(TP+FP), recall = TP/(TP+FN) and F1 = 2*precision*recall/(precision+recall) are computed. Accuracy alone misleads on imbalanced data, such as fraud detection where fraudulent transactions are rare.\n\nExample: a Kenyan microfinance lender can classify loan applicants as low or high default risk, but should judge the model by recall on the high-risk class rather than overall accuracy."
+  },
+  {
+   "title": "Association Rule Mining",
+   "notes": "**Association rule mining** finds co-occurrence patterns of the form X -> Y in transactional data, where X and Y are itemsets.\n\nTwo core measures:\n\n- **Support**: the fraction of transactions containing X and Y together. support(X -> Y) = count(X union Y) / N.\n- **Confidence**: the fraction of transactions containing X that also contain Y. confidence(X -> Y) = support(X union Y) / support(X).\n\n**Apriori** exploits the anti-monotone property that any superset of an infrequent itemset is also infrequent: it generates candidate itemsets level by level and prunes those whose subsets are not frequent. The **lift** measure, lift = confidence(X -> Y) / support(Y), corrects for items that are simply popular; lift above 1 indicates positive association beyond chance.\n\nA rule can have high confidence but low support, meaning it applies to very few cases, so both thresholds are set by the analyst.\n\nExample: supermarket basket data from a Nigerian chain might yield {bread, butter} -> {milk} with support 0.04 and confidence 0.65, informing shelf placement and bundle promotions. Rules are descriptive, not causal."
+  },
+  {
+   "title": "Clustering and Cluster Validity",
+   "notes": "**Clustering** is unsupervised: it groups objects so that within-cluster similarity is high and between-cluster similarity is low, with no labels given.\n\n- **k-means** partitions data into k clusters by iteratively assigning points to the nearest centroid and recomputing centroids to minimise the sum of squared distances. It is fast but requires k in advance, is sensitive to initialisation (hence k-means++), and assumes roughly spherical, similarly sized clusters.\n- **Hierarchical clustering** builds a dendrogram by repeated merging (agglomerative) or splitting, using linkage criteria such as single, complete or average linkage; it needs no preset k but is costlier on large data.\n- **DBSCAN** finds dense regions separated by low-density areas, discovering arbitrary shapes and labelling outliers as noise, but it is sensitive to its epsilon and minimum-points parameters.\n\n**Cluster validity** assesses quality: internal measures such as the silhouette coefficient compare cohesion and separation; external measures compare against known labels. Choosing k often uses the elbow method on within-cluster sum of squares.\n\nExample: a Ghanaian mobile-money provider could cluster subscribers by transaction frequency, average value and recency to design targeted products."
+  },
+  {
+   "title": "Model Evaluation, Overfitting and Imbalanced Data",
+   "notes": "A model must generalise to unseen data, so evaluation uses **holdout** splits (training and test sets) or **k-fold cross-validation**, where data is divided into k folds and each fold serves once as validation while the rest train the model.\n\n**Overfitting** occurs when a model captures noise in the training data: training error is low but test error is high. **Underfitting** is the opposite, with high error on both. The **bias-variance trade-off** describes this: simple models have high bias, complex models high variance, and the aim is to minimise total expected error.\n\nFor imbalanced classes, accuracy is misleading. A classifier that always predicts the majority class can be highly accurate yet useless. Remedies include resampling (oversampling the minority, undersampling the majority, or SMOTE), class-weighted costs, and evaluation with precision, recall, F1, and the **ROC curve** with area under the curve (AUC).\n\nExample: in a dataset where 1 percent of mobile-money transactions are fraudulent, predicting \"not fraud\" everywhere gives 99 percent accuracy but zero recall on fraud; the ROC curve and precision-recall trade-off reveal the true performance."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which preprocessing step is most directly needed before applying Euclidean-distance-based methods to attributes measured on very different scales?",
+   "options": [
+    "Increasing the number of records by sampling",
+    "Normalising or standardising the attributes",
+    "Removing all categorical attributes",
+    "Discretising the target class"
+   ],
+   "answer": 1,
+   "why": "Distance metrics are dominated by attributes with large numeric ranges, so scaling to a common range or standard deviation prevents one attribute from overwhelming the others."
+  },
+  {
+   "q": "A decision tree that is fully grown until every leaf is pure typically suffers from which problem?",
+   "options": [
+    "Overfitting, because it captures noise in the training data",
+    "Inability to handle categorical attributes",
+    "Underfitting, because it is too simple",
+    "High bias and low variance"
+   ],
+   "answer": 0,
+   "why": "Deep trees fit training data very closely, including noise, so they generalise poorly; pruning or depth limits reduce this."
+  },
+  {
+   "q": "In association rule mining, a rule with high confidence but very low support indicates what?",
+   "options": [
+    "The rule violates the anti-monotone property",
+    "The rule is reliable but applies to very few transactions",
+    "The rule is unreliable but applies to many transactions",
+    "The rule has lift below 1 in all cases"
+   ],
+   "answer": 1,
+   "why": "Confidence measures reliability given the antecedent, while support measures how often the pattern occurs; low support means the rule is rare even if strong when it occurs."
+  },
+  {
+   "q": "Which clustering algorithm requires the number of clusters k to be specified in advance?",
+   "options": [
+    "DBSCAN",
+    "Single-linkage dendrogram construction",
+    "Agglomerative hierarchical clustering",
+    "k-means"
+   ],
+   "answer": 3,
+   "why": "k-means partitions into a preset number of clusters, whereas DBSCAN uses density parameters and hierarchical methods build a tree without a preset k."
+  },
+  {
+   "q": "A fraud dataset has 1 percent fraudulent transactions. A model predicting \"not fraud\" for every case achieves 99 percent accuracy. Why is this misleading?",
+   "options": [
+    "The confusion matrix cannot be computed for imbalanced data",
+    "Precision is undefined when classes are imbalanced",
+    "The model has zero recall on the fraud class despite high accuracy",
+    "Accuracy is always the best metric for classification"
+   ],
+   "answer": 2,
+   "why": "Accuracy is inflated by the majority class; recall on the minority fraud class is zero, so the model detects no fraud at all."
+  },
+  {
+   "q": "In k-fold cross-validation with k = 5, how is the data used?",
+   "options": [
+    "The model trains on all data and tests on the same data five times",
+    "The model trains on four folds and validates on the remaining fold, repeated so each fold serves once as validation",
+    "The data is split into five independent training sets with no validation",
+    "Five separate models are trained on identical data with different random seeds"
+   ],
+   "answer": 1,
+   "why": "Cross-validation rotates the validation fold so every instance is used for validation exactly once while the rest train the model, giving a more reliable estimate of generalisation."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

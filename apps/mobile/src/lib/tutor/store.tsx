@@ -56,6 +56,8 @@ type Tutor = State & {
   remaining: number;
   /** When today's allowance starts again (epoch ms). */
   resetAt: number;
+  /** Asks the server again for today's allowance (real mode), e.g. when the tutor screen comes back into view. */
+  refreshUsage: () => void;
   createConversation: (input: {
     mode: TutorMode;
     level: TutorLevel;
@@ -170,6 +172,23 @@ export function TutorProvider({ enabled = true, children }: { enabled?: boolean;
       cancelled = true;
     };
   }, [key, mutate, enabled]);
+
+  // The allowance was read once when the store loaded; read it again when the plan changes (an upgrade
+  // or a lapse) and whenever a screen asks, so the meter never shows yesterday's or the old plan's count.
+  const refreshUsage = useCallback(() => {
+    if (!enabled || USE_MOCKS || !user) return;
+    remote.getUsage().then(setServerUsage).catch(() => {});
+  }, [enabled, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    refreshUsage();
+  }, [refreshUsage, user?.plan]);
+
+  // At the reset time (midnight in Lagos) the count starts again: read it then, even if the screen stays open.
+  useEffect(() => {
+    if (!serverUsage) return;
+    const timer = setTimeout(refreshUsage, Math.max(1_000, serverUsage.resetAt - Date.now() + 1_000));
+    return () => clearTimeout(timer);
+  }, [serverUsage, refreshUsage]);
 
   const limit = serverUsage?.limit ?? DAILY_LIMITS[user?.plan ?? 'FREE'];
   const used = serverUsage?.used ?? (state.usage.date === today() ? state.usage.used : 0);
@@ -426,6 +445,7 @@ export function TutorProvider({ enabled = true, children }: { enabled?: boolean;
     limit,
     remaining,
     resetAt: serverUsage?.resetAt ?? nextMidnight(),
+    refreshUsage,
     createConversation,
     open,
     send,

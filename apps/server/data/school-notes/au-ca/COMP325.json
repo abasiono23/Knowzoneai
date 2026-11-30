@@ -1,0 +1,100 @@
+{
+ "code": "COMP325",
+ "school": "au-ca",
+ "title": "UNIX Operating System - Principles and Administration",
+ "summary": "COMP325 examines the UNIX operating system from both a principles and an administration standpoint: how the kernel, shell, file system, processes and permissions work, and how a system administrator installs, configures, secures and maintains a UNIX or Linux server. It matters because UNIX-derived systems (including Linux) run most servers, cloud platforms and network infrastructure worldwide, so these skills are directly employable and underpin later work in networking, security and software engineering.",
+ "keyTopics": [
+  {
+   "title": "UNIX Architecture, the Shell and the Command Environment",
+   "notes": "UNIX is built in layers. The **kernel** is the core that manages memory, schedules processes, handles devices and enforces permissions. User programs talk to the kernel through **system calls** (for example open, read, write, fork). The **shell** is an ordinary user-level program that reads commands, expands them and asks the kernel to run programs; common shells are sh, bash, ksh and zsh.\n\nKey ideas at this level:\n- **Everything is a file**: devices, sockets and pipes are accessed through file-like interfaces in /dev and /proc.\n- **Standard streams**: stdin (fd 0), stdout (fd 1) and stderr (fd 2), which allow redirection (>) and piping (|) to compose small tools into larger workflows.\n- **The environment**: variables such as PATH and HOME, exported to child processes, plus shell startup files that configure a login session.\n- **Text-based configuration**: most services are configured through plain-text files, which makes them scriptable and auditable.\n\nExample: a Lagos-based web host can run a cron job that pipes the output of df -h into grep to detect a nearly full /var partition and email the on-call administrator, combining redirection, piping and a scheduled task without writing any compiled code."
+  },
+  {
+   "title": "The File System, Paths and Permissions",
+   "notes": "UNIX presents a single **hierarchical file system** rooted at /. Standard directories include /bin and /usr/bin (programs), /etc (configuration), /var (variable data such as logs), /home (user files), /tmp (temporary files) and /dev (device files). A **path** is either absolute (starts at /) or relative (interpreted from the current working directory). **Inodes** store metadata — owner, group, mode, size, timestamps and data block pointers — while directory entries map names to inode numbers, which is why a file can have several **hard links** but symbolic links point to a path.\n\nPermissions use a 9-bit mode: read, write and execute for **user, group and other**, shown by ls -l as rwxrwxrwx and settable with chmod in octal (for example 644 = rw-r--r--, 755 = rwxr-xr-x). Directories need execute permission to be traversed. **chown** and **chgrp** change ownership, and the **setuid**, **setgid** and **sticky** bits give special behaviour (setuid programs such as passwd run with the file owner's privileges; the sticky bit on /tmp stops users deleting each other's files).\n\nExample: a shared departmental folder on a university server might be set to mode 2770 with group ownership of the department group, so new files inherit the group and outsiders are denied access."
+  },
+  {
+   "title": "Processes, Job Control and Scheduling",
+   "notes": "A **process** is a running program with its own address space, open file descriptors, environment and identity (real and effective UID/GID). Every process has a **PID** and a **parent**; the first user process is traditionally init (or a modern equivalent such as systemd), and orphaned processes are reparented. Processes are created with **fork** (duplicate the current process) followed by **exec** (replace the image with a new program), and they end with exit, returning a status that the parent can collect with wait.\n\nAdministrators inspect and control processes with ps, top, pgrep and kill. Signals are asynchronous notifications: SIGTERM asks a process to terminate cleanly, SIGKILL forces termination and cannot be caught, SIGHUP often tells a daemon to reload configuration, and SIGSTOP/SIGCONT pause and resume. The shell provides **job control** — background jobs with &, suspension with Ctrl-Z, and fg/bg to move jobs between foreground and background.\n\nThe **scheduler** shares CPU time using priorities; **nice** values from -20 (highest priority) to 19 (lowest) let an administrator bias scheduling, and commands such as renice adjust a running process.\n\nExample: on a busy Nairobi research server, a long data-analysis job is started with nice -n 19 so interactive logins stay responsive while the batch job uses spare CPU."
+  },
+  {
+   "title": "User Management, Startup, Boot and Software Administration",
+   "notes": "Multi-user administration begins with accounts. Each user has an entry in /etc/passwd (name, UID, GID, home directory, login shell), a shadow entry in /etc/shadow holding the hashed password and ageing fields, and group membership in /etc/group. Commands such as useradd, usermod, userdel, passwd and groupadd manage these, while **PAM** (Pluggable Authentication Modules) controls how authentication actually happens. **sudo** grants specific privileges to named users or groups, logged and configurable in /etc/sudoers, and is preferred over sharing the root password.\n\nThe **boot process** typically runs firmware, then a bootloader such as GRUB, then the kernel, which mounts the root file system and starts the first user-space process, which brings up services. Traditional SysV **runlevels** (0 halt, 1 single-user, 3 multi-user, 5 graphical, 6 reboot) map to **systemd targets** on modern systems. Services are managed with systemctl or the older service and chkconfig scripts.\n\n**Software management** uses packages and repositories: dpkg/apt on Debian-derived systems and rpm/dnf on Red Hat-derived systems, resolving dependencies automatically, with source builds as a fallback.\n\nExample: a Kigali startup provisions a new Ubuntu server by creating per-developer accounts, granting sudo only to the operations group, and installing packages from the distribution repositories rather than compiling from source."
+  },
+  {
+   "title": "Networking, Security and System Monitoring",
+   "notes": "UNIX servers are usually networked, so administration includes configuring interfaces and services. **IP addressing** and routing are set with tools such as ip, and name resolution is configured in /etc/resolv.conf and /etc/hosts. Services listen on **TCP/UDP ports**; the super-server or a modern service manager starts daemons, and access can be restricted with firewalls (iptables/nftables or firewalld) and TCP wrappers.\n\nSecurity practice at this level:\n- **Least privilege**: run services as unprivileged users, restrict sudo, and avoid unnecessary setuid programs.\n- **Remote access**: ssh with key-based authentication, disabling direct root login and password guessing.\n- **Logging and auditing**: syslog and journald collect messages; logrotate keeps log files bounded.\n- **Monitoring**: tools such as top, vmstat, iostat, df and du track CPU, memory, disk and I/O, while cron schedules routine checks.\n\n**Backups** are part of security: tar, rsync and dump/restore copy data, and a backup is only trustworthy after a restore has been tested.\n\nExample: an Accra fintech firm hardens its Linux servers by disabling password SSH logins, allowing only key-based access from a bastion host, limiting sudo to two administrators, and shipping logs to a central syslog server so intrusions can be investigated."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which component of a UNIX system directly manages memory, schedules processes and enforces file permissions?",
+   "options": [
+    "The kernel",
+    "The package manager",
+    "The bootloader",
+    "The shell"
+   ],
+   "answer": 0,
+   "why": "The kernel is the core of the operating system that performs memory management, process scheduling and permission enforcement; the shell is just a user-level program that requests these services."
+  },
+  {
+   "q": "A file has permissions shown as rw-r--r--. What octal mode does this correspond to?",
+   "options": [
+    "666",
+    "755",
+    "644",
+    "600"
+   ],
+   "answer": 2,
+   "why": "rw- is 6 for the user, r-- is 4 for the group and r-- is 4 for others, giving 644; 755 would include execute bits and 666 would grant write to everyone."
+  },
+  {
+   "q": "After fork() creates a child process, what does the child typically call next to run a new program?",
+   "options": [
+    "wait",
+    "exec",
+    "nice",
+    "kill"
+   ],
+   "answer": 1,
+   "why": "fork duplicates the current process and exec replaces its image with a new program; wait is used by the parent to collect the exit status."
+  },
+  {
+   "q": "Which signal cannot be caught or ignored by a process?",
+   "options": [
+    "SIGKILL",
+    "SIGCONT",
+    "SIGHUP",
+    "SIGTERM"
+   ],
+   "answer": 0,
+   "why": "SIGKILL is handled directly by the kernel and cannot be caught, blocked or ignored, which is why it forcibly terminates a process; SIGTERM can be caught for clean shutdown."
+  },
+  {
+   "q": "Where are hashed user passwords normally stored on a modern UNIX system?",
+   "options": [
+    "/etc/group",
+    "/etc/sudoers",
+    "/etc/shadow",
+    "/etc/passwd"
+   ],
+   "answer": 2,
+   "why": "/etc/shadow holds the hashed password and ageing fields and is readable only by privileged users, while /etc/passwd holds general account information without the hash."
+  },
+  {
+   "q": "An administrator starts a long batch job with nice -n 19. What is the effect?",
+   "options": [
+    "The job is run with root privileges",
+    "The job is prevented from using memory",
+    "The job is pinned to a single CPU",
+    "The job runs with the lowest scheduling priority"
+   ],
+   "answer": 3,
+   "why": "Nice values range from -20 (highest priority) to 19 (lowest), so a value of 19 makes the batch job yield CPU time to other processes; nice does not control CPU affinity, memory or privileges."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

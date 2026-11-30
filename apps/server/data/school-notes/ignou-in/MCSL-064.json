@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-064",
+ "school": "ignou-in",
+ "title": "Database Management Systems",
+ "summary": "This course introduces the principles and practice of database management systems: how data is modelled, stored, queried and protected. It covers relational design, SQL, transaction management and the database features used in modern data science work. These skills matter because almost every analytics application depends on reliable, well-structured data storage and retrieval.",
+ "keyTopics": [
+  {
+   "title": "Database Systems and Data Models",
+   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, retrieves and controls access to it. A DBMS separates the data from the programs that use it, giving **data independence**: applications need not change when storage details change.\n\nKey advantages over file-based storage:\n\n- Controlled **redundancy** and consistency, avoiding duplicated copies that drift apart.\n- **Concurrent access** for many users without corrupting data.\n- **Integrity constraints** that reject invalid data.\n- **Security** and recovery from failures.\n\nA **data model** is a way of describing data, relationships and constraints. The main families are the **relational model** (data as tables), the **entity–relationship model** (used for conceptual design), and the **NoSQL** families (document, key–value, graph).\n\nExample: a Nigerian bank storing customer accounts. If each branch kept its own file, a customer with accounts at two branches would appear twice and balances could disagree. A central DBMS stores one customer record and links it to both accounts, so a single update keeps everything consistent."
+  },
+  {
+   "title": "Entity–Relationship Modelling and Relational Design",
+   "notes": "The **entity–relationship (ER) model** describes the data requirements of an application before any tables are built. An **entity** is a thing of interest (Student, Course); an **attribute** is a property of an entity; a **relationship** links entities. Relationships have **cardinality**: one-to-one, one-to-many or many-to-many.\n\nConverting an ER design to relations follows standard rules:\n\n- Each entity becomes a table with a **primary key**.\n- A one-to-many relationship is represented by placing the key of the \"one\" side as a **foreign key** in the \"many\" side.\n- A many-to-many relationship needs its own table holding the keys of both sides.\n\n**Normalisation** removes redundancy and update anomalies. **First normal form (1NF)** requires atomic values; **2NF** removes partial dependence on part of a composite key; **3NF** removes transitive dependence on non-key attributes. Higher forms exist but 3NF is the usual practical target.\n\nExample: a table (StudentID, CourseID, CourseName) where CourseName depends only on CourseID violates 2NF. Splitting into Enrolment(StudentID, CourseID) and Course(CourseID, CourseName) removes the anomaly."
+  },
+  {
+   "title": "Relational Algebra and SQL",
+   "notes": "The **relational model** represents data as relations (tables) of tuples (rows) over attributes (columns). **Relational algebra** is the formal query language: **selection** filters rows, **projection** chooses columns, **join** combines tables on a condition, and set operations (union, difference) combine compatible relations.\n\n**SQL** is the practical language built on these ideas. Its parts are **DDL** (CREATE, ALTER, DROP), **DML** (INSERT, UPDATE, DELETE), **DQL** (SELECT) and **DCL** (GRANT, REVOKE). A typical query:\n\nSELECT s.name, AVG(e.grade)\nFROM Student s JOIN Enrolment e ON s.id = e.student_id\nGROUP BY s.name\nHAVING AVG(e.grade) > 60;\n\nThis joins two tables, groups rows, computes an aggregate and filters groups. **Constraints** such as PRIMARY KEY, FOREIGN KEY, UNIQUE and NOT NULL enforce integrity. **Views** are stored queries that simplify access and can restrict what users see.\n\nExample: a university registry can create a view showing only each student's name and programme, hiding grades from administrative staff while the base tables stay intact."
+  },
+  {
+   "title": "Transactions, Concurrency and Recovery",
+   "notes": "A **transaction** is a logical unit of work that must succeed or fail as a whole. The **ACID** properties define correct behaviour:\n\n- **Atomicity**: all operations happen or none do.\n- **Consistency**: the database moves between valid states.\n- **Isolation**: concurrent transactions do not interfere.\n- **Durability**: committed changes survive failures.\n\nConcurrency control prevents anomalies such as **lost update**, **dirty read** and **phantom read**. **Locking** (shared and exclusive locks) is the common technique; **two-phase locking** guarantees serialisability by acquiring all locks before releasing any. **Timestamp ordering** is an alternative.\n\n**Recovery** uses a **log** of before- and after-images. After a crash, committed transactions are redone and uncommitted ones undone, restoring a consistent state. **Checkpoints** limit how much log must be processed.\n\nExample: two bank tellers updating the same account balance simultaneously. Without isolation, one update could overwrite the other and money would be lost; locking forces the second transaction to wait until the first commits."
+  },
+  {
+   "title": "Storage, Indexing and Database Administration",
+   "notes": "Physical design determines performance. Data is stored in **blocks** on disk, and the DBMS manages a **buffer pool** in memory to reduce slow disk reads. **Indexes** speed up searches: a **B-tree** index keeps keys sorted and supports range queries in logarithmic time, while a **hash** index gives fast equality lookups but not ranges.\n\nA **primary index** is built on the ordering key; a **secondary index** is built on a non-key attribute. Indexes cost space and slow down inserts and updates, so they are created selectively.\n\n**Database administration** covers:\n\n- **Security**: user accounts, privileges and roles.\n- **Backup and recovery planning**.\n- **Performance tuning**: query plans, statistics and index choice.\n- **Integrity and auditing**.\n\n**Query optimisation** rewrites a query into an equivalent but cheaper plan, for example choosing between a nested-loop join and a sort-merge join based on table sizes.\n\nExample: a mobile-money service in Kenya with millions of transactions creates an index on (customer_id, transaction_date) so a customer's recent statement is retrieved quickly without scanning the whole table."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What does data independence in a DBMS mean?",
+   "options": [
+    "Data is stored independently on each user's computer",
+    "Every user keeps a separate copy of the database",
+    "The database cannot be modified after it is created",
+    "Applications do not need to change when the physical storage of data changes"
+   ],
+   "answer": 3,
+   "why": "Data independence means the logical view of data is separated from its physical storage, so storage changes do not force application changes."
+  },
+  {
+   "q": "A many-to-many relationship between Student and Course is best represented in relational tables by:",
+   "options": [
+    "Creating a separate table holding the keys of both entities",
+    "Adding a foreign key to the Student table only",
+    "Merging both entities into a single table",
+    "Adding a foreign key to the Course table only"
+   ],
+   "answer": 0,
+   "why": "A many-to-many relationship requires its own junction table containing the primary keys of both participating entities."
+  },
+  {
+   "q": "A table (StudentID, CourseID, CourseName) where CourseName depends only on CourseID violates which normal form?",
+   "options": [
+    "Second normal form",
+    "First normal form",
+    "Boyce-Codd normal form only",
+    "Third normal form"
+   ],
+   "answer": 0,
+   "why": "CourseName depends on part of the composite key rather than the whole key, which is a partial dependency removed by second normal form."
+  },
+  {
+   "q": "Which SQL clause filters groups produced by GROUP BY?",
+   "options": [
+    "JOIN",
+    "HAVING",
+    "WHERE",
+    "ORDER BY"
+   ],
+   "answer": 1,
+   "why": "HAVING applies conditions to aggregated groups, whereas WHERE filters individual rows before grouping."
+  },
+  {
+   "q": "Two transactions read and update the same account balance concurrently, and one update is overwritten. This anomaly is called:",
+   "options": [
+    "Phantom read",
+    "Deadlock",
+    "Lost update",
+    "Dirty read"
+   ],
+   "answer": 2,
+   "why": "A lost update occurs when one transaction's write overwrites another's committed change because isolation was not enforced."
+  },
+  {
+   "q": "Which index type is most suitable for efficiently answering a range query such as transactions between two dates?",
+   "options": [
+    "Bitmap index on a single low-cardinality column",
+    "Hash index",
+    "No index at all",
+    "B-tree index"
+   ],
+   "answer": 3,
+   "why": "A B-tree keeps keys in sorted order, so it supports range searches efficiently, unlike a hash index which suits equality lookups."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

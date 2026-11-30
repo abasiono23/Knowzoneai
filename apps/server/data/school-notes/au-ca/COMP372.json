@@ -1,0 +1,100 @@
+{
+ "code": "COMP372",
+ "school": "au-ca",
+ "title": "Design and Analysis of Algorithms",
+ "summary": "COMP372: Design and Analysis of Algorithms introduces the principles and techniques for designing efficient algorithms and analyzing their resource requirements. It covers asymptotic analysis, divide-and-conquer, dynamic programming, greedy methods, graph algorithms, and NP-completeness, with an emphasis on rigorous reasoning about correctness and complexity. The course builds the foundation needed to evaluate algorithmic trade-offs and to recognize problems that are computationally intractable.",
+ "keyTopics": [
+  {
+   "title": "Asymptotic Analysis and Algorithm Complexity",
+   "notes": "Asymptotic analysis describes how an algorithm's running time or memory grows with input size n, ignoring constant factors and lower-order terms. **Big-O** gives an upper bound: f(n) = O(g(n)) if there exist constants c > 0 and n0 such that 0 <= f(n) <= c*g(n) for all n >= n0. **Big-Omega** gives a lower bound, and **Big-Theta** means both bounds hold, so f(n) = Theta(g(n)) if f(n) = O(g(n)) and f(n) = Omega(g(n)).\n\nCommon growth rates, from slowest to fastest, are O(1), O(log n), O(n), O(n log n), O(n^2), O(n^3), and O(2^n). For example, linear search on an array of n items takes Theta(n) time in the worst case, while binary search on a sorted array takes O(log n) time because each comparison halves the search interval.\n\nWhen analyzing algorithms, we usually count primitive operations and focus on the worst case, though average-case and best-case analyses are also used. Recurrences such as T(n) = 2T(n/2) + Theta(n) are solved with the **master theorem** or recursion trees; this one gives T(n) = Theta(n log n). Asymptotic notation lets us compare algorithms independently of hardware, which is essential when choosing an approach for large inputs."
+  },
+  {
+   "title": "Divide-and-Conquer Algorithms",
+   "notes": "**Divide-and-conquer** solves a problem by splitting it into smaller subproblems of the same type, solving them recursively, and combining their results. The general recurrence is T(n) = a*T(n/b) + f(n), where a is the number of subproblems, n/b is their size, and f(n) is the cost of dividing and combining.\n\nThe **master theorem** handles recurrences of this form: compare f(n) with n^(log_b a). If f(n) = O(n^(log_b a - epsilon)) for some epsilon > 0, then T(n) = Theta(n^(log_b a)). If f(n) = Theta(n^(log_b a)), then T(n) = Theta(n^(log_b a) * log n). If f(n) = Omega(n^(log_b a + epsilon)) and a*f(n/b) <= c*f(n) for some c < 1, then T(n) = Theta(f(n)).\n\nClassic examples include **merge sort**, which divides an array in half, sorts each half recursively, and merges them in linear time, giving T(n) = 2T(n/2) + Theta(n) = Theta(n log n). **Binary search** has T(n) = T(n/2) + Theta(1) = Theta(log n). **Strassen's algorithm** multiplies n x n matrices in Theta(n^2.81) time instead of the naive Theta(n^3). Divide-and-conquer is effective when subproblems are independent and combining is cheap, as in sorting large datasets such as census records across Nigerian states."
+  },
+  {
+   "title": "Dynamic Programming",
+   "notes": "**Dynamic programming (DP)** solves problems with **optimal substructure** (an optimal solution contains optimal solutions to subproblems) and **overlapping subproblems** (the same subproblems recur many times). DP stores subproblem results in a table to avoid recomputation, a technique called **memoization** (top-down) or **tabulation** (bottom-up).\n\nA DP solution has four steps: characterize the structure of an optimal solution, define the value of an optimal solution recursively, compute that value bottom-up, and reconstruct the solution. The classic example is the **0/1 knapsack problem**: given n items with weights w_i and values v_i and a capacity W, maximize total value subject to total weight <= W. Define V[i][w] as the best value using the first i items with capacity w. Then V[i][w] = max(V[i-1][w], v_i + V[i-1][w - w_i]) when w_i <= w, and V[i][w] = V[i-1][w] otherwise. The table has (n+1)(W+1) entries, so the running time is O(nW), which is pseudo-polynomial because it depends on the numeric value of W.\n\nOther standard DP problems include **longest common subsequence**, **matrix-chain multiplication**, and **shortest paths** (Floyd-Warshall). DP is powerful when a greedy choice is not safe, but it requires identifying the right state and recurrence."
+  },
+  {
+   "title": "Greedy Algorithms and Graph Algorithms",
+   "notes": "A **greedy algorithm** builds a solution step by step, always choosing the locally best option, and never reconsidering. Greedy methods are correct only when the problem has the **greedy-choice property** and optimal substructure. A standard proof uses an **exchange argument**: show that any optimal solution can be transformed into one that includes the greedy choice without worsening the objective.\n\nExamples include **activity selection** (choose the maximum number of non-overlapping intervals by repeatedly picking the earliest-finishing compatible activity), **Huffman coding** (build an optimal prefix code by repeatedly merging the two least frequent symbols), and **Kruskal's** and **Prim's** algorithms for **minimum spanning trees**. Kruskal's sorts edges by weight and adds each edge that does not form a cycle, using a **disjoint-set (union-find)** structure; it runs in O(E log E) time. Prim's grows a tree from a start vertex using a priority queue, in O(E log V) time with a binary heap.\n\n**Dijkstra's algorithm** finds single-source shortest paths in graphs with nonnegative edge weights by repeatedly extracting the vertex with the smallest tentative distance. It fails with negative edges, where **Bellman-Ford** is used instead. These algorithms model real networks, such as optimizing fibre-optic links between Lagos and Kano."
+  },
+  {
+   "title": "NP-Completeness and Intractability",
+   "notes": "**Complexity classes** group decision problems by the resources needed to solve them. **P** is the class of problems solvable in polynomial time. **NP** is the class of problems whose solutions can be verified in polynomial time. A problem is **NP-complete** if it is in NP and every problem in NP reduces to it in polynomial time; it is **NP-hard** if every problem in NP reduces to it, even if it is not itself in NP.\n\n**Polynomial-time reductions** are the key tool: if problem A reduces to problem B (written A <=_p B) and B is solvable in polynomial time, then A is too. To prove a new problem NP-complete, show it is in NP and reduce a known NP-complete problem to it. The first NP-complete problem was **SAT** (Boolean satisfiability), proved by Cook and Levin. From SAT, reductions establish the NP-completeness of **3-SAT**, **CLIQUE**, **VERTEX-COVER**, **HAMILTONIAN CYCLE**, and **SUBSET-SUM**.\n\nNo polynomial-time algorithm is known for any NP-complete problem, and if one existed then P = NP. In practice, NP-complete problems are handled with approximation algorithms, heuristics, or exponential algorithms for small inputs. Recognizing NP-completeness prevents wasted effort searching for an efficient exact algorithm and guides the choice of practical alternatives."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement correctly defines f(n) = O(g(n))?",
+   "options": [
+    "f(n) grows faster than g(n) for all sufficiently large n.",
+    "f(n) = g(n) for all n greater than some constant n0.",
+    "There exist constants c > 0 and n0 such that 0 <= f(n) <= c*g(n) for all n >= n0.",
+    "There exist constants c > 0 and n0 such that 0 <= c*f(n) <= g(n) for all n >= n0."
+   ],
+   "answer": 2,
+   "why": "Big-O is an asymptotic upper bound: f is eventually bounded above by a constant multiple of g. The other statements describe a lower bound, faster growth, or exact equality, none of which is the definition of Big-O."
+  },
+  {
+   "q": "Merge sort on n elements satisfies T(n) = 2T(n/2) + Theta(n). What is its asymptotic running time?",
+   "options": [
+    "Theta(n^2)",
+    "Theta(n log n)",
+    "Theta(n)",
+    "Theta(log n)"
+   ],
+   "answer": 1,
+   "why": "By the master theorem, a = 2, b = 2, so n^(log_b a) = n, which matches f(n) = Theta(n), giving T(n) = Theta(n log n). The other options correspond to linear, quadratic, or logarithmic growth, which do not fit the recurrence."
+  },
+  {
+   "q": "In the 0/1 knapsack dynamic program with n items and capacity W, what is the running time of the standard table-filling algorithm?",
+   "options": [
+    "O(n log W)",
+    "O(W^2)",
+    "O(nW)",
+    "O(2^n)"
+   ],
+   "answer": 2,
+   "why": "The DP table has (n+1)(W+1) entries and each is computed in constant time, so the time is O(nW). This is pseudo-polynomial because it depends on the numeric value of W, not just the number of items."
+  },
+  {
+   "q": "Which problem is solved correctly by a greedy algorithm that repeatedly selects the activity with the earliest finish time compatible with those already chosen?",
+   "options": [
+    "The 0/1 knapsack problem",
+    "The all-pairs shortest-path problem",
+    "The longest common subsequence problem",
+    "The activity-selection problem"
+   ],
+   "answer": 3,
+   "why": "The earliest-finish-time greedy choice is provably optimal for activity selection via an exchange argument. The 0/1 knapsack and longest common subsequence problems require dynamic programming, and all-pairs shortest paths is typically solved with Floyd-Warshall."
+  },
+  {
+   "q": "Dijkstra's algorithm can fail to find correct shortest paths when the graph contains which feature?",
+   "options": [
+    "Disconnected components",
+    "Cycles",
+    "More edges than vertices",
+    "Negative edge weights"
+   ],
+   "answer": 3,
+   "why": "Dijkstra's algorithm assumes nonnegative edge weights; a negative edge can make a previously finalized distance suboptimal. Cycles, edge density, and disconnected components do not by themselves invalidate the algorithm."
+  },
+  {
+   "q": "To prove that a new decision problem X is NP-complete, which two steps are required?",
+   "options": [
+    "Show X is NP-hard and give a polynomial-time algorithm for X.",
+    "Show X is in P and reduce X to a known NP-complete problem in polynomial time.",
+    "Show X is in NP and give an exponential-time algorithm for X.",
+    "Show X is in NP and reduce a known NP-complete problem to X in polynomial time."
+   ],
+   "answer": 3,
+   "why": "NP-completeness requires membership in NP plus NP-hardness, established by a polynomial-time reduction from a known NP-complete problem to X. Reducing X to an NP-complete problem only shows X is in NP-hard's downward direction and does not prove NP-hardness of X."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

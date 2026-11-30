@@ -1,0 +1,100 @@
+{
+ "code": "TEL303",
+ "school": "wou-my",
+ "title": "Embedded System Design",
+ "summary": "This course introduces the design of embedded systems: computing systems dedicated to a specific function inside a larger product, built around a microcontroller or microprocessor together with sensors, actuators and firmware. It covers the hardware and software building blocks, real-time behaviour, interfacing, and the design process needed to turn a specification into a working, reliable device. These skills matter because embedded controllers run consumer electronics, medical devices, vehicles and industrial equipment, and demand for such designers is growing across Africa and Asia.",
+ "keyTopics": [
+  {
+   "title": "Embedded Systems Fundamentals and Design Flow",
+   "notes": "An **embedded system** is a computer built into a product to perform a dedicated function, usually with constraints on cost, size, power and timing. Unlike a general-purpose PC, it runs one fixed application, often with no user interface beyond a few buttons or an LCD.\n\nTypical characteristics:\n- **Dedicated function** and often **real-time** response.\n- **Resource constrained**: limited memory, processing power and energy.\n- Interacts with the physical world through **sensors** (inputs) and **actuators** (outputs).\n- Often **reactive**: it waits for events and responds within deadlines.\n\nThe **design flow** moves from requirements to implementation:\n1. **Specification**: define functions, interfaces and constraints (timing, power, cost).\n2. **Architecture selection**: choose microcontroller, memory and peripherals.\n3. **Partitioning**: decide which functions run in hardware and which in software.\n4. **Detailed design**: schematics, firmware, drivers.\n5. **Integration and testing**: debug, measure timing, validate against the spec.\n\nExample: a prepaid electricity meter must sample current, compute energy used, display a balance and disconnect supply when credit runs out, all within strict cost and reliability limits."
+  },
+  {
+   "title": "Microcontrollers and Processor Architecture",
+   "notes": "A **microcontroller (MCU)** integrates a processor core, memory (Flash for program, RAM for data) and peripherals (timers, serial ports, ADC) on one chip. A **microprocessor** is just the CPU and needs external memory and peripherals. MCUs dominate embedded design because they are cheap, compact and low power.\n\nCore concepts:\n- **Harvard vs von Neumann architecture**: Harvard uses separate program and data memories, allowing simultaneous instruction and data access; von Neumann shares one memory bus.\n- **RISC vs CISC**: RISC instruction sets are simple and regular, suiting pipelining and low power.\n- **Registers, ALU, program counter** and the **instruction cycle** (fetch, decode, execute).\n- **Memory-mapped I/O**: peripherals appear as addresses the CPU reads and writes.\n- **Interrupts**: hardware signals that suspend the main program to run an **interrupt service routine (ISR)**, then return. They give fast response to events without polling.\n\nExample: an ARM Cortex-M microcontroller in a Nigerian solar inverter uses interrupts from a timer to sample voltage and current at fixed intervals, keeping the control loop on schedule while the main program handles display and communication."
+  },
+  {
+   "title": "Interfacing: I/O, Sensors and Communication Buses",
+   "notes": "Embedded systems connect to the world through **general-purpose I/O (GPIO)** pins, **analog-to-digital converters (ADC)** and **digital-to-analog converters (DAC)**, plus serial buses.\n\nKey interfacing ideas:\n- **GPIO**: pins configured as input or output; used for switches, LEDs and relays. **Pull-up/pull-down resistors** define logic levels when a switch is open.\n- **ADC**: converts a voltage to a number. Resolution in bits gives 2^n levels; for an n-bit ADC with reference Vref, one step = Vref / 2^n. **Sampling rate** must exceed twice the highest signal frequency (Nyquist) to avoid aliasing.\n- **PWM (pulse-width modulation)**: varies duty cycle to control average power, used for motor speed and LED brightness.\n- **Serial buses**: **UART** for point-to-point asynchronous links, **SPI** for fast synchronous links to memory and displays, **I2C** for multiple devices on two wires with addressing.\n\nExample: a weather station in Kenya reads temperature via an I2C sensor, samples a light-dependent resistor through the ADC, and sends readings to a display over SPI."
+  },
+  {
+   "title": "Real-Time Systems and Scheduling",
+   "notes": "A **real-time system** must produce correct outputs within defined time limits. A **deadline** is the time by which a result must be ready. **Hard real-time** systems fail if a deadline is missed (airbag control); **soft real-time** systems degrade in quality but remain usable (video playback).\n\nScheduling decides which task runs when:\n- **Cyclic executive**: a fixed loop calling tasks at set intervals; simple but inflexible.\n- **Priority-based preemptive scheduling**: higher-priority tasks interrupt lower ones.\n- **Rate Monotonic Scheduling (RMS)**: fixed priorities assigned so shorter-period tasks get higher priority.\n- **Earliest Deadline First (EDF)**: dynamic priority, task with nearest deadline runs first.\n\nA common RMS utilisation test for n periodic tasks is U = sum(Ci/Ti) <= n(2^(1/n) - 1), where Ci is execution time and Ti is period. Meeting this bound guarantees schedulability.\n\n**Interrupt latency** and **context switching** add overhead that must be counted. Example: a motor controller must service a current-sense interrupt every 100 microseconds; if the ISR plus overhead exceeds that, control becomes unstable."
+  },
+  {
+   "title": "Firmware Development, Debugging and Low-Power Design",
+   "notes": "**Firmware** is the software stored in the embedded device. It is usually written in C, sometimes C++ or assembly for timing-critical code, and structured as an **initialisation** phase followed by a **superloop** or an **RTOS** with tasks.\n\nDevelopment practices:\n- **Cross-compilation**: build code on a host PC for the target MCU using a toolchain.\n- **Debugging** with in-circuit debuggers (JTAG/SWD), breakpoints, single-stepping and **printf-style logging** over UART.\n- **Testing** at unit, integration and system level; measuring timing with oscilloscopes and logic analysers.\n\n**Low-power design** matters for battery devices:\n- **Sleep modes**: the CPU halts while peripherals or interrupts wake it.\n- **Clock gating** and reducing **supply voltage** cut dynamic power, since dynamic power is proportional to C x V^2 x f.\n- **Duty cycling**: wake briefly, measure, transmit, then sleep.\n\nExample: a soil-moisture sensor node on a Kenyan farm wakes every 30 minutes, reads the sensor, sends a short radio message and returns to deep sleep, extending battery life from days to months."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes an embedded system?",
+   "options": [
+    "A computer dedicated to a specific function within a larger product",
+    "A computer that only performs analog signal processing",
+    "A computer that requires no software to operate",
+    "A general-purpose computer running many unrelated applications"
+   ],
+   "answer": 0,
+   "why": "An embedded system is built into a product to perform one dedicated function under constraints, unlike a general-purpose PC."
+  },
+  {
+   "q": "In a Harvard architecture microcontroller, what is kept separate?",
+   "options": [
+    "Input pins and output pins",
+    "Program memory and data memory",
+    "The CPU and the power supply",
+    "Analog and digital ground planes"
+   ],
+   "answer": 1,
+   "why": "Harvard architecture uses separate program and data memory paths, allowing simultaneous instruction fetch and data access."
+  },
+  {
+   "q": "An 8-bit ADC has a reference voltage of 5 V. What is the approximate size of one step?",
+   "options": [
+    "0.5 V",
+    "0.002 V",
+    "0.02 V",
+    "5 V"
+   ],
+   "answer": 2,
+   "why": "One step equals Vref divided by 2^n, so 5 V / 256 is about 0.02 V."
+  },
+  {
+   "q": "Why are interrupts preferred over polling for handling a fast external event?",
+   "options": [
+    "They let the CPU respond immediately without repeatedly checking the pin",
+    "They increase the clock frequency automatically",
+    "They remove the need for any software",
+    "They eliminate the need for an ADC"
+   ],
+   "answer": 0,
+   "why": "An interrupt suspends the main program when the event occurs, giving fast response instead of continuous checking."
+  },
+  {
+   "q": "Which scheduling approach assigns fixed priorities so that tasks with shorter periods get higher priority?",
+   "options": [
+    "Cyclic executive",
+    "Rate Monotonic Scheduling",
+    "Round-robin with equal priorities",
+    "Earliest Deadline First"
+   ],
+   "answer": 1,
+   "why": "Rate Monotonic Scheduling is a fixed-priority scheme where shorter-period tasks receive higher priority."
+  },
+  {
+   "q": "A battery-powered sensor node wakes briefly, measures, transmits and then sleeps. Which technique is this?",
+   "options": [
+    "Cross-compilation",
+    "Duty cycling",
+    "Memory-mapped I/O",
+    "Clock multiplication"
+   ],
+   "answer": 1,
+   "why": "Duty cycling keeps the device asleep most of the time and active only for short working periods, saving energy."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

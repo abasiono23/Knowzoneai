@@ -1,0 +1,100 @@
+{
+ "code": "COMP378",
+ "school": "au-ca",
+ "title": "Introduction to Database Management",
+ "summary": "This course introduces the theory and practice of database management systems, covering data modelling, the relational model, SQL, normalization, transaction management and the role of databases in modern information systems. It matters because almost every application—banking, health records, e-commerce, government services—depends on reliable, well-designed databases, and graduates need to design, query and reason about data correctly.",
+ "keyTopics": [
+  {
+   "title": "Database Systems and the Relational Model",
+   "notes": "A **database** is an organized collection of related data managed by a **database management system (DBMS)**, software that controls storage, access, concurrency and recovery. Early systems used hierarchical and network models; the **relational model**, proposed by E. F. Codd, represents data as **relations** (tables) of **tuples** (rows) and **attributes** (columns), with each row uniquely identified by a **primary key**.\n\nKey ideas:\n- A relation is a set of tuples; attribute domains constrain allowed values.\n- A **foreign key** in one relation references the primary key of another, enforcing **referential integrity**.\n- **Schema** is the structure (tables, columns, types); the **instance** is the data at a moment in time.\n- The **three-schema architecture** separates external views, logical schema and physical storage, giving **data independence**.\n\nExample: a Nigerian mobile-money service stores Customers(customer_id, name, phone) and Transactions(txn_id, customer_id, amount, date). customer_id is the primary key of Customers and a foreign key in Transactions, so no transaction can exist for an unknown customer."
+  },
+  {
+   "title": "Entity-Relationship Modelling and Database Design",
+   "notes": "**Entity-relationship (ER) modelling** captures requirements before tables are built. An **entity** is a thing of interest (Student, Course); a **relationship** links entities (Enrols). Entities have **attributes**, and a **key attribute** uniquely identifies instances. Relationships have **cardinality** (one-to-one, one-to-many, many-to-many) and optional **participation** constraints.\n\nDesign steps:\n- Identify entities, attributes and relationships from requirements.\n- Resolve many-to-many relationships with an associative (junction) table.\n- Handle weak entities, which depend on an owner entity for identity.\n- Map the ER diagram to relations: each entity becomes a table, one-to-many adds a foreign key on the many side.\n\nExample: at a Kenyan university, Students and Courses have a many-to-many relationship, so an Enrolment(student_id, course_id, grade) table is created with a composite key. Weak entities, such as a dependent of an employee, include the owner's key in their own key. Good ER design reduces redundancy and prevents anomalies later."
+  },
+  {
+   "title": "SQL: Data Definition and Querying",
+   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases. **DDL** (data definition) creates and alters schema objects: CREATE TABLE, ALTER TABLE, DROP TABLE, with constraints such as PRIMARY KEY, FOREIGN KEY, NOT NULL and CHECK. **DML** (data manipulation) changes data: INSERT, UPDATE, DELETE.\n\n**SELECT** retrieves data and is the heart of the course:\n- SELECT columns FROM table WHERE condition;\n- JOIN combines rows from related tables (INNER, LEFT, RIGHT, FULL).\n- GROUP BY with aggregate functions (COUNT, SUM, AVG, MIN, MAX) summarises groups; HAVING filters groups.\n- ORDER BY sorts results; DISTINCT removes duplicates.\n- Subqueries and set operations (UNION, INTERSECT, EXCEPT) combine results.\n\nExample: SELECT c.name, SUM(t.amount) FROM Customers c JOIN Transactions t ON c.customer_id = t.customer_id GROUP BY c.name HAVING SUM(t.amount) > 50000; lists high-value customers. SQL is declarative: you state what you want, and the DBMS's **query optimizer** chooses how to execute it."
+  },
+  {
+   "title": "Normalization and Functional Dependencies",
+   "notes": "**Normalization** organizes relations to reduce redundancy and avoid **update, insert and delete anomalies**. It relies on **functional dependencies (FDs)**: X -> Y means each X value determines exactly one Y value. An attribute is **prime** if it belongs to some candidate key.\n\nNormal forms:\n- **1NF**: all attributes atomic; no repeating groups.\n- **2NF**: 1NF plus no partial dependency of a non-prime attribute on part of a candidate key.\n- **3NF**: 2NF plus no transitive dependency of a non-prime attribute on a key.\n- **BCNF**: every determinant is a candidate key—stricter than 3NF.\n\nExample: a table Enrolment(student_id, course_id, student_name) has student_id -> student_name, a partial dependency, violating 2NF. Decompose into Students(student_id, student_name) and Enrolment(student_id, course_id). Normalization trades some join cost for correctness; **denormalization** is sometimes used deliberately for performance in reporting systems."
+  },
+  {
+   "title": "Transactions, Concurrency and Recovery",
+   "notes": "A **transaction** is a logical unit of work that must be atomic. The **ACID properties** define correctness: **Atomicity** (all or nothing), **Consistency** (valid state to valid state), **Isolation** (concurrent transactions do not interfere), and **Durability** (committed changes survive failure).\n\nConcurrency control:\n- **Serializability** is the correctness criterion; schedules must be equivalent to some serial order.\n- **Locking** (two-phase locking) prevents conflicts but can cause **deadlock**, handled by detection or prevention.\n- **Timestamp ordering** and **optimistic concurrency** are alternatives.\n\nRecovery uses a **log** of before/after values; **undo** rolls back uncommitted work and **redo** reapplies committed work after a crash. **Checkpoints** limit recovery work.\n\nExample: a transfer of N10,000 between two accounts must debit and credit atomically. If the system crashes after the debit but before the credit, undo restores the debit and the database remains consistent."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the relational model, what does a foreign key enforce?",
+   "options": [
+    "That values in one table match existing values of a primary key in another table",
+    "That all attributes are atomic",
+    "That each row has a unique value in every column",
+    "That every transaction commits before another starts"
+   ],
+   "answer": 0,
+   "why": "A foreign key references a primary key in another relation and enforces referential integrity, preventing orphan records."
+  },
+  {
+   "q": "A Students–Courses relationship is many-to-many. What is the standard way to map it to relations?",
+   "options": [
+    "Add a foreign key to the Courses table",
+    "Create a junction table with keys from both entities",
+    "Merge both entities into one table",
+    "Add a foreign key to the Students table"
+   ],
+   "answer": 1,
+   "why": "Many-to-many relationships are resolved with an associative table holding the keys of both entities, often as a composite key."
+  },
+  {
+   "q": "Which SQL clause filters groups produced by GROUP BY?",
+   "options": [
+    "WHERE",
+    "ORDER BY",
+    "HAVING",
+    "DISTINCT"
+   ],
+   "answer": 2,
+   "why": "WHERE filters individual rows before grouping, while HAVING filters the aggregated groups after GROUP BY."
+  },
+  {
+   "q": "A table has key (student_id, course_id) and the dependency student_id -> student_name. Which normal form does this violate?",
+   "options": [
+    "1NF",
+    "BCNF",
+    "3NF",
+    "2NF"
+   ],
+   "answer": 3,
+   "why": "A non-prime attribute depending on part of a candidate key is a partial dependency, which violates 2NF."
+  },
+  {
+   "q": "Which ACID property guarantees that committed changes survive a system crash?",
+   "options": [
+    "Consistency",
+    "Isolation",
+    "Atomicity",
+    "Durability"
+   ],
+   "answer": 3,
+   "why": "Durability ensures committed transactions persist even after failure, typically via logging and stable storage."
+  },
+  {
+   "q": "Two concurrent transactions each hold a lock the other needs. What is this situation called?",
+   "options": [
+    "Denormalization",
+    "Redo",
+    "Serializability",
+    "Deadlock"
+   ],
+   "answer": 3,
+   "why": "Deadlock occurs when transactions wait on each other's locks indefinitely, requiring detection or prevention."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

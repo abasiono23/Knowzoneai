@@ -1,0 +1,100 @@
+{
+ "code": "COMP617",
+ "school": "au-ca",
+ "title": "Designing Real-time Software",
+ "summary": "This course examines the principles, architectures and engineering practices used to build software whose correctness depends on meeting timing constraints. It covers real-time requirements and scheduling theory, concurrency and synchronisation, real-time operating systems and communication, and design/verification methods for dependable embedded and cyber-physical systems. These skills matter because safety-critical and industrial systems — from medical devices to power-grid controllers and vehicle electronics — fail if they respond too late, not just if they compute the wrong answer.",
+ "keyTopics": [
+  {
+   "title": "Real-Time Systems Fundamentals and Requirements",
+   "notes": "A **real-time system** is one whose correctness depends on both the logical result of a computation and the time at which that result is produced. Missing a deadline is a failure, even if the value is correct.\n\nSystems are classified by the consequence of a missed deadline:\n- **Hard real-time**: a missed deadline is unacceptable and may cause catastrophic harm (e.g. an airbag controller, a pacemaker).\n- **Firm real-time**: a late result has no value but does not cause harm (e.g. a frame in a video stream).\n- **Soft real-time**: occasional lateness degrades quality of service but is tolerable (e.g. a video call).\n\nKey timing parameters include **release time** (when a job becomes ready), **execution time** (worst-case computation time C), **deadline** (D) and **period** (T) for periodic tasks. **Worst-case execution time (WCET)** analysis is central, because schedulability proofs rely on upper bounds, not averages.\n\n**Jitter** is variation in response time. Designers also distinguish **event-triggered** systems (react to asynchronous events) from **time-triggered** systems (activities start on a global clock). Example: a Nigerian telecom base-station controller must process radio-frame interrupts within hard deadlines measured in milliseconds, while logging alarms is only soft real-time."
+  },
+  {
+   "title": "Real-Time Scheduling Theory",
+   "notes": "Scheduling decides which ready task runs on the processor. For periodic tasks, classic algorithms are:\n- **Rate Monotonic (RM)**: fixed priorities; shorter period gets higher priority. Optimal among fixed-priority algorithms for periodic tasks with deadlines equal to periods.\n- **Earliest Deadline First (EDF)**: dynamic priorities; the task with the nearest deadline runs. Optimal among all preemptive uniprocessor algorithms when utilisation is at most 1.\n\nFor RM, a sufficient schedulability test for n tasks is total utilisation U = sum(Ci/Ti) <= n(2^(1/n) - 1), which approaches ln 2 ≈ 0.693 as n grows. For EDF on one processor, the exact condition is U <= 1.\n\n**Response-time analysis** computes the worst-case response time R of a task as R = C + sum over higher-priority tasks of ceil(R/Tj)*Cj, solved iteratively; the task is schedulable if R <= D.\n\n**Priority inversion** occurs when a high-priority task waits on a lock held by a low-priority task while a medium-priority task preempts the holder. **Priority inheritance** or **priority ceiling** protocols bound this blocking.\n\nExample: an engine controller with a 5 ms sensor task and a 20 ms logging task should give the sensor task higher RM priority; if U exceeds the bound, EDF may still schedule the set."
+  },
+  {
+   "title": "Concurrency, Synchronisation and Timing Analysis",
+   "notes": "Real-time software is inherently concurrent: tasks, interrupts and shared resources interact. **Race conditions** arise when the outcome depends on interleaving; **mutual exclusion** protects shared data with semaphores, mutexes or monitors.\n\nReal-time concerns go beyond correctness:\n- **Blocking time** from lock contention must be bounded and included in schedulability analysis.\n- **Deadlock** (circular waiting) and **livelock** must be prevented by ordering lock acquisition or using lock-free structures.\n- **Interrupt latency** and **context-switch overhead** consume CPU time and must be accounted for.\n\n**Worst-case execution time** is found by static analysis of machine code (counting loops, cache behaviour, pipeline effects) or by measurement with safety margins. Cache and branch prediction make WCET hard, so real-time designers sometimes disable caches or use scratchpad memory.\n\nA concrete pattern is the **producer–consumer** buffer between an interrupt handler and a task: the handler must never block, so it deposits data in a lock-free ring buffer and the task drains it. Example: a Lagos traffic-signal controller uses a bounded queue between a timer interrupt that samples vehicle detectors and a task that computes phase timing, with the queue depth sized so the task's worst-case response never overflows it."
+  },
+  {
+   "title": "Real-Time Operating Systems and Architectures",
+   "notes": "A **real-time operating system (RTOS)** provides deterministic scheduling, bounded interrupt latency and predictable timing, unlike general-purpose OSes optimised for throughput. Core features include a preemptive priority scheduler, priority inheritance mutexes, timers, and small memory footprint.\n\nCommon structures:\n- **Cyclic executive**: a fixed loop of tasks with a major cycle; simple and analysable but inflexible.\n- **Preemptive priority-based kernel** with tasks and ISRs (interrupt service routines).\n- **Time-triggered architecture**: a static schedule computed offline, giving strong determinism (used in safety-critical automotive and aerospace systems).\n\n**Interrupt latency** is the delay from an interrupt request to the start of the handler; **dispatch latency** is the delay before a task runs after becoming ready. Both must be bounded.\n\nDesign patterns include **rate-monotonic task decomposition**, **server tasks** (e.g. a periodic server that handles aperiodic events), and **watchdog timers** for fault recovery. Example: a Kenyan solar mini-grid inverter runs an RTOS in which a high-priority control task regulates output every few milliseconds while a lower-priority task handles user-interface updates."
+  },
+  {
+   "title": "Real-Time Communication, Design and Verification",
+   "notes": "Distributed real-time systems must bound **end-to-end latency**, not just per-node response. Communication protocols for real time include **CAN** (priority-based arbitration, common in vehicles), **Time-Triggered Protocol (TTP)** and **FlexRay** (static time slots), and **Ethernet-based** industrial protocols with traffic shaping.\n\nDesign methods emphasise **model-based development**: state machines, timing diagrams and formal models are analysed before code is written. **Worst-case analysis** is applied to networks (message response times) as well as CPUs.\n\nVerification activities include:\n- **Schedulability analysis** at design time.\n- **Timing and stress testing** on target hardware, including fault injection.\n- **Formal verification** of safety properties for critical components.\n\n**Safety standards** such as IEC 61508 and ISO 26262 guide development of safety-related systems, requiring hazard analysis, traceability and evidence of timing correctness. Redundancy, **fail-safe** states and watchdogs support fault tolerance.\n\nExample: a South African rail signalling system uses a time-triggered network so that safety messages occupy guaranteed slots; end-to-end latency is proven offline, and any missed slot triggers a fail-safe stop."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best defines a hard real-time system?",
+   "options": [
+    "A system where occasional late results only reduce quality of service",
+    "A system where a late result has no value but causes no harm",
+    "A system optimised purely for maximum average throughput",
+    "A system where a missed deadline is unacceptable and may cause catastrophic harm"
+   ],
+   "answer": 3,
+   "why": "Hard real-time means a missed deadline is a failure with potentially catastrophic consequences; soft real-time tolerates occasional lateness."
+  },
+  {
+   "q": "Under rate-monotonic scheduling, which task receives the highest priority?",
+   "options": [
+    "The task with the latest deadline",
+    "The task with the shortest period",
+    "The task with the longest period",
+    "The task with the largest execution time"
+   ],
+   "answer": 1,
+   "why": "Rate monotonic assigns higher priority to shorter periods, so the shortest-period task runs first."
+  },
+  {
+   "q": "A task set has total utilisation U = 0.9 on a single processor. Which statement is correct?",
+   "options": [
+    "RM is guaranteed to schedule it because U is below 1",
+    "EDF can schedule it because U <= 1, though the RM sufficient bound may be exceeded",
+    "It is schedulable only if all deadlines are removed",
+    "Neither EDF nor RM can ever schedule it"
+   ],
+   "answer": 1,
+   "why": "EDF's exact uniprocessor condition is U <= 1, while the RM sufficient test is stricter (about 0.693 for many tasks), so RM may not be guaranteed."
+  },
+  {
+   "q": "What problem does priority inheritance address?",
+   "options": [
+    "Excessive cache usage in the processor",
+    "Loss of messages on a time-triggered network",
+    "A high-priority task being blocked by a low-priority lock holder while a medium-priority task runs",
+    "Incorrect worst-case execution time measurement"
+   ],
+   "answer": 2,
+   "why": "Priority inversion occurs when a medium-priority task preempts a low-priority lock holder; inheritance raises the holder's priority to bound the blocking."
+  },
+  {
+   "q": "Why must an interrupt handler in a real-time system avoid blocking on a mutex?",
+   "options": [
+    "It would disable all watchdog timers",
+    "It could delay or deadlock higher-priority timing-critical work and violate deadlines",
+    "It would make the WCET analysis unnecessary",
+    "It would increase the processor clock speed"
+   ],
+   "answer": 1,
+   "why": "Blocking in an ISR can delay time-critical tasks and cause priority inversion or deadlock, so handlers use non-blocking structures such as ring buffers."
+  },
+  {
+   "q": "In a time-triggered communication architecture, what provides determinism?",
+   "options": [
+    "Messages are sent in precomputed static time slots",
+    "Priorities are assigned dynamically at run time by the receiver",
+    "All messages are retransmitted until acknowledged",
+    "Messages are sent whenever the bus is free using random backoff"
+   ],
+   "answer": 0,
+   "why": "Time-triggered protocols schedule transmissions in fixed, offline-computed slots, giving bounded and predictable latency."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,89 @@
+{
+ "code": "COMP347",
+ "school": "au-ca",
+ "title": "Computer Networks",
+ "summary": "COMP347 introduces the architecture and protocols that let computers exchange data across local and wide-area networks, moving from the physical transmission of bits up through Ethernet, IP routing, transport protocols and application-layer services. It matters because nearly every modern system — web apps, mobile payments, cloud services, campus networks — depends on these layers working together, and understanding them is essential for designing, troubleshooting and securing networked software.",
+ "keyTopics": [
+  {
+   "title": "Network Layering and the OSI and TCP/IP Models",
+   "notes": "Networks are too complex to design as one monolithic system, so engineers divide the job into **layers**, each offering services to the layer above and using services from the layer below. The **OSI reference model** has seven layers: Physical, Data Link, Network, Transport, Session, Presentation and Application. The **TCP/IP model** used on the real Internet collapses this into four: Link (or Network Access), Internet, Transport and Application.\n\nKey ideas:\n- **Encapsulation**: each layer adds its own header to the data from above. An HTTP request becomes a TCP segment, then an IP packet, then an Ethernet frame.\n- **Peer protocols**: each layer talks logically to its counterpart on the far host, even though data physically passes down and up the stack.\n- **Service vs. protocol**: a service is what a layer offers; a protocol is the rules for exchanging messages to provide it.\n\nExample: when a student in Lagos opens a university portal, the browser (Application) creates an HTTP request, TCP (Transport) adds ports and reliability, IP (Network) adds addresses, and Ethernet or Wi-Fi (Link) frames it for the local network. Each header is stripped by the matching layer at the server."
+  },
+  {
+   "title": "The Physical and Data Link Layers",
+   "notes": "The **Physical layer** transmits raw bits over a medium — copper, fibre or radio — and deals with signalling, bandwidth, attenuation and modulation. The **Data Link layer** turns that bit stream into **frames** and handles addressing on a single link, error detection and medium access control.\n\nCore concepts:\n- **Framing** marks where each frame begins and ends, often with flags or length fields.\n- **Error detection** uses checksums such as the **CRC** (cyclic redundancy check); a frame with a bad CRC is discarded.\n- **MAC addressing**: each network interface has a 48-bit hardware address, and **ARP** maps IP addresses to MAC addresses on a LAN.\n- **Multiple access**: Ethernet uses **CSMA/CD** on shared media; switched Ethernet avoids collisions by giving each port its own collision domain. Wi-Fi uses CSMA/CA with acknowledgements.\n\nExample: in a cybercafé in Accra with one Ethernet switch, two PCs sending at once do not collide because the switch buffers and forwards frames only to the destination port, using the destination MAC address in each frame."
+  },
+  {
+   "title": "The Network Layer: IP Addressing and Routing",
+   "notes": "The **Network layer** moves packets between networks. **IP** provides best-effort, connectionless delivery: packets may be lost, duplicated or reordered, and IP does not fix this. Each interface has an IP address plus a **subnet mask** that separates the network portion from the host portion.\n\nWhat you must be able to do:\n- Convert between dotted-decimal and binary, and identify network, broadcast and host addresses.\n- Apply **CIDR** notation, e.g. 192.168.10.0/24 means 24 network bits and 254 usable hosts.\n- Explain **routing**: routers build forwarding tables and choose the next hop by **longest prefix match**. Interior protocols include **OSPF** (link-state) and **RIP** (distance-vector); **BGP** carries routes between autonomous systems.\n- Understand **NAT**, which lets many private hosts share one public address, and **DHCP**, which assigns addresses automatically.\n\nExample: a small ISP in Kano with the block 197.210.0.0/16 can hand /24 subnets to customers, each supporting about 250 devices, and route between them with OSPF internally while announcing the whole /16 to the Internet via BGP."
+  },
+  {
+   "title": "The Transport Layer: TCP, UDP and Reliability",
+   "notes": "The **Transport layer** provides end-to-end communication between processes, identified by **port numbers**. Its two main protocols have very different contracts.\n\n**UDP** is connectionless and unreliable: it sends datagrams with no handshake, no retransmission and low overhead — good for DNS queries, streaming and voice.\n\n**TCP** provides a reliable, ordered **byte stream**:\n- **Connection setup** uses a three-way handshake (SYN, SYN-ACK, ACK).\n- **Sequence numbers and acknowledgements** detect loss; **retransmission timers** recover it.\n- **Flow control** uses a receive window so a fast sender cannot overwhelm a slow receiver.\n- **Congestion control** adapts sending rate: slow start, congestion avoidance, and multiplicative decrease after loss.\n- **Connection teardown** uses FIN/ACK exchanges.\n\nExample: a fintech app in Nairobi sending a mobile-money transaction uses TCP so that lost packets are resent and the payment record arrives complete and in order; a live football stream uses UDP because a late frame is useless anyway."
+  },
+  {
+   "title": "Application Layer Protocols and Network Security Basics",
+   "notes": "The **Application layer** contains the protocols users actually interact with. **DNS** maps names to IP addresses through a hierarchy of resolvers and authoritative servers. **HTTP** is a request-response protocol; HTTPS wraps it in **TLS** for encryption and server authentication. **SMTP, POP3 and IMAP** handle mail, and **DHCP** configures hosts.\n\nSecurity concerns cut across all layers:\n- **Confidentiality** via encryption (TLS, IPsec, Wi-Fi WPA2/WPA3).\n- **Integrity** via message authentication codes and signatures.\n- **Availability** against denial-of-service floods.\n- **Firewalls** filter by addresses, ports and connection state; **VPNs** create encrypted tunnels over untrusted networks.\n\nExample: a Nigerian bank's mobile app resolves the API hostname with DNS, opens a TLS session to it, and exchanges JSON over HTTPS; a stateful firewall at the data centre allows only established outbound connections, blocking unsolicited inbound traffic. Students should also recognise common attacks — spoofing, man-in-the-middle, and DNS cache poisoning — and the standard defences against them."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which layer of the TCP/IP model is responsible for logical addressing and routing between different networks?",
+   "options": [
+    "Link layer",
+    "Internet layer",
+    "Transport layer",
+    "Application layer"
+   ],
+   "answer": 1,
+   "why": "The Internet layer, chiefly IP, adds logical addresses and lets routers forward packets between networks; the link layer only handles a single local link."
+  },
+  {
+   "q": "Why does TCP use a three-way handshake before sending data?",
+   "options": [
+    "To choose the best route through the network",
+    "To agree on sequence numbers and confirm both sides are ready and reachable",
+    "To compress the data and save bandwidth",
+    "To encrypt the payload before transmission"
+   ],
+   "answer": 1,
+   "why": "The SYN, SYN-ACK, ACK exchange synchronises initial sequence numbers and verifies bidirectional reachability; routing and encryption are handled elsewhere."
+  },
+  {
+   "q": "A video-calling application tolerates occasional lost packets but needs low delay. Which transport protocol suits it best?",
+   "options": [
+    "ICMP, because it reports errors",
+    "UDP, because it avoids retransmission delays",
+    "TCP, because it retransmits every lost packet",
+    "ARP, because it resolves addresses"
+   ],
+   "answer": 1,
+   "why": "UDP sends datagrams without retransmission or ordering overhead, so late data is not resent and delay stays low, which suits real-time media."
+  },
+  {
+   "q": "What does a router use to decide the next hop for an arriving packet?",
+   "options": [
+    "The destination MAC address only",
+    "The source port number",
+    "The longest matching prefix in its forwarding table",
+    "The DNS name of the destination"
+   ],
+   "answer": 2,
+   "why": "Routers match the packet's destination IP against table entries and choose the most specific (longest prefix) match; MAC addresses change hop by hop."
+  },
+  {
+   "q": "Which mechanism provides confidentiality and server authentication for web traffic?",
+   "options": [
+    "DHCP leasing",
+    "TLS used with HTTP to form HTTPS",
+    "ARP resolution",
+    "OSPF route advertisement"
+   ],
+   "answer": 1,
+   "why": "TLS encrypts the session and uses certificates to authenticate the server; DHCP, ARP and OSPF perform configuration, address resolution and routing, not encryption."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

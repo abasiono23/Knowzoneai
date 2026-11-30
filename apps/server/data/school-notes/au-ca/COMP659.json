@@ -1,0 +1,100 @@
+{
+ "code": "COMP659",
+ "school": "au-ca",
+ "title": "Statistical Language Processing for Text Analytics",
+ "summary": "This course introduces the statistical and machine-learning methods used to analyse large collections of text, moving from how documents are represented numerically to how models are trained, evaluated and interpreted. It matters because modern text analytics underpins search, spam filtering, sentiment analysis, topic discovery and language technologies that organisations increasingly rely on, and because graduates need to choose and justify methods rather than treat them as black boxes.",
+ "keyTopics": [
+  {
+   "title": "Text Representation and the Bag-of-Words Model",
+   "notes": "Before any statistical method can be applied, raw text must be turned into numbers. **Tokenisation** splits a document into units (usually words), and **normalisation** (lowercasing, stripping punctuation, sometimes stemming or lemmatisation) reduces variation. The classic **bag-of-words (BoW)** model represents a document by the counts of each vocabulary term, ignoring word order. A **document-term matrix** places documents in rows and terms in columns, so each document becomes a sparse vector.\n\nTwo refinements matter in practice:\n\n- **Term frequency (TF)** records how often a term occurs in a document.\n- **Inverse document frequency (IDF)** down-weights terms that appear in many documents, since they carry little discriminating power. The combined **TF-IDF** weight is TF x IDF (with IDF typically log(N / df), N = number of documents, df = number of documents containing the term).\n\nExample: in a corpus of Nigerian news articles, the word \"Nigeria\" appears in almost every article, so its IDF is near zero and it contributes little to distinguishing topics, while \"cassava\" or \"naira\" may be highly informative. Bag-of-words loses word order and struggles with negation and polysemy, which motivates embeddings and sequence models later."
+  },
+  {
+   "title": "Probability Foundations and Language Models",
+   "notes": "Statistical NLP rests on probability. A **language model** assigns a probability to a sequence of words, P(w1, w2, ..., wn), which is useful for ranking, generation and spelling correction. Directly estimating this joint probability is infeasible, so the **Markov assumption** is used: the probability of a word depends only on the previous k words. A **bigram model** uses one preceding word, so P(wi | wi-1) is estimated from counts: count(wi-1, wi) / count(wi-1).\n\nKey issues:\n\n- **Sparsity**: many plausible bigrams never appear in training data, giving zero probability. **Smoothing** (add-one/Laplace, add-k, or interpolation with lower-order models) fixes this by reserving some probability mass for unseen events.\n- **Evaluation**: **perplexity** measures how well a model predicts a test corpus; lower perplexity means better prediction. It is the inverse probability of the test set, normalised by the number of words.\n- **Chain rule**: P(w1...wn) = product of P(wi | preceding words), which justifies the factorised estimates.\n\nExample: a bigram model trained on English SMS text can score candidate corrections for a misspelling, preferring the word pair that was more frequent in training. Higher-order n-grams capture more context but multiply the sparsity problem."
+  },
+  {
+   "title": "Text Classification and Supervised Learning",
+   "notes": "**Text classification** assigns a document to a category: spam vs. not spam, sentiment positive/negative, or topic labels. The pipeline is: represent documents as feature vectors (BoW or TF-IDF), train a classifier on labelled examples, then predict on new documents.\n\nCommon models at this level:\n\n- **Naive Bayes**: applies Bayes' theorem assuming features (words) are conditionally independent given the class. It estimates P(class) and P(word | class) from counts and picks the class with the highest posterior. Despite the false independence assumption, it is fast and strong on sparse text.\n- **Logistic regression**: learns weights for each term and outputs a probability via the sigmoid function; interpretable coefficients show which words push toward a class.\n- **Support vector machines**: find a separating hyperplane with maximum margin, effective in high-dimensional sparse spaces.\n\nEvaluation uses a **confusion matrix** with **precision** = TP / (TP + FP), **recall** = TP / (TP + FN), and **F1** = 2 x precision x recall / (precision + recall). Accuracy alone misleads on imbalanced data, such as fraud detection where positives are rare. Cross-validation and held-out test sets guard against overfitting. Example: a classifier flagging fake job adverts must balance precision (few false alarms) against recall (catching most fakes)."
+  },
+  {
+   "title": "Topic Modelling and Unsupervised Structure",
+   "notes": "**Topic modelling** discovers latent themes in an unlabelled corpus. **Latent Dirichlet Allocation (LDA)** is the standard generative model: each document is a mixture over K topics, and each topic is a distribution over the vocabulary. Training infers these distributions so that observed word counts become likely.\n\nHow it works conceptually:\n\n- Choose K topics in advance (a key practical decision, often guided by coherence or held-out likelihood).\n- Each topic is a probability distribution over words; inspecting the top words per topic gives a human-readable label.\n- Each document gets a topic proportion vector, enabling clustering and exploration.\n\n**Clustering** offers an alternative: k-means on TF-IDF vectors groups similar documents, while hierarchical clustering builds a tree of similarity. **Latent semantic analysis** uses singular value decomposition of the document-term matrix to compress it into latent dimensions, capturing synonymy.\n\nExample: applying LDA to a corpus of African health news might surface topics whose top words are \"malaria, mosquito, net, fever\" and \"vaccine, immunisation, child, clinic\", even though no labels were supplied. Topic models are exploratory: results need human interpretation, and the number of topics and preprocessing choices strongly affect output."
+  },
+  {
+   "title": "Evaluation, Ethics and Practical Pipelines",
+   "notes": "Building trustworthy text analytics requires rigorous **evaluation** and attention to **ethics**. Evaluation should use data the model has not seen: a train/validation/test split or cross-validation, with metrics chosen to match the task (F1 for imbalanced classification, perplexity or coherence for language and topic models, ranking metrics such as precision at k for retrieval).\n\nPractical pipeline concerns:\n\n- **Preprocessing choices** (stop-word removal, stemming, n-gram range) change results and must be reported.\n- **Baselines** such as the majority-class classifier or a simple Naive Bayes model show whether a complex method adds value.\n- **Statistical significance** testing (e.g. comparing F1 across folds) prevents over-reading small differences.\n\nEthical issues include **bias** in training data (a sentiment model trained on one dialect may misfire on Nigerian English or code-mixed text), **privacy** when text contains personal data, and **transparency** about model limitations. **Human-in-the-loop** review is standard where errors have real consequences.\n\nExample: a bank deploying a complaint-triage classifier should test it on locally collected, multilingual customer messages, report per-class performance, and monitor drift after deployment. Reproducibility, documented preprocessing and honest error analysis are as important as model choice."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a TF-IDF representation, why does a term that appears in nearly every document receive a low weight?",
+   "options": [
+    "Its inverse document frequency is small because it has little discriminating power",
+    "It is removed by tokenisation",
+    "Its term frequency is always zero",
+    "It increases perplexity of the model"
+   ],
+   "answer": 0,
+   "why": "IDF is based on the number of documents containing the term; a term present in almost all documents has a high document frequency and therefore a low IDF, so it contributes little to distinguishing documents."
+  },
+  {
+   "q": "A bigram language model assigns zero probability to a valid test sentence. What is the standard remedy?",
+   "options": [
+    "Apply smoothing such as add-one or interpolation",
+    "Remove the Markov assumption entirely",
+    "Increase the vocabulary size",
+    "Lower the perplexity threshold"
+   ],
+   "answer": 0,
+   "why": "Zero counts for unseen bigrams cause zero probabilities; smoothing reserves probability mass for unseen events so the model does not assign zero to valid sequences."
+  },
+  {
+   "q": "A spam classifier has precision 0.90 and recall 0.50. What does this indicate?",
+   "options": [
+    "It catches half of the spam but most of what it flags is spam",
+    "It has high accuracy on imbalanced data",
+    "It is perfectly balanced",
+    "It catches most spam but flags many legitimate messages"
+   ],
+   "answer": 0,
+   "why": "Recall 0.50 means only half of actual spam is detected, while precision 0.90 means most flagged items really are spam, so false negatives are the main problem."
+  },
+  {
+   "q": "Which statement best describes the Naive Bayes assumption in text classification?",
+   "options": [
+    "Words are independent of each other given the class label",
+    "Class priors are always uniform",
+    "Features must be normally distributed",
+    "Documents are independent of each other given the vocabulary"
+   ],
+   "answer": 0,
+   "why": "Naive Bayes assumes conditional independence of features given the class, which simplifies estimation of P(word | class) even though the assumption is usually false for text."
+  },
+  {
+   "q": "In LDA topic modelling, what does each document receive?",
+   "options": [
+    "A single hard topic assignment",
+    "A probability distribution over topics",
+    "A perplexity score",
+    "A fixed vocabulary size"
+   ],
+   "answer": 1,
+   "why": "LDA is a mixed-membership model: each document is a mixture over topics, represented by a distribution over the K topics, while each topic is a distribution over words."
+  },
+  {
+   "q": "Why is accuracy alone a poor metric for a fraud-detection text classifier where fraud is rare?",
+   "options": [
+    "A model predicting the majority class can score high accuracy while missing all fraud cases",
+    "Accuracy ignores the training set size",
+    "Accuracy always equals F1 for binary tasks",
+    "Accuracy cannot be computed for text data"
+   ],
+   "answer": 0,
+   "why": "With rare positives, predicting the majority class yields high accuracy but zero recall for the fraud class, so precision, recall and F1 are needed to reveal the failure."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "COMP625",
+ "school": "au-ca",
+ "title": "Algorithms for Bioinformatics",
+ "summary": "COMP625 introduces the algorithmic foundations needed to analyse biological sequence and structure data at scale. It covers sequence alignment and database search, phylogenetic tree inference, hidden Markov models for sequence profiles, and graph/network algorithms for biological data, with attention to complexity and practical trade-offs. These methods underpin genomics, molecular evolution and drug-target analysis, so the course matters for anyone building or critically using bioinformatics pipelines.",
+ "keyTopics": [
+  {
+   "title": "Sequence Alignment: Pairwise and Multiple",
+   "notes": "**Sequence alignment** arranges two or more sequences to expose regions of similarity, which usually imply homology (shared ancestry) and hence shared function. The standard tool is **dynamic programming**.\n\nFor **global alignment** (Needleman–Wunsch), the recurrence is:\n\nS(i,j) = max{ S(i-1,j-1) + score(a_i,b_j), S(i-1,j) - gap, S(i,j-1) - gap }\n\nwith S(0,0)=0 and first row/column penalised for gaps. **Local alignment** (Smith–Waterman) changes the base case to 0 and takes the maximum over all cells, so it finds the best matching substring pair. Both run in O(mn) time and O(mn) space; **Hirschberg's algorithm** reduces space to O(min(m,n)) by divide-and-conquer.\n\n**Multiple sequence alignment** (MSA) is NP-hard under most scoring schemes. Practical tools use progressive alignment (align two, fix, add the next) or consistency-based methods, and are guided by a distance tree.\n\nExample: aligning a short query from a Nigerian *Plasmodium falciparum* gene against a reference uses local alignment so that only the conserved domain scores, not the divergent flanks."
+  },
+  {
+   "title": "Database Search and Heuristic Alignment",
+   "notes": "Exact dynamic programming is too slow to search a whole sequence database, so **heuristic** methods prefilter candidates. **BLAST** (Basic Local Alignment Search Tool) finds short exact or near-exact **seeds** (words of length w) that score above a threshold T, then extends each seed in both directions without gaps until the score drops, and finally performs gapped alignment on the surviving hits. **FASTA** uses k-tuple matching followed by a banded alignment.\n\nThe statistical basis is the **Karlin–Altschul** theory: for ungapped local alignment, the score distribution follows an extreme-value (Gumbel) distribution, giving the **E-value**, the expected number of hits of that score in a database of a given size purely by chance. A small E-value (e.g. below 1e-5) indicates a significant match. Note that E-values depend on database size, so the same score means different things in different databases.\n\nExample: searching a cassava mosaic virus protein against UniProt with BLASTP, then checking the E-value and percent identity before concluding homology."
+  },
+  {
+   "title": "Phylogenetic Tree Construction",
+   "notes": "A **phylogenetic tree** is a graph representing evolutionary relationships. Leaves are extant taxa; internal nodes are hypothetical ancestors; branch lengths often measure substitutions per site.\n\nMethods divide into:\n\n- **Distance-based**: compute a pairwise distance matrix, then cluster. **UPGMA** assumes a molecular clock and builds an ultrametric tree; **neighbour-joining** is a fast heuristic that does not assume a clock and is widely used.\n- **Character-based**: **maximum parsimony** minimises total substitutions; **maximum likelihood** maximises the probability of the data under an explicit substitution model (e.g. Jukes–Cantor, Kimura 2-parameter, GTR); **Bayesian** inference samples trees from a posterior distribution.\n\n**Bootstrapping** resamples alignment columns to estimate support for each clade. Parsimony and likelihood tree search is NP-hard, so heuristics (branch swapping, ratchet) are used.\n\nExample: building a tree of avian influenza haemagglutinin sequences from West African outbreaks to see whether isolates cluster by country or by year."
+  },
+  {
+   "title": "Hidden Markov Models and Sequence Profiles",
+   "notes": "A **hidden Markov model (HMM)** is a probabilistic model with hidden states that emit observable symbols. It is defined by initial state probabilities, a **transition matrix** and an **emission matrix**.\n\nThree classic problems and algorithms:\n\n- **Evaluation**: probability of a sequence given the model, via the **forward algorithm** (or backward), O(NK) for N symbols and K states.\n- **Decoding**: most likely state path, via the **Viterbi algorithm**.\n- **Learning**: parameter estimation, via **Baum–Welch** (an EM algorithm).\n\nIn bioinformatics, **profile HMMs** model a protein family: match, insert and delete states capture conserved columns and indels. Tools such as HMMER build a profile from an MSA and search databases with it, which is more sensitive than pairwise BLAST for remote homologs. Gene-finding HMMs similarly label genomic sequence as coding or non-coding.\n\nExample: a profile HMM built from known drug-resistance mutations in *Mycobacterium tuberculosis* can flag resistant isolates from sequenced Nigerian samples."
+  },
+  {
+   "title": "Graph and Network Algorithms for Biological Data",
+   "notes": "Many biological problems reduce to **graph** problems. Sequences are assembled from reads by finding an **Eulerian path** in a de Bruijn graph, where k-mers are edges; this is the basis of assemblers such as Velvet and SPAdes. Protein–protein interaction data form networks analysed with shortest-path, centrality and clustering algorithms.\n\nKey tools:\n\n- **Breadth-first search** finds shortest paths in unweighted graphs in O(V+E).\n- **Dijkstra's algorithm** handles non-negative weighted graphs using a priority queue.\n- **Clustering coefficient** and **betweenness centrality** identify hubs and bottlenecks in interaction networks.\n- **Graph traversal** underlies genome scaffolding and metabolic pathway analysis.\n\nComplexity matters: many formulations (e.g. maximum clique for clustering, Steiner tree for network inference) are NP-hard, so approximation and heuristic methods are standard.\n\nExample: modelling a food web of Lake Victoria cichlids as a directed graph and using centrality to identify keystone species whose loss would fragment the network."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which algorithm computes the optimal global alignment of two sequences of lengths m and n in O(mn) time?",
+   "options": [
+    "Needleman–Wunsch dynamic programming",
+    "Neighbour-joining",
+    "Baum–Welch",
+    "Viterbi algorithm"
+   ],
+   "answer": 0,
+   "why": "Needleman–Wunsch fills an m-by-n dynamic programming matrix, giving O(mn) time for global alignment. The other methods solve different problems: decoding, tree building and parameter learning."
+  },
+  {
+   "q": "In BLAST, what is the role of the seed word of length w?",
+   "options": [
+    "It estimates the bootstrap support of a clade",
+    "It provides a fast prefilter of candidate matches before gapped alignment",
+    "It defines the emission probabilities of the HMM",
+    "It sets the gap penalty for extension"
+   ],
+   "answer": 1,
+   "why": "BLAST finds short words scoring above a threshold to quickly discard most of the database, then extends and aligns only the hits. Seed words are not gap penalties, bootstrap values or HMM parameters."
+  },
+  {
+   "q": "A BLAST hit has an E-value of 1e-30 in a large database. What does this mean?",
+   "options": [
+    "The alignment is 30 base pairs long",
+    "The probability that the sequences are homologous is exactly 1e-30",
+    "The alignment contains 30 gaps",
+    "About 1e-30 hits of this score or better would be expected by chance in a database of this size"
+   ],
+   "answer": 3,
+   "why": "The E-value is the expected number of chance hits with that score or better in the searched database. It is not a length, a gap count, or a direct homology probability."
+  },
+  {
+   "q": "Which phylogenetic method explicitly assumes a molecular clock and produces an ultrametric tree?",
+   "options": [
+    "Maximum likelihood under GTR",
+    "UPGMA",
+    "Maximum parsimony",
+    "Neighbour-joining"
+   ],
+   "answer": 1,
+   "why": "UPGMA clusters by average distances and assumes a constant rate, yielding an ultrametric tree. Parsimony, likelihood and neighbour-joining do not require a strict clock."
+  },
+  {
+   "q": "Which HMM algorithm finds the single most probable sequence of hidden states for an observed sequence?",
+   "options": [
+    "Baum–Welch",
+    "Forward algorithm",
+    "Viterbi algorithm",
+    "Smith–Waterman"
+   ],
+   "answer": 2,
+   "why": "Viterbi performs maximum-probability decoding over state paths. The forward algorithm computes total sequence probability, Baum–Welch learns parameters, and Smith–Waterman is local alignment."
+  },
+  {
+   "q": "Genome assembly from short reads is commonly formulated as finding which structure in a de Bruijn graph?",
+   "options": [
+    "An Eulerian path",
+    "A maximum clique",
+    "A minimum spanning tree",
+    "A bipartite matching"
+   ],
+   "answer": 0,
+   "why": "In a de Bruijn graph, k-mers are edges and reads are paths, so assembly corresponds to an Eulerian path that uses every edge once. Spanning trees, cliques and matchings solve other problems."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

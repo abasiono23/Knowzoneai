@@ -1,0 +1,100 @@
+{
+ "code": "MCS-089",
+ "school": "ignou-in",
+ "title": "Reinforcement Learning",
+ "summary": "MCS-089 introduces reinforcement learning: how an agent learns to make sequential decisions by interacting with an environment and receiving reward signals, without being told the correct action. It covers the core formalism (Markov decision processes, value functions, dynamic programming), model-free and model-based learning methods, function approximation and deep RL, and the exploration/exploitation problem, giving learners the tools to build and reason about agents for control, games, robotics and resource management.",
+ "keyTopics": [
+  {
+   "title": "Foundations: Agents, Rewards and Markov Decision Processes",
+   "notes": "Reinforcement learning (RL) differs from supervised learning because the agent is not given labelled correct actions; it must **learn from trial and error** using a scalar **reward** signal, and its actions affect future observations. The standard formal model is the **Markov decision process (MDP)**, defined by:\n\n- **S**: set of states\n- **A**: set of actions\n- **P(s' | s, a)**: transition probability\n- **R(s, a, s')**: reward function\n- **gamma** (in [0,1]): discount factor\n\nThe **Markov property** says the future depends only on the current state and action, not on the full history. The agent follows a **policy** pi(a|s), and the goal is to maximise the **expected discounted return** G = R1 + gamma*R2 + gamma^2*R3 + ...\n\nWhy discount? It keeps the sum finite, expresses preference for earlier rewards, and makes the mathematics well-behaved. A concrete example: a delivery robot in Lagos choosing routes. States are locations and traffic conditions, actions are turns/moves, rewards are negative travel time plus a bonus for delivery. The transition probabilities capture uncertain traffic. The discount factor decides whether the robot prioritises a quick small delivery now or a larger reward later."
+  },
+  {
+   "title": "Value Functions, Bellman Equations and Dynamic Programming",
+   "notes": "Two central value functions measure how good states and actions are under a policy pi:\n\n- **State value**: V_pi(s) = E_pi[G | S0 = s]\n- **Action value**: Q_pi(s, a) = E_pi[G | S0 = s, A0 = a]\n\nThey satisfy the **Bellman expectation equations**, e.g. V_pi(s) = sum_a pi(a|s) sum_s' P(s'|s,a) [R(s,a,s') + gamma V_pi(s')].\n\nThe **Bellman optimality equations** characterise the best possible values: V*(s) = max_a sum_s' P(s'|s,a)[R + gamma V*(s')], and the optimal policy is greedy with respect to Q*.\n\nWhen the full model (P and R) is known, **dynamic programming** solves these equations:\n\n- **Policy evaluation**: compute V_pi by iterating the expectation equation.\n- **Policy iteration**: evaluate, then improve the policy greedily; repeat until stable.\n- **Value iteration**: repeatedly apply the optimality backup until values converge.\n\nExample: a small grid world where an agent must reach a goal cell while avoiding penalty cells. With known transition rules, value iteration propagates the goal reward backwards one cell per sweep, and the greedy policy then points each cell toward the goal. Dynamic programming is exact but needs the model and scales poorly with state count."
+  },
+  {
+   "title": "Model-Free Prediction and Control: Monte Carlo and Temporal-Difference Learning",
+   "notes": "When the transition model is unknown, the agent learns from experience. **Monte Carlo (MC)** methods estimate values by averaging complete returns after episodes end: V(s) approaches the mean of observed returns. They are unbiased but high variance and need terminating episodes.\n\n**Temporal-difference (TD)** learning updates estimates using other estimates (bootstrapping). The TD(0) update is:\n\nV(s) <- V(s) + alpha [r + gamma V(s') - V(s)]\n\nThe bracketed term is the **TD error**. TD has lower variance than MC and learns online, though it is biased by current estimates. **TD(lambda)** and eligibility traces interpolate between TD and MC.\n\nFor control without a model:\n\n- **SARSA** is on-policy: update Q(s,a) using the action actually taken next, Q(s,a) <- Q(s,a) + alpha[r + gamma Q(s',a') - Q(s,a)].\n- **Q-learning** is off-policy: update toward max_a' Q(s',a'), learning the optimal action values while behaviour may explore.\n\nExample: a ride-hailing driver learning which Lagos routes pay off. Q-learning can learn the best route values while the driver still explores alternative roads; SARSA evaluates the exploratory policy actually followed, which matters when exploration is risky."
+  },
+  {
+   "title": "Function Approximation and Deep Reinforcement Learning",
+   "notes": "Tabular methods store one value per state or state-action pair, which fails when states are continuous or very numerous. **Function approximation** represents values with parameterised functions, e.g. V(s) approx w·x(s) or a neural network Q(s,a; theta). Learning adjusts parameters by **stochastic gradient descent** on a squared TD error, e.g. theta <- theta + alpha [r + gamma V(s'; theta) - V(s; theta)] grad_theta V(s; theta).\n\nCombining function approximation with bootstrapping and off-policy learning creates the **deadly triad**, which can cause divergence; stabilising tricks include target networks, experience replay, and gradient clipping.\n\n**Deep Q-Network (DQN)** popularised deep RL: a neural network approximates Q, a **replay buffer** breaks correlation between samples, and a periodically copied **target network** stabilises targets. **Policy gradient** methods (e.g. REINFORCE) directly adjust pi(a|s; theta) in the direction that increases expected return using grad log pi(a|s) times return. **Actor-critic** methods combine a policy (actor) with a value estimate (critic) to reduce variance.\n\nExample: training an agent to play a board or card game from pixels or raw state features; a DQN can learn action values across many similar states without a table."
+  },
+  {
+   "title": "Exploration, Exploitation and Evaluation of RL Agents",
+   "notes": "The **exploration/exploitation dilemma** is central to RL: the agent must try new actions to discover better rewards (**exploration**) while also using known good actions to earn reward (**exploitation**).\n\nCommon exploration strategies:\n\n- **Epsilon-greedy**: with probability epsilon choose a random action, otherwise the greedy action; often epsilon decays over time.\n- **Softmax/Boltzmann**: choose actions with probabilities increasing in their estimated values.\n- **Optimistic initialisation**: start value estimates high so untried actions look attractive.\n- **UCB (upper confidence bound)**: prefer actions with high estimated value plus an uncertainty bonus.\n\nIn **multi-armed bandit** problems there is no state transition, so exploration is studied in isolation; full RL adds delayed reward and state.\n\nEvaluating an RL agent requires care: learning curves of return versus episodes, comparison against baselines, multiple random seeds, and separate behaviour and target policies for off-policy methods. **On-policy** evaluation estimates the value of the policy being followed; **off-policy** evaluation estimates another policy from data generated by a different one, often using importance sampling.\n\nExample: a mobile-money fraud system or an ad-placement agent must occasionally try new rules to detect changing patterns; pure exploitation would miss better strategies, while pure exploration wastes opportunities."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a Markov decision process, what does the Markov property state?",
+   "options": [
+    "The agent always knows the transition probabilities",
+    "The discount factor must equal one",
+    "The reward is always positive",
+    "The future depends only on the current state and action, not on the full history"
+   ],
+   "answer": 3,
+   "why": "The Markov property is that the next state and reward depend only on the present state and action, so history beyond the current state is irrelevant."
+  },
+  {
+   "q": "Which quantity does the Bellman optimality equation for V*(s) use on its right-hand side?",
+   "options": [
+    "The maximum over actions of the expected immediate reward plus discounted next-state value",
+    "The value of the current policy only",
+    "The average of all action values",
+    "The sum of all future undiscounted rewards"
+   ],
+   "answer": 0,
+   "why": "The optimality equation takes a max over actions of the expected reward plus gamma times the optimal value of the next state."
+  },
+  {
+   "q": "A Monte Carlo method estimates a state's value by:",
+   "options": [
+    "Averaging complete returns observed after visiting that state",
+    "Using a learned transition model",
+    "Applying the Bellman optimality backup once",
+    "Bootstrapping from the current value estimate"
+   ],
+   "answer": 0,
+   "why": "Monte Carlo prediction averages full episode returns, which is unbiased but high variance and requires terminating episodes."
+  },
+  {
+   "q": "What is the key difference between SARSA and Q-learning?",
+   "options": [
+    "SARSA only works with continuous states",
+    "SARSA uses a model while Q-learning does not",
+    "SARSA is on-policy and updates using the next action actually taken, while Q-learning is off-policy and updates toward the maximum next action value",
+    "Q-learning cannot be used with epsilon-greedy exploration"
+   ],
+   "answer": 2,
+   "why": "SARSA evaluates the behaviour policy actually followed, whereas Q-learning bootstraps toward the greedy maximum regardless of the action taken."
+  },
+  {
+   "q": "Why does a Deep Q-Network use a replay buffer?",
+   "options": [
+    "To remove the need for a discount factor",
+    "To break correlation between consecutive samples and reuse experience",
+    "To store the transition model for planning",
+    "To guarantee convergence to the optimal policy"
+   ],
+   "answer": 1,
+   "why": "Experience replay samples past transitions randomly, reducing correlation between updates and improving data efficiency and stability."
+  },
+  {
+   "q": "An agent uses epsilon-greedy exploration with a fixed epsilon of 0.1. What happens?",
+   "options": [
+    "It selects actions in proportion to their estimated values",
+    "It never explores after the first episode",
+    "It selects a random action about 10 percent of the time and the greedy action otherwise",
+    "It always selects the greedy action"
+   ],
+   "answer": 2,
+   "why": "Epsilon-greedy explores with probability epsilon and exploits the current best action with probability 1 minus epsilon."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "DSE204",
+ "school": "wou-my",
+ "title": "Application Integration",
+ "summary": "This course examines how separate software systems and applications are connected so that they can exchange data and trigger each other's functions, covering integration styles, middleware, messaging, web services and enterprise integration patterns. It matters because modern software is rarely built as one monolith: businesses need their ERP, CRM, payment, mobile and cloud systems to work together reliably, and software engineers must be able to design, build and test those connections.",
+ "keyTopics": [
+  {
+   "title": "Integration fundamentals and styles",
+   "notes": "**Application integration** is the process of making independently built applications share data and invoke each other's functionality. Integration is needed because organisations accumulate systems (accounting, inventory, HR, e-commerce) that were never designed to talk to each other, yet business processes cut across them.\n\nCommon integration styles:\n\n- **File transfer**: one system writes a file, another reads it later. Simple and loosely coupled but slow and batch-oriented.\n- **Shared database**: several applications read and write the same schema. Fast to build but creates tight coupling and hidden dependencies.\n- **Remote procedure call (RPC)**: one application calls a function in another as if it were local. Feels natural to programmers but is tightly coupled and fragile when the network or the remote system fails.\n- **Messaging**: applications exchange messages through a broker, so sender and receiver need not be available at the same time.\n\nKey design goals are **loose coupling** (systems know little about each other), **interoperability** (different platforms and languages can cooperate) and **reliability** (messages are not lost). Example: a Nigerian bank's mobile app, core banking system and SMS gateway are separate applications that must be integrated so a transfer updates the ledger and notifies the customer.\n\nIntegration can be **point-to-point** (a direct link per pair of systems, which grows into an unmanageable mesh as systems multiply) or **hub-and-spoke** through a central broker or **enterprise service bus**, which reduces the number of connections."
+  },
+  {
+   "title": "Middleware and message-oriented integration",
+   "notes": "**Middleware** is software that sits between applications and provides services such as communication, transformation and routing, so the applications do not implement these themselves.\n\n**Message-oriented middleware (MOM)** lets applications communicate by sending **messages** to a destination. A **message queue** holds messages until a consumer retrieves them; each message is normally consumed by one receiver (**point-to-point** model). A **topic** supports **publish/subscribe**: one publisher's message is delivered to every subscriber.\n\nImportant properties:\n\n- **Asynchronous communication**: the sender does not wait for the receiver, so slow or temporarily offline systems do not block the sender.\n- **Store and forward**: the broker persists messages, giving resilience to crashes and network outages.\n- **Decoupling in time, space and synchronisation**: sender and receiver need not run simultaneously or know each other's location.\n\nMessage **queues** are typically used for work distribution (several workers share a queue), while **topics** are used for events that many parties care about. A message usually has a header (routing information, correlation ID) and a body (payload). **Correlation identifiers** let a reply be matched to its original request in asynchronous request-reply exchanges.\n\nExample: an online store in Lagos places an order and publishes an order event; the inventory service, the payment service and the email service each subscribe and react independently, so adding a new service does not require changing the order service."
+  },
+  {
+   "title": "Web services, SOAP and REST",
+   "notes": "A **web service** is a standards-based interface that lets applications communicate over a network, typically HTTP, regardless of platform or programming language.\n\n**SOAP** (Simple Object Access Protocol) is a protocol that exchanges XML messages, usually over HTTP. A SOAP message has an **envelope**, an optional **header** and a **body**. Services are described in **WSDL** (Web Services Description Language), an XML contract stating operations, messages and endpoints. SOAP supports WS-* standards for security and reliable messaging, which suits formal enterprise contracts, but messages are verbose.\n\n**REST** (Representational State Transfer) is an architectural style, not a protocol. It uses HTTP methods on **resources** identified by URIs: GET to read, POST to create, PUT to update or replace, DELETE to remove. REST services usually exchange **JSON**, are **stateless** (each request carries all needed context) and are cacheable. REST is lighter and is the dominant style for mobile and web clients.\n\nComparison points: SOAP is contract-first with strong typing and built-in standards; REST is simpler, uses the web's own semantics and scales well for public APIs. Example: a Nigerian payment provider exposes a REST API where a merchant app sends a POST with JSON to create a payment and receives a JSON response with a transaction reference."
+  },
+  {
+   "title": "Enterprise integration patterns and messaging design",
+   "notes": "**Enterprise integration patterns (EIPs)** are reusable solutions to recurring messaging problems, named and catalogued by Hohpe and Woolf.\n\nCore patterns:\n\n- **Message Channel**: a logical pipe connecting sender and receiver (queue or topic).\n- **Message Router**: inspects a message and sends it to one of several channels based on content or headers.\n- **Content-Based Router**: routing decided by message content, e.g. orders above a threshold go to a manual-review channel.\n- **Message Filter**: removes messages that do not meet a condition.\n- **Splitter** and **Aggregator**: split a composite message into parts, then recombine related replies.\n- **Translator (Message Translator)**: converts a message from one format to another, essential when integrating systems with different schemas.\n- **Dead Letter Channel**: a destination for messages that cannot be processed, so failures are not silently lost.\n- **Idempotent Receiver**: ensures a message processed twice (after a retry) has the same effect as once.\n\nThese patterns matter because integration code is mostly about routing, transforming and handling failure. Example: a distributor receives stock updates from several suppliers in different XML and CSV formats; a translator normalises them, a content-based router sends low-stock alerts to procurement, and unparseable messages go to a dead letter channel for investigation."
+  },
+  {
+   "title": "Integration architecture, transactions and testing",
+   "notes": "Integration architecture decides how systems are connected at scale. A **point-to-point** topology is simple for two systems but produces a tangled mesh as numbers grow. An **Enterprise Service Bus (ESB)** centralises routing, transformation and protocol mediation through a hub. Modern designs favour **API gateways** and **event-driven architecture**, where services publish events to a broker and others react, giving loose coupling and scalability.\n\nDistributed transactions are hard because a single ACID transaction cannot span independent services. Two standard approaches:\n\n- **Two-phase commit (2PC)**: a coordinator asks all participants to prepare, then to commit; it guarantees atomicity but is blocking and fragile if the coordinator fails.\n- **Compensating transactions (Saga pattern)**: each step has an undo action; if a later step fails, earlier steps are compensated. This gives eventual consistency rather than immediate consistency.\n\nOther concerns: **security** (authentication, encryption of messages, validating input), **reliability** (retries, idempotency, dead letter channels) and **monitoring** (logging correlation IDs across services).\n\nTesting integration includes unit tests of translators and routers, contract tests that check a service honours its published interface, and end-to-end tests through the broker. Example: a university portal integrates registration, fee payment and hostel allocation; if hostel allocation fails after payment, a saga refunds the fee rather than leaving the student paid but unallocated."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which integration style gives the loosest coupling in time, allowing sender and receiver to be unavailable simultaneously?",
+   "options": [
+    "File transfer at scheduled intervals",
+    "Messaging through a broker",
+    "Remote procedure call",
+    "Shared database"
+   ],
+   "answer": 1,
+   "why": "A message broker stores messages until the receiver is ready, so sender and receiver need not run at the same time; the other styles require shared availability or shared state."
+  },
+  {
+   "q": "In publish/subscribe messaging, what happens to a message published to a topic?",
+   "options": [
+    "It is delivered to every subscriber of that topic",
+    "It is stored only until the publisher disconnects",
+    "It is delivered to exactly one subscriber chosen at random",
+    "It is written directly into each subscriber's database"
+   ],
+   "answer": 0,
+   "why": "A topic fans out each published message to all current subscribers, unlike a queue where one consumer receives each message."
+  },
+  {
+   "q": "A REST API is described as stateless. What does this mean?",
+   "options": [
+    "The API must use SOAP envelopes for security",
+    "The server keeps no client session state between requests, so each request carries all needed context",
+    "The service cannot store data in a database",
+    "Responses are never cached by clients"
+   ],
+   "answer": 1,
+   "why": "Statelessness means each request is self-contained and the server does not rely on remembered session context; it says nothing about databases or caching."
+  },
+  {
+   "q": "Which pattern should be used to send unprocessable messages aside so they are not lost?",
+   "options": [
+    "Dead Letter Channel",
+    "Content-Based Router",
+    "Aggregator",
+    "Splitter"
+   ],
+   "answer": 0,
+   "why": "A dead letter channel captures messages that fail processing for later inspection, whereas the other patterns route, split or combine messages that are being processed normally."
+  },
+  {
+   "q": "Why is the Saga pattern often preferred to two-phase commit across microservices?",
+   "options": [
+    "It requires all services to share one database",
+    "It removes the need for any error handling in services",
+    "It avoids blocking locks by using compensating actions and accepting eventual consistency",
+    "It guarantees immediate strong consistency across all services"
+   ],
+   "answer": 2,
+   "why": "Sagas use local transactions plus compensating undo steps, avoiding the blocking coordinator of 2PC and settling for eventual consistency."
+  },
+  {
+   "q": "An integration flow receives supplier stock files in different formats. Which pair of patterns best normalises them and then routes low-stock alerts to procurement?",
+   "options": [
+    "Aggregator then Splitter",
+    "Dead Letter Channel then Message Filter",
+    "Message Translator then Content-Based Router",
+    "Idempotent Receiver then Message Channel"
+   ],
+   "answer": 2,
+   "why": "A translator converts each incoming format to a common schema, and a content-based router then inspects the normalised content to direct low-stock alerts."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

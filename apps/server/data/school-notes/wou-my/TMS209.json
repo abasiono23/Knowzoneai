@@ -1,0 +1,100 @@
+{
+ "code": "TMS209",
+ "school": "wou-my",
+ "title": "Robotics programming",
+ "summary": "TMS209 introduces the programming foundations needed to make robots sense, decide and act. It covers robot hardware and kinematics, sensor and actuator interfacing, control structures and algorithms, and the software architectures used to build reliable robot programs. The course matters because mechatronic systems only deliver value when their software correctly coordinates sensors, motors and decisions in real time, from factory arms to agricultural and mobile robots.",
+ "keyTopics": [
+  {
+   "title": "Robot Hardware, Sensors and Actuators",
+   "notes": "A robot is a programmable machine that senses its environment, processes information and acts on it. The main subsystems are the **controller** (microcontroller or single-board computer), **sensors** (input), **actuators** (output) and a power supply.\n\nSensors fall into two broad groups:\n- **Proprioceptive** sensors measure the robot's own state, e.g. encoders for wheel or joint position, potentiometers, IMUs and current sensors.\n- **Exteroceptive** sensors measure the outside world, e.g. ultrasonic and infrared distance sensors, cameras, LiDAR and tactile bumpers.\n\nActuators convert electrical signals into motion. Common types are **DC motors** with gearboxes, **servo motors** (position commanded by a PWM pulse width), **stepper motors** (moved in discrete steps) and pneumatic or hydraulic cylinders. Motor drivers such as H-bridges let a low-power controller switch higher currents and reverse direction.\n\nExample: a simple line-following robot for a Nigerian university project uses two infrared reflectance sensors to detect a black line, an ultrasonic sensor to stop before obstacles, and two DC gear motors driven through an H-bridge. The controller reads sensors, decides, and sets motor directions in a loop."
+  },
+  {
+   "title": "Robot Kinematics and Coordinate Frames",
+   "notes": "**Kinematics** describes motion without considering forces. A robot's pose is its position and orientation, usually written as (x, y, theta) for a wheeled robot on a plane.\n\n**Forward kinematics** computes the end-effector position from known joint angles. For a planar two-link arm with link lengths L1 and L2 and joint angles q1 and q2:\n\nx = L1 cos(q1) + L2 cos(q1 + q2)\ny = L1 sin(q1) + L2 sin(q1 + q2)\n\n**Inverse kinematics** does the reverse: given a desired position, find joint angles. It is harder because solutions may not exist (out of reach) or may be multiple (elbow up or down).\n\n**Degrees of freedom (DOF)** is the number of independent motions; a planar arm needs at least 2 DOF to reach a point and 3 to set orientation.\n\n**Coordinate frames** matter because sensor readings and motor commands live in different frames. A **transformation** converts a point from one frame to another using rotation and translation. For a differential-drive robot, wheel encoder counts are converted to distance travelled, then combined to estimate pose (**odometry**), which drifts over time and is corrected with external sensors.\n\nExample: a mobile robot in a Lagos warehouse must convert a target given in map coordinates into wheel speeds, requiring both a frame transformation and inverse kinematics for its drive."
+  },
+  {
+   "title": "Programming Structures and Robot Control Flow",
+   "notes": "Robot programs are real-time control loops: read inputs, compute, write outputs, repeat. The basic structures are **sequence**, **selection** (if/else, switch) and **iteration** (while, for).\n\nA typical loop:\n1. Read sensor values.\n2. Filter or convert them (e.g. raw ADC counts to centimetres).\n3. Compute a control action.\n4. Send commands to actuators.\n5. Wait for the next cycle.\n\n**Timing** is critical. A fixed loop period (say 20 ms) keeps behaviour predictable; blocking delays are avoided because they freeze sensing. **Interrupts** let time-critical events, such as an encoder pulse or a bumper hit, be handled immediately. **State machines** are widely used: the robot is in one state (e.g. SEARCH, APPROACH, GRAB) and transitions on events, which is far clearer than a tangle of nested ifs.\n\n**Functions** and **modular code** keep programs maintainable; hardware access is wrapped so the logic can be tested separately.\n\nExample: a pick-and-place arm runs a state machine: IDLE, then MOVE_TO_PICK on a start signal, then CLOSE_GRIPPER when the position is reached, then MOVE_TO_PLACE. Each state runs in the main loop and exits on a sensor or timer condition."
+  },
+  {
+   "title": "Control Algorithms for Robots",
+   "notes": "**Open-loop control** sends commands without checking the result; it is simple but fails under disturbance or load. **Closed-loop (feedback) control** measures the output and corrects the error.\n\nThe **proportional-integral-derivative (PID)** controller is the workhorse. Error e = setpoint - measured. Output:\n\nu = Kp * e + Ki * integral(e) + Kd * de/dt\n\n- **Kp** reacts to present error; too high causes oscillation.\n- **Ki** removes steady-state offset but can cause overshoot and windup.\n- **Kd** damps response by reacting to rate of change; it amplifies noise.\n\nTuning is usually done by trial or the Ziegler-Nichols rules. PID is used for motor speed, position and line following.\n\nHigher-level behaviours include **obstacle avoidance** (turn when distance below a threshold), **wall following** and **path following**. For mobile robots, **pure pursuit** steers toward a look-ahead point on the path.\n\nExample: a solar-powered irrigation robot on a farm in Kaduna uses PID on wheel speed so it holds a constant pace on uneven ground, and a simple threshold rule to stop when the ultrasonic sensor reads under 30 cm."
+  },
+  {
+   "title": "Robot Software Architecture and Integration",
+   "notes": "A robot program must coordinate many concurrent activities: sensing, control, communication and safety. **Software architecture** is how these are organised.\n\nCommon patterns:\n- **Sense-plan-act** (deliberative): build a world model, plan, then execute. Good for known environments but slow to react.\n- **Reactive (behaviour-based)**: direct sensor-to-action rules, fast but can be shortsighted.\n- **Hybrid**: a reactive layer for safety and reflexes plus a deliberative layer for planning.\n\n**ROS (Robot Operating System)** is a widely used framework of nodes communicating by messages and topics, with tools for simulation and visualisation. It is not an operating system but a middleware collection.\n\n**Integration** covers wiring, power, communication protocols (UART, I2C, SPI, CAN) and safety: emergency stops, watchdogs that halt the robot if the control loop stalls, and limit switches.\n\n**Testing** moves from unit tests of functions, to simulation, to hardware-in-the-loop, to field trials. Logging sensor and command data is essential for debugging.\n\nExample: an agricultural robot in Nigeria might run reactive obstacle avoidance on the microcontroller for safety, while a companion computer runs ROS nodes for mission planning and sends waypoints over a serial link."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which sensor is proprioceptive?",
+   "options": [
+    "A wheel encoder measuring how far the robot has driven",
+    "An ultrasonic sensor measuring distance to a wall",
+    "A camera capturing the scene ahead",
+    "A bumper switch detecting contact with an object"
+   ],
+   "answer": 0,
+   "why": "Proprioceptive sensors measure the robot's own internal state, such as joint or wheel position, whereas the others measure the external environment."
+  },
+  {
+   "q": "For a planar two-link arm, forward kinematics is used to:",
+   "options": [
+    "Measure the motor current during motion",
+    "Compute the end-effector position from given joint angles",
+    "Find joint angles from a desired end-effector position",
+    "Convert encoder counts into motor voltage"
+   ],
+   "answer": 1,
+   "why": "Forward kinematics maps known joint angles to the end-effector pose; the reverse mapping is inverse kinematics."
+  },
+  {
+   "q": "Why should a robot control loop avoid long blocking delays?",
+   "options": [
+    "They make the code impossible to compile",
+    "They increase the motor supply voltage",
+    "They prevent the program from reading sensors and reacting in time",
+    "They permanently damage the microcontroller"
+   ],
+   "answer": 2,
+   "why": "Blocking delays freeze the loop, so sensor readings and actuator updates are missed and the robot reacts late."
+  },
+  {
+   "q": "In a PID controller, which term mainly removes a steady-state error?",
+   "options": [
+    "The setpoint itself",
+    "The integral term",
+    "The derivative term",
+    "The proportional term"
+   ],
+   "answer": 1,
+   "why": "The integral term accumulates past error and drives it toward zero, eliminating steady-state offset; the derivative term damps change."
+  },
+  {
+   "q": "A robot uses a state machine with states SEARCH, APPROACH and GRAB. What triggers a transition from APPROACH to GRAB?",
+   "options": [
+    "The value of Kp in the PID loop",
+    "A change in battery chemistry",
+    "An event such as reaching the target position",
+    "The start of the program"
+   ],
+   "answer": 2,
+   "why": "State machines transition on defined events or conditions, such as a position or sensor condition being met."
+  },
+  {
+   "q": "Which statement about ROS is correct?",
+   "options": [
+    "It is a middleware framework of communicating nodes used in robot software",
+    "It is a programming language used only for PLCs",
+    "It is a type of servo motor",
+    "It is a real-time operating system that replaces the microcontroller"
+   ],
+   "answer": 0,
+   "why": "ROS is a middleware collection providing nodes, messages and tools, not an operating system kernel or a hardware device."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

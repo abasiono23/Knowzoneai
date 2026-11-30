@@ -1,0 +1,100 @@
+{
+ "code": "RPHI-002",
+ "school": "ignou-in",
+ "title": "Computational Techniques",
+ "summary": "RPHI-002 introduces the numerical methods physicists use when a problem has no clean analytical solution: locating roots, interpolating and extrapolating measured data, integrating functions and solving differential equations, then turning each method into an algorithm and a working computer program. The emphasis is on understanding why each technique works, where it can fail, and how to implement it reliably, which is essential for modelling real physical systems.",
+ "keyTopics": [
+  {
+   "title": "Numerical Root Finding",
+   "notes": "Root finding means solving f(x) = 0 for x when no closed-form solution exists. The **bisection method** needs a **bracketing interval** [a, b] where f(a) and f(b) have opposite signs; by the intermediate value theorem a root lies inside. At each step compute the midpoint m = (a + b)/2 and keep the half where the sign change occurs. It always converges but slowly, halving the error each iteration.\n\nThe **Newton-Raphson method** uses the tangent line: x(n+1) = x(n) - f(x(n))/f'(x(n)). It converges **quadratically** near a simple root but can diverge or cycle if the starting guess is poor or f'(x) is near zero. The **secant method** avoids the derivative by using two previous points.\n\n- Stop when |f(x)| or |x(n+1) - x(n)| falls below a tolerance.\n- Beware multiple roots, where convergence slows.\n\nExample: an environmental physics group estimating when a pollutant concentration C(t) = 50e^(-0.2t) - 5 falls to zero solves 50e^(-0.2t) = 5, giving t = ln(10)/0.2, which bisection or Newton can confirm numerically."
+  },
+  {
+   "title": "Interpolation and Extrapolation of Data",
+   "notes": "**Interpolation** estimates a function's value between known data points; **extrapolation** estimates beyond the data range and is far less reliable. With n + 1 points, a unique polynomial of degree at most n passes through them all (**Lagrange interpolation**).\n\nFor equally spaced points, **Newton's forward difference** formula builds the polynomial incrementally using divided or forward differences, which is convenient when points are added. **Linear interpolation** joins neighbouring points with straight lines: simple but with larger error. Higher-degree polynomials can oscillate wildly between points (**Runge's phenomenon**), so **cubic splines** (piecewise cubics matched in value and slope) are often preferred for smooth data.\n\n- Interpolation error grows with point spacing and with the function's higher derivatives.\n- Never extrapolate far beyond measured data without physical justification.\n\nExample: a weather station in Kano records temperature at 06:00 (18 C) and 12:00 (34 C). Linear interpolation at 09:00 gives 18 + (34 - 18)/2 = 26 C. Extrapolating to 20:00 from these two points would be unsafe because the daily trend is not linear."
+  },
+  {
+   "title": "Numerical Integration Methods",
+   "notes": "**Numerical integration** (quadrature) approximates the definite integral of f(x) over [a, b], i.e. the area under the curve, when no antiderivative is available. The **trapezoidal rule** approximates each strip by a trapezium: with step h = (b - a)/n, integral ≈ (h/2)[f(x0) + 2f(x1) + ... + 2f(x(n-1)) + f(xn)]. Its error is order h^2.\n\n**Simpson's rule** fits parabolas through pairs of strips: integral ≈ (h/3)[f(x0) + 4f(x1) + 2f(x2) + ... + 4f(x(n-1)) + f(xn)], requiring an even number of intervals. Its error is order h^4, so it is much more accurate for smooth functions. **Gaussian quadrature** chooses optimal nodes and weights for high accuracy with few evaluations.\n\n- Increase n or reduce h to improve accuracy.\n- Simpson's rule is exact for polynomials up to degree 3.\n\nExample: estimating the work done by a variable force F(x) recorded at several positions along a machine part's travel is done by applying the trapezoidal rule to the tabulated F values, summing force times displacement strips."
+  },
+  {
+   "title": "Solving Differential Equations",
+   "notes": "Many physical laws are differential equations, and numerical methods step forward from known **initial conditions**. **Euler's method** uses y(n+1) = y(n) + h*f(x(n), y(n)): simple but only first-order accurate and prone to drift. The **modified Euler (midpoint)** and **Runge-Kutta** methods evaluate the slope at several points within a step; the classic **fourth-order Runge-Kutta (RK4)** combines four slope estimates for much better accuracy at the same step size.\n\n**Boundary value problems** (conditions at both ends) are handled by shooting methods or finite differences rather than simple marching. Stability matters: too large a step h can make a stable physical system produce a numerically exploding solution.\n\n- Choose h small enough for accuracy but large enough to control rounding error and computation time.\n- Compare with an exact solution where one exists to validate the code.\n\nExample: radioactive decay dN/dt = -lambda*N with N(0) = N0 is solved exactly by N = N0*e^(-lambda*t); RK4 with a modest step reproduces this curve closely, while Euler with a large step visibly underestimates the decay."
+  },
+  {
+   "title": "Writing Algorithms and Implementing Programs",
+   "notes": "An **algorithm** is a finite, unambiguous sequence of steps that transforms input to output. Good numerical algorithms specify inputs, outputs, the iteration, a **stopping criterion** (tolerance on error or on change between iterations), and a maximum number of iterations to prevent infinite loops.\n\nA typical structure: read parameters; validate them (for example, check that a bracket really changes sign); loop performing the update; test convergence; report the result and an error estimate. **Pseudocode** or a **flowchart** captures the logic before coding. Implementation in a language such as Python, Fortran or C should use **functions**, clear variable names, and checks on intermediate values. **Floating-point round-off** and **truncation error** limit achievable accuracy, so tolerances should not be set unrealistically small.\n\n- Test code on problems with known answers before trusting it on new ones.\n- Document assumptions and units alongside the code.\n\nExample: a student implementing bisection for f(x) = x^3 - 2x - 5 first verifies the sign change on [2, 3], then loops until the interval width is below 1e-6, printing the midpoint and |f(m)| each step to confirm convergence."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property must a bracketing interval [a, b] satisfy for the bisection method to be guaranteed to find a root?",
+   "options": [
+    "f(a) and f(b) must have opposite signs",
+    "f'(a) must equal f'(b)",
+    "f(a) must equal f(b)",
+    "f(a) and f(b) must both be positive"
+   ],
+   "answer": 0,
+   "why": "Bisection relies on the intermediate value theorem: a sign change between the endpoints guarantees at least one root inside the interval."
+  },
+  {
+   "q": "Newton-Raphson converges quadratically near a simple root. What is the main practical weakness of the method?",
+   "options": [
+    "It always converges more slowly than bisection",
+    "It requires a bracketing interval to start",
+    "It may diverge or cycle if the initial guess is poor or the derivative is near zero",
+    "It cannot be used for polynomials"
+   ],
+   "answer": 2,
+   "why": "Newton-Raphson needs a good starting point and a nonzero derivative; otherwise the tangent step can overshoot, diverge or oscillate."
+  },
+  {
+   "q": "A weather station in Kano records 18 C at 06:00 and 34 C at 12:00. Using linear interpolation, what is the estimated temperature at 09:00?",
+   "options": [
+    "24 C",
+    "26 C",
+    "30 C",
+    "28 C"
+   ],
+   "answer": 1,
+   "why": "09:00 is halfway between 06:00 and 12:00, so linear interpolation gives the midpoint value 18 + (34 - 18)/2 = 26 C."
+  },
+  {
+   "q": "Why is Simpson's rule generally more accurate than the trapezoidal rule for smooth functions?",
+   "options": [
+    "It uses fewer function evaluations",
+    "It requires no step size to be chosen",
+    "It is exact for every function",
+    "It fits parabolas through pairs of strips, giving an error of order h^4"
+   ],
+   "answer": 3,
+   "why": "Simpson's rule approximates the curve with parabolas rather than straight lines, so its error scales as h^4 compared with h^2 for the trapezoidal rule."
+  },
+  {
+   "q": "In the fourth-order Runge-Kutta method, what is combined at each step to advance the solution?",
+   "options": [
+    "Four slope estimates evaluated within the step",
+    "The exact analytical solution",
+    "Two previous solution values only",
+    "A single slope evaluated at the start of the step"
+   ],
+   "answer": 0,
+   "why": "RK4 evaluates the derivative at four points within the step and forms a weighted average, giving much higher accuracy than a single-slope Euler step."
+  },
+  {
+   "q": "Which of these is an essential part of a well-written numerical algorithm?",
+   "options": [
+    "Avoidance of all functions in the code",
+    "A maximum number of iterations and a stopping criterion",
+    "A guarantee that the answer is exact",
+    "Use of the largest possible step size"
+   ],
+   "answer": 1,
+   "why": "A stopping criterion plus a cap on iterations prevents infinite loops and lets the algorithm report convergence reliably."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

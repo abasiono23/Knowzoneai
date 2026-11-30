@@ -1,0 +1,100 @@
+{
+ "code": "TSE304",
+ "school": "wou-my",
+ "title": "Software Scalability and Reengineering",
+ "summary": "This course examines how software systems are designed to remain effective as demand grows, and how existing systems that have become hard to maintain or too slow are reengineered rather than discarded. It combines scalability principles (performance, capacity, architecture, and measurement) with reengineering techniques (reverse engineering, refactoring, migration, and legacy modernisation). The skills matter because most professional software work involves improving and scaling systems that already exist, not building greenfield applications.",
+ "keyTopics": [
+  {
+   "title": "Foundations of Software Scalability",
+   "notes": "**Scalability** is the ability of a system to handle a growing amount of work, or its potential to be enlarged to accommodate that growth, without a disproportionate loss of performance. It is a quality attribute, not a single number: a system may scale well for reads but poorly for writes.\n\nKey dimensions:\n- **Vertical scaling (scaling up):** adding resources (CPU, RAM) to one machine. Simple but has hard limits and a single point of failure.\n- **Horizontal scaling (scaling out):** adding more machines or nodes. Requires the application to be distributable and usually stateless at the request layer.\n\n**Performance** and scalability are related but distinct. Performance is how fast a system responds at a given load; scalability is how that response degrades as load rises. A system can be fast at low load yet collapse at high load.\n\n**Amdahl's Law** bounds the benefit of parallelising work: speedup S = 1 / ((1 - p) + p/n), where p is the parallel fraction and n the number of processors. If 20 percent of a task is inherently serial, no amount of extra processors can exceed a fivefold speedup.\n\nExample: a Nigerian fintech handling bank transfers may scale reads horizontally across replicas, but the ledger write path often remains a serialised bottleneck that must be designed carefully."
+  },
+  {
+   "title": "Scalable Architecture and Design Patterns",
+   "notes": "Scalable systems are shaped by architectural choices made early. Common patterns:\n\n- **Layered architecture** separates presentation, business logic, and data access, allowing each layer to scale independently.\n- **Stateless services:** keeping session state out of application servers lets any node serve any request, enabling load balancing and elastic growth.\n- **Caching:** storing frequently used results close to the consumer (in-memory, CDN, or database query cache) reduces repeated expensive work. Cache invalidation is the hard part.\n- **Asynchronous processing and message queues:** long tasks (sending SMS, generating reports) are offloaded to workers so the request path stays fast.\n- **Database scaling:** read replicas, sharding (partitioning data across nodes by a key), and denormalisation trade consistency for throughput.\n- **CAP theorem:** a distributed data store can guarantee at most two of consistency, availability, and partition tolerance; since partitions are unavoidable, real systems choose between consistency and availability during a partition.\n\nExample: a mobile money platform in Kenya might queue transaction notifications asynchronously so that a slow SMS gateway never delays the payment confirmation itself."
+  },
+  {
+   "title": "Measuring and Testing Scalability",
+   "notes": "Scalability claims must be evidenced by measurement, not assumed. Key concepts:\n\n- **Load testing** applies expected load; **stress testing** pushes beyond expected load to find breaking points; **soak testing** runs sustained load to reveal memory leaks.\n- **Throughput** is work completed per unit time (requests per second); **latency** is time per request; **response time percentiles** (p50, p95, p99) matter more than averages because averages hide slow outliers.\n- **Little's Law** relates the three: L = lambda x W, where L is the average number of items in the system, lambda the arrival rate, and W the average time in system. It helps size connection pools and queues.\n- **Bottleneck analysis:** the slowest resource limits overall throughput, so improving anything else yields little gain until the bottleneck moves.\n- **Profiling** identifies hot code paths; **monitoring and observability** (metrics, logs, traces) track production behaviour over time.\n\nA sound method is to define a workload model, establish a baseline, increase load in steps, and record where latency or error rates breach targets. Results are only meaningful when the test environment resembles production in data volume and network conditions."
+  },
+  {
+   "title": "Software Reengineering and Legacy Systems",
+   "notes": "**Reengineering** is the examination and alteration of a system to reconstitute it in a new form, typically to improve maintainability, performance, or scalability while preserving behaviour. It differs from maintenance (small corrective changes) and from rewriting from scratch (which discards accumulated business knowledge).\n\n**Legacy systems** are old systems that remain critical but are hard to change because of outdated technology, poor documentation, or tangled structure. They are often business-critical, so replacement carries high risk.\n\nCore activities:\n- **Reverse engineering:** analysing a system to recover its design and behaviour, producing models, data dictionaries, and call graphs where documentation is missing.\n- **Restructuring:** transforming internal structure without changing external behaviour, for example modularising a monolithic program.\n- **Refactoring:** small, behaviour-preserving improvements such as renaming, extracting methods, and removing duplication.\n- **Forward engineering:** rebuilding the system in a modern architecture after understanding it.\n\nA **strangler pattern** incrementally replaces legacy functionality with new services behind a facade, retiring old code piece by piece. This reduces the risk of a big-bang cutover, which is important where a system processes payroll or records for thousands of users."
+  },
+  {
+   "title": "Migration, Modernisation and Managing Risk",
+   "notes": "Reengineering projects fail more often from organisational and risk factors than from technical ones. A structured approach matters.\n\n**Migration strategies:**\n- **Big-bang cutover:** switch everything at once. Fast but very risky.\n- **Phased migration:** move subsystems in stages, limiting blast radius.\n- **Parallel running:** operate old and new systems together and compare outputs before retiring the old one.\n\n**Data migration** is usually the hardest part: schema mapping, cleansing, deduplication, and reconciliation must be planned and tested. A rollback plan is essential.\n\n**Technical debt** is the accumulated cost of shortcuts; reengineering is partly about paying it down deliberately. Prioritise by business value and risk, not by technical elegance alone.\n\n**Regression testing** protects behaviour during change: automated test suites, golden-master comparisons of outputs, and acceptance tests with real users. **Refactoring** should be continuous and covered by tests, while large structural change is planned.\n\nExample: a university in Ghana migrating its student records system might run the old and new systems in parallel for one admission cycle, reconciling records before switching off the legacy database."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best distinguishes performance from scalability?",
+   "options": [
+    "Scalability is response speed at a given load, while performance is how response degrades as load increases",
+    "Scalability applies only to databases, while performance applies only to web servers",
+    "Performance and scalability are the same property measured in different units",
+    "Performance is response speed at a given load, while scalability is how response degrades as load increases"
+   ],
+   "answer": 3,
+   "why": "Performance describes speed at a fixed load, whereas scalability describes how the system copes as load grows."
+  },
+  {
+   "q": "A task is 20 percent serial. According to Amdahl's Law, what is the maximum speedup as the number of processors becomes very large?",
+   "options": [
+    "5",
+    "2",
+    "10",
+    "20"
+   ],
+   "answer": 0,
+   "why": "With a serial fraction of 0.2, the limit is 1 / 0.2 = 5, regardless of how many processors are added."
+  },
+  {
+   "q": "Why does keeping application servers stateless improve horizontal scalability?",
+   "options": [
+    "It removes the need for a database entirely",
+    "It eliminates network latency between services",
+    "Any node can serve any request, so load can be spread across nodes freely",
+    "It guarantees strong consistency across all replicas"
+   ],
+   "answer": 2,
+   "why": "Without per-node session state, requests need not stick to a particular server, enabling simple load balancing and elastic growth."
+  },
+  {
+   "q": "A team wants to find the load level at which a system begins to fail. Which test is most appropriate?",
+   "options": [
+    "Unit testing",
+    "Soak testing",
+    "Regression testing",
+    "Stress testing"
+   ],
+   "answer": 3,
+   "why": "Stress testing pushes load beyond expected levels specifically to locate breaking points."
+  },
+  {
+   "q": "Which activity recovers the design and behaviour of an undocumented legacy system?",
+   "options": [
+    "Refactoring",
+    "Big-bang cutover",
+    "Reverse engineering",
+    "Forward engineering"
+   ],
+   "answer": 2,
+   "why": "Reverse engineering analyses an existing system to reconstruct its design and behaviour where documentation is missing."
+  },
+  {
+   "q": "A company replaces legacy modules one at a time behind a facade, retiring old code gradually. Which approach is this?",
+   "options": [
+    "Strangler pattern",
+    "Big-bang cutover",
+    "Denormalisation",
+    "Vertical scaling"
+   ],
+   "answer": 0,
+   "why": "The strangler pattern incrementally wraps and replaces legacy functionality, reducing cutover risk compared with replacing everything at once."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

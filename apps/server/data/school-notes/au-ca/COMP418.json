@@ -1,0 +1,100 @@
+{
+ "code": "COMP418",
+ "school": "au-ca",
+ "title": "Distributed Database Systems and Database Tuning",
+ "summary": "This course examines how data is stored, replicated and queried across multiple networked sites, and how database systems are tuned for performance. It covers distributed architectures, fragmentation and replication design, distributed query processing, distributed transaction management and concurrency control, and practical tuning of queries, indexes and schemas. The material matters because modern applications — from Nigerian banking and telecom billing systems to pan-African e-commerce — depend on databases spread across sites that must stay consistent, available and fast.",
+ "keyTopics": [
+  {
+   "title": "Distributed Database Concepts and Architectures",
+   "notes": "A **distributed database (DDB)** is a collection of logically interrelated data spread over a computer network, managed by a **distributed database management system (DDBMS)** that makes the distribution largely transparent to users. Key promises are **transparency** (location, fragmentation, replication and failure transparency), **autonomy** (each site keeps local control) and **reliability/availability** through redundancy.\n\nArchitectures range from **client–server** and **shared-disk/shared-nothing** clusters to **peer-to-peer** and **multi-database** systems (federated systems where local DBMSs keep autonomy). A common distinction is **homogeneous** (same DBMS everywhere) versus **heterogeneous** (different DBMSs, needing wrappers or mediators).\n\nDesign trade-offs: distributing data reduces communication cost and lets sites work during network partitions, but adds coordination overhead, complexity in query optimisation and harder recovery.\n\n**Example:** A Nigerian commercial bank with branches in Lagos, Kano and Port Harcourt may keep each branch's customer accounts local (autonomy, fast local access) while a central site holds a replicated copy of branch summaries for head-office reporting — a typical partially distributed, partially replicated design."
+  },
+  {
+   "title": "Data Fragmentation, Replication and Allocation",
+   "notes": "**Fragmentation** splits a relation into pieces stored at different sites. **Horizontal fragmentation** selects rows (e.g., customers WHERE region = 'North'); **vertical fragmentation** projects columns, with the primary key repeated so fragments can be rejoined; **mixed fragmentation** combines both. Fragments must satisfy **completeness** (every tuple appears somewhere), **reconstruction** (original relation recoverable by union/join) and **disjointness** (for horizontal fragments, no tuple duplicated).\n\n**Replication** stores copies of fragments at multiple sites: **full replication** (every site has everything — fast reads, expensive writes), **no replication** (each fragment at one site — cheap writes, risky availability) and **partial replication** (a middle ground). **Allocation** decides which site holds which fragment, balancing access frequency, site capacity and communication cost.\n\n**Example:** A telecom operator's call-detail records can be horizontally fragmented by region (Lagos, Abuja, Kano) and each fragment replicated at two sites so that a site failure does not stop billing. Read-heavy reference tables, such as tariff plans, are often fully replicated because they change rarely."
+  },
+  {
+   "title": "Distributed Query Processing and Optimisation",
+   "notes": "A distributed query is decomposed into a **global query** plan, then **localised** against fragments (using reduction rules: e.g., a selection on a horizontally fragmented relation is pushed to the relevant fragments; joins can be simplified when fragments are disjoint), then **optimised** by choosing the order of joins and the placement of operations across sites.\n\nThe dominant cost is usually **data transfer**, not local CPU or disk, so optimisers estimate **communication cost** and use **semi-joins** to reduce shipping whole relations: a semi-join sends only the join-attribute values of one relation, the other site returns matching tuples, and the join completes locally. **Bloom filters** and **ship-whole vs ship-fragment** decisions are related techniques.\n\n**Example:** A university in Alberta keeps student records centrally and grades at a faculty site. To join students with grades, shipping only the needed student IDs and names (a projection and semi-join) is far cheaper than shipping the whole student table across the network."
+  },
+  {
+   "title": "Distributed Transactions, Concurrency Control and Recovery",
+   "notes": "A **distributed transaction** spans multiple sites and must keep **ACID** properties globally. **Two-phase commit (2PC)** coordinates atomic commit: a coordinator asks all participants to prepare (phase 1), then tells them to commit or abort (phase 2). 2PC is **blocking** if the coordinator fails after prepare; **three-phase commit (3PC)** reduces blocking but assumes bounded delays and is rarely used in practice.\n\n**Concurrency control** options include **locking** (strict two-phase locking with distributed deadlock detection via wait-for graphs), **timestamp ordering**, and **optimistic** validation. **Replication control** uses protocols such as **primary copy** (one site serialises writes) or **quorum** voting (read/write quorums must intersect). **CAP** reminds us that under a network partition we must choose consistency or availability.\n\n**Recovery** uses local logs plus global coordination so that after a crash, prepared-but-uncommitted transactions are resolved consistently.\n\n**Example:** A mobile-money transfer from a wallet in Nairobi to one in Kampala touches two sites; 2PC ensures either both balances change or neither does, even if one node crashes mid-transfer."
+  },
+  {
+   "title": "Database Tuning: Workload, Indexes, Queries and Schema",
+   "notes": "**Tuning** is the systematic adjustment of a database system to meet performance goals for a given **workload** (mix of reads/writes, transaction rates, response-time targets). It starts with measurement: **profiling**, execution plans (EXPLAIN), and identifying the **bottleneck** (CPU, I/O, memory, locks or network).\n\nCommon levers:\n- **Indexes**: B-tree indexes speed equality and range lookups but add write cost and space; composite indexes must match query column order; covering indexes avoid table access.\n- **Query rewriting**: avoid SELECT *, eliminate unnecessary sorts, push predicates early, use EXISTS instead of IN where appropriate.\n- **Schema design**: normalise for integrity, denormalise selectively for read-heavy paths; choose appropriate data types.\n- **Physical design**: partitioning, buffer pool sizing, statistics refresh so the optimiser has accurate **cardinality estimates**.\n\nTuning is iterative: change one thing, measure, keep or revert. In distributed settings, tuning also covers **replication placement** and reducing cross-site traffic.\n\n**Example:** A Lagos e-commerce site finds its order-history page slow; adding a composite index on (customer_id, order_date) and refreshing statistics turns a full scan into an index range scan, cutting response time sharply."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a distributed database means users need not know where a fragment is physically stored?",
+   "options": [
+    "Location transparency",
+    "Replication transparency",
+    "Fragmentation transparency",
+    "Failure transparency"
+   ],
+   "answer": 0,
+   "why": "Location transparency hides the site at which data resides, while fragmentation transparency hides that data is split and replication transparency hides that copies exist."
+  },
+  {
+   "q": "A relation is horizontally fragmented by region. Which correctness rule guarantees that no tuple is lost?",
+   "options": [
+    "Reconstruction",
+    "Normalisation",
+    "Disjointness",
+    "Completeness"
+   ],
+   "answer": 3,
+   "why": "Completeness requires every tuple of the original relation to appear in at least one fragment; disjointness prevents duplication and reconstruction allows the original to be rebuilt."
+  },
+  {
+   "q": "Why is a semi-join often cheaper than shipping an entire relation in a distributed join?",
+   "options": [
+    "It compresses the relation using encryption",
+    "It sends only join-attribute values and returns only matching tuples",
+    "It eliminates the need for two-phase commit",
+    "It avoids using indexes at the remote site"
+   ],
+   "answer": 1,
+   "why": "A semi-join transmits only the join attributes of one relation and brings back matching tuples, reducing communication cost, which dominates distributed query cost."
+  },
+  {
+   "q": "In two-phase commit, what is the main problem if the coordinator fails after participants have voted to prepare?",
+   "options": [
+    "The prepare phase is repeated indefinitely",
+    "The transaction automatically aborts at every site",
+    "Participants can commit independently and safely",
+    "Participants may remain blocked holding locks until the coordinator recovers"
+   ],
+   "answer": 3,
+   "why": "After voting prepare, participants cannot safely decide alone, so they may stay blocked holding resources; this blocking behaviour is the chief weakness of 2PC."
+  },
+  {
+   "q": "Which tuning change most directly speeds up a query that filters on customer_id and sorts by order_date?",
+   "options": [
+    "Increasing the number of user accounts",
+    "Disabling statistics collection",
+    "Adding a composite index on (customer_id, order_date)",
+    "Denormalising an unrelated table"
+   ],
+   "answer": 2,
+   "why": "A composite index matching the filter and sort columns can serve both the predicate and ordering, avoiding a full scan and an extra sort."
+  },
+  {
+   "q": "According to CAP, during a network partition a distributed system must trade off between which two properties?",
+   "options": [
+    "Atomicity and durability",
+    "Durability and isolation",
+    "Consistency and availability",
+    "Security and scalability"
+   ],
+   "answer": 2,
+   "why": "CAP states that under a partition a system cannot guarantee both consistency and availability, so it must choose one for that period."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

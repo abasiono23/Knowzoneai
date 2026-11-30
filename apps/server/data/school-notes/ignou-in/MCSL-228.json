@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-228",
+ "school": "ignou-in",
+ "title": "AI and Machine Learning Lab",
+ "summary": "MCSL-228 is the practical companion to the AI and machine learning theory courses in the MCA programme. It gives you hands-on experience of building, training and evaluating machine learning models in Python, and of writing simple search and reasoning programs for classical AI problems. The lab matters because employers and research supervisors expect you to be able to turn algorithms into working, tested code, not just describe them.",
+ "keyTopics": [
+  {
+   "title": "Python and Data Preparation for ML",
+   "notes": "Most AI/ML labs start with the toolchain. You use **Python** with **NumPy** for arrays and vectorised maths, **pandas** for tabular data, and **Matplotlib** for plots. The scientific stack (NumPy, pandas, scikit-learn) is the standard environment for this kind of lab.\n\nA typical workflow:\n\n- Load data (CSV, or a built-in dataset such as iris or a small image set).\n- Inspect shape, dtypes and missing values; handle missing values by dropping or imputing.\n- Encode categorical variables (one-hot or label encoding).\n- **Scale** features (standardisation: z = (x - mean) / std) so distance-based methods are not dominated by large-magnitude columns.\n- Split into **training** and **test** sets (commonly 70/30 or 80/20), and use **k-fold cross-validation** for more reliable estimates.\n\nExample: a Nigerian university wants to predict whether a student passes based on attendance and CA scores. You load a CSV, fill missing attendance with the column mean, scale both features, and split 80/20 before training any model. Doing the scaling and imputation *after* splitting, fitting only on the training set, prevents **data leakage** — information from the test set creeping into training and inflating your reported accuracy."
+  },
+  {
+   "title": "Supervised Learning: Regression and Classification",
+   "notes": "**Supervised learning** uses labelled examples (x, y) to learn a mapping from inputs to outputs. Two families dominate the lab:\n\n- **Regression** predicts a continuous value. **Linear regression** fits y = w0 + w1*x1 + ... + wn*xn by minimising **mean squared error** (MSE). **Gradient descent** updates weights: w = w - alpha * dMSE/dw, where alpha is the learning rate.\n- **Classification** predicts a discrete label. **Logistic regression** applies the sigmoid function 1 / (1 + exp(-z)) to a linear score and outputs a probability; it is trained by minimising **cross-entropy loss**. **k-Nearest Neighbours** classifies a point by majority vote among its k closest training points, usually using Euclidean distance.\n\nEvaluation matters as much as training:\n\n- Regression: MSE, **RMSE**, **R-squared**.\n- Classification: **accuracy**, **precision**, **recall**, **F1-score**, and the **confusion matrix**. Accuracy alone misleads on imbalanced data — a model predicting \"no fraud\" for every transaction can score 99% accuracy yet catch nothing.\n\nExample: predicting monthly maize yield (regression) from rainfall and fertiliser use, versus classifying loan applications as default/no-default (classification). Always report a **baseline** (e.g. predicting the mean, or the majority class) so you can judge whether the model actually learned anything."
+  },
+  {
+   "title": "Unsupervised Learning: Clustering and Dimensionality Reduction",
+   "notes": "**Unsupervised learning** works with unlabelled data, looking for structure.\n\n**k-Means clustering**:\n\n- Choose k, initialise k centroids (often with k-means++).\n- Assign each point to its nearest centroid.\n- Recompute each centroid as the mean of its assigned points.\n- Repeat until assignments stop changing.\n\nk-Means minimises **within-cluster sum of squares**; it assumes roughly spherical, similar-sized clusters and is sensitive to initialisation, so you run it several times. Choosing k uses the **elbow method** (plot inertia against k) or the **silhouette score**.\n\n**Hierarchical clustering** builds a dendrogram and needs no preset k. **PCA (Principal Component Analysis)** is **dimensionality reduction**: it finds orthogonal directions of maximum variance and projects data onto the top few, useful for visualisation and for removing correlated features before modelling.\n\nExample: a Lagos retail chain clusters customers by purchase frequency and average spend to design targeted promotions. Before clustering, features are standardised — otherwise spend in naira dominates frequency. After k-Means with k=3, the chain might find budget, regular and premium segments and tailor offers to each."
+  },
+  {
+   "title": "Neural Networks and Deep Learning Basics",
+   "notes": "A **neural network** stacks layers of units. Each unit computes a weighted sum plus bias, then applies a non-linear **activation function**: ReLU (max(0, z)) in hidden layers, sigmoid or softmax at the output. Non-linearity is essential — stacked linear layers collapse into a single linear map.\n\nTraining uses **backpropagation**:\n\n- Forward pass computes outputs and the **loss** (MSE for regression, cross-entropy for classification).\n- Backward pass applies the chain rule to get gradients of the loss with respect to every weight.\n- An optimiser (SGD, Adam) updates weights: w = w - alpha * gradient.\n\nKey practical controls:\n\n- **Epochs** (passes over the data) and **batch size**.\n- **Learning rate**: too high diverges, too low is slow.\n- **Overfitting** shows as low training loss but high validation loss; counter it with **regularisation** (weight decay, dropout) and **early stopping**.\n\nExample: classifying handwritten digits (0–9) from small grayscale images. A network with one hidden ReLU layer and a 10-way softmax output, trained with cross-entropy and Adam, typically reaches high accuracy within a few epochs. The lab focus is the loop: build, train, plot loss curves, diagnose, adjust."
+  },
+  {
+   "title": "Classical AI: Search, Games and Simple Reasoning",
+   "notes": "The 'AI' half of the lab covers symbolic methods.\n\n**Uninformed search**:\n\n- **BFS** explores level by level using a queue; complete and optimal for unit costs, but memory-hungry.\n- **DFS** uses a stack; memory-light but not optimal.\n\n**Informed search**: **A\\*** uses f(n) = g(n) + h(n), where g is cost so far and h a heuristic estimate to the goal. With an **admissible** heuristic (never overestimates), A* is optimal. Example: route finding between Nigerian cities where h is straight-line distance.\n\n**Game playing**: **Minimax** assumes an optimal opponent, alternating MAX and MIN values up the tree; **alpha-beta pruning** cuts branches that cannot affect the result, giving the same answer faster. A small tic-tac-toe agent is a standard exercise.\n\n**Knowledge representation and reasoning**: facts and rules in **first-order logic**, with **forward chaining** (data-driven) and **backward chaining** (goal-driven) inference. Example: rules such as \"if temperature > 38 and cough then suspect fever\" chained over patient facts. The lab asks you to implement these in code and test them on small, traceable examples."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why should feature scaling be fitted only on the training set before being applied to the test set?",
+   "options": [
+    "Because scaling makes the model non-linear",
+    "To avoid data leakage from the test set into training",
+    "To increase the number of training examples",
+    "Because test data are always noisier than training data"
+   ],
+   "answer": 1,
+   "why": "Computing scaling statistics on the full dataset lets information from the test set influence training, which is data leakage and inflates reported performance."
+  },
+  {
+   "q": "A fraud detector labels 99% of transactions as legitimate and achieves 99% accuracy. Why is this result misleading?",
+   "options": [
+    "Accuracy is undefined for binary problems",
+    "The model may simply predict the majority class and catch no fraud",
+    "Accuracy always overestimates performance on balanced data",
+    "Cross-entropy cannot be computed for imbalanced data"
+   ],
+   "answer": 1,
+   "why": "With heavy class imbalance, predicting the majority class everywhere yields high accuracy while recall for the minority (fraud) class is zero, so precision, recall and F1 must also be reported."
+  },
+  {
+   "q": "In k-Means, what does the algorithm do after assigning each point to its nearest centroid?",
+   "options": [
+    "It deletes points far from their centroid",
+    "It applies the sigmoid function to each centroid",
+    "It recomputes each centroid as the mean of its assigned points",
+    "It increases k by one"
+   ],
+   "answer": 2,
+   "why": "k-Means alternates assignment and update steps; the update step moves each centroid to the mean of the points currently assigned to it."
+  },
+  {
+   "q": "Which activation function is most commonly used in hidden layers of a feedforward network because it is cheap and reduces vanishing gradients?",
+   "options": [
+    "Linear identity",
+    "Step function",
+    "Softmax",
+    "ReLU"
+   ],
+   "answer": 3,
+   "why": "ReLU, max(0, z), is cheap to compute and its gradient is 1 for positive inputs, which helps gradients flow; softmax is for multi-class outputs and a linear identity would collapse the network to a linear model."
+  },
+  {
+   "q": "For A* search to be guaranteed optimal, the heuristic h(n) must be:",
+   "options": [
+    "Always equal to zero",
+    "Computed only for the start node",
+    "Larger than the true cost to the goal",
+    "Admissible, i.e. never overestimating the true cost to the goal"
+   ],
+   "answer": 3,
+   "why": "An admissible heuristic never overestimates the remaining cost, which is the standard condition under which A* with f = g + h returns an optimal path."
+  },
+  {
+   "q": "In minimax with alpha-beta pruning, what is the effect of pruning?",
+   "options": [
+    "It returns the same result as plain minimax but examines fewer nodes",
+    "It guarantees a win against any opponent",
+    "It replaces the heuristic with random choices",
+    "It changes the value computed at the root"
+   ],
+   "answer": 0,
+   "why": "Alpha-beta pruning cuts branches that cannot influence the final decision, so the minimax value is unchanged while fewer nodes are evaluated."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "TMS206",
+ "school": "wou-my",
+ "title": "Analog, Digital Control and Embedded Systems Integration",
+ "summary": "This course explains how analogue signals and circuits are conditioned, how digital control algorithms are implemented, and how the two worlds are joined through embedded hardware and software in mechatronic systems. It matters because real machines — from factory drives to solar inverters and robotic arms — need sensors, signal conditioning, digital controllers and actuators to work together reliably.",
+ "keyTopics": [
+  {
+   "title": "Analogue Signals and Signal Conditioning",
+   "notes": "Analogue signals vary continuously in time and amplitude, unlike discrete digital values. In mechatronic systems, sensors such as thermocouples, strain gauges, LVDTs and potentiometers produce small, noisy or offset voltages that must be conditioned before conversion.\n\nKey conditioning functions:\n- **Amplification** using operational amplifiers to match the sensor range to the ADC input range.\n- **Filtering** (low-pass, high-pass) to remove noise and aliasing; an anti-aliasing filter must sit before the sampler.\n- **Isolation** to protect low-voltage electronics from high-voltage or noisy plant circuits.\n- **Linearisation and offset correction** for non-ideal sensor characteristics.\n\nA **Wheatstone bridge** converts small resistance changes (strain gauge, RTD) into a differential voltage; an **instrumentation amplifier** then extracts it with high common-mode rejection. Example: a load cell in a locally built weighbridge produces a few millivolts; an instrumentation amplifier raises this to 0–5 V for the ADC. Bandwidth matters: the op-amp gain-bandwidth product limits usable closed-loop gain, and slew rate limits fast signals."
+  },
+  {
+   "title": "Digital Control Fundamentals: Sampling, Z-Transforms and Stability",
+   "notes": "Digital controllers sample continuous signals and compute control actions at discrete instants. The **sampling theorem** requires sampling frequency fs > 2 x highest signal frequency to avoid **aliasing**; practical designs use much higher rates (often 10–20 times the closed-loop bandwidth).\n\nThe **zero-order hold (ZOH)** models how a DAC holds each sample constant between updates, adding a half-sample delay. Discrete systems are analysed with the **z-transform**, where z = exp(sT) maps the s-plane to the z-plane. Stability requires all closed-loop poles inside the unit circle |z| < 1.\n\nCommon design routes:\n- **Emulation**: design in the s-domain, then discretise (e.g. Tustin/bilinear, backward Euler, matched pole-zero).\n- **Direct design**: derive a discrete model (pulse transfer function) and design a digital PID or deadbeat controller.\n\nExample: a temperature controller for a poultry incubator sampled every 1 s (T = 1 s) must have its discrete poles inside the unit circle; too slow sampling makes the ZOH delay destabilise a high-gain loop. **Quantisation** from finite ADC/DAC resolution also introduces error and limit cycles."
+  },
+  {
+   "title": "Digital PID Control and Implementation",
+   "notes": "The **PID controller** combines proportional, integral and derivative action: u(t) = Kp e(t) + Ki ∫e dt + Kd de/dt. Proportional action gives speed of response, integral action removes steady-state error, and derivative action adds damping and anticipates change.\n\nIn discrete form, the **positional algorithm** is u[k] = Kp e[k] + Ki T Σe + (Kd/T)(e[k] − e[k−1]), while the **velocity (incremental) algorithm** computes Δu[k] and is preferred when bumpless transfer or actuator limits matter. Practical issues:\n- **Integral windup**: clamp the integrator or use anti-windup when the actuator saturates.\n- **Derivative kick and noise**: filter the derivative term or apply it to the measured variable, not the error.\n- **Sample time**: choose T small relative to the dominant time constant but not so small that quantisation and computation dominate.\n\nExample: a DC motor speed loop for a conveyor in a bottling plant uses PI control (derivative often omitted for noisy tachometers), with anti-windup so the drive does not overshoot after start-up saturation. Tuning methods include Ziegler–Nichols rules and model-based tuning."
+  },
+  {
+   "title": "Embedded Systems Architecture and Interfacing",
+   "notes": "An **embedded system** is a dedicated computer built into a product, typically a microcontroller (MCU) with CPU, memory and peripherals on one chip, or a microprocessor plus external devices. Mechatronic designs rely on MCUs with timers, PWM, ADCs, DACs, UART/SPI/I2C and GPIO.\n\nCore concepts:\n- **Memory-mapped I/O** and registers: peripherals are configured by writing control bits.\n- **Interrupts** versus polling: interrupts give timely response to events (encoder edges, ADC conversion complete) while the main loop handles logic.\n- **Timers and PWM** generate precise periods and duty cycles for motor drives and heaters.\n- **Communication buses**: UART for point-to-point, SPI for fast short links, I2C for sensor networks; CAN is common in automotive and industrial plant.\n- **Real-time constraints**: a control loop must complete within its period; worst-case execution time and interrupt latency matter.\n\nExample: a microcontroller reads a potentiometer through its ADC, computes PID every 10 ms in a timer interrupt, and outputs PWM to an H-bridge driving a small robot arm — a typical mechatronic integration task."
+  },
+  {
+   "title": "Integration: Sensors, Actuators, DAC/ADC and System Design",
+   "notes": "Integration joins analogue sensing, digital computation and power actuation into one working system. The signal chain is: sensor → conditioning → **ADC** → controller → **DAC or PWM** → driver → actuator, with feedback closing the loop.\n\nKey points:\n- **ADC resolution and accuracy**: an n-bit ADC over range Vref gives LSB = Vref/2^n; effective resolution is reduced by noise and non-linearity. Sample-and-hold circuits keep the input steady during conversion.\n- **Actuator drivers**: H-bridges for DC motors, relays and solid-state relays for mains loads, and gate drivers for MOSFETs/IGBTs; flyback diodes protect against inductive kick.\n- **PWM as pseudo-analogue output**: duty cycle D gives average voltage D x Vs; filtering or motor inductance smooths it.\n- **Noise, grounding and isolation**: separate power and signal grounds, use shielded cables and optocouplers where potentials differ.\n- **Safety and fail-safe design**: watchdogs, limits and default-safe actuator states.\n\nExample: a solar-powered water-pumping system uses a float sensor and pressure transducer, an MCU with ADC and PWM, and a MOSFET driver for the pump motor — combining every element of the chain with feedback and protection."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why must an anti-aliasing filter be placed before an ADC rather than after it?",
+   "options": [
+    "Because the ADC itself generates all the high-frequency noise that must be removed",
+    "Because filters only work on digital signals after conversion",
+    "Because placing the filter after the ADC improves the effective number of bits",
+    "Because aliasing occurs during sampling, so high-frequency content must be removed before the signal is sampled"
+   ],
+   "answer": 3,
+   "why": "Aliasing is caused by sampling frequencies above half the sampling rate folding into the baseband, so filtering must happen in the analogue domain before sampling. A digital filter after conversion cannot distinguish aliased components from genuine low-frequency content."
+  },
+  {
+   "q": "A discrete control system is stable when all closed-loop poles lie:",
+   "options": [
+    "To the left of the origin in the z-plane only",
+    "Inside the unit circle in the z-plane",
+    "On the imaginary axis of the s-plane",
+    "Outside the unit circle in the z-plane"
+   ],
+   "answer": 1,
+   "why": "The z-plane stability boundary is the unit circle; poles with |z| < 1 decay to zero, while poles outside it grow. The imaginary axis is the stability boundary for continuous s-domain systems, not discrete ones."
+  },
+  {
+   "q": "Which PID term is mainly responsible for eliminating steady-state error in a constant setpoint application?",
+   "options": [
+    "Proportional term",
+    "Integral term",
+    "Derivative term",
+    "Feedforward term"
+   ],
+   "answer": 1,
+   "why": "Integral action accumulates error over time and drives the steady-state error to zero. Proportional action alone leaves a residual error, and derivative action only responds to rate of change."
+  },
+  {
+   "q": "In the velocity (incremental) form of a digital PID, the output is computed as:",
+   "options": [
+    "Only the derivative of the error",
+    "The change Δu[k], which is added to the previous output",
+    "The absolute control value u[k] directly from the error sum",
+    "The setpoint minus the measured variable without gains"
+   ],
+   "answer": 1,
+   "why": "The incremental algorithm calculates the change in control output and adds it to the previous value, which gives bumpless transfer and easy actuator-limit handling. The positional form computes the absolute output instead."
+  },
+  {
+   "q": "A 10-bit ADC with a 5 V reference has an ideal resolution (LSB size) of approximately:",
+   "options": [
+    "5 mV",
+    "48.8 mV",
+    "0.5 mV",
+    "4.9 mV"
+   ],
+   "answer": 3,
+   "why": "LSB = Vref/2^n = 5/1024 ≈ 4.88 mV, close to 4.9 mV. The other values either ignore the bit count or misapply the division."
+  },
+  {
+   "q": "An MCU uses a timer interrupt to run its control loop every 10 ms. The main reason to use an interrupt rather than polling is:",
+   "options": [
+    "Interrupts guarantee deterministic timing of the control loop regardless of main-loop workload",
+    "Interrupts eliminate the need for an ADC",
+    "Polling cannot read sensor values at all",
+    "Interrupts allow the CPU to run faster than its clock"
+   ],
+   "answer": 0,
+   "why": "A timer interrupt pre-empts the main program at fixed intervals, giving repeatable loop timing even when other code runs long. Polling can miss deadlines if the main loop is busy, and interrupts do not change clock speed or remove the ADC."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

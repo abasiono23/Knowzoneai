@@ -1,0 +1,100 @@
+{
+ "code": "MCS-071",
+ "school": "ignou-in",
+ "title": "Big Data Analytics",
+ "summary": "This course introduces the core ideas and tools of big data analytics: why traditional data processing breaks down at scale, how distributed storage and computing frameworks work, and how analytical methods are applied to large datasets. It matters because organisations now generate data far beyond the capacity of a single machine, so graduates need to understand the architectures, models and algorithms that make large-scale analysis feasible and useful.",
+ "keyTopics": [
+  {
+   "title": "Introduction to Big Data and the Analytics Landscape",
+   "notes": "**Big data** refers to datasets whose volume, velocity, variety, veracity or value exceed the capacity of conventional database tools to capture and process within a reasonable time. The widely used **Vs** framework helps characterise the problem:\n\n- **Volume**: data too large for one machine's memory or disk (terabytes to petabytes).\n- **Velocity**: high-speed streams such as transactions, sensor readings or click events.\n- **Variety**: structured tables, semi-structured logs and JSON, and unstructured text, images and video.\n- **Veracity**: uncertainty, noise and missing values.\n- **Value**: the insight that justifies the storage and processing cost.\n\n**Analytics** is often described in tiers: **descriptive** (what happened, e.g. dashboards of daily sales), **diagnostic** (why it happened), **predictive** (what is likely, e.g. forecasting demand) and **prescriptive** (what action to take). Big data analytics differs from classical statistics mainly in scale: algorithms must be **scalable**, often running in parallel across many machines, and must tolerate failures.\n\nA concrete example: a Nigerian mobile money operator records millions of transactions per day across agents. The volume and velocity exceed a single relational server, so the operator uses distributed storage and stream processing to detect fraud and produce daily descriptive reports."
+  },
+  {
+   "title": "Distributed Storage: HDFS and NoSQL Data Stores",
+   "notes": "**Hadoop Distributed File System (HDFS)** is the standard example of a distributed file system. It uses a **master-worker** design: a **NameNode** holds metadata (which blocks make up a file and where they live) and **DataNodes** store the actual blocks. Files are split into large **blocks** (typically 64–128 MB) that are replicated, commonly three times, across different machines. Replication gives **fault tolerance**: if a DataNode fails, another copy is read. HDFS favours **throughput** over low latency and assumes data is written once and read many times.\n\n**NoSQL** databases relax the rigid schema and ACID guarantees of relational systems to scale horizontally. Main families:\n\n- **Key-value** stores (fast lookup by key).\n- **Document** stores (JSON-like records).\n- **Column-family** stores (wide sparse tables, good for large scans).\n- **Graph** databases (nodes and edges, for relationship queries).\n\nThe **CAP theorem** states that a distributed data store cannot simultaneously guarantee Consistency, Availability and Partition tolerance; under a network partition you must choose between consistency and availability. Many NoSQL systems favour availability and **eventual consistency**.\n\nExample: a telecom operator storing call detail records for millions of subscribers can keep them in HDFS for batch analysis while serving quick subscriber lookups from a key-value store."
+  },
+  {
+   "title": "The MapReduce Programming Model",
+   "notes": "**MapReduce** is a programming model for processing large datasets in parallel across a cluster. A computation is expressed as two functions:\n\n- **Map**: takes a key-value pair and emits zero or more intermediate key-value pairs.\n- **Reduce**: takes an intermediate key and all its associated values and emits zero or more output pairs.\n\nBetween them, the framework performs a **shuffle and sort**, grouping all values for the same key together. The classic example is word count: the map function emits (word, 1) for each word, and the reduce function sums the 1s for each word.\n\nThe runtime handles the hard parts: splitting input, scheduling map tasks near the data (**data locality**), partitioning intermediate keys, and recovering from worker failure by re-running tasks. MapReduce is **batch-oriented** and writes intermediate results to disk, which makes it robust but relatively slow for iterative algorithms.\n\nExample: analysing point-of-sale records from thousands of shops across a country — map each sale to (product, amount), then reduce to total revenue per product — is a natural MapReduce job."
+  },
+  {
+   "title": "Apache Spark and In-Memory Distributed Computing",
+   "notes": "**Apache Spark** is a general-purpose cluster computing engine that improves on MapReduce by keeping intermediate data **in memory** and by exposing a richer API. Its core abstraction is the **Resilient Distributed Dataset (RDD)**, an immutable, partitioned collection of records that can be processed in parallel. RDDs are **resilient** because their lineage (the sequence of transformations that created them) allows lost partitions to be recomputed.\n\nTwo kinds of operations act on RDDs:\n\n- **Transformations** (e.g. map, filter, join) are lazy: they build a plan but do not execute.\n- **Actions** (e.g. count, collect, save) trigger execution.\n\nSpark's **DAG scheduler** optimises the whole pipeline before running it, which is far more efficient than chaining separate MapReduce jobs. Higher-level libraries sit on top: **Spark SQL** for structured queries, **MLlib** for machine learning, **GraphX** for graphs and **Spark Streaming** for near-real-time data.\n\nExample: a bank can load transaction logs into Spark, cache the cleaned dataset in memory, and run repeated iterative model training on it — a workflow that would be painfully slow if each iteration re-read from disk."
+  },
+  {
+   "title": "Analytics at Scale: Mining, Streaming and Visualisation",
+   "notes": "Big data analytics applies statistical and machine learning methods to large datasets, with algorithms designed to scale. Key ideas:\n\n- **Supervised learning** (classification, regression) learns from labelled examples; **unsupervised learning** (clustering, association rules) finds structure without labels.\n- **Distributed machine learning**: algorithms such as stochastic gradient descent and k-means are adapted to run in parallel over partitions of data.\n- **Stream processing** handles unbounded, fast-arriving data with **windowed** computations (e.g. count events in the last five minutes) rather than storing everything first.\n- **Sampling and approximate algorithms** trade a little accuracy for large speed gains when exact answers are too costly.\n\n**Data visualisation** turns results into charts and dashboards so that decision-makers can act on them; good visualisation respects scale, avoids misleading axes and aggregates sensibly.\n\nA practical pipeline is: ingest, clean, store, analyse, then visualise and act. Example: an agricultural project combining satellite imagery, weather feeds and farmer reports can cluster regions by crop stress and display the results on a map, helping target advice to the areas that need it most."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which characteristic of big data is concerned with the speed at which data arrives and must be processed?",
+   "options": [
+    "Velocity",
+    "Volume",
+    "Variety",
+    "Veracity"
+   ],
+   "answer": 0,
+   "why": "Velocity describes the rate of data generation and the need for timely processing, while the other options refer to size, data types and uncertainty."
+  },
+  {
+   "q": "In HDFS, what is the main role of the NameNode?",
+   "options": [
+    "It performs the reduce phase of MapReduce jobs",
+    "It maintains metadata about file blocks and their locations",
+    "It stores the actual data blocks of each file",
+    "It compresses data before writing to disk"
+   ],
+   "answer": 1,
+   "why": "The NameNode is the master that tracks which blocks make up each file and which DataNodes hold them; the actual blocks are stored on DataNodes."
+  },
+  {
+   "q": "According to the CAP theorem, what must a distributed data store sacrifice during a network partition?",
+   "options": [
+    "It can keep all three guarantees if replication is used",
+    "It must give up either consistency or availability",
+    "It must give up both consistency and availability",
+    "It must give up partition tolerance"
+   ],
+   "answer": 1,
+   "why": "Under a partition, the system cannot guarantee both consistency and availability, so it must choose one; partition tolerance itself is assumed because the partition exists."
+  },
+  {
+   "q": "In the word count example, what does the map function emit for each word it encounters?",
+   "options": [
+    "A sorted list of all words",
+    "The total count of that word in the whole document",
+    "A key-value pair of the word and the value 1",
+    "The reduce function's final output"
+   ],
+   "answer": 2,
+   "why": "Map emits (word, 1) for each occurrence, and the reduce step then sums the 1s for each word to produce totals."
+  },
+  {
+   "q": "Why are RDDs in Apache Spark described as resilient?",
+   "options": [
+    "They can be recomputed from their lineage if a partition is lost",
+    "They are stored permanently on disk after each transformation",
+    "They replicate every record to three machines by default",
+    "They automatically convert into relational tables"
+   ],
+   "answer": 0,
+   "why": "Lineage records the transformations that built an RDD, so lost partitions can be rebuilt; resilience comes from recomputation rather than mandatory replication of every record."
+  },
+  {
+   "q": "A transport agency wants to count how many vehicles pass a toll point in each five-minute interval as events arrive continuously. Which approach fits best?",
+   "options": [
+    "Running a single-machine regression on a sample of events",
+    "Storing events in a graph database and querying shortest paths",
+    "Loading all events into HDFS and running one large batch job at year end",
+    "Stream processing with windowed aggregation over the incoming events"
+   ],
+   "answer": 3,
+   "why": "Continuous arrival with short time windows calls for stream processing with windowed aggregation; batch, graph and single-machine regression approaches do not match the real-time, interval-based requirement."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

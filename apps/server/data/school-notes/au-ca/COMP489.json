@@ -1,0 +1,100 @@
+{
+ "code": "COMP489",
+ "school": "au-ca",
+ "title": "Distributed Computing",
+ "summary": "COMP489 examines how independent computers coordinate over a network to appear as a single coherent system, covering architectures, communication, synchronisation, replication and fault tolerance. These ideas underpin cloud platforms, banking systems, large-scale web services and distributed data stores, so the course matters for anyone building or reasoning about systems that must scale and survive failures.",
+ "keyTopics": [
+  {
+   "title": "Foundations and System Models",
+   "notes": "A **distributed system** is a collection of autonomous computers that communicate through a network and present themselves to users as a single coherent system. Key goals are **transparency** (hiding distribution from users and programmers), **scalability**, **openness** and **fault tolerance**.\n\nDesigners reason with formal models:\n\n- **Synchronous vs asynchronous** systems: in synchronous models bounds on message delay and clock drift are known; asynchronous models assume no timing bounds, making coordination harder.\n- **Failure models**: crash-stop, crash-recovery and Byzantine (arbitrary) failures.\n- **Architectures**: client-server, peer-to-peer, and multi-tier; middleware such as remote procedure calls (RPC) and message-oriented systems glues components together.\n\nA concrete example is a Nigerian fintech app: the phone client talks to an API server, which calls a database cluster and a payment switch. Users expect one consistent balance even though many servers are involved, so the system must hide distribution and tolerate failures of individual components."
+  },
+  {
+   "title": "Communication and Remote Invocation",
+   "notes": "Processes in a distributed system communicate by **message passing** over transport protocols such as TCP or UDP. Because message delivery, ordering and latency are not guaranteed at the application level, the communication layer must define semantics explicitly.\n\nCore mechanisms:\n\n- **Remote Procedure Call (RPC)**: makes a remote call look local. It must handle marshalling of arguments, parameter passing (by value, since pointers are meaningless across machines), and failure semantics (at-least-once vs at-most-once).\n- **Message-oriented middleware**: queues and publish-subscribe decouple sender and receiver in time and space, improving resilience.\n- **Sockets and group communication**: multicast and broadcast support coordination among many processes.\n\nA practical example is an e-commerce platform in Lagos whose order service calls an inventory service via RPC. If the network drops the reply after the inventory was decremented, the caller cannot tell whether the operation succeeded, so idempotent operations and unique request IDs are used to make retries safe."
+  },
+  {
+   "title": "Time, Clocks and Synchronisation",
+   "notes": "Physical clocks drift, so distributed systems need **logical clocks** to order events. Lamport's **happens-before** relation captures causal ordering: if event a happens before b, then a precedes b. **Lamport timestamps** give a partial order consistent with causality; **vector clocks** capture the full causal relationship and can detect concurrency.\n\nCoordination problems:\n\n- **Clock synchronisation** via protocols such as NTP keeps physical clocks close, but exact agreement is impossible.\n- **Mutual exclusion**: only one process may enter a critical section; algorithms such as Ricart-Agrawala use logical timestamps and message exchange.\n- **Leader election**: choosing one coordinator, e.g. via the bully algorithm or a ring algorithm, so work is not duplicated.\n\nExample: in a mobile-money system, a transfer and a reversal must be ordered correctly. If two servers timestamp events with drifting physical clocks, causality can appear violated; vector clocks let the system detect that one event causally followed the other and order them correctly."
+  },
+  {
+   "title": "Replication and Consistency",
+   "notes": "**Replication** stores copies of data on multiple nodes to improve availability, fault tolerance and read performance. The central trade-off is **consistency** versus latency and availability.\n\nKey concepts:\n\n- **Consistency models**: linearizability (strong, behaves like a single machine), sequential consistency, causal consistency and eventual consistency (replicas converge given no new updates).\n- **CAP theorem**: under a network partition a system cannot guarantee both consistency and availability; designers choose which to favour.\n- **Replica management**: where to place replicas, how to propagate updates (primary-backup vs multi-primary), and how to read from replicas.\n- **Quorums**: requiring R + W > N ensures read and write sets overlap, giving strong consistency without contacting every replica.\n\nExample: a Nigerian bank's core ledger uses primary-backup replication with synchronous writes to a standby in another region, accepting higher write latency for strong consistency. A social feed, by contrast, may use eventual consistency so users can post even when some replicas are unreachable."
+  },
+  {
+   "title": "Fault Tolerance, Transactions and Distributed Algorithms",
+   "notes": "Real systems fail, so **fault tolerance** uses redundancy (replication, retries, checksums) to keep services correct. **Reliability** means the system keeps working despite failures; **availability** means it is reachable when needed.\n\nImportant mechanisms:\n\n- **Failure detection** via timeouts and heartbeats, which are inherently imperfect in asynchronous networks.\n- **Distributed transactions**: two-phase commit (2PC) coordinates atomic commit across participants; it blocks if the coordinator fails, motivating three-phase commit and consensus-based approaches.\n- **Consensus**: protocols such as Paxos and Raft let nodes agree on a value despite crashes, underpinning replicated logs.\n- **Recovery**: stable storage, write-ahead logging and checkpointing restore state after crashes.\n\nExample: a payment switch processing transfers between two banks must debit one account and credit the other atomically. A 2PC protocol ensures both commit or both abort; if the coordinator crashes mid-protocol, participants wait, which illustrates why consensus-based replication is often preferred for critical infrastructure."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes a distributed system?",
+   "options": [
+    "A collection of independent computers that never exchange messages",
+    "A single computer running many processes on one operating system",
+    "A database stored entirely on one disk with no network access",
+    "A set of autonomous computers that communicate over a network and appear as one coherent system"
+   ],
+   "answer": 3,
+   "why": "A distributed system consists of autonomous networked computers that coordinate and present a unified view to users, which is the defining property."
+  },
+  {
+   "q": "In an asynchronous distributed system, which timing assumption is made?",
+   "options": [
+    "Message delays have a known upper bound",
+    "Every message is delivered within one second",
+    "There are no known bounds on message delay or clock drift",
+    "All clocks are perfectly synchronised"
+   ],
+   "answer": 2,
+   "why": "The asynchronous model deliberately assumes no timing bounds, which is why coordination and failure detection are harder than in synchronous models."
+  },
+  {
+   "q": "A client calls a remote procedure and the reply is lost after the server executed the operation. What is the main problem this illustrates?",
+   "options": [
+    "The network layer cannot route the request",
+    "The client's clock has drifted out of sync",
+    "The client cannot tell whether the operation succeeded, so retries may duplicate it",
+    "The server cannot marshal the arguments"
+   ],
+   "answer": 2,
+   "why": "Lost replies create uncertainty about execution, which is why RPC semantics and idempotent operations with request IDs matter."
+  },
+  {
+   "q": "Two events are concurrent in a distributed execution. Which mechanism can detect this concurrency?",
+   "options": [
+    "A heartbeat timeout",
+    "Lamport timestamps alone",
+    "A single physical clock reading",
+    "Vector clocks"
+   ],
+   "answer": 3,
+   "why": "Vector clocks capture full causal relationships and can distinguish concurrent events, whereas Lamport timestamps only give a partial order consistent with causality."
+  },
+  {
+   "q": "A replicated store uses N = 3 replicas with write quorum W = 2 and read quorum R = 2. What does this configuration guarantee?",
+   "options": [
+    "Reads are always faster than writes",
+    "Read and write sets overlap, giving strong consistency under the quorum rule",
+    "Writes are eventually consistent only",
+    "No replica ever fails"
+   ],
+   "answer": 1,
+   "why": "Because R + W > N, every read set intersects every write set, so a read sees the latest write under the quorum assumption."
+  },
+  {
+   "q": "In two-phase commit, what happens if the coordinator crashes after some participants have voted to commit but before sending the final decision?",
+   "options": [
+    "Participants elect a new client to decide",
+    "Participants may block waiting for the decision, which is a known limitation of 2PC",
+    "The transaction is automatically rolled back by the network",
+    "Participants immediately abort and release their locks"
+   ],
+   "answer": 1,
+   "why": "2PC is blocking: prepared participants cannot safely commit or abort without the coordinator's decision, which motivates consensus-based alternatives."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

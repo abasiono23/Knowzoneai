@@ -1,0 +1,100 @@
+{
+ "code": "MPH-014",
+ "school": "ignou-in",
+ "title": "Computational Physics",
+ "summary": "This course introduces the numerical methods physicists use when exact solutions are unavailable or too difficult to obtain analytically. It covers root finding, interpolation and extrapolation, numerical integration, differential equations, Monte Carlo techniques, and the modelling of complex systems. These tools are essential for turning physical models into computable predictions across research and applied physics.",
+ "keyTopics": [
+  {
+   "title": "Root Finding Methods",
+   "notes": "Root finding means solving f(x) = 0 for x. Most nonlinear equations in physics have no closed-form solution, so we use iterative methods that start from a guess and improve it.\n\n**Bisection method**: if f(a) and f(b) have opposite signs, a root lies in [a, b]. Evaluate the midpoint m = (a+b)/2 and keep the half where the sign change occurs. It always converges but slowly (roughly one binary digit per step).\n\n**Newton-Raphson method**: x_new = x - f(x)/f'(x). It converges quadratically near a simple root but needs the derivative and can fail if f'(x) is near zero or the guess is poor.\n\n**Secant method**: replaces the derivative with a finite difference, avoiding derivative evaluation at some cost in convergence order.\n\nExample: finding the equilibrium temperature T where radiative loss balances heating gives an equation like aT^4 + bT - C = 0. Newton-Raphson converges in a few iterations from a sensible starting guess, whereas bisection needs many more steps but cannot diverge once a bracketing interval is found. Always check convergence and beware multiple roots."
+  },
+  {
+   "title": "Interpolation and Extrapolation",
+   "notes": "Interpolation estimates a function's value between known data points; extrapolation estimates it outside the data range and is much less reliable.\n\n**Linear interpolation** joins adjacent points with straight lines: for points (x0, y0) and (x1, y1), y = y0 + (y1 - y0)(x - x0)/(x1 - x0). Simple but inaccurate for curved data.\n\n**Polynomial interpolation**: n+1 points determine a unique polynomial of degree at most n. **Lagrange interpolation** writes it as a sum of basis polynomials; **Newton's divided differences** build it incrementally and are convenient when adding points.\n\n**Cubic splines** fit piecewise cubics with continuous first and second derivatives, avoiding the oscillations (Runge phenomenon) that high-degree polynomials can produce on equally spaced points.\n\nExample: a weather station near Kano records temperature at 6-hour intervals; interpolation gives the estimated temperature at 09:00. Extrapolating the same curve to predict tomorrow's temperature is far riskier because the underlying physics may change. Choose the method according to data spacing, smoothness and the accuracy required."
+  },
+  {
+   "title": "Numerical Integration",
+   "notes": "Numerical integration (quadrature) approximates definite integrals when antiderivatives are unavailable or data exist only at discrete points.\n\n**Trapezoidal rule**: approximate the area under f between a and b by trapezoids. With step h = (b-a)/n, the integral is approximately h[f(a)/2 + f(x1) + ... + f(x_{n-1}) + f(b)/2]. Error scales as h^2.\n\n**Simpson's rule**: fits parabolas through pairs of intervals; for even n, integral ≈ (h/3)[f(a) + 4(sum of odd-index values) + 2(sum of even-index values) + f(b)]. Error scales as h^4, so it is much more accurate for smooth functions.\n\n**Gaussian quadrature** chooses optimal node positions and weights, giving high accuracy with few evaluations.\n\nExample: computing the work done by a variable force measured at intervals in a laboratory experiment, or the total charge from sampled current values, uses the trapezoidal rule directly on the data. Increase n or use Simpson's rule for smooth integrands, and remember that accuracy depends on how well the integrand behaves."
+  },
+  {
+   "title": "Solving Differential Equations",
+   "notes": "Many physical laws are differential equations, and numerical schemes advance the solution step by step.\n\n**Euler method**: for dy/dx = f(x, y), y_{n+1} = y_n + h f(x_n, y_n). It is simple but only first-order accurate and can drift badly.\n\n**Runge-Kutta methods**: the classic fourth-order RK4 evaluates f at four points per step and achieves fourth-order accuracy, the standard workhorse for ordinary differential equations.\n\n**Boundary value problems** (conditions at both ends) are handled by shooting methods or finite differences, which convert derivatives into algebraic equations on a grid.\n\n**Stability** matters: stiff equations require small steps or implicit methods such as backward Euler, which is unconditionally stable for linear problems.\n\nExample: modelling radioactive decay or a damped pendulum, or simulating the discharge of a capacitor in an electronics lab, uses these stepping schemes. Always check step-size convergence: halve h and confirm the answer changes little. Physical insight, such as conservation laws, should be used to sanity-check numerical solutions."
+  },
+  {
+   "title": "Monte Carlo Methods and Complex Systems",
+   "notes": "**Monte Carlo methods** use random sampling to estimate quantities. They are powerful when problems are high-dimensional or analytically intractable.\n\nBasic idea: estimate an integral or average by sampling random points and averaging. The error falls as 1/sqrt(N), independent of dimension, which is why Monte Carlo beats grid methods in many dimensions.\n\nApplications include **radioactive decay simulation**, neutron transport, statistical mechanics (Metropolis algorithm for Boltzmann distributions), and random walks.\n\n**Modelling complex systems**: many-body systems, percolation, traffic flow and population dynamics are studied by simulating many interacting units and measuring emergent averages. Example: modelling the spread of an infectious disease through a Nigerian city by simulating individuals moving and mixing randomly, then averaging over many runs to estimate peak infection levels.\n\nAlways use a reproducible random-number seed, run enough samples to control statistical error, and distinguish statistical noise from systematic bias. Monte Carlo gives probabilistic answers, so report uncertainties alongside estimates."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which root-finding method is guaranteed to converge if f(a) and f(b) have opposite signs?",
+   "options": [
+    "Secant method",
+    "Bisection method",
+    "Fixed-point iteration with an arbitrary map",
+    "Newton-Raphson method"
+   ],
+   "answer": 1,
+   "why": "Bisection repeatedly halves a bracketing interval where the sign changes, so it always converges, though slowly. The other methods can diverge for poor starting guesses."
+  },
+  {
+   "q": "For n+1 distinct data points, what is the maximum degree of the unique interpolating polynomial?",
+   "options": [
+    "n+1",
+    "n",
+    "There is no unique polynomial",
+    "2n"
+   ],
+   "answer": 1,
+   "why": "n+1 points determine a unique polynomial of degree at most n. A higher degree would have more free coefficients than constraints."
+  },
+  {
+   "q": "Simpson's rule generally gives smaller error than the trapezoidal rule because its error scales as:",
+   "options": [
+    "h^3",
+    "h^2",
+    "h^4",
+    "h"
+   ],
+   "answer": 2,
+   "why": "Simpson's rule fits parabolas and has error of order h^4, while the trapezoidal rule has error of order h^2, so it converges faster for smooth functions."
+  },
+  {
+   "q": "In the Euler method for dy/dx = f(x, y), the update is:",
+   "options": [
+    "y_{n+1} = y_n + h^2 f(x_n, y_n)",
+    "y_{n+1} = y_n + h f(x_{n+1}, y_{n+1})",
+    "y_{n+1} = y_n + (h/2) f(x_n, y_n)",
+    "y_{n+1} = y_n + h f(x_n, y_n)"
+   ],
+   "answer": 3,
+   "why": "Euler's method uses the slope at the current point and a step h, giving a first-order update. The second expression is the implicit backward Euler scheme."
+  },
+  {
+   "q": "The statistical error of a Monte Carlo estimate typically decreases with sample size N as:",
+   "options": [
+    "It does not depend on N",
+    "1/N^2",
+    "1/sqrt(N)",
+    "1/N"
+   ],
+   "answer": 2,
+   "why": "Averaging independent samples gives a standard error proportional to 1/sqrt(N), independent of dimensionality. This slow convergence is offset by Monte Carlo's advantage in high dimensions."
+  },
+  {
+   "q": "Why is extrapolation generally less reliable than interpolation?",
+   "options": [
+    "It requires more data points than interpolation",
+    "It can only be done with polynomials of degree one",
+    "It always produces complex numbers",
+    "It estimates values outside the range of the data, where the fitted behaviour may not hold"
+   ],
+   "answer": 3,
+   "why": "Interpolation stays within the region where data constrain the fit, while extrapolation predicts beyond it, where the assumed functional form may no longer describe the physics."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

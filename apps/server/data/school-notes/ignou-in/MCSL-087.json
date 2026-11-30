@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-087",
+ "school": "ignou-in",
+ "title": "Database Management Systems Lab",
+ "summary": "This lab course turns relational database theory into working practice: you design schemas, write SQL to create and query tables, and use constraints, joins and aggregation to answer real questions from data. It also introduces programmatic access to databases and the basics of transactions and normalisation, skills that underpin any data-driven AI or machine-learning pipeline. The emphasis is on hands-on, correct, reproducible database work rather than on theory alone.",
+ "keyTopics": [
+  {
+   "title": "Relational schema design and data types",
+   "notes": "A relational database stores data in **tables (relations)** made of rows (tuples) and columns (attributes). Each column has a **data type** such as INTEGER, VARCHAR(n), DATE or DECIMAL(p,s), which restricts the values it can hold and keeps storage predictable. A **schema** is the blueprint: table names, column names and types, plus keys.\n\nDesign steps you practise in the lab:\n- Identify entities (e.g. Student, Course, Enrolment) and give each a table.\n- Choose a **primary key**: a column or set of columns that uniquely identifies each row and cannot be NULL.\n- Add **foreign keys** to link tables and enforce referential integrity.\n- Pick types that fit the data: a phone number is text, not an integer, because leading zeros matter.\n\nExample: a Nigerian university records table could be Student(matric_no VARCHAR(12) PRIMARY KEY, name VARCHAR(60), state VARCHAR(30), dob DATE). Choosing matric_no as key guarantees no two students share an identifier, and DATE stops invalid dates being stored. Good schema design prevents bad data before any query is written."
+  },
+  {
+   "title": "SQL DDL: creating and altering tables with constraints",
+   "notes": "**DDL (Data Definition Language)** covers CREATE, ALTER and DROP. In the lab you write statements such as:\n\nCREATE TABLE Enrolment (matric_no VARCHAR(12), course_code VARCHAR(8), grade CHAR(1), PRIMARY KEY (matric_no, course_code), FOREIGN KEY (matric_no) REFERENCES Student(matric_no));\n\n**Constraints** enforce rules inside the database engine:\n- **NOT NULL** forbids missing values.\n- **UNIQUE** forbids duplicates (a primary key is UNIQUE plus NOT NULL).\n- **CHECK** restricts values, e.g. CHECK (grade IN ('A','B','C','D','E','F')).\n- **FOREIGN KEY** ensures a referenced row exists; deleting a parent row may be blocked or cascaded.\n\nALTER TABLE adds or drops columns and constraints without recreating data. DROP TABLE removes a table entirely. Example: adding CHECK (score BETWEEN 0 AND 100) to a marks column means a typo like 900 is rejected at insert time, protecting later analysis. Constraints push correctness into the database so every application using it benefits."
+  },
+  {
+   "title": "SQL DML and querying: SELECT, filtering, sorting",
+   "notes": "**DML (Data Manipulation Language)** changes and reads rows: INSERT, UPDATE, DELETE and SELECT. The core query form is:\n\nSELECT columns FROM table WHERE condition ORDER BY column;\n\nKey ideas:\n- **WHERE** filters rows using comparisons (=, <, >, <>) and logical operators AND, OR, NOT.\n- **LIKE** does pattern matching: 'La%' matches Lagos, 'Lagos'; '%a%' matches any string containing a.\n- **BETWEEN** and **IN** give range and list tests.\n- **ORDER BY** sorts results, ASC or DESC; **DISTINCT** removes duplicate rows.\n- **NULL** means unknown: test it with IS NULL, never = NULL.\n\nExample: SELECT name FROM Student WHERE state = 'Kano' AND dob > DATE '2000-01-01' ORDER BY name; lists Kano students born after 2000, alphabetically. Always filter with WHERE before sorting; sorting a huge unfiltered table wastes time. These clauses are the foundation every later join and aggregate query builds on."
+  },
+  {
+   "title": "Joins, aggregation and grouping",
+   "notes": "Real questions span tables, so you combine them with **joins**. An **INNER JOIN** returns only matching rows; LEFT JOIN keeps all rows of the left table and fills NULLs where no match exists. Example: joining Student and Enrolment on matric_no lets you list each student with their courses.\n\n**Aggregate functions** summarise many rows into one value: COUNT, SUM, AVG, MIN, MAX. With **GROUP BY** you compute them per group, and **HAVING** filters groups (WHERE filters rows before grouping).\n\nExample: SELECT course_code, AVG(score) FROM Enrolment GROUP BY course_code HAVING COUNT(*) > 10; gives average score per course, only for courses with more than ten students.\n\nRules to remember:\n- Every non-aggregated column in SELECT must appear in GROUP BY.\n- Use WHERE for row conditions, HAVING for group conditions.\n- A join on the wrong key multiplies rows and corrupts counts, so check keys carefully."
+  },
+  {
+   "title": "Programmatic access, transactions and normalisation",
+   "notes": "Applications rarely type SQL by hand; they call a database from code. A typical lab exercise connects a program to the database using a driver, opens a **cursor**, executes SQL with parameters (e.g. WHERE matric_no = ?) and fetches results. **Parameterised queries** prevent SQL injection because user input is never pasted into the SQL string.\n\n**Transactions** group statements so they succeed or fail together: BEGIN, then COMMIT to save or ROLLBACK to undo. They satisfy **ACID** (Atomicity, Consistency, Isolation, Durability). Example: transferring a fee payment between two ledger rows must debit and credit together; a rollback after a failure leaves balances unchanged.\n\n**Normalisation** removes redundancy: 1NF requires atomic values, 2NF removes partial dependencies on part of a composite key, 3NF removes transitive dependencies (non-key columns depending on other non-key columns). Example: storing a department name in every student row repeats data; moving it to a Department table and keeping only department_id in Student gives 3NF and avoids update anomalies."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which column is the best choice for a primary key in a Student table?",
+   "options": [
+    "A unique matriculation number",
+    "The student's full name",
+    "The student's state of origin",
+    "The student's date of birth"
+   ],
+   "answer": 0,
+   "why": "A primary key must uniquely and permanently identify each row; a matriculation number does this, while names, states and birth dates can repeat."
+  },
+  {
+   "q": "What does a CHECK constraint on a marks column do?",
+   "options": [
+    "It links the marks column to another table",
+    "It removes duplicate marks from the table",
+    "It rejects inserted or updated values outside the allowed range",
+    "It sorts marks in ascending order automatically"
+   ],
+   "answer": 2,
+   "why": "CHECK validates values against a condition, so out-of-range marks are refused at write time; sorting, linking and de-duplication are done by other features."
+  },
+  {
+   "q": "In SQL, how should you test whether a column value is unknown?",
+   "options": [
+    "WHERE column LIKE NULL",
+    "WHERE column = NULL",
+    "WHERE column == NULL",
+    "WHERE column IS NULL"
+   ],
+   "answer": 3,
+   "why": "NULL represents unknown, so equality comparisons with it do not work; the standard test is IS NULL."
+  },
+  {
+   "q": "SELECT course_code, AVG(score) FROM Enrolment GROUP BY course_code HAVING COUNT(*) > 10; — what does HAVING do here?",
+   "options": [
+    "It keeps only groups whose row count exceeds ten",
+    "It filters individual student rows before grouping",
+    "It joins Enrolment to another table",
+    "It sorts the groups by average score"
+   ],
+   "answer": 0,
+   "why": "HAVING filters after grouping, so only course groups with more than ten rows survive; row filtering is WHERE's job."
+  },
+  {
+   "q": "Why use parameterised queries when calling a database from code?",
+   "options": [
+    "They prevent user input from being interpreted as SQL, blocking injection",
+    "They make the program run without a network connection",
+    "They automatically normalise the database tables",
+    "They remove the need for a primary key"
+   ],
+   "answer": 0,
+   "why": "Parameters are passed as data, not concatenated into SQL text, so malicious input cannot alter the statement; they do not affect connectivity, schema design or keys."
+  },
+  {
+   "q": "A fee transfer debits one ledger row and credits another, but the credit step fails. What should happen?",
+   "options": [
+    "Only the debit row is committed permanently",
+    "The transaction is rolled back so neither change is saved",
+    "The debit is kept and the credit retried later without change",
+    "The whole table is dropped and rebuilt"
+   ],
+   "answer": 1,
+   "why": "Atomicity means all statements in a transaction succeed or none do, so a rollback undoes the debit and leaves balances consistent."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

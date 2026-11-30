@@ -1,0 +1,100 @@
+{
+ "code": "DSE243",
+ "school": "wou-my",
+ "title": "Deep Learning",
+ "summary": "DSE243 introduces the core ideas and methods of deep learning: how neural networks are built from layers of weighted sums and nonlinear activations, how they are trained by gradient descent and backpropagation, and how specialised architectures (convolutional, recurrent, and generative) solve image, sequence and representation problems. The course matters because these methods now underpin much of modern software, from recommendation and fraud detection to speech and vision systems, and software engineering graduates need to understand both their power and their practical limits.",
+ "keyTopics": [
+  {
+   "title": "Neural Network Fundamentals and Activation Functions",
+   "notes": "A **neural network** is a function built by stacking layers of simple units. Each unit computes a weighted sum of its inputs plus a bias, then applies a nonlinear **activation function**: z = w1*x1 + w2*x2 + ... + b, then a = f(z). The weights and bias are the **parameters** learned from data.\n\nWithout a nonlinearity, stacked layers collapse into a single linear map, so activations are what give depth its power. Common choices:\n\n- **Sigmoid**: f(z) = 1 / (1 + exp(-z)); output in (0,1), useful for probabilities but saturates and slows learning.\n- **Tanh**: output in (-1,1), zero-centred version of sigmoid.\n- **ReLU**: f(z) = max(0, z); cheap, avoids saturation for positive inputs, the default for hidden layers.\n- **Softmax**: turns a vector of scores into probabilities summing to 1, used at the output for multi-class problems.\n\nA **feedforward network** passes data input to output with no cycles. Depth (number of layers) and width (units per layer) are **hyperparameters** chosen before training.\n\nExample: a network classifying a loan application as repayable or not could take income, age and prior defaults as inputs, pass them through two ReLU hidden layers, and end with a sigmoid output interpreted as the probability of repayment."
+  },
+  {
+   "title": "Training: Loss Functions, Gradient Descent and Backpropagation",
+   "notes": "Training means adjusting parameters to minimise a **loss function** that measures prediction error. For regression, **mean squared error** is standard: L = (1/n) * sum (y_pred - y_true)^2. For classification, **cross-entropy loss** is standard: L = -sum y_true * log(y_pred).\n\n**Gradient descent** updates each parameter in the direction that reduces loss: w = w - learning_rate * dL/dw. The **learning rate** controls step size; too large diverges, too small is slow. Variants include **batch** gradient descent (whole dataset per step), **stochastic** (one example per step) and **mini-batch** (small groups), which is the usual practical choice.\n\n**Backpropagation** computes those gradients efficiently by applying the chain rule backwards from the loss through each layer. A **forward pass** computes outputs and caches intermediate values; a **backward pass** propagates error signals layer by layer. **Optimisers** such as momentum, RMSProp and Adam improve on plain gradient descent by adapting step sizes.\n\nExample: a mini-batch of 32 mobile-money transactions is passed forward, cross-entropy loss is computed against fraud labels, and backpropagation yields gradients used to nudge every weight slightly, repeated over many epochs."
+  },
+  {
+   "title": "Regularisation, Validation and Practical Training Issues",
+   "notes": "Deep networks have many parameters and can **overfit** — fit training data well but generalise poorly. The standard defence is to hold out data: a **training set** for fitting, a **validation set** for tuning hyperparameters, and a **test set** touched only once for final evaluation.\n\nKey techniques:\n\n- **Regularisation (L1/L2)**: adds a penalty on weight size to the loss, discouraging large weights.\n- **Dropout**: randomly zeroes a fraction of units during training, forcing redundant representations.\n- **Early stopping**: halt training when validation loss stops improving.\n- **Data augmentation**: create modified copies of inputs (flips, crops, noise) to enlarge effective data.\n- **Batch normalisation**: normalises layer inputs per mini-batch, stabilising and speeding training.\n\nOther practical issues: **vanishing/exploding gradients** in deep or recurrent networks, addressed by ReLU, careful initialisation and gradient clipping; **class imbalance**, addressed by resampling or weighted losses; and choosing hyperparameters such as learning rate, batch size and layer count by validation performance.\n\nExample: a crop-disease classifier trained on a few thousand leaf photos may use flips and rotations as augmentation and dropout in the final layers, with early stopping on a validation split, to avoid memorising individual images."
+  },
+  {
+   "title": "Convolutional Neural Networks for Images",
+   "notes": "A **convolutional neural network (CNN)** exploits the structure of images: nearby pixels are related, and a pattern useful in one region is useful elsewhere. Instead of fully connecting every pixel to every unit, a **convolutional layer** slides small **filters (kernels)** over the input, computing dot products to produce **feature maps**. This gives **weight sharing** (few parameters) and **translation equivariance**.\n\nTypical building blocks:\n\n- **Convolution**: filter size (e.g. 3x3), stride and padding control output size.\n- **Pooling**: max or average pooling downsamples feature maps, adding small-shift robustness.\n- **Fully connected layers** at the end combine features into class scores.\n\nEarly layers learn edges and colours; deeper layers learn textures, parts and objects. Training uses the same backpropagation and gradient descent as any network.\n\nExample: a CNN could classify cassava leaf images into healthy or diseased classes: convolutional layers detect lesions and vein patterns, pooling reduces resolution, and a softmax output gives class probabilities, supporting farmers who need fast diagnosis in the field."
+  },
+  {
+   "title": "Sequence Models and Generative/Representation Learning",
+   "notes": "Sequential data (text, speech, sensor streams) needs models that share parameters across time. **Recurrent neural networks (RNNs)** maintain a **hidden state** updated at each step: h_t = f(W_h * h_(t-1) + W_x * x_t + b). They suffer from vanishing gradients over long sequences, addressed by **LSTM** and **GRU** gated units that control what is remembered or forgotten.\n\n**Sequence-to-sequence** models with encoder-decoder structure handle translation and summarisation, and **attention** lets a model weight relevant parts of the input directly, forming the basis of **transformers**.\n\n**Representation learning** trains networks to map data to useful vectors (**embeddings**), where similar items are close together — used for word embeddings and recommendation.\n\n**Generative models** learn data distributions to create new samples. **Autoencoders** compress and reconstruct data through a bottleneck; **generative adversarial networks (GANs)** pit a generator against a discriminator; **diffusion models** learn to reverse gradual noise addition.\n\nExample: an RNN or transformer trained on customer-service messages can classify intent or draft replies, while word embeddings let a job-matching app compare skills described in different wording."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why does a deep network need nonlinear activation functions between layers?",
+   "options": [
+    "They increase the number of parameters so the model can memorise data",
+    "Without them, the whole network reduces to a single linear transformation regardless of depth",
+    "They normalise the input data before it reaches the first layer",
+    "They are needed to compute the loss function during training"
+   ],
+   "answer": 1,
+   "why": "Composing linear functions yields another linear function, so depth only adds expressive power when nonlinearities break linearity."
+  },
+  {
+   "q": "A model achieves very low training loss but poor validation accuracy. Which change most directly targets this problem?",
+   "options": [
+    "Add dropout and use early stopping on the validation set",
+    "Increase the learning rate substantially",
+    "Switch the output activation from softmax to sigmoid",
+    "Remove the validation set and train longer"
+   ],
+   "answer": 0,
+   "why": "The pattern indicates overfitting, and dropout plus early stopping are standard regularisation remedies."
+  },
+  {
+   "q": "In backpropagation, what is computed during the backward pass?",
+   "options": [
+    "New random initial weights for each layer",
+    "The optimal number of hidden layers for the network",
+    "The final predictions for the next mini-batch",
+    "Gradients of the loss with respect to each parameter using the chain rule"
+   ],
+   "answer": 3,
+   "why": "Backpropagation applies the chain rule from the loss backwards to obtain parameter gradients used by the optimiser."
+  },
+  {
+   "q": "Which property of convolutional layers mainly explains their parameter efficiency on images?",
+   "options": [
+    "Filters are shared across spatial positions instead of having a separate weight per pixel",
+    "They always reduce the image to a single value",
+    "They use softmax at every layer",
+    "They remove the need for any training data"
+   ],
+   "answer": 0,
+   "why": "Weight sharing means one small filter is reused at every location, greatly reducing parameters compared with full connectivity."
+  },
+  {
+   "q": "What problem do LSTM and GRU gates primarily address in recurrent networks?",
+   "options": [
+    "The inability of RNNs to use any activation function",
+    "Vanishing gradients that make long-range dependencies hard to learn",
+    "The need to convert images into sequences",
+    "The high cost of convolutional filters"
+   ],
+   "answer": 1,
+   "why": "Gating controls information flow across time steps, mitigating vanishing gradients and helping the model retain long-range information."
+  },
+  {
+   "q": "A GAN consists of which two components?",
+   "options": [
+    "A convolutional layer and a pooling layer",
+    "A generator that creates samples and a discriminator that judges them",
+    "An encoder and a decoder trained to reconstruct inputs",
+    "A training set and a validation set"
+   ],
+   "answer": 1,
+   "why": "GANs train a generator to fool a discriminator, which learns to distinguish real from generated samples."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-069",
+ "school": "ignou-in",
+ "title": "Artificial Intelligence and Machine Learning Lab",
+ "summary": "This laboratory course gives hands-on practice in the core techniques of artificial intelligence and machine learning using Python and standard scientific libraries. You implement search, supervised and unsupervised learning, and simple neural networks on real datasets, and you learn to evaluate and interpret results. The skills matter because most data science work in Africa and worldwide depends on being able to build, tune and honestly assess predictive models rather than just describe them.",
+ "keyTopics": [
+  {
+   "title": "Python Environment and Data Preparation",
+   "notes": "Most AI/ML lab work starts with a reproducible Python setup. The standard stack is **NumPy** for arrays and vectorised maths, **pandas** for tabular data, **Matplotlib/Seaborn** for plots, and **scikit-learn** for models and metrics. A lab notebook records code, outputs and interpretation together.\n\nData preparation usually consumes more effort than modelling:\n\n- **Loading and inspection**: read CSV files, check shape, data types and summary statistics.\n- **Missing values**: drop rows, or impute with the mean/median for numeric columns and the mode for categorical ones.\n- **Encoding**: convert categories to numbers with one-hot encoding so distance-based and linear models can use them.\n- **Scaling**: standardise features to mean 0 and standard deviation 1, or min-max scale to [0, 1]; this matters for k-NN, k-means and gradient-based training.\n- **Splitting**: separate training and test sets (commonly 70/30 or 80/20) so performance is measured on unseen data.\n\nExample: a Nigerian telecom churn dataset with columns for tenure, monthly spend and region. Region is one-hot encoded, missing spend is imputed with the median, numeric columns are standardised, and the rows are split before any model is fitted. Fitting a scaler on the full dataset before splitting leaks test information into training, so the scaler is fitted on training data only and applied to the test set."
+  },
+  {
+   "title": "Search Algorithms: BFS, DFS and A*",
+   "notes": "**Search** treats problem solving as finding a path from a start state to a goal state through a state space. A **node** holds a state plus the path taken; **frontier** (open list) holds nodes waiting to be expanded; **visited** (closed list) prevents revisiting states.\n\n- **Breadth-first search (BFS)** expands the shallowest node first using a FIFO queue. It is complete and finds the shortest path when every step costs the same, but memory grows exponentially with depth.\n- **Depth-first search (DFS)** expands the deepest node first using a stack (or recursion). It uses little memory but is not optimal and can loop without a visited set.\n- **Uniform-cost search** expands the node with lowest path cost g(n), generalising BFS to weighted edges.\n- **A\\*** expands the node with lowest f(n) = g(n) + h(n), where g is cost so far and h is a **heuristic** estimate of remaining cost. If h never overestimates (it is **admissible**), A\\* is optimal.\n\nExample: routing a delivery bike across Lagos. States are junctions, edges are roads with travel-time costs, and h could be straight-line distance divided by top speed. A\\* with that admissible heuristic expands far fewer junctions than BFS while still returning the fastest route."
+  },
+  {
+   "title": "Supervised Learning: Regression and Classification",
+   "notes": "**Supervised learning** fits a mapping from input features X to a known target y. When y is continuous it is **regression**; when y is a category it is **classification**.\n\n- **Linear regression** predicts y = b0 + b1*x1 + ... + bn*xn, choosing coefficients that minimise **mean squared error**. **Ridge** and **Lasso** add penalty terms to reduce overfitting.\n- **Logistic regression** models the probability of a class with the sigmoid function 1 / (1 + exp(-z)) and is trained by minimising **log loss**.\n- **k-nearest neighbours (k-NN)** predicts from the k closest training points: majority vote for classification, average for regression. Features must be scaled.\n- **Decision trees** split data on feature thresholds that reduce impurity (Gini or entropy); they are interpretable but prone to overfitting unless depth is limited.\n- **Support vector machines** find the maximum-margin separating hyperplane, with kernels for non-linear boundaries.\n\nEvaluation uses a **confusion matrix** (true/false positives and negatives), from which **accuracy**, **precision** = TP/(TP+FP), **recall** = TP/(TP+FN) and **F1** follow. For regression, report **RMSE** and **R-squared**. Example: predicting whether a loan applicant in Nairobi will default; because defaults are rare, recall and F1 are more informative than raw accuracy."
+  },
+  {
+   "title": "Unsupervised Learning and Clustering",
+   "notes": "**Unsupervised learning** finds structure in data without labels. The main lab task is **clustering**: grouping points so that members of a group are more similar to each other than to points outside it.\n\n- **k-means** alternates two steps: assign each point to the nearest centroid, then move each centroid to the mean of its assigned points. It minimises **within-cluster sum of squares** and converges quickly, but you must choose k and it assumes roughly spherical, similar-sized clusters. k-means++ improves initial centroid selection.\n- **Choosing k**: the **elbow method** plots inertia against k and looks for the bend; the **silhouette score** measures how much closer a point is to its own cluster than the nearest other cluster, ranging from -1 to 1.\n- **Hierarchical clustering** builds a dendrogram by repeatedly merging the closest clusters; you cut the tree at a chosen height.\n- **DBSCAN** groups dense regions and labels sparse points as noise, so it finds arbitrary shapes and needs no k, but it is sensitive to its epsilon and minimum-points settings.\n- **PCA** is dimensionality reduction rather than clustering: it projects data onto orthogonal directions of maximum variance and is often used before clustering or plotting.\n\nExample: segmenting customers of a Kenyan mobile-money service by transaction frequency and average value, using the elbow method to pick k and then describing each segment."
+  },
+  {
+   "title": "Neural Networks and Model Evaluation",
+   "notes": "A **neural network** stacks layers of units, each computing a weighted sum of its inputs plus a bias, then applying a non-linear **activation function** such as ReLU (max(0, z)) or sigmoid. Stacking layers lets the network learn non-linear patterns that linear models miss.\n\nTraining uses **forward propagation** to compute outputs and loss, then **backpropagation** to compute gradients of the loss with respect to every weight via the chain rule, and **gradient descent** to update weights: w = w - learning_rate * gradient. Key practical points:\n\n- **Learning rate**: too large and training diverges; too small and it is very slow.\n- **Epochs and batches**: one epoch is a full pass over the training data; mini-batches give noisy but efficient updates.\n- **Overfitting**: training loss keeps falling while validation loss rises. Remedies include more data, weight decay, dropout and **early stopping**.\n- **Evaluation**: always report metrics on a held-out test set, and use **cross-validation** (e.g. k-fold) for a more stable estimate on small datasets.\n\nExample: a small feed-forward network in scikit-learn or Keras predicting maize yield from rainfall, fertiliser use and soil features; training and validation loss curves are plotted each epoch, and early stopping restores the weights from the epoch with the lowest validation loss."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why should a feature scaler be fitted only on the training set?",
+   "options": [
+    "Because test features must always be left unscaled",
+    "Because scalers cannot process more than one dataset",
+    "Because scaling the test set is unnecessary",
+    "Because using test data to compute scaling statistics leaks information and inflates measured performance"
+   ],
+   "answer": 3,
+   "why": "Fitting on all data lets statistics from the test set influence training, which is information leakage and gives an optimistic performance estimate."
+  },
+  {
+   "q": "A\\* search is guaranteed to return an optimal path when the heuristic is:",
+   "options": [
+    "Admissible, meaning it never overestimates the true remaining cost",
+    "Always equal to zero",
+    "Computed from the goal state only",
+    "Any positive function of the state"
+   ],
+   "answer": 0,
+   "why": "Admissibility ensures the heuristic never overestimates, which is the condition under which A\\* returns an optimal solution."
+  },
+  {
+   "q": "In a fraud or default detection problem where the positive class is rare, which metric pair is most informative?",
+   "options": [
+    "Mean squared error",
+    "R-squared",
+    "Accuracy alone",
+    "Precision and recall (or F1)"
+   ],
+   "answer": 3,
+   "why": "With rare positives, a model can be highly accurate by predicting the majority class, so precision and recall reveal how well positives are actually detected."
+  },
+  {
+   "q": "What does the k-means algorithm do in its two alternating steps?",
+   "options": [
+    "Split data into training and test sets, then fit a classifier",
+    "Assign points to the nearest centroid, then move each centroid to the mean of its assigned points",
+    "Compute gradients, then update weights",
+    "Merge the two closest clusters, then cut the dendrogram"
+   ],
+   "answer": 1,
+   "why": "k-means alternates assignment to nearest centroids with recomputing centroids as cluster means until convergence."
+  },
+  {
+   "q": "During neural network training, training loss falls while validation loss rises. What does this indicate?",
+   "options": [
+    "Overfitting, so use early stopping, dropout or more data",
+    "Underfitting, so train longer",
+    "The activation function is missing",
+    "The learning rate is too small"
+   ],
+   "answer": 0,
+   "why": "Diverging training and validation loss is the classic sign of overfitting, addressed by regularisation or early stopping."
+  },
+  {
+   "q": "Which statement about DBSCAN is correct?",
+   "options": [
+    "It groups dense regions and labels sparse points as noise",
+    "It is a supervised classification algorithm",
+    "It requires the number of clusters k to be specified in advance",
+    "It can only find spherical clusters of equal size"
+   ],
+   "answer": 0,
+   "why": "DBSCAN finds clusters as dense regions and marks low-density points as noise, needing no preset number of clusters."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

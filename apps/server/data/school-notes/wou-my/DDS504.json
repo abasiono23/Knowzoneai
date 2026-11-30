@@ -1,0 +1,100 @@
+{
+ "code": "DDS504",
+ "school": "wou-my",
+ "title": "Data Wrangling and Preprocessing",
+ "summary": "This course covers the end-to-end process of turning raw, messy data into clean, structured data ready for analysis and machine learning. It focuses on practical techniques for acquiring, profiling, cleaning, transforming, integrating and reducing data, with an emphasis on reproducible workflows and data quality. These skills matter because real-world datasets are rarely analysis-ready, and poor data preparation is a leading cause of unreliable analytical results.",
+ "keyTopics": [
+  {
+   "title": "Data Acquisition and Sources",
+   "notes": "Data wrangling begins with getting data into a usable environment. **Data acquisition** covers extracting data from files (CSV, Excel, JSON, XML), relational databases (via SQL), web sources (APIs, scraping), and streaming or sensor feeds.\n\nKey considerations:\n- **Structured vs semi-structured vs unstructured** data: tables, JSON/XML documents, free text.\n- **Encoding and delimiters**: character encodings such as UTF-8, and delimiter issues (commas inside quoted fields).\n- **API access**: authentication keys, rate limits, pagination, and JSON parsing.\n- **Database extraction**: writing SELECT queries and joining tables to pull only needed columns and rows.\n\nA concrete example: a Nigerian health agency pulls monthly clinic attendance records from a PostgreSQL database and daily case reports from a JSON API, then combines them for analysis. Good acquisition practice records the source, extraction date and query used, so the process can be repeated and audited later.\n\n**Why it matters:** errors introduced at acquisition (wrong encoding, missing rows, truncated downloads) are hard to detect later and can silently bias every downstream result."
+  },
+  {
+   "title": "Data Profiling and Quality Assessment",
+   "notes": "Before cleaning, you must understand the data. **Data profiling** summarises structure and content: row and column counts, data types, value ranges, frequency distributions, and counts of missing or distinct values.\n\n**Data quality dimensions** include:\n- **Completeness**: proportion of missing values per field.\n- **Accuracy**: values conform to reality (e.g., a valid age range).\n- **Consistency**: the same entity has the same representation across sources.\n- **Uniqueness**: absence of unintended duplicate records.\n- **Validity**: values obey defined rules (e.g., a Nigerian phone number matching a valid format).\n\nProfiling tools produce summary statistics and visualisations (histograms, missing-value heatmaps) that reveal anomalies such as a column of ages containing 999 as a sentinel for 'unknown'.\n\nExample: profiling a sales dataset from a Lagos retailer might show that 12% of customer phone numbers are blank and that the 'state' column has both 'Lagos' and 'lagos', indicating a consistency problem.\n\n**Why it matters:** profiling converts vague suspicion into a concrete list of defects to fix, and it documents the baseline against which cleaned data can be compared."
+  },
+  {
+   "title": "Data Cleaning: Missing Values, Duplicates and Outliers",
+   "notes": "**Data cleaning** repairs the defects found during profiling.\n\n**Missing values** can be handled by:\n- **Deletion**: dropping rows or columns (acceptable only when missingness is small and random).\n- **Imputation**: replacing with the mean, median, mode, a constant, or a model-based prediction.\n- **Flagging**: adding an indicator column so the model can learn from missingness itself.\n\n**Duplicates** arise from repeated entries or merged sources; they are detected by exact matching or by **fuzzy matching** on names and addresses (e.g., 'Chinedu Okafor' vs 'C. Okafor').\n\n**Outliers** are values far from the rest of the distribution. They may be errors (a height of 300 cm) or genuine rare events. Detection methods include the **z-score** (flag if |z| > 3, where z = (x - mean) / standard deviation) and the **IQR rule** (flag values below Q1 - 1.5*IQR or above Q3 + 1.5*IQR).\n\nExample: in a survey of small businesses in Kano, a revenue entry of 50,000,000 naira among values mostly under 500,000 is likely a data-entry error and should be verified, not automatically deleted.\n\n**Why it matters:** careless cleaning (deleting too much, imputing badly) can distort distributions and bias models just as much as leaving errors in place."
+  },
+  {
+   "title": "Data Transformation and Integration",
+   "notes": "**Transformation** reshapes values and structures so they are comparable and analysable.\n\nCommon operations:\n- **Normalisation and standardisation**: min-max scaling to [0,1], or z-score standardisation to mean 0 and standard deviation 1; needed when features have very different scales.\n- **Encoding categorical variables**: one-hot encoding for nominal categories, ordinal encoding for ordered ones.\n- **Type conversion and parsing**: converting strings to dates, splitting a full-name column into first and last names.\n- **Aggregation and reshaping**: grouping and summarising, pivoting between long and wide formats.\n\n**Data integration** combines data from multiple sources. The central challenge is **entity resolution** (record linkage): deciding when records from different sources refer to the same real-world entity, often using a **join key** or fuzzy matching when no key exists. Schema conflicts (different column names, units, or granularities) must be reconciled.\n\nExample: merging a customer table keyed by phone number with a sales table keyed by customer ID requires mapping one identifier to the other, and handling customers whose phone numbers were recorded inconsistently.\n\n**Why it matters:** integration errors create duplicates or false merges that corrupt every subsequent analysis."
+  },
+  {
+   "title": "Data Reduction, Reproducible Pipelines and Ethics",
+   "notes": "**Data reduction** shrinks data while preserving its essential information, which speeds computation and reduces noise.\n\nTechniques include:\n- **Dimensionality reduction**: **Principal Component Analysis (PCA)** projects correlated features onto fewer uncorrelated components; feature selection keeps the most informative original variables.\n- **Sampling**: drawing a representative subset for exploration or model training.\n- **Aggregation**: summarising fine-grained records into coarser groups.\n\nA **reproducible pipeline** chains acquisition, cleaning and transformation into a scripted, version-controlled workflow so results can be regenerated exactly. Good practice includes logging each step, storing raw data unchanged, and separating raw, cleaned and derived layers.\n\n**Ethics and governance** matter throughout: protecting **personally identifiable information** (names, phone numbers, health data) through de-identification, obtaining consent, and complying with data-protection expectations. Bias introduced by cleaning choices (e.g., dropping records from rural areas with poorer data coverage) should be documented.\n\nExample: a pipeline that ingests raw clinic files, applies documented cleaning rules, and outputs an anonymised analysis table lets a reviewer rerun the whole process and confirm the numbers.\n\n**Why it matters:** reproducibility and ethical handling are what make wrangling trustworthy and defensible."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A dataset column contains ages with the value 999 used to mean 'unknown'. Which data quality issue does this primarily illustrate?",
+   "options": [
+    "A consistency problem, because ages are stored as integers",
+    "A uniqueness problem, because 999 appears many times",
+    "A completeness problem, because the column has no missing values at all",
+    "A validity problem, because 999 is not a plausible age and a sentinel value has been used"
+   ],
+   "answer": 3,
+   "why": "A sentinel value that is not a plausible age violates validity rules; the missing information has been disguised rather than recorded as missing."
+  },
+  {
+   "q": "Which method flags outliers using the interquartile range rule?",
+   "options": [
+    "Flagging values within one standard deviation of the mean",
+    "Flagging any value that appears more than once",
+    "Flagging the single largest value in the dataset",
+    "Flagging values more than 1.5 times the IQR below Q1 or above Q3"
+   ],
+   "answer": 3,
+   "why": "The IQR rule uses the quartiles: values outside Q1 - 1.5*IQR and Q3 + 1.5*IQR are flagged as potential outliers."
+  },
+  {
+   "q": "Two source tables must be merged, but one is keyed by customer ID and the other by phone number. What is the central task here?",
+   "options": [
+    "Entity resolution, to determine which records refer to the same real-world entity",
+    "Dimensionality reduction, to reduce the number of columns",
+    "Sampling, to select a representative subset of rows",
+    "Normalisation, to scale numeric values to [0,1]"
+   ],
+   "answer": 0,
+   "why": "When sources lack a shared key, record linkage (entity resolution) is needed to match records representing the same entity."
+  },
+  {
+   "q": "Why is min-max normalisation applied to numeric features before certain analyses?",
+   "options": [
+    "To convert categorical variables into numeric codes",
+    "To bring features with very different scales onto a comparable range",
+    "To replace missing values with the column mean",
+    "To remove duplicate rows from the dataset"
+   ],
+   "answer": 1,
+   "why": "Min-max scaling maps values to [0,1], preventing large-scale features from dominating distance-based or gradient-based methods."
+  },
+  {
+   "q": "A cleaning script drops all rows with any missing value, and most dropped rows come from rural clinics with sparse records. What is the main risk?",
+   "options": [
+    "The remaining values will automatically become invalid",
+    "The cleaned data may be biased against rural areas and unrepresentative",
+    "The duplicates will multiply in the output",
+    "The file size will increase and slow down processing"
+   ],
+   "answer": 1,
+   "why": "Deleting rows is only safe when missingness is small and random; systematic loss of rural records introduces selection bias."
+  },
+  {
+   "q": "Which practice best supports a reproducible data wrangling workflow?",
+   "options": [
+    "Applying cleaning rules only in memory without recording them",
+    "Deleting intermediate files after each session to save space",
+    "Storing raw data unchanged and scripting each cleaning step with logged transformations",
+    "Manually editing the spreadsheet and overwriting the raw file"
+   ],
+   "answer": 2,
+   "why": "Reproducibility requires preserving raw data and encoding every transformation in a documented, rerunnable script rather than ad hoc manual edits."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

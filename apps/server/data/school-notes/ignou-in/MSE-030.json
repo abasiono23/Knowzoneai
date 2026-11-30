@@ -1,0 +1,100 @@
+{
+ "code": "MSE-030",
+ "school": "ignou-in",
+ "title": "Cloud and Infrastructure Security",
+ "summary": "This course examines how cloud computing changes the security of infrastructure: the shared responsibility model, virtualisation and hypervisor risks, identity and access control, network and data protection in multi-tenant environments, and the monitoring and compliance practices needed to run workloads safely on public, private and hybrid clouds. It matters because African organisations increasingly host services on cloud platforms, so graduates must be able to design, audit and defend cloud infrastructure rather than only on-premises systems.",
+ "keyTopics": [
+  {
+   "title": "Cloud Service and Deployment Models and Shared Responsibility",
+   "notes": "Cloud computing delivers computing resources over a network on demand. The standard service models are:\n\n- **IaaS** (Infrastructure as a Service): the provider supplies virtual machines, storage and networks; the customer manages the operating system, middleware and applications.\n- **PaaS** (Platform as a Service): the provider manages the runtime and platform; the customer manages only the application and its data.\n- **SaaS** (Software as a Service): the provider manages everything up to the application; the customer manages users, configuration and data.\n\nDeployment models are **public**, **private**, **community** and **hybrid** clouds.\n\nThe **shared responsibility model** splits duties: the provider secures the physical facility, hardware and the hypervisor layer (security *of* the cloud), while the customer secures identities, data, configurations and, for IaaS, the guest operating system (security *in* the cloud). The split moves as you go from IaaS to SaaS: in SaaS the customer's duties shrink to access management and data handling.\n\nMisunderstanding this boundary is a common cause of breaches. Example: a Nigerian fintech on IaaS that leaves a storage bucket publicly readable has a customer-side failure; the provider's physical security does not help. Contracts, audits and clear responsibility matrices make the boundary explicit."
+  },
+  {
+   "title": "Virtualisation, Hypervisor Security and Container Isolation",
+   "notes": "**Virtualisation** runs multiple virtual machines (VMs) on one physical host via a **hypervisor**. A Type 1 hypervisor runs directly on hardware; a Type 2 runs on a host OS. Each VM has its own guest OS, so compromise of one VM should not reach another, but the hypervisor is a high-value target: an attacker who escapes a VM to the hypervisor gains control of all VMs on the host (**VM escape**).\n\nKey controls:\n\n- Patch and harden the hypervisor; restrict management interfaces to a separate network.\n- Disable unnecessary VM-to-VM communication and use network segmentation.\n- Protect VM images and snapshots, which may contain secrets.\n- Watch for **resource exhaustion** attacks where one tenant starves others.\n\n**Containers** share the host kernel, so they are lighter but have a weaker isolation boundary than VMs; a kernel vulnerability can affect all containers on a host. Controls include namespaces, cgroups, minimal base images, non-root users and image scanning.\n\nExample: a university in Kenya running student labs as VMs on shared hosts must isolate lab networks so a compromised student VM cannot scan the administrative VMs on the same hypervisor."
+  },
+  {
+   "title": "Identity, Access Management and Privileged Access in the Cloud",
+   "notes": "**Identity and access management (IAM)** is the main control plane in cloud environments: whoever controls identities often controls the infrastructure. Core ideas:\n\n- **Authentication** proves identity; **authorisation** decides what the identity may do.\n- **Least privilege**: grant only the permissions needed, scoped to specific resources.\n- **Role-based access control (RBAC)** assigns permissions to roles, then roles to users.\n- **Federation** and **single sign-on (SSO)** let users authenticate once via a central identity provider using standards such as SAML or OpenID Connect.\n- **Multi-factor authentication (MFA)** combines something you know with something you have.\n\n**Privileged access** needs extra care: administrative roles should be time-bound (just-in-time elevation), logged, and separated from everyday accounts. **Service accounts** and API keys must be rotated and stored in a secrets manager, never in code repositories.\n\nExample: a Ghanaian bank migrating to the cloud should require MFA for all administrative consoles and give engineers temporary elevated roles rather than permanent administrator rights, so a stolen password alone cannot reconfigure the network."
+  },
+  {
+   "title": "Network and Data Security in Multi-Tenant Clouds",
+   "notes": "Cloud networks are software-defined: **virtual private clouds (VPCs)**, **subnets**, **security groups** (stateful instance-level firewalls) and **network ACLs** (stateless subnet-level filters) define traffic flow. **Segmentation** keeps workloads with different trust levels apart, and private connectivity or VPNs link on-premises systems without exposing services to the internet.\n\nData protection covers three states:\n\n- **At rest**: encryption on storage volumes and object stores, with keys managed by the provider (**KMS**) or by the customer (**customer-managed keys**, sometimes held in a hardware security module).\n- **In transit**: TLS between clients and services, and between internal services.\n- **In use**: emerging confidential-computing techniques.\n\nAlso important: classification of data, backup and replication across regions, secure deletion, and tenant isolation so one customer cannot read another's data.\n\nExample: a health platform in Lagos storing patient records should encrypt object storage with customer-managed keys, keep the database in a private subnet reachable only from the application tier, and log all key usage so access can be audited."
+  },
+  {
+   "title": "Monitoring, Logging, Compliance and Cloud Incident Response",
+   "notes": "Cloud security depends on visibility. Providers expose **audit logs** (for example, records of every management API call), flow logs for network traffic, and platform metrics. These should be centralised, protected from tampering, and monitored for anomalies such as unusual login locations, privilege changes or mass data downloads.\n\n**Compliance** means meeting legal and contractual obligations: data protection laws, sector rules, and provider certifications and audit reports. Key practices include knowing where data is stored (**data residency**), agreeing retention periods, and using independent attestations of the provider's controls.\n\n**Cloud incident response** adapts the classic phases (prepare, detect, contain, eradicate, recover, learn) to cloud realities:\n\n- Containment may mean revoking credentials, isolating a subnet or disabling a compromised service account.\n- Evidence lives in logs and snapshots, so capture it before cleanup.\n- The provider may need to be contacted for platform-level incidents.\n\nExample: an e-commerce firm in Nairobi that detects a spike in API calls from one key should rotate the key, review audit logs for what was accessed, and preserve logs before remediation."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Under the shared responsibility model, which task normally remains the customer's duty when using IaaS?",
+   "options": [
+    "Patching the guest operating system",
+    "Replacing failed physical disks",
+    "Maintaining the hypervisor",
+    "Securing the physical data centre"
+   ],
+   "answer": 0,
+   "why": "In IaaS the provider secures facilities, hardware and the hypervisor, while the customer manages the guest OS and above."
+  },
+  {
+   "q": "Why is the hypervisor considered a high-value target in a virtualised environment?",
+   "options": [
+    "It controls all VMs on the host, so compromise affects every tenant",
+    "It holds the only copy of the guest operating systems",
+    "It stores the billing records for tenants",
+    "It encrypts all network traffic automatically"
+   ],
+   "answer": 0,
+   "why": "A VM escape to the hypervisor gives an attacker control over all virtual machines running on that physical host."
+  },
+  {
+   "q": "Which practice best applies least privilege to cloud administration?",
+   "options": [
+    "Granting temporary elevated roles only when needed",
+    "Sharing one administrator password across the team",
+    "Giving every engineer a permanent administrator account",
+    "Disabling logging for administrator actions"
+   ],
+   "answer": 0,
+   "why": "Just-in-time elevation limits standing privileges, so a stolen credential alone cannot perform administrative changes."
+  },
+  {
+   "q": "What is the main difference in isolation between containers and virtual machines?",
+   "options": [
+    "Containers each run a full guest operating system",
+    "Containers do not support access control",
+    "Containers share the host kernel, giving weaker isolation than VMs",
+    "VMs cannot be networked with each other"
+   ],
+   "answer": 2,
+   "why": "Containers share the host kernel, so a kernel vulnerability can affect all containers, whereas VMs have separate guest operating systems."
+  },
+  {
+   "q": "A company wants storage encrypted so that it retains control of the encryption keys. Which approach fits?",
+   "options": [
+    "Provider-managed keys with no customer involvement",
+    "Compressing the data before storage",
+    "Customer-managed keys held in a key management service or HSM",
+    "Plain storage with access restricted by password"
+   ],
+   "answer": 2,
+   "why": "Customer-managed keys let the organisation control key lifecycle and usage, unlike provider-managed keys."
+  },
+  {
+   "q": "During a cloud incident, what should be done before removing a compromised resource?",
+   "options": [
+    "Publish the details on social media",
+    "Delete all logs to save storage",
+    "Restore the resource from an old backup immediately",
+    "Preserve logs and snapshots as evidence"
+   ],
+   "answer": 3,
+   "why": "Evidence such as logs and snapshots is needed for investigation, so it must be captured before containment and cleanup."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

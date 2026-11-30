@@ -1,0 +1,100 @@
+{
+ "code": "TEL512",
+ "school": "wou-my",
+ "title": "Digital Integrated Circuit Design",
+ "summary": "TEL512 introduces the design of digital integrated circuits, moving from MOS transistor behaviour and CMOS logic gates up to combinational and sequential building blocks, timing, power, and the physical layout and verification flow. It matters because nearly all modern electronics are built from CMOS chips, and engineers must understand how logic performance, area, power and reliability are traded off at the transistor and layout levels before a design can be fabricated.",
+ "keyTopics": [
+  {
+   "title": "MOS Transistors and CMOS Inverter",
+   "notes": "Digital IC design rests on the **MOSFET**, a voltage-controlled switch. In an **nMOS** device, a positive gate-to-source voltage above the **threshold voltage Vt** forms an inversion channel between drain and source, allowing current to flow. A **pMOS** device is complementary: it conducts when the gate is sufficiently below the source. The **CMOS inverter** pairs one of each: a high input turns the nMOS on and the pMOS off, pulling the output low; a low input does the reverse, pulling the output high. Because one transistor is always off in steady state, the inverter draws almost no static current, which is the key reason CMOS dominates.\n\nKey parameters include the **transconductance parameter** and the **on-resistance** of a conducting transistor, which sets how fast the output node's capacitance charges and discharges. The **switching threshold** is the input voltage where input and output are equal, and it is set by the relative strengths (width-to-length ratios) of the two transistors.\n\n- Propagation delay rises with load capacitance and with supply voltage reduction.\n- Noise margins describe how much disturbance a gate tolerates before its output is misread.\n\nExample: a phone charger's control chip in Lagos uses millions of such inverters; each one's low static current keeps the charger cool when idle."
+  },
+  {
+   "title": "Combinational Logic Design in CMOS",
+   "notes": "**Combinational logic** produces outputs that depend only on present inputs. In **static CMOS**, every gate is built from a **pull-up network (PUN)** of pMOS transistors and a **pull-down network (PDN)** of nMOS transistors. The PDN implements the logic function directly (series = AND, parallel = OR); the PUN is its dual (series = OR, parallel = AND) so the gate is never floating and never shorted.\n\nStandard cells include NAND, NOR, AND-OR-invert and multiplexers. **NAND** is preferred over AND because it is smaller and faster: an AND gate is a NAND followed by an inverter. Gate sizing matters: making transistors wider lowers resistance and speeds switching but increases capacitance and area.\n\n- **Transistor sizing** trades drive strength against input capacitance.\n- **Logical effort** estimates delay by comparing a gate's input capacitance to an inverter's for the same output current.\n- **Pass-transistor logic** and **transmission gates** can reduce transistor count but suffer from threshold drops and need careful design.\n\nExample: a traffic-light controller in Abuja combines comparators and NAND/NOR gates; choosing NAND-based cells reduces the chip area needed for the same logic."
+  },
+  {
+   "title": "Sequential Logic: Latches, Flip-Flops and Timing",
+   "notes": "**Sequential logic** stores state, so outputs depend on inputs and on previous values. The basic storage element is the **bistable latch**, a cross-coupled pair of inverters that holds one of two stable states. A **D latch** is level-sensitive: while the enable is high, the output follows the input. A **D flip-flop** is edge-triggered (usually built from two latches in a master-slave arrangement), so it samples the input only at a clock edge, which makes synchronous design practical.\n\nTiming correctness is governed by **setup time** (data must be stable before the clock edge) and **hold time** (data must remain stable after it). Violating either causes **metastability**, where the output hovers between logic levels for an unpredictable time. **Clock skew** and **jitter** eat into the timing budget. The maximum clock frequency is limited by the longest **critical path** delay plus setup time and clock skew.\n\n- Setup violations are fixed by shortening logic delay or slowing the clock.\n- Hold violations are fixed by adding delay in the data path.\n\nExample: a bank's card-reader chip in Nairobi uses flip-flops to latch transaction data on each clock edge; correct setup and hold margins prevent corrupted account numbers."
+  },
+  {
+   "title": "Power, Delay and Area Trade-offs",
+   "notes": "Digital IC quality is often summarized by **power, performance and area (PPA)**. **Dynamic power** is consumed when nodes switch: P = alpha x C x Vdd^2 x f, where alpha is the activity factor, C the switched capacitance, Vdd the supply and f the frequency. Reducing supply voltage cuts dynamic power quadratically but slows transistors and reduces noise margins, so **voltage scaling** is a central trade-off. **Static (leakage) power** flows even when idle, mainly through subthreshold conduction, and grows as transistors shrink and thresholds fall.\n\n**Short-circuit power** occurs briefly when both nMOS and pMOS conduct during a transition. **Glitching** wastes power when gates switch more than once per cycle.\n\n- **Clock gating** disables clocks to idle blocks, saving dynamic power.\n- **Power gating** cuts supply to unused blocks, saving leakage.\n- **Dynamic voltage and frequency scaling** adapts operation to workload.\n\nDelay itself scales with load capacitance and supply; wider transistors and higher Vdd speed circuits but cost power and area. Example: a solar-powered sensor node in rural Tanzania uses clock gating and low Vdd to stretch battery life across cloudy days."
+  },
+  {
+   "title": "Layout, Fabrication and Verification Flow",
+   "notes": "A design becomes a chip through a **design flow**: specification, RTL description (typically Verilog or VHDL), logic synthesis to gates, placement and routing, then **layout** and verification. **Layout** draws each transistor and wire as geometric shapes on layers (diffusion, polysilicon, metal), following **design rules** such as minimum width and spacing that the fabrication process requires.\n\nKey concepts include the **stick diagram**, a symbolic layout sketch; the **lambda-based** or micron design rules; and **parasitic extraction**, which turns layout geometry into resistance and capacitance for timing analysis. **Design rule checking (DRC)** verifies geometry, **layout versus schematic (LVS)** confirms the layout matches the netlist, and **static timing analysis** checks all paths against the clock. **Scan insertion** and **testbenches** support manufacturing test.\n\n- **Standard cell libraries** provide pre-designed, characterized gates.\n- **Floorplanning** places large blocks before detailed routing.\n- **Antenna and latch-up rules** protect manufacturability.\n\nExample: a student team designing a simple microcontroller for a Cape Town robotics project runs DRC and LVS before sending the layout for fabrication, catching a metal spacing error that would have shorted two signals."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why does a static CMOS inverter draw very little current when its input is held steady at a valid logic level?",
+   "options": [
+    "One transistor is off, so there is no direct path from supply to ground",
+    "The output capacitance stores all the charge permanently",
+    "Both transistors are always conducting, so current is shared",
+    "The threshold voltage rises to the supply voltage"
+   ],
+   "answer": 0,
+   "why": "In steady state one of the complementary transistors is off, breaking the supply-to-ground path, so only leakage flows."
+  },
+  {
+   "q": "A designer needs a two-input AND function in static CMOS and wants the smallest, fastest standard cell. Which approach is normally preferred?",
+   "options": [
+    "Use two pMOS transistors in series directly",
+    "Build a NOR gate and follow it with an inverter",
+    "Build a NAND gate and follow it with an inverter",
+    "Use a single pass transistor without any restore stage"
+   ],
+   "answer": 2,
+   "why": "NAND is smaller and faster than NOR in CMOS because pMOS transistors in parallel are cheaper than in series, so AND is made as NAND plus inverter."
+  },
+  {
+   "q": "A flip-flop's data input changes too close to the active clock edge. What is the most likely consequence?",
+   "options": [
+    "The hold time requirement is automatically satisfied",
+    "The output may become metastable and settle unpredictably",
+    "The circuit's supply voltage drops sharply",
+    "The flip-flop output becomes permanently stuck at zero"
+   ],
+   "answer": 1,
+   "why": "Violating setup or hold time can leave the storage element balanced between states, producing an unpredictable output after an indefinite delay."
+  },
+  {
+   "q": "A block runs at frequency f with activity factor alpha and switched capacitance C at supply Vdd. Which change most reduces its dynamic power?",
+   "options": [
+    "Halving the supply voltage",
+    "Doubling the clock frequency",
+    "Doubling the supply voltage",
+    "Doubling the load capacitance"
+   ],
+   "answer": 0,
+   "why": "Dynamic power is proportional to Vdd squared, so lowering the supply has a strong quadratic effect, while the other changes increase power."
+  },
+  {
+   "q": "During physical verification, which check confirms that the drawn layout matches the intended circuit connectivity?",
+   "options": [
+    "Design rule checking",
+    "Layout versus schematic",
+    "Static timing analysis",
+    "Parasitic extraction"
+   ],
+   "answer": 1,
+   "why": "LVS compares the extracted layout netlist with the schematic netlist to confirm they represent the same circuit, whereas DRC checks geometry only."
+  },
+  {
+   "q": "Why is clock gating widely used in low-power digital design?",
+   "options": [
+    "It eliminates leakage current completely",
+    "It increases the supply voltage to speed up logic",
+    "It removes the need for setup and hold time checks",
+    "It stops switching in idle blocks, cutting dynamic power"
+   ],
+   "answer": 3,
+   "why": "Gating the clock prevents unnecessary transitions in unused blocks, reducing the alpha x C x Vdd^2 x f dynamic power term, though leakage remains."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

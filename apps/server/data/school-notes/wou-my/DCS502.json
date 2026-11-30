@@ -1,0 +1,100 @@
+{
+ "code": "DCS502",
+ "school": "wou-my",
+ "title": "Database Fundamentals",
+ "summary": "DCS502 introduces the principles and practice of database systems: how data is modelled, stored, queried and managed so that organisations can rely on it. It covers relational design and normalisation, SQL, transactions and concurrency, and the broader database landscape including data integrity, security and the role of databases in digital transformation. The course matters because almost every digital service — banking, e-government, mobile money, health records — depends on correctly designed and well-governed databases.",
+ "keyTopics": [
+  {
+   "title": "Database Concepts and the Relational Model",
+   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, retrieves and controls access to it. Early systems used file processing, which caused redundancy and inconsistency; the DBMS centralises data and separates the logical view from physical storage.\n\nThe **relational model**, proposed by E. F. Codd, represents data as **relations (tables)** made of **tuples (rows)** and **attributes (columns)**. Each table has a **schema** defining column names and data types. A **key** uniquely identifies rows: a **primary key** cannot be null or duplicated, while a **foreign key** in one table references the primary key of another, enforcing **referential integrity**.\n\nExample: in a Nigerian mobile-money system, a CUSTOMER table keyed on customer_id and a TRANSACTION table whose customer_id is a foreign key ensure every transaction belongs to a real customer. A **relation** has no duplicate rows and no ordering, and each cell holds a single **atomic** value — the property called first normal form.\n\nDatabases also provide **concurrency control**, **recovery**, **security** and **authorisation**, which file systems lack."
+  },
+  {
+   "title": "Entity-Relationship Modelling and Database Design",
+   "notes": "Database design starts with **requirements analysis**, then **conceptual design** using the **entity-relationship (ER) model**, then **logical design** (mapping to relations) and **physical design**.\n\nIn ER modelling:\n- **Entities** are things of interest (Student, Account, Product); **attributes** describe them, and a **key attribute** identifies instances.\n- **Relationships** link entities and carry **cardinality**: one-to-one, one-to-many, many-to-many. A many-to-many relationship becomes a separate table holding the keys of both entities.\n- **Participation** may be total or partial, and relationships can have their own attributes (for example, an enrolment date on Student–Course).\n\nExample: a university library in Ghana has MEMBER and BOOK entities linked by a many-to-many LOAN relationship with attributes loan_date and due_date; mapping gives MEMBER, BOOK and LOAN tables, with LOAN holding member_id and book_id as foreign keys.\n\nGood design also considers **integrity constraints**, **business rules** and expected **workload** (queries versus updates), because these shape indexes and table structures later."
+  },
+  {
+   "title": "SQL: Data Definition, Manipulation and Queries",
+   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases, split into **DDL** (CREATE, ALTER, DROP), **DML** (INSERT, UPDATE, DELETE) and **DQL** (SELECT), plus **DCL** for permissions (GRANT, REVOKE).\n\nA basic query: SELECT name, balance FROM Account WHERE balance > 50000 ORDER BY name; retrieves selected columns, filters rows and sorts output.\n\nKey constructs:\n- **Joins** combine tables: INNER JOIN returns matching rows; LEFT JOIN keeps all left-table rows with nulls where no match exists.\n- **Aggregation** uses COUNT, SUM, AVG, MIN, MAX with GROUP BY, and HAVING filters groups (WHERE filters rows before grouping).\n- **Subqueries** and **views** let complex logic be reused; a view is a stored query acting as a virtual table.\n\nExample: a Lagos retailer finds total sales per region with SELECT region, SUM(amount) FROM Sales GROUP BY region HAVING SUM(amount) > 1000000; which shows only strong regions. SQL is **declarative**: you state what result you want, and the optimiser chooses how to execute it."
+  },
+  {
+   "title": "Normalisation and Data Integrity",
+   "notes": "**Normalisation** is a stepwise process of organising relations to reduce **redundancy** and avoid **update anomalies** (insertion, deletion and modification anomalies).\n\n- **1NF**: all attributes atomic; no repeating groups.\n- **2NF**: 1NF plus no **partial dependency** — every non-key attribute depends on the whole primary key.\n- **3NF**: 2NF plus no **transitive dependency** — non-key attributes depend only on keys, not on other non-key attributes.\n- **BCNF** strengthens 3NF: every determinant is a candidate key.\n\nExample: a table Order(order_id, product_id, product_name, quantity) has product_name dependent only on product_id, a partial dependency, so it violates 2NF; splitting into OrderLine(order_id, product_id, quantity) and Product(product_id, product_name) fixes it.\n\nNormalisation is balanced against **denormalisation**, used deliberately in analytical systems to speed reads. Integrity is enforced by **constraints**: primary key, foreign key, UNIQUE, NOT NULL, CHECK and DEFAULT, plus **triggers** and **assertions** for complex rules. **Transactions** protect integrity: the **ACID** properties — Atomicity, Consistency, Isolation, Durability — mean a transfer of funds either completes fully or not at all."
+  },
+  {
+   "title": "Transactions, Security and the Database Landscape",
+   "notes": "**Concurrency control** lets many users work simultaneously without interference. Problems include **lost update**, **dirty read** and **unrepeatable read**; they are prevented by **locking** (shared and exclusive locks), **timestamp ordering** or **multiversion** schemes, with **isolation levels** trading consistency against performance. **Recovery** uses the **transaction log**, **checkpoints**, **rollback** and **roll-forward** to restore a consistent state after failure.\n\n**Security** covers **authentication**, **authorisation** through roles and privileges, **views** to hide columns, and **encryption** at rest and in transit; **backup** and **audit trails** support governance and compliance.\n\nThe wider landscape includes **NoSQL** families — document, key-value, column-family and graph stores — chosen for scale or flexible schemas, and **distributed databases** with **replication** and **sharding**. **Data warehouses** and **OLAP** support analytics, while **OLTP** systems run daily operations.\n\nExample: a Kenyan fintech keeps live payments in a relational OLTP database for ACID guarantees, replicates it for disaster recovery, and loads nightly extracts into a warehouse for fraud analytics — a pattern central to digital transformation."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property must a primary key satisfy?",
+   "options": [
+    "It must always be a foreign key in another table",
+    "It must be unique and never null",
+    "It may contain duplicate values if indexed",
+    "It must be an auto-generated integer"
+   ],
+   "answer": 1,
+   "why": "A primary key uniquely identifies each row and cannot be null; other properties such as data type or auto-generation are choices, not requirements."
+  },
+  {
+   "q": "A table Enrolment(student_id, course_id, student_name) has student_name dependent only on student_id. Which normal form does it violate?",
+   "options": [
+    "1NF",
+    "2NF",
+    "BCNF",
+    "3NF"
+   ],
+   "answer": 1,
+   "why": "student_name depends on part of the composite key, a partial dependency, which 2NF forbids; 1NF is already satisfied because values are atomic."
+  },
+  {
+   "q": "In SQL, which clause filters groups after aggregation?",
+   "options": [
+    "HAVING",
+    "WHERE",
+    "GROUP BY",
+    "ORDER BY"
+   ],
+   "answer": 0,
+   "why": "HAVING applies conditions to aggregated groups, whereas WHERE filters individual rows before grouping takes place."
+  },
+  {
+   "q": "A funds transfer debits one account and credits another. Which ACID property ensures the debit does not persist if the credit fails?",
+   "options": [
+    "Durability",
+    "Consistency",
+    "Atomicity",
+    "Isolation"
+   ],
+   "answer": 2,
+   "why": "Atomicity treats the transaction as all-or-nothing, so a partial effect is rolled back; durability concerns persistence after commit."
+  },
+  {
+   "q": "Which statement about a LEFT JOIN is correct?",
+   "options": [
+    "It cannot be combined with a WHERE clause",
+    "It returns all rows from the right table only",
+    "It returns only rows that match in both tables",
+    "It returns all rows from the left table, with nulls where the right table has no match"
+   ],
+   "answer": 3,
+   "why": "A left outer join preserves every left-table row and fills unmatched right-side columns with nulls, unlike an inner join which keeps only matches."
+  },
+  {
+   "q": "Why might a many-to-many relationship between Student and Course require a third table?",
+   "options": [
+    "Because each student may take many courses and each course may have many students, so the pairing needs its own rows",
+    "Because foreign keys cannot reference primary keys",
+    "Because primary keys must be composite in every table",
+    "Because SQL does not allow joins between two tables"
+   ],
+   "answer": 0,
+   "why": "A many-to-many relationship cannot be represented by a foreign key in either table alone, so a junction table stores each student-course pairing."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

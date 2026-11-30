@@ -1,0 +1,100 @@
+{
+ "code": "DATA400",
+ "school": "au-ca",
+ "title": "Data Preprocessing: Foundation and Techniques",
+ "summary": "DATA400 examines the practical and conceptual foundations of preparing raw data for analysis and machine learning: understanding data types and quality, cleaning and transformation, integration, reduction, and the pipelines that make these steps reproducible. It matters because real datasets are messy, and the quality of preprocessing strongly shapes the validity of every model or report built on top of it.",
+ "keyTopics": [
+  {
+   "title": "Data Types, Structures and Quality",
+   "notes": "Preprocessing begins with knowing what kind of data you hold. **Structured data** sits in tables (rows = observations, columns = variables); **semi-structured** data (JSON, XML) has tags but no rigid schema; **unstructured** data (text, images, audio) lacks an explicit model. Variables are **nominal** (labels, no order, e.g. state of origin), **ordinal** (ordered categories, e.g. education level), **interval** (equal spacing, no true zero, e.g. temperature in Celsius) and **ratio** (true zero, e.g. income). The type determines which statistics and transformations are legitimate.\n\n**Data quality** is assessed on dimensions such as accuracy, completeness, consistency, timeliness and uniqueness. Common defects include **missing values**, **noise** (random error), **outliers**, **duplicates** and **inconsistencies** (e.g. 'Lagos' vs 'lagos').\n\nExample: a Nigerian health facility register may record age as '35', '35 yrs' and blank in the same column; recognising the mixed type and missingness is the first preprocessing decision.\n\n- Profiling data (ranges, frequencies, null counts) precedes any cleaning.\n- Document every defect found; cleaning choices must be justifiable."
+  },
+  {
+   "title": "Handling Missing Data",
+   "notes": "Missingness is not always random, and its mechanism matters. **MCAR** (missing completely at random) means the probability of missingness is independent of any variable; **MAR** (missing at random) means it depends on observed variables; **MNAR** (missing not at random) means it depends on the unobserved value itself (e.g. high earners declining to state income).\n\nApproaches:\n\n- **Deletion**: listwise (drop rows with any missing value) is simple but loses data and can bias results; column deletion when a variable is mostly empty.\n- **Imputation**: mean/median/mode substitution is fast but shrinks variance; **regression imputation** predicts the missing value from other variables; **multiple imputation** creates several completed datasets and pools results to reflect uncertainty; **k-nearest-neighbour imputation** uses similar records.\n- **Flagging**: add an indicator column marking imputed values so models can learn from missingness.\n\nExample: in a Nigerian household survey where 12% of income values are blank, mean imputation would flatten the income distribution; multiple imputation preserves variability better.\n\n- Never impute the target variable casually.\n- Record the imputation method in the pipeline for reproducibility."
+  },
+  {
+   "title": "Cleaning, Transformation and Encoding",
+   "notes": "Cleaning fixes errors; transformation reshapes variables into analysable form.\n\n**Cleaning** includes removing duplicates, correcting typos and inconsistent categories, trimming whitespace, standardising units and resolving conflicting records.\n\n**Transformation** covers:\n\n- **Scaling**: min-max normalisation maps values to [0,1] as x' = (x - min)/(max - min); **standardisation** gives z = (x - mean)/standard deviation. Distance-based methods such as k-means need scaling because large-range variables dominate.\n- **Normalisation of skewed data**: log or square-root transforms reduce skew.\n- **Discretisation**: turning a continuous variable into bins (e.g. age bands).\n- **Encoding categoricals**: **one-hot encoding** creates a binary column per category (avoids implying order); **ordinal encoding** assigns integers to ordered categories; **label encoding** is for nominal labels used by tree models but can mislead linear models.\n\nExample: a Lagos e-commerce dataset stores prices in naira and dollars; converting all to one currency before scaling prevents unit artefacts.\n\n- Fit scalers on training data only, then apply to test data, to avoid **data leakage**."
+  },
+  {
+   "title": "Data Integration, Reduction and Dimensionality",
+   "notes": "**Data integration** combines data from multiple sources, reconciling schemas, keys and units. Problems include **entity identification** (is 'A. Bello' the same person as 'Adebayo Bello'?), **redundancy** (the same fact stored twice, detectable via correlation) and **value conflicts** (different birth dates for one record).\n\n**Data reduction** shrinks data volume while preserving information:\n\n- **Attribute selection** (feature selection) keeps the most relevant variables using filter, wrapper or embedded methods.\n- **Dimensionality reduction**: **Principal Component Analysis (PCA)** projects data onto orthogonal components ordered by variance; it is unsupervised and helps with collinearity and visualisation but makes components harder to interpret. **t-SNE** is mainly for visualisation.\n- **Numerosity reduction**: sampling, binning, clustering or parametric models replace raw data with summaries.\n\nExample: a Nigerian telecom churn dataset with 200 call-behaviour features can be reduced with PCA to a handful of components capturing most variance, speeding model training.\n\n- Reduction trades interpretability for efficiency; document what was lost.\n- Always validate that reduced data retains predictive signal."
+  },
+  {
+   "title": "Pipelines, Reproducibility and Ethics",
+   "notes": "A **data preprocessing pipeline** chains steps (ingest, clean, transform, reduce) so they run identically on new data. Key principles:\n\n- **Fit on training data only**: compute means, medians and scaler parameters from the training set; apply them to validation and test sets. Fitting on the full dataset causes **data leakage** and inflated performance estimates.\n- **Reproducibility**: version the data, fix random seeds, log every transformation and keep code under version control so results can be re-run.\n- **Automation**: scripted pipelines (e.g. in Python with pandas and scikit-learn) beat manual spreadsheet edits, which are error-prone and undocumented.\n\n**Ethics and fairness** matter because preprocessing can encode bias: dropping records from under-represented groups, imputing group means that erase differences, or encoding categories in ways that disadvantage groups. Privacy rules require removing or masking **personally identifiable information** before sharing data.\n\nExample: a Nigerian bank building a credit model must ensure that cleaning and imputation do not systematically exclude applicants from rural areas with sparser records.\n\n- Audit each step for bias and privacy impact.\n- Keep a data dictionary describing every transformed variable."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A column records education level as Primary, Secondary, Tertiary. Which measurement scale is this?",
+   "options": [
+    "Ratio",
+    "Ordinal",
+    "Interval",
+    "Nominal"
+   ],
+   "answer": 1,
+   "why": "The categories have a meaningful order but the gaps between them are not equal intervals, which defines an ordinal scale."
+  },
+  {
+   "q": "Why is listwise deletion risky when many rows contain missing values?",
+   "options": [
+    "It always introduces duplicate records",
+    "It requires fitting a scaler on the test set",
+    "It can lose a large share of data and bias results if missingness is not random",
+    "It converts numeric variables into categorical ones"
+   ],
+   "answer": 2,
+   "why": "Dropping every row with any missing value can remove much of the dataset and skew results when missingness is related to the values themselves."
+  },
+  {
+   "q": "A k-means clustering task uses income (in millions of naira) and age (in years). What should be done first?",
+   "options": [
+    "Discretise both variables into equal-width bins",
+    "Scale the variables so neither dominates the distance calculation",
+    "Apply PCA to both variables",
+    "One-hot encode both variables"
+   ],
+   "answer": 1,
+   "why": "Distance-based methods are dominated by variables with larger ranges, so scaling or standardisation is needed before clustering."
+  },
+  {
+   "q": "What does one-hot encoding of a nominal variable with four categories produce?",
+   "options": [
+    "One integer column with values 1 to 4",
+    "Two columns after PCA",
+    "Four binary columns, one per category",
+    "A single column with the category means"
+   ],
+   "answer": 2,
+   "why": "One-hot encoding creates a separate binary indicator for each category, avoiding any implied ordering among nominal labels."
+  },
+  {
+   "q": "A scaler is fitted on the combined training and test data before splitting. What problem does this cause?",
+   "options": [
+    "Redundancy between duplicate records",
+    "Data leakage, giving optimistic performance estimates",
+    "Loss of the true zero in ratio variables",
+    "MNAR missingness"
+   ],
+   "answer": 1,
+   "why": "Information from the test set influences the transformation, so the model effectively sees test data during preparation, which is leakage."
+  },
+  {
+   "q": "Which statement best describes PCA at this level?",
+   "options": [
+    "It imputes missing values using nearest neighbours",
+    "It removes duplicate rows from a dataset",
+    "It creates orthogonal components ordered by variance and is unsupervised",
+    "It is a supervised method that selects features by their correlation with the target"
+   ],
+   "answer": 2,
+   "why": "PCA is an unsupervised linear projection onto orthogonal components ranked by the variance they explain, not a supervised feature-selection method."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "MGY-010",
+ "school": "ignou-in",
+ "title": "Computer Programming for Digital Image Processing and GIS",
+ "summary": "This course introduces programming as a practical tool for digital image processing and geographic information systems (GIS), building from basic programming concepts to the manipulation of raster imagery and spatial data. It matters because geoinformatics professionals must automate analysis, correct satellite imagery, and build reproducible spatial workflows rather than relying only on point-and-click software.",
+ "keyTopics": [
+  {
+   "title": "Programming Fundamentals for Geospatial Work",
+   "notes": "Programming means writing instructions a computer executes in sequence, with **variables** storing values, **data types** defining what values are allowed (integer, floating point, string, boolean), and **control structures** directing flow. **Sequence** runs statements in order; **selection** (if/else) chooses a path based on a condition; **iteration** (for/while loops) repeats work, which is essential when visiting every pixel of an image.\n\n**Functions** package reusable logic with inputs (parameters) and an output (return value), reducing duplication and making code testable. **Arrays** hold many values under one name and are the natural structure for image rows, columns and bands.\n\nExample: to convert a raster of land surface temperature from Kelvin to Celsius, a loop over all pixels applying C = K - 273.15 is far faster and less error-prone than manual editing. Good practice includes meaningful names, comments, and small test cases on tiny arrays before running on full scenes. Scripting also makes analyses **reproducible**, so a land-cover change study in the Niger Delta can be rerun with new data and identical logic."
+  },
+  {
+   "title": "Digital Image Representation and File Handling",
+   "notes": "A **digital image** is a grid of picture elements (**pixels**), each holding one or more numeric values called **digital numbers (DNs)**. A **raster** stores a value per cell plus georeferencing: origin coordinates, **cell size** (spatial resolution) and the coordinate reference system. **Bands** are separate layers, such as red, green, blue or infrared; a **multispectral** image stacks several bands.\n\n**Bit depth** sets the value range: 8-bit gives 0-255, while 16-bit gives 0-65535, which matters for satellite data where subtle reflectance differences carry information. **Metadata** describes rows, columns, band count, data type and georeferencing, and must be read before processing.\n\nProgrammatically, files are opened, read band by band or in **windows** (tiles) to limit memory use, then closed. Example: a Landsat scene over northern Nigeria may be thousands of pixels wide per band, so reading it in blocks avoids exhausting memory. Understanding storage order (row-major arrays) explains why looping along rows is usually faster than looping down columns."
+  },
+  {
+   "title": "Image Enhancement, Filtering and Transformation",
+   "notes": "**Image enhancement** improves interpretability without adding information. **Contrast stretching** maps the input range to the full display range, for example linear stretch: output = (DN - min) * 255 / (max - min). **Histogram equalisation** redistributes values so the cumulative histogram is approximately linear, revealing detail in dark or bright areas.\n\n**Filtering** uses a moving window (**kernel**) over pixels. A **mean filter** averages neighbours to smooth noise; a **median filter** replaces a pixel with the neighbourhood median and removes salt-and-pepper noise while preserving edges. **Edge detection** (Sobel, Laplacian) highlights boundaries such as field edges or shorelines.\n\n**Band arithmetic** combines bands, e.g. the Normalised Difference Vegetation Index: NDVI = (NIR - Red) / (NIR + Red), giving values near -1 to +1, with high values for healthy vegetation. Example: computing NDVI from red and near-infrared bands over cropland in Kaduna State separates active crops from bare soil. Always handle division by zero and clip results to valid ranges."
+  },
+  {
+   "title": "Geometric Correction and Image Classification",
+   "notes": "**Geometric correction** aligns imagery to a map coordinate system. **Registration** matches an image to a reference; **rectification** applies a transformation model. A **polynomial transformation** maps source coordinates to reference coordinates using control points, and **resampling** (nearest neighbour, bilinear, cubic convolution) fills output pixel values. Nearest neighbour preserves original DNs and is preferred for classification; bilinear and cubic give smoother images but alter values.\n\n**Image classification** assigns pixels to classes. **Supervised** classification trains on labelled samples using algorithms such as **maximum likelihood**, which assigns each pixel to the class with highest probability given its spectral values. **Unsupervised** classification (e.g. k-means, ISODATA) groups spectrally similar pixels into clusters that the analyst later labels.\n\n**Accuracy assessment** compares classified pixels with reference data through an **error matrix**, from which overall accuracy and the **kappa coefficient** are computed. Example: classifying a satellite image of the Lagos lagoon into water, built-up and vegetation, then checking results against field points, shows where confusion between classes occurs."
+  },
+  {
+   "title": "GIS Data Models, Spatial Analysis and Automation",
+   "notes": "GIS represents the world through **vector** data (points, lines, polygons with attribute tables) and **raster** data (grids of cells). A **coordinate reference system** and **map projection** determine how locations are stored and measured, and reprojection is often needed before overlay.\n\nCore **spatial analysis** operations include **overlay** (intersect, union), **buffers** around features, **spatial joins** transferring attributes by location, and **raster algebra** combining grids cell by cell. **Digital elevation models (DEMs)** support slope and aspect calculation, useful for drainage and flood studies.\n\nProgramming automates these operations through GIS libraries and scripting, allowing batch processing of many files and repeatable workflows. Example: buffering schools in a Nigerian state and intersecting with population grids identifies settlements within a set distance of a school. Good scripts validate geometry, check projections match, document parameters, and log outputs so results can be audited and reproduced."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A satellite image band is stored as 8-bit data. What is the maximum digital number a pixel can hold?",
+   "options": [
+    "1",
+    "255",
+    "1023",
+    "65535"
+   ],
+   "answer": 1,
+   "why": "An 8-bit value has 2^8 = 256 possible levels, numbered 0 to 255."
+  },
+  {
+   "q": "Which resampling method should be preferred before supervised classification, and why?",
+   "options": [
+    "Nearest neighbour, because it preserves original pixel values",
+    "Cubic convolution, because it sharpens edges",
+    "Bilinear, because it smooths noise",
+    "Mean averaging, because it reduces file size"
+   ],
+   "answer": 0,
+   "why": "Nearest neighbour copies an existing pixel value without mixing neighbours, so spectral values used by the classifier stay unchanged."
+  },
+  {
+   "q": "In the NDVI formula (NIR - Red) / (NIR + Red), a pixel with NIR = 0.5 and Red = 0.1 gives which value?",
+   "options": [
+    "0.67",
+    "1.50",
+    "0.40",
+    "0.60"
+   ],
+   "answer": 0,
+   "why": "Substituting gives (0.5 - 0.1) / (0.5 + 0.1) = 0.4 / 0.6, which is approximately 0.67, indicating strong vegetation."
+  },
+  {
+   "q": "What is the main purpose of histogram equalisation?",
+   "options": [
+    "To redistribute pixel values so the cumulative histogram is nearly linear, improving contrast",
+    "To georeference an image to a map projection",
+    "To convert a raster into vector polygons",
+    "To remove geometric distortion using control points"
+   ],
+   "answer": 0,
+   "why": "Histogram equalisation spreads frequently used values apart and compresses rare ones, increasing visible contrast."
+  },
+  {
+   "q": "A maximum likelihood classifier is best described as which kind of method?",
+   "options": [
+    "Unsupervised clustering that needs no samples",
+    "A filter that removes salt-and-pepper noise",
+    "Supervised classification using labelled training samples and class statistics",
+    "A geometric rectification model based on control points"
+   ],
+   "answer": 2,
+   "why": "Maximum likelihood estimates class probability distributions from analyst-supplied training samples, making it supervised."
+  },
+  {
+   "q": "You need to find all settlements within 5 km of a river for a flood-awareness study. Which GIS operation is most direct?",
+   "options": [
+    "Compute NDVI from red and near-infrared bands",
+    "Buffer the river and spatially select settlements inside it",
+    "Apply a median filter to the settlement layer",
+    "Raster algebra on a DEM"
+   ],
+   "answer": 1,
+   "why": "A buffer creates a zone at a fixed distance around a feature, and a spatial selection then finds settlements within that zone."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

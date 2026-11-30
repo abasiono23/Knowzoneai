@@ -15,7 +15,7 @@
  *              Only questions the checker answered the same way are kept.
  *
  * Money is counted in .schools/spend.json across runs; --budget is the most ever spent and can never be
- * more than HARD_CAP ($10; raise the constant only when the owner approves more). Run from apps/server:
+ * more than HARD_CAP ($21.87 after the owner approved $12 more on 2026-11-29; raise the constant only when the owner approves more). Run from apps/server:
  *
  *   npx tsx scripts/schools-build.ts --stages gather,build            # catalogues, then the data files
  *   npx tsx scripts/schools-build.ts --stages gather --schools noun-ng
@@ -42,7 +42,7 @@ const flag = (name: string) => (args.includes(`--${name}`) ? args[args.indexOf(`
 const STAGES = (flag('stages') ?? 'gather,build,stats').split(',');
 const ONLY = flag('schools')?.split(',');
 /** The most ever spent on Vultr for this job, all runs together. Never more than this, whatever is asked for. */
-const HARD_CAP = 10;
+const HARD_CAP = 21.87;
 const BUDGET = Math.min(Number(flag('budget') ?? HARD_CAP), HARD_CAP);
 const CALLS = Number(flag('calls') ?? 8);
 const MAX_NOTES = Number(flag('max-notes') ?? Infinity);

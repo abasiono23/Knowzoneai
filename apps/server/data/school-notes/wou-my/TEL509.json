@@ -1,0 +1,100 @@
+{
+ "code": "TEL509",
+ "school": "wou-my",
+ "title": "Control System Design",
+ "summary": "This course develops the theory and practice of designing feedback control systems that meet specified performance, stability and robustness requirements. It moves from modelling physical plants and analysing their dynamic behaviour to selecting controller structures, tuning them and verifying the closed-loop design against real engineering constraints. The skills matter because almost every automated system — power networks, process plants, vehicles, robotics and industrial machinery — depends on well-designed control to operate safely and efficiently.",
+ "keyTopics": [
+  {
+   "title": "System Modelling and Transfer Functions",
+   "notes": "Design begins with a mathematical model of the plant. Physical laws (Newton's second law, Kirchhoff's laws, mass and energy balance) give differential equations, which are **linearised** about an operating point for small-signal analysis. The Laplace transform converts these into algebraic relations, yielding the **transfer function** G(s) = Y(s)/U(s) under zero initial conditions.\n\nKey ideas:\n- **Poles** are roots of the denominator and govern natural response and stability; **zeros** are roots of the numerator and shape the response.\n- First-order systems are characterised by gain and time constant; second-order systems by natural frequency and **damping ratio** (underdamped, critically damped, overdamped).\n- Block diagram reduction and **signal flow graphs** (Mason's gain formula) simplify interconnected subsystems.\n- Standard test inputs (step, ramp, impulse) reveal transient and steady-state behaviour.\n\nExample: a DC motor driving a conveyor in a Lagos bottling plant is modelled from armature voltage to shaft speed as a second-order transfer function; its damping ratio predicts whether the speed overshoots before settling after a start command."
+  },
+  {
+   "title": "Time-Response Performance and Steady-State Error",
+   "notes": "Once a model exists, the designer specifies what the closed loop must achieve. **Transient performance** is described by rise time, peak time, percentage overshoot and settling time, all linked to the dominant second-order poles. A common design target is overshoot below about 10–20 percent and a specified settling time.\n\n**Steady-state error** measures accuracy for standard inputs and is found with the **final value theorem** and **static error constants**: position (Kp), velocity (Kv) and acceleration (Ka).\n- A type-0 system has finite error to a step; type-1 tracks a ramp with finite error; type-2 tracks a parabola with finite error.\n- Adding an **integral action** raises system type and reduces steady-state error but can slow the response and threaten stability.\n\n**Stability** in the time domain means the response decays; for linear systems this requires all closed-loop poles in the left half-plane. The **Routh–Hurwitz criterion** checks this from coefficients without factoring the polynomial, and gives the range of a gain for stability.\n\nExample: a type-1 level controller for a water tank in a Kaduna treatment works reaches the setpoint with zero step error but lags behind a steadily rising demand unless a feedforward term is added."
+  },
+  {
+   "title": "Root Locus and Frequency-Response Analysis",
+   "notes": "The **root locus** plots closed-loop poles as a parameter (usually gain K) varies, showing how design choices move poles toward or away from the stable region. Rules for branches, asymptotes, breakaway points and imaginary-axis crossings let you sketch it quickly; the **angle and magnitude criteria** confirm points on the locus.\n\nFrequency-response methods describe behaviour for sinusoidal inputs:\n- **Bode plots** show magnitude in dB and phase versus log frequency; gain crossover and phase crossover frequencies define **gain margin** and **phase margin**, the standard **relative stability** measures.\n- The **Nyquist criterion** relates encirclements of the critical point to closed-loop pole locations, handling open-loop unstable plants.\n- **Nichols charts** combine magnitude and phase for design.\n\nMargins matter because plants are never exactly known: a design with healthy gain and phase margins tolerates gain variation, delay and unmodelled dynamics. As a rule of thumb, a phase margin of 45–60 degrees gives a well-damped response.\n\nExample: a temperature loop on a cement kiln preheater in Ogun State shows a phase margin of only 15 degrees; adding derivative action or reducing gain restores damping and prevents sustained oscillation."
+  },
+  {
+   "title": "Classical Controller Design (PID and Lead–Lag)",
+   "notes": "The **PID controller** is the workhorse of industry: u(t) = Kp e(t) + Ki ∫e dt + Kd de/dt, or in transfer form Kp(1 + 1/(Ti s) + Td s).\n- **Proportional** action speeds response but leaves offset; **integral** action removes offset; **derivative** action adds damping and anticipation but amplifies noise, so it is often filtered.\n- Tuning methods include **Ziegler–Nichols** (open-loop reaction curve and ultimate-gain rules) and **Cohen–Coon**, which give starting values refined by simulation or on-site adjustment.\n\n**Lead compensation** adds phase in the crossover region to raise phase margin and speed the response; **lag compensation** raises low-frequency gain to cut steady-state error without destabilising. Design is usually sequential: shape the loop gain so the crossover frequency gives the desired bandwidth and the phase margin gives the desired damping.\n\nPractical constraints — actuator saturation, **integral windup**, measurement noise and dead time — must be handled with anti-windup, filtering and, for large delays, **Smith predictor** structures.\n\nExample: a PID loop controlling pasteuriser temperature in a dairy in Ibadan uses PI action (derivative omitted because of sensor noise) tuned first by Ziegler–Nichols, then trimmed to avoid overshoot that would scorch the product."
+  },
+  {
+   "title": "State-Space Design and Digital Implementation",
+   "notes": "Modern control represents a plant by **state equations**: xdot = Ax + Bu, y = Cx + Du, where x is the state vector. **Controllability** and **observability** determine whether the states can be driven and reconstructed, tested with the rank of the controllability and observability matrices.\n\nDesign tools:\n- **Pole placement** via state feedback u = -Kx sets closed-loop poles at desired locations when the pair (A, B) is controllable.\n- The **linear quadratic regulator (LQR)** minimises a quadratic cost balancing state deviation and control effort, giving an optimal gain K.\n- **Observers** (Luenberger, Kalman filter) estimate unmeasured states from outputs; the separation principle lets controller and observer be designed independently.\n\nDigital implementation converts continuous designs to discrete time: sampling, the **z-transform**, zero-order hold and stability inside the unit circle. Sampling must be fast enough relative to closed-loop bandwidth, and quantisation and computation delay must be considered.\n\nExample: an autonomous guided vehicle for a warehouse in Abuja uses state feedback with a Kalman filter to estimate position and heading from noisy wheel encoders and a gyroscope, with the controller running on a microcontroller at a fixed sampling rate."
+  }
+ ],
+ "practice": [
+  {
+   "q": "For a linear time-invariant system, what does the transfer function G(s) = Y(s)/U(s) assume?",
+   "options": [
+    "Zero initial conditions and a linearised model",
+    "Steady-state sinusoidal operation only",
+    "That the system has no poles",
+    "Nonzero initial conditions and a nonlinear model"
+   ],
+   "answer": 0,
+   "why": "The Laplace transform of a derivative includes initial-condition terms, which vanish when initial conditions are zero; the transfer function also requires linearity, so nonlinear plants are linearised first."
+  },
+  {
+   "q": "A second-order closed-loop system has a damping ratio of 0.2. How would its step response most likely appear?",
+   "options": [
+    "Sluggish with no overshoot",
+    "Critically damped with fast settling",
+    "Strongly oscillatory with large overshoot",
+    "Unstable with growing oscillations"
+   ],
+   "answer": 2,
+   "why": "A damping ratio well below 1 is underdamped, producing pronounced overshoot and ringing; a ratio of 0.2 is far from critical damping and still stable."
+  },
+  {
+   "q": "A type-1 open-loop system is given a unit ramp input. What is its steady-state error?",
+   "options": [
+    "Infinite",
+    "Zero",
+    "A finite nonzero value equal to 1/Kv",
+    "Undefined because the system is unstable"
+   ],
+   "answer": 2,
+   "why": "A type-1 system has finite velocity error constant Kv, so the ramp error is 1/Kv; a type-0 system would give infinite ramp error and a type-2 system zero."
+  },
+  {
+   "q": "What does a phase margin of about 50 degrees at the gain crossover frequency indicate?",
+   "options": [
+    "The plant has no zeros",
+    "The closed loop is unstable",
+    "The steady-state error to a step is zero",
+    "The closed loop is reasonably damped with adequate relative stability"
+   ],
+   "answer": 3,
+   "why": "Phase margins in the 45–60 degree range correspond to well-damped closed-loop responses; stability is judged by margins being positive, and steady-state error depends on system type, not phase margin."
+  },
+  {
+   "q": "Why is derivative action often filtered or omitted in a PID loop measuring temperature with a noisy sensor?",
+   "options": [
+    "Derivative action amplifies high-frequency measurement noise",
+    "Derivative action cancels the integral term",
+    "Derivative action reduces steady-state accuracy",
+    "Derivative action always destabilises the loop"
+   ],
+   "answer": 0,
+   "why": "Differentiation boosts high-frequency components, so sensor noise produces large control movements; filtering or omitting derivative action avoids this, while steady-state accuracy is set by integral action."
+  },
+  {
+   "q": "A state-feedback design u = -Kx is proposed for a plant. What condition must hold for arbitrary pole placement?",
+   "options": [
+    "The pair (A, B) must be controllable",
+    "The pair (A, C) must be observable",
+    "The plant must be type-0",
+    "The matrix A must be diagonal"
+   ],
+   "answer": 0,
+   "why": "Arbitrary pole placement by state feedback requires the controllability matrix to have full rank; observability concerns state estimation by an observer, not the placement of poles through feedback."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

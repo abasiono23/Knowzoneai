@@ -1,0 +1,89 @@
+{
+ "code": "MMTE-003",
+ "school": "ignou-in",
+ "title": "Pattern Recognition and Image Processing",
+ "summary": "This course introduces the mathematical foundations of digital image processing and pattern recognition: how images are represented as discrete arrays, enhanced for better visual quality, restored from degradation, compressed for storage and transmission, and analysed by recognition algorithms. It matters because images carry far more information than text, and automated extraction of that information underpins medical imaging, remote sensing, security and industrial inspection. Algorithms are simulated in SCILAB so that theory becomes working code.",
+ "keyTopics": [
+  {
+   "title": "Digital Image Representation",
+   "notes": "A **digital image** is a two-dimensional function f(x, y) where x and y are spatial coordinates and the value of f at any point is the intensity (brightness) at that point. To be processed by a computer, both coordinates and amplitude are discretised: sampling gives the spatial grid (rows and columns) and quantisation gives the intensity levels. A typical **8-bit grayscale image** stores each pixel as an integer from 0 (black) to 255 (white), so a 512 x 512 image holds 262,144 pixels and about 2 megabits of raw data.\n\nKey ideas:\n- **Pixel**: the smallest addressable picture element; its position is (row, column).\n- **Resolution**: spatial resolution (pixels per unit length) and intensity resolution (bits per pixel) both control fidelity.\n- **Colour models**: RGB stores three channels; converting to grayscale often uses a weighted sum such as 0.299R + 0.587G + 0.114B.\n- **Neighbours and connectivity**: 4-neighbours (up, down, left, right) and 8-neighbours (adding diagonals) define adjacency, which later underpins segmentation and labelling.\n\nExample: a satellite image of the Niger Delta is a grid of pixels whose values record reflected light; land, water and vegetation differ in intensity and colour, which is exactly what later recognition steps exploit. In SCILAB an image is read into a matrix, and operations act on that matrix element by element."
+  },
+  {
+   "title": "Image Quality Enhancement",
+   "notes": "**Enhancement** improves the appearance of an image for human viewing or for a later processing stage, without any model of how the image was degraded. It is subjective: what counts as better depends on the purpose.\n\nMain techniques:\n- **Point operations** change each pixel using only its own value. Contrast stretching maps an input range [a, b] linearly onto [0, 255]. Histogram equalisation uses the cumulative distribution of intensities to spread them evenly, boosting contrast in dark or washed-out images.\n- **Smoothing (low-pass) filters** average neighbouring pixels to suppress noise, e.g. a 3 x 3 mean filter, or a median filter that replaces a pixel by the median of its neighbourhood and removes salt-and-pepper noise while preserving edges.\n- **Sharpening (high-pass) filters** emphasise intensity changes; the Laplacian operator responds strongly to edges and is added back to the original to sharpen it.\n- **Frequency-domain methods** use the Fourier transform: low frequencies carry smooth structure, high frequencies carry edges and noise, so multiplying by a chosen transfer function filters the image.\n\nExample: a photograph of a land title document taken with a phone in dim light looks grey and unreadable; histogram equalisation makes the text stand out. Enhancement does not recover lost detail; it only redistributes what is present."
+  },
+  {
+   "title": "Image Restoration",
+   "notes": "**Restoration** tries to recover the original image from a degraded observation using a mathematical model of the degradation, unlike enhancement which is model-free. A common model is g = H f + n, where f is the true image, H is a linear degradation operator (often blur), n is additive noise, and g is what we observe.\n\nDegradations and remedies:\n- **Noise**: Gaussian noise is handled by averaging filters; impulse (salt-and-pepper) noise by median filtering; periodic noise by notch filtering in the frequency domain.\n- **Blur**: motion blur and out-of-focus blur are modelled by convolution with a point spread function. **Inverse filtering** divides the Fourier transform of g by that of H, but it amplifies noise badly where H is small.\n- **Wiener filtering** balances deblurring against noise suppression using the noise-to-signal power ratio, giving a more stable result than plain inverse filtering.\n- **Geometric restoration** corrects distortion such as the keystone effect, using spatial transformations and interpolation.\n\nExample: images from a camera on a moving vehicle are blurred along the direction of motion; knowing the speed and exposure time gives the blur kernel, and Wiener filtering can partly undo it. Restoration quality is judged by how close the result is to the unknown original, often measured by mean squared error when a reference exists."
+  },
+  {
+   "title": "Image Data Compression",
+   "notes": "Raw images are large, so **compression** reduces the number of bits needed for storage and transmission while keeping acceptable quality. Compression is possible because images contain **redundancy**: spatial redundancy (neighbouring pixels are similar), spectral redundancy (colour channels correlate) and psychovisual redundancy (the eye ignores fine detail).\n\nTwo families:\n- **Lossless** compression reconstructs the image exactly. **Run-length encoding** replaces runs of identical values by a count and a value, which suits images with large flat areas. **Huffman coding** assigns short codes to frequent symbols and long codes to rare ones, and is optimal for a known symbol distribution. Lossless ratios are typically modest, around 2:1 to 3:1.\n- **Lossy** compression discards information the eye barely notices. The **discrete cosine transform (DCT)** concentrates energy into few coefficients, which are then coarsely quantised; this is the core of the JPEG standard. Higher compression gives smaller files but visible blocking artefacts.\n\nQuality is measured by the **compression ratio** (original size divided by compressed size) and by distortion measures such as mean squared error and peak signal-to-noise ratio. Example: transmitting medical scans from a rural clinic over a slow link demands high compression, but lossless methods are preferred because diagnostic detail must not be altered."
+  },
+  {
+   "title": "Pattern Recognition Basics and SCILAB Simulation",
+   "notes": "**Pattern recognition** assigns an object, described by a set of **features**, to one of several classes. In images, features may be intensity statistics, edges, textures, or shape descriptors such as area and perimeter.\n\nThe pipeline:\n- **Preprocessing and segmentation** isolate objects of interest, e.g. by thresholding or edge detection.\n- **Feature extraction** reduces each object to a compact vector; good features separate the classes.\n- **Classification** uses a decision rule. **Bayes decision theory** assigns a pattern to the class with the highest posterior probability; the **nearest-neighbour** rule assigns it to the class of the closest training sample under a distance such as Euclidean distance; **clustering** such as k-means groups unlabelled data.\n- **Evaluation** uses a confusion matrix, from which accuracy, and the trade-off between false positives and false negatives, are read.\n\nSCILAB is used to simulate these steps: an image is loaded as a matrix, filtered, thresholded, and features computed, then a simple classifier is applied and the labelled result displayed. Example: recognising whether a maize leaf is healthy or diseased from a photograph, using colour and texture features, mirrors real agricultural advisory tools used by farmers. The mathematics of matrices, probability and optimisation studied elsewhere in the programme is applied directly here."
+  }
+ ],
+ "practice": [
+  {
+   "q": "An 8-bit grayscale image of size 256 x 256 pixels is stored uncompressed. How many bits does the raw image occupy?",
+   "options": [
+    "2,097,152 bits",
+    "524,288 bits",
+    "16,777,216 bits",
+    "65,536 bits"
+   ],
+   "answer": 1,
+   "why": "There are 256 x 256 = 65,536 pixels, and at 8 bits each the total is 65,536 x 8 = 524,288 bits."
+  },
+  {
+   "q": "Which operation is best suited to removing salt-and-pepper noise while keeping edges reasonably sharp?",
+   "options": [
+    "Mean filter",
+    "Histogram equalisation",
+    "Median filter",
+    "Laplacian sharpening"
+   ],
+   "answer": 2,
+   "why": "The median filter replaces a pixel by the median of its neighbourhood, so isolated extreme values are discarded while edges are largely preserved, unlike averaging."
+  },
+  {
+   "q": "In the degradation model g = H f + n, what does the term n represent?",
+   "options": [
+    "The blur kernel",
+    "The additive noise",
+    "The restored image",
+    "The true image"
+   ],
+   "answer": 1,
+   "why": "H models the linear degradation such as blur, f is the original image, g the observation, and n the additive noise corrupting it."
+  },
+  {
+   "q": "Why does plain inverse filtering often fail in practice?",
+   "options": [
+    "It always produces excessive blur",
+    "It amplifies noise wherever the degradation transfer function is small",
+    "It cannot be computed in the frequency domain",
+    "It only works for colour images"
+   ],
+   "answer": 1,
+   "why": "Dividing by a transfer function that is near zero at some frequencies magnifies the noise present there, so the result is unstable; Wiener filtering addresses this."
+  },
+  {
+   "q": "A lossless compression method is required for a set of scanned legal documents. Which property must the method guarantee?",
+   "options": [
+    "Exact reconstruction of every pixel value",
+    "Removal of visible blocking artefacts",
+    "A compression ratio above 20:1",
+    "Conversion to the frequency domain"
+   ],
+   "answer": 0,
+   "why": "Lossless means the decompressed image is identical to the original, with no pixel value altered, which is essential when no detail may be lost."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

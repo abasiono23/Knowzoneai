@@ -1,0 +1,100 @@
+{
+ "code": "COMP306",
+ "school": "au-ca",
+ "title": "C++ for Programmers",
+ "summary": "COMP306 builds on existing programming experience to develop fluency in modern C++, covering the language's type system, object model, memory management, generic programming, and the standard library. It matters because C++ remains central to performance-critical software, systems work, and large codebases, and because its RAII and value-semantics idioms teach resource-safe design that transfers to any language.",
+ "keyTopics": [
+  {
+   "title": "Types, References, and Compilation Model",
+   "notes": "C++ is a statically typed, compiled language. A **declaration** introduces a name and its type; a **definition** allocates storage or provides a function body. Programs are built from translation units (each .cpp file plus its headers) that the compiler turns into object files, which the linker combines.\n\nKey type ideas:\n\n- **References** (`int& r = x;`) are aliases that must be initialised and cannot be reseated; they are not objects and have no null state.\n- **const correctness**: `const` on a reference or pointer limits access through that name, and `const` member functions promise not to modify the object.\n- **Pointers** hold addresses, can be null, and support arithmetic; prefer references when a value must exist.\n- **auto** deduces a type from an initialiser, but remember that `auto` drops top-level const and references unless you write `const auto&`.\n\nExample: a Lagos-based logistics team storing shipment weights might write `const auto& w = shipments[i];` inside a loop so no copy is made and the element cannot be modified through `w`. Understanding the compilation model also explains why headers need **include guards** (`#pragma once` or `#ifndef`) to prevent duplicate definitions."
+  },
+  {
+   "title": "Classes, Constructors, and the Rule of Three/Five",
+   "notes": "A **class** bundles data members and member functions; **access specifiers** (`public`, `private`, `protected`) control visibility. Constructors initialise objects, and the **member initialiser list** is the correct place to initialise members, because members are constructed before the constructor body runs and `const` or reference members cannot be assigned later.\n\nSpecial member functions:\n\n- **Destructor** releases resources.\n- **Copy constructor** and **copy assignment** define copying.\n- **Move constructor** and **move assignment** transfer resources from temporaries (taking `T&&`).\n\nThe **Rule of Three** says that if you need a custom destructor, copy constructor, or copy assignment, you probably need all three. The **Rule of Five** extends this to the move operations. The modern default is the **Rule of Zero**: design classes so members manage their own resources, and let the compiler generate the special members.\n\nExample: a `BankAccount` class holding an `std::string owner` and a `double balance` needs no hand-written special members because `std::string` already manages its memory; writing a destructor that calls `delete` on a raw pointer member would be the classic Rule-of-Three mistake."
+  },
+  {
+   "title": "Memory Management and RAII",
+   "notes": "C++ gives programmers direct control of object lifetime. Objects can have **automatic storage** (stack, destroyed at scope exit), **static storage** (program lifetime), or **dynamic storage** (heap, via `new`/`delete`).\n\n**RAII** (Resource Acquisition Is Initialisation) is the central idiom: tie a resource to an object's lifetime so the destructor releases it. This makes cleanup exception-safe, because destructors run during stack unwinding.\n\n- Prefer **smart pointers**: `std::unique_ptr<T>` for exclusive ownership (non-copyable, movable), `std::shared_ptr<T>` for shared ownership with reference counting, and `std::weak_ptr<T>` to break cycles.\n- Avoid raw `new`/`delete` in application code; use `std::make_unique` and `std::make_shared`.\n- **Dangling pointers** and **double deletes** are the classic bugs RAII prevents.\n\nExample: a university results-processing program in Nairobi that opens a file should wrap it in an `std::ifstream`; if parsing throws, the stream closes automatically. The same logic applies to mutexes (`std::lock_guard`) and dynamically sized buffers (`std::vector`), which manage heap memory for you."
+  },
+  {
+   "title": "Inheritance, Polymorphism, and Value Semantics",
+   "notes": "**Inheritance** expresses an is-a relationship: a derived class reuses and extends a base class. **Virtual functions** enable **dynamic dispatch**, so a call through a base reference or pointer runs the derived override, resolved at run time via the vtable.\n\nImportant rules:\n\n- Mark overriding functions `override` so the compiler checks the signature.\n- A base class intended for polymorphic deletion needs a **virtual destructor**.\n- Use `= 0` for **pure virtual** functions to make a class abstract.\n- Slicing occurs when a derived object is copied into a base object by value, losing the derived part; pass polymorphic objects by reference or pointer.\n\nC++ also emphasises **value semantics**: objects that behave like values (copyable, comparable) are often simpler and faster than pointer-based hierarchies. **Operator overloading** lets user types support natural syntax, e.g. `Money operator+(const Money& a, const Money& b)` for a currency type used in a Ghanaian mobile-money app, while `virtual` functions handle behaviour that genuinely varies by subtype."
+  },
+  {
+   "title": "Templates and the Standard Library",
+   "notes": "**Templates** are compile-time generic code. A **function template** like `template <typename T> T maxOf(T a, T b)` is instantiated for each type used; a **class template** like `std::vector<T>` parameterises a whole type. Templates give type-safe reuse with no run-time overhead, but errors surface at instantiation and can be verbose.\n\nThe **STL** provides containers, iterators, and algorithms:\n\n- Sequence containers: `std::vector` (contiguous, fast), `std::array`, `std::list`.\n- Associative containers: `std::map`, `std::set` (ordered); `std::unordered_map`, `std::unordered_set` (hashed).\n- **Iterators** generalise pointers and connect containers to algorithms.\n- Algorithms such as `std::sort`, `std::find_if`, and `std::accumulate` operate through iterator ranges, and **lambda expressions** supply inline predicates.\n\nExample: to tally word frequencies in a corpus, use `std::unordered_map<std::string,int>` and increment `counts[word]`; to sort results by frequency, copy into a `std::vector` of pairs and call `std::sort` with a lambda comparator. Prefer standard containers and algorithms over hand-written loops: they are correct, tested, and often faster."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement about C++ references is correct?",
+   "options": [
+    "A reference can be left uninitialised and bound later",
+    "A reference can be reseated to refer to a different object",
+    "A reference must be initialised when declared and cannot be reseated",
+    "A reference occupies separate storage and supports pointer arithmetic"
+   ],
+   "answer": 2,
+   "why": "References are aliases bound at initialisation and cannot be rebound; they are not objects, so they have no null state and no arithmetic."
+  },
+  {
+   "q": "A class manages a raw owning pointer and defines a destructor that deletes it. According to the Rule of Three, what else should it define?",
+   "options": [
+    "A copy constructor and a copy assignment operator",
+    "A friend function and a namespace alias",
+    "Only a default constructor",
+    "A virtual destructor and a static member"
+   ],
+   "answer": 0,
+   "why": "If a class needs a custom destructor for resource management, it normally also needs copy constructor and copy assignment to avoid shallow copies and double deletes."
+  },
+  {
+   "q": "What does RAII guarantee?",
+   "options": [
+    "That all pointers are automatically set to null after use",
+    "That heap allocation is faster than stack allocation",
+    "That virtual calls are resolved at compile time",
+    "That a resource is released when the owning object is destroyed, including during exception unwinding"
+   ],
+   "answer": 3,
+   "why": "RAII binds resource lifetime to object lifetime, so destructors release resources on scope exit even when an exception propagates."
+  },
+  {
+   "q": "Which smart pointer expresses exclusive ownership and cannot be copied?",
+   "options": [
+    "std::auto_ptr",
+    "std::unique_ptr",
+    "std::shared_ptr",
+    "std::weak_ptr"
+   ],
+   "answer": 1,
+   "why": "unique_ptr is movable but not copyable, modelling single ownership; shared_ptr allows shared ownership and weak_ptr observes without owning."
+  },
+  {
+   "q": "Why should a base class used polymorphically have a virtual destructor?",
+   "options": [
+    "So derived classes cannot override other functions",
+    "So deleting through a base pointer correctly runs the derived destructor",
+    "So objects of the base class can be copied by value",
+    "So the base class becomes abstract"
+   ],
+   "answer": 1,
+   "why": "Without a virtual destructor, deleting a derived object through a base pointer has undefined behaviour and the derived destructor may not run."
+  },
+  {
+   "q": "You need to count word frequencies and then print them ordered by the words themselves. Which container is the most direct choice?",
+   "options": [
+    "std::map<std::string,int>",
+    "std::vector<std::string>",
+    "std::list<std::pair<std::string,int>>",
+    "std::array<int,100>"
+   ],
+   "answer": 0,
+   "why": "std::map keeps keys sorted and maps each word to a count, so iteration already yields alphabetical order; a vector or list would need extra sorting and lookup work."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

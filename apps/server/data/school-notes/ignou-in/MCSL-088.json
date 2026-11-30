@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-088",
+ "school": "ignou-in",
+ "title": "Digital Image Processing and Computer Vision Lab",
+ "summary": "This lab course gives hands-on practice in the core operations of digital image processing and computer vision: reading and manipulating images, filtering and enhancement, segmentation, feature extraction, and basic recognition pipelines. It matters because these techniques underpin real applications such as medical imaging, satellite crop monitoring, and automated quality inspection, and the lab turns theory into working code.",
+ "keyTopics": [
+  {
+   "title": "Image Representation, Loading and Colour Spaces",
+   "notes": "A digital image is a 2D array of **pixels**, each holding intensity values. A grayscale image stores one value per pixel (typically 0–255 for 8-bit), while an RGB image stores three channels. Images are loaded with libraries such as OpenCV (`cv2.imread`) or scikit-image, and it is important to know the channel order: OpenCV loads as BGR, while most other tools use RGB.\n\n**Colour spaces** matter because different tasks are easier in different spaces:\n- **RGB** is natural for display but mixes colour and brightness.\n- **Grayscale** reduces data and is common for edge and shape work.\n- **HSV** separates hue (colour type) from saturation and value (brightness), which makes colour-based segmentation robust to lighting changes.\n- **YCbCr** is used in compression because luminance is separated from chrominance.\n\nBasic array operations include cropping (slicing rows and columns), resizing (interpolation such as nearest-neighbour or bilinear), and type conversion. A concrete example: a Nigerian agricultural app analysing aerial photos of cassava fields converts images to HSV so that green vegetation can be thresholded reliably regardless of cloud shadow."
+  },
+  {
+   "title": "Point Operations and Histogram Processing",
+   "notes": "**Point operations** change each pixel using only its own value. Examples are brightness adjustment (adding a constant), contrast scaling (multiplying by a constant), and **thresholding**, which maps pixels above a value to white and the rest to black.\n\nThe **histogram** counts how many pixels have each intensity. It summarises image contrast: a narrow histogram means low contrast, a spread one means good contrast. **Histogram equalisation** redistributes intensities so the cumulative distribution becomes roughly linear, stretching contrast where pixels are concentrated. It is excellent for underexposed images but can over-amplify noise in flat regions. **Histogram matching (specification)** instead transforms an image so its histogram resembles a target, useful for consistent appearance across images.\n\n**Gamma correction** applies output = input^gamma (values normalised to 0–1); gamma below 1 brightens shadows, above 1 darkens them. This is standard for correcting display nonlinearity.\n\nExample: a low-contrast X-ray or a poorly lit photograph of a document can be made readable by histogram equalisation before further processing. Adaptive equalisation (CLAHE) works on small tiles to avoid over-enhancement."
+  },
+  {
+   "title": "Spatial Filtering: Smoothing and Sharpening",
+   "notes": "**Filtering** replaces each pixel with a function of its neighbourhood, implemented as **convolution** (or correlation) with a small kernel. The kernel is slid over the image; the weighted sum of neighbours gives the new value. Border handling (zero padding, replication) must be chosen deliberately.\n\n**Smoothing (low-pass) filters** reduce noise and blur detail:\n- **Mean filter**: average of the neighbourhood; simple but blurs edges.\n- **Gaussian filter**: weighted by a bell curve; smoother, controlled by sigma.\n- **Median filter**: replaces a pixel with the median of its neighbourhood; excellent for **salt-and-pepper noise** because it removes outliers without blurring edges as much.\n\n**Sharpening (high-pass) filters** emphasise edges. The Laplacian kernel responds to intensity change; adding it to the original (unsharp masking) sharpens. The Sobel operator computes gradients in x and y, giving edge strength and direction.\n\nExample: scanned handwritten records or noisy sensor images from a low-cost camera are typically median-filtered first, then sharpened, so that later edge detection is not confused by noise."
+  },
+  {
+   "title": "Edge Detection and Image Segmentation",
+   "notes": "**Edges** are locations of rapid intensity change, found via gradients. **Sobel** estimates horizontal and vertical derivatives; gradient magnitude = sqrt(Gx^2 + Gy^2) and direction = arctan(Gy/Gx). The **Canny** detector is the standard multi-stage pipeline: Gaussian smoothing, gradient computation, **non-maximum suppression** (thin edges to one pixel), and **hysteresis thresholding** with low and high thresholds to link weak edges to strong ones.\n\n**Segmentation** partitions an image into meaningful regions:\n- **Thresholding** (global or Otsu's automatic method) separates foreground from background by intensity.\n- **Region growing** merges neighbouring pixels with similar values from seed points.\n- **K-means clustering** groups pixel colours into k clusters.\n- **Watershed** treats intensity as terrain and floods basins, good for touching objects.\n\nEvaluation uses measures like the **IoU (intersection over union)** between predicted and true masks.\n\nExample: segmenting red blood cells or malaria parasites in stained microscopy images uses thresholding on a suitable colour channel, followed by morphological cleanup to remove specks."
+  },
+  {
+   "title": "Features, Matching and a Basic Recognition Pipeline",
+   "notes": "**Feature extraction** converts image regions into compact descriptors. Classical features include **colour histograms**, **texture** measures (e.g. local binary patterns, gray-level co-occurrence), and **keypoint descriptors** such as SIFT or ORB, which find distinctive points and describe their local neighbourhood in a scale- and rotation-robust way.\n\n**Matching** compares descriptors, typically by Euclidean or Hamming distance, with a ratio test to reject ambiguous matches. Matched points can estimate a **homography** for alignment or panorama stitching.\n\nA standard recognition pipeline is: preprocess (denoise, normalise) → segment or detect region → extract features → classify. Classifiers range from k-nearest neighbours and support vector machines to small neural networks. Evaluation uses a confusion matrix, accuracy, precision and recall.\n\nExample: an automated system for sorting cocoa beans or detecting defective produce would extract colour and texture features from each segmented bean and classify it as good or defective, then report precision and recall on a labelled sample."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which colour space separates hue from brightness, making colour-based segmentation more robust to lighting changes?",
+   "options": [
+    "RGB",
+    "Binary",
+    "Grayscale",
+    "HSV"
+   ],
+   "answer": 3,
+   "why": "HSV isolates hue from saturation and value, so a colour threshold stays stable when illumination varies, unlike raw RGB channels."
+  },
+  {
+   "q": "A photo is dominated by dark pixels with a narrow intensity range. Which operation best improves its contrast?",
+   "options": [
+    "Histogram equalisation",
+    "Median filtering",
+    "Convolution with a Laplacian kernel",
+    "Cropping the image"
+   ],
+   "answer": 0,
+   "why": "Histogram equalisation spreads concentrated intensities across the full range, increasing contrast, whereas the other operations do not redistribute intensities."
+  },
+  {
+   "q": "Which filter is most appropriate for removing salt-and-pepper noise while preserving edges?",
+   "options": [
+    "Gaussian filter",
+    "Mean filter",
+    "Sobel operator",
+    "Median filter"
+   ],
+   "answer": 3,
+   "why": "The median replaces outliers with a neighbourhood median, removing isolated noise pixels without averaging across edges as mean or Gaussian filters do."
+  },
+  {
+   "q": "In the Canny edge detector, what is the purpose of non-maximum suppression?",
+   "options": [
+    "To convert the image to grayscale",
+    "To link weak edges to strong edges using two thresholds",
+    "To thin thick gradient ridges down to single-pixel edges",
+    "To smooth the image before gradient computation"
+   ],
+   "answer": 2,
+   "why": "Non-maximum suppression keeps only local gradient maxima, producing thin edges; smoothing and hysteresis thresholding are separate stages."
+  },
+  {
+   "q": "A segmentation predicts a mask that overlaps the true mask with intersection 60 pixels and union 100 pixels. What is the IoU?",
+   "options": [
+    "0.6",
+    "1.6",
+    "0.8",
+    "0.4"
+   ],
+   "answer": 0,
+   "why": "IoU is intersection divided by union, so 60/100 equals 0.6; the other values come from wrong arithmetic or inverting the ratio."
+  },
+  {
+   "q": "Why is a ratio test used when matching keypoint descriptors between two images?",
+   "options": [
+    "To convert descriptors into colour histograms",
+    "To increase the number of matches found",
+    "To estimate image brightness",
+    "To reject ambiguous matches where the best and second-best distances are similar"
+   ],
+   "answer": 3,
+   "why": "If the nearest match is not clearly better than the second nearest, the match is unreliable; the ratio test filters such ambiguous pairs, improving match quality."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

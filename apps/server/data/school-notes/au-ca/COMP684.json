@@ -1,0 +1,100 @@
+{
+ "code": "COMP684",
+ "school": "au-ca",
+ "title": "Business Intelligence",
+ "summary": "COMP684 Business Intelligence examines how organisations turn raw operational data into trustworthy information that supports managerial decision-making. It covers the data warehouse and ETL foundations, dimensional modelling, analytical processing, reporting and visualisation, and the governance and strategy questions that determine whether BI delivers value. The course matters because most organisations now collect far more data than they can use well, and graduates who can design, evaluate and govern BI solutions are central to evidence-based management.",
+ "keyTopics": [
+  {
+   "title": "Business Intelligence Foundations and Strategy",
+   "notes": "**Business intelligence (BI)** is the set of processes, technologies and practices for collecting, integrating and analysing data to inform decisions. It differs from **data warehousing**, which is the underlying infrastructure, and from **analytics**, which is often the modelling and statistical layer built on top. A useful hierarchy runs from raw data to information to knowledge to decision.\n\nBI maturity is often described in stages: reporting what happened (**descriptive**), explaining why (**diagnostic**), predicting what will happen (**predictive**) and recommending action (**prescriptive**). **Operational** systems (OLTP) record transactions; **analytical** systems (OLAP) support querying and aggregation. The two have different design goals, which is why they are usually separated.\n\nA **business case** for BI links a proposed solution to a decision it improves, the cost of building and running it, and the risk of poor data. Many BI projects fail not on technology but on unclear ownership, poor data quality or no link to decisions.\n\n*Example:* A Nigerian commercial bank might build a BI capability to monitor branch-level deposit growth and loan delinquency weekly, replacing monthly spreadsheet consolidation. The value comes from earlier intervention on underperforming branches, not from the dashboard itself."
+  },
+  {
+   "title": "Data Warehousing and ETL",
+   "notes": "A **data warehouse** is a subject-oriented, integrated, time-variant and non-volatile store of data designed for analysis. **Subject-oriented** means it is organised around business domains such as customer or product rather than around applications. **Integrated** means consistent codes and units across sources. **Time-variant** means it keeps history. **Non-volatile** means data is loaded and queried rather than updated transactionally.\n\n**ETL** (extract, transform, load) moves data from sources into the warehouse. Extraction pulls from databases, files and APIs; transformation cleans, standardises, deduplicates and conforms dimensions; loading writes into the warehouse, often in batches overnight. **ELT** reverses the order, loading raw data first and transforming inside a powerful warehouse.\n\nKey design choices include **staging areas** (intermediate landing zones), **slowly changing dimensions** (how history is preserved when a customer's address changes) and **surrogate keys** (warehouse-generated identifiers that insulate the warehouse from source-system key changes).\n\n*Example:* A retailer with stores in Lagos and Accra may store customer records with different date formats and currency codes. ETL standardises dates to ISO format and converts all amounts to a single reporting currency before loading."
+  },
+  {
+   "title": "Dimensional Modelling and the Star Schema",
+   "notes": "**Dimensional modelling** organises analytical data into **fact tables** and **dimension tables**. A fact table holds **measures** (numeric, additive quantities such as sales amount or quantity) plus foreign keys to dimensions. Dimensions hold the descriptive context: who, what, where, when, how.\n\nThe **star schema** has one fact table joined directly to denormalised dimensions. The **snowflake schema** normalises dimensions into sub-tables, saving storage but adding joins. Stars are usually preferred for query simplicity and performance.\n\n**Grain** is the level of detail of a fact row, and it must be declared before design: one row per order line, per day per product, and so on. Getting grain wrong causes double counting. **Conformed dimensions** are shared across fact tables so that separate business processes can be compared consistently. **Additive** measures sum across all dimensions; **semi-additive** measures such as balances sum across some dimensions but not time; **non-additive** measures such as ratios cannot be summed at all.\n\n*Example:* A fact table at grain one row per order line, with dimensions Date, Product, Customer and Store, lets an analyst sum revenue by month, by region or by product category without changing the model."
+  },
+  {
+   "title": "OLAP, Querying and Analytical SQL",
+   "notes": "**OLAP** (online analytical processing) supports fast, interactive exploration of multidimensional data. Core operations are **roll-up** (aggregate to a coarser level), **drill-down** (move to finer detail), **slice** (fix one dimension value) and **dice** (fix ranges on several dimensions). **Pivot** rotates dimensions between rows and columns.\n\nA **data cube** precomputes aggregates across dimension combinations. The number of possible aggregate combinations grows quickly with the number of dimensions, so designs use **materialised views**, **aggregate navigation** and **columnar storage** to keep queries fast. **Bitmap indexes** and **partitioning** are also common.\n\n**Window functions** are central to analytical SQL. A query such as `SUM(revenue) OVER (PARTITION BY region ORDER BY month)` computes a running total per region without collapsing rows, which is impossible with plain GROUP BY. **Common table expressions** make multi-step analytical queries readable.\n\n*Example:* A telecoms analyst can roll up call volumes from cell tower to state to national level, then drill down into a single state to find a coverage problem, all against the same cube."
+  },
+  {
+   "title": "Reporting, Visualisation and BI Governance",
+   "notes": "**Reporting** delivers scheduled, standardised outputs; **dashboards** present key indicators at a glance; **visual analytics** supports exploratory discovery. Good visual design follows a few principles: match the chart to the question (bar for comparison, line for trend, scatter for relationship), avoid distorting axes, limit colour to meaning, and show context such as targets and prior periods.\n\n**Key performance indicators (KPIs)** must be defined precisely, with an owner, formula, source and target. A dashboard full of undefined metrics creates false confidence. **Data quality** dimensions include accuracy, completeness, consistency, timeliness and uniqueness, and are usually monitored with rules and exception reports.\n\n**BI governance** assigns decision rights over definitions, access and change. **Master data management** maintains shared reference data such as customer and product. **Data stewardship** gives named people responsibility for a domain. Security covers row-level access, masking of personal data and audit trails, and privacy obligations apply to personal information.\n\n*Example:* Two departments report different monthly sales because one includes returns and the other does not. Governance fixes a single certified definition, publishes it in a data catalogue, and requires dashboards to use it."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of a data warehouse means that it retains historical snapshots rather than only current state?",
+   "options": [
+    "Subject-oriented",
+    "Non-volatile",
+    "Integrated",
+    "Time-variant"
+   ],
+   "answer": 3,
+   "why": "Time-variant means the warehouse keeps data across time so trends can be analysed, whereas non-volatile means data is loaded and queried rather than transactionally updated."
+  },
+  {
+   "q": "In a star schema, what does a fact table primarily contain?",
+   "options": [
+    "A full copy of every source system table",
+    "Descriptive attributes normalised into sub-tables",
+    "Only surrogate keys with no numeric content",
+    "Measures and foreign keys to dimension tables"
+   ],
+   "answer": 3,
+   "why": "A fact table holds numeric measures plus foreign keys pointing to dimensions, while the descriptive context lives in the dimension tables."
+  },
+  {
+   "q": "An analyst sums monthly account balances across twelve months to report an annual total. Why is this problematic?",
+   "options": [
+    "The fact table grain must be one row per customer",
+    "Balances are semi-additive, so summing across time double counts",
+    "Balances are non-additive ratios and cannot be summed at all",
+    "Balances are fully additive and the total is correct"
+   ],
+   "answer": 1,
+   "why": "Balances can be summed across customers and products but not across time, because the same money appears in each month's snapshot; such measures are semi-additive."
+  },
+  {
+   "q": "Which OLAP operation moves from a monthly view to a daily view of the same measure?",
+   "options": [
+    "Drill-down",
+    "Pivot",
+    "Slice",
+    "Roll-up"
+   ],
+   "answer": 0,
+   "why": "Drill-down increases detail by moving to a finer level of a dimension, while roll-up aggregates to a coarser level."
+  },
+  {
+   "q": "A query needs each row's revenue plus the running total for its region without collapsing rows. Which SQL feature is appropriate?",
+   "options": [
+    "A window function partitioned by region and ordered by month",
+    "GROUP BY with HAVING",
+    "DISTINCT on the region column",
+    "A cross join between the fact and dimension tables"
+   ],
+   "answer": 0,
+   "why": "Window functions compute aggregates over a partition while preserving individual rows, which GROUP BY cannot do because it collapses rows into groups."
+  },
+  {
+   "q": "Two dashboards show different monthly sales figures because one deducts returns and the other does not. What is the most appropriate governance response?",
+   "options": [
+    "Agree and publish one certified definition with an owner and formula",
+    "Remove sales from both dashboards to avoid confusion",
+    "Average the two figures into a single reported number",
+    "Let each department keep its own definition to preserve autonomy"
+   ],
+   "answer": 0,
+   "why": "Governance resolves conflicting metrics by assigning ownership and certifying a single agreed definition, which is then used consistently across reports."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

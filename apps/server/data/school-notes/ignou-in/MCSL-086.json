@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-086",
+ "school": "ignou-in",
+ "title": "Machine Learning and Pattern Recognition Lab",
+ "summary": "This lab course turns machine learning theory into working code: students load and clean data, engineer features, train and evaluate supervised and unsupervised models, and report results honestly. It matters because employers and researchers judge ML skill by reproducible experiments, not by memorised formulas, and because African data (mobile money records, crop yields, clinic attendance) needs careful handling of small, noisy, imbalanced datasets.",
+ "keyTopics": [
+  {
+   "title": "Python and Scientific Computing Setup for ML Labs",
+   "notes": "Most ML labs are written in **Python** with **NumPy** (arrays and vectorised maths), **pandas** (tabular data), **Matplotlib** (plots) and **scikit-learn** (models and metrics). A reproducible workflow matters as much as the algorithm.\n\nTypical steps:\n- Create an isolated environment (venv or conda) and pin library versions.\n- Load data with pandas, inspect shape, dtypes and missing values using head(), info() and describe().\n- Fix a **random seed** (for example random_state=42) so splits and models repeat exactly.\n- Keep notebooks tidy: one cell per logical step, markdown notes explaining each choice.\n\n**Vectorisation** is the key performance idea: instead of looping over rows, express operations on whole arrays. To standardise a column x, compute z = (x - mean) / std once on the array rather than in a Python loop.\n\nExample: a Lagos ride-hailing dataset of trip distance, hour and fare is loaded into a DataFrame; you check for missing fares, plot the fare distribution, and set a seed before splitting. That small discipline prevents the classic lab failure where results cannot be reproduced a week later."
+  },
+  {
+   "title": "Data Preprocessing, Feature Engineering and Leakage",
+   "notes": "Raw data rarely suits a model directly. **Preprocessing** makes it usable; **feature engineering** makes it informative.\n\nCore operations:\n- **Missing values**: drop rows, or impute with mean/median (numeric) or mode (categorical).\n- **Encoding**: one-hot encode nominal categories (city, payment type); ordinal encode ordered ones (low/medium/high).\n- **Scaling**: standardise (z = (x - mean)/std) for distance-based and regularised models; min-max scale to [0,1] when bounds matter.\n- **Outliers**: inspect with boxplots; cap or remove only with justification.\n\n**Feature engineering** creates new columns: trip speed = distance / duration, day-of-week from a timestamp, or a ratio such as clinic visits per nurse.\n\n**Data leakage** is the critical trap: any statistic (mean, scaler, encoder, feature selector) must be fitted on training data only, then applied to test data. Fitting a scaler on the full dataset leaks test information and inflates scores. In scikit-learn, use a **Pipeline** so scaling happens inside cross-validation folds automatically.\n\nExample: predicting maize yield from rainfall, fertiliser and soil type — one-hot the soil type, impute missing rainfall with the training median, and compute yield per hectare as a new feature."
+  },
+  {
+   "title": "Supervised Learning: Regression and Classification Models",
+   "notes": "**Supervised learning** learns a mapping from inputs X to a known target y.\n\n**Regression** predicts a number:\n- **Linear regression** fits y = b0 + b1*x1 + ... + bn*xn by minimising squared error; coefficients show direction and size of each effect.\n- **Ridge/Lasso** add penalty terms to shrink coefficients and reduce overfitting; Lasso can zero out useless features.\n\n**Classification** predicts a class label:\n- **Logistic regression** models the probability of a class with the sigmoid 1/(1+e^-z); it outputs probabilities, thresholded at 0.5 by default.\n- **k-Nearest Neighbours** votes among the k closest training points; it needs scaled features.\n- **Decision trees** split data on feature thresholds to reduce impurity (Gini or entropy); they are interpretable but prone to overfitting, which **random forests** (bagged trees) reduce.\n- **Support Vector Machines** find the maximum-margin boundary, with kernels for non-linear data.\n\nExample: a clinic dataset predicting whether a patient attends follow-up (yes/no) suits logistic regression because probabilities and interpretable coefficients matter; a crop-yield dataset suits linear regression. Always split into train and test sets before fitting."
+  },
+  {
+   "title": "Model Evaluation, Cross-Validation and Hyperparameter Tuning",
+   "notes": "Evaluation tells you whether a model generalises beyond the data it saw.\n\n**Classification metrics** (from the confusion matrix of true/false positives and negatives):\n- **Accuracy** = correct / total; misleading on imbalanced data.\n- **Precision** = TP / (TP + FP); **Recall** = TP / (TP + FN).\n- **F1** = harmonic mean of precision and recall.\n- **ROC-AUC** summarises ranking across thresholds.\n\n**Regression metrics**: **MAE** (mean absolute error), **RMSE** (root mean squared error, punishes large errors) and **R-squared** (fraction of variance explained).\n\n**Cross-validation**: k-fold splits training data into k parts, trains on k-1 and validates on the held-out part, repeating so every part is used once; report mean and spread. **Stratified** folds keep class proportions, essential for rare events.\n\n**Hyperparameters** (k in kNN, tree depth, regularisation strength) are tuned by grid or random search inside cross-validation, never on the test set. The test set is touched once, at the end.\n\nExample: with only 8 percent positive cases in a fraud dataset, accuracy of 92 percent is meaningless; report precision, recall and F1 instead."
+  },
+  {
+   "title": "Unsupervised Learning, Pipelines and Lab Reporting",
+   "notes": "**Unsupervised learning** finds structure without labels.\n\n- **k-Means clustering** partitions points into k groups by alternating assignment to the nearest centroid and recomputation of centroids; choose k with the **elbow method** (plot within-cluster sum of squares) or silhouette score. Scale features first, since distance drives the result.\n- **Hierarchical clustering** builds a dendrogram of merges; no k needed upfront.\n- **PCA** (principal component analysis) projects data onto orthogonal directions of maximum variance, giving 2-D visualisation and noise reduction.\n\n**Pipelines** chain preprocessing and model into one object so cross-validation and deployment apply identical steps. Save the fitted pipeline (for example with joblib) so predictions later match training exactly.\n\n**Reporting** is part of the lab: state the dataset and size, the split and seed, the preprocessing, the model and tuned hyperparameters, the metric table with mean and standard deviation across folds, and the limitations (small sample, class imbalance, leakage risks). Plots should carry axis labels and units.\n\nExample: cluster customer records from a mobile-money service by transaction frequency and average value, name the segments, and report silhouette scores for k = 2 to 6 rather than asserting one correct k."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Why should a feature scaler be fitted only on the training set?",
+   "options": [
+    "Scaling is only defined for numeric columns",
+    "Fitting on all data makes the model train more slowly",
+    "Test data must always be larger than training data",
+    "Fitting on all data leaks test information and inflates performance estimates"
+   ],
+   "answer": 3,
+   "why": "Statistics such as means and standard deviations from the test set must not influence training, otherwise evaluation is optimistic and leakage occurs."
+  },
+  {
+   "q": "A fraud dataset has 8 percent positives. A model predicts 'no fraud' for every case. Which statement is correct?",
+   "options": [
+    "Accuracy is about 92 percent but recall for fraud is zero",
+    "Precision is high because most predictions are correct",
+    "Accuracy is about 8 percent and F1 is high",
+    "ROC-AUC is 1.0 because accuracy is high"
+   ],
+   "answer": 0,
+   "why": "Predicting the majority class gives high accuracy on imbalanced data but catches no positives, so recall and F1 for the fraud class are zero."
+  },
+  {
+   "q": "What does 5-fold cross-validation do?",
+   "options": [
+    "Trains five different algorithms and keeps the fastest",
+    "Divides the test set into five parts for final scoring",
+    "Splits training data into five parts, training on four and validating on one, rotating so each part is validated once",
+    "Repeats the train-test split five times using the test set for tuning"
+   ],
+   "answer": 2,
+   "why": "k-fold cross-validation rotates the validation fold so every training observation is used for validation exactly once, giving a mean and spread of scores."
+  },
+  {
+   "q": "Which model directly outputs a probability using the sigmoid function?",
+   "options": [
+    "Logistic regression",
+    "k-Means clustering",
+    "Principal component analysis",
+    "Linear regression"
+   ],
+   "answer": 0,
+   "why": "Logistic regression applies the sigmoid to a linear score to produce a probability between 0 and 1; the others are not probabilistic classifiers of this kind."
+  },
+  {
+   "q": "In k-Means clustering, what does the elbow method help with?",
+   "options": [
+    "Choosing the number of clusters k by looking for where within-cluster error stops dropping sharply",
+    "Deciding the classification threshold",
+    "Choosing the learning rate",
+    "Selecting the number of cross-validation folds"
+   ],
+   "answer": 0,
+   "why": "Plotting within-cluster sum of squares against k shows a bend where added clusters give diminishing improvement, suggesting a sensible k."
+  },
+  {
+   "q": "A team tunes hyperparameters by repeatedly scoring on the test set and keeping the best result. What is the main problem?",
+   "options": [
+    "Cross-validation cannot be used with pipelines",
+    "Hyperparameters cannot be numeric",
+    "The random seed becomes invalid",
+    "The test set is no longer an unbiased estimate of generalisation"
+   ],
+   "answer": 3,
+   "why": "Selecting on the test set adapts the model to it, so the final score is optimistic; tuning belongs inside cross-validation on training data, with the test set used once."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

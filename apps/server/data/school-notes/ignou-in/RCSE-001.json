@@ -1,0 +1,104 @@
+{
+ "code": "RCSE-001",
+ "school": "ignou-in",
+ "title": "Data Mining",
+ "summary": "This course introduces the core techniques of knowledge discovery from large datasets: preparing raw data, organising it for analytical querying, discovering frequent patterns and associations, and building models for classification and prediction. These methods underpin practical applications such as fraud detection, customer analytics, and scientific decision-making, and they provide the methodological foundation needed for doctoral-level research in data mining.",
+ "keyTopics": [
+  {
+   "title": "Data Pre-processing",
+   "notes": "Real-world data is usually **dirty**: it contains missing values, noise, inconsistencies, and duplicates. Data pre-processing transforms raw data into a form suitable for mining, and it is widely regarded as the most time-consuming stage of a data mining project.\n\nThe main steps are:\n\n- **Data cleaning**: fill or remove missing values, smooth noise (e.g., binning, regression), and resolve inconsistencies.\n- **Data integration**: combine data from multiple sources, handling schema conflicts and redundant attributes (detected via correlation analysis).\n- **Data transformation**: normalisation (min-max scaling to [0,1], or z-score standardisation: z = (x - mean) / standard deviation), discretisation of continuous values into intervals, and attribute construction.\n- **Data reduction**: obtain a smaller representation with similar analytical results, using dimensionality reduction (e.g., principal component analysis), numerosity reduction (sampling, histograms, clustering), or compression.\n\n**Example:** A Nigerian bank merging customer records from branches in Lagos, Kano, and Enugu may find the same customer stored with different spellings and phone formats; cleaning and integration produce one consistent record before any modelling begins. Poor pre-processing leads to garbage-in, garbage-out models, so it directly determines mining quality."
+  },
+  {
+   "title": "Data Warehouse and OLAP",
+   "notes": "A **data warehouse** is a subject-oriented, integrated, time-variant, and non-volatile collection of data that supports management's decision-making. Unlike operational databases (optimised for many small transactions), warehouses are optimised for large analytical queries over historical data.\n\nKey ideas:\n\n- **ETL**: Extract data from sources, Transform it (clean, standardise), and Load it into the warehouse.\n- **Dimensional modelling**: a **fact table** holds numeric measures (e.g., sales amount) and foreign keys; **dimension tables** describe context (time, product, location). A **star schema** has one fact table surrounded by dimensions; a **snowflake schema** normalises dimensions into hierarchies.\n- **OLAP (Online Analytical Processing)** enables interactive multidimensional analysis. Operations include **roll-up** (aggregate to a coarser level, e.g., city to state), **drill-down** (the reverse), **slice and dice** (select on one or several dimensions), and **pivot** (rotate the view).\n\n**Example:** A distributor in Nairobi can roll up monthly sales by city to national quarterly totals, then drill down into individual product lines to find weak sellers. Warehousing thus separates analysis from transaction processing, protecting operational systems while giving analysts fast, consistent historical views."
+  },
+  {
+   "title": "Frequent Pattern Mining",
+   "notes": "**Frequent pattern mining** finds itemsets, subsequences, or substructures that appear together in a dataset with at least a minimum frequency. The frequency threshold is the **minimum support**; support of an itemset X is the fraction of transactions containing X.\n\nThe central property is the **Apriori principle** (anti-monotonicity): if an itemset is frequent, all its subsets are frequent; equivalently, if a subset is infrequent, every superset is infrequent. This lets algorithms prune the search space.\n\n**Apriori algorithm** (two steps per level):\n\n1. **Candidate generation**: join frequent (k-1)-itemsets to form k-itemsets.\n2. **Pruning and counting**: discard candidates with an infrequent subset, then scan the database to count support and keep those meeting minimum support.\n\nThe **FP-growth** algorithm avoids repeated database scans by compressing the data into a frequent-pattern tree and mining it recursively, which is usually faster on dense data.\n\n**Example:** In a Lagos market basket dataset, if {bread, milk} is frequent, Apriori assumes {bread, milk, eggs} can only be frequent if all its subsets are; if {bread, milk} fails the threshold, no superset containing it need be checked. Frequent patterns also underlie association rules, discussed next."
+  },
+  {
+   "title": "Association and Correlation",
+   "notes": "**Association rule mining** finds rules of the form X -> Y (if X is bought, Y is likely bought too), characterised by two measures:\n\n- **Support**: fraction of transactions containing both X and Y. support(X -> Y) = P(X and Y).\n- **Confidence**: how often Y appears when X appears. confidence(X -> Y) = P(Y | X) = support(X and Y) / support(X).\n\nA rule is **strong** if it meets both minimum support and minimum confidence. Rules are generated from frequent itemsets: for each frequent itemset, all non-empty splits are tested against the confidence threshold.\n\n**Correlation** goes beyond confidence. A rule can have high confidence yet be misleading if Y is simply common. **Lift** measures departure from independence: lift(X -> Y) = P(Y | X) / P(Y). Lift > 1 indicates positive correlation, lift = 1 independence, lift < 1 negative correlation. Other measures include chi-square and cosine similarity.\n\n**Example:** In a supermarket in Accra, 80% of customers buy bread and 60% buy butter; if 50% buy both, then confidence(bread -> butter) = 0.5/0.8 = 0.625, while lift = 0.625/0.6 = about 1.04, only a weak positive association. This shows why support and confidence alone can overstate a relationship."
+  },
+  {
+   "title": "Classification",
+   "notes": "**Classification** is supervised learning: given a training set of records with known **class labels**, build a model that assigns unseen records to one of a set of discrete categories. The two phases are **model construction** (learning from training data) and **model use** (predicting labels for new data).\n\nCommon techniques:\n\n- **Decision tree induction**: recursively split data on the attribute that best separates classes, using measures such as **information gain** (based on entropy) or the **Gini index**. Trees are easy to interpret but can overfit; **pruning** controls this.\n- **Bayes classification**: apply Bayes' theorem with the naive assumption that attributes are conditionally independent given the class.\n- **Nearest-neighbour and rule-based classifiers**, and **support vector machines** for separating classes with a maximum-margin boundary.\n\nEvaluation uses a **confusion matrix** (true/false positives and negatives), from which **accuracy**, **precision**, **recall**, and **F-measure** are computed. **Holdout** and **cross-validation** estimate generalisation performance.\n\n**Example:** A microfinance lender in Kenya builds a decision tree from past loan records (income, repayment history, collateral) to classify new applicants as low or high credit risk, then validates it on held-out records before use."
+  },
+  {
+   "title": "Prediction",
+   "notes": "**Prediction** estimates **continuous** (numeric) values rather than discrete class labels, though the term is sometimes used broadly to cover both. The classic method is **regression**.\n\n- **Linear regression**: fit Y = b0 + b1*X1 + ... + bn*Xn by **least squares**, choosing coefficients that minimise the sum of squared errors. With one predictor it is a straight line; with several it is multiple linear regression.\n- **Nonlinear regression** models curved relationships, for example by transforming variables or fitting polynomial terms.\n- **Other predictors** include regression trees, neural networks, and nearest-neighbour regression.\n\nModel quality is assessed with **error measures**: mean absolute error, mean squared error, and root mean squared error, computed on test data. **Overfitting** occurs when a model fits training noise and generalises poorly; it is detected by comparing training and test error and controlled by simpler models, regularisation, or more data.\n\n**Example:** An agricultural cooperative in Nigeria might use regression on rainfall, fertiliser use, and farm size to predict maize yield in tonnes per hectare, then check prediction error on a separate season's records before advising farmers. Classification and prediction together form the predictive core of data mining."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which pre-processing step converts a continuous attribute such as income into intervals like low, medium, and high?",
+   "options": [
+    "Attribute subset selection",
+    "Discretisation",
+    "Data integration",
+    "Noise smoothing by binning"
+   ],
+   "answer": 1,
+   "why": "Discretisation maps continuous values into a finite set of intervals or labels, which is exactly what turning income into low/medium/high does."
+  },
+  {
+   "q": "In a star schema, which table typically stores numeric measures such as sales amount together with foreign keys to dimensions?",
+   "options": [
+    "The fact table",
+    "The dimension table",
+    "The ETL staging table",
+    "The snowflake table"
+   ],
+   "answer": 0,
+   "why": "The fact table holds the measurable facts and foreign keys linking to dimension tables that provide context."
+  },
+  {
+   "q": "An itemset has support below the minimum support threshold. According to the Apriori principle, what can be concluded about its supersets?",
+   "options": [
+    "They are all infrequent",
+    "Nothing can be concluded without scanning the database",
+    "They may be frequent if confidence is high",
+    "They are all frequent"
+   ],
+   "answer": 0,
+   "why": "Anti-monotonicity means any superset of an infrequent itemset must also be infrequent, enabling pruning."
+  },
+  {
+   "q": "A rule X -> Y has support 0.2, and X alone has support 0.4. What is the confidence of the rule?",
+   "options": [
+    "0.2",
+    "0.08",
+    "0.5",
+    "0.4"
+   ],
+   "answer": 2,
+   "why": "Confidence equals support(X and Y) divided by support(X), that is 0.2 / 0.4 = 0.5."
+  },
+  {
+   "q": "A rule has high confidence but lift equal to 1. What does this indicate?",
+   "options": [
+    "X and Y are positively correlated",
+    "X and Y are negatively correlated",
+    "Y occurs independently of X",
+    "The rule fails the minimum support threshold"
+   ],
+   "answer": 2,
+   "why": "Lift of 1 means P(Y | X) equals P(Y), so the presence of X gives no information about Y."
+  },
+  {
+   "q": "A classifier is evaluated on data it was never trained on. What is the main reason for doing this?",
+   "options": [
+    "To increase the training accuracy of the model",
+    "To guarantee that the model has no errors",
+    "To remove noisy attributes from the dataset",
+    "To estimate how well the model generalises to unseen records"
+   ],
+   "answer": 3,
+   "why": "Held-out or test data give an honest estimate of performance on new records, revealing overfitting that training accuracy would hide."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

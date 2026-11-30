@@ -1,0 +1,100 @@
+{
+ "code": "COMP314",
+ "school": "au-ca",
+ "title": "Operating Systems",
+ "summary": "COMP314 introduces the core ideas behind modern operating systems: how a computer's hardware is virtualised and shared among many programs, and how the OS manages processes, memory, files, I/O and concurrency. It matters because almost every application you will build or use sits on top of these abstractions, and understanding them explains performance, reliability and security behaviour you cannot otherwise diagnose.",
+ "keyTopics": [
+  {
+   "title": "Role, Structure and System Calls",
+   "notes": "An **operating system (OS)** is the software layer that manages hardware resources and provides abstractions to applications. It acts as a **resource manager** (allocating CPU time, memory, devices) and as an **extended machine** (hiding messy hardware behind clean interfaces). Core components include the **kernel**, which runs in privileged mode, and user-level programs and services.\n\nA useful mental model is layered: hardware at the bottom, then the kernel, then system libraries and shells, then applications. The kernel is entered through **system calls** such as open, read, write, fork and exec, which are the controlled gateway from user mode to kernel mode. A **trap** switches the CPU into privileged mode so the kernel can perform protected operations on the caller's behalf.\n\n- **Monolithic kernels** (Linux) keep most services in one privileged address space: fast but large.\n- **Microkernels** move services into user processes: more isolation, more message passing overhead.\n- **Virtual machines** and **containers** build further isolation on top of these ideas.\n\nExample: when a Nigerian fintech app on an Android phone writes a transaction to storage, it does not touch the flash chip directly; it issues a write system call and the kernel schedules the device driver and enforces file permissions."
+  },
+  {
+   "title": "Processes, Threads and CPU Scheduling",
+   "notes": "A **process** is a program in execution, with its own address space, program counter, registers and open files. A **thread** is a unit of execution inside a process; threads of one process share memory but have separate stacks and registers, making them cheaper to create than processes but riskier for data races.\n\nProcesses move through states: new, ready, running, waiting (blocked) and terminated. The OS keeps a **process control block (PCB)** per process holding its state, and a **context switch** saves one process's registers and restores another's. Context switches are pure overhead, so schedulers try to avoid excessive switching.\n\n**CPU scheduling** decides which ready process runs next. Common policies:\n\n- **FCFS** (first come, first served): simple, but short jobs wait behind long ones (convoy effect).\n- **SJF** (shortest job first): optimal average waiting time, but needs predicted burst lengths and can starve long jobs.\n- **Round robin**: each process gets a time quantum, giving fairness and responsiveness.\n- **Priority scheduling**: higher priority runs first; ageing prevents starvation.\n\nExample: a university computer lab running shared Linux terminals uses round robin so no student's compile job monopolises the CPU."
+  },
+  {
+   "title": "Concurrency, Synchronisation and Deadlock",
+   "notes": "When threads share data, execution order is unpredictable and **race conditions** arise: the result depends on timing. A **critical section** is code that accesses shared state and must be executed by only one thread at a time. **Mutual exclusion** is enforced with locks, semaphores or monitors.\n\nClassic primitives:\n\n- **Mutex lock**: binary, owned by one thread.\n- **Semaphore**: integer counter with wait (P) and signal (V) operations; can allow N concurrent users.\n- **Monitor**: language-level construct combining a lock with condition variables.\n\nThe **producer-consumer** problem is the standard illustration: a bounded buffer shared by producers and consumers needs semaphores for empty slots, full slots and buffer access. Getting the order of waits wrong causes deadlock or lost wakeups.\n\n**Deadlock** occurs when processes wait forever in a cycle. Four **Coffman conditions** must all hold: mutual exclusion, hold-and-wait, no preemption, and circular wait. Strategies are prevention (break a condition, e.g. global lock ordering), avoidance (Banker's algorithm), detection and recovery, or simply ignoring it. **Starvation** is different: a process is runnable but never chosen.\n\nExample: two threads in a banking server each lock account A then account B in opposite order; each holds one lock and waits for the other, freezing both transfers."
+  },
+  {
+   "title": "Memory Management and Virtual Memory",
+   "notes": "**Physical memory** is the actual RAM; **virtual memory** gives each process its own contiguous-looking address space, mapped to physical frames by the **memory management unit (MMU)** using **page tables**. Addresses are split into a page number and an offset; a **page fault** occurs when the referenced page is not resident.\n\n**Paging** divides memory into fixed-size pages and frames, eliminating external fragmentation at the cost of a small internal fragment per page and the need for a **translation lookaside buffer (TLB)** to cache translations. **Segmentation** uses variable-sized logical segments and matches program structure but suffers external fragmentation.\n\n**Page replacement** decides which page to evict when memory is full:\n\n- **FIFO**: simple but can exhibit Belady's anomaly (more frames, more faults).\n- **LRU**: evict least recently used; good but costly to implement exactly.\n- **Clock / second-chance**: practical approximation of LRU.\n\n**Thrashing** happens when processes spend more time paging than executing; **working-set** models and load control mitigate it. **Demand paging** loads pages only when touched, which is why a program's first run is slower.\n\nExample: a Lagos data-analysis workstation with 8 GB RAM running several Python jobs relies on demand paging and LRU-style replacement to keep the active dataset resident."
+  },
+  {
+   "title": "File Systems and I/O Management",
+   "notes": "A **file system** organises persistent data into files and directories, providing naming, access control and durability. Files are described by **inodes** or equivalent metadata structures recording size, owner, permissions and block locations. Directories map names to those structures.\n\n**Allocation methods** determine how file blocks are placed:\n\n- **Contiguous**: fast sequential access, but external fragmentation and hard growth.\n- **Linked**: flexible growth, but poor random access.\n- **Indexed**: an index block holds pointers, supporting direct access with some overhead.\n\n**Free-space management** uses bitmaps or linked lists of free blocks. **Journaling** writes metadata changes to a log before applying them, so a crash mid-update can be recovered consistently; this is why ext4 and NTFS survive power loss better than naive designs.\n\n**I/O management** layers device drivers under a uniform interface. **Buffering** smooths speed mismatches, **caching** keeps recently used blocks in RAM, and **spooling** queues jobs for slow devices such as printers. **Disk scheduling** (FCFS, SSTF, SCAN, C-SCAN) reorders requests to reduce seek time.\n\nExample: a Nigerian bank's core system uses journaling so that a sudden power cut during a transfer does not leave half-written metadata; on restart the log is replayed and the file system is consistent."
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the main purpose of a system call such as read or write?",
+   "options": [
+    "To compile a program into machine code",
+    "To allocate a new hard disk physically",
+    "To schedule threads on a multicore CPU",
+    "To let a user program request a protected service from the kernel"
+   ],
+   "answer": 3,
+   "why": "System calls are the controlled entry points through which user-mode programs ask the privileged kernel to perform operations on their behalf."
+  },
+  {
+   "q": "Which scheduling policy gives the best average waiting time when burst lengths are known in advance?",
+   "options": [
+    "Shortest job first",
+    "Priority scheduling",
+    "First come, first served",
+    "Round robin"
+   ],
+   "answer": 0,
+   "why": "Running the shortest job first minimises the average time jobs spend waiting, though it requires knowing or predicting burst lengths."
+  },
+  {
+   "q": "Two threads each hold one lock and wait for the lock the other holds. Which condition of deadlock does this illustrate most directly?",
+   "options": [
+    "Mutual exclusion",
+    "Circular wait",
+    "Hold-and-wait",
+    "No preemption"
+   ],
+   "answer": 1,
+   "why": "Each thread holds a resource while waiting for one held by the other, forming a cycle, which is the circular-wait condition."
+  },
+  {
+   "q": "A program references a page that is not currently in physical memory. What happens?",
+   "options": [
+    "A page fault occurs and the OS loads the page",
+    "The CPU halts permanently",
+    "The TLB is flushed and the program restarts",
+    "The page table is deleted"
+   ],
+   "answer": 0,
+   "why": "A non-resident page triggers a page fault, and the operating system brings the page into memory, possibly evicting another page."
+  },
+  {
+   "q": "Why does journaling make a file system more robust against power loss?",
+   "options": [
+    "It prevents any process from writing to disk",
+    "It stores all files in RAM so writes are faster",
+    "It writes metadata changes to a log before applying them, allowing recovery",
+    "It duplicates every file on a second disk automatically"
+   ],
+   "answer": 2,
+   "why": "The log records intended metadata updates, so after a crash the system can replay or discard incomplete changes and remain consistent."
+  },
+  {
+   "q": "In the producer-consumer problem with a bounded buffer, what does a semaphore counting empty slots do?",
+   "options": [
+    "It guarantees that no two consumers ever run",
+    "It increases the buffer size dynamically",
+    "It replaces the need for any locking",
+    "It blocks a producer when the buffer is full"
+   ],
+   "answer": 3,
+   "why": "The empty-slots semaphore is decremented by producers, so when it reaches zero a producer must wait until a consumer frees a slot."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

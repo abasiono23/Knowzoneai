@@ -1,0 +1,100 @@
+{
+ "code": "TEL502",
+ "school": "wou-my",
+ "title": "Signal Integrity for High Speed Design",
+ "summary": "This course examines the electrical behaviour of interconnects in high-speed digital systems, where wires and PCB traces no longer behave as ideal connections but as transmission lines that distort signals. It covers transmission line theory, reflection and termination, crosstalk, differential signalling, and power integrity, giving the tools to predict and control signal degradation before a design is built. These skills matter because rising clock and data rates make signal integrity the limiting factor in whether a digital product works reliably.",
+ "keyTopics": [
+  {
+   "title": "Transmission Line Fundamentals and the Ideal vs Real Interconnect",
+   "notes": "At low frequencies a wire is treated as a lumped element: voltage is the same everywhere along it. At high frequencies this breaks down because the rise time of a digital edge becomes comparable to the time the signal takes to travel along the interconnect. The rule of thumb is that an interconnect must be treated as a **transmission line** when the propagation delay along it exceeds roughly one-sixth of the signal rise time.\n\nA transmission line is characterised by its **characteristic impedance** Z0, set by its geometry and materials, not by its length. For a lossless line Z0 = sqrt(L/C), where L and C are inductance and capacitance per unit length. Typical PCB traces are designed for 50 ohm single-ended impedance.\n\n- **Propagation velocity** depends on the dielectric: v = c / sqrt(epsilon_r), so a trace on FR-4 (epsilon_r about 4) propagates at roughly half the speed of light.\n- **Reflections** occur whenever the line is terminated in an impedance different from Z0.\n- **Losses** come from conductor resistance (skin effect) and dielectric absorption, and they grow with frequency, causing rise-time degradation and attenuation.\n\nExample: a 30 cm trace on FR-4 has a delay of about 2 ns, which already exceeds one-sixth of a 1 ns rise time, so it must be analysed as a transmission line rather than a simple wire."
+  },
+  {
+   "title": "Reflections, Termination and Ringing",
+   "notes": "When a signal reaches the end of a transmission line and the load impedance does not equal Z0, part of the energy reflects back toward the source. The **reflection coefficient** at the load is Gamma = (ZL - Z0) / (ZL + Z0). An open circuit (ZL infinite) gives Gamma = +1, a short gives Gamma = -1, and a matched load gives Gamma = 0 with no reflection.\n\nReflections bounce between source and load, producing **ringing**, **overshoot** and **undershoot** on the waveform. Severe ringing can cross logic thresholds repeatedly, causing false switching, and overshoot can stress or damage input structures.\n\nTermination strategies suppress reflections:\n\n- **Series (source) termination**: a resistor near the driver, typically equal to Z0 minus the driver output impedance, absorbs the reflection when it returns to the source. Common for point-to-point nets.\n- **Parallel termination**: a resistor to a rail equal to Z0 at the receiver, which costs DC current.\n- **Thevenin and RC terminations**: split or AC-coupled versions that reduce static power.\n- **Daisy-chain and star topologies** with proper termination suit multi-load buses.\n\nExample: a 3.3 V driver feeding an unmatched 50 ohm line into a high-impedance receiver can produce nearly 6.6 V at the receiver by superposition of incident and reflected waves, well above the supply rail, which is why series termination is often added at the driver."
+  },
+  {
+   "title": "Crosstalk and Coupling Between Traces",
+   "notes": "Adjacent traces on a PCB or in a cable couple energy electromagnetically. **Capacitive coupling** injects current between traces through mutual capacitance, and **inductive coupling** induces voltage through mutual inductance. Together these produce **crosstalk**: an unwanted signal on a victim line caused by an aggressor line.\n\nCrosstalk is split into two components:\n\n- **Near-end crosstalk (NEXT)**: measured at the end of the victim line nearest the aggressor's driver; it is dominated by capacitive and inductive coupling adding together.\n- **Far-end crosstalk (FEXT)**: measured at the far end; capacitive and inductive contributions partly cancel, and FEXT depends on the difference in propagation velocities of the two lines.\n\nCrosstalk grows with the length over which traces run parallel, with closer spacing, and with faster edge rates, because higher frequency content couples more strongly. Mitigation includes increasing trace spacing (the 3W rule, spacing at least three trace widths apart), routing **guard traces** tied to ground, reducing parallel run length, and placing sensitive nets on separate layers or orthogonal directions.\n\nExample: a fast clock line routed parallel to a reset line for several centimetres can couple enough noise onto the reset net to cause spurious resets, which is why clock and control nets are kept apart and separated by ground."
+  },
+  {
+   "title": "Differential Signalling and Impedance",
+   "notes": "**Differential signalling** transmits a signal as the difference between two complementary lines, one carrying the positive and one the negative version of the waveform. The receiver senses the voltage difference, so noise that couples equally onto both lines (common-mode noise) is largely rejected. This gives high immunity to crosstalk and ground bounce and allows lower signal swings and faster data rates.\n\nDifferential pairs have two impedances:\n\n- **Odd-mode (differential) impedance** Zdiff, the impedance seen by the differential signal, typically 90 to 100 ohm for common interfaces.\n- **Even-mode (common-mode) impedance**, seen by signals that are identical on both lines.\n\nZdiff is roughly twice the single-ended impedance of each line when coupling is weak, and it falls as the two traces are brought closer because mutual capacitance and inductance increase. Designers control Zdiff by trace width, spacing, dielectric height and layer stackup.\n\nKey requirements are **length matching** within a pair (skew between the two lines converts differential signal into common-mode noise and degrades the eye) and **phase matching** through vias and connectors. Pairs should be routed with continuous reference planes and matched spacing.\n\nExample: a 100 ohm differential pair on a PCB must keep both traces the same length to within a small tolerance; if one trace is longer, the two edges arrive at different times, the difference signal is distorted, and radiated common-mode emissions rise."
+  },
+  {
+   "title": "Power Integrity and Decoupling",
+   "notes": "**Power integrity** is the study of delivering a stable DC supply voltage to every device on a board despite the transient current demands of switching circuits. When many gates switch at once, the current draw changes rapidly, and the inductance of the power delivery path (PCB planes, vias, package leads) converts this changing current into voltage noise: V = L di/dt. This is **power supply noise** or **ground bounce**.\n\nThe **power delivery network (PDN)** must present a low impedance across the frequency range of the transient currents, from DC up to hundreds of megahertz. Its impedance profile is shaped by:\n\n- **Bulk capacitors** for low-frequency and DC energy storage.\n- **Ceramic decoupling capacitors** placed close to the device pins to supply high-frequency transient current locally.\n- **Power and ground planes** with low spreading inductance, placed close together to form a low-impedance parallel-plate structure.\n- **Package and die capacitance** at the highest frequencies.\n\nDecoupling capacitors work by providing a short, low-inductance path for transient current, so the loop inductance from capacitor to device must be minimised: short, wide connections and vias close to the pins. **Target impedance** is a design goal, often set as the allowable ripple voltage divided by the maximum transient current.\n\nExample: if a device draws a 1 A transient in 1 ns and the power path has 1 nH of inductance, the resulting noise is about 1 V, enough to corrupt operation, so decoupling and plane design must keep the loop inductance far lower."
+  }
+ ],
+ "practice": [
+  {
+   "q": "An interconnect should be treated as a transmission line when which condition is met?",
+   "options": [
+    "Its capacitance per unit length is zero",
+    "Its DC resistance is greater than 50 ohm",
+    "Its length exceeds one-sixth of the signal's rise-time propagation distance",
+    "Its characteristic impedance equals the load impedance"
+   ],
+   "answer": 2,
+   "why": "The standard criterion is that the propagation delay along the line exceeds about one-sixth of the rise time, so the line's distributed nature matters."
+  },
+  {
+   "q": "A lossless transmission line has characteristic impedance given by which expression?",
+   "options": [
+    "Z0 = sqrt(L/C)",
+    "Z0 = sqrt(C/L)",
+    "Z0 = R plus j omega L",
+    "Z0 = L times C"
+   ],
+   "answer": 0,
+   "why": "For a lossless line the characteristic impedance is the square root of inductance per unit length divided by capacitance per unit length."
+  },
+  {
+   "q": "A 50 ohm line is terminated in an open circuit. What is the reflection coefficient at the load?",
+   "options": [
+    "0.5",
+    "0",
+    "+1",
+    "-1"
+   ],
+   "answer": 2,
+   "why": "Gamma = (ZL - Z0)/(ZL + Z0); as ZL tends to infinity the ratio tends to +1, giving full positive reflection."
+  },
+  {
+   "q": "Which termination places a resistor near the driver to absorb the reflection returning to the source?",
+   "options": [
+    "Thevenin termination",
+    "Series (source) termination",
+    "RC termination",
+    "Parallel termination to ground"
+   ],
+   "answer": 1,
+   "why": "Series termination at the driver makes the source impedance match the line so the returning wave is absorbed rather than re-reflected."
+  },
+  {
+   "q": "Which practice most directly reduces crosstalk between two parallel traces?",
+   "options": [
+    "Reducing the trace width while keeping spacing constant",
+    "Removing the ground reference plane beneath them",
+    "Increasing the spacing between them and shortening the parallel run",
+    "Routing them on the same layer with longer parallel length"
+   ],
+   "answer": 2,
+   "why": "Crosstalk grows with coupling and parallel length, so wider spacing and shorter parallel runs reduce it; removing the reference plane makes coupling worse."
+  },
+  {
+   "q": "A device draws a 1 A transient current in 1 ns through a power path with 1 nH of inductance. What approximate voltage noise results from V = L di/dt?",
+   "options": [
+    "About 1 kV",
+    "About 1 mV",
+    "About 1 microvolt",
+    "About 1 V"
+   ],
+   "answer": 3,
+   "why": "di/dt is 1 A per 1 ns, i.e. 1e9 A/s; multiplying by 1e-9 H gives about 1 V of noise."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

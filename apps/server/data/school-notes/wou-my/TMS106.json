@@ -1,0 +1,100 @@
+{
+ "code": "TMS106",
+ "school": "wou-my",
+ "title": "Control Systems Application",
+ "summary": "This course introduces the analysis and design of control systems, focusing on how feedback is used to make machines and processes behave reliably. It covers mathematical modelling, transfer functions, time and frequency response, stability, and basic controller tuning, with applications in mechatronic and industrial systems. The ideas matter because almost every automated system, from a bottling plant to a drone, depends on well-designed control.",
+ "keyTopics": [
+  {
+   "title": "Introduction to Control Systems and Feedback",
+   "notes": "A **control system** manages the behaviour of a physical process so that an output follows a desired reference. It has three core parts: a **plant** (the thing being controlled), a **sensor** that measures the output, and a **controller** that acts on the error. The **error** is the difference between the reference (setpoint) and the measured output.\n\nIn **open-loop control**, the controller acts without checking the output. A simple timed irrigation pump that runs for 30 minutes is open-loop: it does not know whether the soil is wet enough. In **closed-loop (feedback) control**, the measured output is fed back and compared with the reference, and the controller corrects the error. A water tank with a float valve is closed-loop: as the level falls, the valve opens more.\n\nFeedback gives **accuracy, disturbance rejection and reduced sensitivity** to changes in the plant, but it can also cause **instability** and oscillation if designed poorly. Control systems are described as **regulators** (hold output constant, e.g. a room thermostat) or **servo systems** (make output follow a changing reference, e.g. a robot arm tracking a path)."
+  },
+  {
+   "title": "Mathematical Modelling and Transfer Functions",
+   "notes": "To analyse a control system we first write a **mathematical model**, usually a differential equation from physical laws. For a mass-spring-damper: m d2x/dt2 + c dx/dt + kx = F. Taking the **Laplace transform** (assuming zero initial conditions) turns this into an algebraic equation in s: (ms2 + cs + k)X(s) = F(s).\n\nThe ratio of output to input is the **transfer function** G(s) = X(s)/F(s) = 1/(ms2 + cs + k). It describes the system completely for linear, time-invariant behaviour. The roots of the denominator (the **characteristic equation**) are the **poles**; roots of the numerator are **zeros**. Poles determine the natural response: real negative poles give decaying exponentials, complex poles give damped oscillations.\n\nExample: a DC motor used in a conveyor drive is modelled with armature resistance and inductance plus inertia and friction, giving a second-order transfer function relating speed to input voltage. Block diagram algebra then combines plant, sensor and controller blocks, using **series, parallel and feedback** rules, to get the overall closed-loop transfer function T(s) = G(s)/(1 + G(s)H(s))."
+  },
+  {
+   "title": "Time Response and System Performance",
+   "notes": "**Time response** has two parts: the **transient response** (before settling) and the **steady-state response** (long after). Standard test inputs are the **step, ramp and impulse**.\n\nFor a standard second-order system with natural frequency wn and damping ratio zeta, the characteristic equation is s2 + 2 zeta wn s + wn2 = 0. The damping ratio decides the shape:\n- zeta > 1: **overdamped**, slow, no overshoot\n- zeta = 1: **critically damped**, fastest without overshoot\n- 0 < zeta < 1: **underdamped**, oscillatory with overshoot\n- zeta = 0: undamped oscillation\n\nKey performance measures include **rise time**, **peak time**, **settling time** (often to within 2 percent) and **percentage overshoot**. These link directly to zeta and wn, so a designer can choose them.\n\n**Steady-state error** depends on system **type** (number of integrators) and input. A type-0 system has finite error to a step; a type-1 system has zero step error but finite ramp error. Example: a position control for a solar tracker must settle quickly without overshoot so the panel does not oscillate around the sun angle."
+  },
+  {
+   "title": "Stability Analysis",
+   "notes": "A linear system is **stable** if its natural response decays to zero; this happens when all poles of the closed-loop transfer function lie in the **left half of the s-plane** (negative real parts). Poles on the imaginary axis give marginal stability; poles in the right half give instability.\n\nThe **Routh-Hurwitz criterion** checks stability from the characteristic polynomial coefficients without solving for roots. You build the Routh array and count sign changes in the first column; any sign change means a right-half-plane pole. It also finds the range of a gain K for which the closed loop stays stable.\n\nExample: for a characteristic equation s3 + 2s2 + 3s + K = 0, the Routh array requires K > 0 and 2*3 > K, so 0 < K < 6 for stability.\n\nThe **root locus** plots closed-loop pole positions as gain varies, showing how poles move from open-loop poles toward zeros. For frequency-domain checks, the **Nyquist criterion** relates encirclements of the -1 point to stability, and **gain and phase margins** from a Bode plot indicate how much extra gain or delay the system can tolerate before instability."
+  },
+  {
+   "title": "Controller Design and Tuning",
+   "notes": "Controllers are chosen to shape the response. The **PID controller** combines three actions: **proportional** (P) responds to present error and speeds response but leaves offset; **integral** (I) removes steady-state error but can slow response and cause windup; **derivative** (D) anticipates change, adds damping, but amplifies noise. The standard form is u(t) = Kp e(t) + Ki integral of e(t) dt + Kd de(t)/dt.\n\n**Tuning** sets Kp, Ki, Kd. The **Ziegler-Nichols** methods (open-loop reaction curve and closed-loop ultimate gain) give starting values, then fine-tuning follows. Practical rules: add integral only if offset matters, add derivative only if noise is low.\n\nExample: a temperature controller for a poultry incubator in Ogun State uses PI control: P reacts to the temperature gap, I removes the steady offset caused by heat loss through the walls, and a small D term is avoided because the sensor is noisy. Other standard strategies include **on-off control** (simple thermostat), **cascade control** (inner fast loop, outer slow loop) and **feedforward** compensation for measurable disturbances."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes closed-loop control?",
+   "options": [
+    "The controller acts without measuring the output",
+    "The plant is always linear and time-invariant",
+    "The system has no sensor",
+    "The measured output is fed back and compared with the reference"
+   ],
+   "answer": 3,
+   "why": "Closed-loop control uses feedback: the output is measured, compared with the setpoint to form an error, and the controller corrects it."
+  },
+  {
+   "q": "For a mass-spring-damper with equation m d2x/dt2 + c dx/dt + kx = F, what is the transfer function X(s)/F(s)?",
+   "options": [
+    "1/(ms + c)",
+    "s/(ms2 + cs + k)",
+    "1/(ms2 + cs + k)",
+    "(ms2 + cs + k)"
+   ],
+   "answer": 2,
+   "why": "Taking the Laplace transform with zero initial conditions gives (ms2 + cs + k)X(s) = F(s), so the ratio is 1 over the polynomial."
+  },
+  {
+   "q": "A second-order system has damping ratio zeta = 0.3. Its step response will be:",
+   "options": [
+    "Critically damped",
+    "Overdamped with no overshoot",
+    "Underdamped with overshoot and oscillation",
+    "Marginally stable with constant oscillation"
+   ],
+   "answer": 2,
+   "why": "A damping ratio between zero and one gives an underdamped response, which overshoots and oscillates before settling."
+  },
+  {
+   "q": "What does the Routh-Hurwitz criterion determine?",
+   "options": [
+    "The gain margin from a Bode plot",
+    "The number of right-half-plane poles from the characteristic polynomial coefficients",
+    "The exact settling time of the system",
+    "The steady-state error to a ramp input"
+   ],
+   "answer": 1,
+   "why": "The Routh array counts sign changes in its first column, and each sign change corresponds to a pole in the right half-plane, indicating instability."
+  },
+  {
+   "q": "Why is the integral action included in a PID controller?",
+   "options": [
+    "To amplify sensor noise",
+    "To eliminate steady-state error",
+    "To increase the damping ratio directly",
+    "To reduce the system order"
+   ],
+   "answer": 1,
+   "why": "Integral action accumulates past error and drives it to zero in steady state, removing offset that proportional action alone leaves."
+  },
+  {
+   "q": "A type-1 system is given a step reference. Its steady-state error is:",
+   "options": [
+    "Zero",
+    "Equal to the damping ratio",
+    "Equal to the gain K",
+    "Infinite"
+   ],
+   "answer": 0,
+   "why": "One integrator gives infinite open-loop gain at zero frequency, so a type-1 system tracks a step with zero steady-state error."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

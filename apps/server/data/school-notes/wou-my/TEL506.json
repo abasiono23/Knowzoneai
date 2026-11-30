@@ -1,0 +1,100 @@
+{
+ "code": "TEL506",
+ "school": "wou-my",
+ "title": "Advanced CMOS Analog and Mixed-Signal Circuit",
+ "summary": "This course develops advanced understanding of CMOS analog and mixed-signal integrated circuit design, from device-level behaviour through building blocks to complete data-conversion and clocking systems. It matters because modern systems-on-chip combine sensitive analog front ends with dense digital logic, and engineers must reason about noise, mismatch, linearity, power and layout parasitics to make such systems work reliably in real silicon.",
+ "keyTopics": [
+  {
+   "title": "CMOS Devices and Analog Figures of Merit",
+   "notes": "Analog design begins with the MOSFET treated as a controlled current source rather than a switch. In **strong inversion** the drain current follows the square law I_D = (1/2) mu C_ox (W/L) (V_GS - V_TH)^2 (1 + lambda V_DS), while in **weak inversion** it becomes exponential, I_D proportional to exp(V_GS / (n V_T)), which is exploited in low-power circuits. **Velocity saturation** in short-channel devices makes the current closer to linear in overdrive, so designers use the **transconductance efficiency** g_m / I_D as a technology-independent figure of merit: it is highest in weak inversion and falls as overdrive increases.\n\nKey small-signal parameters are g_m, output resistance r_o = 1/(lambda I_D), and the intrinsic gain g_m r_o, which shrinks with channel-length modulation and short-channel effects. **Mismatch** between supposedly identical devices follows Pelgrom scaling: the standard deviation of threshold voltage is proportional to 1/sqrt(WL), so area buys matching. **Thermal noise** of a MOS channel is modelled as a current source of spectral density 4 k T gamma g_m.\n\nExample: a designer in a low-power sensor node in Nigeria's growing IoT sector may bias input transistors in weak inversion to get high g_m / I_D and long battery life, accepting slower speed and worse matching, which is then recovered by increasing device area."
+  },
+  {
+   "title": "Current Mirrors, References and Biasing",
+   "notes": "**Biasing** sets the DC operating point that determines gain, swing and distortion. A **current mirror** copies a reference current using matched transistors; the simple mirror has systematic error from channel-length modulation, reduced by cascoding, which raises output resistance to roughly g_m r_o times the single-device value but costs voltage headroom.\n\nA **bandgap reference** produces a temperature-stable voltage by summing a **CTAT** (complementary-to-absolute-temperature) base-emitter or diode voltage, about -2 mV/K, with a **PTAT** (proportional-to-absolute-temperature) term from the difference of two diode voltages, about +0.085 mV/K, scaled so the slopes cancel near room temperature. Supply-independent biasing uses a beta-multiplier or a self-biased cascode loop, which needs a **start-up circuit** to avoid the zero-current state.\n\nPractical concerns include power-supply rejection, noise injected from the bias network, and headroom in low-voltage processes. Mirror accuracy depends on matching, so common-centroid layout and dummy devices are standard.\n\nExample: a bandgap in a chip powered from an unregulated automotive or solar supply must hold its output stable while the rail moves by tens of percent, which is why the PTAT/CTAT cancellation and cascoded mirrors are used together."
+  },
+  {
+   "title": "Single-Stage and Multi-Stage Amplifiers",
+   "notes": "The **common-source** stage gives voltage gain with inverting output; the **common-gate** stage gives low input impedance and good high-frequency behaviour; the **source follower** buffers with gain near unity and level shifts. The **cascode** combines common-source and common-gate to boost output resistance and gain, at the cost of headroom and a non-dominant pole.\n\nFor a two-stage amplifier the **Miller effect** multiplies the bridging compensation capacitor C_C by (1 + A_2) at the input, creating the dominant pole and pushing the output pole higher, giving **pole splitting**. With Miller compensation the unity-gain frequency is approximately g_m1 / C_C and the **phase margin** is set by the non-dominant pole relative to that frequency; a **nulling resistor** or cascode compensation removes the right-half-plane zero that otherwise degrades stability. **Slew rate** is limited by the current available to charge C_C, roughly I_tail / C_C.\n\nDesign trade-offs include gain versus bandwidth, swing versus cascoding, and noise versus power. Fully differential operation with **common-mode feedback** suppresses supply and even-order distortion.\n\nExample: an ECG front-end for a rural clinic must amplify microvolt signals while rejecting 50 Hz mains interference, so a high-gain differential first stage with careful common-mode rejection and a buffered second stage is typical."
+  },
+  {
+   "title": "Noise, Distortion and Feedback",
+   "notes": "**Noise** in analog circuits comes from thermal, flicker (1/f) and shot mechanisms. Input-referred noise is found by dividing each output noise contribution by the gain from that source to the output, so early-stage gain suppresses later-stage noise. **Flicker noise** dominates at low frequency and is reduced by large gate area and chopping or auto-zeroing.\n\n**Distortion** arises from nonlinear device characteristics. For a weakly nonlinear amplifier, the third-order intercept and 1 dB compression point quantify large-signal behaviour, and **negative feedback** linearises the transfer by the loop gain factor (1 + A beta) while also widening bandwidth and lowering output impedance, at the risk of instability if phase margin is inadequate.\n\n**Differential circuits** cancel even-order distortion and common-mode noise, which is why balanced topologies dominate mixed-signal design. Careful layout, symmetric routing and guard rings manage substrate coupling.\n\nExample: a GSM or LTE receiver front end near Lagos must tolerate strong nearby transmitters; its low-noise amplifier is specified by noise figure, IIP3 and compression point so that weak wanted signals survive alongside blockers."
+  },
+  {
+   "title": "Switched-Capacitor Circuits, Data Converters and Clocking",
+   "notes": "**Switched-capacitor** circuits replace resistors with capacitors and switches, giving accurate time constants set by capacitor ratios and the clock frequency, which is ideal for CMOS integration. **Charge injection** and **clock feedthrough** from switches cause errors, mitigated by bottom-plate sampling, dummy switches and fully differential structures. Non-overlapping clocks prevent simultaneous conduction.\n\n**Sample-and-hold** circuits must meet aperture and settling requirements; **comparators** need low offset and metastability control. **ADCs** include flash (fast, low resolution), successive-approximation (power-efficient, medium resolution), pipeline (high speed and resolution with latency) and sigma-delta (high resolution via oversampling and noise shaping). **DACs** use resistor strings, charge scaling or current steering, with **DNL** and **INL** describing static linearity and **SNR**, **ENOB** and **SFDR** describing dynamic performance.\n\n**Clock generation** uses phase-locked loops with phase-frequency detectors, charge pumps, loop filters and voltage-controlled oscillators; **jitter** in the sampling clock directly limits converter SNR.\n\nExample: a successive-approximation ADC with capacitor-based DAC is popular in battery-powered medical devices in Africa because it scales with process and consumes little power at moderate sample rates."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A MOSFET is biased deeper into strong inversion. What happens to its transconductance efficiency g_m / I_D?",
+   "options": [
+    "It decreases because g_m grows more slowly than I_D",
+    "It becomes infinite at high overdrive",
+    "It stays constant regardless of inversion level",
+    "It increases because g_m rises with current"
+   ],
+   "answer": 0,
+   "why": "In weak inversion g_m / I_D is maximal and approaches a constant, while in strong inversion g_m rises only as the square root of current, so the ratio falls as overdrive increases."
+  },
+  {
+   "q": "Why is a start-up circuit needed in a self-biased or beta-multiplier bias generator?",
+   "options": [
+    "To lower the supply voltage requirement",
+    "To reduce flicker noise in the reference transistor",
+    "To force the circuit out of its stable zero-current state",
+    "To increase the output resistance of the mirror"
+   ],
+   "answer": 2,
+   "why": "Self-biased loops have a stable operating point at zero current, so a start-up network injects current to move the loop to its intended nonzero state."
+  },
+  {
+   "q": "In a two-stage amplifier using Miller compensation, what is the main purpose of the compensation capacitor?",
+   "options": [
+    "To split the poles and set a dominant pole for stable phase margin",
+    "To reduce the slew rate requirement",
+    "To cancel the input offset voltage",
+    "To increase the DC gain of the first stage"
+   ],
+   "answer": 0,
+   "why": "Miller multiplication moves the input pole lower and the output pole higher, giving pole splitting and adequate phase margin; it does not raise DC gain."
+  },
+  {
+   "q": "An amplifier has input-referred noise dominated by its second stage. What is the most effective standard remedy?",
+   "options": [
+    "Reduce the supply voltage",
+    "Remove the feedback loop",
+    "Decrease the first-stage device area",
+    "Increase the gain of the first stage"
+   ],
+   "answer": 3,
+   "why": "Referring later-stage noise to the input divides it by preceding gain, so raising first-stage gain suppresses the second stage's contribution."
+  },
+  {
+   "q": "Which property makes switched-capacitor filters attractive in CMOS processes?",
+   "options": [
+    "Their time constants depend on absolute resistor values",
+    "Their time constants depend on accurate capacitor ratios and the clock frequency",
+    "They eliminate the need for operational amplifiers",
+    "They require no clock signal at all"
+   ],
+   "answer": 1,
+   "why": "In switched-capacitor circuits the equivalent resistance is set by capacitance and clock rate, so time constants track capacitor ratios, which are well controlled in CMOS."
+  },
+  {
+   "q": "A sampling clock has large jitter. Which converter performance metric is most directly degraded?",
+   "options": [
+    "The output resistance of the comparator",
+    "Signal-to-noise ratio for high-frequency input signals",
+    "DC gain error of the reference buffer",
+    "The capacitor mismatch of the DAC array"
+   ],
+   "answer": 1,
+   "why": "Clock jitter translates into sampling-time error whose voltage error grows with input slew rate, so SNR falls most for high-frequency inputs."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

@@ -1,0 +1,100 @@
+{
+ "code": "MSE-035",
+ "school": "ignou-in",
+ "title": "IoT Security",
+ "summary": "This course examines the security challenges introduced by connecting physical devices to networks, covering the architecture of IoT systems, the threat landscape, and the controls used to protect devices, data and services. It matters because IoT deployments in homes, industry, agriculture and public infrastructure expand the attack surface far beyond traditional computing, and security must be designed in rather than added later.",
+ "keyTopics": [
+  {
+   "title": "IoT Architecture and Security Requirements",
+   "notes": "IoT systems are usually described in layers: the **perception (device) layer** of sensors and actuators, the **network layer** that carries data (Wi-Fi, cellular, LoRaWAN, Zigbee), the **processing/middleware layer** that stores and analyses data, and the **application layer** that delivers services to users. Security requirements apply at every layer: **confidentiality** of sensed data, **integrity** so readings cannot be altered, **availability** so services keep running, **authentication** of devices and users, **authorisation** of actions, and **privacy** of the people the data describes.\n\nThe constraints that make IoT security hard are distinctive:\n\n- Devices are often **resource-constrained** — small processors, little memory and battery power, so strong cryptography may be impractical.\n- Many devices are **physically exposed** and can be captured or tampered with.\n- **Long lifetimes** mean devices may run for a decade with no easy patching.\n- **Heterogeneity** of vendors and protocols complicates uniform policy.\n\nA useful design principle is **security by design**: identity, secure boot, encrypted communication and update capability should be built into the device from the start. Example: a soil-moisture sensor network on a Nigerian farm must authenticate each sensor so a rogue node cannot inject false readings that trigger unnecessary irrigation."
+  },
+  {
+   "title": "IoT Threat Landscape and Attack Surface",
+   "notes": "IoT attacks target each layer. At the **device layer**, attackers exploit weak or default credentials, unpatched firmware, insecure debug interfaces and physical access. At the **network layer**, threats include eavesdropping, man-in-the-middle interception, replay of captured messages and denial-of-service. At the **application and cloud layer**, risks include insecure APIs, broken access control and data leakage.\n\nCommon attack categories:\n\n- **Botnets**: large numbers of compromised devices used to launch distributed denial-of-service attacks.\n- **Replay attacks**: a valid message is captured and resent; defences include timestamps and nonces.\n- **Man-in-the-middle**: the attacker relays or alters traffic between device and server; TLS with certificate validation mitigates it.\n- **Firmware attacks**: malicious or tampered firmware installed on a device; secure boot and signed updates defend against this.\n- **Physical/tampering attacks**: extracting keys or data from a captured device.\n\nA **threat model** identifies assets, adversaries and entry points before controls are chosen. Example: a smart electricity meter in an African city may be attacked by a customer wanting to under-report usage (integrity/tampering) or by a botnet recruiting it (availability), so the threat model must cover both."
+  },
+  {
+   "title": "Device Security: Identity, Secure Boot and Updates",
+   "notes": "Each IoT device needs a trustworthy **identity**, typically a cryptographic key or certificate stored in a **secure element** or **trusted platform module (TPM)** so it cannot easily be copied. Identity enables mutual authentication between device and server.\n\n**Secure boot** verifies the integrity of firmware using digital signatures before execution: the bootloader checks a signature with a stored public key and refuses to run unsigned or altered code. This blocks persistent firmware tampering.\n\n**Secure firmware updates** are essential because devices live for years. Updates should be **signed** by the vendor, delivered over an encrypted channel, and applied atomically with rollback protection so a failed update does not brick the device. **Over-the-air (OTA)** update mechanisms must themselves be authenticated, or they become an attack channel.\n\nOther device controls include disabling unused ports and debug interfaces, changing default passwords, least-privilege configuration, and tamper detection. Example: a Nigerian solar-home-system controller should verify signed firmware before applying an OTA update, so an attacker on the local network cannot push code that disables payment metering."
+  },
+  {
+   "title": "Network and Communication Security for IoT",
+   "notes": "IoT communication must provide **confidentiality, integrity and authentication** end to end. The standard tool is **TLS** (or **DTLS** for UDP-based protocols such as CoAP), which encrypts traffic and authenticates the server, and can authenticate the device with a client certificate. **Mutual authentication** ensures both ends prove identity.\n\nLightweight protocols need care. **MQTT** is widely used and supports TLS, but brokers must enforce authentication and topic-level authorisation so one device cannot subscribe to another's data. **CoAP** uses DTLS. Constrained devices may use **lightweight cryptography** suited to limited processing power.\n\nKey network controls:\n\n- **Segmentation**: place IoT devices on a separate network segment from critical systems so a compromised sensor cannot reach servers directly.\n- **Gateways**: aggregate and filter device traffic, terminating encryption and applying policy.\n- **Replay protection** using nonces or timestamps.\n- **Key management**: rotate keys and avoid hard-coded shared secrets across a product line.\n\nExample: in a smart-building deployment, putting CCTV cameras and access sensors on a segmented VLAN limits the damage if one camera is compromised."
+  },
+  {
+   "title": "Privacy, Governance and Secure IoT Operations",
+   "notes": "IoT data is often personal: energy use, location, health readings and movement patterns. **Privacy** requires **data minimisation** (collect only what is needed), purpose limitation, retention limits and **anonymisation or pseudonymisation** where possible. Devices must also protect data at rest with encryption, and dispose of it securely.\n\nGovernance covers the whole lifecycle: procurement that demands security requirements, asset inventories of every connected device, vulnerability monitoring, patch management, and decommissioning that revokes credentials. **Risk assessment** prioritises controls by likelihood and impact, since not every device can be hardened equally. **Incident response** plans should cover compromised devices, including isolation and credential revocation.\n\nCompliance frameworks and standards guide practice: **ISO/IEC 27001** for information security management, **NIST** IoT guidance, and privacy laws such as Nigeria's **Nigeria Data Protection Act**, which imposes duties on organisations handling personal data. Example: a health-monitoring wearable pilot in Lagos should collect only necessary vital signs, encrypt them in transit and at rest, and delete them once the purpose is served, with a clear plan for revoking a lost device's access."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which layer of a typical IoT architecture contains sensors and actuators?",
+   "options": [
+    "Processing/middleware layer",
+    "Network layer",
+    "Perception (device) layer",
+    "Application layer"
+   ],
+   "answer": 2,
+   "why": "Sensors and actuators sit at the perception or device layer, which interacts directly with the physical world."
+  },
+  {
+   "q": "Why is secure boot important on an IoT device?",
+   "options": [
+    "It increases the battery life of constrained devices",
+    "It verifies firmware signatures before execution, blocking tampered code",
+    "It encrypts all network traffic sent by the device",
+    "It automatically rotates the device's passwords"
+   ],
+   "answer": 1,
+   "why": "Secure boot checks a digital signature on firmware so unsigned or altered code cannot run, preventing persistent firmware tampering."
+  },
+  {
+   "q": "A captured message from a sensor is resent later to trigger an action. Which control best defends against this?",
+   "options": [
+    "Network segmentation",
+    "Nonces and timestamps",
+    "Pseudonymisation",
+    "Data minimisation"
+   ],
+   "answer": 1,
+   "why": "Nonces and timestamps let the receiver detect that a message is old or duplicated, defeating replay attacks."
+  },
+  {
+   "q": "Which protocol pairing is standard for securing UDP-based CoAP traffic?",
+   "options": [
+    "Plain HTTP",
+    "MQTT with no security",
+    "DTLS",
+    "TLS over TCP"
+   ],
+   "answer": 2,
+   "why": "CoAP runs over UDP, so DTLS, the datagram variant of TLS, is used to provide confidentiality and authentication."
+  },
+  {
+   "q": "Why should IoT devices be placed on a separate network segment from critical servers?",
+   "options": [
+    "To make firmware updates unnecessary",
+    "To limit the damage a compromised device can do by restricting reachability",
+    "To allow devices to share default passwords more easily",
+    "To reduce the electricity consumed by the devices"
+   ],
+   "answer": 1,
+   "why": "Segmentation restricts what a compromised device can reach, containing the impact of an attack."
+  },
+  {
+   "q": "Which practice best supports privacy when deploying a health-monitoring wearable?",
+   "options": [
+    "Retaining all data indefinitely for future analysis",
+    "Sharing raw personal data openly with all vendors",
+    "Collecting every possible sensor value in case it is useful",
+    "Applying data minimisation and deleting data once its purpose is served"
+   ],
+   "answer": 3,
+   "why": "Data minimisation and purpose-limited retention reduce exposure of personal data, which is a core privacy principle."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

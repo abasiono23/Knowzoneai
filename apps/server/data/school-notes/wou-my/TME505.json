@@ -1,0 +1,100 @@
+{
+ "code": "TME505",
+ "school": "wou-my",
+ "title": "Mechatronics System Design",
+ "summary": "This course covers the integrated design of mechatronic systems, where mechanical, electrical/electronic, control and software subsystems are combined into a single functioning product or machine. It develops a model-based, concurrent-engineering approach: requirements, sensors and actuators, dynamic modelling, control design, embedded implementation and system integration with verification. It matters because modern machines — from automated production lines and agricultural equipment to medical devices and consumer appliances — are mechatronic, and engineers must design the whole system rather than isolated parts.",
+ "keyTopics": [
+  {
+   "title": "Mechatronics Design Process and System Integration",
+   "notes": "Mechatronics is the synergistic integration of **mechanical systems, electronics, control engineering and software** to produce a smart, adaptable product. The key word is *synergistic*: the whole performs better than the sum of the parts, because functions are shared — for example, a mechanical spring replaced by software-controlled feedback.\n\nThe design process is **concurrent** rather than sequential. Requirements are captured first (functional, performance, cost, reliability, safety), then the system is decomposed into subsystems with defined interfaces. Design teams work in parallel and iterate: a control choice affects sensor choice, which affects power and packaging, which affects mechanics.\n\n**Model-based design** is central. A plant model (mechanical dynamics plus actuator and sensor behaviour) is built and simulated before hardware exists, so control strategies can be tested early. **Rapid prototyping** then validates the model on hardware, and hardware-in-the-loop testing checks the embedded controller against a simulated plant.\n\nExample: designing an automated cassava-peeling machine requires the mechanical peeling mechanism, motor drives, sensors for tuber size, and a controller — all designed together, because peeling force depends on the control loop and the sensor resolution.\n\nKey design drivers are cost, reliability, maintainability, power consumption and safety, assessed at system level."
+  },
+  {
+   "title": "Sensors, Actuators and Signal Conditioning",
+   "notes": "**Sensors** convert a physical variable into an electrical signal; **actuators** convert electrical energy into motion or force. Together they are the interface between the controller and the physical world.\n\nCommon sensors: potentiometers and encoders for position, Hall-effect sensors for speed, strain gauges for force, thermocouples and RTDs for temperature, and ultrasonic or optical sensors for proximity. Important specifications are **sensitivity** (output change per unit input), **range**, **resolution**, **linearity**, **hysteresis**, **accuracy vs precision**, and **bandwidth**.\n\n**Signal conditioning** prepares raw sensor outputs for the controller: amplification, filtering (to remove noise), impedance buffering, and conversion (for example, a Wheatstone bridge for strain gauges, or a voltage divider). Analogue-to-digital conversion then samples the signal; the sampling rate must satisfy the Nyquist criterion (at least twice the highest frequency of interest).\n\nActuators include DC and stepper motors, servomotors, solenoids, hydraulic and pneumatic cylinders, and piezoelectric devices. Motor selection considers torque, speed, inertia and duty cycle; a gearbox trades speed for torque.\n\nExample: a solar-powered irrigation valve controller in northern Nigeria uses a soil-moisture sensor, signal conditioning with filtering against electrical noise, and a solenoid valve actuator, with the controller deciding when to open the valve."
+  },
+  {
+   "title": "Dynamic Modelling of Mechatronic Systems",
+   "notes": "**Modelling** represents a real system mathematically so its behaviour can be predicted and controlled. Mechatronic systems are usually modelled as lumped-parameter systems using ordinary differential equations.\n\nMechanical translation: mass-spring-damper gives m*x'' + c*x' + k*x = F, where m is mass, c damping, k stiffness and F applied force. Rotation: J*theta'' + b*theta' + k_t*theta = T, with J inertia and T torque. These are second-order systems characterised by **natural frequency** omega_n = sqrt(k/m) and **damping ratio** zeta = c/(2*sqrt(k*m)).\n\nElectrical analogues: an RLC circuit obeys L*q'' + R*q' + q/C = V, which is mathematically identical to the mechanical case. This **analogy** lets the same analysis tools apply across domains.\n\n**Transfer functions** in the Laplace domain, G(s) = output(s)/input(s), describe input-output behaviour. For the mass-spring-damper, G(s) = 1/(m*s^2 + c*s + k). **State-space models** x' = A*x + B*u, y = C*x + D*u handle multi-input, multi-output systems and are convenient for control design and simulation.\n\nExample: modelling a robot arm joint as a rotational inertia driven by a motor torque with viscous friction, giving a second-order transfer function used to tune the position controller."
+  },
+  {
+   "title": "Control System Design for Mechatronics",
+   "notes": "**Control** makes the system output follow a desired reference despite disturbances and modelling error. **Open-loop** control applies a command without feedback; **closed-loop** control measures the output and corrects the error.\n\nA PID controller computes u = Kp*e + Ki*integral(e) + Kd*de/dt, where e is the error between reference and measured output. **Proportional** gain speeds response but leaves steady-state error; **integral** action removes steady-state error but can cause overshoot and windup; **derivative** action adds damping and reduces overshoot but amplifies noise. Tuning methods include Ziegler-Nichols rules and model-based tuning.\n\nKey performance measures: rise time, settling time, overshoot, steady-state error, and stability margins. Stability is assessed with the **Routh-Hurwitz criterion**, root locus, or Bode/Nyquist plots. A closed-loop system is stable if all poles of the closed-loop transfer function have negative real parts.\n\n**Digital control** implements the controller in software at a fixed sampling period; sampling introduces delay and requires attention to aliasing and quantisation.\n\nExample: a line-following mobile robot uses a PID loop on the position error from line sensors; the derivative term damps oscillation while the integral term corrects for a constant offset caused by uneven terrain."
+  },
+  {
+   "title": "Embedded Implementation, Interfacing and System Verification",
+   "notes": "The controller is realised on an **embedded system**: a microcontroller or digital signal processor with memory, input/output peripherals and a real-time operating system or bare-metal scheduler. Requirements are deterministic timing, low power and robustness.\n\n**Interfacing** connects sensors and actuators to the processor: analogue inputs via ADC, digital inputs/outputs, pulse-width modulation for motor speed, and communication buses such as UART, SPI, I2C and CAN. **PWM** controls average power to a motor or heater by varying duty cycle. Motor drivers (H-bridges) allow bidirectional drive; isolation and protection circuits guard against voltage spikes and back-EMF.\n\n**Real-time constraints** mean the control loop must complete within its sampling period. A common architecture is a periodic interrupt that reads sensors, computes the control law, and writes actuator outputs.\n\n**Verification and validation** confirm the system meets requirements: unit testing of subsystems, hardware-in-the-loop testing, and field testing. Reliability engineering considers failure modes, redundancy and fail-safe behaviour.\n\nExample: an automated grain-drying controller uses a microcontroller reading temperature and humidity sensors, driving a heater through PWM and a fan through a relay, with a watchdog timer to reset the system if software hangs — important where unattended operation is common."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes the meaning of 'synergistic integration' in mechatronics?",
+   "options": [
+    "Only the mechanical subsystem matters, because electronics are just add-ons.",
+    "The mechanical, electronic, control and software parts are designed separately and then simply bolted together.",
+    "Integration means using the most expensive components available in every subsystem.",
+    "The combined system achieves functions that the separate subsystems could not achieve alone, often by sharing functions between domains."
+   ],
+   "answer": 3,
+   "why": "Synergy means the whole performs better than the sum of parts, typically by moving functions between domains, such as replacing a mechanical cam with software control."
+  },
+  {
+   "q": "A strain-gauge sensor produces a very small voltage with high output impedance. Which signal-conditioning step is most directly needed before digitisation?",
+   "options": [
+    "Conversion to a current signal using a resistor divider only.",
+    "Amplification and impedance buffering, typically with an instrumentation amplifier.",
+    "Direct connection to a digital input pin of the microcontroller.",
+    "Down-sampling the signal to a lower rate."
+   ],
+   "answer": 1,
+   "why": "Small, high-impedance signals need amplification and buffering so the ADC can read them accurately without loading the sensor."
+  },
+  {
+   "q": "For a mass-spring-damper system with equation m*x'' + c*x' + k*x = F, what happens to the natural frequency if the mass is increased while stiffness stays constant?",
+   "options": [
+    "It decreases, because omega_n = sqrt(k/m).",
+    "It becomes zero immediately.",
+    "It stays exactly the same, because stiffness is unchanged.",
+    "It increases, because heavier systems vibrate faster."
+   ],
+   "answer": 0,
+   "why": "Natural frequency is the square root of stiffness divided by mass, so a larger mass with the same stiffness lowers the natural frequency."
+  },
+  {
+   "q": "In a PID controller, which term is primarily responsible for eliminating steady-state error?",
+   "options": [
+    "The integral term.",
+    "The derivative term.",
+    "The feedforward gain.",
+    "The proportional term."
+   ],
+   "answer": 0,
+   "why": "Integral action accumulates past error and drives it to zero at steady state, whereas proportional action alone typically leaves a residual error."
+  },
+  {
+   "q": "Why is pulse-width modulation (PWM) commonly used to drive a DC motor from a microcontroller?",
+   "options": [
+    "It varies the average voltage delivered to the motor by changing the duty cycle, allowing speed control with low power loss in the switch.",
+    "It converts the motor into a generator.",
+    "It changes the motor's physical winding resistance.",
+    "It eliminates the need for any motor driver circuit."
+   ],
+   "answer": 0,
+   "why": "PWM switches the supply rapidly; the duty cycle sets the average voltage and hence speed, while the switch itself dissipates little power."
+  },
+  {
+   "q": "A control loop must run every 1 ms on a microcontroller. Which design practice best ensures this real-time constraint is met?",
+   "options": [
+    "Increasing the sampling period whenever the processor is busy.",
+    "Using a periodic timer interrupt that reads sensors, computes the control law and writes outputs each period.",
+    "Running the control law in the main loop whenever convenient.",
+    "Relying on the operating system to schedule the loop at random times."
+   ],
+   "answer": 1,
+   "why": "A fixed-period timer interrupt gives deterministic, repeatable timing, which is essential for real-time control."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

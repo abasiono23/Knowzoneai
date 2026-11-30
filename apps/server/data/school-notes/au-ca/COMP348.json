@@ -1,0 +1,100 @@
+{
+ "code": "COMP348",
+ "school": "au-ca",
+ "title": "Network Programming in Java",
+ "summary": "COMP348 introduces network programming in Java: how applications communicate over TCP/IP using sockets, how to design concurrent servers, and how to handle streams, protocols and data encoding safely. It matters because almost every modern application — banking apps, chat services, payment systems, campus portals — depends on reliable client-server communication, and Java remains a mainstream language for building that layer.",
+ "keyTopics": [
+  {
+   "title": "Networking Fundamentals and the Java Networking Model",
+   "notes": "Network programming rests on a layered model. **TCP/IP** has four practical layers: link, internet (IP), transport (TCP/UDP) and application (HTTP, SMTP, DNS). IP delivers packets between hosts but gives no guarantees; **TCP** adds connection setup, ordering, retransmission and flow control, while **UDP** sends independent datagrams with no delivery guarantee but low overhead.\n\nEvery host is identified by an **IP address** plus a **port** (0–65535); ports below 1024 are conventionally privileged. A socket is one endpoint of a connection, identified by the pair (IP address, port).\n\nJava wraps this in `java.net`: `InetAddress` resolves names to addresses, `Socket`/`ServerSocket` handle TCP, and `DatagramSocket`/`DatagramPacket` handle UDP. Java's networking classes hide raw packet handling but not the underlying semantics — you still choose TCP or UDP and must handle blocking, timeouts and errors.\n\nExample: a Lagos-based fintech app resolving `api.example.ng` via `InetAddress.getByName()` and connecting to port 443 is doing DNS resolution, then a TCP handshake, before any HTTP bytes flow."
+  },
+  {
+   "title": "TCP Sockets: Clients and Servers",
+   "notes": "A TCP server creates a `ServerSocket` bound to a port and calls `accept()`, which **blocks** until a client connects and returns a new `Socket` for that connection. The client creates a `Socket(host, port)`, which performs the TCP three-way handshake. Both sides then read and write through **input and output streams**.\n\nKey points:\n- `accept()` returns a distinct socket per client, so one server can serve many clients.\n- Streams are byte-oriented; wrap them in `BufferedReader`/`PrintWriter` or `DataInputStream`/`DataOutputStream` for line or primitive data.\n- Always close sockets (try-with-resources) and flush buffered writers, or data may never leave the buffer.\n- Set timeouts with `setSoTimeout()` so a silent peer cannot block a thread forever.\n\nExample: a university results server in Abuja listens on port 5000; each student client connects, sends an ID line, and receives a results line. The server must read the request fully before replying, because TCP is a **byte stream**, not a message stream — message boundaries are the application's responsibility."
+  },
+  {
+   "title": "Concurrency in Network Servers",
+   "notes": "A single-threaded server handles one client at a time, so a slow client blocks everyone. Standard fixes:\n- **Thread-per-connection**: the accept loop hands each socket to a new `Thread` or an `ExecutorService` pool. Simple and correct, but unbounded threads are costly.\n- **Thread pool**: `Executors.newFixedThreadPool(n)` caps concurrency; excess connections queue.\n- **Non-blocking I/O (NIO)**: `Selector`, `SocketChannel` and buffers let one thread multiplex many connections, scaling better but complicating code.\n\nConcurrency brings **race conditions**: shared state such as a client list or score table must be guarded with `synchronized`, locks or concurrent collections. Also handle disconnects — a `read()` returning -1 or throwing `IOException` means the peer closed.\n\nExample: a chat server for a Nigerian campus radio station using a thread pool of 50, with a `ConcurrentHashMap` of online listeners, broadcasts each message to all registered clients while safely removing those that disconnect."
+  },
+  {
+   "title": "Application Protocols, Encoding and Framing",
+   "notes": "Because TCP is a byte stream, applications define their own **protocol**: the rules for message format and order. Two common framing strategies are **length-prefixed** messages (send an int length, then that many bytes) and **delimiter-based** messages (lines ending in newline).\n\nText protocols (HTTP, SMTP) are human-readable; binary protocols are compact but need agreed encoding. Java's `DataOutputStream.writeInt()` and `readInt()` give big-endian binary framing; `writeUTF()` prefixes a length automatically. Character data needs an explicit **charset** (UTF-8 recommended) — converting bytes to text with the platform default causes bugs across systems.\n\nProtocol design must consider: versioning, error replies, maximum message size (to prevent memory exhaustion) and request/response correlation.\n\nExample: a mobile-money gateway might send a 4-byte length followed by a UTF-8 JSON payload; the receiver reads exactly the declared number of bytes before parsing, avoiding the classic bug of assuming one `read()` returns a whole message."
+  },
+  {
+   "title": "UDP, URLs, HTTP Clients and Robust Error Handling",
+   "notes": "**UDP** sockets (`DatagramSocket`) send self-contained `DatagramPacket`s with no connection or ordering; they suit low-latency, loss-tolerant uses such as a campus network latency probe. Each packet carries source address and port, so replies are possible, but you must handle loss, duplication and reordering yourself.\n\nFor web services, Java offers `java.net.URL`/`URLConnection` and the modern `java.net.http.HttpClient`, which supports HTTP/1.1 and HTTP/2, timeouts and asynchronous requests. Always set **connect and read timeouts**, check status codes, and close response bodies.\n\nRobustness checklist:\n- Catch `UnknownHostException` (DNS failure), `ConnectException` (refused), `SocketTimeoutException`.\n- Use try-with-resources so sockets and streams close on every path.\n- Validate and bound incoming data; never trust lengths or counts from the network."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which transport protocol provides ordered, reliable delivery with connection setup and retransmission?",
+   "options": [
+    "DNS",
+    "UDP",
+    "IP",
+    "TCP"
+   ],
+   "answer": 3,
+   "why": "TCP adds connection setup, ordering, retransmission and flow control on top of IP, whereas UDP sends independent datagrams without delivery guarantees."
+  },
+  {
+   "q": "In a TCP server, what does a call to accept() do?",
+   "options": [
+    "Blocks until a client connects and returns a socket for that connection",
+    "Resolves a hostname to an IP address",
+    "Closes the server socket after one connection",
+    "Sends a reply to the most recent client"
+   ],
+   "answer": 0,
+   "why": "accept() blocks until a connection arrives and yields a new Socket representing that specific client connection, which the server then uses for I/O."
+  },
+  {
+   "q": "Why must a TCP application define its own message framing?",
+   "options": [
+    "Because TCP is a byte stream with no built-in message boundaries",
+    "Because TCP discards packets larger than 1024 bytes",
+    "Because Java sockets cannot send more than one byte at a time",
+    "Because TCP encrypts all bytes before delivery"
+   ],
+   "answer": 0,
+   "why": "TCP delivers an ordered stream of bytes without preserving application message boundaries, so the application must use length prefixes or delimiters to know where messages end."
+  },
+  {
+   "q": "A server uses a fixed thread pool of 50 for client connections. What happens when the 51st client connects while all 50 threads are busy?",
+   "options": [
+    "The new connection waits in a queue until a thread becomes free",
+    "The connection is silently dropped by the operating system",
+    "The server socket closes and rejects all future connections",
+    "The server automatically spawns an extra thread beyond the pool size"
+   ],
+   "answer": 0,
+   "why": "A fixed thread pool caps the number of running worker threads; additional tasks, here client connections, are queued until a thread is available."
+  },
+  {
+   "q": "Which Java class is used to send and receive connectionless datagrams?",
+   "options": [
+    "HttpClient",
+    "Socket",
+    "ServerSocket",
+    "DatagramSocket"
+   ],
+   "answer": 3,
+   "why": "DatagramSocket sends and receives UDP datagrams, while ServerSocket and Socket are for TCP and HttpClient is for HTTP requests."
+  },
+  {
+   "q": "A receiver reads a 4-byte length prefix and then reads exactly that many bytes before parsing. Which problem does this design avoid?",
+   "options": [
+    "Needing to set a socket timeout",
+    "Assuming a single read() call returns a complete message",
+    "Resolving the peer's hostname",
+    "Losing packets during transmission"
+   ],
+   "answer": 1,
+   "why": "TCP may deliver a message across several read() calls or bundle several messages together, so reading the declared length ensures the full message is assembled before parsing."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

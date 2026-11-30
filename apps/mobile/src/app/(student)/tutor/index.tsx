@@ -1,7 +1,8 @@
 import { PatrickHand_400Regular, useFonts } from '@expo-google-fonts/patrick-hand';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -31,7 +32,9 @@ const STARTERS = [
 export default function TutorLanding() {
   const { t } = useTranslation('tutor');
   const flip = useFlipStyle();
-  const { conversations, remaining, limit, createConversation, notes } = useTutor();
+  const { conversations, remaining, limit, createConversation, notes, refreshUsage } = useTutor();
+  // Questions asked elsewhere (a chat, a study room, another device) and a plan change show up on return.
+  useFocusEffect(useCallback(() => refreshUsage(), [refreshUsage]));
   const recent = [...conversations]
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
     .slice(0, 3);

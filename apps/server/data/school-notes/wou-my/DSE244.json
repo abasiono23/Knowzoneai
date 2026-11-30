@@ -1,0 +1,100 @@
+{
+ "code": "DSE244",
+ "school": "wou-my",
+ "title": "Reinforcement Learning",
+ "summary": "This course introduces the theory and practice of reinforcement learning: how an agent learns to make sequential decisions by interacting with an environment and receiving rewards. It covers Markov decision processes, dynamic programming, model-free prediction and control, function approximation, and policy search, with an emphasis on implementing and evaluating learning agents. These ideas matter because they underpin modern autonomous systems, robotics, recommendation, and control, and they give software engineers tools for building systems that improve from experience rather than from labelled data.",
+ "keyTopics": [
+  {
+   "title": "Foundations of Reinforcement Learning and Markov Decision Processes",
+   "notes": "Reinforcement learning (RL) is learning from interaction: an **agent** observes a **state**, takes an **action**, receives a **reward**, and moves to a new state. The goal is to learn a **policy** that maximises expected **return** (cumulative discounted reward). Unlike supervised learning, there are no labelled correct actions; the agent must explore and learn from delayed feedback.\n\nA **Markov decision process (MDP)** formalises this with states S, actions A, transition probabilities P(s'|s,a), rewards R, and discount factor gamma in [0,1). The **Markov property** says the future depends only on the current state, not the history. The **return** is G = R1 + gamma*R2 + gamma^2*R3 + ...; gamma controls how much future rewards count.\n\nPolicies can be **deterministic** (a = pi(s)) or **stochastic** (pi(a|s)). The **value function** V(s) is the expected return from s under a policy, and the **action-value function** Q(s,a) is the expected return after taking a in s then following the policy.\n\nExample: a delivery robot in Lagos choosing routes. States are locations, actions are moves, and rewards are positive for reaching a customer and negative for fuel or delay. Discounting makes near-term deliveries count more than distant ones."
+  },
+  {
+   "title": "Dynamic Programming and the Bellman Equations",
+   "notes": "The **Bellman expectation equation** expresses value recursively: V(s) = sum over a of pi(a|s) * sum over s' of P(s'|s,a) * [R(s,a,s') + gamma*V(s')]. The **Bellman optimality equation** uses the max over actions: V*(s) = max over a of sum over s' of P(s'|s,a) * [R + gamma*V*(s')]. These equations are the foundation of RL algorithms.\n\n**Dynamic programming (DP)** solves MDPs when the full model (transitions and rewards) is known. **Policy evaluation** computes V for a fixed policy by iterating the Bellman expectation equation. **Policy improvement** makes the policy greedy with respect to V. **Policy iteration** alternates evaluation and improvement until stable. **Value iteration** repeatedly applies the Bellman optimality operator and converges to V*.\n\nDP requires known dynamics and sweeps over all states, so it is mainly a conceptual and computational baseline. Its ideas — bootstrapping from estimated values and improving policies greedily — reappear in model-free methods.\n\nExample: a small grid warehouse where a robot must reach a packing station. With known transition probabilities (including slip), value iteration computes the best move from every cell."
+  },
+  {
+   "title": "Model-Free Prediction: Monte Carlo and Temporal-Difference Learning",
+   "notes": "When the model is unknown, the agent learns from experience. **Monte Carlo (MC)** methods estimate value by averaging the actual returns observed after visiting a state; they are unbiased but high variance and only update at the end of an episode. **Temporal-difference (TD)** learning updates estimates using other estimates (bootstrapping): V(s) <- V(s) + alpha * [r + gamma*V(s') - V(s)]. The term r + gamma*V(s') is the **TD target**, and the bracket is the **TD error**. TD has lower variance and learns online, at the cost of some bias.\n\n**TD(0)** updates after every step. **n-step TD** and **TD(lambda)** with eligibility traces interpolate between TD and MC. **SARSA** is the on-policy TD control method: Q(s,a) <- Q(s,a) + alpha*[r + gamma*Q(s',a') - Q(s,a)], where a' is the action actually taken by the current policy. **Q-learning** is off-policy: Q(s,a) <- Q(s,a) + alpha*[r + gamma*max over a' of Q(s',a') - Q(s,a)], learning the optimal action values regardless of exploration.\n\n**Exploration** is essential: epsilon-greedy or softmax policies balance trying new actions with exploiting known good ones. The **exploration-exploitation trade-off** is central to RL.\n\nExample: a mobile-money agent recommending top-up amounts learns from user responses; Q-learning can learn the best action per user state while still exploring."
+  },
+  {
+   "title": "Function Approximation and Deep Reinforcement Learning",
+   "notes": "Tabular methods store a value per state-action pair, which fails when states are large or continuous. **Function approximation** represents values with parameterised functions, such as linear models or neural networks: V(s) = w·phi(s), where phi(s) is a feature vector. Learning updates the weights w by **stochastic gradient descent** on the squared TD error.\n\n**Deep reinforcement learning** uses neural networks as function approximators. **DQN (Deep Q-Network)** stabilises Q-learning with two tricks: an **experience replay buffer** that breaks correlations between samples, and a **target network** that is updated slowly to reduce moving-target instability. DQN handles high-dimensional inputs such as images.\n\nThe **deadly triad** — function approximation, bootstrapping, and off-policy learning together — can cause divergence, which is why stabilisation techniques matter. **Policy gradient** methods instead parameterise the policy pi(a|s; theta) and update theta in the direction that increases expected return, using the **policy gradient theorem**; **REINFORCE** is the basic Monte Carlo policy gradient. **Actor-critic** methods combine a policy (actor) with a value function (critic) to reduce variance.\n\nExample: a drone inspecting power lines learns from camera images; a convolutional network approximates Q-values for steering actions."
+  },
+  {
+   "title": "Policy Optimisation, Exploration, and Evaluation",
+   "notes": "Beyond value-based methods, **policy-based** and **actor-critic** methods directly optimise the policy. **REINFORCE** uses sampled returns to estimate the gradient: theta <- theta + alpha * G * gradient of log pi(a|s; theta). **Actor-critic** replaces the sampled return with a learned **critic** value or advantage estimate, reducing variance. The **advantage** A(s,a) = Q(s,a) - V(s) measures how much better an action is than average.\n\n**Exploration** strategies include epsilon-greedy, optimistic initialisation, and **softmax/Boltzmann** action selection. **On-policy** methods (SARSA, REINFORCE) learn about the policy being followed; **off-policy** methods (Q-learning, DQN) can learn about a target policy while behaving differently, enabling replay.\n\n**Evaluation** of RL agents uses **learning curves** (episode return over time), **sample efficiency**, and **stability**. Because RL is stochastic, results should be averaged over multiple seeds with confidence intervals. **Hyperparameters** such as learning rate alpha, discount gamma, and exploration rate strongly affect performance.\n\nPractical issues include **reward design** (sparse vs dense rewards), **credit assignment**, and **safety** in real-world deployment. A well-designed reward must align with the true objective; poorly specified rewards lead to unintended behaviour.\n\nExample: a traffic-signal controller in Abuja learns phase timings to reduce waiting time; reward is negative average delay, and evaluation compares learning curves against a fixed-time baseline over many simulated days."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In an MDP, what does the discount factor gamma control?",
+   "options": [
+    "How much future rewards are weighted relative to immediate rewards",
+    "The number of states in the environment",
+    "The probability of taking a random action",
+    "The learning rate of the value update"
+   ],
+   "answer": 0,
+   "why": "Gamma in [0,1) scales future rewards, so smaller values make the agent more short-sighted. It does not set state counts, learning rate, or exploration probability."
+  },
+  {
+   "q": "Which statement best describes the difference between Monte Carlo and TD(0) prediction?",
+   "options": [
+    "Monte Carlo uses actual returns and updates at episode end, while TD bootstraps and updates every step",
+    "Monte Carlo always has lower variance than TD",
+    "TD requires a known model, while Monte Carlo does not",
+    "Monte Carlo bootstraps from estimates, while TD waits for episode end"
+   ],
+   "answer": 0,
+   "why": "Monte Carlo averages complete returns and is unbiased but high variance; TD uses r + gamma*V(s') and updates online, trading bias for lower variance."
+  },
+  {
+   "q": "SARSA and Q-learning differ mainly in that:",
+   "options": [
+    "SARSA requires a neural network",
+    "SARSA uses the action actually taken by the behaviour policy, while Q-learning uses the maximum over next actions",
+    "Q-learning cannot use epsilon-greedy exploration",
+    "SARSA is off-policy and Q-learning is on-policy"
+   ],
+   "answer": 1,
+   "why": "SARSA's target uses Q(s',a') for the action taken, making it on-policy; Q-learning's target uses max over a' Q(s',a'), making it off-policy."
+  },
+  {
+   "q": "Why does DQN use an experience replay buffer?",
+   "options": [
+    "To guarantee convergence to the optimal policy",
+    "To increase the discount factor automatically",
+    "To remove the need for exploration",
+    "To break correlations between consecutive samples and reuse past experience"
+   ],
+   "answer": 3,
+   "why": "Replay stores transitions and samples them randomly, reducing correlation and improving sample reuse. It does not guarantee convergence or eliminate exploration."
+  },
+  {
+   "q": "A robot receives reward +10 at the goal and -1 per step elsewhere. With gamma = 0.9, which behaviour is encouraged?",
+   "options": [
+    "Wandering indefinitely to collect step penalties",
+    "Taking only random actions",
+    "Reaching the goal in fewer steps to preserve discounted return",
+    "Ignoring the goal because rewards are delayed"
+   ],
+   "answer": 2,
+   "why": "Negative step rewards plus discounting make longer paths costlier, so reaching the goal quickly maximises return. Wandering or randomness reduces return."
+  },
+  {
+   "q": "In actor-critic methods, what is the role of the critic?",
+   "options": [
+    "To select exploratory actions randomly",
+    "To store all past transitions in a replay buffer",
+    "To set the discount factor",
+    "To estimate a value function and reduce the variance of policy gradient updates"
+   ],
+   "answer": 3,
+   "why": "The critic learns V or Q (often an advantage) to provide a lower-variance signal for updating the actor policy. It does not choose actions or set gamma."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

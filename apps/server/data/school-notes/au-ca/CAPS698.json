@@ -1,0 +1,100 @@
+{
+ "code": "CAPS698",
+ "school": "au-ca",
+ "title": "Simulation",
+ "summary": "CAPS698: Simulation is a graduate-level course on the design, implementation, and analysis of discrete-event and continuous simulation models used to study complex systems that cannot be solved analytically. It builds the modelling and statistical skills needed to represent real systems, run experiments, and draw defensible conclusions from simulated data. These skills matter because simulation is a standard decision-support tool in operations, health care, logistics, engineering, and policy, including in African and global contexts where systems are complex and data are limited.",
+ "keyTopics": [
+  {
+   "title": "Foundations and System Modelling",
+   "notes": "Simulation is the imitation of the operation of a real-world process or system over time to understand its behaviour or evaluate strategies. A **system** is a collection of entities interacting toward some purpose; a **model** is an abstraction that captures the features relevant to the question. Models are classified as **discrete** (state changes at countable event times), **continuous** (state changes continuously), or **mixed**.\n\nKey concepts:\n- **Entities** (items moving through the system), **attributes** (their properties), **events** (state changes), and **activities** (durations).\n- **State variables** describe the system at a point in time; the **event calendar** orders future events.\n- **Deterministic** models have no randomness; **stochastic** models use random variables to represent uncertainty.\n\nSimulation is chosen when analytical models are intractable, when randomness and interactions matter, or when experimentation on the real system is costly or unsafe. A concrete example is modelling a Lagos container terminal: trucks are entities, berths and gates are resources, and arrivals and service times are stochastic inputs. The model can test how many gates are needed to reduce queueing without building new infrastructure.\n\nA good model is fit for purpose: it is as simple as possible while answering the question, and its assumptions are explicit and justified."
+  },
+  {
+   "title": "Discrete-Event Simulation Mechanics",
+   "notes": "**Discrete-event simulation (DES)** advances time from one event to the next rather than in fixed steps. The core engine maintains a **future event list (FEL)** sorted by time; it repeatedly removes the earliest event, updates the system state, schedules new events, and advances the **simulation clock** to that event's time. This is the **next-event time advance** approach.\n\nTypical components:\n- **Clock** and **event list** (often a priority queue).\n- **Random-number generator** producing uniform values on (0,1), transformed into interarrival and service times.\n- **Statistical accumulators** recording queue lengths, waiting times, and utilisation.\n\nA classic example is a single-server queue: customers arrive, wait if the server is busy, are served, and leave. Events are arrival and departure; the model tracks number in system and waiting time. In a Nigerian bank branch, this structure models teller queues and helps decide staffing.\n\nCorrect event ordering matters: simultaneous events must be processed in a defined sequence, and scheduling a departure before its arrival would corrupt the model. Verification (does the code do what was intended?) and validation (does the model represent the real system?) are essential before using results."
+  },
+  {
+   "title": "Random Numbers and Input Modelling",
+   "notes": "Stochastic simulation depends on **random numbers**. A **pseudo-random number generator** produces a deterministic sequence that behaves statistically like independent uniform(0,1) values; a good generator has a long period, reproducibility, and passes statistical tests. The **seed** fixes the sequence, enabling replication.\n\n**Input modelling** fits probability distributions to observed data:\n- Choose candidate distributions (exponential for interarrival times, normal for measurement error, triangular for expert estimates).\n- Estimate parameters, then test **goodness of fit** (for example chi-square or Kolmogorov-Smirnov).\n- Check independence and stationarity; nonstationary arrivals need time-varying rates.\n\n**Random variate generation** converts uniform values into other distributions, e.g. the **inverse-transform method**: for exponential with rate lambda, X = -(1/lambda) ln(U).\n\nExample: arrival counts at a Nairobi clinic over weeks can be fitted to a Poisson process, giving exponential interarrival times; service times might fit a lognormal. Poor input models produce confident but wrong outputs, so fitting and validating inputs is as important as the simulation logic itself."
+  },
+  {
+   "title": "Output Analysis and Experiment Design",
+   "notes": "Simulation output is random, so results must be analysed statistically. Two regimes exist: **terminating** simulations (a defined end event, e.g. a shift) and **steady-state** simulations (long-run behaviour).\n\nKey ideas:\n- **Warm-up (transient) period**: early data may reflect initial conditions and are often discarded.\n- **Replications**: independent runs with different seeds give sample means and confidence intervals; the standard error of the mean is s/sqrt(n).\n- **Common random numbers**: using the same random streams across alternatives reduces variance when comparing designs.\n- **Batch means** handle autocorrelation within a single long run.\n\n**Experimental design** asks which factors to vary and how, using factorial or fractional-factorial designs to estimate main effects and interactions efficiently. For example, a study of a Kano grain depot might test three factors (number of loaders, truck arrival rate, storage policy) at two levels each, using replications to compare throughput with confidence intervals.\n\nReporting must include precision: a mean waiting time of 12 minutes with a 95% confidence interval of plus or minus 1.5 minutes is far more useful than a single number."
+  },
+  {
+   "title": "Verification, Validation and Applications",
+   "notes": "**Verification** asks whether the model is implemented correctly (debugging, structured walk-throughs, tracing, comparing with hand calculations). **Validation** asks whether the model is an adequate representation of the real system for its purpose, using face validity with experts, comparison with historical data, and sensitivity analysis.\n\n**Sensitivity analysis** tests how outputs respond to changes in inputs and assumptions; a robust conclusion holds across plausible assumptions. **Optimisation** can be coupled with simulation (e.g. ranking-and-selection or search over configurations) to find good designs.\n\nApplications span manufacturing, health care, transport, finance, and public policy. Example: a simulation of an Abuja emergency department can compare triage rules and bed capacity, using validated arrival and treatment-time distributions, then report waiting-time confidence intervals for each policy.\n\nEthical and practical points: models are simplifications, not predictions; results should be presented with assumptions and uncertainty, and stakeholders should be involved so the model answers the right question. Simulation supports decisions but does not replace judgement."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a discrete-event simulation, what does the future event list (FEL) contain?",
+   "options": [
+    "All past events used for validation",
+    "The final output statistics",
+    "Scheduled events ordered by their occurrence time",
+    "The random-number seed values"
+   ],
+   "answer": 2,
+   "why": "The FEL is a time-ordered priority queue of events that have been scheduled but not yet processed, and the clock advances to the earliest one."
+  },
+  {
+   "q": "Which method converts a uniform(0,1) random value U into an exponential variate with rate lambda?",
+   "options": [
+    "X = U squared divided by lambda",
+    "X = lambda times U",
+    "X = -(1/lambda) ln(U)",
+    "X = lambda plus U"
+   ],
+   "answer": 2,
+   "why": "The inverse-transform method for the exponential distribution gives X = -(1/lambda) ln(U), which yields the correct exponential distribution."
+  },
+  {
+   "q": "Why are independent replications with different seeds used in output analysis?",
+   "options": [
+    "To guarantee the model is valid",
+    "To remove the need for a warm-up period",
+    "To obtain sample means and confidence intervals from independent runs",
+    "To eliminate randomness from the simulation"
+   ],
+   "answer": 2,
+   "why": "Replications provide independent samples so that means, standard errors, and confidence intervals can be computed; they do not remove randomness or guarantee validity."
+  },
+  {
+   "q": "A simulation of a bank branch discards the first two hours of each run. What is this period called?",
+   "options": [
+    "The steady-state period",
+    "The warm-up or transient period",
+    "The validation period",
+    "The replication period"
+   ],
+   "answer": 1,
+   "why": "Early output influenced by initial conditions is the transient or warm-up period, which is commonly discarded before steady-state analysis."
+  },
+  {
+   "q": "What is the difference between verification and validation?",
+   "options": [
+    "Verification is only for continuous models; validation is only for discrete models",
+    "Verification checks real-system data; validation checks the code",
+    "Verification checks the model is built correctly; validation checks it represents the real system adequately",
+    "Verification removes bias; validation removes randomness"
+   ],
+   "answer": 2,
+   "why": "Verification concerns correct implementation, while validation concerns whether the model is an adequate representation of the real system for its purpose."
+  },
+  {
+   "q": "Using common random numbers when comparing two system designs primarily aims to:",
+   "options": [
+    "Increase the number of replications needed",
+    "Make the two designs identical",
+    "Reduce variance in the estimated difference between designs",
+    "Eliminate the warm-up period"
+   ],
+   "answer": 2,
+   "why": "Common random numbers induce positive correlation between paired runs, reducing the variance of the estimated difference and giving sharper comparisons."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

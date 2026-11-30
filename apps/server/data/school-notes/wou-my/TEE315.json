@@ -1,0 +1,100 @@
+{
+ "code": "TEE315",
+ "school": "wou-my",
+ "title": "VLSI Design",
+ "summary": "TEE315 introduces the design of Very Large Scale Integration (VLSI) systems, taking you from MOS transistor behaviour through CMOS circuit design, layout, and the digital design flow up to testing. It matters because nearly all modern electronics — phones, medical devices, automotive controllers — depend on chips designed with these methods, and the skills are directly usable in Africa's growing electronics and embedded-systems sector.",
+ "keyTopics": [
+  {
+   "title": "MOS Transistor Fundamentals and CMOS Inverter",
+   "notes": "VLSI design rests on the **MOSFET**, a voltage-controlled switch with four terminals: gate, source, drain and body. In an **nMOS** device, a positive gate-to-source voltage above the **threshold voltage Vt** inverts the channel under the gate and allows current to flow from drain to source; a **pMOS** device conducts when its gate is sufficiently below its source. The body (substrate) terminal is normally tied to the most negative supply for nMOS and the most positive for pMOS, which keeps the source–body and drain–body junctions reverse-biased.\n\nThe **CMOS inverter** pairs a pMOS pull-up with an nMOS pull-down. When the input is low, the pMOS is on and the nMOS off, so the output is pulled to VDD; when the input is high, the nMOS is on and the output is pulled to ground. Because one transistor is always off in steady state, the inverter draws almost no static current — the key reason CMOS dominates.\n\nKey ideas to hold on to:\n- **Noise margins** describe how much disturbance an input can tolerate before the output is misread; they come from the voltage-transfer characteristic.\n- **Propagation delay** is the time for the output to respond to an input change, and it grows with load capacitance and supply voltage reduction.\n- **Power** has a dynamic part proportional to C x VDD^2 x f and a small leakage part.\n\nExample: a designer sizing the pMOS wider than the nMOS (often about 2:1 to 3:1) balances the pull-up and pull-down strengths, because holes move more slowly than electrons in silicon."
+  },
+  {
+   "title": "CMOS Logic Design and Combinational Circuits",
+   "notes": "Digital VLSI builds logic from complementary networks. A **static CMOS gate** has a **pull-up network (PUN)** of pMOS transistors connecting the output to VDD and a **pull-down network (PDN)** of nMOS transistors connecting it to ground. The PDN implements the logic function directly (series = AND, parallel = OR), and the PUN is its exact dual, so exactly one network conducts for every input combination.\n\nFor example, a two-input **NAND gate** uses two series nMOS in the PDN and two parallel pMOS in the PUN. A **NOR gate** uses parallel nMOS and series pMOS. Series stacks increase resistance and slow the gate, which is why NAND structures are generally preferred over NOR in CMOS.\n\nImportant design considerations:\n- **Transistor sizing**: series-connected devices must be widened to keep the same drive strength as a single device.\n- **Fan-in and fan-out**: large fan-in raises delay and area; large fan-out loads the driving gate.\n- **Pass-transistor and transmission-gate** logic can reduce transistor count but suffer from threshold drops and need careful design.\n- **Stick diagrams** and **Euler paths** help plan layouts so that diffusion regions are shared and area is minimised.\n\nExample: a multiplexer built from transmission gates needs only a few transistors per input, which is attractive in datapath blocks such as adders and register files."
+  },
+  {
+   "title": "Sequential Logic, Timing and Clocking",
+   "notes": "Most VLSI systems need memory of past states, provided by **sequential logic**. The basic element is the **latch**, level-sensitive and transparent while its enable is active. Two latches in series with opposite enables form a **flip-flop**, which is edge-triggered and samples its input only at a clock edge. Flip-flops are preferred in synchronous design because they make timing analysis tractable.\n\nTiming correctness depends on setup and hold constraints:\n- **Setup time** is how long data must be stable before the clock edge.\n- **Hold time** is how long it must remain stable after the edge.\n- The **critical path** is the longest combinational delay between registers and sets the maximum clock frequency: Tclk >= t_setup + t_propagation + t_logic.\n\nOther essentials:\n- **Clock skew** is a difference in clock arrival times and eats into timing margins.\n- **Metastability** can occur if data changes too close to a clock edge; synchroniser flip-flops reduce its risk when crossing clock domains.\n- **Pipelining** inserts registers to shorten the critical path and raise throughput at the cost of latency and area.\n\nExample: a processor datapath split into fetch, decode and execute stages uses pipeline registers so each stage's logic delay, not the whole chain, limits clock speed."
+  },
+  {
+   "title": "Layout, Fabrication and Physical Design",
+   "notes": "A chip is built by **photolithography** and related processes on a silicon wafer: deposition, patterning, etching and doping create layers of diffusion, polysilicon, metals and contacts. **Layout** is the geometric drawing of these layers, governed by **design rules** (minimum widths, spacings and overlaps) that ensure the process can manufacture the circuit reliably.\n\nThe **lambda-based** rule system expresses dimensions in multiples of a scalable unit, making layouts portable between process generations. Key physical concepts:\n- **Transistor layout**: the gate crosses the diffusion region; shared diffusion between adjacent transistors reduces area.\n- **Stick diagrams** map a circuit to a topology before drawing exact geometry.\n- **Parasitic capacitance and resistance** in wires cause delay, crosstalk and IR drop; interconnect can dominate performance in deep-submicron designs.\n- **Floorplanning, placement and routing** are the physical-design steps that arrange blocks, place cells and connect them within area and timing budgets.\n\nExample: in a standard-cell row, cells of equal height are placed side by side and share power rails, so an automatic router can connect them with metal tracks above."
+  },
+  {
+   "title": "Design Flow, Verification and Testing",
+   "notes": "Modern VLSI design follows a structured flow: specification, architectural design, **register-transfer level (RTL)** coding in a hardware description language such as Verilog or VHDL, simulation, synthesis to a **gate-level netlist**, physical design, and sign-off. Each stage is verified before moving on, because fixing errors later is far more costly.\n\nVerification and test are distinct but related:\n- **Simulation and testbenches** check functional correctness against the specification.\n- **Formal verification** proves properties mathematically over all input sequences.\n- **Fault models** such as the stuck-at model represent manufacturing defects; **automatic test pattern generation (ATPG)** creates input vectors that expose them.\n- **Design for testability (DFT)** adds scan chains so internal registers can be controlled and observed during test.\n- **Built-in self-test (BIST)** embeds pattern generators and analysers on chip.\n\nKey trade-offs include area, speed, power and test coverage. A design that works in simulation but cannot be tested economically is not a good product.\n\nExample: a microcontroller shipped in large volumes uses scan-based testing at the factory; without it, detecting a single stuck-at fault deep inside the logic would require probing inaccessible nodes."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a CMOS inverter, why is static power consumption very low?",
+   "options": [
+    "The output capacitance discharges continuously",
+    "Both transistors are always conducting, so current is shared",
+    "One transistor is always off in steady state, blocking the path from VDD to ground",
+    "The pMOS transistor has a very high threshold voltage"
+   ],
+   "answer": 2,
+   "why": "In either steady input state one device is off, so no direct path exists between supply and ground, leaving only small leakage."
+  },
+  {
+   "q": "A two-input NAND gate in static CMOS has which pull-down network?",
+   "options": [
+    "Two nMOS transistors in series",
+    "Two pMOS transistors in series",
+    "Two nMOS transistors in parallel",
+    "One nMOS and one pMOS in parallel"
+   ],
+   "answer": 0,
+   "why": "The pull-down network implements the NAND function directly, and series nMOS gives the required AND-like conduction condition."
+  },
+  {
+   "q": "A synchronous circuit has a combinational logic delay of 4 ns, flip-flop setup time 0.5 ns and propagation delay 0.5 ns. What is the minimum clock period?",
+   "options": [
+    "5.5 ns",
+    "4.5 ns",
+    "4.0 ns",
+    "5.0 ns"
+   ],
+   "answer": 3,
+   "why": "The period must cover logic delay plus setup and propagation delay, giving 4 + 0.5 + 0.5 = 5 ns."
+  },
+  {
+   "q": "What is the main purpose of inserting pipeline registers in a datapath?",
+   "options": [
+    "To increase the supply voltage available to each stage",
+    "To shorten the critical path so a higher clock frequency can be used",
+    "To eliminate the need for setup and hold time checks",
+    "To reduce the number of transistors in the design"
+   ],
+   "answer": 1,
+   "why": "Registers break long combinational paths into shorter ones, so each stage's delay limits the clock rather than the whole chain."
+  },
+  {
+   "q": "Which statement about design rules in VLSI layout is correct?",
+   "options": [
+    "They set the clock frequency of the finished chip",
+    "They determine the number of metal layers the foundry will provide",
+    "They define the logic function of each standard cell",
+    "They specify minimum widths and spacings so the process can fabricate the circuit reliably"
+   ],
+   "answer": 3,
+   "why": "Design rules encode manufacturability constraints such as minimum dimensions and separations on each layer."
+  },
+  {
+   "q": "Why is design for testability, such as scan insertion, important in VLSI?",
+   "options": [
+    "It removes the need for simulation during design",
+    "It increases the clock frequency of the chip",
+    "It guarantees the chip will have zero defects",
+    "It allows internal registers to be controlled and observed so manufacturing defects can be detected"
+   ],
+   "answer": 3,
+   "why": "Scan chains give test equipment access to internal state, making fault detection practical; they do not eliminate defects or simulation."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

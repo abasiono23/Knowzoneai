@@ -1,0 +1,100 @@
+{
+ "code": "TMS202",
+ "school": "wou-my",
+ "title": "IoT Sensing Devices and Interfaces",
+ "summary": "This course introduces the sensing and interface layer of the Internet of Things: how physical quantities are converted into electrical signals, conditioned and digitised, and then transmitted through standard device interfaces to gateways and cloud services. It matters because reliable IoT systems depend less on the network and more on choosing, wiring and calibrating the right sensors and interfaces, a skill central to mechatronic system design.",
+ "keyTopics": [
+  {
+   "title": "Sensing Fundamentals and Sensor Characteristics",
+   "notes": "A **sensor** converts a physical quantity (temperature, light, pressure, motion, humidity) into an electrical signal; a **transducer** is the element that performs the conversion. Sensors are classified as **active** (they generate a signal themselves, e.g. a thermocouple producing a small voltage) or **passive** (they change a property such as resistance and need excitation, e.g. an RTD or photoresistor).\n\nKey specifications to read from any datasheet:\n- **Range** and **sensitivity** (change in output per unit of input, e.g. 10 mV per degree Celsius)\n- **Resolution** (smallest detectable change) and **accuracy** versus **precision**\n- **Linearity**, **hysteresis** and **drift** with time and temperature\n- **Response time** and **cross-sensitivity** to other quantities\n\nA **calibration** maps raw output to engineering units, usually with a two-point linear fit: y = mx + c, where m is the slope (sensitivity) and c the offset. Example: a soil-moisture probe used on an irrigated farm in Kano gives a voltage that must be calibrated against oven-dried soil samples, because raw readings drift with soil salinity and temperature. Choosing a sensor means matching these specifications to the measurement, not simply picking the cheapest part."
+  },
+  {
+   "title": "Signal Conditioning and Analogue-to-Digital Conversion",
+   "notes": "Raw sensor outputs are often tiny, noisy or impedance-mismatched, so **signal conditioning** prepares them for conversion. Typical stages are **amplification** (an instrumentation amplifier for a thermocouple's millivolt output), **filtering** (a low-pass RC or active filter to remove mains hum and high-frequency noise), **isolation** (protecting the microcontroller from high voltages) and **level shifting** to the ADC's input range.\n\nAn **ADC** samples the conditioned signal and quantises it. For an N-bit ADC with reference voltage Vref, the **resolution** is Vref / 2^N; a 12-bit ADC with Vref = 3.3 V resolves about 0.8 mV per step. **Sampling rate** must satisfy the **Nyquist criterion**: sample at more than twice the highest signal frequency, otherwise **aliasing** folds high frequencies into the measurement. **Quantisation error** is inherent and can be reduced with more bits or averaging.\n\nExample: a vibration sensor on a conveyor motor in a Malaysian factory outputs a small AC signal; it is amplified, low-pass filtered, then sampled by a 12-bit ADC at several kilohertz so that bearing faults appear in the digital record rather than being lost to aliasing."
+  },
+  {
+   "title": "Microcontroller Interfacing: GPIO, ADC and Serial Buses",
+   "notes": "A **microcontroller** (or a single-board computer) reads sensors through its **interfaces**. **GPIO** pins handle digital inputs and outputs: a push-button or PIR motion detector gives a high/low level, while an LED or relay is driven as an output, with pull-up or pull-down resistors to define idle states.\n\nFor digital sensors, standard **serial buses** are used:\n- **I2C**: two wires (SDA, SCL), addresses multiple devices on one bus, good for short-range sensors such as a temperature/humidity chip.\n- **SPI**: four wires (MOSI, MISO, SCK, CS), faster and full-duplex, used for displays and fast sensors.\n- **UART**: asynchronous point-to-point, common for GPS modules and radio links.\n\nInterfacing also means respecting **logic levels** (a 5 V sensor must not feed a 3.3 V pin directly) and **timing**. Example: an environmental node in a Lagos office uses I2C to read a temperature/humidity sensor and an SPI bus to drive a small display, while a GPIO pin triggers an alarm buzzer when a threshold is crossed."
+  },
+  {
+   "title": "Actuators, Displays and Human-Machine Interfaces",
+   "notes": "IoT nodes do not only sense; they act and inform. **Actuators** convert electrical commands into physical action: relays and **MOSFET** switches for loads, DC and stepper motors for motion, and servos for positioning. Because a microcontroller pin cannot supply motor current, a **driver stage** (relay module, H-bridge or motor driver IC) and a **flyback diode** for inductive loads are standard practice.\n\n**Human-machine interfaces** include LEDs, buzzers, LCD and OLED displays, and touch panels. Displays are usually driven over I2C or SPI to save pins. **PWM** (pulse-width modulation) is used to dim LEDs or vary motor speed by changing the duty cycle.\n\nDesign concerns are **power budget** and **safety**: a battery-powered node must switch actuators off when idle, and mains-powered loads need isolation. Example: a smart irrigation controller in Kaduna reads soil moisture, opens a solenoid valve through a relay, and shows status on a small OLED display, with the microcontroller never driving the valve directly."
+  },
+  {
+   "title": "IoT Communication Interfaces and Edge Integration",
+   "notes": "Sensing data becomes useful when it reaches a gateway or cloud. Short-range **wireless interfaces** include **Wi-Fi** (high data rate, high power), **Bluetooth Low Energy** (low power, phone pairing) and **Zigbee/Thread** (low-power mesh). Long-range options include **LoRa** (long range, very low data rate, suited to rural coverage) and cellular **NB-IoT/LTE-M**. Wired options include Ethernet and industrial buses such as **Modbus** and **CAN**.\n\nThe choice balances **range, data rate, power and cost**. A **gateway** aggregates node data, may run **edge processing** (filtering, thresholding, averaging) to cut traffic, and forwards it using protocols such as **MQTT** or **HTTP** to a cloud platform. **Power management** (sleep modes, duty cycling) extends battery life, which is critical where mains power is unreliable.\n\nExample: soil-moisture and weather nodes on a farm near Ibadan send readings over LoRa to a gateway that averages them and publishes to a cloud dashboard, allowing irrigation decisions without a cellular subscription per node."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A thermocouple that produces its own small voltage from a temperature difference is best described as which type of sensor?",
+   "options": [
+    "Digital, because its output is already a binary code",
+    "Passive, because it changes resistance with temperature",
+    "Active, because it generates an electrical signal itself",
+    "Differential, because it needs an external excitation current"
+   ],
+   "answer": 2,
+   "why": "An active sensor generates an electrical signal directly from the measured quantity, as a thermocouple does. Passive sensors change a property such as resistance and require excitation."
+  },
+  {
+   "q": "A 10-bit ADC has a reference voltage of 5 V. What is its approximate resolution per step?",
+   "options": [
+    "About 4.9 mV",
+    "About 0.5 mV",
+    "About 50 mV",
+    "About 500 mV"
+   ],
+   "answer": 0,
+   "why": "Resolution equals Vref divided by 2^N, so 5 V / 1024 is roughly 4.9 mV per step. The other figures come from using the wrong number of bits or a decimal instead of binary division."
+  },
+  {
+   "q": "Why must a signal be sampled at more than twice its highest frequency component?",
+   "options": [
+    "To satisfy the Nyquist criterion and avoid aliasing",
+    "To increase the sensitivity of the sensor",
+    "To remove the need for signal amplification",
+    "To reduce the quantisation error of the ADC"
+   ],
+   "answer": 0,
+   "why": "The Nyquist criterion requires sampling above twice the highest frequency so that high frequencies are not folded down into the measured band as aliasing. More bits, not faster sampling, reduce quantisation error."
+  },
+  {
+   "q": "Which serial bus uses two wires, SDA and SCL, and allows several addressed devices on the same bus?",
+   "options": [
+    "UART",
+    "CAN",
+    "I2C",
+    "SPI"
+   ],
+   "answer": 2,
+   "why": "I2C uses the two lines SDA and SCL and addresses multiple devices on one bus. SPI uses four lines with chip-select, UART is point-to-point, and CAN is a differential industrial bus."
+  },
+  {
+   "q": "A microcontroller pin cannot supply the current needed by a DC motor. What is the standard solution?",
+   "options": [
+    "Use a driver stage such as an H-bridge with a separate supply",
+    "Replace the motor with a higher-resistance model",
+    "Connect the motor directly and increase the PWM duty cycle",
+    "Add a pull-up resistor between the pin and the motor"
+   ],
+   "answer": 0,
+   "why": "A driver stage such as an H-bridge supplies the motor current from a separate supply while the microcontroller only provides the control signal. Direct connection or a pull-up resistor cannot deliver the required current."
+  },
+  {
+   "q": "A farm needs low-power nodes spread over several kilometres with only small amounts of data. Which communication interface fits best?",
+   "options": [
+    "Ethernet, because it is the most reliable wired option",
+    "Wi-Fi, because it offers the highest data rate",
+    "LoRa, because it gives long range at very low data rate and power",
+    "Bluetooth Low Energy, because it pairs easily with phones"
+   ],
+   "answer": 2,
+   "why": "LoRa is designed for long-range, low-power links carrying small payloads, which suits scattered rural nodes. Wi-Fi and Bluetooth have short range, and Ethernet requires cabling."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

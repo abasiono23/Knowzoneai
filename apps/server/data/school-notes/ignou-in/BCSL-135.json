@@ -1,0 +1,100 @@
+{
+ "code": "BCSL-135",
+ "school": "ignou-in",
+ "title": "DBMS and C++ Lab",
+ "summary": "This lab course pairs practical database work with C++ programming, so students learn to design and query relational databases while building the C++ skills needed to write and test small programs. It matters because most real software stores data in tables, and being able to model data, write SQL, and connect that logic to a compiled program is a core skill for application developers.",
+ "keyTopics": [
+  {
+   "title": "Relational database concepts and schema design",
+   "notes": "A **relational database** stores data in **tables** (relations) made of **rows** (tuples) and **columns** (attributes). Each column has a **domain** (its allowed data type), and a **primary key** uniquely identifies each row. A **foreign key** is a column that references a primary key in another table, enforcing **referential integrity**.\n\nGood schema design avoids **redundancy** and **anomalies** (insert, update and delete problems). **Normalisation** organises columns into tables so each fact is stored once: first normal form requires atomic values, second removes partial dependencies on part of a composite key, and third removes transitive dependencies on non-key columns.\n\nExample: a Lagos bookstore might keep one `Customers` table (customer_id as primary key) and one `Orders` table whose customer_id is a foreign key, instead of repeating the customer's address on every order row. That removes update anomalies: changing an address means editing one row, not hundreds.\n\nA **DBMS** (database management system) is the software that stores tables, enforces keys and constraints, and processes queries, typically allowing many users to share the same data safely."
+  },
+  {
+   "title": "SQL data definition and data manipulation",
+   "notes": "**SQL** (Structured Query Language) has two main halves. **DDL** (data definition language) creates and changes structures: CREATE TABLE, ALTER TABLE, DROP TABLE. **DML** (data manipulation language) works on the data: INSERT, UPDATE, DELETE, SELECT.\n\nA typical definition names columns, types and constraints:\n\n- CREATE TABLE Student (roll_no INT PRIMARY KEY, name VARCHAR(50) NOT NULL, marks INT);\n- INSERT INTO Student VALUES (101, 'Amara', 78);\n- UPDATE Student SET marks = 85 WHERE roll_no = 101;\n- DELETE FROM Student WHERE marks < 40;\n\nConstraints such as **PRIMARY KEY**, **FOREIGN KEY**, **NOT NULL**, **UNIQUE** and **CHECK** let the DBMS reject invalid data, so correctness is enforced by the database rather than only by the program.\n\nA concrete use: a Nairobi school records each student once in Student and each subject score in a Marks table linked by roll_no, so a corrected score is a single UPDATE rather than a rewrite of a whole file."
+  },
+  {
+   "title": "Querying with SELECT, joins and aggregation",
+   "notes": "The **SELECT** statement retrieves data. Its logical order is FROM (tables), WHERE (row filter), GROUP BY (grouping), HAVING (group filter), SELECT (columns), ORDER BY (sorting).\n\n- SELECT name, marks FROM Student WHERE marks >= 60 ORDER BY marks DESC;\n- **Aggregate functions** summarise groups: COUNT, SUM, AVG, MIN, MAX.\n- SELECT dept, AVG(marks) FROM Student GROUP BY dept HAVING AVG(marks) > 70;\n\nA **join** combines rows from two tables on a matching condition. An **inner join** keeps only matching rows; a **left outer join** keeps all rows of the left table and fills NULL where no match exists.\n\n- SELECT s.name, m.subject FROM Student s INNER JOIN Marks m ON s.roll_no = m.roll_no;\n\nExample: an Accra exam office joins Students to Marks to print each candidate's subjects, then uses GROUP BY to compute each candidate's average. WHERE filters individual rows before grouping; HAVING filters the groups afterwards, which is a common source of errors."
+  },
+  {
+   "title": "C++ basics: data types, control flow and functions",
+   "notes": "A C++ program is a set of **functions**; execution starts at `main`. **Variables** have a declared type, such as int, float, double, char and bool, and must be declared before use. Input and output use `cin` and `cout` with the operators `>>` and `<<`.\n\n**Control flow** uses if/else for decisions, switch for multi-way choices on integers or characters, and for, while and do-while loops for repetition. A for loop has three parts: initialisation, condition and update.\n\n**Functions** group reusable logic with a return type, a name and parameters, for example `int square(int n) { return n * n; }`. **Arrays** hold a fixed number of elements of one type, indexed from 0, so an array of size 5 has valid indices 0 to 4. **Pointers** store addresses; `&x` gives the address of x and `*p` accesses the value pointed to.\n\nExample: a program that reads a list of student marks into an array, loops to total them, and calls a function to compute the average demonstrates variables, loops, arrays and functions together."
+  },
+  {
+   "title": "Object-oriented C++ and file/database interaction",
+   "notes": "**Classes** bundle data (**data members**) with the functions that operate on it (**member functions**). An **object** is an instance of a class. **Encapsulation** keeps members private and exposes a controlled interface through public functions. A **constructor** initialises an object when it is created.\n\n- class Account { private: double balance; public: Account(double b) { balance = b; } void deposit(double a) { balance += a; } };\n\n**Inheritance** lets a derived class reuse a base class, and **function overloading** allows several functions with the same name but different parameters.\n\n**File handling** uses streams: `ofstream` writes, `ifstream` reads, and `fstream` does both. Open a file, check it opened, then read or write and close it. This matters because a program can persist records between runs without a full DBMS.\n\nExample: a small C++ program can write student records to a text file, read them back into an array, and print a report. In a lab setting, such a program may also send SQL statements to a database through a library, showing how application code and a DBMS cooperate."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which key uniquely identifies each row of a table?",
+   "options": [
+    "Candidate domain",
+    "Foreign key",
+    "Primary key",
+    "Check constraint"
+   ],
+   "answer": 2,
+   "why": "A primary key is the column or set of columns that uniquely identifies each row; a foreign key instead references a key in another table."
+  },
+  {
+   "q": "A table stores a customer's address on every order row. Changing the address requires editing many rows. Which problem does this illustrate?",
+   "options": [
+    "A missing aggregate function",
+    "An update anomaly caused by redundancy",
+    "A violation of referential integrity",
+    "A syntax error in SQL"
+   ],
+   "answer": 1,
+   "why": "Repeating the same fact in many rows is redundancy, and updating it in many places risks inconsistency, which is an update anomaly."
+  },
+  {
+   "q": "Which clause filters groups after aggregation?",
+   "options": [
+    "ORDER BY",
+    "FROM",
+    "HAVING",
+    "WHERE"
+   ],
+   "answer": 2,
+   "why": "HAVING applies conditions to groups produced by GROUP BY, while WHERE filters individual rows before grouping."
+  },
+  {
+   "q": "What does an inner join return?",
+   "options": [
+    "All rows of the left table with NULLs where unmatched",
+    "Every row of both tables regardless of matching",
+    "Only rows of the right table",
+    "Only rows that satisfy the join condition in both tables"
+   ],
+   "answer": 3,
+   "why": "An inner join keeps only combinations of rows that satisfy the join condition; unmatched left rows appear only in an outer join."
+  },
+  {
+   "q": "In C++, what is the valid index range of an array declared as int a[5]?",
+   "options": [
+    "0 to 4",
+    "1 to 4",
+    "0 to 5",
+    "1 to 5"
+   ],
+   "answer": 0,
+   "why": "C++ arrays are zero-indexed, so an array of five elements has indices 0 through 4."
+  },
+  {
+   "q": "Which stream class is normally used to write data to a file in C++?",
+   "options": [
+    "ofstream",
+    "stringstream",
+    "ifstream",
+    "iostream"
+   ],
+   "answer": 0,
+   "why": "ofstream is the output file stream used for writing; ifstream is for reading and iostream is for console input and output."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

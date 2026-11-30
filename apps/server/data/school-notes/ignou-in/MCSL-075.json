@@ -1,0 +1,100 @@
+{
+ "code": "MCSL-075",
+ "school": "ignou-in",
+ "title": "Big Data Analytics Lab",
+ "summary": "MCSL-075 is the practical laboratory companion to big data analytics theory, giving learners hands-on experience with the Hadoop ecosystem and distributed data processing. Students set up and use tools such as HDFS, MapReduce, Hive, Pig and Spark to store, transform and analyse large datasets, and they practise the workflow of loading data, writing jobs, running queries and interpreting results. The lab matters because big data skills are learned by doing: it builds the practical fluency needed to turn large, messy datasets into useful insight.",
+ "keyTopics": [
+  {
+   "title": "Hadoop and the Hadoop Distributed File System (HDFS)",
+   "notes": "**Hadoop** is an open-source framework for storing and processing very large datasets across a cluster of commodity machines. Its storage layer is **HDFS**, which splits files into large **blocks** (typically 128 MB) and stores several **replicas** of each block on different nodes. A **NameNode** keeps the metadata (which blocks live where), while **DataNodes** hold the actual blocks and serve read/write requests.\n\nWhy this design matters:\n- **Fault tolerance:** if a node fails, another replica is read, and the system re-replicates lost blocks.\n- **Throughput over latency:** large sequential reads suit batch analytics better than small random access.\n- **Scale-out:** adding machines adds capacity, rather than buying a bigger server.\n\nTypical lab workflow: format the file system, start the daemons, then use commands such as `hdfs dfs -mkdir /data`, `hdfs dfs -put sales.csv /data` and `hdfs dfs -cat /data/sales.csv` to move and inspect files. A concrete example: a Nigerian telecom operator loads call detail records for millions of subscribers into HDFS so that later MapReduce or Spark jobs can compute usage patterns without a single machine becoming the bottleneck."
+  },
+  {
+   "title": "MapReduce programming model",
+   "notes": "**MapReduce** is a programming model for processing data in parallel. A job has three stages: **map**, which processes each input record and emits intermediate key-value pairs; **shuffle and sort**, which groups all values sharing a key; and **reduce**, which aggregates each group into a final result.\n\nExample: to count word frequencies, the mapper emits (word, 1) for every word, the framework groups all 1s by word, and the reducer sums them to give (word, total). The programmer writes only map and reduce logic; the framework handles partitioning, sorting, data movement and fault recovery.\n\nKey ideas to remember:\n- Computation moves to the data, so each node processes its local blocks.\n- **Combiners** run a mini-reduce on the map side to cut network traffic.\n- The number of reducers controls output partitioning and parallelism.\n- Jobs are naturally batch-oriented and tolerate slow or failed nodes by re-running tasks.\n\nIn practice, MapReduce jobs are packaged and submitted to the cluster, and their progress and counters are monitored. A concrete use: an African e-commerce platform could run a MapReduce job over order logs to compute total sales per region, with the region as the key and order value as the value."
+  },
+  {
+   "title": "Hive and Pig: SQL-like and dataflow processing",
+   "notes": "**Apache Hive** gives a SQL-like interface over data stored in HDFS. Tables are defined with a schema and a storage format, and queries written in **HiveQL** are compiled into execution jobs. Hive suits analysts comfortable with SQL and is designed for large batch queries, not low-latency transactions.\n\nCore Hive concepts:\n- **Managed vs external tables:** managed tables own their data; external tables point at existing HDFS paths.\n- **Partitioning** splits a table by a column value (for example, by year or country), so queries scan less data.\n- **Bucketing** hashes rows into fixed files to speed joins.\n\n**Apache Pig** offers a dataflow language, **Pig Latin**, where you write a sequence of transformations: LOAD, FILTER, GROUP, FOREACH, JOIN, STORE. It is more procedural than SQL and useful for messy, multi-step cleaning pipelines.\n\nExample: a Kenyan microfinance dataset of loan records can be loaded into a Hive partitioned table by year, then queried with GROUP BY to find default rates per branch; alternatively, a Pig script can filter invalid rows, join with customer data and store the cleaned result."
+  },
+  {
+   "title": "Apache Spark and resilient distributed datasets",
+   "notes": "**Apache Spark** is a fast, general engine for cluster computing. Its central abstraction is the **Resilient Distributed Dataset (RDD)**, an immutable, partitioned collection of records that can be processed in parallel. RDDs are **lazy**: transformations such as `map`, `filter` and `join` build a lineage graph, and only **actions** such as `count`, `collect` and `saveAsTextFile` trigger computation.\n\nWhy Spark is fast:\n- It keeps intermediate data in **memory** across operations instead of writing to disk between every step.\n- **Lineage** lets it rebuild lost partitions after a failure, giving fault tolerance without replication of every intermediate result.\n- The **DAG scheduler** optimises the whole pipeline before running it.\n\nHigher-level APIs sit on top: **Spark SQL** with DataFrames, **Spark Streaming** for micro-batch streams, and **MLlib** for machine learning. Example: a South African retailer reads point-of-sale logs into a DataFrame, filters to the current month, groups by store and sums revenue, then writes the result back to storage, all in one in-memory pipeline."
+  },
+  {
+   "title": "Data ingestion, transformation and analysis workflow",
+   "notes": "A big data lab job follows a repeatable pipeline: **ingest**, **clean and transform**, **analyse**, then **store and present** results.\n\n- **Ingestion:** move raw data from files, databases or streams into HDFS or a table. Formats matter: CSV is readable but slow; **Parquet** and **ORC** are columnar, compressed and much faster for analytics.\n- **Cleaning and transformation:** handle missing values, fix types, remove duplicates, normalise fields and derive new columns. This is usually the largest part of the work.\n- **Analysis:** run aggregations, joins, filtering and, where needed, machine learning over the prepared data.\n- **Storage and presentation:** write results in a compact format and expose them through dashboards or reports.\n\nA concrete example: a Ghanaian health NGO ingests clinic attendance records, cleans inconsistent district names, converts dates to a standard format, aggregates monthly visits per district, and stores the summary as Parquet for a dashboard. Good practice includes validating row counts before and after each step, keeping raw data untouched, and documenting each transformation so results can be reproduced."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In HDFS, what is the role of the NameNode?",
+   "options": [
+    "It stores the actual data blocks of every file",
+    "It compresses files before writing them to disk",
+    "It runs the reduce phase of MapReduce jobs",
+    "It keeps metadata about which blocks belong to which files and where they are stored"
+   ],
+   "answer": 3,
+   "why": "The NameNode holds metadata such as the file-to-block mapping and block locations, while DataNodes store the actual blocks."
+  },
+  {
+   "q": "A mapper emits (word, 1) for each word in a document. What does the reducer typically do in a word count job?",
+   "options": [
+    "Delete duplicate words from the input file",
+    "Sort the words alphabetically",
+    "Sum the counts for each word to produce the total frequency",
+    "Split each word into characters"
+   ],
+   "answer": 2,
+   "why": "After shuffle and sort groups values by key, the reducer aggregates the list of 1s for each word into a total count."
+  },
+  {
+   "q": "Why are RDD transformations in Spark described as lazy?",
+   "options": [
+    "They automatically convert all data to CSV",
+    "They build a lineage graph and only execute when an action is called",
+    "They only work on data stored in HDFS",
+    "They run immediately but discard their results"
+   ],
+   "answer": 1,
+   "why": "Transformations record the operations to perform, and computation is triggered only when an action such as count or collect is invoked."
+  },
+  {
+   "q": "Which Hive feature reduces the amount of data scanned by a query that filters on a column like year?",
+   "options": [
+    "Partitioning",
+    "Storing data as CSV",
+    "Bucketing",
+    "Using external tables"
+   ],
+   "answer": 0,
+   "why": "Partitioning organises data into separate directories by column value, so a query on that column can skip irrelevant partitions."
+  },
+  {
+   "q": "A team needs to process messy loan records through several cleaning steps and prefers a procedural dataflow language over SQL. Which tool fits best?",
+   "options": [
+    "Apache Pig with Pig Latin",
+    "The NameNode",
+    "HDFS",
+    "Hive with managed tables"
+   ],
+   "answer": 0,
+   "why": "Pig Latin expresses a sequence of transformations such as LOAD, FILTER, JOIN and STORE, which suits multi-step procedural cleaning better than SQL-style queries."
+  },
+  {
+   "q": "Why are columnar formats such as Parquet preferred over CSV for large analytical datasets?",
+   "options": [
+    "They store data as plain text for easy editing",
+    "They guarantee that no data cleaning is required",
+    "They compress well and let queries read only the needed columns",
+    "They remove the need for any file system"
+   ],
+   "answer": 2,
+   "why": "Columnar storage reads only relevant columns and compresses efficiently, which speeds up analytical queries compared with row-based text formats."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

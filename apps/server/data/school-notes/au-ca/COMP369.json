@@ -1,0 +1,89 @@
+{
+ "code": "COMP369",
+ "school": "au-ca",
+ "title": "Practical Game Programming",
+ "summary": "COMP369 teaches the practical craft of building playable games: how a real-time game loop works, how to represent and move objects in 2D and 3D space, how input and collisions are handled, and how game state, assets and simple AI are managed in code. It matters because these are the transferable engineering skills behind every game engine and interactive simulation, from mobile titles to training tools.",
+ "keyTopics": [
+  {
+   "title": "The Game Loop and Real-Time Execution",
+   "notes": "A game is a program that must respond continuously, so almost every game is built around a **game loop**: an endless cycle that processes input, updates the simulated world, and renders a frame. The loop runs as fast as the platform allows, and the time between iterations is the **frame time** (dt). Frame rate is its reciprocal: at 60 frames per second, dt is about 0.0167 s.\n\nTwo styles matter:\n\n- **Fixed timestep**: the update always advances by a constant dt (e.g. 1/60 s). Physics stays stable and reproducible, and leftover time is accumulated and consumed in whole steps.\n- **Variable timestep**: update uses the measured dt. Simple, but large dt values (after a stall) can make objects tunnel through walls or explode numerically.\n\nA common professional pattern is a fixed update for physics plus interpolation for rendering. Movement must be scaled by dt: position = position + velocity * dt, so speed is in units per second and behaviour is independent of frame rate.\n\nExample: a Lagos-built mobile runner game that moves an obstacle 300 pixels per second must add 300 * dt each frame; hard-coding 5 pixels per frame makes the game twice as fast on a 120 Hz phone."
+  },
+  {
+   "title": "Game Objects, Transforms and Scene Graphs",
+   "notes": "Most engines model a game world as a collection of **game objects** (entities) each carrying components such as a transform, a renderer, a collider and a script. This **component-based** design is preferred over deep inheritance trees because behaviour can be mixed and reused.\n\nThe **transform** stores position, rotation and scale. In 3D, rotations are usually held as **quaternions** to avoid **gimbal lock** and to interpolate smoothly; in 2D a single angle suffices. Transforms combine into matrices, and a child's world transform is parent world * local, which is why a **scene graph** lets a wheel rotate with a car automatically.\n\nKey operations:\n\n- **Local vs world space**: convert with the transform's matrix and its inverse.\n- **Hierarchy updates**: recompute world matrices after changing a parent.\n- **Interpolation**: lerp position and slerp rotation for smooth motion and camera follow.\n\nExample: in a Nairobi-built driving game, the camera is parented to the car's chassis offset, so it follows steering without extra code, while each wheel is a child that spins locally."
+  },
+  {
+   "title": "Input Handling and Player Control",
+   "notes": "Input turns player intent into game state. Raw events (key down, touch, mouse move, gamepad axis) arrive asynchronously, so engines usually buffer them and let the game poll a stable **input state** once per frame. This separates event timing from simulation timing.\n\nImportant distinctions:\n\n- **Continuous vs discrete input**: holding a key gives an axis value each frame; a jump is a one-shot event that must be consumed once.\n- **Dead zones and normalisation**: analog sticks drift, so small magnitudes are ignored, and diagonal movement is normalised so it is not faster than straight movement.\n- **Rebinding and accessibility**: actions are mapped to abstract commands (MoveForward, Fire) rather than raw keys.\n\nCharacter control typically converts input into a desired velocity or acceleration, then integrates it with dt and clamps to a maximum speed. Frame-rate-independent smoothing uses a factor like 1 - exp(-k * dt).\n\nExample: a touch-controlled puzzle game made for low-end Android phones in Accra maps a swipe to a direction command and ignores taps shorter than a threshold, preventing accidental moves."
+  },
+  {
+   "title": "Collision Detection and Response",
+   "notes": "**Collision detection** answers whether and where objects overlap; **collision response** decides what happens next. Broad-phase methods cheaply reject distant pairs using **bounding volumes** (AABB, spheres) or spatial partitioning such as a grid or quadtree. Narrow-phase then tests exact shapes: circle-circle, AABB-AABB, and polygon tests via the **separating axis theorem**.\n\nFor two circles, a collision occurs when distance between centres is less than the sum of radii; the **penetration depth** and **contact normal** drive the response. Continuous collision detection (swept tests) prevents fast objects from **tunnelling** through thin walls.\n\nResponses include:\n\n- **Resolution**: push objects apart along the normal.\n- **Bounce**: reflect velocity, v' = v - (1 + e)(v . n)n, where e is restitution.\n- **Triggers**: detect overlap without physical response (pickups, checkpoints).\n\nBroad-phase plus simple shapes keeps cost near linear in object count. Example: a football game for a West African tournament uses sphere colliders for the ball and capsules for players, with a grid to avoid testing every pair."
+  },
+  {
+   "title": "Game State, Assets and Simple AI",
+   "notes": "Beyond physics, a game needs structured **state management**: menus, playing, paused and game-over are separate states with their own update and render logic, often organised as a **state machine**. Persistent data (scores, unlocks) is saved separately from transient scene state.\n\n**Asset management** loads textures, audio and level data efficiently: asynchronous loading avoids stalls, reference counting or caches avoid duplicates, and atlases reduce draw calls. Memory is tight on mobile, so unloading unused scenes matters.\n\n**Game AI** at this level usually means simple, readable techniques:\n\n- **Finite state machines** for patrol, chase and attack behaviours.\n- **Steering behaviours** (seek, flee, arrive) that output forces combined with dt.\n- **Pathfinding** with A* on a grid or navmesh, using a heuristic such as Manhattan distance.\n\nExample: in a Kenyan safari-themed stealth game, an animal guard uses a state machine (patrol, investigate, chase), A* to route around rocks, and a seek steering force to close in on the player."
+  }
+ ],
+ "practice": [
+  {
+   "q": "A game runs at 120 frames per second. What is the approximate frame time dt used to scale movement?",
+   "options": [
+    "0.0333 s",
+    "0.0167 s",
+    "0.12 s",
+    "0.0083 s"
+   ],
+   "answer": 3,
+   "why": "Frame time is the reciprocal of frame rate, so 1/120 is about 0.0083 seconds."
+  },
+  {
+   "q": "Why do many engines use a fixed timestep for physics updates?",
+   "options": [
+    "It guarantees a higher frame rate on weak hardware",
+    "It keeps simulation stable and reproducible when frame times vary",
+    "It removes the need to render frames",
+    "It eliminates the need for collision detection"
+   ],
+   "answer": 1,
+   "why": "A constant dt prevents large or erratic steps that cause instability and makes results repeatable across machines."
+  },
+  {
+   "q": "A child object is attached to a moving parent in a scene graph. How is the child's world transform obtained?",
+   "options": [
+    "By multiplying the parent's world transform by the child's local transform",
+    "By adding the child's rotation to the parent's position",
+    "By inverting the child's local transform",
+    "By copying the parent's local transform"
+   ],
+   "answer": 0,
+   "why": "World transforms compose down the hierarchy as parent world times child local."
+  },
+  {
+   "q": "Why are quaternions often preferred over Euler angles for 3D rotation?",
+   "options": [
+    "They are the only format a GPU can render",
+    "They avoid gimbal lock and interpolate smoothly",
+    "They store fewer numbers than a single angle",
+    "They make collision detection unnecessary"
+   ],
+   "answer": 1,
+   "why": "Quaternions represent orientation without the gimbal lock of Euler angles and support smooth slerp interpolation."
+  },
+  {
+   "q": "Which technique best prevents a fast-moving bullet from tunnelling through a thin wall?",
+   "options": [
+    "Disabling broad-phase culling",
+    "Rendering the bullet as a larger sprite",
+    "Using a larger fixed timestep",
+    "Continuous collision detection with swept tests"
+   ],
+   "answer": 3,
+   "why": "Swept tests check the whole path travelled during a step, catching overlaps that discrete position checks miss."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

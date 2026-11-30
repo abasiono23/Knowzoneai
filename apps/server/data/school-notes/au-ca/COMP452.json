@@ -1,0 +1,100 @@
+{
+ "code": "COMP452",
+ "school": "au-ca",
+ "title": "Artificial Intelligence for Game Developers",
+ "summary": "COMP452 examines how artificial intelligence techniques are applied in the design and development of computer games, covering search, pathfinding, decision-making, learning, and procedural content generation. It matters because believable game agents, adaptive difficulty, and generated worlds depend on these methods, and because games are a demanding testbed where AI must run in real time under tight resource limits.",
+ "keyTopics": [
+  {
+   "title": "Game AI Fundamentals and Agent Architectures",
+   "notes": "**Game AI** is the set of techniques that make non-player characters (NPCs) and game systems behave intelligently, believably, or usefully. Unlike academic AI, it prioritises **real-time performance**, **predictability of cost**, and **player experience** over optimality. A common architecture is the **sense-think-act loop**: an agent perceives the world (line-of-sight checks, hearing, damage events), updates its internal state, selects a behaviour, and acts, repeating every frame or on a slower tick.\n\nKey structures include:\n- **Finite State Machines (FSMs)**: states such as Patrol, Chase, Attack, Flee, with transitions triggered by conditions. Simple, debuggable, but can become tangled as states grow.\n- **Behaviour trees**: hierarchical nodes (sequence, selector, decorator, leaf actions) that run from the root each tick; modular and reusable, widely used in commercial engines.\n- **Utility systems**: score each possible action numerically and pick the best, allowing smooth blending of competing goals.\n\nExample: an enemy in a Lagos-set action game patrols a market, transitions to Chase when the player enters its vision cone, and to Attack when within range, using an FSM with a behaviour tree for combat sub-behaviours. The design goal is believable, readable behaviour the player can learn and counter."
+  },
+  {
+   "title": "Search, Pathfinding and Navigation",
+   "notes": "**Pathfinding** finds a route for an agent through a game world. The world is usually abstracted into a **navigation mesh (navmesh)** of walkable polygons or a grid of cells, turning space into a graph. **A\\*** search is the standard algorithm: it expands nodes by f = g + h, where g is the cost so far and h is a heuristic estimate to the goal (for example straight-line distance). With an **admissible heuristic** (never overestimating), A\\* returns an optimal path while exploring far fewer nodes than Dijkstra's algorithm.\n\nPractical concerns:\n- **Hierarchical pathfinding** plans on a coarse graph first, then refines locally, cutting cost on large maps.\n- **Path smoothing** removes grid zig-zags using line-of-sight checks.\n- **Dynamic obstacles** require replanning or local avoidance steering.\n- **Steering behaviours** (seek, flee, arrive, separation, flocking) handle continuous movement between waypoints.\n\nExample: in a game set in a crowded Kano market, A\\* on a navmesh routes a trader NPC around stalls, while separation steering keeps crowds from overlapping. Search cost matters because many agents replan every few frames; designers trade optimality for speed using weighted A\\* or cached paths."
+  },
+  {
+   "title": "Decision-Making Under Uncertainty: Minimax, MCTS and Planning",
+   "notes": "Turn-based and adversarial games use **game-tree search**. **Minimax** assumes two players, MAX and MIN, alternately choose moves; values propagate up the tree, with MAX taking the maximum and MIN the minimum. **Alpha-beta pruning** skips branches that cannot affect the result, often cutting the tree dramatically without changing the answer. **Evaluation functions** score non-terminal positions when search must stop at a depth limit.\n\nFor games with huge branching, **Monte Carlo Tree Search (MCTS)** builds the tree asymmetrically using random simulations: it repeats selection, expansion, simulation (rollout) and backpropagation, favouring promising nodes via the **UCT** formula, which balances exploitation of high-win nodes with exploration of rarely visited ones. MCTS made strong play possible in Go.\n\n**Goal-oriented action planning (GOAP)** lets agents plan sequences of actions from preconditions and effects, useful for emergent NPC behaviour. Example: an AI opponent in a digital version of a Nigerian board game can use minimax with alpha-beta to choose moves, while a strategy game commander uses MCTS to evaluate uncertain tactical lines."
+  },
+  {
+   "title": "Machine Learning for Games",
+   "notes": "**Machine learning (ML)** lets game systems improve from data rather than hand-coded rules. Main uses:\n- **Imitation learning**: train agents to mimic recorded human play, useful for believable opponents and testing bots.\n- **Reinforcement learning (RL)**: an agent learns a **policy** by interacting with the game, maximising cumulative reward; deep RL combines neural networks with RL and has produced superhuman players in several games.\n- **Player modelling**: predict player skill, intent or churn from behaviour logs to drive **dynamic difficulty adjustment (DDA)**, keeping challenge matched to ability.\n- **Procedural content generation (PCG)**: ML and search generate levels, textures or narratives, sometimes guided by playability constraints.\n\nChallenges: training is expensive, learned policies can be opaque or brittle, and behaviour must remain fun and fair. Example: a mobile puzzle game in Nairobi could log player move times and failures, train a model to estimate skill, and tune puzzle difficulty so players stay in a flow state rather than quitting. ML complements, rather than replaces, classic hand-authored game AI."
+  },
+  {
+   "title": "Procedural Content Generation and Evaluation",
+   "notes": "**Procedural content generation (PCG)** creates game content algorithmically: levels, maps, items, quests, textures and sound. Approaches range from **constructive** methods (grammars, noise functions, cellular automata) to **search-based** methods that generate candidates and score them against constraints, and **machine-learning** methods that learn content distributions from examples.\n\nKey ideas:\n- **Search-based PCG** defines an objective (playability, difficulty, novelty) and optimises candidate content, often with evolutionary algorithms.\n- **Constraint satisfaction** ensures generated levels are solvable, for example every key reachable before its door.\n- **Quality-diversity** methods produce varied but valid content rather than one optimum.\n- **Evaluation** uses metrics, automated playtesting agents, and human playtests to judge fun, fairness and difficulty.\n\nExample: a Nigerian-themed endless runner could use cellular automata to generate terrain and a search-based step to guarantee gaps are jumpable at the player's speed. Because generated content can be invalid or dull, validation and playtesting are essential parts of the pipeline, not afterthoughts."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In A* search, what does the heuristic h represent?",
+   "options": [
+    "The exact cost already paid to reach the current node",
+    "An estimate of the remaining cost from a node to the goal",
+    "The maximum branching factor of the graph",
+    "The number of nodes expanded so far"
+   ],
+   "answer": 1,
+   "why": "A* ranks nodes by f = g + h, where h estimates the cost still to go; an admissible h never overestimates, preserving optimality."
+  },
+  {
+   "q": "Why is alpha-beta pruning able to speed up minimax without changing the final decision?",
+   "options": [
+    "It searches deeper on the MIN player's turns only",
+    "It skips branches that cannot influence the minimax value because a better option already exists",
+    "It replaces the evaluation function with a learned neural network",
+    "It randomly discards half the moves at each level"
+   ],
+   "answer": 1,
+   "why": "Pruning removes branches whose values are already dominated by an established alternative, so the root value is unchanged while less work is done."
+  },
+  {
+   "q": "A behaviour tree node that succeeds only if all its children succeed is called what?",
+   "options": [
+    "Decorator",
+    "Selector",
+    "Sequence",
+    "Utility node"
+   ],
+   "answer": 2,
+   "why": "A sequence runs children in order and fails as soon as one fails, succeeding only when every child succeeds; a selector succeeds if any child succeeds."
+  },
+  {
+   "q": "Which technique builds a search tree asymmetrically using random playouts and the UCT rule?",
+   "options": [
+    "Dijkstra's algorithm",
+    "Monte Carlo Tree Search",
+    "Cellular automata",
+    "Finite state machines"
+   ],
+   "answer": 1,
+   "why": "MCTS repeats selection, expansion, simulation and backpropagation, using UCT to balance exploration and exploitation of promising nodes."
+  },
+  {
+   "q": "A game uses logged player behaviour to estimate skill and adjust puzzle difficulty. This is best described as what?",
+   "options": [
+    "Search-based pathfinding",
+    "Alpha-beta pruning",
+    "Dynamic difficulty adjustment driven by player modelling",
+    "Navigation mesh generation"
+   ],
+   "answer": 2,
+   "why": "Player modelling predicts attributes such as skill from behaviour data, and DDA uses those predictions to tune challenge to the player."
+  },
+  {
+   "q": "Why is constraint checking important in search-based procedural level generation?",
+   "options": [
+    "It guarantees the generated content is fun for every player",
+    "It makes the generation algorithm run in constant time",
+    "It removes the need for any playtesting",
+    "It ensures generated levels meet requirements such as being solvable"
+   ],
+   "answer": 3,
+   "why": "Constraints encode validity requirements, for example that keys are reachable before doors, so generated candidates are playable; fun still needs evaluation and playtesting."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

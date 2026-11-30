@@ -1,0 +1,100 @@
+{
+ "code": "COMP504",
+ "school": "au-ca",
+ "title": "Object Structure and Programming",
+ "summary": "COMP504 examines how object-oriented programs are structured: how objects encapsulate state and behaviour, how classes relate through inheritance, composition and interfaces, and how these structures are expressed in design patterns and in code that is maintainable and extensible. It matters because large software systems are built and evolved by teams, and the quality of their object structure determines whether change is cheap or catastrophic.",
+ "keyTopics": [
+  {
+   "title": "Objects, Classes and Encapsulation",
+   "notes": "An **object** bundles state (fields) with behaviour (methods) and has an identity distinct from other objects with the same state. A **class** is the template from which objects are instantiated; it defines the fields and methods each instance carries. **Encapsulation** means hiding internal representation behind a public interface, so clients depend on behaviour rather than on data layout.\n\nKey ideas:\n- **Abstraction**: expose what an object does, hide how it does it. A `BankAccount` exposes `deposit(amount)` and `balance()`; the ledger representation stays private.\n- **Information hiding**: private fields plus public methods let the class enforce invariants, e.g. a balance may never go negative without an approved overdraft.\n- **Invariants**: conditions the class guarantees before and after every public operation. Encapsulation is what makes them enforceable.\n\nExample: a Nigerian fintech wallet class keeps `balance` private and only allows changes through `credit` and `debit`, where `debit` checks `amount <= balance`. If the field were public, any code could set a negative balance and break reconciliation with the payment processor.\n\nEncapsulation also reduces coupling: changing the internal ledger from a list to a tree affects only the class itself, not its callers."
+  },
+  {
+   "title": "Inheritance, Polymorphism and Subtyping",
+   "notes": "**Inheritance** lets a class (subclass) reuse and specialise the structure of a superclass. **Polymorphism** means a variable of a supertype can refer to objects of any subtype, and the method actually executed is chosen by the object's dynamic type (**dynamic dispatch**).\n\nRules that matter:\n- **Subtyping (Liskov substitution)**: wherever a supertype is expected, a subtype must work without surprising the client. A subclass that throws on a method the superclass supports violates this.\n- **Overriding vs overloading**: overriding replaces a superclass method with the same signature; overloading adds a method with a different parameter list in the same class.\n- **Abstract classes and interfaces**: abstract classes share partial implementation; interfaces declare a contract that unrelated classes can implement.\n\nExample: an abstract `PaymentMethod` with `pay(amount)` is extended by `CardPayment` and `TransferPayment`. A checkout routine loops over `List<PaymentMethod>` and calls `pay`; adding `USSDTransfer` later requires no change to checkout. That is the open-closed principle in action: open for extension, closed for modification.\n\nPrefer composition over deep inheritance when the relationship is not genuinely \"is-a\", because deep hierarchies become rigid and fragile."
+  },
+  {
+   "title": "UML Class Models and Relationships",
+   "notes": "The **Unified Modeling Language (UML)** class diagram is the standard notation for object structure. A class box lists the name, attributes and operations. Relationships carry precise meanings:\n\n- **Association**: a structural link, e.g. a `Customer` has `Orders`; multiplicity shows how many (1, 0..1, *, 1..*).\n- **Aggregation** (hollow diamond): a whole-part relationship where parts can exist independently, e.g. a `Department` and its `Lecturers`.\n- **Composition** (filled diamond): a stronger whole-part ownership where parts die with the whole, e.g. an `Invoice` and its `LineItems`.\n- **Generalisation** (hollow triangle): inheritance, pointing from subclass to superclass.\n- **Dependency** (dashed arrow): a transient use, e.g. a method parameter type.\n\nExample: in a Lagos hospital system, `Ward` composes `Bed` objects (a bed has no meaning outside a ward) but aggregates `Patient` objects (a patient exists independently and may move wards). Getting this distinction right drives decisions about deletion and lifetime management in code.\n\nDiagrams are not decoration: they are contracts that reveal coupling before code is written."
+  },
+  {
+   "title": "Design Patterns and Principles",
+   "notes": "**Design patterns** are named, reusable solutions to recurring structural problems. The classic catalogue groups them into creational, structural and behavioural patterns.\n\nRepresentative patterns:\n- **Factory Method**: let subclasses decide which concrete class to instantiate, so client code depends only on an interface.\n- **Adapter**: convert one interface into another so incompatible classes can collaborate, e.g. wrapping a legacy bank API behind a modern payment interface.\n- **Observer**: a subject notifies registered observers of state changes, the basis of event-driven user interfaces.\n- **Strategy**: encapsulate interchangeable algorithms behind a common interface, e.g. different fare-calculation rules for peak and off-peak travel.\n- **Decorator**: add responsibilities to an object dynamically by wrapping it.\n\nUnderlying principles, often summarised as **SOLID**, include single responsibility, open-closed, Liskov substitution, interface segregation and dependency inversion. Example: a Nairobi ride-hailing app uses **Strategy** for pricing so that a new surge rule is a new class rather than an edit to existing code, and **Observer** so that driver and rider apps update when a trip status changes.\n\nPatterns are vocabulary, not goals: applying one where a simple class would do adds needless indirection."
+  },
+  {
+   "title": "Refactoring, Testing and Evolving Object Structure",
+   "notes": "Object structure is not fixed at design time; it evolves as requirements change. **Refactoring** is disciplined restructuring that improves design without changing observable behaviour, performed in small steps backed by tests.\n\nCommon refactorings with structural effect:\n- **Extract Class**: split a class with two responsibilities into two cohesive classes.\n- **Pull Up Method / Push Down Method**: move behaviour along an inheritance hierarchy to where it belongs.\n- **Replace Inheritance with Delegation**: when a subclass only reuses code, composition is cleaner.\n- **Introduce Interface**: decouple clients from concrete classes.\n\n**Unit testing** supports this: tests written against public behaviour act as a safety net, and **test doubles** (stubs, mocks) isolate a class from collaborators. **Code smells** such as duplicated code, long parameter lists and feature envy signal where to refactor.\n\nExample: a Kano logistics system begins with one `Order` class handling pricing, routing and invoicing. As rules grow, the team extracts `PricingPolicy` and `InvoiceGenerator`, adds interfaces, and keeps the existing tests green throughout, so behaviour is preserved while coupling falls.\n\nThe lesson: good structure is maintained continuously, not achieved once."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes encapsulation?",
+   "options": [
+    "Allowing any code to read and write an object's fields directly",
+    "Making every method in a class public and every field static",
+    "Sharing one instance of a class across the whole program",
+    "Hiding internal state behind a public interface so clients depend on behaviour"
+   ],
+   "answer": 3,
+   "why": "Encapsulation hides representation and exposes controlled operations, letting the class enforce its invariants. Direct field access and blanket public methods defeat that control."
+  },
+  {
+   "q": "A checkout routine holds a list of PaymentMethod references and calls pay(amount) on each. Which mechanism decides which concrete pay implementation runs?",
+   "options": [
+    "Manual type checking written by the caller",
+    "Dynamic dispatch based on the object's runtime type",
+    "Static overloading resolved at compile time",
+    "Textual substitution performed by the preprocessor"
+   ],
+   "answer": 1,
+   "why": "Polymorphic calls are resolved by the actual object's dynamic type at runtime, which is what lets new subtypes plug in without changing the caller."
+  },
+  {
+   "q": "In a UML class diagram, a filled diamond between Invoice and LineItem most likely indicates which relationship?",
+   "options": [
+    "Generalisation, with LineItem inheriting from Invoice",
+    "Composition, where line items are owned by and die with the invoice",
+    "A dependency where Invoice merely uses LineItem as a parameter",
+    "An association with no defined multiplicity"
+   ],
+   "answer": 1,
+   "why": "The filled diamond denotes composition, a strong whole-part ownership with coincident lifetimes. Generalisation uses a hollow triangle and dependency a dashed arrow."
+  },
+  {
+   "q": "A ride-hailing service needs interchangeable fare-calculation rules that can be swapped at runtime without editing existing code. Which pattern fits best?",
+   "options": [
+    "Strategy",
+    "Decorator",
+    "Observer",
+    "Adapter"
+   ],
+   "answer": 0,
+   "why": "Strategy encapsulates each algorithm behind a common interface so the context can switch implementations without modification. Observer handles notification, Adapter converts interfaces, and Decorator adds responsibilities."
+  },
+  {
+   "q": "A subclass overrides a superclass method but throws an exception whenever the superclass contract would succeed. Which principle is violated?",
+   "options": [
+    "Liskov substitution",
+    "Dependency inversion",
+    "Single responsibility",
+    "Interface segregation"
+   ],
+   "answer": 0,
+   "why": "Liskov substitution requires subtypes to be usable wherever the supertype is expected without breaking client expectations. The other principles concern cohesion, interface size and dependency direction."
+  },
+  {
+   "q": "A class handles pricing, routing and invoicing, and the team wants to improve structure while keeping behaviour unchanged and tests passing. Which action is a refactoring in this sense?",
+   "options": [
+    "Rewriting the class from scratch with new features added",
+    "Deleting the existing tests because the design is changing",
+    "Extracting a PricingPolicy class and delegating pricing to it",
+    "Adding a second responsibility to the class to centralise logic"
+   ],
+   "answer": 2,
+   "why": "Refactoring restructures code in small steps without changing observable behaviour, and Extract Class with delegation does exactly that. Rewrites with new features and test deletion change or discard behaviour rather than preserve it."
+  }
+ ],
+ "generated": "2026-11-29",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}

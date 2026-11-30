@@ -1,0 +1,100 @@
+{
+ "code": "MMTE-005",
+ "school": "ignou-in",
+ "title": "Coding Theory",
+ "summary": "This course introduces coding theory, the branch of mathematics and engineering that began with Claude Shannon's 1948 work on communication and asks how a message can be reproduced reliably at a distant point. It shows how binary data sent over noisy channels can be corrupted and how carefully designed codes allow errors to be detected and corrected. The ideas matter wherever digital data must be trusted, from satellite links and mobile networks to data storage and computer networking.",
+ "keyTopics": [
+  {
+   "title": "The Shannon Communication Problem",
+   "notes": "Claude Shannon's 1948 paper framed the central question of communication: reproducing at one point, exactly or approximately, a message selected at another point. A **communication system** has a **source** that produces messages, an **encoder** that turns them into a form suitable for the channel, a **channel** over which the signal travels, a **decoder**, and a **destination**. The channel is assumed to be **noisy**, so the received signal is not a perfect copy of the transmitted one.\n\nShannon separated two concerns: representing information efficiently (**source coding**, i.e. compression) and protecting it against noise (**channel coding**, i.e. error control). His **noisy-channel coding theorem** states that every channel has a **capacity** C, and for any transmission rate below C there exist codes making the probability of decoding error arbitrarily small, while rates above C cannot be achieved reliably.\n\nExample: a Nigerian mobile network operator sending data from Lagos to Kano over a radio link is exactly this picture — the phone is the source/encoder, the radio channel is noisy, and the receiver must reconstruct the original bits."
+  },
+  {
+   "title": "Binary Data Transmission",
+   "notes": "In digital communication, messages are represented as **bits**, i.e. binary digits 0 and 1. A **binary symmetric channel (BSC)** is the standard simple model: each transmitted bit is flipped independently with a fixed **crossover probability** p, and received correctly with probability 1 - p. Typically p is small, but it is never zero in practice.\n\nA **binary code** of length n is a chosen subset of the 2^n possible binary strings; its members are **codewords**. The **rate** of a code with M codewords of length n is R = (log2 M) / n bits per channel use, measuring how much information each transmitted symbol carries. A code with M = 2^k is often described as a (n, k) code, since k information bits are mapped to n transmitted bits, and n - k bits are **redundancy**.\n\nExample: sending the 4-bit message 1011 might be encoded as the 7-bit codeword 1011010; the three extra bits are redundancy that the receiver can use to check and repair the message."
+  },
+  {
+   "title": "Transmission Errors",
+   "notes": "A **transmission error** occurs when a bit sent as 0 arrives as 1, or vice versa, because of disturbances on the channel such as noise, interference, fading or hardware faults. Errors may be **random** (independent single-bit flips, as in the BSC) or **bursty** (a run of consecutive bits corrupted, common in fading radio channels and on storage media).\n\nKey measures:\n\n- The **Hamming weight** of a binary word is the number of 1s in it.\n- The **Hamming distance** d(x, y) between two words is the number of positions where they differ; it equals the weight of their bitwise XOR.\n- The **minimum distance** d_min of a code is the smallest Hamming distance between any two distinct codewords.\n\nA code with minimum distance d_min can **detect** up to d_min - 1 errors and **correct** up to t = floor((d_min - 1) / 2) errors. The reasoning is geometric: to correct t errors, spheres of radius t around codewords must not overlap.\n\nExample: the code {000, 111} has d_min = 3, so it detects 2 errors and corrects 1: receiving 101 is decoded as 111, the unique codeword within distance 1."
+  },
+  {
+   "title": "Error Detection and Correction",
+   "notes": "**Error detection** tells the receiver that something went wrong; **error correction** additionally recovers the original message. Detection is cheaper in redundancy but usually requires **retransmission** (automatic repeat request, ARQ), which suits two-way links; correction (forward error correction, FEC) is essential on one-way links such as satellite broadcasts, where retransmission is impractical.\n\nStandard detecting codes:\n\n- A **parity-check bit** appends one bit making the total number of 1s even (or odd); it detects any odd number of errors but cannot correct.\n- A **checksum** adds words modulo 2 and transmits the sum; it catches many multi-bit errors.\n- A **cyclic redundancy check (CRC)** treats data as a polynomial over GF(2) and transmits the remainder on division by a fixed generator polynomial; CRCs detect all single-bit errors and all burst errors shorter than the generator degree.\n\nExample: appending an even parity bit to 1011 gives 10111 (four 1s, even). If 10101 arrives, the receiver sees three 1s and flags an error, though it cannot tell which bit is wrong."
+  },
+  {
+   "title": "Coding Tools and Techniques",
+   "notes": "Constructing good codes uses algebraic and combinatorial tools. **Linear codes** are subspaces of the vector space of binary n-tuples: the sum of two codewords is again a codeword, and the all-zero word is always present. They are described by a **generator matrix** G (rows form a basis; encoding is message times G) and a **parity-check matrix** H satisfying G H^T = 0, so a received word r is a codeword exactly when r H^T = 0. The **syndrome** r H^T depends only on the error pattern, which enables decoding by **syndrome decoding** (nearest-codeword / maximum-likelihood decoding for the BSC).\n\nImportant families:\n\n- **Hamming codes**: (n, k) = (2^m - 1, 2^m - 1 - m) with d_min = 3, perfect single-error-correcting codes.\n- **Reed-Solomon codes**: work over larger finite fields, excellent for burst errors, widely used in CDs, DVDs and deep-space links.\n- **Convolutional codes** and **trellis decoding** (Viterbi algorithm): encode continuously with memory, used in mobile and satellite systems.\n\nExample: the (7, 4) Hamming code adds 3 check bits to 4 data bits and corrects any single error in the 7-bit block, a workhorse of early error-control design."
+  }
+ ],
+ "practice": [
+  {
+   "q": "In Shannon's model of communication, what does the channel capacity C represent?",
+   "options": [
+    "The number of bits physically stored in the encoder's memory",
+    "The maximum rate at which information can be transmitted with arbitrarily small error probability",
+    "The minimum number of parity bits a code must contain",
+    "The total number of codewords in any linear code"
+   ],
+   "answer": 1,
+   "why": "Shannon's noisy-channel coding theorem defines capacity as the supremum of rates allowing reliable transmission, with error probability made arbitrarily small for rates below it."
+  },
+  {
+   "q": "A binary code has minimum Hamming distance d_min = 5. How many errors can it guarantee to correct?",
+   "options": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ],
+   "answer": 1,
+   "why": "The guaranteed correction capability is t = floor((d_min - 1)/2) = floor(4/2) = 2 errors."
+  },
+  {
+   "q": "A single even parity bit is appended to a block of data. Which error pattern will this scheme fail to detect?",
+   "options": [
+    "Exactly two bits flipped",
+    "Any odd number of bits flipped",
+    "Exactly one bit flipped",
+    "Exactly three bits flipped"
+   ],
+   "answer": 0,
+   "why": "Even parity detects all odd-weight error patterns; an even number of flips leaves the parity unchanged, so it goes undetected."
+  },
+  {
+   "q": "For a linear code with parity-check matrix H, a received word r is a valid codeword exactly when:",
+   "options": [
+    "r has even Hamming weight",
+    "r G equals the all-zero vector",
+    "r H^T equals the all-zero vector",
+    "H r^T equals the all-ones vector"
+   ],
+   "answer": 2,
+   "why": "Codewords are precisely the vectors orthogonal to every row of H, so the syndrome r H^T is zero for codewords and nonzero when errors occur."
+  },
+  {
+   "q": "A (7, 4) Hamming code encodes 4 message bits into 7 transmitted bits. What is its rate?",
+   "options": [
+    "4/3",
+    "4/7",
+    "3/7",
+    "1/7"
+   ],
+   "answer": 1,
+   "why": "Rate is information bits divided by transmitted bits, here 4/7, since 3 of the 7 bits are redundancy."
+  },
+  {
+   "q": "Why is forward error correction often preferred over simple retransmission on a one-way satellite broadcast?",
+   "options": [
+    "Because correction always uses less redundancy than detection",
+    "Because parity checks cannot be computed at the transmitter",
+    "Because the receiver cannot request retransmission, so it must repair errors itself",
+    "Because satellite channels never introduce burst errors"
+   ],
+   "answer": 2,
+   "why": "On a one-way link there is no return path for a repeat request, so the receiver must be able to correct errors using redundancy built into the transmitted code."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "outline"
+}

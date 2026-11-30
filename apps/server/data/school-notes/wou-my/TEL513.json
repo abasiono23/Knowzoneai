@@ -1,0 +1,100 @@
+{
+ "code": "TEL513",
+ "school": "wou-my",
+ "title": "Introduction to System Identification",
+ "summary": "This course introduces the theory and practice of building mathematical models of dynamic systems from measured input-output data. It covers the full identification cycle: experiment design, model structure selection, parameter estimation, and model validation, with emphasis on practical engineering systems. The skills matter because accurate models are the foundation of control design, simulation, fault detection, and performance prediction in real plants where first-principles modelling is impractical or incomplete.",
+ "keyTopics": [
+  {
+   "title": "The System Identification Procedure and Experiment Design",
+   "notes": "System identification is the process of inferring a mathematical model of a dynamic system from observed input-output data. It is used when physical modelling is too costly, too slow, or when parts of the system are unknown. The standard workflow has these stages:\n\n- **Experiment design**: choose input signals, sampling rate, and test duration.\n- **Data collection and preprocessing**: remove trends, handle outliers, detrend, filter.\n- **Model structure selection**: pick a candidate model class (e.g., ARX, ARMAX, state-space).\n- **Parameter estimation**: fit parameters to data by minimising a loss function.\n- **Model validation**: test whether the model reproduces independent data and residuals behave as white noise.\n\nGood input signals must excite the system's dynamics. A **persistently exciting** input of sufficient order ensures all modes are observable in data. Common choices are **pseudo-random binary sequences (PRBS)**, step signals, and multi-sine inputs. The sampling rate should be fast enough to capture the fastest dynamics (typically at least 10 samples per dominant time constant) but not so fast that data become redundant.\n\nExample: identifying the dynamics of a water-treatment dosing pump in Lagos, where a PRBS valve command is applied and the resulting flow measured, gives data rich enough to estimate a first-order plus delay model."
+  },
+  {
+   "title": "Model Structures: ARX, ARMAX, OE and State-Space",
+   "notes": "A **model structure** is a parameterised family of models. For linear discrete-time systems, the general difference-equation form is:\n\ny(t) + a1 y(t-1) + ... + ana y(t-na) = b1 u(t-nk) + ... + bnb u(t-nb-nk+1) + e(t)\n\nDifferent assumptions about the noise term e(t) give different structures:\n\n- **ARX** (autoregressive with exogenous input): noise enters through the same denominator as the output, A(q)y = B(q)u + e. Simple to estimate by linear least squares, but biased if noise is coloured.\n- **ARMAX**: adds a moving-average noise polynomial C(q), so A(q)y = B(q)u + C(q)e. Better for coloured disturbances.\n- **Output-error (OE)**: models noise as added directly to the output, y = B(q)/F(q) u + e. Good when the disturbance is measurement noise.\n- **State-space**: x(t+1) = A x(t) + B u(t) + K e(t), y(t) = C x(t) + e(t). Natural for multi-input multi-output systems and for control design.\n\nChoosing a structure trades flexibility against parsimony: too few parameters gives **bias**, too many gives **variance** and overfitting. Example: a DC motor speed model is often well captured by a second-order ARX structure, while a distillation column with several inputs needs a state-space form."
+  },
+  {
+   "title": "Parameter Estimation: Least Squares and Prediction Error Methods",
+   "notes": "Once a structure is fixed, parameters are estimated by minimising a **loss function**, usually the sum of squared prediction errors:\n\nV(theta) = (1/N) * sum over t of [ y(t) - yhat(t|theta) ]^2\n\nFor **ARX** models this is linear in the parameters, so the **least-squares** solution is closed-form:\n\ntheta_hat = (Phi^T Phi)^(-1) Phi^T Y\n\nwhere Phi is the regressor matrix of past inputs and outputs. Least squares is fast and needs no iteration, but it is **biased** when the noise is correlated with the regressors (coloured noise).\n\nFor ARMAX, OE, and state-space models the prediction is nonlinear in the parameters, so **prediction-error methods (PEM)** use numerical optimisation (Gauss-Newton, Levenberg-Marquardt) to minimise V(theta). These give consistent estimates under mild conditions but require good initial values and can converge to local minima.\n\nPractical points:\n- **Instrumental variables** can remove bias from least squares when noise is correlated.\n- **Regularisation** (ridge) stabilises estimation when data are few or regressors collinear.\n- Scale inputs and outputs to avoid ill-conditioning.\n\nExample: estimating the gain and time constant of a boiler temperature loop from step-response data is a linear least-squares problem once the model is written in ARX form."
+  },
+  {
+   "title": "Model Validation and Residual Analysis",
+   "notes": "A model is only useful if it explains data it was not fitted to. **Validation** checks this. The standard steps are:\n\n- **Simulation on fresh data**: compare model output to measured output on a validation set; compute fit percentage or mean squared error.\n- **Residual analysis**: residuals e(t) = y(t) - yhat(t) should be **white noise** (uncorrelated) and uncorrelated with the input. Autocorrelation and cross-correlation tests (e.g., checking that autocorrelation lies within confidence bands) reveal unmodelled dynamics or bias.\n- **Pole-zero and stability checks**: estimated poles should lie inside the unit circle for a stable system; implausible poles or zeros signal overfitting or bad data.\n- **Cross-validation**: split data into estimation and validation portions.\n\nA model that fits estimation data well but fails validation is **overfitted**. A model that fails residual whiteness but fits well may still be adequate for control if the unmodelled dynamics are small at relevant frequencies.\n\nExample: after identifying a conveyor-belt speed model in a Nigerian bottling plant, residuals show a periodic component at the belt-rotation frequency, revealing an unmodelled mechanical oscillation that must be added to the structure."
+  },
+  {
+   "title": "Practical Identification, Closed-Loop Issues and Applications",
+   "notes": "Real identification rarely happens in ideal open-loop conditions. Key practical concerns:\n\n- **Closed-loop identification**: when the plant is under feedback, input and noise become correlated, so naive least squares is biased. Methods include indirect identification (identify the closed-loop system then solve for the plant), joint input-output methods, and two-stage methods.\n- **Data quality**: missing samples, outliers, drift, and quantisation all degrade estimates; preprocessing (detrending, filtering, outlier removal) is essential.\n- **Bias-variance trade-off**: model order selection balances fit against complexity; criteria such as **AIC** (Akaike information criterion) penalise extra parameters.\n- **Nonlinear and grey-box models**: when physical insight exists, grey-box structures combine known physics with estimated parameters; nonlinear ARX and neural-network models handle strong nonlinearity.\n\nApplications include controller tuning, digital twins, fault detection, and process optimisation. Example: in a solar mini-grid in northern Nigeria, identifying the battery-inverter dynamics from logged voltage and current data allows a model predictive controller to smooth power delivery, and closed-loop identification is needed because the inverter is always under feedback control."
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which input signal property ensures that all modes of a linear system are observable in identification data?",
+   "options": [
+    "Zero mean over the record",
+    "Constant amplitude",
+    "Sampling at the Nyquist rate exactly",
+    "Persistent excitation of sufficient order"
+   ],
+   "answer": 3,
+   "why": "Persistent excitation of adequate order guarantees that the input stimulates all system modes so parameters are identifiable; the other properties do not ensure this."
+  },
+  {
+   "q": "Why is least-squares estimation of an ARX model biased when the disturbance is coloured noise?",
+   "options": [
+    "The model order is always too high",
+    "The regressors become correlated with the noise term",
+    "The loss function is non-convex",
+    "The sampling rate is too slow"
+   ],
+   "answer": 1,
+   "why": "In ARX the past outputs in the regressor carry the coloured noise, creating correlation with the error term, which violates the least-squares assumption and produces bias."
+  },
+  {
+   "q": "A model fits the estimation data almost perfectly but performs poorly on a separate validation set. What is this called?",
+   "options": [
+    "Instrumental variables",
+    "Detrending",
+    "Overfitting",
+    "Persistent excitation"
+   ],
+   "answer": 2,
+   "why": "Overfitting occurs when a model captures noise specific to the estimation data and therefore generalises poorly to new data."
+  },
+  {
+   "q": "Which model structure models the disturbance as added directly to the output, y = B(q)/F(q) u + e?",
+   "options": [
+    "Output-error (OE)",
+    "ARX",
+    "ARMAX",
+    "State-space with Kalman gain"
+   ],
+   "answer": 0,
+   "why": "The output-error structure places the noise term additively at the output, unlike ARX and ARMAX where noise passes through polynomials sharing the output dynamics."
+  },
+  {
+   "q": "After identification, the residuals of a good model should ideally behave like:",
+   "options": [
+    "A slowly drifting trend",
+    "A periodic sinusoid at the sampling frequency",
+    "A step change",
+    "White noise uncorrelated with the input"
+   ],
+   "answer": 3,
+   "why": "Residual whiteness and independence from the input indicate that the model has captured the deterministic dynamics and the remaining error is unpredictable noise."
+  },
+  {
+   "q": "Why does naive least-squares identification become biased when data are collected under feedback control?",
+   "options": [
+    "The output is always constant",
+    "The input becomes correlated with the noise through the controller",
+    "The sampling rate automatically doubles",
+    "The model order must be reduced to one"
+   ],
+   "answer": 1,
+   "why": "Under feedback the controller makes the input depend on past outputs and hence on noise, so the regressors correlate with the error term and bias the estimate."
+  }
+ ],
+ "generated": "2026-11-30",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "basis": "title"
+}
