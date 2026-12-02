@@ -267,7 +267,7 @@ const teacher = {
     packMeta_other: '{{count}} questions',
     noPapers: 'No practice papers to show',
     paperNumber: 'Paper {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Number of questions',
     readingFrom: 'What should they read?',
     readingSources: {

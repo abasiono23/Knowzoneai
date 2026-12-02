@@ -4,6 +4,7 @@
  * and a demo class (code K7M2QX) is always there for students to join. Marking, retries, removal,
  * archiving and the CSV follow the same rules as the server (apps/server/src/routes/classes.ts).
  */
+import type { Access } from './billing/access';
 import type { FirstClass } from './personalization';
 // Type-only imports: a value import here would create an api → mock-api → teacher → api cycle.
 import type {
@@ -383,12 +384,38 @@ export function seedTeacher(db: TeacherDb, firstClass: FirstClass | null) {
   db.classes.push(makeClass(firstClass ?? { name: 'My first class', subject: 'Mathematics', level: 'sss' }, 0, true));
 }
 
-const DEMO_PAPERS = (['mathematics', 'english', 'physics', 'chemistry', 'biology'] as const).flatMap((subject) =>
-  [1, 2].map((number) => ({ id: `jamb-${subject}-p${number}`, exam: 'jamb', subject, year: null, number, questions: 40, locked: false })),
-);
+/** Paper 1 of each subject is the free sample; the rest come with Plus (as on the server). */
+const demoPapers = (allPapers: boolean) =>
+  (['mathematics', 'english', 'physics', 'chemistry', 'biology'] as const).flatMap((subject) =>
+    [1, 2].map((number) => ({
+      id: `jamb-${subject}-p${number}`,
+      exam: 'jamb',
+      subject,
+      year: null,
+      number,
+      questions: 40,
+      locked: !allPapers && number > 1,
+    })),
+  );
 
 /** Teacher endpoints. Returns undefined for paths it doesn't know. */
-export function teacherMock(path: string, method: string, body: Record<string, unknown>, db: TeacherDb): unknown {
+export function teacherMock(
+  path: string,
+  method: string,
+  body: Record<string, unknown>,
+  db: TeacherDb,
+  access?: Access,
+): unknown {
+  // The Free plan has room for one active class; the classes a teacher already has are never taken away.
+  const requireClassRoom = () => {
+    const max = access?.maxClasses ?? null;
+    if (max !== null && db.classes.filter((c) => !c.archived).length >= max)
+      throw new Refused(
+        402,
+        'The Free plan has 1 active class. Upgrade to Plus for more, or archive this one first.',
+        'class-limit',
+      );
+  };
   seedTeacher(db, null);
   db.classes.forEach(settle);
   const cls = (classId: string) => {
@@ -427,9 +454,10 @@ export function teacherMock(path: string, method: string, body: Record<string, u
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
     };
   }
-  if (path === '/teacher/papers') return { papers: DEMO_PAPERS };
+  if (path === '/teacher/papers') return { papers: demoPapers(access?.allPapers ?? true) };
   if (path === '/teacher/classes' && method === 'GET') return { classes: db.classes.map(summary) };
   if (path === '/teacher/classes' && method === 'POST') {
+    requireClassRoom();
     const c = makeClass(body as FirstClass, db.classes.length, false);
     db.classes.push(c);
     return { class: summary(c) };
@@ -440,6 +468,7 @@ export function teacherMock(path: string, method: string, body: Record<string, u
     const c = cls(m[1]!);
     if (method === 'PATCH') {
       const patch = body as { name?: string; subject?: string; level?: string; archived?: boolean };
+      if (patch.archived === false && c.archived) requireClassRoom();
       if (patch.name) c.name = patch.name;
       if (patch.subject) c.subject = patch.subject;
       if (patch.level) c.level = patch.level;

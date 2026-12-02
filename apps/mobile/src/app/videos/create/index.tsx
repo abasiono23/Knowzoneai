@@ -13,12 +13,12 @@ import { useVideoDraft } from '@/lib/videos/draft';
 import { useVideos } from '@/lib/videos/store';
 
 const STEPS: {
-  id: 'source' | 'length' | 'voice' | 'make';
+  id: 'source' | 'length' | 'kora' | 'make';
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
   { id: 'source', icon: 'bulb' },
   { id: 'length', icon: 'timer' },
-  { id: 'voice', icon: 'mic' },
+  { id: 'kora', icon: 'school' },
   { id: 'make', icon: 'sparkles' },
 ];
 

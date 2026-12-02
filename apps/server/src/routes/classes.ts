@@ -11,6 +11,7 @@ import { regionOf, settingsOf } from '../services/account.js';
 import { allPapers, canOpen, paperById } from '../services/exams.js';
 import { examsForRegion } from '../data/exams.js';
 import { restrictionOf } from '../services/help.js';
+import { accessFor, needsPlan } from '../services/plan-limits.js';
 import { flagged } from '../services/moderation.js';
 import type { Template } from '../services/notifications.js';
 import { recordActivity, requestTimeZone } from '../services/progress.js';
@@ -239,9 +240,24 @@ const ClassInput = z.object({
   level: z.string().trim().min(1).max(40),
 });
 
+/**
+ * The Free plan has room for one active class; Plus and Pro for as many as a teacher needs. Classes a
+ * teacher already has are never taken away: the limit only stops another one being made or brought back.
+ */
+function requireClassRoom(plan: User['plan'], active: number) {
+  const { maxClasses } = accessFor(plan);
+  if (maxClasses !== null && active >= maxClasses)
+    throw needsPlan(
+      `The Free plan has ${maxClasses} active class. Upgrade to Plus for more, or archive this one first.`,
+      'class-limit',
+    );
+}
+
 /** Makes a class with a fresh join code. Also used when onboarding ends with a first class. */
-export async function createClass(teacherId: string, input: z.infer<typeof ClassInput>) {
+export async function createClass(teacher: Pick<User, 'id' | 'plan'>, input: z.infer<typeof ClassInput>) {
+  const teacherId = teacher.id;
   const count = await prisma.teachClass.count({ where: { teacherId, archivedAt: null } });
+  requireClassRoom(teacher.plan, count);
   if (count >= MAX_CLASSES) throw conflict(`You can have ${MAX_CLASSES} classes at a time. Archive one to make another.`, 'too-many');
   for (let attempt = 0; ; attempt++) {
     try {
@@ -301,7 +317,7 @@ classesRouter.post('/teacher/classes', async (req, res) => {
   const user = me(req);
   const input = ClassInput.parse(req.body);
   await screened(user, input.name);
-  res.status(201).json({ class: summary(await createClass(user.id, input)) });
+  res.status(201).json({ class: summary(await createClass(user, input)) });
 });
 
 function detail(c: FullClass, announcements: { id: string; body: string; createdAt: Date }[]) {
@@ -332,6 +348,7 @@ classesRouter.patch('/teacher/classes/:id', async (req, res) => {
   if (patch.name) await screened(user, patch.name);
   if (archived === false && c.archivedAt) {
     const count = await prisma.teachClass.count({ where: { teacherId: user.id, archivedAt: null } });
+    requireClassRoom(user.plan, count);
     if (count >= MAX_CLASSES) throw conflict(`You can have ${MAX_CLASSES} classes at a time.`, 'too-many');
   }
   await prisma.teachClass.update({
@@ -573,7 +590,7 @@ classesRouter.post('/teacher/assignments', aiLimiter, async (req, res) => {
     } else if (source.type === 'paper') {
       const paper = paperById(source.paperId);
       if (!paper) throw notFound('Paper not found');
-      if (!canOpen(user.plan, paper)) throw new AppError(402, 'This paper needs the Pro plan.', 'upgrade');
+      if (!canOpen(user.plan, paper)) throw needsPlan('This paper needs the Plus plan.');
       questions = paper.questions.slice(0, source.count ?? 40).map((q, i) => ({
         id: `q${i + 1}`,
         question: q.q,

@@ -303,14 +303,15 @@ const videos: Translation<typeof en> = {
     title: 'Mee ka isiokwu ọ bụla ghọọ obere vidiyo',
     body: 'Vidiyo nkọwa nwere olu na ederede okpuru, ya na nyocha ngwa ngwa na njedebe. Ọ dị mma maka ngụgharị ebe ọ bụla ị nọ.',
     generate: 'Mepụta vidiyo ọhụrụ',
-    generateHint: 'Ọ na-ewe ihe dị ka otu nkeji · kredit 1–3',
+    generateHint: 'Ọ na-ewe nkeji ole na ole · kredit 1–3',
     steps: {
       source: { title: 'Họrọ isiokwu ma ọ bụ ebe o si', body: 'Isiokwu, ngwugwu ọmụmụ gị, ihe ọmụmụ ma ọ bụ ndetu gị' },
       length: { title: 'Họrọ ogologo ya', body: 'Site na ncheta sekọnd 30 ruo ihe ọmụmụ nkeji 5' },
       voice: { title: 'Họrọ olu na ụdị', body: 'Ndị na-akọwa, ọdịdị na ederede okpuru' },
+      kora: { title: 'Kora na-akụzi ya', body: 'Na bọọdụ ya, ya na ihe atụ a rụpụtara, ajụjụ ngwa ngwa na nchịkọta' },
       make: {
         title: 'Anyị na-eme ya',
-        body: 'Edemede, ihe nkiri, olu nkọwa na ederede okpuru n’ime ihe dị ka otu nkeji',
+        body: 'Kora na-ede ihe ọmụmụ ahụ site n’ihe gị, na-enyocha ya ma na-edekọ ya n’ime nkeji ole na ole',
       },
     },
     yourVideos: 'Vidiyo gị',
@@ -386,7 +387,9 @@ const videos: Translation<typeof en> = {
     making: 'Na-eme vidiyo gị…',
     summaryMaking: 'Nchịkọta vidiyo gị maka “{{topic}}” na-emepụta…',
     summaryReady: 'Nchịkọta vidiyo gị maka “{{topic}}” adịla njikere!',
-    summaryBody: 'Site na {{book}}. Anyị na-agụ peeji ndị gbasara isiokwu a ma na-eme ka ha bụrụ vidiyo dị mkpirikpi a na-akọwa, nwere okwu ederede. Ọ na-ewekarị ihe dị ka otu nkeji.',
+    summaryBody: 'Site na {{book}}. Kora na-agụ peeji ndị gbasara isiokwu a ma na-eme ka ha bụrụ ihe ọmụmụ dị mkpirikpi ọ na-akụzi na bọọdụ ya. Ọ na-ewe nkeji ole na ole.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · Kora na-ede ihe ọmụmụ gị site n’ihe gị, na-enyocha ya ma na-edekọ ya. Ọ na-ewe nkeji ole na ole: ị nwere ike ịhapụ ihuenyo a ma lọghachi ma emechaa.',
     retry: 'Nwaa ọzọ',
     adjust: 'Gbanwee ntọala',
     discard: 'Tụfuo ya ma malite ọzọ',

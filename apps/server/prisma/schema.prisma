@@ -598,7 +598,11 @@ model Video {
   settings    Json
   /// What it was made from: { kind: 'topic' | 'material' | 'lesson' | 'text' | 'textbook', ... }
   source      Json?
-  /// The scenes the app plays (Scene[]), with audio and image links.
+  /// scenes: the first kind of video, played scene by scene. kora: a Lesson with Kora, played by the Kora player.
+  format      String      @default("scenes")
+  /// Kora videos: the token of the VideoFile that is its lesson.json.
+  koraLesson  String?
+  /// The scenes the app plays (Scene[]), with audio and image links. Kora videos: one per section, for the library.
   scenes      Json        @default("[]")
   /// generating | ready | failed
   status      String      @default("generating")
@@ -620,12 +624,13 @@ model Video {
 }
 
 /// Narration audio (MP3) and scene illustrations (JPEG), stored in the database, served by token.
+/// A Kora video keeps its whole narration (one MP3), its board pictures and its lesson.json here.
 model VideoFile {
   id        String   @id @default(cuid())
   token     String   @unique
   videoId   String
   video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
-  /// audio | image | clip (the moving opening clip, MP4)
+  /// audio | image | clip (the moving opening clip, MP4) | lesson (a Kora video's lesson.json)
   kind      String
   mimeType  String
   data      Bytes

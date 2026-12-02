@@ -317,7 +317,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: '{{count}} سؤال',
     noPapers: 'لا توجد أوراق تدريب لعرضها',
     paperNumber: 'الورقة {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'عدد الأسئلة',
     readingFrom: 'ماذا عليهم أن يقرؤوا؟',
     readingSources: {

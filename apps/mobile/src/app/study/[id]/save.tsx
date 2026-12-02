@@ -11,6 +11,7 @@ import { ChoiceChip, ChipWrap } from '@/components/personalize/choice-chip';
 import { ToggleRow } from '@/components/personalize/toggle-row';
 import { Button, Card, Text } from '@/components/ui';
 import { Colors, Gradients, Spacing } from '@/constants/theme';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { folderLabel } from '@/lib/studio/labels';
 import { useMaterials } from '@/lib/studio/store';
 
@@ -22,6 +23,7 @@ export default function SaveToLibraryScreen() {
   const [newFolder, setNewFolder] = useState('');
   const [offline, setOffline] = useState<boolean | null>(null);
   const [saved, setSaved] = useState(false);
+  const access = useAccess();
 
   return (
     <ReadyMaterial>
@@ -100,7 +102,8 @@ export default function SaveToLibraryScreen() {
                 label={t('save.offline')}
                 description={t('save.offlineHint')}
                 value={isOffline}
-                onChange={setOffline}
+                // Keeping a pack offline is part of Plus; turning it off is always allowed.
+                onChange={(on) => (on && !access.offline && !m.offline ? showUpgrade('offline') : setOffline(on))}
               />
             </Card>
             {m.saved && (

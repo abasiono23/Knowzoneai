@@ -6,6 +6,7 @@ import {
   CURRENCIES,
   PERIOD,
   defaultCurrency,
+  isMobileMoney,
   discountOf,
   money,
   perMonth,
@@ -23,7 +24,7 @@ export type Promo = { code: string; percent: number; label: string };
 type Draft = {
   plan: PaidPlan;
   period: BillingPeriod;
-  /** Naira or dollars; dollars are card only. Remembered on this device. */
+  /** Naira, dollars, cedis or shillings. Remembered on this device. */
   currency: Currency;
   promo: Promo | null;
   method: PaymentMethodInfo | null;
@@ -76,8 +77,10 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
     if (patch.currency) AsyncStorage.setItem(CURRENCY_KEY, patch.currency).catch(() => {});
     setDraft((d) => {
       const next = { ...d, ...patch };
-      // Transfer and USSD are naira only.
-      if (next.currency === 'USD' && next.method && next.method.type !== 'card') next.method = null;
+      // Transfer and USSD are naira only; mobile money is cedis (Ghana) and shillings (M-Pesa, Kenya) only.
+      const type = next.method?.type;
+      if ((type === 'transfer' || type === 'ussd') && next.currency !== 'NGN') next.method = null;
+      if (type === 'mobilemoney' && (!isMobileMoney(next.currency) || next.currency !== d.currency)) next.method = null;
       // Our promo codes don't exist in the app store, which sets its own price.
       if (STORE_UI) next.promo = null;
       return next;

@@ -29,13 +29,15 @@ type Props = {
   width: number;
   /** Shown under the quick-check question while the lesson waits (the countdown and its button). */
   footer?: ReactNode;
+  /** The board is written in Arabic: its lines read from the right. */
+  rtl?: boolean;
 };
 
 /**
  * What Kora has written so far: the scene's heading, then each item from the moment she reaches it.
- * The lesson is in English, so the board always reads left to right.
+ * The board reads left to right whatever the app's language, unless the board itself is written in Arabic.
  */
-export function LessonBoard({ lessonId, scene, time, width, footer }: Props) {
+export function LessonBoard({ lessonId, scene, time, width, footer, rtl = false }: Props) {
   const [height, setHeight] = useState(0);
   const shown = scene.items.filter((it) => time >= it.at);
   // A picture or the moving clip sits beside the writing on a wide board, and above it on a phone.
@@ -54,7 +56,7 @@ export function LessonBoard({ lessonId, scene, time, width, footer }: Props) {
   }, [count]);
   const lines = written.map((it, i) => (
     <Rise key={`${scene.at}-${i}-${it.kind}`}>
-      <Item item={it} u={u} index={stepNumber(scene.items, it)} />
+      <Item item={it} u={u} index={stepNumber(scene.items, it)} rtl={rtl} />
     </Rise>
   ));
   const picture = media && (
@@ -65,8 +67,8 @@ export function LessonBoard({ lessonId, scene, time, width, footer }: Props) {
   // The picture stays put while the writing beside it (or under it, on a phone) scrolls as it grows.
   const text = (
     <ScrollView ref={scroll} style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: pad, gap: u * 0.62, flexGrow: 1 }}>
-      <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
-        <RNText style={[styles.heading, { fontSize: u * 1.38, lineHeight: u * 1.75 }]}>{scene.heading}</RNText>
+      <View style={{ alignSelf: rtl ? 'flex-end' : 'flex-start', maxWidth: '100%' }}>
+        <RNText style={[styles.heading, { fontSize: u * 1.38, lineHeight: u * 1.75 }, rtl && RTL]}>{scene.heading}</RNText>
         <View style={{ height: Math.max(3, u * 0.22), borderRadius: 3, backgroundColor: Board.yellow, marginTop: 2, width: '100%' }} />
       </View>
       {lines}
@@ -151,8 +153,13 @@ function Rise({ children }: { children: ReactNode }) {
   );
 }
 
-function Item({ item, u, index }: { item: BoardItem; u: number; index: number }) {
-  const body = { fontSize: u, lineHeight: u * 1.42 };
+/** Arabic on the board: written from the right, with each line's mark (its dot, number or tick) on the right too. */
+const RTL = { writingDirection: 'rtl', textAlign: 'right' } as const;
+const RTL_ROW = { flexDirection: 'row-reverse' } as const;
+
+function Item({ item, u, index, rtl }: { item: BoardItem; u: number; index: number; rtl: boolean }) {
+  const body = [{ fontSize: u, lineHeight: u * 1.42 }, rtl && RTL];
+  const row = [styles.row, rtl && RTL_ROW];
   switch (item.kind) {
     case 'term':
       return (
@@ -174,7 +181,7 @@ function Item({ item, u, index }: { item: BoardItem; u: number; index: number })
     }
     case 'step':
       return (
-        <View style={styles.row}>
+        <View style={row}>
           <View style={[styles.badge, { width: u * 1.5, height: u * 1.5, borderRadius: u, backgroundColor: Board.purple }]}>
             <RNText style={[styles.strong, { color: '#fff', fontSize: u * 0.85 }]}>{index}</RNText>
           </View>
@@ -185,7 +192,7 @@ function Item({ item, u, index }: { item: BoardItem; u: number; index: number })
     case 'right': {
       const ok = item.kind === 'right';
       return (
-        <View style={[styles.row, { backgroundColor: ok ? Board.greenSoft : Board.redSoft, borderRadius: u * 0.7, paddingVertical: u * 0.4, paddingHorizontal: u * 0.6 }]}>
+        <View style={[row, { backgroundColor: ok ? Board.greenSoft : Board.redSoft, borderRadius: u * 0.7, paddingVertical: u * 0.4, paddingHorizontal: u * 0.6 }]}>
           <Ionicons name={ok ? 'checkmark-circle' : 'close-circle'} size={u * 1.35} color={ok ? Board.green : Board.red} />
           <RNText style={[styles.strong, body, styles.flex, { fontSize: u * 0.96 }]}>{item.text}</RNText>
         </View>
@@ -193,21 +200,21 @@ function Item({ item, u, index }: { item: BoardItem; u: number; index: number })
     }
     case 'tip':
       return (
-        <View style={[styles.row, { backgroundColor: Board.yellow, borderRadius: u * 0.7, paddingVertical: u * 0.5, paddingHorizontal: u * 0.7 }]}>
+        <View style={[row, { backgroundColor: Board.yellow, borderRadius: u * 0.7, paddingVertical: u * 0.5, paddingHorizontal: u * 0.7 }]}>
           <Ionicons name="bulb" size={u * 1.3} color={Board.ink} />
           <RNText style={[styles.strong, body, styles.flex]}>{item.text}</RNText>
         </View>
       );
     case 'question':
       return (
-        <View style={[styles.question, { borderRadius: u * 0.9, padding: u * 0.9, gap: u * 0.5 }]}>
+        <View style={[styles.question, rtl && RTL_ROW, { borderRadius: u * 0.9, padding: u * 0.9, gap: u * 0.5 }]}>
           <Ionicons name="help-circle" size={u * 2} color={Board.purple} />
-          <RNText style={[styles.strong, { fontSize: u * 1.2, lineHeight: u * 1.65 }, styles.flex]}>{item.text}</RNText>
+          <RNText style={[styles.strong, { fontSize: u * 1.2, lineHeight: u * 1.65 }, styles.flex, rtl && RTL]}>{item.text}</RNText>
         </View>
       );
     default:
       return (
-        <View style={styles.row}>
+        <View style={row}>
           <View style={{ width: u * 0.42, height: u * 0.42, borderRadius: u, backgroundColor: Board.purple, marginTop: u * 0.5, alignSelf: 'flex-start' }} />
           <RNText style={[styles.text, body, styles.flex]}>{item.text}</RNText>
         </View>

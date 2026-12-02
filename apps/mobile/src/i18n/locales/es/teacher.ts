@@ -286,7 +286,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: '{{count}} preguntas',
     noPapers: 'No hay exámenes de práctica para mostrar',
     paperNumber: 'Examen {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Número de preguntas',
     readingFrom: '¿Qué deben leer?',
     readingSources: {

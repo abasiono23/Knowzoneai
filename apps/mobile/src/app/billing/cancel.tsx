@@ -68,7 +68,8 @@ export default function CancelSubscriptionScreen() {
     t('cancel.losing.tutor', { count: TUTOR_DAILY[sub.plan], free: TUTOR_DAILY.FREE }),
     t('cancel.losing.credits', { count: MONTHLY_CREDITS[sub.plan] }),
     t('cancel.losing.videos'),
-    sub.plan === 'PRO' ? t('cancel.losing.papers') : t('cancel.losing.offline'),
+    t('cancel.losing.papers'),
+    t('cancel.losing.offline'),
   ];
   const store = methodLabel(sub.method, t);
 

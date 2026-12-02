@@ -11,6 +11,7 @@ import { ToggleRow } from '@/components/personalize/toggle-row';
 import { VideoRoute } from '@/components/videos/video-route';
 import { Button, Card, Text } from '@/components/ui';
 import { Colors, Gradients, Spacing } from '@/constants/theme';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { collectionName } from '@/lib/videos/options';
 import { useVideos } from '@/lib/videos/store';
 
@@ -21,6 +22,7 @@ export default function SaveVideoScreen() {
   const [newName, setNewName] = useState('');
   const [down, setDown] = useState<boolean | null>(null);
   const [done, setDone] = useState(false);
+  const access = useAccess();
   const { t } = useTranslation('videos');
 
   return (
@@ -100,7 +102,10 @@ export default function SaveVideoScreen() {
                 label={t('save.offline')}
                 description={t('save.offlineHint')}
                 value={isOffline}
-                onChange={setDown}
+                // Keeping a video offline is part of Plus; turning it off is always allowed.
+                onChange={(on) =>
+                  on && !access.offline && !offline.includes(v.id) ? showUpgrade('offline') : setDown(on)
+                }
               />
             </Card>
           </AuthScreen>

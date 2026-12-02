@@ -74,7 +74,7 @@ describe('Past Questions', () => {
     await http().get('/exams/jamb/cooking').expect(400);
   });
 
-  it('opens the free sample, keeps the rest for Pro, marks a sitting and keeps the best score', async () => {
+  it('opens the free sample, keeps the rest for Plus and Pro, marks a sitting and keeps the best score', async () => {
     const { as, user } = await signIn();
     const paper = (await as.get('/exams/papers/jamb-physics-p1').expect(200)).body.paper;
     expect(paper.questions).toHaveLength(3);
@@ -94,8 +94,13 @@ describe('Past Questions', () => {
     expect(list).toMatchObject({ best: 3, attempts: 2 });
     expect((await as.get('/me/exams/attempts?paper=jamb-physics-p1').expect(200)).body.attempts.map((a: { score: number }) => a.score)).toEqual([3, 1]);
 
-    await prisma.user.update({ where: { id: user.id }, data: { plan: 'PRO' } });
-    await as.get('/exams/papers/jamb-physics-2019').expect(200);
+    for (const plan of ['PLUS', 'PRO'] as const) {
+      await prisma.user.update({ where: { id: user.id }, data: { plan } });
+      await as.get('/exams/papers/jamb-physics-2019').expect(200);
+      await as.get('/exams/papers/jamb-physics-p2').expect(200);
+      const papers = (await as.get('/exams/jamb/physics').expect(200)).body.papers;
+      expect(papers.every((p: { locked: boolean }) => !p.locked)).toBe(true);
+    }
     await http().get('/exams/papers/jamb-physics-p1').expect(401);
   });
 });

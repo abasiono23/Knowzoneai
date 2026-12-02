@@ -42,6 +42,8 @@ export type User = {
   todayMinutes: number;
   aiCredits: number;
   plan: 'FREE' | 'PLUS' | 'PRO';
+  /** What the plan opens right now (lib/billing/access.ts). Missing from servers before plan limits: all open. */
+  access?: import('./billing/access').Access;
   referralCode: string;
   /** Study region (ISO country code, "ZZ" = another country). Missing on accounts from before regions: Nigeria. */
   region?: string;
@@ -1148,7 +1150,8 @@ export type Referral = {
   rejectReason?: string;
   credits: number;
 };
-export type PaymentMethodType = 'card' | 'transfer' | 'ussd' | 'store';
+/** `mobilemoney` is mobile money in Ghana and M-Pesa in Kenya, paid on Flutterwave's page. */
+export type PaymentMethodType = 'card' | 'transfer' | 'ussd' | 'mobilemoney' | 'store';
 export type PaymentMethodInfo = { type: PaymentMethodType; label: string };
 export type Subscription = {
   plan: 'PLUS' | 'PRO';
@@ -1169,7 +1172,7 @@ export type Payment = {
   period: 'month' | 'term' | 'year';
   amount: number;
   discount: number;
-  /** NGN or USD for our own payments; Google Play charges in the buyer's country's currency. */
+  /** NGN, USD, GHS or KES for our own payments; Google Play charges in the buyer's country's currency. */
   currency: string;
   status: 'paid' | 'failed' | 'pending' | 'refunded';
   method: PaymentMethodInfo;
@@ -1387,7 +1390,7 @@ export const api = {
     plan: 'PLUS' | 'PRO';
     period: 'month' | 'term' | 'year';
     /** Dollars are card only. */
-    currency: 'NGN' | 'USD';
+    currency: 'NGN' | 'USD' | 'GHS' | 'KES';
     method: PaymentMethodInfo;
     promo?: string;
     outcome?: 'success' | 'declined';

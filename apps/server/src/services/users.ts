@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import type { User } from '../generated/prisma/client.js';
 import { dayKey } from '../lib/time.js';
 import { chosenRegion, regionOf } from './account.js';
+import { accessFor } from './plan-limits.js';
 
 export const WELCOME_CREDITS = 5;
 
@@ -45,6 +46,8 @@ export function toPublicUser(u: User) {
     todayMinutes: activeToday ? Math.floor(u.todayMinutes) : 0,
     aiCredits: u.aiCredits,
     plan: u.plan,
+    /** What the plan opens right now (everything, while the dashboard's "everything is free" is on). */
+    access: accessFor(u.plan),
     referralCode: u.referralCode,
     /** Study region (ISO country code); Nigeria for accounts made before regions. */
     region: regionOf(u),

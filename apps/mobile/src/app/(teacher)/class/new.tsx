@@ -11,6 +11,7 @@ import { JoinCard } from '@/components/teacher/join-card';
 import { Button, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { upgradeIfRefused } from '@/lib/billing/use-access';
 import { subjectLabel, TEACH_LEVELS } from '@/lib/personalization';
 import { teacherApi, type ClassSummary } from '@/lib/teacher';
 
@@ -42,6 +43,8 @@ export default function NewClassScreen() {
       const res = await teacherApi.createClass({ name: name.trim(), subject: subject.trim(), level });
       setCreated(res.class);
     } catch (e) {
+      // A second class on the Free plan: the upgrade screen takes this screen's place.
+      if (upgradeIfRefused(e, true)) return;
       setError(errorText(e, t('newClass.failed')));
     } finally {
       setBusy(false);

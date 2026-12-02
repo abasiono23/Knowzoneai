@@ -84,7 +84,7 @@ export function BookResult({ book }: { book: SearchBook }) {
           </Text>
         )}
         <Text style={{ fontSize: 12, fontFamily: Fonts.bold }} color={book.readUrl ? Colors.success : Colors.reward}>
-          {t(book.readUrl ? 'shelf.read' : 'shelf.buySoon')}
+          {t(book.readUrl ? 'shelf.read' : book.buy ? 'shelf.whereToBuy' : 'shelf.buySoon')}
         </Text>
       </View>
     </Pressable>

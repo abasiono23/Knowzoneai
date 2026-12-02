@@ -7,6 +7,7 @@ import { AuthScreen } from '@/components/auth/auth-screen';
 import { ChoiceChip, ChipWrap } from '@/components/personalize/choice-chip';
 import { ToggleRow } from '@/components/personalize/toggle-row';
 import { GeneratedRoute } from '@/components/videos/generated-route';
+import { isKoraVideo } from '@/components/videos/kora-video';
 import { Button, Card, Text } from '@/components/ui';
 import { Colors, Fonts, NoWebOutline, Radius, Spacing } from '@/constants/theme';
 import { useCreditGate } from '@/lib/billing/credits';
@@ -18,6 +19,8 @@ import type { GeneratedVideo, Scene, VideoSettings } from '@/lib/videos/types';
 /**
  * Screen 106: regenerate or adjust. Style, captions and script edits apply instantly;
  * changing length or voice regenerates (narration has to be re-recorded).
+ * A Lesson with Kora is one recording of Kora teaching: it has a length to choose and nothing else to
+ * adjust, and applying always makes the lesson again.
  */
 export default function AdjustScreen() {
   return <GeneratedRoute allowUnfinished>{(v) => <Adjust v={v} />}</GeneratedRoute>;
@@ -32,8 +35,10 @@ function Adjust({ v }: { v: GeneratedVideo }) {
   const [tab, setTab] = useState<'settings' | 'script'>('settings');
   const [s, setS] = useState<VideoSettings>(v.settings);
   const [scenes, setScenes] = useState<Scene[]>(v.scenes);
+  // New videos are Lessons with Kora, and so is one that failed before it was made.
+  const kora = isKoraVideo(v) || v.format === 'kora';
   const needsRegen =
-    s.length !== v.settings.length || s.voiceId !== v.settings.voiceId || v.status !== 'ready' || mode === 'regenerate';
+    kora || s.length !== v.settings.length || s.voiceId !== v.settings.voiceId || v.status !== 'ready' || mode === 'regenerate';
   const scriptChanged = scenes.some((x, i) => x.caption !== v.scenes[i]?.caption || x.heading !== v.scenes[i]?.heading);
   const changed = needsRegen || scriptChanged || JSON.stringify(s) !== JSON.stringify(v.settings);
 
@@ -51,7 +56,7 @@ function Adjust({ v }: { v: GeneratedVideo }) {
 
   return (
     <AuthScreen
-      title={mode === 'regenerate' ? t('adjust.regenerateTitle') : t('adjust.adjustTitle')}
+      title={mode === 'regenerate' || kora ? t('adjust.regenerateTitle') : t('adjust.adjustTitle')}
       subtitle={v.title}
       footer={
         <>
@@ -66,7 +71,7 @@ function Adjust({ v }: { v: GeneratedVideo }) {
           />
         </>
       }>
-      {v.status === 'ready' && (
+      {v.status === 'ready' && !kora && (
         <View style={styles.tabs}>
           {(['settings', 'script'] as const).map((id) => (
             <Pressable
@@ -100,6 +105,8 @@ function Adjust({ v }: { v: GeneratedVideo }) {
               />
             ))}
           </ChipWrap>
+          {!kora && (
+            <>
           <Text variant="heading">{t('adjust.voice')}</Text>
           <ChipWrap>
             {[...VOICES.map((x) => x.id as string), 'none']
@@ -139,6 +146,8 @@ function Adjust({ v }: { v: GeneratedVideo }) {
               onChange={(captions) => setS({ ...s, captions })}
             />
           </Card>
+            </>
+          )}
         </>
       ) : (
         <>

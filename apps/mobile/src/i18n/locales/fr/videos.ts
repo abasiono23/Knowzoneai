@@ -311,7 +311,7 @@ const videos: Translation<typeof en> = {
     title: 'Transforme n’importe quel thème en courte vidéo',
     body: 'Des vidéos explicatives commentées et sous-titrées, avec une petite vérification à la fin. Parfait pour réviser partout.',
     generate: 'Générer une nouvelle vidéo',
-    generateHint: 'Environ une minute · 1 à 3 crédits',
+    generateHint: 'Quelques minutes · 1 à 3 crédits',
     steps: {
       source: {
         title: 'Choisis un thème ou une source',
@@ -319,7 +319,8 @@ const videos: Translation<typeof en> = {
       },
       length: { title: 'Choisis la durée', body: 'D’un rappel de 30 secondes à une leçon de 5 minutes' },
       voice: { title: 'Choisis une voix et un style', body: 'Narrateurs, thèmes visuels et sous-titres' },
-      make: { title: 'On s’occupe du reste', body: 'Script, scènes, narration et sous-titres en une minute environ' },
+      kora: { title: 'Kora te l’explique', body: 'À son tableau, avec un exemple corrigé, une question rapide et un récapitulatif' },
+      make: { title: 'On s’occupe du reste', body: 'Kora écrit la leçon à partir de ton contenu, la vérifie et l’enregistre en quelques minutes' },
     },
     yourVideos: 'Tes vidéos',
   },
@@ -400,7 +401,9 @@ const videos: Translation<typeof en> = {
     making: 'Création de ta vidéo…',
     summaryMaking: 'Ton résumé vidéo de « {{topic}} » est en cours de création…',
     summaryReady: 'Ton résumé vidéo de « {{topic}} » est prêt !',
-    summaryBody: 'À partir de {{book}}. Nous lisons les pages sur ce thème et les transformons en une courte vidéo commentée et sous-titrée. Compte environ une minute.',
+    summaryBody: 'À partir de {{book}}. Kora lit les pages sur ce thème et les transforme en une courte leçon qu’elle explique à son tableau. Compte quelques minutes.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · Kora écrit ta leçon à partir de ton contenu, la vérifie et l’enregistre. Compte quelques minutes : tu peux quitter cet écran et revenir plus tard.',
     retry: 'Réessayer',
     adjust: 'Modifier les réglages',
     discard: 'Abandonner et recommencer',

@@ -274,7 +274,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: 'Tambayoyi {{count}}',
     noPapers: 'Babu takardun gwajin jarrabawa da za a nuna',
     paperNumber: 'Takarda {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Adadin tambayoyi',
     readingFrom: 'Me za su karanta?',
     readingSources: {

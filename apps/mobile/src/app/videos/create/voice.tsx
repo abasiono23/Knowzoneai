@@ -34,6 +34,7 @@ export default function VoiceScreen() {
   return (
     <WizardStep
       step={3}
+      total={5}
       title={t('voice.title')}
       subtitle={t('voice.subtitle')}
       next="/videos/create/style"

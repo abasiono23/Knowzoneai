@@ -4,19 +4,27 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GeneratedRoute } from '@/components/videos/generated-route';
+import { isKoraVideo, KoraVideo } from '@/components/videos/kora-video';
 import { ScenePlayer } from '@/components/videos/scene-player';
 import { Button, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { subjectLabel } from '@/lib/videos/options';
 import { clock, durationOf } from '@/lib/videos/types';
 
-/** Screen 105: watch the freshly generated video, then keep it, adjust it or regenerate it. */
+/**
+ * Screen 105: watch the freshly generated video, then keep it, adjust it or regenerate it.
+ * A Lesson with Kora takes the whole screen; closing it (or "keep it" at the end) opens the video's page,
+ * where it can be adjusted or made again.
+ */
 export default function PreviewScreen() {
   const { t } = useTranslation('videos');
   const { t: tHome } = useTranslation('home');
   return (
     <GeneratedRoute>
-      {(v) => (
+      {(v) =>
+        isKoraVideo(v) ? (
+          <KoraVideo video={v} onClose={() => router.replace(`/videos/mine/${v.id}`)} onMore={() => router.replace(`/videos/mine/${v.id}`)} moreLabel={t('preview.keep')} />
+        ) : (
         <View style={{ flex: 1, backgroundColor: Colors.backgroundDeep }}>
           <SafeAreaView style={{ flex: 1 }}>
             <View style={styles.head}>
@@ -64,7 +72,8 @@ export default function PreviewScreen() {
             </View>
           </SafeAreaView>
         </View>
-      )}
+        )
+      }
     </GeneratedRoute>
   );
 }

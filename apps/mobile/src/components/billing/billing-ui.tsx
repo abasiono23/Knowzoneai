@@ -11,6 +11,7 @@ import type { Payment, PaymentMethodInfo } from '@/lib/api';
 import { useCheckout } from '@/lib/billing/checkout';
 import {
   CURRENCIES,
+  CURRENCY_SYMBOL,
   PERIOD,
   PLANS,
   savingVsMonthly,
@@ -56,7 +57,10 @@ export function PeriodToggle({ value, onChange }: { value: BillingPeriod; onChan
   );
 }
 
-/** Naira / US dollars switch. Remembered on this device; dollar payments are by card. */
+/**
+ * The currency to pay in: naira, US dollars, Ghana cedis or Kenya shillings. Remembered on this device.
+ * Four don't fit a phone's width by name, so each shows its symbol and code; screen readers get the name.
+ */
 export function CurrencyToggle() {
   const { t } = useTranslation('billing');
   const { currency, set } = useCheckout();
@@ -77,9 +81,13 @@ export function CurrencyToggle() {
               onPress={() => set({ currency: c })}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
-              style={[styles.toggleItem, { justifyContent: 'center' }, on && styles.toggleOn]}>
+              accessibilityLabel={t(`currency.${c}`)}
+              style={[styles.toggleItem, { justifyContent: 'center', paddingHorizontal: 2 }, on && styles.toggleOn]}>
               <Text variant="bodyStrong" style={{ fontSize: 13 }} color={on ? Colors.text : Colors.textSecondary}>
-                {t(`currency.${c}`)}
+                {CURRENCY_SYMBOL[c]}
+              </Text>
+              <Text variant="small" style={{ fontSize: 11 }} color={on ? Colors.text : Colors.textMuted}>
+                {c}
               </Text>
             </Pressable>
           );
@@ -181,6 +189,7 @@ export const METHOD_ICON: Record<Payment['method']['type'], Icon> = {
   card: 'card',
   transfer: 'business',
   ussd: 'keypad',
+  mobilemoney: 'phone-portrait',
   store: 'logo-apple-appstore',
 };
 
@@ -190,6 +199,7 @@ export const METHOD_ICON: Record<Payment['method']['type'], Icon> = {
  */
 export function methodLabel(m: PaymentMethodInfo, t: TFunction<'billing'>) {
   if (m.type === 'card') return t('methods.card');
+  if (m.type === 'mobilemoney') return m.label === 'M-Pesa' ? t('methods.mpesa') : t('methods.mobilemoney');
   if (m.type === 'transfer' && m.label === 'Bank transfer') return t('methods.transfer');
   if (m.type === 'ussd' && m.label.startsWith('USSD · ')) return t('methods.ussd', { bank: m.label.slice(7) });
   return m.label;

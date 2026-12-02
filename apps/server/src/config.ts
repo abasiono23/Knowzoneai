@@ -19,6 +19,17 @@ const Env = z.object({
    * on the school's own site, in the browser.
    */
   COURSEWARE_IN_APP: z.string().default(''),
+  /**
+   * "Where to buy" links on prescribed textbooks (services/buy-links.ts). Amazon Associates tracking tags by
+   * store: "com:knowzone-20,co.uk:knowzone-21,in:knowzone0b-21,ca:knowzone0c-20" (or the same as JSON). A store
+   * without a tag gets no link. Empty: no Amazon links.
+   */
+  AMAZON_ASSOCIATE_TAGS: z.string().default(''),
+  /**
+   * The Jumia affiliate (KOL) link, copied from the Jumia KOL dashboard, with {url} where the encoded Jumia page
+   * goes (or {query} for the encoded search words; {domain} is the country's Jumia site). Empty: no Jumia links.
+   */
+  JUMIA_LINK_TEMPLATE: z.string().default(''),
   /** Public web address, used in invite links and emails. */
   APP_URL: z.string().default('https://knowzoneai.com'),
 

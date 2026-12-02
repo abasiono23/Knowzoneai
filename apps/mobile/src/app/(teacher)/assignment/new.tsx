@@ -11,6 +11,7 @@ import { Button, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade } from '@/lib/billing/use-access';
 import { useSession } from '@/lib/session';
 import { useMaterials } from '@/lib/studio/store';
 import {
@@ -298,8 +299,7 @@ export default function NewAssignmentScreen() {
                               key={p.id}
                               label={p.locked ? t('newAssignment.paperLocked', { name: paperName(p) }) : paperName(p)}
                               selected={paperId === p.id}
-                              disabled={p.locked}
-                              onPress={() => setPaperId(p.id)}
+                              onPress={() => (p.locked ? showUpgrade('papers') : setPaperId(p.id))}
                             />
                           ))}
                         </ChipWrap>

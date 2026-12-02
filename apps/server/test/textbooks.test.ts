@@ -509,35 +509,99 @@ describe('studying one topic of a textbook', () => {
     expect(plain.content.flashcards.some((c: { image?: string }) => c.image)).toBe(false);
   });
 
-  it('makes a video from just the topic’s pages, with realistic pictures', async () => {
+  it('makes a video from just the topic’s pages, as a Lesson with Kora', async () => {
     reset();
     const { as } = await readyBook();
-    const settings: VideoSettings = { length: '30s', voiceId: 'none', styleId: 'galaxy', captions: true, captionStyle: 'classic', language: 'en' };
-    await as
-      .post('/videos/mine/vid00001', {
-        title: 'Respiration in 30 seconds',
-        source: { kind: 'textbook', textbookId: 'book0001', topic: 'Respiration', label: 'Respiration · Senior Biology' },
-        settings,
-      })
-      .expect(202);
-    const video = await settledVideo(as, 'vid00001');
-    expect(video).toMatchObject({ status: 'ready', source: { kind: 'textbook', textbookId: 'book0001', topic: 'Respiration' } });
-    expect(ai.scripts).toHaveLength(1);
-    expect(ai.scripts[0].topic).toBeUndefined();
-    expect(ai.scripts[0].text).toContain('--- Page 9 ---');
-    expect(ai.scripts[0].text).toContain('lactic acid');
-    expect(ai.scripts[0].text).not.toContain('Chlorophyll');
-    expect(ai.scripts[0].text).not.toContain('--- Page 12 ---');
-    // The galaxy style the app sent is ignored for the pictures: they look real.
-    expect(ai.looks).toEqual(['real/medium']);
-    expect(video.scenes[0].image).toMatch(/^\/videos\/files\//);
+    // Videos are Lessons with Kora, made on Vultr: it is faked here (the writer, the reviewer, the voice,
+    // the aligner), and what the writer was given is kept.
+    const drafts: string[] = [];
+    const words = 'Cells release energy from glucose in a process called respiration every day.';
+    const answer = (content: unknown) =>
+      new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) }, finish_reason: 'stop' }], usage: { prompt_tokens: 100, completion_tokens: 50 } }));
+    const realFetch = globalThis.fetch;
+    const fakeVultr = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes('commons.wikimedia.org')) return new Response(JSON.stringify({ query: { pages: {} } }));
+      if (!url.startsWith('https://api.vultrinference.com/')) return realFetch(input, init);
+      if (url.endsWith('/audio/alignments')) return new Response(JSON.stringify({ duration: 1, lines: [], words: [] }));
+      const body = JSON.parse(String(init!.body)) as { messages?: { content: string }[]; input?: string };
+      if (url.endsWith('/audio/speech')) {
+        // A short tone, longer for more words.
+        const n = Math.round((body.input!.length / 155) * 24000);
+        const wav = Buffer.alloc(44 + n * 2);
+        wav.write('RIFF', 0);
+        wav.writeUInt32LE(36 + n * 2, 4);
+        wav.write('WAVEfmt ', 8);
+        wav.writeUInt32LE(16, 16);
+        wav.writeUInt16LE(1, 20);
+        wav.writeUInt16LE(1, 22);
+        wav.writeUInt32LE(24000, 24);
+        wav.writeUInt32LE(48000, 28);
+        wav.writeUInt16LE(2, 32);
+        wav.writeUInt16LE(16, 34);
+        wav.write('data', 36);
+        wav.writeUInt32LE(n * 2, 40);
+        for (let i = 0; i < n; i++) wav.writeInt16LE(Math.round(Math.sin(i / 17) * 9000), 44 + i * 2);
+        return new Response(new Uint8Array(wav), { headers: { 'x-usage-seconds': '1' } });
+      }
+      const prompt = body.messages![0].content;
+      if (prompt.includes('=== DRAFT ===')) return answer({ issues: [], script: JSON.parse(prompt.slice(prompt.indexOf('=== DRAFT ===') + 14)) });
+      if (prompt.includes('=== BOARD ===')) return answer({ issues: [], board: JSON.parse(prompt.slice(prompt.indexOf('=== BOARD ===') + 14)) });
+      if (prompt.startsWith('You design what appears on the board'))
+        return answer({
+          scenes: [
+            { line: 0, heading: 'Respiration', items: [{ line: 0, kind: 'text', text: 'Energy from glucose' }] },
+            { line: 4, heading: 'Answer', items: [{ line: 4, kind: 'text', text: 'Lactic acid' }] },
+            { line: 6, heading: 'Recap', items: [{ line: 6, kind: 'text', text: 'Respiration releases energy' }] },
+          ],
+          images: [],
+          check: { question: 'What do muscles make without oxygen?', answer: 'Lactic acid' },
+        });
+      drafts.push(prompt);
+      const pause = /must be exactly: "([^"]+)"/.exec(prompt)![1];
+      return answer({
+        title: 'Respiration',
+        subject: 'Biology',
+        level: 'Beginner',
+        summary: 'How cells release energy.',
+        sections: ['explain', 'check', 'answer', 'recap'].map((id) => ({ id, title: id, lines: id === 'check' ? ['What do muscles make when they work without enough oxygen?', pause] : [words, words] })),
+      });
+    };
+    const { config } = await import('../src/config.js');
+    config.VULTR_INFERENCE_API_KEY = 'test-key';
+    vi.stubGlobal('fetch', vi.fn(fakeVultr));
+    try {
+      const settings: VideoSettings = { length: '30s', voiceId: 'none', styleId: 'galaxy', captions: true, captionStyle: 'classic', language: 'en' };
+      await as
+        .post('/videos/mine/vid00001', {
+          title: 'Respiration in 30 seconds',
+          source: { kind: 'textbook', textbookId: 'book0001', topic: 'Respiration', label: 'Respiration · Senior Biology' },
+          settings,
+        })
+        .expect(202);
+      const video = await settledVideo(as, 'vid00001');
+      expect(video).toMatchObject({ status: 'ready', format: 'kora', source: { kind: 'textbook', textbookId: 'book0001', topic: 'Respiration' } });
+      expect(video.kora.lesson).toMatch(/^\/videos\/files\//);
+      // The writer is given the topic's pages, and only those, as the notes to teach.
+      expect(drafts).toHaveLength(1);
+      const notes = drafts[0].slice(drafts[0].lastIndexOf('<notes>'), drafts[0].lastIndexOf('</notes>'));
+      expect(notes).toContain('--- Page 9 ---');
+      expect(notes).toContain('lactic acid');
+      expect(notes).not.toContain('Chlorophyll');
+      expect(notes).not.toContain('--- Page 12 ---');
+      // A Lesson with Kora has no AI pictures: none is drawn.
+      expect(ai.looks).toEqual([]);
 
-    const missing = await as
-      .post('/videos/mine/vid00002', { title: 'X', source: { kind: 'textbook', textbookId: 'book0001', topic: 'quantum chromodynamics', label: 'x' }, settings })
-      .expect(404);
-    expect(missing.body.reason).toBe('topic-not-found');
-    expect(await prisma.video.count()).toBe(1);
-  });
+      const missing = await as
+        .post('/videos/mine/vid00002', { title: 'X', source: { kind: 'textbook', textbookId: 'book0001', topic: 'quantum chromodynamics', label: 'x' }, settings })
+        .expect(404);
+      expect(missing.body.reason).toBe('topic-not-found');
+      expect(await prisma.video.count()).toBe(1);
+    } finally {
+      config.VULTR_INFERENCE_API_KEY = '';
+      vi.unstubAllGlobals();
+    }
+  }, 120_000);
 });
 
 describe('tidying the AI’s topic list', () => {

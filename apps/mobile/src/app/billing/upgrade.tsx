@@ -8,26 +8,42 @@ import { FeatureList, TrustRow } from '@/components/billing/billing-ui';
 import { Button, Screen, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useCheckout } from '@/lib/billing/checkout';
-import { PLANS } from '@/lib/billing/plans';
+import { PLANS, type PaidPlan } from '@/lib/billing/plans';
 import { goBack } from '@/lib/navigation';
 
 type Icon = keyof typeof Ionicons.glyphMap;
-type ReasonKey = 'tutor' | 'videoLength' | 'credits' | 'default';
+type ReasonKey =
+  | 'tutor'
+  | 'videoLength'
+  | 'credits'
+  | 'papers'
+  | 'offline'
+  | 'studyPlans'
+  | 'classes'
+  | 'insights'
+  | 'default';
 
-/** Route `reason` values (unchanged) and the strings they show. */
-const REASONS: Record<string, { icon: Icon; key: ReasonKey }> = {
+/** Route `reason` values and the strings they show. `plan` is the plan that has the feature (Plus unless set). */
+const REASONS: Record<string, { icon: Icon; key: ReasonKey; plan?: PaidPlan }> = {
   tutor: { icon: 'chatbubbles', key: 'tutor' },
   'video-length': { icon: 'videocam', key: 'videoLength' },
   credits: { icon: 'flash', key: 'credits' },
+  papers: { icon: 'trophy', key: 'papers' },
+  offline: { icon: 'cloud-download', key: 'offline' },
+  'study-plans': { icon: 'calendar', key: 'studyPlans' },
+  classes: { icon: 'people', key: 'classes' },
+  insights: { icon: 'analytics', key: 'insights', plan: 'PRO' },
   default: { icon: 'rocket', key: 'default' },
 };
 
-/** Screen 202: upgrade prompt, shown when a student taps something that needs Plus. */
+/** Screen 202: upgrade prompt, shown when someone taps something their plan doesn't include. */
 export default function UpgradePromptScreen() {
   const { t } = useTranslation('billing');
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const r = REASONS[reason ?? ''] ?? REASONS.default;
+  const plan = r.plan ?? 'PLUS';
   const checkout = useCheckout();
+  const price = checkout.priceText(plan, 'month');
 
   return (
     <Screen withTabBar={false}>
@@ -35,12 +51,12 @@ export default function UpgradePromptScreen() {
         <Button variant="ghost" title={t('actions.notNow', { ns: 'common' })} onPress={() => goBack('/')} />
       </View>
       <View style={{ alignItems: 'center', gap: Spacing.sm }}>
-        <LinearGradient colors={PLANS.PLUS.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+        <LinearGradient colors={PLANS[plan].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
           <Ionicons name={r.icon} size={40} color={Colors.textOnAccent} />
         </LinearGradient>
         {/* Brand name, not translated. */}
         <Text variant="label" color={Colors.primary}>
-          {PLANS.PLUS.name.toUpperCase()}
+          {PLANS[plan].name.toUpperCase()}
         </Text>
         <Text variant="title" center>
           {t(`upgrade.reasons.${r.key}.title`)}
@@ -50,13 +66,13 @@ export default function UpgradePromptScreen() {
         </Text>
       </View>
       <View style={styles.card}>
-        <FeatureList features={PLANS.PLUS.features.slice(0, 5)} color={Colors.primary} />
+        <FeatureList features={PLANS[plan].features.slice(0, 5)} color={Colors.primary} />
       </View>
       <Button
-        title={t('upgrade.getPlus', { price: checkout.priceText('PLUS', 'month') })}
+        title={plan === 'PRO' ? t('upgrade.getPro', { price }) : t('upgrade.getPlus', { price })}
         icon="rocket"
         onPress={() => {
-          checkout.set({ plan: 'PLUS', period: 'month' });
+          checkout.set({ plan, period: 'month' });
           router.replace('/billing/checkout');
         }}
       />

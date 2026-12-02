@@ -307,7 +307,7 @@ const videos: Translation<typeof en> = {
     title: 'Transforma qualquer tema num vídeo curto',
     body: 'Explicações narradas e legendadas, com uma verificação rápida no fim. Perfeitas para rever em qualquer lado.',
     generate: 'Gerar um novo vídeo',
-    generateHint: 'Demora cerca de um minuto · 1–3 créditos',
+    generateHint: 'Demora alguns minutos · 1–3 créditos',
     steps: {
       source: {
         title: 'Escolhe um tema ou fonte',
@@ -315,7 +315,8 @@ const videos: Translation<typeof en> = {
       },
       length: { title: 'Escolhe a duração', body: 'De um lembrete de 30 segundos a uma lição de 5 minutos' },
       voice: { title: 'Escolhe uma voz e um estilo', body: 'Narradores, temas visuais e legendas' },
-      make: { title: 'Nós criamo-lo', body: 'Guião, cenas, narração e legendas em cerca de um minuto' },
+      kora: { title: 'A Kora explica-to', body: 'No quadro dela, com um exemplo resolvido, uma pergunta rápida e um resumo' },
+      make: { title: 'Nós criamo-lo', body: 'A Kora escreve a lição a partir do teu material, revê-a e grava-a em alguns minutos' },
     },
     yourVideos: 'Os teus vídeos',
   },
@@ -396,7 +397,9 @@ const videos: Translation<typeof en> = {
     making: 'A criar o teu vídeo…',
     summaryMaking: 'O teu resumo em vídeo de “{{topic}}” está a ser criado…',
     summaryReady: 'O teu resumo em vídeo de “{{topic}}” está pronto!',
-    summaryBody: 'De {{book}}. Estamos a ler as páginas sobre este tema e a transformá-las num vídeo curto narrado e com legendas. Costuma demorar cerca de um minuto.',
+    summaryBody: 'De {{book}}. A Kora está a ler as páginas sobre este tema e a transformá-las numa lição curta que explica no quadro dela. Demora alguns minutos.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · A Kora está a escrever a tua lição a partir do teu material, a revê-la e a gravá-la. Demora alguns minutos: podes sair deste ecrã e voltar depois.',
     retry: 'Tentar novamente',
     adjust: 'Ajustar definições',
     discard: 'Descartar e recomeçar',

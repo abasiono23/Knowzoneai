@@ -4,11 +4,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { config } from '../config.js';
-import { CURRENCIES, PRICES, PROMOS, REFUND_DAYS, fromMinor, toMinor, type BillingPeriod, type Currency, type PaidPlan } from '../data/plans.js';
+import { CURRENCIES, CURRENCY_NAMES, MOBILE_MONEY, PRICES, PROMOS, REFUND_DAYS, fromMinor, toMinor, type BillingPeriod, type Currency, type PaidPlan } from '../data/plans.js';
 import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { billingOf, markGoogleRefund, settle, syncGooglePurchase, toPublicPayment } from '../services/billing.js';
-import { bankTransfer, hostedPayment, refund, ussd, validWebhook } from '../services/flutterwave.js';
+import { bankTransfer, currencyRefused, hostedPayment, refund, ussd, validWebhook } from '../services/flutterwave.js';
 import { GooglePlayRejected, googlePlayConfigured, validWebhook as validGoogleWebhook } from '../services/google-play.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { toPublicUser } from '../services/users.js';
@@ -81,10 +81,10 @@ function allowedRedirect(url: string | undefined) {
 const Checkout = z.object({
   plan: Plan,
   period: Period,
-  /** Naira or dollars; dollars are card only. */
+  /** Naira, dollars, cedis or shillings. Transfer and USSD are naira only; mobile money is cedis and shillings. */
   currency: z.enum(CURRENCIES as [Currency, ...Currency[]]).default('NGN'),
   method: z.object({
-    type: z.enum(['card', 'transfer', 'ussd']),
+    type: z.enum(['card', 'transfer', 'ussd', 'mobilemoney']),
     label: z.string().max(60),
   }),
   promo: z.string().trim().max(30).optional(),
@@ -107,6 +107,16 @@ billingRouter.post('/me/billing/checkout', async (req, res) => {
     throw inGooglePlay();
   if (input.currency === 'USD' && input.method.type !== 'card')
     throw new AppError(400, 'Dollar payments are by card. Choose card, or pay in naira.', 'method-currency');
+  // Bank transfer and USSD are naira; mobile money (on the payment page) is cedis and shillings.
+  const mobileMoney = MOBILE_MONEY.includes(input.currency);
+  if (input.method.type === 'mobilemoney' && !mobileMoney)
+    throw new AppError(400, 'Mobile money is for payments in cedis or shillings.', 'method-currency');
+  if (mobileMoney && (input.method.type === 'transfer' || input.method.type === 'ussd'))
+    throw new AppError(
+      400,
+      `Payments in ${CURRENCY_NAMES[input.currency]} are by card or mobile money.`,
+      'method-currency',
+    );
   const promo = await promoFor(user.id, input.promo, input.period);
   const price = toMinor(PRICES[input.currency][input.plan as PaidPlan][input.period as BillingPeriod]);
   const discount = promo ? Math.round((price * promo.percent) / 100) : 0;
@@ -127,7 +137,8 @@ billingRouter.post('/me/billing/checkout', async (req, res) => {
   const amount = fromMinor(payment.amount);
   try {
     let instructions = null;
-    if (input.method.type !== 'card') {
+    // Card and mobile money are paid on Flutterwave's page; naira transfer and USSD get their details here.
+    if (input.method.type === 'transfer' || input.method.type === 'ussd') {
       try {
         instructions =
           input.method.type === 'transfer'
@@ -169,6 +180,13 @@ billingRouter.post('/me/billing/checkout', async (req, res) => {
         failureReason: 'We couldn’t start the payment. Nothing was charged. Please try again.',
       },
     });
+    // The currency isn't switched on for our Flutterwave account yet: say so, and offer dollars by card.
+    if (mobileMoney && currencyRefused(e))
+      throw new AppError(
+        409,
+        `Payments in ${CURRENCY_NAMES[input.currency]} aren’t switched on yet. Pay in dollars by card instead.`,
+        'currency-unavailable',
+      );
     throw e instanceof AppError ? e : new AppError(502, 'We couldn’t reach the payment service. Nothing was charged. Please try again.', 'provider');
   }
 });

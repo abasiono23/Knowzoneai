@@ -297,14 +297,15 @@ const videos: Translation<typeof en> = {
     title: 'Geuza mada yoyote kuwa video fupi',
     body: 'Maelezo yenye sauti na manukuu, pamoja na jaribio fupi mwishoni. Bora kwa marudio popote ulipo.',
     generate: 'Tengeneza video mpya',
-    generateHint: 'Inachukua takriban dakika moja · krediti 1–3',
+    generateHint: 'Inachukua dakika chache · krediti 1–3',
     steps: {
       source: { title: 'Chagua mada au chanzo', body: 'Mada, kifurushi chako cha kusoma, somo au madokezo yako' },
       length: { title: 'Chagua urefu', body: 'Kuanzia kikumbusho cha sekunde 30 hadi somo la dakika 5' },
       voice: { title: 'Chagua sauti na mtindo', body: 'Wasimulizi, mandhari ya mwonekano na manukuu' },
+      kora: { title: 'Kora anaifundisha', body: 'Kwenye ubao wake, kwa mfano uliotatuliwa, swali la haraka na muhtasari' },
       make: {
         title: 'Sisi tunaitengeneza',
-        body: 'Hati, maonyesho, sauti ya msimulizi na manukuu kwa takriban dakika moja',
+        body: 'Kora anaandika somo kutoka kwenye maudhui yako, analikagua na kulirekodi kwa dakika chache',
       },
     },
     yourVideos: 'Video zako',
@@ -380,7 +381,9 @@ const videos: Translation<typeof en> = {
     making: 'Tunatengeneza video yako…',
     summaryMaking: 'Muhtasari wako wa video wa “{{topic}}” unatengenezwa…',
     summaryReady: 'Muhtasari wako wa video wa “{{topic}}” uko tayari!',
-    summaryBody: 'Kutoka {{book}}. Tunasoma kurasa za mada hii na kuzigeuza kuwa video fupi yenye masimulizi na manukuu. Kwa kawaida huchukua takriban dakika moja.',
+    summaryBody: 'Kutoka {{book}}. Kora anasoma kurasa za mada hii na kuzigeuza kuwa somo fupi analofundisha kwenye ubao wake. Inachukua dakika chache.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · Kora anaandika somo lako kutoka kwenye maudhui yako, analikagua na kulirekodi. Inachukua dakika chache: unaweza kuondoka kwenye skrini hii na kurudi baadaye.',
     retry: 'Jaribu tena',
     adjust: 'Rekebisha mipangilio',
     discard: 'Itupe na uanze upya',

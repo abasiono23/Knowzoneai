@@ -274,7 +274,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: 'Ìbéèrè {{count}}',
     noPapers: 'Kò sí ìwé ìdánwò láti fi hàn',
     paperNumber: 'Ìwé {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Iye ìbéèrè',
     readingFrom: 'Kí ni kí wọ́n kà?',
     readingSources: {

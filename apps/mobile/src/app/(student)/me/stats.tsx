@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { PlanLock } from '@/components/billing/plan-lock';
 import { ProgressRing } from '@/components/courses/progress-ring';
 import { Card, ProgressBar, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Gradients, Radius, Spacing } from '@/constants/theme';
 import { formatDate, formatNumber } from '@/i18n';
+import { useAccess } from '@/lib/billing/use-access';
 import { getCourse } from '@/lib/courses/catalog';
 import { useCourses } from '@/lib/courses/store';
 import { useActivity } from '@/lib/rewards/activity';
@@ -28,6 +30,8 @@ export default function LearningStatsScreen() {
   const courses = useCourses();
   const world = useWorld();
   const { t } = useTranslation('settings');
+  // Totals and the week are for everyone; the course, world and quiz breakdowns are Pro's detailed insights.
+  const { insights } = useAccess();
   if (!user) return null;
   const pct = (x: number) => formatNumber(x, { style: 'percent', maximumFractionDigits: 0 });
 
@@ -144,65 +148,70 @@ export default function LearningStatsScreen() {
         <Tile icon="time" color="#FF9F43" value={minutes} label={t('stats.tiles.minutes', { count: minutes })} />
       </View>
 
-      <Card style={{ gap: Spacing.sm }}>
-        <Text variant="heading">{t('stats.courses')}</Text>
-        {enrolled.length === 0 && (
-          <Text variant="small" color={Colors.textMuted}>
-            {t('stats.noCourses')}
-          </Text>
-        )}
-        {enrolled.map((c) => {
-          const p = courses.progressOf(c);
-          return (
-            <View key={c.id} style={{ gap: 4 }}>
-              <View style={styles.between}>
-                <Text variant="small" numberOfLines={1} style={{ flex: 1 }}>
-                  {c.emoji} {c.title}
-                </Text>
-                <Text variant="small" color={p.complete ? Colors.success : Colors.textSecondary}>
-                  {pct(p.pct)}
-                </Text>
-              </View>
-              <ProgressBar progress={p.pct} height={6} colors={p.complete ? Gradients.mastery : Gradients.ai} />
-            </View>
-          );
-        })}
-        {courseAcc !== null && (
-          <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
-            {t('stats.courseAverage', { value: pct(courseAcc) })}
-          </Text>
-        )}
-      </Card>
+      {!insights && <PlanLock reason="insights" />}
+      {insights && (
+        <>
+          <Card style={{ gap: Spacing.sm }}>
+            <Text variant="heading">{t('stats.courses')}</Text>
+            {enrolled.length === 0 && (
+              <Text variant="small" color={Colors.textMuted}>
+                {t('stats.noCourses')}
+              </Text>
+            )}
+            {enrolled.map((c) => {
+              const p = courses.progressOf(c);
+              return (
+                <View key={c.id} style={{ gap: 4 }}>
+                  <View style={styles.between}>
+                    <Text variant="small" numberOfLines={1} style={{ flex: 1 }}>
+                      {c.emoji} {c.title}
+                    </Text>
+                    <Text variant="small" color={p.complete ? Colors.success : Colors.textSecondary}>
+                      {pct(p.pct)}
+                    </Text>
+                  </View>
+                  <ProgressBar progress={p.pct} height={6} colors={p.complete ? Gradients.mastery : Gradients.ai} />
+                </View>
+              );
+            })}
+            {courseAcc !== null && (
+              <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
+                {t('stats.courseAverage', { value: pct(courseAcc) })}
+              </Text>
+            )}
+          </Card>
 
-      <Card style={{ gap: Spacing.sm }}>
-        <View style={styles.between}>
-          <Text variant="heading">Knowzone World</Text>
-          <Text variant="small" color={Colors.textSecondary}>
-            {world.totalStars} ★
-          </Text>
-        </View>
-        {WORLDS.filter((w) => world.isWorldUnlocked(w)).map((w) => (
-          <View key={w.id} style={{ gap: 4 }}>
+          <Card style={{ gap: Spacing.sm }}>
             <View style={styles.between}>
-              <Text variant="small">
-                {w.emoji} {w.name}
-              </Text>
+              <Text variant="heading">Knowzone World</Text>
               <Text variant="small" color={Colors.textSecondary}>
-                {world.worldStars(w.id)}/{WORLD_STARS}
+                {world.totalStars} ★
               </Text>
             </View>
-            <ProgressBar progress={world.worldStars(w.id) / WORLD_STARS} height={6} colors={Gradients.reward} />
-          </View>
-        ))}
-      </Card>
+            {WORLDS.filter((w) => world.isWorldUnlocked(w)).map((w) => (
+              <View key={w.id} style={{ gap: 4 }}>
+                <View style={styles.between}>
+                  <Text variant="small">
+                    {w.emoji} {w.name}
+                  </Text>
+                  <Text variant="small" color={Colors.textSecondary}>
+                    {world.worldStars(w.id)}/{WORLD_STARS}
+                  </Text>
+                </View>
+                <ProgressBar progress={world.worldStars(w.id) / WORLD_STARS} height={6} colors={Gradients.reward} />
+              </View>
+            ))}
+          </Card>
 
-      {packAcc !== null && (
-        <Card style={styles.row}>
-          <Ionicons name="trending-up" size={20} color={Colors.success} />
-          <Text variant="small" style={{ flex: 1 }}>
-            {t('stats.packAverage', { value: pct(packAcc) })}
-          </Text>
-        </Card>
+          {packAcc !== null && (
+            <Card style={styles.row}>
+              <Ionicons name="trending-up" size={20} color={Colors.success} />
+              <Text variant="small" style={{ flex: 1 }}>
+                {t('stats.packAverage', { value: pct(packAcc) })}
+              </Text>
+            </Card>
+          )}
+        </>
       )}
     </Screen>
   );

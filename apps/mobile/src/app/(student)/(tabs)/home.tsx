@@ -15,6 +15,8 @@ import { KoraLessonsRail } from '@/components/kora/lesson-card';
 import { VideosBanner } from '@/components/videos/videos-banner';
 import { Colors, Gradients, Palette, Radius, Spacing } from '@/constants/theme';
 import { getLesson, matchSubject, subjectName, LESSONS } from '@/lib/catalog';
+import { PlanLock } from '@/components/billing/plan-lock';
+import { useAccess } from '@/lib/billing/use-access';
 import { buildPlan } from '@/lib/learning-plan';
 import { useLibrary } from '@/lib/library-store';
 import { useMaterials } from '@/lib/studio/store';
@@ -62,6 +64,7 @@ export default function HomeScreen() {
     }, [refresh, refreshNotifications]),
   );
 
+  const access = useAccess();
   const unread = lib.unreadCount;
   const inProgress = lib.recent
     .map((r) => getLesson(r.id))
@@ -78,7 +81,8 @@ export default function HomeScreen() {
   }, [lib.personalization, lib.progress, tPlan]);
 
   if (!user) return null;
-  const todayLesson = today?.lesson;
+  // The lesson stays free in the library; having each day planned is part of Plus.
+  const todayLesson = access.studyPlans ? today?.lesson : undefined;
   const focusSubject = today?.day.subject ? matchSubject(today.day.subject) : undefined;
   const focus = focusSubject ? subjectName(focusSubject, t) : (today?.day.focus ?? '');
   const goal = Math.min(1, user.todayMinutes / user.dailyGoalMinutes);
@@ -275,6 +279,7 @@ export default function HomeScreen() {
       )}
 
       {/* Today in your plan */}
+      {today && !access.studyPlans && <PlanLock reason="study-plans" />}
       {today && todayLesson && (
         <Pressable onPress={() => router.push(`/lesson/${todayLesson.id}`)} accessibilityRole="button">
           {({ pressed }) => (

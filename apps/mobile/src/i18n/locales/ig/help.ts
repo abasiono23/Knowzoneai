@@ -526,6 +526,14 @@ const help: Translation<typeof en> = {
               'Iwu Federal Republic of Nigeria na-achị usoro ndị a.',
             ],
           },
+          shops: {
+            title: '12. Ịzụta akwụkwọ n’ụlọ ahịa ndị ọzọ',
+            body: [
+              'Ụfọdụ akwụkwọ ọmụmụ na Knowzone nwere njikọ “Ebe ị ga-azụta ya” na-aga n’ụlọ ahịa ịntanetị dị ka Amazon na Jumia. Knowzone nwere ike inweta obere kọmishọn site n’ihe a zụrụ site na njikọ ndị a. Ọ naghị agbanwe ọnụahịa ị na-akwụ.',
+              'Dị ka Amazon Associate, Knowzone na-enweta ego site n’ịzụ ahịa ruru eru.',
+              'Ị na-azụta n’aka ụlọ ahịa ahụ, ọ bụghị n’aka Knowzone: usoro, ọnụahịa, nnyefe na nloghachi nke ụlọ ahịa ahụ ka a na-agbaso.',
+            ],
+          },
         },
       },
       privacy: {

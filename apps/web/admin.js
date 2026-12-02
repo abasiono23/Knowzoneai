@@ -1662,7 +1662,7 @@
         h(
           'div',
           { class: 'setting' },
-          h('div', null, h('b', null, 'Everything is free (before launch)'), h('p', { class: 'muted' }, s.allFree ? 'Every learner can use everything, including Pro past papers. AI daily allowances still apply.' : 'Paid plans are on: learners get what their plan includes.')),
+          h('div', null, h('b', null, 'Everything is free (before launch)'), h('p', { class: 'muted' }, s.allFree ? 'Every learner can use everything: all practice papers, offline saves, study plans, detailed insights and any number of classes. Daily tutor questions and AI credits still apply.' : 'Paid plans are on: learners get what their plan includes. Free has practice paper 1 per subject and 1 class; Plus adds all papers, offline saves, study plans and more classes; Pro adds detailed insights.')),
           h('label', { class: 'switch' }, freeSwitch, h('i')),
         ),
         freeNote,

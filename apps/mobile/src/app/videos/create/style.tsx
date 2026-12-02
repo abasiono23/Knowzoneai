@@ -24,7 +24,7 @@ export default function StyleScreen() {
     seconds: 5,
   };
   return (
-    <WizardStep step={4} title={t('style.title')} next="/videos/create/captions">
+    <WizardStep step={4} total={5} title={t('style.title')} next="/videos/create/captions">
       <View style={styles.grid}>
         {STYLES.map((s) => {
           const selected = settings.styleId === s.id;

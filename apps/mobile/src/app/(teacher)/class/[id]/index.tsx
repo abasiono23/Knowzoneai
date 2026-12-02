@@ -27,6 +27,7 @@ import { ActionSheet, Button, IconButton, ScreenHeader, SectionHeader, Text, typ
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
 import { errorText } from '@/i18n/errors';
+import { upgradeIfRefused } from '@/lib/billing/use-access';
 import { subjectLabel } from '@/lib/personalization';
 import {
   KIND_ICON,
@@ -74,6 +75,8 @@ export default function ClassDetailScreen() {
       if (done) setNotice(done);
       load();
     } catch (e) {
+      // Bringing a class back when the Free plan's one active class is taken: the upgrade screen.
+      if (upgradeIfRefused(e)) return;
       setNotice(errorText(e, t('actionFailed')));
     }
   };

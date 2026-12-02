@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { WEB_URL } from '@/lib/config';
+import { API_URL, WEB_URL } from '@/lib/config';
 import type { ExamId } from '@/lib/exams';
 import { examsForRegion } from '@/lib/region';
 import { storage } from '@/lib/storage';
@@ -14,8 +14,16 @@ import { storage } from '@/lib/storage';
  */
 const BASE = `${Platform.OS === 'web' ? '' : WEB_URL}/kora-lessons`;
 
-/** Where a lesson's file lives (its narration, a board picture). */
-export const lessonAsset = (lessonId: string, file: string) => `${BASE}/${lessonId}/${file}`;
+/**
+ * Where a lesson's file lives (its narration, a board picture). Knowzone's own lessons name their files
+ * ("voice.mp3"), kept in the lesson's folder; a lesson made from a student's notes names them by their
+ * address on the API ("/videos/files/<token>").
+ */
+export const lessonAsset = (lessonId: string, file: string) =>
+  /^https?:\/\//.test(file) ? file : file.startsWith('/') ? `${API_URL}${file}` : `${BASE}/${lessonId}/${file}`;
+
+/** The address of one of Knowzone's own lessons, for loadKoraLessonFrom. */
+export const staticLessonUrl = (lessonId: string) => lessonAsset(lessonId, 'lesson.json');
 
 export type KoraLessonCard = {
   id: string;
@@ -61,6 +69,8 @@ export type KoraLesson = Omit<KoraLessonCard, 'group'> & {
   mouth: string;
   level: string;
   credits: { title: string; author: string; licence: string; source: string }[];
+  /** The board's language, where it isn't the one Kora speaks (`language`). */
+  board?: string;
 };
 
 async function getJson<T>(url: string): Promise<T> {
@@ -82,6 +92,9 @@ export function loadKoraLessons(): Promise<KoraLessonCard[]> {
 }
 
 export const loadKoraLesson = (id: string) => getJson<KoraLesson>(lessonAsset(id, 'lesson.json'));
+
+/** A lesson from its lesson.json's address: one of Knowzone's own, or a student's video on the API. */
+export const loadKoraLessonFrom = (url: string) => getJson<KoraLesson>(url);
 
 /**
  * The lessons for a student's region: the ones for everyone (cybersecurity, study skills) and the

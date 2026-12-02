@@ -523,6 +523,14 @@ const help: Translation<typeof en> = {
               'Òfin Orílẹ̀-èdè Olómìnira Àpapọ̀ Nàìjíríà ló ń darí àwọn òfin wọ̀nyí.',
             ],
           },
+          shops: {
+            title: '12. Ríra ìwé ní àwọn ṣọ́ọ̀bù mìíràn',
+            body: [
+              'Àwọn ìwé ẹ̀kọ́ kan nínú Knowzone ní ìjápọ̀ “Ibi tí o ti lè rà á” sí àwọn ṣọ́ọ̀bù orí ayélujára bíi Amazon àti Jumia. Knowzone lè rí owó kọmíṣọ̀n kékeré gbà lórí ohun tí o bá rà nípasẹ̀ àwọn ìjápọ̀ wọ̀nyí. Kò yí iye owó tí o máa san padà.',
+              'Gẹ́gẹ́ bí Amazon Associate, Knowzone ń rí owó gbà lórí àwọn ọjà tí ó yẹ tí a rà.',
+              'Ọ̀dọ̀ ṣọ́ọ̀bù ni o ti ń rà, kì í ṣe ọ̀dọ̀ Knowzone: àwọn òfin, iye owó, ìfijíṣẹ́ àti ìdápadà ti ṣọ́ọ̀bù náà ni yóò ṣiṣẹ́.',
+            ],
+          },
         },
       },
       privacy: {

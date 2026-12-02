@@ -523,6 +523,14 @@ const help = {
               'These terms are governed by the laws of the Federal Republic of Nigeria.',
             ],
           },
+          shops: {
+            title: '12. Buying books from other shops',
+            body: [
+              'Some textbooks in Knowzone have “Where to buy” links to online shops such as Amazon and Jumia. Knowzone may earn a small commission from purchases made through these links. It doesn’t change the price you pay.',
+              'As an Amazon Associate, Knowzone earns from qualifying purchases.',
+              'You buy from the shop, not from Knowzone: the shop’s own terms, prices, delivery and returns apply.',
+            ],
+          },
         },
       },
       privacy: {

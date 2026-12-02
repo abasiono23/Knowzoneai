@@ -1,5 +1,6 @@
 import { DEFAULT_REGION, EXAM_SUBJECTS_OF, EXAMS, examsForRegion } from '../data/exams.js';
 import { allCountries, allCourseBooks, visibleBooks, WORLD } from './books.js';
+import { buyLinks } from './buy-links.js';
 import { cardText, allReels } from './reels.js';
 import type { LanguageId } from './personalization.js';
 import { allSkills } from './skills.js';
@@ -142,6 +143,8 @@ export async function searchEverything(lang: LanguageId, query: string, country?
           cover: b.cover ?? null,
           free: b.free,
           readUrl: b.readUrl ?? null,
+          // A prescribed book with a shop to buy it from (the shelf has the links).
+          buy: buyLinks(b, region ?? c.country).length > 0,
           mine: c.country === country,
           shelf: `/books/subject/${place.subject}?catalogue=${c.country}&level=${place.levels[0]}`,
           hay: `${b.title} ${b.authors.join(' ')} ${b.publisher ?? ''} ${b.placements.map((p) => p.subject).join(' ')}`,
@@ -155,6 +158,7 @@ export async function searchEverything(lang: LanguageId, query: string, country?
     cover: b.cover ?? null,
     free: b.free,
     readUrl: b.readUrl ?? null,
+    buy: buyLinks(b, region ?? country).length > 0,
     mine: false,
     shelf: `/books/subject/${b.placements[0]!.course}?stage=masters`,
     hay: `${b.title} ${b.authors.join(' ')} ${b.publisher ?? ''} ${b.placements.map((p) => p.course).join(' ')}`,

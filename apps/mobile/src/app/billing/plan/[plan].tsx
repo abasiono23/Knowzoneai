@@ -12,7 +12,7 @@ import { MONTHLY_CREDITS, PERIOD, PLANS, TUTOR_DAILY, money, type PaidPlan, type
 import { DEFAULT_REGION, examNames, listOf, regionOf } from '@/lib/region';
 import { useSession } from '@/lib/session';
 
-const FREE_LIMITS = ['tutor', 'video', 'offline', 'exams'] as const;
+const FREE_LIMITS = ['tutor', 'papers', 'video', 'offline', 'classes'] as const;
 
 const FAQ = {
   PLUS: [

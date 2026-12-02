@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { SummariesTab } from '@/components/books/summaries-tab';
@@ -13,9 +14,12 @@ import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { booksApi, levelName, SUBJECT_LOOK, subjectName, type ShelfBook } from '@/lib/books';
 import { lessonForCourse, loadKoraLessons, type KoraLessonCard } from '@/lib/kora/lessons';
 import { megabytes, removeBook, saveBook, savedBook } from '@/lib/reader';
+import { chosenRegion, guessRegion, OTHER_REGION } from '@/lib/region';
+import { useSession } from '@/lib/session';
 
 type Tab = 'textbooks' | 'summaries' | 'videos';
 
@@ -44,14 +48,19 @@ export default function SubjectBooks() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('textbooks');
 
+  // The student's country decides which shops sell them the prescribed books (Jumia, their Amazon store).
+  const { user } = useSession();
+  const picked = chosenRegion(user) ?? guessRegion();
+  const region = picked === OTHER_REGION ? undefined : picked;
+
   const load = useCallback(() => {
-    (stage ? booksApi.course(id, stage) : booksApi.subject(catalogue, id, level))
+    (stage ? booksApi.course(id, stage, region) : booksApi.subject(catalogue, id, level, region))
       .then((r) => {
         if ('name' in r) setName(r.name);
         setBooks(r.books);
       })
       .catch((e) => setError(errorText(e, t('shelf.loadFailed'))));
-  }, [catalogue, id, level, stage, t]);
+  }, [catalogue, id, level, stage, region, t]);
   useEffect(load, [load]);
 
   // A university course has a three-minute introduction from Kora: what you'll study and why it matters.
@@ -69,6 +78,7 @@ export default function SubjectBooks() {
 
   const free = books?.filter((b) => b.free) ?? [];
   const paid = books?.filter((b) => !b.free) ?? [];
+  const shops = paid.flatMap((b) => b.buy ?? []);
 
   return (
     <Screen withTabBar={false}>
@@ -154,8 +164,15 @@ export default function SubjectBooks() {
                 {t('shelf.paidSection')}
               </Text>
               <Text variant="small" color={Colors.textSecondary}>
-                {t('shelf.paidNote')}
+                {t(shops.length ? 'shelf.paidNoteBuy' : 'shelf.paidNote')}
               </Text>
+              {shops.length > 0 && (
+                // Affiliate links: say so next to them (Amazon requires its own sentence).
+                <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
+                  {t('shelf.buyNote')}
+                  {shops.some((l) => l.store === 'amazon') ? ` ${t('shelf.amazonNote')}` : ''}
+                </Text>
+              )}
               {paid.map((b, i) => (
                 <BookRow key={b.id} book={b} i={i + free.length} subject={id} />
               ))}
@@ -242,6 +259,28 @@ function BookRow({ book, i, subject }: { book: ShelfBook; i: number; subject: st
                 </Text>
               )}
             </>
+          ) : book.buy?.length ? (
+            <View style={{ gap: 6, marginTop: 4 }}>
+              <Text style={{ fontFamily: Fonts.bold, fontSize: 12 }} color={Colors.textSecondary}>
+                {t('shelf.whereToBuy')}
+              </Text>
+              <View style={[styles.actions, { marginTop: 0 }]}>
+                {book.buy.map((link) => (
+                  <Pressable
+                    key={link.store}
+                    onPress={() => openShop(link.url)}
+                    accessibilityRole="link"
+                    accessibilityLabel={t('shelf.buyOn', { store: link.label })}
+                    style={({ pressed }) => [styles.save, pressed && { opacity: 0.8 }]}>
+                    <Ionicons name="cart" size={15} color={Colors.primary} />
+                    <Text style={{ fontFamily: Fonts.bold, fontSize: 13 }} color={Colors.primary}>
+                      {link.label}
+                    </Text>
+                    <Ionicons name="open-outline" size={13} color={Colors.primary} />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
           ) : (
             <View style={styles.soonPill}>
               <Ionicons name="time" size={13} color={Colors.reward} />
@@ -256,6 +295,10 @@ function BookRow({ book, i, subject }: { book: ShelfBook; i: number; subject: st
   );
 }
 
+/** A shop's page for the book, in the browser (the phone's own browser if the in-app one can't open). */
+const openShop = (url: string) =>
+  void WebBrowser.openBrowserAsync(url).catch(() => Linking.openURL(url).catch(() => {}));
+
 /**
  * Saves a free book in the app for offline reading (with progress, and a way to cancel), or shows
  * that it's saved (tap to remove it and free the space).
@@ -266,6 +309,7 @@ function SaveButton({ book }: { book: ShelfBook }) {
   const [share, setShare] = useState(0);
   const [failed, setFailed] = useState(false);
   const cancel = useRef<(() => void) | null>(null);
+  const access = useAccess();
 
   useEffect(() => {
     void savedBook(book.id).then((s) => setState(s ? 'saved' : 'none'));
@@ -273,6 +317,8 @@ function SaveButton({ book }: { book: ShelfBook }) {
   }, [book.id]);
 
   const start = () => {
+    // Reading in the app is free; keeping the book on the phone is part of Plus.
+    if (!access.offline) return showUpgrade('offline');
     setFailed(false);
     setShare(0);
     setState('saving');

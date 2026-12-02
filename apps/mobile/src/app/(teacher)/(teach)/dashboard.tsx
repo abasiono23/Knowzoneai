@@ -6,11 +6,24 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { ClassCard } from '@/components/teacher/class-card';
 import { LEARN_LINKS } from '@/components/teacher/learn-links';
-import { Column, Columns, Empty, Mark, Page, Panel, pct, Row, Stat, StatGrid, TextButton } from '@/components/teacher/ui';
+import {
+  Column,
+  Columns,
+  Empty,
+  Mark,
+  Page,
+  Panel,
+  pct,
+  Row,
+  Stat,
+  StatGrid,
+  TextButton,
+} from '@/components/teacher/ui';
 import { Button, SectionHeader, Text } from '@/components/ui';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { request, type ServerNotification } from '@/lib/api';
 import { USE_MOCKS } from '@/lib/config';
 import { fromServer, notificationText } from '@/lib/notifications';
@@ -24,6 +37,7 @@ export default function TeacherDashboard() {
   const [news, setNews] = useState<ServerNotification[]>([]);
   const [data, setData] = useState<TeacherOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { maxClasses } = useAccess();
 
   const load = useCallback(() => {
     setError(null);
@@ -98,7 +112,11 @@ export default function TeacherDashboard() {
               variant="secondary"
               title={t('dashboard.actions.createClass')}
               icon="people"
-              onPress={() => router.push('/class/new')}
+              onPress={() =>
+                maxClasses !== null && data.classes.length >= maxClasses
+                  ? showUpgrade('classes')
+                  : router.push('/class/new')
+              }
               style={styles.action}
             />
           </View>

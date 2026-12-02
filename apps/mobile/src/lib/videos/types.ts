@@ -52,6 +52,13 @@ export type Video = {
   settings: VideoSettings;
   /** Catalogue videos are Knowzone Originals; generated ones belong to the student. */
   origin: 'catalog' | 'generated';
+  /**
+   * `kora` is a Lesson with Kora, played by the Kora player from `kora.lesson` (the address of its
+   * lesson.json); its `scenes` are an outline, one per section, for the library. Videos made before
+   * Kora taught them have no format (or `scenes`) and play scene by scene.
+   */
+  format?: 'scenes' | 'kora';
+  kora?: { lesson: string };
   lessonId?: string;
   source?: VideoSource;
   views: number;

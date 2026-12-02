@@ -10,8 +10,10 @@ import {
   streamsFor,
   subjectsFor,
   visibleBooks,
+  WORLD,
   type Country,
 } from '../services/books.js';
+import { buyLinks } from '../services/buy-links.js';
 
 /**
  * "Check out your books" (secondary school): a country's classes and streams (for the questions),
@@ -20,7 +22,12 @@ import {
  */
 export const booksRouter = Router();
 
-const Query = z.object({ level: z.string(), stream: z.string().optional() });
+/**
+ * `region`: the student's country (ISO code), which decides the shops prescribed books can be bought
+ * from. Without it, the book list's own country.
+ */
+const Region = z.string().regex(/^[A-Za-z]{2}$/).optional().catch(undefined);
+const Query = z.object({ level: z.string(), stream: z.string().optional(), region: Region });
 
 function shelves(res: Response, c: Country, level: string, stream?: string) {
   if (!c.levels.some((l) => l.id === level)) throw notFound('Class not found');
@@ -37,12 +44,14 @@ function shelves(res: Response, c: Country, level: string, stream?: string) {
   });
 }
 
-function subject(res: Response, c: Country, id: string, level: string) {
+function subject(res: Response, c: Country, id: string, level: string, region?: string) {
   const s = c.subjects.find((x) => x.id === id && x.levels.includes(level));
   if (!s) throw notFound('Subject not found');
   const books = booksFor(c, id, level).map(({ sources: _s, notes: _n, countryOnly: _c, placements, ...b }) => ({
     ...b,
     levels: placements.find((p) => p.subject === id)!.levels,
+    // Where to buy a prescribed book (affiliate links); empty until the shops' tags are set.
+    buy: buyLinks(b, region ?? (c.country === WORLD ? null : c.country)),
   }));
   // `classes`: what app versions before countries read.
   res.json({
@@ -76,13 +85,14 @@ booksRouter.get('/books/countries/:country', (req, res) => {
 });
 
 // The first app versions (Nigeria only) used ?class= and these paths.
-const Legacy = z.object({ class: z.string(), stream: z.string().optional() });
+const Legacy = z.object({ class: z.string(), stream: z.string().optional(), region: Region });
 booksRouter.get('/books/secondary', (req, res) => {
   const q = Legacy.parse(req.query);
   shelves(res, country('ng'), q.class, q.stream);
 });
 booksRouter.get('/books/secondary/:subject', (req, res) => {
-  subject(res, country('ng'), String(req.params.subject), Legacy.parse(req.query).class);
+  const q = Legacy.parse(req.query);
+  subject(res, country('ng'), String(req.params.subject), q.class, q.region);
 });
 
 booksRouter.get('/books/countries/:country/shelves', (req, res) => {
@@ -90,20 +100,23 @@ booksRouter.get('/books/countries/:country/shelves', (req, res) => {
   shelves(res, country(String(req.params.country)), q.level, q.stream);
 });
 booksRouter.get('/books/countries/:country/subjects/:subject', (req, res) => {
-  subject(res, country(String(req.params.country)), String(req.params.subject), Query.parse(req.query).level);
+  const q = Query.parse(req.query);
+  subject(res, country(String(req.params.country)), String(req.params.subject), q.level, q.region);
 });
 
 /**
  * A university, polytechnic or college course's textbooks (the same in every country), ordered for
  * the student's stage. Unknown courses (typed in by the student) simply have none yet.
  */
-const CourseQuery = z.object({ stage: z.string().optional() });
+const CourseQuery = z.object({ stage: z.string().optional(), region: Region });
 booksRouter.get('/books/courses/:course', (req, res) => {
   const course = String(req.params.course);
-  const books = courseBooksFor(course, CourseQuery.parse(req.query).stage).map(
+  const q = CourseQuery.parse(req.query);
+  const books = courseBooksFor(course, q.stage).map(
     ({ book: { sources: _s, notes: _n, placements: _p, ...b }, levels }) => ({
       ...b,
       levels,
+      buy: buyLinks(b, q.region),
     }),
   );
   res.json({ course, books, free: books.filter((b) => b.free).length });

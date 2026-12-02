@@ -24,7 +24,17 @@ import type {
 import { MOCK_CODE, REFERRAL_CREDITS, WELCOME_CREDITS } from './config';
 import { seedTeacher, studentMock, teacherMock, type TeacherDb } from './mock-teacher';
 import type { Personalization } from './personalization';
-import { MONTHLY_CREDITS, PERIOD, PRICES, PROMOS, discountOf } from './billing/plans';
+import { accessFor } from './billing/access';
+import {
+  CURRENCIES,
+  MONTHLY_CREDITS,
+  PERIOD,
+  PRICES,
+  PROMOS,
+  discountOf,
+  isMobileMoney,
+  type Currency,
+} from './billing/plans';
 import { blockerFor, DAILY_CYCLE, getReward } from './rewards/catalog';
 import { storage } from './storage';
 
@@ -69,6 +79,11 @@ type Db = {
 };
 
 const DB_KEY = 'knowzone.mockdb';
+/**
+ * The demo runs with paid plans on (the server's "everything is free" switch off), so every plan limit
+ * and upgrade prompt can be seen: the same rules as apps/server/src/services/plan-limits.ts.
+ */
+const DEMO_PAID_PLANS = true;
 const DEMO_INVITER: MockUser = {
   id: 'demo-inviter',
   name: 'Ada',
@@ -122,7 +137,7 @@ const publicUser = ({
   appleEmail: _a,
   deleteAt: _d,
   ...u
-}: MockUser): User => u;
+}: MockUser): User => ({ ...u, access: accessFor(u.plan, DEMO_PAID_PLANS) });
 
 function newUser(input: { name: string; email: string; password: string; provider: User['authProvider'] }): MockUser {
   return {
@@ -407,7 +422,8 @@ function billingOf(db: Db, user: MockUser): Billing {
   if (sub && sub.status !== 'expired' && Date.now() > sub.currentPeriodEnd) {
     if (sub.status === 'active' && sub.autoRenew) {
       const currency = b.payments.find((p) => p.status === 'paid')?.currency ?? 'NGN';
-      const amount = PRICES[currency === 'USD' ? 'USD' : 'NGN'][sub.plan][sub.period];
+      const amount =
+        PRICES[CURRENCIES.includes(currency as Currency) ? (currency as Currency) : 'NGN'][sub.plan][sub.period];
       b.payments.unshift({
         id: mockId(),
         at: sub.currentPeriodEnd,
@@ -529,6 +545,42 @@ const SUSPENDED_ALLOWED = [
   '/me/sessions/revoke',
 ];
 
+/**
+ * Demo "Where to buy" links: Jumia where it sells (a plain search: no demo affiliate id), and amazon.com with
+ * Knowzone's tag, the only Amazon store with one so far.
+ */
+function demoCourseBooks(course: string, region: string) {
+  const name = course.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const jumia = ({ NG: 'www.jumia.com.ng', GH: 'www.jumia.com.gh', KE: 'www.jumia.co.ke' } as Record<string, string>)[
+    region
+  ];
+  const buy = (title: string, isbn?: string) => [
+    ...(jumia
+      ? [{ store: 'jumia', label: 'Jumia', url: `https://${jumia}/catalog/?q=${encodeURIComponent(title)}` }]
+      : []),
+    {
+      store: 'amazon',
+      label: 'Amazon',
+      url: `https://www.amazon.com/s?k=${encodeURIComponent(isbn ?? title)}&tag=knowzone-20`,
+    },
+  ];
+  return [
+    { title: `${name}: Principles and Practice`, authors: ['A. Okafor', 'L. Mensah'], isbn: '9780000000002' },
+    { title: `An Introduction to ${name}`, authors: ['W. Kamau'], isbn: undefined },
+  ].map((b, i) => ({
+    id: `demo-${course}-${i + 1}`,
+    title: b.title,
+    authors: b.authors,
+    publisher: 'Demo Press',
+    edition: i ? '2nd' : '5th',
+    year: 2024 - i,
+    cover: null,
+    free: false,
+    levels: [i ? 'core' : 'intro'],
+    buy: buy(b.title, b.isbn),
+  }));
+}
+
 export async function mockRequest<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   // OAuth hand-offs take a moment in real life; keep the demo honest.
   await delay(path === '/auth/social' ? 2600 : 650);
@@ -555,8 +607,13 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
     return result as unknown as T;
   };
 
-  // A university course's books: none in demo mode, but the page (with Kora's introduction to the course) opens.
-  if (/^\/books\/courses\/[\w-]+\?/.test(path)) return done({ course: path.split('/')[3].split('?')[0], books: [], free: 0 });
+  // A university course's books: two prescribed ones in demo mode, to show "Where to buy" (the real
+  // links come from the server, with Knowzone's own affiliate tags; these carry example ones).
+  if (/^\/books\/courses\/[\w-]+\?/.test(path)) {
+    const course = path.split('/')[3].split('?')[0];
+    const region = /[?&]region=([A-Z]{2})/.exec(path)?.[1] ?? 'NG';
+    return done({ course, books: demoCourseBooks(course, region), free: 0 });
+  }
 
   // Schools and course codes: a few demo schools, with notes and shared files for one course.
   if (path.startsWith('/schools') || path.startsWith('/me/school') || path.startsWith('/books/videos/demo-')) {
@@ -569,7 +626,9 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
 
   // Future skills (Explore): a short demo list of each subject's YouTube lessons.
   if (path === '/skills')
-    return done({ skills: DEMO_SKILLS.map((s) => ({ id: s.id, name: s.name, tagline: s.tagline, lessons: s.videos.length })) });
+    return done({
+      skills: DEMO_SKILLS.map((s) => ({ id: s.id, name: s.name, tagline: s.tagline, lessons: s.videos.length })),
+    });
   if (path.startsWith('/skills/')) {
     const skill = DEMO_SKILLS.find((s) => s.id === path.slice('/skills/'.length));
     if (!skill) throw new MockError(404, 'Skill not found');
@@ -581,7 +640,7 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
     db.teachers ??= {};
     const teacherDb = (db.teachers[user.id] ??= { classes: [], ownerName: user.name });
     seedTeacher(teacherDb, user.personalization?.firstClass ?? null);
-    const result = teacherMock(path, init.method ?? 'GET', body, teacherDb);
+    const result = teacherMock(path, init.method ?? 'GET', body, teacherDb, accessFor(user.plan, DEMO_PAID_PLANS));
     if (result !== undefined) return done(result);
   }
   // Students' classes: joining, class work and announcements.
@@ -660,14 +719,19 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
       const b = billingOf(db, user);
       const plan = body.plan as 'PLUS' | 'PRO';
       const period = body.period as 'month' | 'term' | 'year';
-      const currency = body.currency === 'USD' ? 'USD' : 'NGN';
+      // The price comes from the table for the chosen currency, as on the server.
+      const currency: Currency = CURRENCIES.includes(body.currency as Currency) ? (body.currency as Currency) : 'NGN';
       if (!PRICES[currency][plan]?.[period]) throw new MockError(400, 'Choose a plan first');
       const promo = promoFor(body.promo, period, b);
       const price = PRICES[currency][plan][period];
       const discount = promo ? discountOf(price, promo.percent) : 0;
       const method = body.method as Payment['method'];
       if (currency === 'USD' && method.type !== 'card')
-        throw new MockError(400, 'Dollar payments are by card. Choose card, or pay in naira.');
+        throw new MockError(400, 'Dollar payments are by card. Choose card, or pay in naira.', 'method-currency');
+      if (method.type === 'mobilemoney' && !isMobileMoney(currency))
+        throw new MockError(400, 'Mobile money is for payments in cedis or shillings.', 'method-currency');
+      if (isMobileMoney(currency) && (method.type === 'transfer' || method.type === 'ussd'))
+        throw new MockError(400, 'Payments in cedis and shillings are by card or mobile money.', 'method-currency');
       const now = Date.now();
       const payment: Payment = {
         id: mockId(),

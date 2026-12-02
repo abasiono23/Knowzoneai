@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GeneratedRoute } from '@/components/videos/generated-route';
+import { isKoraVideo } from '@/components/videos/kora-video';
 import { VideoThumb } from '@/components/videos/video-thumb';
 import { ActionSheet, Button, Card, IconButton, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
@@ -41,13 +42,18 @@ export default function GeneratedDetailScreen() {
               actual: clock(durationOf(v.scenes)),
             }),
           ],
-          ['mic', t('video.narration'), voiceName(v.settings.voiceId, t)],
-          ['color-palette', t('video.style'), styleName(v.settings.styleId, t)],
-          [
-            'chatbox-ellipses',
-            t('video.captions'),
-            v.settings.captions ? captionStyleLabel(v.settings.captionStyle, t) : t('video.off'),
-          ],
+          // A Lesson with Kora is taught by Kora at her board: it has no narrator, style or caption look to name.
+          ['mic', t('video.narration'), isKoraVideo(v) ? t('kora.name') : voiceName(v.settings.voiceId, t)],
+          ...(isKoraVideo(v)
+            ? []
+            : ([
+                ['color-palette', t('video.style'), styleName(v.settings.styleId, t)],
+                [
+                  'chatbox-ellipses',
+                  t('video.captions'),
+                  v.settings.captions ? captionStyleLabel(v.settings.captionStyle, t) : t('video.off'),
+                ],
+              ] as [keyof typeof Ionicons.glyphMap, string, string][])),
           [
             'language',
             t('video.language'),

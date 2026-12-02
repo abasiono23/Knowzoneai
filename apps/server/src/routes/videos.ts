@@ -8,9 +8,11 @@ import { prisma } from '../db.js';
 import { Prisma, type Video } from '../generated/prisma/client.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { catalogFor } from '../services/catalog.js';
+import { koraVideosOn, makeKoraVideo } from '../services/kora-video.js';
 import { requestLanguage } from '../services/language.js';
 import { LANGUAGES, type LanguageId } from '../services/personalization.js';
 import { findPicture, photoQueries, pictureQueries, type PictureQuery } from '../services/real-photos.js';
+import { requireOffline } from '../services/plan-limits.js';
 import { me, optionalAuth, requireAuth } from '../services/sessions.js';
 import { textbookTopic } from '../services/textbooks.js';
 import {
@@ -67,6 +69,9 @@ function toPublicVideo(v: Video, likes = 0) {
     scenes: v.scenes as Scene[],
     settings: v.settings as VideoSettings,
     origin: v.origin,
+    // A Lesson with Kora: the app's Kora player plays lesson.json; `scenes` is its outline for the library.
+    format: v.format,
+    ...(v.format === 'kora' && v.koraLesson && { kora: { lesson: fileUrl(v.koraLesson) } }),
     ...(v.lessonId && { lessonId: v.lessonId }),
     ...(v.source && { source: v.source }),
     views: v.views,
@@ -237,9 +242,9 @@ async function existingClip(videoId: string) {
 }
 
 /** Makes and stores the opening clip; null if it fails (the video still opens with its picture). */
-async function openingClip(videoId: string, userId: string, title: string, first: Scene | undefined, settings: VideoSettings) {
+async function openingClip(videoId: string, userId: string, title: string, picture: string | undefined, settings: VideoSettings) {
   try {
-    const mp4 = await makeClip(userId, title, first?.illustration, settings.styleId);
+    const mp4 = await makeClip(userId, title, picture, settings.styleId);
     const token = newToken();
     await prisma.videoFile.create({ data: { videoId, token, kind: 'clip', mimeType: 'video/mp4', data: new Uint8Array(mp4) } });
     return fileUrl(token);
@@ -260,13 +265,81 @@ async function dropUnusedFiles(videoId: string, scenes: Scene[]) {
   await prisma.videoFile.deleteMany({ where: { videoId, token: { notIn: [...used] } } });
 }
 
+/** What a video failed with, from what its making threw. */
+function failWith(id: string, err: unknown) {
+  if (err instanceof SourceMissing) return fail(id, err.code, false);
+  if (err instanceof AppError && err.reason === 'not-configured') return fail(id, 'not-configured', true);
+  console.error('Video failed', id, err);
+  return fail(id, 'render-timeout', true);
+}
+
+const notAvailable = () => new AppError(503, 'Video lessons aren’t available on this server yet', 'not-configured');
+
 /**
+ * Makes (or remakes) a video as a Lesson with Kora, from the student's notes: script (0), board (1),
+ * voice (2), pictures and timing (3), building (4). Its files replace any the video had before, but
+ * the opening clip of a textbook video, which is bought once.
+ */
+async function processKoraVideo(v: Video) {
+  const userId = v.userId!;
+  const settings = v.settings as VideoSettings;
+  const source = v.source as Source;
+  try {
+    const subjects = ['General', ...(await catalogFor('en')).subjects.map((s) => s.name)];
+    const made = await makeKoraVideo({
+      videoId: v.id,
+      userId,
+      title: v.title,
+      ...(await sourceText(userId, source, settings.language)),
+      length: settings.length,
+      language: settings.language,
+      subjects,
+      onStage: (stage) => prisma.video.updateMany({ where: { id: v.id }, data: { stage } }),
+      // A textbook video on a paid plan still opens with its moving clip, shown on Kora's board.
+      // It is bought once, with the first try; a remake shows the same clip again.
+      ...(wantsClip(source) && {
+        clip: async (picture?: string) =>
+          (await existingClip(v.id)) ?? (v.revision === 1 ? openingClip(v.id, userId, v.title, picture, { ...settings, styleId: REALISTIC_STYLE }) : null),
+      }),
+    });
+    await prisma.$transaction(async (tx) => {
+      const cur = await tx.video.findUnique({ where: { id: v.id } });
+      if (!cur) return;
+      await tx.video.update({
+        where: { id: v.id },
+        data: {
+          subject: made.subject,
+          level: made.level,
+          description: made.description,
+          scenes: made.scenes,
+          format: 'kora',
+          koraLesson: made.lesson.split('/').pop()!,
+          status: 'ready',
+          stage: 4,
+          error: Prisma.DbNull,
+          creditsHeld: 0,
+        },
+      });
+      if (cur.creditsHeld) await tx.creditEntry.create({ data: { userId, credits: -cur.creditsHeld, reason: 'spend' } });
+    });
+    await prisma.videoFile.deleteMany({ where: { videoId: v.id, token: { notIn: made.tokens }, kind: { not: 'clip' } } });
+  } catch (err) {
+    return failWith(v.id, err);
+  }
+}
+
+/**
+ * The first kind of video, kept for the ones made before Lessons with Kora: a new voice re-records the
+ * narration of the scenes a video already has (`voiceOnly`). New videos, retries and remakes are Kora
+ * lessons (processKoraVideo), so the script and picture steps below run only for a video with no scenes.
+ *
  * Makes (or remakes) a video: script (0), pictures (1), narration (2), captions (3), finishing (4).
  * `voiceOnly` re-records the narration of the existing script. Runs after the request returns.
  */
 export async function processVideo(id: string, opts: { voiceOnly?: boolean } = {}) {
   const v = await prisma.video.findUnique({ where: { id } });
   if (!v?.userId) return;
+  if (v.format === 'kora') return processKoraVideo(v);
   const userId = v.userId;
   const settings = v.settings as VideoSettings;
   const stage = (n: number) => prisma.video.update({ where: { id }, data: { stage: n } });
@@ -290,7 +363,7 @@ export async function processVideo(id: string, opts: { voiceOnly?: boolean } = {
       // A clip is bought once, with the first try; a remake (1 credit) shows the same clip again.
       if (wantsClip(v.source as Source))
         clip = existingClip(id).then((made) =>
-          made ?? (v.revision === 1 ? openingClip(id, userId, v.title, script.scenes[0], fromTextbook ? { ...settings, styleId: REALISTIC_STYLE } : settings) : null),
+          made ?? (v.revision === 1 ? openingClip(id, userId, v.title, script.scenes[0]?.illustration, fromTextbook ? { ...settings, styleId: REALISTIC_STYLE } : settings) : null),
         );
       await stage(1);
       scenes = await drawScenes(id, userId, script.scenes, settings, fromTextbook ? script.scenes.length : undefined, { realistic: fromTextbook });
@@ -313,10 +386,7 @@ export async function processVideo(id: string, opts: { voiceOnly?: boolean } = {
     });
     await dropUnusedFiles(id, scenes);
   } catch (err) {
-    if (err instanceof SourceMissing) return fail(id, err.code, false);
-    if (err instanceof AppError && err.reason === 'not-configured') return fail(id, 'not-configured', true);
-    console.error('Video failed', id, err);
-    return fail(id, 'render-timeout', true);
+    return failWith(id, err);
   }
 }
 
@@ -406,6 +476,8 @@ videosRouter.post('/videos/mine/:id', aiLimiter, async (req, res) => {
   const id = VideoId.parse(req.params.id);
   const input = Create.parse(req.body);
   if (await prisma.video.findUnique({ where: { id }, select: { id: true } })) throw new AppError(409, 'This video already exists', 'exists');
+  // New videos are Lessons with Kora; a server that can't make them says so before any credit is held.
+  if (!koraVideosOn()) throw notAvailable();
   // A textbook topic that isn't there is answered now (404 with a code), before any credit is held.
   if (input.source.kind === 'textbook') await textbookTopic(user.id, input.source.textbookId, input.source.topic);
   const base = LENGTHS[input.settings.length].credits;
@@ -417,6 +489,7 @@ videosRouter.post('/videos/mine/:id', aiLimiter, async (req, res) => {
       id,
       userId: user.id,
       origin: 'generated',
+      format: 'kora',
       language: input.settings.language,
       title: input.title,
       settings: input.settings,
@@ -433,13 +506,15 @@ videosRouter.post('/videos/mine/:id/retry', aiLimiter, async (req, res) => {
   const user = me(req);
   const v = await ownVideo(String(req.params.id), user.id);
   if (v.status !== 'failed' || !(v.error as { retryable?: boolean } | null)?.retryable) throw new AppError(409, 'This video can’t be retried', 'not-retryable');
+  if (!koraVideosOn()) throw notAvailable();
   // A first try that failed is ordered again, clip included (its credits came back when it failed).
   const clip = v.revision === 1 && wantsClip(v.source as Source) && !(await existingClip(v.id));
   const credits = v.revision > 1 ? REGENERATE_CREDITS : LENGTHS[(v.settings as VideoSettings).length].credits + (clip ? CLIP_CREDITS : 0);
   await holdCredits(user.id, credits);
   const updated = await prisma.video.update({
     where: { id: v.id },
-    data: { status: 'generating', stage: 0, error: Prisma.DbNull, creditsHeld: credits },
+    // Whatever it was first ordered as, it is made as a Lesson with Kora now.
+    data: { format: 'kora', status: 'generating', stage: 0, error: Prisma.DbNull, creditsHeld: credits },
   });
   startProcessing(v.id);
   res.status(202).json({ video: toPublicVideo(updated) });
@@ -455,13 +530,16 @@ videosRouter.post('/videos/mine/:id/regenerate', aiLimiter, async (req, res) => 
   if (v.status === 'generating') throw new AppError(409, 'This video is still being made', 'busy');
   const settings = Settings.parse(req.body.settings);
   const prev = v.settings as VideoSettings;
-  const voiceOnly = v.status === 'ready' && settings.length === prev.length && settings.language === prev.language;
+  // Only a video of the first kind can have just its narration re-recorded; anything else is remade as a Lesson with Kora.
+  const voiceOnly = v.format !== 'kora' && v.status === 'ready' && settings.length === prev.length && settings.language === prev.language;
+  if (!voiceOnly && !koraVideosOn()) throw notAvailable();
   await holdCredits(user.id, REGENERATE_CREDITS);
   const updated = await prisma.video.update({
     where: { id: v.id },
     data: {
       settings,
       language: settings.language,
+      ...(!voiceOnly && { format: 'kora' }),
       status: 'generating',
       stage: voiceOnly ? 2 : 0,
       error: Prisma.DbNull,
@@ -497,7 +575,9 @@ videosRouter.patch('/videos/mine/:id', aiLimiter, async (req, res) => {
   const edit = Edit.parse(req.body);
   const settings = { ...(v.settings as VideoSettings), ...edit.settings };
   let scenes = v.scenes as Scene[];
-  if (edit.scenes) {
+  // A Lesson with Kora is one recording: its words can't be edited line by line, only remade.
+  const kora = v.format === 'kora';
+  if (edit.scenes && !kora) {
     const byId = new Map(edit.scenes.map((s) => [s.id, s]));
     const changed = new Set(scenes.filter((s) => byId.get(s.id) && byId.get(s.id)!.caption !== s.caption).map((s) => s.id));
     scenes = scenes.map((s) => {
@@ -510,7 +590,7 @@ videosRouter.patch('/videos/mine/:id', aiLimiter, async (req, res) => {
     where: { id: v.id },
     data: { ...(edit.title && { title: edit.title }), settings, scenes, revision: { increment: 1 } },
   });
-  await dropUnusedFiles(v.id, scenes);
+  if (!kora) await dropUnusedFiles(v.id, scenes);
   res.json({ video: toPublicVideo(updated) });
 });
 
@@ -560,6 +640,12 @@ const SaveInput = z.object({ collection: z.string().trim().min(1).max(60), offli
 videosRouter.put('/me/videos/:id/save', async (req, res) => {
   const user = me(req);
   const { collection, offline } = SaveInput.parse(req.body);
+  // Keeping a video offline is a Plus feature; one already kept offline stays that way.
+  if (offline) {
+    const id = AnyVideoId.parse(req.params.id);
+    const had = await prisma.videoUserState.findUnique({ where: { userId_videoId: { userId: user.id, videoId: id } } });
+    if (!had?.offline) requireOffline(user.plan);
+  }
   await upsertState(user.id, AnyVideoId.parse(req.params.id), { collection, offline });
   if (!BUILT_IN_COLLECTIONS.includes(collection) && !user.videoCollections.includes(collection))
     await prisma.user.update({ where: { id: user.id }, data: { videoCollections: { push: collection } } });

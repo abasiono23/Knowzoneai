@@ -92,7 +92,9 @@ export default function GenerateProgressScreen() {
       <Text color={Colors.textSecondary} center numberOfLines={3}>
         {book
           ? t('generate.summaryBody', { book: book.label })
-          : `${v.title} · ${voiceName(v.settings.voiceId, t)} · ${styleName(v.settings.styleId, t)}`}
+          : v.format === 'kora'
+            ? t('generate.koraBody', { title: v.title })
+            : `${v.title} · ${voiceName(v.settings.voiceId, t)} · ${styleName(v.settings.styleId, t)}`}
       </Text>
       <Card style={{ gap: Spacing.sm }}>
         {GENERATION_STAGES.map((stage, i) => {

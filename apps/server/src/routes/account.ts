@@ -65,7 +65,7 @@ accountRouter.post('/me/onboarding/complete', async (req, res) => {
   // The class a teacher named while signing up is made once, ready with its join code.
   const first = teacher ? answers?.firstClass : null;
   if (first?.name && first.subject && !(await prisma.teachClass.count({ where: { teacherId: user.id } })))
-    await createClass(user.id, { name: first.name, subject: first.subject, level: first.level || 'sss' });
+    await createClass(user, { name: first.name, subject: first.subject, level: first.level || 'sss' });
   res.json({ user: toPublicUser(user) });
 });
 

@@ -1,4 +1,5 @@
 import { allCountries, allCourseBooks, visibleBooks } from './books.js';
+import { buyLinks } from './buy-links.js';
 import { embedQuery } from './embeddings.js';
 import { paperById, allPapers } from './exams.js';
 import type { LanguageId } from './personalization.js';
@@ -16,7 +17,7 @@ export type SmartNote = Found & { kind: 'note'; library: string; libraryName: st
 export type SmartQuestion = Found & { kind: 'question'; paper: string; n: number; exam: string; subject: string; topic: string };
 export type SmartBook = Found & {
   kind: 'book';
-  book: { id: string; title: string; authors: string[]; cover: string | null; free: boolean; readUrl: string | null; shelf: string };
+  book: { id: string; title: string; authors: string[]; cover: string | null; free: boolean; readUrl: string | null; buy: boolean; shelf: string };
 };
 export type SmartItem = SmartNote | SmartQuestion | SmartBook;
 
@@ -92,7 +93,7 @@ function book(shelf: string, id: string, country?: string): SmartBook | null {
       title: b.title,
       snippet: clip([b.authors.join(', '), b.notes ?? ''].filter(Boolean).join(' · '), 180),
       link,
-      book: { id: b.id, title: b.title, authors: b.authors, cover: b.cover ?? null, free: b.free, readUrl: b.readUrl ?? null, shelf: link },
+      book: { id: b.id, title: b.title, authors: b.authors, cover: b.cover ?? null, free: b.free, readUrl: b.readUrl ?? null, buy: buyLinks(b, country ?? null).length > 0, shelf: link },
     };
   }
   const c = allCountries().get(shelf);
@@ -106,7 +107,7 @@ function book(shelf: string, id: string, country?: string): SmartBook | null {
     title: b.title,
     snippet: clip([b.authors.join(', '), b.publisher ?? '', b.notes ?? ''].filter(Boolean).join(' · '), 180),
     link,
-    book: { id: b.id, title: b.title, authors: b.authors, cover: b.cover ?? null, free: b.free, readUrl: b.readUrl ?? null, shelf: link },
+    book: { id: b.id, title: b.title, authors: b.authors, cover: b.cover ?? null, free: b.free, readUrl: b.readUrl ?? null, buy: buyLinks(b, country ?? c.country).length > 0, shelf: link },
   };
 }
 

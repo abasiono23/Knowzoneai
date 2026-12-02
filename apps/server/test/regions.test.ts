@@ -236,7 +236,7 @@ describe('exams by study region', () => {
     expect(canOpen('PLUS', first)).toBe(true);
     expect(canOpen(undefined, first)).toBe(true);
     expect(canOpen('FREE', second)).toBe(false);
-    expect(canOpen('PLUS', second)).toBe(false);
+    expect(canOpen('PLUS', second)).toBe(true);
     expect(canOpen('PRO', second)).toBe(true);
     expect(canOpen('FREE', LICENSED)).toBe(false);
     expect(canOpen('PRO', LICENSED)).toBe(true);

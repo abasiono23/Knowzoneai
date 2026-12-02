@@ -22,6 +22,8 @@ export type SearchBook = {
   cover: string | null;
   free: boolean;
   readUrl: string | null;
+  /** A prescribed book with a shop to buy it from (the links are on its shelf). */
+  buy?: boolean;
   shelf: string;
 };
 export type SearchResults = {

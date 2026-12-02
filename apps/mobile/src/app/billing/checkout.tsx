@@ -17,7 +17,7 @@ import {
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { useCheckout } from '@/lib/billing/checkout';
-import { MONTHLY_CREDITS, PERIOD, PLANS, PROMOS, money, promoLabel } from '@/lib/billing/plans';
+import { MONTHLY_CREDITS, PERIOD, PLANS, PROMOS, isMobileMoney, money, promoLabel } from '@/lib/billing/plans';
 import { STORE_NAME, STORE_UI, storeManaged } from '@/lib/billing/store';
 import { fmtDate, useBilling } from '@/lib/billing/use-billing';
 import { useSession } from '@/lib/session';
@@ -78,9 +78,9 @@ export default function CheckoutScreen() {
           }}
         />
         {!STORE_UI && <CurrencyToggle />}
-        {!STORE_UI && c.currency === 'USD' && (
+        {!STORE_UI && c.currency !== 'NGN' && (
           <Text variant="small" color={Colors.textMuted}>
-            {t('currency.cardOnly')}
+            {isMobileMoney(c.currency) ? t(`currency.mobile.${c.currency}`) : t('currency.cardOnly')}
           </Text>
         )}
         {switching && (
@@ -144,9 +144,13 @@ export default function CheckoutScreen() {
                       : t('checkout.oneOff')
                     : c.currency === 'USD'
                       ? t('method.card.title')
-                      : Platform.OS === 'web'
-                        ? t('checkout.methodsWeb')
-                        : t('checkout.methodsApp')}
+                      : c.currency === 'GHS' && Platform.OS === 'web'
+                        ? t('checkout.methodsGHS')
+                        : c.currency === 'KES' && Platform.OS === 'web'
+                          ? t('checkout.methodsKES')
+                          : Platform.OS === 'web'
+                            ? t('checkout.methodsWeb')
+                            : t('checkout.methodsApp')}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
@@ -178,7 +182,12 @@ export default function CheckoutScreen() {
               color={Colors.success}
             />
           )}
-          <SummaryRow label={t('labels.vat')} value={money((c.total * 7.5) / 107.5, c.currency)} />
+          {c.currency === 'NGN' || c.currency === 'USD' ? (
+            <SummaryRow label={t('labels.vat')} value={money((c.total * 7.5) / 107.5, c.currency)} />
+          ) : (
+            // Ghana's and Kenya's tax rates aren't Nigeria's 7.5%: no rate is shown until they're confirmed.
+            <SummaryRow label={t('labels.taxes')} value={t('labels.taxesIncluded')} />
+          )}
           <Divider />
           <SummaryRow
             label={t('checkout.totalToday')}

@@ -8,6 +8,7 @@ const full = (path?: string) => (path?.startsWith('/') ? `${API_URL}${path}` : p
 const withFiles = <T extends Video>(v: T): T => ({
   ...v,
   scenes: v.scenes.map((s) => ({ ...s, audio: full(s.audio), image: full(s.image), clip: full(s.clip) })),
+  ...(v.kora && { kora: { lesson: full(v.kora.lesson)! } }),
 });
 
 /** Knowzone Originals in the app's language (ids are v-<lessonId>). */

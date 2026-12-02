@@ -4,20 +4,32 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { isKoraVideo, KoraVideo } from '@/components/videos/kora-video';
 import { ScenePlayer } from '@/components/videos/scene-player';
 import { VideoRoute } from '@/components/videos/video-route';
 import { Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useVideos } from '@/lib/videos/store';
 
-/** Screen 89: full-screen video player with scrubbing, speed, captions and narration controls. */
+/**
+ * Screen 89: full-screen video player with scrubbing, speed, captions and narration controls.
+ * A student's video that is a Lesson with Kora plays in the Kora player instead.
+ */
 export default function PlayerScreen() {
   const { t: start } = useLocalSearchParams<{ t?: string }>();
   const { setProgress, progress } = useVideos();
   const { t } = useTranslation('videos');
   return (
     <VideoRoute>
-      {(v) => (
+      {(v) =>
+        isKoraVideo(v) ? (
+          <KoraVideo
+            video={v}
+            startAt={start ? Number(start) : (progress[v.id] ?? 0)}
+            onTime={(s) => setProgress(v.id, s)}
+            onClose={() => (router.canGoBack() ? router.back() : router.replace(`/videos/mine/${v.id}`))}
+          />
+        ) : (
         <View style={{ flex: 1, backgroundColor: '#000' }}>
           <ScenePlayer
             video={v}
@@ -44,7 +56,8 @@ export default function PlayerScreen() {
             </Pressable>
           </SafeAreaView>
         </View>
-      )}
+        )
+      }
     </VideoRoute>
   );
 }

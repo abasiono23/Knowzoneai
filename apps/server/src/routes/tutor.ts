@@ -11,6 +11,7 @@ import { AppError, notFound } from '../lib/errors.js';
 import { catalogFor } from '../services/catalog.js';
 import { regionOf } from '../services/account.js';
 import { learningLanguageOf } from '../services/personalization.js';
+import { TUTOR_DAILY } from '../services/plan-limits.js';
 import { tutorReferences } from '../services/semantic-search.js';
 import { me, requireAuth } from '../services/sessions.js';
 import {
@@ -31,7 +32,11 @@ tutorRouter.use(['/tutor', '/tutor/*rest'], (req, res, next) =>
 
 // ─── Daily allowance (60) ─────────────────────────────────────────────────────
 
-export const DAILY_LIMITS: Record<Plan, number> = { FREE: 10, PLUS: 100, PRO: 300 };
+/**
+ * Questions a day by plan. The allowance applies even while "everything is free" is on in the dashboard:
+ * every answer costs money, and that switch only opens content.
+ */
+export const DAILY_LIMITS = TUTOR_DAILY;
 const DAY = 86_400_000;
 /** Days start at midnight in Lagos (UTC+1, no daylight saving). */
 const OFFSET = 3_600_000;

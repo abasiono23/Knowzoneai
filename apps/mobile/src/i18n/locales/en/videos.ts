@@ -299,12 +299,13 @@ const videos = {
     title: 'Turn any topic into a short video',
     body: 'Narrated, captioned explainers with a quick check at the end. Perfect for revision on the go.',
     generate: 'Generate a new video',
-    generateHint: 'Takes about a minute · 1–3 credits',
+    generateHint: 'Takes a few minutes · 1–3 credits',
     steps: {
       source: { title: 'Pick a topic or source', body: 'A topic, your study pack, a lesson or your notes' },
       length: { title: 'Choose the length', body: 'From a 30-second refresher to a 5-minute lesson' },
       voice: { title: 'Pick a voice and style', body: 'Narrators, visual themes and captions' },
-      make: { title: 'We make it', body: 'Script, scenes, narration and captions in about a minute' },
+      kora: { title: 'Kora teaches it', body: 'At her whiteboard, with a worked example, a quick check and a recap' },
+      make: { title: 'We make it', body: 'Kora writes the lesson from your material, checks it and records it in a few minutes' },
     },
     yourVideos: 'Your videos',
   },
@@ -380,7 +381,9 @@ const videos = {
     /** A textbook topic's video summary (tutor → textbook). */
     summaryMaking: 'Your video summary of “{{topic}}” is generating…',
     summaryReady: 'Your video summary of “{{topic}}” is ready!',
-    summaryBody: 'From {{book}}. We’re reading the pages on this topic and turning them into a short narrated video with captions. Usually about a minute.',
+    summaryBody: 'From {{book}}. Kora is reading the pages on this topic and turning them into a short lesson she teaches at her whiteboard. It takes a few minutes.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · Kora is writing your lesson from your material, checking it and recording it. It takes a few minutes: you can leave this screen and come back.',
     retry: 'Try again',
     adjust: 'Adjust settings',
     discard: 'Discard and start over',

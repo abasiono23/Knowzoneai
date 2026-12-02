@@ -529,6 +529,14 @@ const help: Translation<typeof en> = {
               'Estes termos regem-se pelas leis da República Federal da Nigéria.',
             ],
           },
+          shops: {
+            title: '12. Comprar livros noutras lojas',
+            body: [
+              'Alguns manuais na Knowzone têm ligações «Onde comprar» para lojas online como a Amazon e a Jumia. A Knowzone pode ganhar uma pequena comissão com as compras feitas através dessas ligações. Não altera o preço que pagas.',
+              'Como Associado da Amazon, a Knowzone ganha com compras qualificadas.',
+              'Compras à loja, não à Knowzone: aplicam-se os termos, os preços, a entrega e as devoluções da loja.',
+            ],
+          },
         },
       },
       privacy: {

@@ -119,17 +119,21 @@ export default function PricingScreen() {
       <Pressable
         onPress={() => router.push({ pathname: '/billing/plan/[plan]', params: { plan: 'FREE' } })}
         accessibilityRole="button">
-        <Card style={styles.free}>
-          <PlanBadge plan="FREE" />
-          <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{PLANS.FREE.name}</Text>
-            <Text variant="small" color={Colors.textSecondary}>
-              {current === 'FREE'
-                ? t('pricing.freeCurrent', { price: money(0, checkout.shownCurrency) })
-                : t('pricing.freeNoCard', { price: money(0, checkout.shownCurrency) })}
-            </Text>
+        <Card style={{ gap: Spacing.sm }}>
+          <View style={styles.free}>
+            <PlanBadge plan="FREE" />
+            <View style={{ flex: 1 }}>
+              <Text variant="bodyStrong">{PLANS.FREE.name}</Text>
+              <Text variant="small" color={Colors.textSecondary}>
+                {current === 'FREE'
+                  ? t('pricing.freeCurrent', { price: money(0, checkout.shownCurrency) })
+                  : t('pricing.freeNoCard', { price: money(0, checkout.shownCurrency) })}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
           </View>
-          <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          {/* What Free includes: the whole library, and where its limits are. */}
+          <FeatureList features={PLANS.FREE.features} />
         </Card>
       </Pressable>
 
@@ -158,7 +162,7 @@ export default function PricingScreen() {
         </Text>
       </View>
       <Text variant="small" color={Colors.textMuted} center style={{ fontSize: 12 }}>
-        {STORE_UI ? t('store.footer', { store: STORE_NAME }) : t('pricing.footer')}
+        {STORE_UI ? t('store.footer', { store: STORE_NAME }) : `${t('pricing.footer')} ${t('pricing.footerLocal')}`}
       </Text>
     </Screen>
   );

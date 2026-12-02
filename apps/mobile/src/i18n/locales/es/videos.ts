@@ -307,7 +307,7 @@ const videos: Translation<typeof en> = {
     title: 'Convierte cualquier tema en un video corto',
     body: 'Explicaciones narradas y con subtítulos, con una comprobación rápida al final. Perfectas para repasar donde estés.',
     generate: 'Generar un video nuevo',
-    generateHint: 'Tarda alrededor de un minuto · 1–3 créditos',
+    generateHint: 'Tarda unos minutos · 1–3 créditos',
     steps: {
       source: {
         title: 'Elige un tema o una fuente',
@@ -315,7 +315,8 @@ const videos: Translation<typeof en> = {
       },
       length: { title: 'Elige la duración', body: 'Desde un repaso de 30 segundos hasta una lección de 5 minutos' },
       voice: { title: 'Elige una voz y un estilo', body: 'Narradores, temas visuales y subtítulos' },
-      make: { title: 'Nosotros lo creamos', body: 'Guion, escenas, narración y subtítulos en más o menos un minuto' },
+      kora: { title: 'Kora te lo enseña', body: 'En su pizarra, con un ejemplo resuelto, una pregunta rápida y un repaso' },
+      make: { title: 'Nosotros lo creamos', body: 'Kora escribe la lección a partir de tu material, la revisa y la graba en unos minutos' },
     },
     yourVideos: 'Tus videos',
   },
@@ -396,7 +397,9 @@ const videos: Translation<typeof en> = {
     making: 'Creando tu video…',
     summaryMaking: 'Tu resumen en video de “{{topic}}” se está generando…',
     summaryReady: '¡Tu resumen en video de “{{topic}}” está listo!',
-    summaryBody: 'De {{book}}. Estamos leyendo las páginas sobre este tema y convirtiéndolas en un video corto narrado y con subtítulos. Suele tardar alrededor de un minuto.',
+    summaryBody: 'De {{book}}. Kora está leyendo las páginas sobre este tema y convirtiéndolas en una lección corta que explica en su pizarra. Tarda unos minutos.',
+    /** A video being made as a Lesson with Kora. */
+    koraBody: '{{title}} · Kora está escribiendo tu lección a partir de tu material, revisándola y grabándola. Tarda unos minutos: puedes salir de esta pantalla y volver después.',
     retry: 'Intentar de nuevo',
     adjust: 'Ajustar opciones',
     discard: 'Descartar y empezar de nuevo',

@@ -295,6 +295,8 @@ export type SchoolLevel = {
   streams: { id: string; name: string }[];
 };
 export type SubjectShelf = { id: string; name: string; books: number; free: number };
+/** A shop that sells a prescribed book, through its affiliate programme (Knowzone earns a commission). */
+export type BuyLink = { store: 'amazon' | 'jumia'; url: string; label: string };
 export type ShelfBook = {
   id: string;
   title: string;
@@ -304,8 +306,10 @@ export type ShelfBook = {
   edition?: string | null;
   year?: number | null;
   cover?: string | null;
-  /** Free: read in the app. Otherwise bought in the app (later). */
+  /** Free: read in the app. Otherwise bought from the shops in `buy` (none yet: "Available soon"). */
   free: boolean;
+  /** Where to buy a prescribed book, for the student's country. Empty or missing: no shop is set up. */
+  buy?: BuyLink[];
   readUrl?: string | null;
   /** The official file to save in the app for offline reading, and its size. */
   downloadUrl?: string | null;
@@ -325,11 +329,14 @@ export const booksApi = {
       `/books/countries/${catalogue}/shelves?level=${level}${stream ? `&stream=${stream}` : ''}`,
     ),
   /** A university, polytechnic or college course's books, ordered for the student's stage. */
-  course: (id: string, stage: string) =>
-    request<{ course: string; books: ShelfBook[]; free: number }>(`/books/courses/${id}?stage=${stage}`),
-  subject: (catalogue: string, id: string, level: string) =>
+  course: (id: string, stage: string, region?: string) =>
+    request<{ course: string; books: ShelfBook[]; free: number }>(
+      `/books/courses/${id}?stage=${stage}${region ? `&region=${region}` : ''}`,
+    ),
+  /** `region`: the student's country, for the shops prescribed books can be bought from. */
+  subject: (catalogue: string, id: string, level: string, region?: string) =>
     request<{ subject: string; name: string; books: ShelfBook[] }>(
-      `/books/countries/${catalogue}/subjects/${id}?level=${level}`,
+      `/books/countries/${catalogue}/subjects/${id}?level=${level}${region ? `&region=${region}` : ''}`,
     ),
   /** A school subject's course summary and topics, with the ones for the student's class first. */
   summaries: (catalogue: string, id: string, level: string) =>

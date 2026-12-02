@@ -1,15 +1,34 @@
 import { timingSafeEqual } from 'node:crypto';
 
 import { config } from '../config.js';
+import { PAYMENT_OPTIONS, type Currency } from '../data/plans.js';
 import { AppError } from '../lib/errors.js';
 
 /**
- * Flutterwave payments (API v3): cards in NGN or USD on Flutterwave's hosted payment page (card
- * details never touch Knowzone), plus NGN bank transfers to a one-time account and USSD codes.
+ * Flutterwave payments (API v3) on Flutterwave's hosted payment page (card details never touch Knowzone):
+ * cards in NGN, USD, GHS or KES, mobile money in Ghana (GHS) and M-Pesa in Kenya (KES), plus NGN bank
+ * transfers to a one-time account and USSD codes.
  * Docs: developer.flutterwave.com. Test keys (FLWSECK_TEST-…) use the same address as live ones.
  */
 
-export type Currency = 'NGN' | 'USD';
+export type { Currency };
+
+/** Flutterwave answered and said no (as opposed to not being reachable). */
+export class FlutterwaveRejected extends Error {
+  constructor(
+    public path: string,
+    public detail: string,
+  ) {
+    super(`Flutterwave ${path}: ${detail}`);
+  }
+}
+
+/**
+ * Whether a refusal is about the currency: one that isn't switched on for the merchant account
+ * (Settings → Business preferences → currencies in the Flutterwave dashboard).
+ */
+export const currencyRefused = (e: unknown) =>
+  e instanceof FlutterwaveRejected && /currenc|not (enabled|supported|allowed|permitted)|unsupported/i.test(e.detail);
 
 export const flutterwaveConfigured = () => !!config.FLW_SECRET_KEY;
 
@@ -31,7 +50,7 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
     data?: T;
     meta?: unknown;
   };
-  if (!res.ok || body.status !== 'success') throw new Error(`Flutterwave ${path}: ${body.message ?? res.status}`);
+  if (!res.ok || body.status !== 'success') throw new FlutterwaveRejected(path, String(body.message ?? res.status));
   return {
     ...(body.data as object),
     ...(body.meta ? { meta: body.meta } : {}),
@@ -55,8 +74,8 @@ export async function hostedPayment(input: {
       amount: input.amount,
       currency: input.currency,
       redirect_url: input.redirectUrl,
-      // Dollar payments are by card; naira payments can use card, transfer or USSD on the page.
-      payment_options: input.currency === 'USD' ? 'card' : 'card,banktransfer,ussd',
+      // Dollars: card. Naira: card, transfer or USSD. Cedis: card or mobile money. Shillings: card or M-Pesa.
+      payment_options: PAYMENT_OPTIONS[input.currency],
       customer: input.customer,
       customizations: { title: 'Knowzone AI', description: input.description },
       meta: input.meta ?? {},

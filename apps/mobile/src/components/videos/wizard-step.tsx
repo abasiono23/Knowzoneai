@@ -6,9 +6,10 @@ import { AuthScreen } from '@/components/auth/auth-screen';
 import { Button, Text } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 
-/** Frame for the five video-generation steps. */
+/** Frame for the video-generation steps: where the video comes from, then its length. */
 export function WizardStep({
   step,
+  total = 2,
   title,
   subtitle,
   next,
@@ -18,6 +19,7 @@ export function WizardStep({
   children,
 }: {
   step: number;
+  total?: number;
   title: string;
   subtitle?: string;
   next?: string;
@@ -29,10 +31,10 @@ export function WizardStep({
   const { t } = useTranslation('videos');
   return (
     <AuthScreen
-      step={{ current: step, total: 5 }}
+      step={{ current: step, total }}
       hero={
         <Text variant="label" color={Colors.primary}>
-          {t('wizard.step', { step, total: 5 })}
+          {t('wizard.step', { step, total })}
         </Text>
       }
       title={title}
@@ -40,7 +42,7 @@ export function WizardStep({
       footer={
         <Button
           title={continueLabel ?? t('actions.continue', { ns: 'common' })}
-          icon={step === 5 ? 'sparkles' : undefined}
+          icon={step === total ? 'sparkles' : undefined}
           disabled={!canContinue}
           onPress={() => {
             onContinue?.();

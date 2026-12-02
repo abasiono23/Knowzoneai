@@ -5,6 +5,7 @@ import { useCreditSpender } from '../billing/credits';
 import { getLesson, getSubject, LESSONS } from '../catalog';
 import { useCatalogVersion } from '../catalog-provider';
 import { USE_MOCKS } from '../config';
+import { staticLessonUrl } from '../kora/lessons';
 import { useSession } from '../session';
 import { storage } from '../storage';
 import { generate } from '../studio/generator';
@@ -28,6 +29,8 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const POLL_MS = 3000;
 /** Watch progress is sent to the server at most this often per video. */
 const PROGRESS_EVERY_S = 10;
+/** Demo mode: the Lesson with Kora every generated video plays (one of Knowzone's own), so the flow can be clicked through. */
+const DEMO_KORA_LESSON = 'how-to-revise';
 
 type Persisted = {
   generated: GeneratedVideo[];
@@ -108,6 +111,8 @@ const Ctx = createContext<Videos | null>(null);
 function startError(e: unknown): GeneratedVideo['error'] {
   const err = e as ApiError;
   if (err.reason === 'no-credits') return { code: 'no-credits', retryable: false };
+  // A server that can't make Lessons with Kora yet says so before taking any credit.
+  if (err.reason === 'not-configured') return { code: 'not-configured', retryable: true };
   if (err.status === 0 || (err.status ?? 500) >= 500) return { code: 'upload-failed', retryable: true };
   return { code: 'render-timeout', retryable: false };
 }
@@ -261,7 +266,15 @@ export function VideosProvider({ children }: { children: ReactNode }) {
             }
             // Credits are charged on success: the length's cost for a new video, 1 for a re-narration.
             spendCredits(v.revision > 1 ? 1 : (LENGTHS.find((l) => l.id === v.settings.length)?.credits ?? 1), `Video: ${v.title}`);
-            patchVideo(id, (x) => ({ ...x, ...out, status: 'ready', stage: GENERATION_STAGES.length - 1 }));
+            // The demo has no server to teach the lesson: the video plays one of Knowzone's own Lessons with Kora.
+            patchVideo(id, (x) => ({
+              ...x,
+              ...out,
+              format: 'kora',
+              kora: { lesson: staticLessonUrl(DEMO_KORA_LESSON) },
+              status: 'ready',
+              stage: GENERATION_STAGES.length - 1,
+            }));
           },
           GENERATION_STAGES.length * 1100 + 500,
         ),
@@ -390,6 +403,7 @@ export function VideosProvider({ children }: { children: ReactNode }) {
         scenes: [],
         settings,
         origin: 'generated',
+        format: 'kora',
         source,
         views: 0,
         likes: 0,

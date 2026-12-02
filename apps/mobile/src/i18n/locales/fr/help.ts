@@ -534,6 +534,14 @@ const help: Translation<typeof en> = {
               'Ces conditions sont régies par les lois de la République fédérale du Nigeria.',
             ],
           },
+          shops: {
+            title: '12. Acheter des livres dans d’autres boutiques',
+            body: [
+              'Certains manuels dans Knowzone ont des liens « Où l’acheter » vers des boutiques en ligne comme Amazon et Jumia. Knowzone peut toucher une petite commission sur les achats faits via ces liens. Cela ne change pas le prix que tu paies.',
+              'En tant que Partenaire Amazon, Knowzone réalise un bénéfice sur les achats remplissant les conditions requises.',
+              'Tu achètes à la boutique, pas à Knowzone : ce sont les conditions, les prix, la livraison et les retours de la boutique qui s’appliquent.',
+            ],
+          },
         },
       },
       privacy: {

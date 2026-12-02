@@ -528,6 +528,14 @@ const help: Translation<typeof en> = {
               'Masharti haya yanaongozwa na sheria za Jamhuri ya Shirikisho la Nigeria.',
             ],
           },
+          shops: {
+            title: '12. Kununua vitabu kwenye maduka mengine',
+            body: [
+              'Baadhi ya vitabu vya kiada ndani ya Knowzone vina viungo vya “Mahali pa kununua” vinavyokupeleka kwenye maduka ya mtandaoni kama Amazon na Jumia. Knowzone inaweza kupata kamisheni ndogo kutokana na ununuzi unaofanywa kupitia viungo hivi. Haibadilishi bei unayolipa.',
+              'Kama Mshirika wa Amazon, Knowzone hupata mapato kutokana na ununuzi unaostahiki.',
+              'Unanunua kutoka kwa duka, si kutoka kwa Knowzone: masharti, bei, usafirishaji na urejeshaji wa duka ndivyo vinavyotumika.',
+            ],
+          },
         },
       },
       privacy: {

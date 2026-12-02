@@ -8,6 +8,7 @@ import { LoadError, Loading } from '@/components/exams/ui';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade } from '@/lib/billing/use-access';
 import { examsApi, isPracticeOnly, isTopicQuiz, loadPaper, type ExamAttempt, type Paper } from '@/lib/exams';
 
 const MODES = [
@@ -60,7 +61,7 @@ export default function PaperOverview() {
             <Text variant="small" color={Colors.textSecondary}>
               {t('lockedBody')}
             </Text>
-            <Button title={t('seePro')} icon="sparkles" onPress={() => router.push('/billing')} />
+            <Button title={t('seePlus')} icon="sparkles" onPress={() => showUpgrade('papers')} />
           </Card>
         ) : (
           <LoadError text={error.text} onRetry={load} />

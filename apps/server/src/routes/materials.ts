@@ -14,6 +14,7 @@ import { learningLanguageOf } from '../services/personalization.js';
 import { recordActivity, requestTimeZone } from '../services/progress.js';
 import { confirmReferralIfEligible } from '../services/referrals.js';
 import { makeCardPicture, planCardPictures } from '../services/card-pictures.js';
+import { requireOffline } from '../services/plan-limits.js';
 import { me, requireAuth } from '../services/sessions.js';
 import {
   generateStudyContent,
@@ -431,6 +432,8 @@ const Patch = z.object({
 materialsRouter.patch('/materials/:id', async (req, res) => {
   const m = await ownMaterial(String(req.params.id), me(req).id);
   const patch = Patch.parse(req.body);
+  // Keeping a pack offline is a Plus feature; taking it off again is always allowed.
+  if (patch.offline && !m.offline) requireOffline(me(req).plan);
   const updated = await prisma.material.update({
     where: { id: m.id },
     data: {

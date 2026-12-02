@@ -8,6 +8,7 @@ import { Button, Card, Chip, Screen, ScreenHeader, Text } from '@/components/ui'
 import { Colors, Spacing } from '@/constants/theme';
 import type { PaymentMethodType } from '@/lib/api';
 import { useCheckout } from '@/lib/billing/checkout';
+import { isMobileMoney } from '@/lib/billing/plans';
 import { STORE_UI } from '@/lib/billing/store';
 import { USE_MOCKS } from '@/lib/config';
 import { goBack } from '@/lib/navigation';
@@ -21,13 +22,15 @@ export default function PaymentMethodScreen() {
   const { t } = useTranslation('billing');
   const c = useCheckout();
   const [type, setType] = useState<PaymentMethodType>(c.method?.type ?? (Platform.OS === 'web' ? 'card' : 'store'));
-  // Dollar payments are by card (or the app store); bank transfer and USSD are naira only.
+  // Dollar payments are by card (or the app store); bank transfer and USSD are naira only; cedis and
+  // shillings add mobile money (M-Pesa in Kenya) on Flutterwave's page.
   const naira = c.currency === 'NGN';
+  const mobile = isMobileMoney(c.currency) ? (c.currency === 'KES' ? 'mpesa' : 'mobilemoney') : null;
   const [bank, setBank] = useState(c.method?.type === 'ussd' ? c.method.label.replace(/^USSD · /, '') : USSD_BANKS[0]);
 
   const options: {
     type: PaymentMethodType;
-    icon: 'card' | 'business' | 'keypad' | 'logo-apple-appstore' | 'logo-google-playstore';
+    icon: 'card' | 'business' | 'keypad' | 'phone-portrait' | 'logo-apple-appstore' | 'logo-google-playstore';
     title: string;
     body: string;
   }[] = [
@@ -44,6 +47,16 @@ export default function PaymentMethodScreen() {
           title: STORE,
           body: t('method.storeBody', { store: STORE }),
         },
+    ...(mobile && !STORE_UI
+      ? ([
+          {
+            type: 'mobilemoney',
+            icon: 'phone-portrait',
+            title: t(`method.${mobile}.title`),
+            body: t(`method.${mobile}.body`),
+          },
+        ] as const)
+      : []),
     // On Android the plan is a Google Play subscription: Google requires its billing for in-app plans.
     ...(naira && !STORE_UI
       ? ([
@@ -66,7 +79,17 @@ export default function PaymentMethodScreen() {
   const save = () => {
     // Stored and sent to the server in English; screens translate it with methodLabel().
     const label =
-      type === 'card' ? 'Card' : type === 'store' ? STORE : type === 'transfer' ? 'Bank transfer' : `USSD · ${bank}`;
+      type === 'card'
+        ? 'Card'
+        : type === 'store'
+          ? STORE
+          : type === 'transfer'
+            ? 'Bank transfer'
+            : type === 'mobilemoney'
+              ? mobile === 'mpesa'
+                ? 'M-Pesa'
+                : 'Mobile money'
+              : `USSD · ${bank}`;
     c.set({ method: { type, label } });
     goBack('/billing/checkout');
   };
@@ -87,7 +110,7 @@ export default function PaymentMethodScreen() {
 
       {!naira && !STORE_UI && (
         <Text variant="small" color={Colors.textMuted}>
-          {t('currency.cardOnly')}
+          {isMobileMoney(c.currency) ? t(`currency.mobile.${c.currency}`) : t('currency.cardOnly')}
         </Text>
       )}
 

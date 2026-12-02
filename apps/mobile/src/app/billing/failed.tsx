@@ -15,11 +15,15 @@ const TIPS = ['balance', 'limit', 'other'] as const;
 /** Screen 207: payment failed. Nothing was charged; offers retry, another method or help. */
 export default function PaymentFailedScreen() {
   const { t } = useTranslation('billing');
-  const { id, message } = useLocalSearchParams<{ id?: string; message?: string }>();
+  // `unavailable` is the currency (GHS or KES) Flutterwave doesn't take for us yet.
+  const { id, message, unavailable } = useLocalSearchParams<{ id?: string; message?: string; unavailable?: string }>();
   const { billing } = useBilling();
   const c = useCheckout();
   const payment = id ? billing?.payments.find((p) => p.id === id) : undefined;
-  const reason = payment?.failureReason ?? message ?? t('failed.defaultReason');
+  const off = unavailable === 'GHS' || unavailable === 'KES' ? unavailable : null;
+  const reason = off
+    ? t(`currency.unavailable.${off}`)
+    : (payment?.failureReason ?? message ?? t('failed.defaultReason'));
 
   return (
     <Screen withTabBar={false}>
@@ -32,18 +36,32 @@ export default function PaymentFailedScreen() {
             : t('failed.notCharged')}
         </Text>
       </Card>
-      <Card style={{ gap: Spacing.sm }}>
-        <Text variant="heading">{t('failed.tipsTitle')}</Text>
-        {TIPS.map((tip) => (
-          <View key={tip} style={{ flexDirection: 'row', gap: Spacing.xs }}>
-            <Ionicons name="bulb-outline" size={18} color={Colors.reward} />
-            <Text variant="small" color={Colors.textSecondary} style={{ flex: 1 }}>
-              {t(`failed.tips.${tip}`)}
-            </Text>
-          </View>
-        ))}
-      </Card>
+      {off && (
+        <Button
+          title={t('currency.payInDollars')}
+          icon="card"
+          onPress={() => {
+            // One tap: the order moves to dollars by card, and checkout shows the dollar total before paying.
+            c.set({ currency: 'USD', method: { type: 'card', label: 'Card' } });
+            router.dismissTo('/billing/checkout');
+          }}
+        />
+      )}
+      {!off && (
+        <Card style={{ gap: Spacing.sm }}>
+          <Text variant="heading">{t('failed.tipsTitle')}</Text>
+          {TIPS.map((tip) => (
+            <View key={tip} style={{ flexDirection: 'row', gap: Spacing.xs }}>
+              <Ionicons name="bulb-outline" size={18} color={Colors.reward} />
+              <Text variant="small" color={Colors.textSecondary} style={{ flex: 1 }}>
+                {t(`failed.tips.${tip}`)}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      )}
       <Button
+        variant={off ? 'secondary' : 'primary'}
         title={t('actions.retry', { ns: 'common' })}
         icon="refresh"
         onPress={() => router.replace('/billing/processing')}

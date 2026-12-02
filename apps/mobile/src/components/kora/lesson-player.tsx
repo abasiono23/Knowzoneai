@@ -9,13 +9,14 @@ import { LinearGradient } from '@/components/ui/gradient';
 import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
 import { lessonAsset, lessonMinutes, markLessonWatched, type KoraLesson, type LessonLine } from '@/lib/kora/lessons';
+import { VIDEO_LANGUAGES } from '@/lib/videos/options';
 import { clock } from '@/lib/videos/types';
 
 import { KoraAvatar, type KoraPose } from './kora-avatar';
 import { Board, LessonBoard } from './lesson-board';
 
 const SPEEDS = [1, 1.25, 1.5, 0.75];
-/** The lesson is in English, so the whole player reads left to right whatever the app's language. */
+/** Kora speaks a left-to-right language, so the whole player reads left to right whatever the app's language. */
 const LTR_PROPS = Platform.OS === 'web' ? ({ dir: 'ltr' } as object) : null;
 const LTR_STYLE = Platform.OS === 'web' ? null : ({ direction: 'ltr' } as const);
 const YELLOW = Board.yellow;
@@ -64,16 +65,46 @@ function captionsOf(lines: LessonLine[]): Caption[] {
  * Kora's mouth takes its shape from the lesson's frame-by-frame mouth track, the board shows each item
  * as she reaches it, the captions light up word by word, and at the quick check the lesson stops and
  * counts down while the student tries. Kora sits beside the board on a wide screen and under it on a phone.
+ *
+ * A student's own video (a lesson made from their notes) plays here too: `onTime` then keeps its place
+ * (and the lesson isn't counted among the Lessons with Kora they have watched), `startAt` takes it up
+ * where they left off, and `onMore` with `moreLabel` is the button offered at the end, if any.
  */
-export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; onClose: () => void; onMore: () => void }) {
+export function LessonPlayer({
+  lesson,
+  onClose,
+  onMore,
+  moreLabel,
+  startAt = 0,
+  onTime,
+}: {
+  lesson: KoraLesson;
+  onClose: () => void;
+  onMore?: () => void;
+  moreLabel?: string;
+  startAt?: number;
+  onTime?: (seconds: number) => void;
+}) {
   const { t } = useTranslation('videos');
   const player = useAudioPlayer(lessonAsset(lesson.id, lesson.audio), { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
   const [phase, setPhase] = useState<Phase>('ready');
   const phaseRef = useRef<Phase>('ready');
-  const [time, setTime] = useState(0);
-  const timeRef = useRef(0);
-  const checkDone = useRef(false);
+  // Where to take the lesson up: not so near the end that there is nothing left to watch.
+  const from = startAt > 2 && startAt < lesson.duration - 5 ? startAt : 0;
+  const [time, setTime] = useState(from);
+  const timeRef = useRef(from);
+  const begun = useRef(from === 0);
+  const checkDone = useRef(from >= lesson.check.at - 0.05);
+  const onTimeRef = useRef(onTime);
+  useEffect(() => {
+    onTimeRef.current = onTime;
+  }, [onTime]);
+  /** The end of the lesson: one of Knowzone's own counts as watched; a student's video starts over next time. */
+  const finish = useCallback(() => {
+    if (onTimeRef.current) onTimeRef.current(0);
+    else markLessonWatched(lesson.id);
+  }, [lesson.id]);
   const [left, setLeft] = useState(lesson.check.seconds);
   const [speed, setSpeed] = useState(1);
   const speedRef = useRef(1);
@@ -100,12 +131,14 @@ export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; 
     let anchor = 0;
     let anchorAt = 0;
     let shown = -1;
+    let kept = -1;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       let reported = 0;
       let running = false;
       try {
-        reported = player.currentTime || 0;
+        // Until a lesson taken up part-way has been started, its clock stays where it will start.
+        reported = begun.current ? player.currentTime || 0 : timeRef.current;
         running = phaseRef.current === 'playing' && player.playing;
       } catch {
         return; // The player was released as the screen closed.
@@ -126,26 +159,34 @@ export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; 
       // The audio stopped at its end without saying so (some players don't): that is the end of the lesson too.
       if (phaseRef.current === 'playing' && !running && reported >= lesson.duration - 0.25) {
         go('ended');
-        markLessonWatched(lesson.id);
+        finish();
       }
       if (Math.abs(at - shown) >= 0.09) {
         shown = at;
         setTime(at);
       }
+      if (running && Math.abs(at - kept) >= 1) {
+        kept = at;
+        onTimeRef.current?.(Math.floor(at));
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [player, lesson, go]);
+  }, [player, lesson, go, finish]);
 
   // The end of the audio is the end of the lesson.
   useEffect(() => {
     if (status.didJustFinish && phaseRef.current === 'playing') {
       go('ended');
-      markLessonWatched(lesson.id);
+      finish();
     }
-  }, [status.didJustFinish, lesson.id, go]);
+  }, [status.didJustFinish, go, finish]);
 
   const play = useCallback(() => {
+    if (!begun.current) {
+      begun.current = true;
+      player.seekTo(timeRef.current).catch(() => {});
+    }
     player.play();
     go('playing');
   }, [player, go]);
@@ -159,6 +200,7 @@ export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; 
       checkDone.current = at >= lesson.check.at - 0.05;
       timeRef.current = at;
       setTime(at);
+      begun.current = true;
       player.seekTo(at).catch(() => {});
       if (phaseRef.current === 'check' || phaseRef.current === 'ended') play();
     },
@@ -252,11 +294,12 @@ export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; 
 
   const board = (
     <View style={{ flex: 1 }}>
-      <LessonBoard lessonId={lesson.id} scene={scene} time={time} width={boardW} footer={checkFooter} />
+      <LessonBoard lessonId={lesson.id} scene={scene} time={time} width={boardW} footer={checkFooter} rtl={(lesson.board ?? lesson.language) === 'ar'} />
       {phase === 'ready' && (
         <Pressable onPress={play} accessibilityRole="button" accessibilityLabel={t('kora.start')} style={[styles.cover, { borderRadius: Radius.md }]}>
           <RNText style={styles.coverLabel}>
-            {lesson.label} · {t('kora.english')} · {t('kora.minutes', { n: formatNumber(lessonMinutes(lesson.seconds)) })}
+            {lesson.label} · {lesson.language === 'en' ? t('kora.english') : (VIDEO_LANGUAGES.find((l) => l.id === lesson.language)?.label ?? t('kora.english'))} ·{' '}
+            {t('kora.minutes', { n: formatNumber(lessonMinutes(lesson.seconds)) })}
           </RNText>
           <RNText style={[styles.coverTitle, { fontSize: wide ? 34 : 24, lineHeight: wide ? 42 : 31 }]}>{lesson.title}</RNText>
           <View style={styles.startBtn}>
@@ -275,9 +318,11 @@ export function LessonPlayer({ lesson, onClose, onMore }: { lesson: KoraLesson; 
               <Ionicons name="refresh" size={16} color="#fff" />
               <RNText style={[styles.startText, { color: '#fff' }]}>{t('player.replay')}</RNText>
             </Pressable>
-            <Pressable onPress={onMore} accessibilityRole="button" style={styles.startBtn}>
-              <RNText style={styles.startText}>{t('kora.moreLessons')}</RNText>
-            </Pressable>
+            {onMore && (
+              <Pressable onPress={onMore} accessibilityRole="button" style={styles.startBtn}>
+                <RNText style={styles.startText}>{moreLabel ?? t('kora.moreLessons')}</RNText>
+              </Pressable>
+            )}
           </View>
         </View>
       )}

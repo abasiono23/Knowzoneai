@@ -274,7 +274,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: 'Ajụjụ {{count}}',
     noPapers: 'Ọ dịghị akwụkwọ omume ule a ga-egosi',
     paperNumber: 'Akwụkwọ omume {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Ọnụọgụ ajụjụ',
     readingFrom: 'Gịnị ka ha ga-agụ?',
     readingSources: {

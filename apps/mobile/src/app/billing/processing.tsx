@@ -11,7 +11,7 @@ import { Screen, Text } from '@/components/ui';
 import { errorText } from '@/i18n/errors';
 import { api } from '@/lib/api';
 import { useCheckout } from '@/lib/billing/checkout';
-import { money } from '@/lib/billing/plans';
+import { isMobileMoney, money } from '@/lib/billing/plans';
 import { STORE_PURCHASES, STORE_UI } from '@/lib/billing/store';
 import { useSession } from '@/lib/session';
 
@@ -42,9 +42,11 @@ function ServerPayment() {
   const steps =
     c.method?.type === 'card'
       ? [t('processing.steps.cardOpen'), t('processing.steps.bank'), t('processing.steps.activating')]
-      : c.method?.type === 'store'
-        ? [t('processing.steps.storeOpen'), t('processing.steps.storeConfirm'), t('processing.steps.activating')]
-        : [t('processing.steps.creating'), t('processing.steps.almost')];
+      : c.method?.type === 'mobilemoney'
+        ? [t('processing.steps.cardOpen'), t('processing.steps.phone'), t('processing.steps.activating')]
+        : c.method?.type === 'store'
+          ? [t('processing.steps.storeOpen'), t('processing.steps.storeConfirm'), t('processing.steps.activating')]
+          : [t('processing.steps.creating'), t('processing.steps.almost')];
 
   useEffect(() => {
     // Effects can run twice in development; never send the payment twice.
@@ -88,9 +90,11 @@ function ServerPayment() {
           router.replace({ pathname: '/billing/failed', params: { id: payment.id } });
         }
       } catch (e) {
+        // Cedis or shillings not switched on at Flutterwave yet: the failed screen offers dollars by card.
+        const unavailable = (e as { reason?: string }).reason === 'currency-unavailable' && isMobileMoney(c.currency);
         router.replace({
           pathname: '/billing/failed',
-          params: { message: errorText(e, t('processing.unreachable')) },
+          params: unavailable ? { unavailable: c.currency } : { message: errorText(e, t('processing.unreachable')) },
         });
       }
     })();

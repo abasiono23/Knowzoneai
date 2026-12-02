@@ -10,6 +10,8 @@ const flw = vi.hoisted(() => ({
   refunds: [] as { id: string; amount: number }[],
   failInit: false,
   failDirect: false,
+  /** Flutterwave's answer when a currency isn't switched on for the account. */
+  refuseCurrency: false,
 }));
 
 vi.mock('../src/services/flutterwave.js', async (importOriginal) => {
@@ -26,6 +28,7 @@ vi.mock('../src/services/flutterwave.js', async (importOriginal) => {
     flutterwaveConfigured: () => true,
     hostedPayment: vi.fn(async (i: { reference: string; amount: number; currency: string }) => {
       if (flw.failInit) throw new Error('Flutterwave down');
+      if (flw.refuseCurrency) throw new real.FlutterwaveRejected('/v3/payments', `Currency ${i.currency} is not enabled for this merchant`);
       start(i.reference, i.amount, i.currency);
       return {
         link: `https://checkout.flutterwave.com/v3/hosted/pay/${i.reference}`,
@@ -235,6 +238,101 @@ describe('checkout and payment', () => {
     pay(res.body.payment.reference);
     await http().post('/webhooks/flutterwave').set('verif-hash', 'test-hash').send(body).expect(200);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: sub } })).plan).toBe('PLUS');
+  });
+});
+
+describe('cedis and shillings (Ghana and Kenya)', () => {
+  it('has a price for every plan, period and currency, and only the server decides the amount', async () => {
+    const { CURRENCIES, PRICES, PAYMENT_OPTIONS } = await import('../src/data/plans.js');
+    expect(CURRENCIES).toEqual(['NGN', 'USD', 'GHS', 'KES']);
+    expect(PRICES.GHS).toEqual({ PLUS: { month: 42, term: 109, year: 359 }, PRO: { month: 75, term: 195, year: 645 } });
+    expect(PRICES.KES).toEqual({ PLUS: { month: 479, term: 1249, year: 4099 }, PRO: { month: 859, term: 2249, year: 7349 } });
+    for (const currency of CURRENCIES)
+      for (const plan of ['PLUS', 'PRO'] as const) {
+        const p = PRICES[currency][plan];
+        // Longer periods cost more in total and less per month; Pro costs more than Plus.
+        expect(p.month).toBeGreaterThan(0);
+        expect(p.term).toBeGreaterThan(p.month);
+        expect(p.year).toBeGreaterThan(p.term);
+        expect(p.term / 3).toBeLessThan(p.month);
+        expect(p.year / 12).toBeLessThan(p.term / 3);
+        if (plan === 'PRO') expect(p.month).toBeGreaterThan(PRICES[currency].PLUS.month);
+      }
+    expect(PAYMENT_OPTIONS).toMatchObject({ GHS: 'card,mobilemoneyghana', KES: 'card,mpesa', USD: 'card' });
+
+    // An amount sent by the app is ignored: the charge is the table's.
+    const { as } = await signIn();
+    const res = await as
+      .post('/me/billing/checkout', { plan: 'PRO', period: 'term', currency: 'GHS', amount: 1, method: { type: 'mobilemoney', label: 'Mobile money' } })
+      .expect(201);
+    expect(res.body.payment).toMatchObject({ currency: 'GHS', amount: 195, checkoutUrl: expect.any(String) });
+    const { hostedPayment } = await import('../src/services/flutterwave.js');
+    expect(vi.mocked(hostedPayment).mock.calls.at(-1)![0]).toMatchObject({ amount: 195, currency: 'GHS' });
+    await checkout(as, { currency: 'ZAR' }).expect(400);
+  });
+
+  it('takes mobile money or card for cedis and shillings, never bank transfer or USSD', async () => {
+    const { as } = await signIn();
+    for (const currency of ['GHS', 'KES']) {
+      for (const method of [{ type: 'transfer', label: 'Bank transfer' }, { type: 'ussd', label: 'USSD · GTBank' }])
+        expect((await checkout(as, { currency, method }).expect(400)).body.reason).toBe('method-currency');
+      await checkout(as, { currency, method: { type: 'card', label: 'Card' } }).expect(201);
+      await checkout(as, { currency, method: { type: 'mobilemoney', label: 'Mobile money' } }).expect(201);
+    }
+    for (const currency of ['NGN', 'USD'])
+      expect((await checkout(as, { currency, method: { type: 'mobilemoney', label: 'Mobile money' } }).expect(400)).body.reason).toBe('method-currency');
+  });
+
+  it('unlocks from the webhook only when the currency and the amount are what was charged', async () => {
+    const { config } = await import('../src/config.js');
+    (config as { FLW_SECRET_HASH?: string }).FLW_SECRET_HASH = 'test-hash';
+    const notice = (reference: string) =>
+      http().post('/webhooks/flutterwave').set('verif-hash', 'test-hash').send({ event: 'charge.completed', data: { tx_ref: reference, status: 'successful' } }).expect(200);
+    for (const [currency, amount, email] of [['GHS', 42, 'kofi@example.com'], ['KES', 479, 'wanjiru@example.com']] as const) {
+      const { as, sub } = await signIn({ email });
+      const plan = async () => (await prisma.user.findUniqueOrThrow({ where: { id: sub } })).plan;
+      const res = await checkout(as, { currency, method: { type: 'mobilemoney', label: 'Mobile money' } }).expect(201);
+      const ref = res.body.payment.reference;
+      expect(res.body.payment).toMatchObject({ currency, amount });
+
+      // The same number paid in another currency (42 naira is not 42 cedis): nothing unlocks.
+      flw.tx.get(ref)!.currency = 'NGN';
+      pay(ref);
+      await notice(ref);
+      expect(await plan()).toBe('FREE');
+      // The right currency but less than the price: nothing unlocks.
+      flw.tx.get(ref)!.currency = currency;
+      flw.tx.get(ref)!.amount = amount - 1;
+      await notice(ref);
+      expect(await plan()).toBe('FREE');
+      expect((await as.post('/me/billing/confirm', { id: res.body.payment.id }).expect(200)).body.payment.status).toBe('pending');
+      // Paid in full, in the currency charged.
+      flw.tx.get(ref)!.amount = amount;
+      await notice(ref);
+      expect(await plan()).toBe('PLUS');
+      const billing = (await as.get('/me/billing').expect(200)).body.billing;
+      expect(billing.payments[0]).toMatchObject({ status: 'paid', currency, amount });
+    }
+  });
+
+  it('says so when the currency isn’t switched on at Flutterwave, and charges nothing', async () => {
+    const { as } = await signIn();
+    flw.refuseCurrency = true;
+    try {
+      for (const [currency, name] of [['GHS', 'cedis'], ['KES', 'shillings']] as const) {
+        const res = await checkout(as, { currency, method: { type: 'mobilemoney', label: 'Mobile money' } }).expect(409);
+        expect(res.body.reason).toBe('currency-unavailable');
+        expect(res.body.error).toBe(`Payments in ${name} aren’t switched on yet. Pay in dollars by card instead.`);
+      }
+      // Naira and dollars keep the ordinary "couldn't reach the payment service" answer.
+      expect((await checkout(as, { currency: 'USD' }).expect(502)).body.reason).toBe('provider');
+    } finally {
+      flw.refuseCurrency = false;
+    }
+    const payments = await prisma.payment.findMany();
+    expect(payments.every((p) => p.status === 'failed')).toBe(true);
+    // Dollars by card still work straight after.
+    expect((await checkout(as, { currency: 'USD' }).expect(201)).body.payment).toMatchObject({ currency: 'USD', amount: 3.99 });
   });
 });
 

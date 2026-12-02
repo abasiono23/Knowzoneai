@@ -64,7 +64,8 @@ function openable(req: Parameters<typeof me>[0], id: string) {
   const user = me(req);
   const p = paperById(id);
   if (!p) throw notFound('Paper not found');
-  if (!canOpen(user.plan, p)) throw new AppError(403, 'This paper is part of Knowzone Pro.', 'pro');
+  // `pro` is the reason the app has always read for a locked paper; the papers now come with Plus.
+  if (!canOpen(user.plan, p)) throw new AppError(403, 'This paper is part of Knowzone Plus.', 'pro');
   return p;
 }
 

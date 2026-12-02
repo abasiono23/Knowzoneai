@@ -8,6 +8,7 @@ import { Empty, Page, Segment, TextButton } from '@/components/teacher/ui';
 import { Button, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { teacherApi, type ClassSummary } from '@/lib/teacher';
 
 export default function ClassesScreen() {
@@ -15,6 +16,7 @@ export default function ClassesScreen() {
   const [classes, setClasses] = useState<ClassSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [show, setShow] = useState<'active' | 'archived'>('active');
+  const { maxClasses } = useAccess();
 
   const load = useCallback(() => {
     setError(null);
@@ -27,6 +29,9 @@ export default function ClassesScreen() {
 
   const archived = classes?.filter((c) => c.archived) ?? [];
   const list = classes?.filter((c) => (show === 'archived' ? c.archived : !c.archived)) ?? [];
+  // The Free plan has room for one active class: another one opens the upgrade screen, never a dead end.
+  const full = maxClasses !== null && !!classes && classes.filter((c) => !c.archived).length >= maxClasses;
+  const create = () => (full ? showUpgrade('classes') : router.push('/class/new'));
 
   return (
     <Page tabs>
@@ -34,7 +39,7 @@ export default function ClassesScreen() {
         <Text variant="display" style={{ flex: 1, fontSize: 28, lineHeight: 34 }}>
           {t('classes.title')}
         </Text>
-        <Button title={t('classes.create')} icon="add" onPress={() => router.push('/class/new')} />
+        <Button title={t('classes.create')} icon="add" onPress={create} />
       </View>
 
       {archived.length > 0 && (

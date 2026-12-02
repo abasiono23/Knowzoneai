@@ -530,6 +530,14 @@ const help: Translation<typeof en> = {
               'Dokokin Jamhuriyar Tarayyar Najeriya ne ke tafiyar da waɗannan sharuɗɗa.',
             ],
           },
+          shops: {
+            title: '12. Sayen littattafai daga wasu shaguna',
+            body: [
+              'Wasu littattafai a Knowzone suna da hanyoyin “Inda za a saya” zuwa shagunan intanet kamar Amazon da Jumia. Knowzone na iya samun ɗan ƙaramin kwamiti daga abin da aka saya ta waɗannan hanyoyin. Ba ya canza farashin da za ka biya.',
+              'A matsayinta na Amazon Associate, Knowzone na samun kuɗi daga sayayyar da ta cancanta.',
+              'Daga shagon kake saya, ba daga Knowzone ba: sharuɗɗan shagon, farashinsa, kai kaya da mayar da kaya ne ke aiki.',
+            ],
+          },
         },
       },
       privacy: {

@@ -8,6 +8,7 @@ import { LoadError, Loading } from '@/components/exams/ui';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade } from '@/lib/billing/use-access';
 import { examsApi, isPracticeOnly, type ExamId, type ExamSubjectId, type PaperSummary } from '@/lib/exams';
 
 /** One subject's papers: real past papers by year (when licensed) and numbered practice papers. */
@@ -58,7 +59,7 @@ export default function SubjectPapers() {
         {p.locked ? (
           <View style={styles.pro}>
             <Ionicons name="lock-closed" size={12} color="#3A2600" />
-            <Text style={{ fontFamily: Fonts.extrabold, fontSize: 11, color: '#3A2600' }}>{t('pro')}</Text>
+            <Text style={{ fontFamily: Fonts.extrabold, fontSize: 11, color: '#3A2600' }}>{t('plus')}</Text>
           </View>
         ) : (
           <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
@@ -85,7 +86,7 @@ export default function SubjectPapers() {
               <Text variant="small" color={Colors.textSecondary}>
                 {t('lockedBody')}
               </Text>
-              <Button title={t('seePro')} icon="sparkles" onPress={() => router.push('/billing')} />
+              <Button title={t('seePlus')} icon="sparkles" onPress={() => showUpgrade('papers')} />
             </Card>
           )}
           {byYear.length > 0 && (

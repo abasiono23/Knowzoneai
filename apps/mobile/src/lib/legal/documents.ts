@@ -43,7 +43,8 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDocDef> = {
   terms: {
     id: 'terms',
     icon: 'document-text',
-    updated: UPDATED,
+    // "Where to buy" links to shops, with the Amazon Associates disclosure, added.
+    updated: new Date(2026, 10, 30),
     summaryIcons: ['person', 'document', 'sparkles', 'card', 'shield'],
     sections: [
       { id: 'who' },
@@ -57,6 +58,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDocDef> = {
       { id: 'ending' },
       { id: 'liability' },
       { id: 'changes' },
+      { id: 'shops' },
     ],
   },
   privacy: {

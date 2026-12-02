@@ -526,6 +526,14 @@ const help: Translation<typeof en> = {
               'Na the laws of the Federal Republic of Nigeria dey control these terms.',
             ],
           },
+          shops: {
+            title: '12. To buy books from other shops',
+            body: [
+              'Some textbooks for Knowzone get “Where to buy am” links to online shops like Amazon and Jumia. Knowzone fit earn small commission from wetin you buy through these links. E no dey change the price wey you go pay.',
+              'As Amazon Associate, Knowzone dey earn from qualifying purchases.',
+              'Na the shop you dey buy from, no be Knowzone: na the shop own terms, prices, delivery and returns dey apply.',
+            ],
+          },
         },
       },
       privacy: {

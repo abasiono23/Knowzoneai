@@ -274,7 +274,7 @@ const teacher: Translation<typeof en> = {
     packMeta_other: 'Maswali {{count}}',
     noPapers: 'Hakuna mitihani ya mazoezi ya kuonyesha',
     paperNumber: 'Mtihani {{n}}',
-    paperLocked: '{{name}} (Pro)',
+    paperLocked: '{{name}} (Plus)',
     questionCount: 'Idadi ya maswali',
     readingFrom: 'Wasome nini?',
     readingSources: {

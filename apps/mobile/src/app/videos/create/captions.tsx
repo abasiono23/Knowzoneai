@@ -43,6 +43,7 @@ export default function CaptionsScreen() {
   return (
     <WizardStep
       step={5}
+      total={5}
       title={t('captions.title')}
       subtitle={t('captions.subtitle')}
       continueLabel={t('captions.generate', { count: credits })}
