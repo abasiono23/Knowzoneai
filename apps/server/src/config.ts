@@ -10,6 +10,11 @@ const Env = z.object({
   SUPABASE_URL: z.url('SUPABASE_URL must be your project URL, e.g. https://abc.supabase.co'),
   /** Optional server-only key. Needed to delete Supabase sign-in records when an account is purged. */
   SUPABASE_SECRET_KEY: z.string().optional(),
+  /**
+   * The web origins allowed to call the API from a browser: "*" (any; development), or a comma-separated
+   * list, e.g. "https://app.knowzoneai.com,https://www.knowzoneai.com". The phone apps aren't browsers and
+   * are never affected.
+   */
   CORS_ORIGIN: z.string().default('*'),
   /** Comma-separated emails allowed into the staff dashboard (knowzoneai.com/admin). Empty: nobody. */
   ADMIN_EMAILS: z.string().default(''),
@@ -83,6 +88,15 @@ const Env = z.object({
 });
 
 export const config = Env.parse(process.env);
+
+/** CORS_ORIGIN as a list of origins ("https://app.example.com"), or null for "any". */
+export function corsOrigins(value = config.CORS_ORIGIN): string[] | null {
+  const list = value
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return list.includes('*') || !list.length ? null : list;
+}
 
 if (config.NODE_ENV === 'production' && !config.RESEND_API_KEY && !(config.SMTP_USER && config.SMTP_PASS))
   throw new Error('Set RESEND_API_KEY or SMTP_USER and SMTP_PASS in production so data exports and notices can be emailed');

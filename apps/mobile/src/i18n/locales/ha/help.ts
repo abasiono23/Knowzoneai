@@ -302,6 +302,8 @@ const help: Translation<typeof en> = {
       other: 'Wani abu daban',
     },
     titleFor: {
+      class: 'Kai rahoton aji',
+      announcement: 'Kai rahoton sanarwa',
       player: 'Kai rahoton ɗan wasa',
       video: 'Kai rahoton bidiyo',
       'tutor-answer': 'Kai rahoton amsa',
@@ -872,6 +874,7 @@ const help: Translation<typeof en> = {
       battles: 'Fara fafatawar gwaji da abokai',
       invites: 'Aika gayyata da hanyoyin haɗin gayyata',
       sharing: 'Raba bidiyo da fakitin karatu',
+      comments: 'Hira, sharhi da wallafa a azuzuwa',
     },
     stillWorks: 'Darussa, malamin AI, fakitin karatu da ci gabanka duk suna aiki kamar yadda aka saba',
     canStillDo: 'ABIN DA HAR YANZU ZA KA IYA YI',

@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora nwere ike ịkọwa ya ugbu a, site n’aha kọs ahụ na ndepụta isiokwu ya.',
       ask: 'Jụọ Kora gbasara {{code}}',
       askMore: 'Ọ ka na-esiri gị ike? Jụọ Kora gbasara {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Ndetu ndị bụ isi',
+        basis: {
+          outlineOpen: 'E dere ya site na ndepụta isiokwu kọs ahụ na akwụkwọ ọmụmụ mepere emepe',
+          outline: 'E dere ya site na ndepụta isiokwu kọs ahụ',
+          open: 'E dere ya site n’akwụkwọ ọmụmụ mepere emepe dabara na kọs a',
+        },
+        workedExample: 'Ihe atụ a rụpụtara',
+        keyTerms: 'Okwu ndị bụ isi',
+        written: 'Ajụjụ azịza mkpirikpi',
+        showAnswer: 'Gosi azịza nlereanya',
+        hideAnswer: 'Zoo azịza nlereanya',
+        modelAnswer: 'Azịza nlereanya',
+        examTips: 'Ndụmọdụ maka ule',
+        readings: 'Ihe ọgụgụ',
+        kinds: {
+          chapter: 'Isi akwụkwọ',
+          book: 'Akwụkwọ',
+          video: 'Vidiyo',
+        },
+        by: 'Nke {{by}} dere',
+        sources: 'Isi mmalite na ikike',
+        licence: 'Ikike: {{licence}}',
+        shared: 'A na-eke ntuziaka a n’okpuru ikike {{licence}} n’ihi na o si n’isi mmalite ndị chọrọ ya.',
+      },
     },
     ask: {
       question: 'Ana m amụ {{code}} ({{title}}) na {{school}}. Biko kọwaara m echiche ndị bụ isi nke kọs a, nyekwa m ajụjụ mmega ole na ole.',

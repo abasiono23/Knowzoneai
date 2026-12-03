@@ -23,17 +23,24 @@ const ONLINE_MS = 20_000;
 /** …and as present for a focus session if they checked in this close to its end. */
 const PRESENT_MS = 90_000;
 
+/** Letters and digits that can't be mistaken for each other (no I, O, 0 or 1). */
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const newCode = () => `KZ-${Array.from({ length: 4 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')}`;
+/** Codes are the only way into a room besides an invitation, so they are long enough not to be guessed: 32⁸ ≈ 10¹². */
+export const CODE_LENGTH = 8;
+export const newCode = () => `KZ-${Array.from({ length: CODE_LENGTH }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')}`;
+/** What someone typed, as a code is stored: "kz 7f3q-w2hb" → "KZ-7F3QW2HB". Codes from before (4 characters) still work. */
+export function cleanCode(typed: string) {
+  const t = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // "KZ" in front is the prefix, unless what was typed is already a whole code that happens to start with it.
+  return `KZ-${t.startsWith('KZ') && t.length !== 4 && t.length !== CODE_LENGTH ? t.slice(2) : t}`;
+}
 
-const sameSchool = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
-
-/** Can this learner see (and join) the room without an invite or its code? */
-export const listedFor = (room: Pick<StudyRoom, 'visibility' | 'school'>, user: Pick<User, 'school'>) =>
-  room.visibility === 'school' && sameSchool(room.school, user.school);
-
-export async function systemMessage(roomId: string, event: string, name?: string | null, extra?: Record<string, string | number>) {
-  await prisma.studyRoomMessage.create({ data: { roomId, kind: 'system', text: event, data: { event, ...(name && { name }), ...extra } } });
+/**
+ * A line in the chat about something that happened ("Tobi joined"). It keeps who did it (`by`, a
+ * user id), never a name: the name is worked out for each viewer from that person's privacy settings.
+ */
+export async function systemMessage(roomId: string, event: string, by?: string | null, extra?: Record<string, string | number>) {
+  await prisma.studyRoomMessage.create({ data: { roomId, kind: 'system', text: event, data: { event, ...(by && { by }), ...extra } } });
 }
 
 /** Room streak: days in a row with a finished focus session. Shown as 0 once a day is missed. */
@@ -148,8 +155,7 @@ async function finishQuiz(quiz: StudyRoomQuiz) {
   for (const s of scores)
     if (s.correct) await recordActivity(s.userId, { xp: s.correct * 3 + (s === top ? 10 : 0), coins: 0, minutes: 0 }, { reason: 'room_quiz' });
   if (top) {
-    const winner = await prisma.user.findUnique({ where: { id: top.userId }, select: { name: true } });
-    await systemMessage(quiz.roomId, 'quizWon', winner?.name.trim().split(' ')[0] ?? null, { points: top.points });
+    await systemMessage(quiz.roomId, 'quizWon', top.userId, { points: top.points });
   } else await systemMessage(quiz.roomId, 'quizEnded');
 }
 
@@ -227,13 +233,28 @@ export async function advanceTimer(room: StudyRoom): Promise<StudyRoom> {
   return r;
 }
 
-/** A message as the viewer sees it. */
+/**
+ * A message as the viewer sees it. Names in system lines and on Kora's answers ("asked by") are
+ * filled in here for this viewer: a member who keeps their profile private, or has left, has none.
+ */
 function messageView(m: StudyRoomMessage, names: Map<string, string | null>, viewerId: string) {
+  const first = (id: unknown) => (typeof id === 'string' ? (names.get(id)?.split(' ')[0] ?? null) : null);
+  let data = m.data as Record<string, unknown> | null;
+  if (data && m.kind === 'system') {
+    // `name` was stored in messages from before; it is never sent as stored.
+    const { by, name: _stored, ...rest } = data;
+    const name = first(by);
+    data = { ...rest, ...(name && { name }) };
+  } else if (data && m.kind === 'kora') {
+    const { askedById, askedBy: _stored, ...rest } = data;
+    const askedBy = first(askedById);
+    data = { ...rest, ...(askedBy && { askedBy }) };
+  }
   return {
     id: m.id,
     kind: m.kind,
     text: m.text,
-    ...(m.data !== null && { data: m.data }),
+    ...(data !== null && { data }),
     createdAt: m.createdAt.getTime(),
     ...(m.userId && { userId: m.userId, name: names.get(m.userId) ?? null, mine: m.userId === viewerId }),
   };
@@ -251,7 +272,7 @@ export async function roomState(roomId: string, viewer: User, since?: number) {
       where: { roomId },
       orderBy: { joinedAt: 'asc' },
       include: {
-        user: { select: { id: true, name: true, school: true, settings: true, streak: true, worldProfile: { select: { avatar: true, anonymous: true } } } },
+        user: { select: { id: true, name: true, settings: true, streak: true, worldProfile: { select: { avatar: true, anonymous: true } } } },
       },
     }),
     friendIds(viewer.id),
@@ -276,7 +297,7 @@ export async function roomState(roomId: string, viewer: User, since?: number) {
       code: room.code,
       name: room.name,
       subject: room.subject,
-      visibility: room.visibility,
+      visibility: 'private' as const,
       goal: room.goal,
       host: room.hostId === viewer.id,
       timer: {
@@ -305,7 +326,7 @@ export function roomSummary(r: StudyRoom & { _count: { members: number } }, view
     code: r.code,
     name: r.name,
     subject: r.subject,
-    visibility: r.visibility,
+    visibility: 'private' as const,
     members: r._count.members,
     host: r.hostId === viewer.id,
     phase: r.phase,

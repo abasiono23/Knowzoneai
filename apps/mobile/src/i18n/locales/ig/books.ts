@@ -161,6 +161,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'Echekwara ya na ekwentị a · ọ na-arụ ọrụ na-enweghị ịntanetị',
     readingOnline: 'Ị na-agụ n’ịntanetị',
     opening: 'Ọ na-emeghe…',
+    cantOpen: 'Enweghị ike imeghe akwụkwọ a ebe a. Laghachi azụ ma họrọ ya n’akwụkwọ gị.',
     buySoon: 'Ọ ga-adị n’oge na-adịghị anya',
     paidNoteBuy: 'Akwụkwọ ọmụmụ ụlọ akwụkwọ na-eji. Zụta ha n’ụlọ ahịa ndị e depụtara n’okpuru akwụkwọ ọ bụla.',
     whereToBuy: 'Ebe ị ga-azụta ya',

@@ -153,6 +153,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Yan ọ̀rọ̀ aṣínà tó lágbára jù: ó kéré tán ohun kíkọ 8 pẹ̀lú lẹ́tà àti nọ́ńbà',
     'bad-code': 'Kóòdù yẹn kò tọ̀nà tàbí ó ti parí. Ṣàyẹ̀wò ímeèlì rẹ tàbí béèrè fún tuntun.',
     'rate-limited': 'O ti gbìyànjú jù. Jọ̀ọ́ dúró ìṣẹ́jú díẹ̀ kí o sì tún gbìyànjú.',
+    'rerecord-limit': 'O ti tún ọ̀pọ̀ ìlà gbohùn sílẹ̀ nínú fídíò yìí lónìí. Gbìyànjú lẹ́ẹ̀kan sí i lọ́la, tàbí kí o tún fídíò náà ṣe.',
     'bad-email': 'Tẹ ímeèlì tó tọ̀nà',
     'signup-disabled': 'A dá ìforúkọsílẹ̀ tuntun dúró fún báyìí. Jọ̀ọ́ tún gbìyànjú lẹ́yìn náà.',
     'same-password': 'Yan ọ̀rọ̀ aṣínà tí o kò tíì lò rí',
@@ -167,6 +168,16 @@ const common: Translation<typeof en> = {
     suspended: 'A ti dá àkọọ́lẹ̀ rẹ dúró',
     'signed-out': 'Jọ̀ọ́ tún wọlé',
     invalid: 'Àwọn àlàyé kan kò tọ̀nà. Jọ̀ọ́ ṣàyẹ̀wò kí o sì tún gbìyànjú.',
+    crisis:
+      'Ó dà bíi pé o ń la nǹkan tó le gan-an kọjá, o sì yẹ fún ìrànlọ́wọ́. Jọ̀ọ́ bá àgbàlagbà kan tí o fọkàn tán sọ̀rọ̀ lónìí: òbí rẹ, olùkọ́ kan tàbí olùgbani-nímọ̀ràn ilé-ẹ̀kọ́ rẹ. Ní Nàìjíríà, pe Mentally Aware Nigeria Initiative (MANI) lórí 0809 111 6264 tàbí 0811 168 0686. Níbikíbi lágbàáyé, findahelpline.com ń fi àwọn ìlà ìrànlọ́wọ́ ọ̀fẹ́ tó wà nítòsí rẹ hàn. Bí o bá wà nínú ewu báyìí, pe nọ́ńbà pàjáwìrì orílẹ̀-èdè rẹ (112 ní Nàìjíríà).',
+    'contact-info': 'Jọ̀ọ́ má ṣe fi nọ́ńbà fóònù, àdírẹ́sì ímeèlì, @orúkọ tàbí líǹkì sí i.',
+    reserved: 'A kò lè lo orúkọ yẹn. Jọ̀ọ́ yan òmíràn.',
+    blocked: 'A kò lè fi èyí síta. Jọ̀ọ́ ṣe dáadáa.',
+    restricted: 'A ti pa èyí lórí àkáǹtì rẹ fún ìgbà díẹ̀.',
+    'pending-limit':
+      'O ní ọ̀pọ̀ ìbéèrè ọ̀rẹ́ tó ń dúró de ìdáhùn. Fagilé díẹ̀ kí o tó fi òmíràn ránṣẹ́.',
+    'answers-shown': 'A ti fi àwọn ìdáhùn hàn, nítorí náà a kò lè tún ìdánwò yìí ṣe.',
+    'moderation-unavailable': 'A kò lè ṣàyẹ̀wò èyí báyìí. Jọ̀ọ́ tún gbìyànjú láìpẹ́.',
     unknown: 'Nǹkan kan ṣàṣìṣe. Jọ̀ọ́ tún gbìyànjú.',
   },
 };

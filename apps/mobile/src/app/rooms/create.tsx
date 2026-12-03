@@ -2,24 +2,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
 import { roomsApi } from '@/lib/rooms';
-import { useSession } from '@/lib/session';
 
-/** Create a study room: a name, an optional subject, and who can join. */
+/** Create a study room: a name and an optional subject. Only people you invite, or who have the code, can join. */
 export default function CreateRoom() {
   const { t } = useTranslation('rooms');
-  const { user } = useSession();
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
-  const [visibility, setVisibility] = useState<'private' | 'school'>('private');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const hasSchool = !!user?.school;
 
   const create = async () => {
     setBusy(true);
@@ -28,44 +24,12 @@ export default function CreateRoom() {
       const { room } = await roomsApi.create({
         name: name.trim(),
         ...(subject.trim() && { subject: subject.trim() }),
-        visibility,
       });
       router.replace(`/rooms/${room.id}?invite=1` as Href);
     } catch (e) {
       setNote(errorText(e));
       setBusy(false);
     }
-  };
-
-  const choice = (id: 'private' | 'school') => {
-    const on = visibility === id;
-    const disabled = id === 'school' && !hasSchool;
-    return (
-      <Pressable
-        key={id}
-        onPress={() => setVisibility(id)}
-        disabled={disabled}
-        accessibilityRole="radio"
-        accessibilityState={{ checked: on, disabled }}
-        style={[styles.choice, on && styles.choiceOn, disabled && { opacity: 0.5 }]}>
-        <Ionicons
-          name={id === 'school' ? 'school' : 'people'}
-          size={22}
-          color={on ? Colors.primary : Colors.textMuted}
-        />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="bodyStrong">{t(`${id}.title`)}</Text>
-          <Text variant="small" color={Colors.textSecondary}>
-            {disabled ? t('noSchool') : t(`${id}.body`)}
-          </Text>
-        </View>
-        <Ionicons
-          name={on ? 'radio-button-on' : 'radio-button-off'}
-          size={20}
-          color={on ? Colors.primary : Colors.textMuted}
-        />
-      </Pressable>
-    );
   };
 
   return (
@@ -99,12 +63,14 @@ export default function CreateRoom() {
           style={styles.input}
         />
       </View>
-      <View style={{ gap: Spacing.sm }}>
-        <Text variant="small" color={Colors.textSecondary} style={{ fontFamily: Fonts.semibold }}>
-          {t('who')}
-        </Text>
-        {choice('private')}
-        {choice('school')}
+      <View style={styles.choice}>
+        <Ionicons name="lock-closed" size={22} color={Colors.primary} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="bodyStrong">{t('who')}</Text>
+          <Text variant="small" color={Colors.textSecondary}>
+            {t('private.body')}
+          </Text>
+        </View>
       </View>
       {!!note && (
         <Text variant="small" color={Colors.danger}>
@@ -144,5 +110,4 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Colors.surface,
   },
-  choiceOn: { borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
 });

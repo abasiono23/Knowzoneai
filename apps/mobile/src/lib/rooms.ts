@@ -20,7 +20,8 @@ export type RoomSummary = {
   next: number | null;
 };
 export type RoomInvite = { id: string; room: RoomSummary; from: string };
-export type RoomsHome = { rooms: RoomSummary[]; school: RoomSummary[]; invites: RoomInvite[] };
+/** Rooms are found by invitation or code only (they used to be listed by school; that list is gone). */
+export type RoomsHome = { rooms: RoomSummary[]; invites: RoomInvite[] };
 
 export type RoomMember = {
   id: string;
@@ -132,13 +133,14 @@ export function quizStage(q: RoomQuiz, now: number) {
 const base = '/me/study-rooms';
 export const roomsApi = {
   home: () => request<RoomsHome>(base),
-  create: (body: { name: string; subject?: string; visibility: 'private' | 'school' }) =>
-    post<{ room: { id: string; code: string } }>(base, body),
+  create: (body: { name: string; subject?: string }) => post<{ room: { id: string; code: string } }>(base, body),
   join: (body: { code?: string; roomId?: string }) =>
     post<{ room: { id: string; code: string } }>(`${base}/join`, body),
   decline: (inviteId: string) => post<{ ok: true }>(`${base}/invites/${inviteId}/decline`),
   state: (id: string, since?: number) => request<RoomState>(`${base}/${id}${since ? `?since=${since}` : ''}`),
   invite: (id: string, friends: string[]) => post<{ sent: number }>(`${base}/${id}/invite`, { friends }),
+  /** A new code (host): the old one stops working. */
+  newCode: (id: string) => post<{ code: string }>(`${base}/${id}/code`),
   say: (id: string, text: string) => post<{ id: string }>(`${base}/${id}/messages`, { text }),
   share: (id: string, share: ShareItem) => post<{ id: string }>(`${base}/${id}/messages`, { share }),
   report: (id: string, messageId: string) => post<{ ok: true }>(`${base}/${id}/messages/${messageId}/report`),

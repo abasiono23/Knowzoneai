@@ -103,8 +103,8 @@ export default function SchoolScreen() {
             <Tag icon="time-outline" label={t('find.soon')} />
           ) : (
             <>
-              <Tag icon="ribbon-outline" label={t('find.programmes', { count: school.programmes })} />
-              <Tag icon="list-outline" label={t('school.courses', { count: school.courses })} />
+              {school.programmes > 0 && <Tag icon="ribbon-outline" label={t('find.programmes', { count: school.programmes })} />}
+              {school.courses > 0 && <Tag icon="list-outline" label={t('school.courses', { count: school.courses })} />}
             </>
           )}
         </View>
@@ -203,14 +203,15 @@ export default function SchoolScreen() {
               <Card style={styles.list}>
                 {group.programmes.map((p, i) => {
                   const yours = isMine && mine?.programme?.id === p.id;
+                  const count = p.courses ? t('school.courses', { count: p.courses }) : t('find.soon');
                   return (
                     <LinkRow
                       key={p.id}
                       divider={i > 0}
                       title={p.name}
-                      body={[p.faculty, t('school.courses', { count: p.courses })].filter(Boolean).join(' · ')}
+                      body={[p.faculty, count].filter(Boolean).join(' · ')}
                       right={yours ? <Ionicons name="checkmark-circle" size={20} color={Colors.success} /> : undefined}
-                      label={[p.name, p.faculty, t('school.courses', { count: p.courses }), yours && t('programme.isMine')]
+                      label={[p.name, p.faculty, count, yours && t('programme.isMine')]
                         .filter(Boolean)
                         .join(', ')}
                       onPress={() => router.push(programmeHref(id, p.id) as Href)}

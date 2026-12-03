@@ -160,6 +160,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Escolhe uma palavra-passe mais forte: pelo menos 8 caracteres, com letras e números',
     'bad-code': 'Esse código está errado ou expirou. Verifica o teu email ou pede um novo.',
     'rate-limited': 'Demasiadas tentativas. Espera alguns minutos e tenta novamente.',
+    'rerecord-limit': 'Hoje já voltaste a gravar muitas linhas deste vídeo. Tenta de novo amanhã, ou cria o vídeo outra vez.',
     'bad-email': 'Introduz um endereço de email válido',
     'signup-disabled': 'Os novos registos estão em pausa neste momento. Tenta novamente mais tarde.',
     'same-password': 'Escolhe uma palavra-passe que ainda não tenhas usado',
@@ -174,6 +175,16 @@ const common: Translation<typeof en> = {
     suspended: 'A tua conta está suspensa',
     'signed-out': 'Entra novamente',
     invalid: 'Alguns dados não são válidos. Verifica e tenta novamente.',
+    crisis:
+      'Parece que estás a passar por algo muito difícil, e mereces ajuda. Fala hoje com um adulto em quem confias: a tua mãe ou o teu pai, um professor ou o psicólogo da tua escola. Na Nigéria, liga para a Mentally Aware Nigeria Initiative (MANI): 0809 111 6264 ou 0811 168 0686. Em qualquer país, findahelpline.com mostra linhas de apoio gratuitas perto de ti. Se estás em perigo agora, liga para o número de emergência do teu país (112 na Nigéria).',
+    'contact-info': 'Não incluas números de telefone, endereços de e-mail, @nomes nem links.',
+    reserved: 'Esse nome não pode ser usado. Escolhe outro.',
+    blocked: 'Isto não pode ser publicado. Sê simpático.',
+    restricted: 'Isto está desativado na tua conta por agora.',
+    'pending-limit':
+      'Tens muitos pedidos de amizade à espera de resposta. Cancela alguns antes de enviares mais.',
+    'answers-shown': 'As respostas já foram mostradas, por isso este questionário não pode ser repetido.',
+    'moderation-unavailable': 'Não conseguimos verificar isto agora. Tenta novamente daqui a pouco.',
     unknown: 'Algo correu mal. Tenta novamente.',
   },
 };

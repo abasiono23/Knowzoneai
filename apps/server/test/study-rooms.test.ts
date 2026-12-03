@@ -2,15 +2,24 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '../src/db.js';
 import { usePapers, type Paper } from '../src/services/exams.js';
-import { QUIZ, QUIZ_MS, roomReminders } from '../src/services/study-rooms.js';
+import { cleanCode, QUIZ, QUIZ_MS, roomReminders } from '../src/services/study-rooms.js';
 import { signIn } from './helpers.js';
 
-// Moderation: anything containing "nasty" is flagged. Kora answers with a fixed reply.
-const kora = vi.fn(async (_: { input: string }) => ({ output_text: 'Speed = distance ÷ time.', usage: { input_tokens: 50, output_tokens: 20 } }));
+// Moderation: anything containing "nasty" is flagged, and "hurt myself" is flagged as self-harm. It can
+// be switched off (`moderation.down`) to check what happens when the service can't be reached.
+// Kora answers with a fixed reply.
+const moderation = vi.hoisted(() => ({ down: false }));
+const kora = vi.fn(async (_: { input: string; instructions?: string }) => ({ output_text: 'Speed = distance ÷ time.', usage: { input_tokens: 50, output_tokens: 20 } }));
 vi.mock('../src/services/ai.js', async (original) => ({
   ...(await original<typeof import('../src/services/ai.js')>()),
   openaiClient: () => ({
-    moderations: { create: async ({ input }: { input: string }) => ({ results: [{ flagged: /nasty/i.test(input) }] }) },
+    moderations: {
+      create: async ({ input }: { input: string }) => {
+        if (moderation.down) throw new Error('moderation is down');
+        const selfHarm = /hurt myself/i.test(input);
+        return { results: [{ flagged: selfHarm || /nasty/i.test(input), categories: { 'self-harm': selfHarm } }] };
+      },
+    },
     responses: { create: kora },
   }),
 }));
@@ -55,7 +64,8 @@ describe('Study Rooms', () => {
     await befriend(ada.user.id, tobi.user.id);
 
     const { room } = (await ada.as.post('/me/study-rooms', { name: 'Physics squad', subject: 'Physics' }).expect(201)).body;
-    expect(room.code).toMatch(/^KZ-[A-Z2-9]{4}$/);
+    // Codes are 8 characters from an alphabet with no look-alikes (no I, O, 0 or 1).
+    expect(room.code).toMatch(/^KZ-[A-HJ-NP-Z2-9]{8}$/);
     expect((await ada.as.post('/me/study-rooms', { name: 'A nasty name' }).expect(422)).body.reason).toBe('blocked');
 
     // Invites only go to friends.
@@ -78,7 +88,7 @@ describe('Study Rooms', () => {
     expect(s.members.map((m: { name: string | null; host: boolean }) => [m.name, m.host])).toEqual([
       ['Ada O.', true],
       ['Tobi A.', false],
-      // Not a friend and not at the same school: shown as "a learner".
+      // Not a friend, and nobody here shows their profile to everyone: shown as "a learner".
       [null, false],
     ]);
     expect(s.messages.map((m: { kind: string; text: string }) => m.text)).toEqual(['created', 'joined', 'joined']);
@@ -105,13 +115,27 @@ describe('Study Rooms', () => {
     ]);
     expect(fresh[1].data).toEqual({ type: 'paper', id: 'jamb-mathematics-p1', title: 'JAMB Maths · Practice paper 1' });
 
-    // Two reports hide a message; your own can't be reported.
+    // Your own message can't be reported. One person reporting twice counts once, so it stays up…
     await ada.as.post(`/me/study-rooms/${room.id}/messages/${fresh[0].id}/report`).expect(400);
     const third = await person('c@example.com', 'Chi Eze');
     await third.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
     await tobi.as.post(`/me/study-rooms/${room.id}/messages/${fresh[0].id}/report`).expect(200);
+    await tobi.as.post(`/me/study-rooms/${room.id}/messages/${fresh[0].id}/report`).expect(200);
+    await tobi.as.post(`/me/study-rooms/${room.id}/messages/${fresh[0].id}/report`).expect(200);
+    expect(await prisma.studyRoomMessage.findUniqueOrThrow({ where: { id: fresh[0].id } })).toMatchObject({ reports: 1, hidden: false });
+    expect((await state(tobi.as, room.id)).messages.some((m: { id: string }) => m.id === fresh[0].id)).toBe(true);
+    // …and that one report is already in the staff safety queue, with the message and what came before it.
+    const tickets = await prisma.helpTicket.findMany({ where: { kind: 'report' } });
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0]).toMatchObject({ userId: tobi.user.id, topic: 'safety', status: 'open' });
+    expect(tickets[0]!.meta).toMatchObject({ type: 'room-message', itemId: fresh[0].id, roomId: room.id, author: ada.user.id, text: 'Let us do quadratics' });
+    // A second, different person hides it for everyone (and files their own report).
     await third.as.post(`/me/study-rooms/${room.id}/messages/${fresh[0].id}/report`).expect(200);
     expect((await state(tobi.as, room.id)).messages.some((m: { id: string }) => m.id === fresh[0].id)).toBe(false);
+    expect(await prisma.helpTicket.count({ where: { kind: 'report' } })).toBe(2);
+    expect((await prisma.helpTicket.findFirstOrThrow({ where: { userId: third.user.id } })).meta).toMatchObject({
+      context: expect.stringContaining(`${tobi.user.id}: JAMB Maths`),
+    });
   });
 
   it('runs the shared timer: a finished focus session counts as study time for everyone present', async () => {
@@ -152,26 +176,148 @@ describe('Study Rooms', () => {
     expect(ticked.room.goal).toBe('Revise waves');
     expect(ticked.members.map((m: { goalDone: boolean }) => m.goalDone)).toEqual([false, true]);
 
+    // Removed means banned: the code no longer lets them back in, and only the host can invite them again.
+    const chi = await person('c@example.com', 'Chi Eze');
+    await chi.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
+    await befriend(ada.user.id, tobi.user.id);
+    await befriend(chi.user.id, tobi.user.id);
     await ada.as.delete(`/me/study-rooms/${room.id}/members/${tobi.user.id}`).expect(200);
     await tobi.as.get(`/me/study-rooms/${room.id}`).expect(404);
-    await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
+    await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(404);
+    await tobi.as.post('/me/study-rooms/join', { roomId: room.id }).expect(404);
+    expect((await chi.as.post(`/me/study-rooms/${room.id}/invite`, { friends: [tobi.user.id] }).expect(200)).body.sent).toBe(0);
+    await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(404);
+    expect((await ada.as.post(`/me/study-rooms/${room.id}/invite`, { friends: [tobi.user.id] }).expect(200)).body.sent).toBe(1);
+    await tobi.as.post('/me/study-rooms/join', { roomId: room.id }).expect(200);
+    await chi.as.post(`/me/study-rooms/${room.id}/leave`).expect(200);
     await ada.as.post(`/me/study-rooms/${room.id}/leave`).expect(200);
     expect((await state(tobi.as, room.id)).room.host).toBe(true);
     await tobi.as.post(`/me/study-rooms/${room.id}/leave`).expect(200);
     expect(await prisma.studyRoom.count({ where: { id: room.id } })).toBe(0);
   });
 
-  it('lists school rooms to schoolmates only', async () => {
+  it('has no school rooms: sharing a school name neither lists a room nor opens it', async () => {
     const ada = await person('ada@example.com', 'Ada Obi', 'Kings College');
     const mate = await person('m@example.com', 'Mo Bello', 'kings college');
-    const other = await person('o@example.com', 'Ola Ojo', 'Queens College');
+    // App versions from before still send `visibility`; the room is invite or code only all the same.
     const { room } = (await ada.as.post('/me/study-rooms', { name: 'Kings maths', visibility: 'school' }).expect(201)).body;
-    expect((await mate.as.get('/me/study-rooms').expect(200)).body.school.map((r: { id: string }) => r.id)).toEqual([room.id]);
-    expect((await other.as.get('/me/study-rooms').expect(200)).body.school).toEqual([]);
-    await mate.as.post('/me/study-rooms/join', { roomId: room.id }).expect(200);
-    await other.as.post('/me/study-rooms/join', { roomId: room.id }).expect(404);
-    const noSchool = await person('n@example.com', 'Nia Uche');
-    expect((await noSchool.as.post('/me/study-rooms', { name: 'X', visibility: 'school' }).expect(400)).body.reason).toBe('no-school');
+    expect(await prisma.studyRoom.findUniqueOrThrow({ where: { id: room.id } })).toMatchObject({ visibility: 'private', school: null });
+    const home = (await mate.as.get('/me/study-rooms').expect(200)).body;
+    expect(home).toMatchObject({ rooms: [], school: [], invites: [] });
+    await mate.as.post('/me/study-rooms/join', { roomId: room.id }).expect(404);
+    expect((await state(ada.as, room.id)).room.visibility).toBe('private');
+    // A room left over from before, still marked as a school room, is treated the same.
+    await prisma.studyRoom.update({ where: { id: room.id }, data: { visibility: 'school', school: 'Kings College' } });
+    expect((await mate.as.get('/me/study-rooms').expect(200)).body.school).toEqual([]);
+    await mate.as.post('/me/study-rooms/join', { roomId: room.id }).expect(404);
+    await mate.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
+  });
+
+  it('keeps old 4-character codes working, and lets the host issue a new code', async () => {
+    const ada = await person('ada@example.com', 'Ada Obi');
+    const tobi = await person('tobi@example.com', 'Tobi Ade');
+    const chi = await person('c@example.com', 'Chi Eze');
+    const { room } = (await ada.as.post('/me/study-rooms', { name: 'Old room' }).expect(201)).body;
+    await prisma.studyRoom.update({ where: { id: room.id }, data: { code: 'KZ-7F3Q' } });
+    for (const typed of ['kz-7f3q', '7f3q', ' KZ7F3Q '])
+      expect(cleanCode(typed)).toBe('KZ-7F3Q');
+    expect(cleanCode('kz-abcd2345')).toBe('KZ-ABCD2345');
+    expect(cleanCode('KZAB2345')).toBe('KZ-KZAB2345');
+    await tobi.as.post('/me/study-rooms/join', { code: '7f3q' }).expect(200);
+
+    // Only the host can change the code; the old one stops working, and people already in stay in.
+    expect((await tobi.as.post(`/me/study-rooms/${room.id}/code`).expect(403)).body.reason).toBe('host');
+    const { code } = (await ada.as.post(`/me/study-rooms/${room.id}/code`).expect(200)).body;
+    expect(code).toMatch(/^KZ-[A-HJ-NP-Z2-9]{8}$/);
+    await chi.as.post('/me/study-rooms/join', { code: 'KZ-7F3Q' }).expect(404);
+    await chi.as.post('/me/study-rooms/join', { code }).expect(200);
+    expect((await state(tobi.as, room.id)).room.code).toBe(code);
+  });
+
+  it('refuses to join someone into a room whose host they have blocked, or who blocked them', async () => {
+    const ada = await person('ada@example.com', 'Ada Obi');
+    const tobi = await person('tobi@example.com', 'Tobi Ade');
+    const chi = await person('c@example.com', 'Chi Eze');
+    const { room } = (await ada.as.post('/me/study-rooms', { name: 'Calm room' }).expect(201)).body;
+    await ada.as.post('/me/safety/block', { id: tobi.user.id, name: 'Tobi' }).expect(200);
+    await chi.as.post('/me/safety/block', { id: ada.user.id, name: 'Ada' }).expect(200);
+    await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(404);
+    await chi.as.post('/me/study-rooms/join', { code: room.code }).expect(404);
+    expect(await prisma.studyRoomMember.count({ where: { roomId: room.id } })).toBe(1);
+  });
+
+  it('turns off rooms and chat for accounts staff have limited', async () => {
+    const ada = await person('ada@example.com', 'Ada Obi');
+    const tobi = await person('tobi@example.com', 'Tobi Ade');
+    const { room } = (await ada.as.post('/me/study-rooms', { name: 'Maths' }).expect(201)).body;
+    await befriend(ada.user.id, tobi.user.id);
+    const limit = (id: string, limits: string[], until?: number) =>
+      prisma.user.update({ where: { id }, data: { restriction: { kind: 'restricted', reason: 'Spam', at: Date.now(), limits, ...(until && { until }) } } });
+
+    // "invites": no joining, making rooms or inviting.
+    await limit(tobi.user.id, ['invites']);
+    expect((await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(403)).body.reason).toBe('restricted');
+    expect((await tobi.as.post('/me/study-rooms', { name: 'Mine' }).expect(403)).body.reason).toBe('restricted');
+    await limit(ada.user.id, ['invites']);
+    expect((await ada.as.post(`/me/study-rooms/${room.id}/invite`, { friends: [tobi.user.id] }).expect(403)).body.reason).toBe('restricted');
+
+    // "comments": in the room, but no chat, no Kora questions, no naming rooms. A limit that has run out no longer applies.
+    await limit(ada.user.id, ['comments']);
+    expect((await ada.as.post(`/me/study-rooms/${room.id}/messages`, { text: 'hello' }).expect(403)).body.reason).toBe('restricted');
+    expect((await ada.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'What is speed?' }).expect(403)).body.reason).toBe('restricted');
+    expect((await ada.as.patch(`/me/study-rooms/${room.id}`, { goal: 'Revise' }).expect(403)).body.reason).toBe('restricted');
+    expect((await ada.as.post(`/me/study-rooms/${room.id}/board`, { color: '#7C5CFF', width: 8, points: [1, 2, 3, 4] }).expect(403)).body.reason).toBe('restricted');
+    await limit(ada.user.id, ['comments'], Date.now() - 1000);
+    await ada.as.post(`/me/study-rooms/${room.id}/messages`, { text: 'hello' }).expect(201);
+  });
+
+  it('never puts a private or anonymous member’s name in the chat’s system lines', async () => {
+    const ada = await person('ada@example.com', 'Ada Obi');
+    const tobi = await person('tobi@example.com', 'Tobi Ade');
+    const open = await person('o@example.com', 'Ola Ojo');
+    const visible = (id: string, profileVisibility: string) =>
+      prisma.user.update({
+        where: { id },
+        data: {
+          settings: {
+            notifications: { push: true, email: true, categories: { reminders: true, streak: true, quests: true, classes: true, referrals: true, news: false }, quietHours: { enabled: false, from: '21:30', to: '07:00' } },
+            reminders: [],
+            appLanguage: 'en',
+            privacy: { profileVisibility, personalisedRecommendations: true, usageAnalytics: true, improveAi: false },
+          },
+        },
+      });
+    await visible(ada.user.id, 'private');
+    await visible(open.user.id, 'everyone');
+    const { room } = (await ada.as.post('/me/study-rooms', { name: 'Quiet room' }).expect(201)).body;
+    await tobi.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
+    await open.as.post('/me/study-rooms/join', { code: room.code }).expect(200);
+    await ada.as.patch(`/me/study-rooms/${room.id}`, { goal: 'Revise waves' }).expect(200);
+
+    // Nothing stored carries a name: only who did it.
+    const stored = await prisma.studyRoomMessage.findMany({ where: { roomId: room.id, kind: 'system' }, orderBy: { createdAt: 'asc' } });
+    expect(stored.map((m) => m.data)).toEqual([
+      { event: 'created', by: ada.user.id },
+      { event: 'joined', by: tobi.user.id },
+      { event: 'joined', by: open.user.id },
+      { event: 'goalSet', by: ada.user.id },
+    ]);
+    expect(JSON.stringify(stored)).not.toMatch(/Ada|Tobi|Ola/);
+
+    const lines = async (as: As) => (await state(as, room.id)).messages.map((m: { text: string; data: { name?: string } }) => [m.text, m.data.name]);
+    // Tobi isn't Ada's friend: her name is nowhere. Ola shows her profile to everyone.
+    expect(await lines(tobi.as)).toEqual([['created', undefined], ['joined', 'Tobi'], ['joined', 'Ola'], ['goalSet', undefined]]);
+    expect(JSON.stringify(await state(tobi.as, room.id))).not.toContain('Ada');
+    // Ada sees her own name; once they are friends, Tobi does too.
+    expect((await lines(ada.as))[0]).toEqual(['created', 'Ada']);
+    await befriend(ada.user.id, tobi.user.id);
+    expect((await lines(tobi.as))[0]).toEqual(['created', 'Ada']);
+    // "Anonymous" in Knowzone World hides an "everyone" profile too.
+    await prisma.worldProfile.upsert({ where: { userId: open.user.id }, create: { userId: open.user.id, anonymous: true }, update: { anonymous: true } });
+    expect((await lines(tobi.as))[2]).toEqual(['joined', undefined]);
+    // A line stored by an older server, with the name in it, is never sent as stored.
+    await prisma.studyRoomMessage.create({ data: { roomId: room.id, kind: 'system', text: 'timerStopped', data: { event: 'timerStopped', name: 'Ada' } } });
+    expect((await lines(open.as)).at(-1)).toEqual(['timerStopped', undefined]);
   });
 });
 
@@ -231,6 +377,9 @@ describe('Study Rooms: quiz battles, Kora, scheduled sessions and streaks', () =
     expect(second.points).toBeGreaterThanOrEqual(120);
     expect(second.points).toBeLessThanOrEqual(125);
     expect(end.messages.find((m: { text: string }) => m.text === 'quizWon').data).toMatchObject({ name: 'Ada', points: first.points });
+    // Tobi isn't Ada's friend and her profile isn't public: he sees that someone won, not who.
+    const seenByTobi = (await state(tobi.as, room.id)).messages.find((m: { text: string }) => m.text === 'quizWon').data;
+    expect(seenByTobi).toEqual({ event: 'quizWon', points: first.points });
     expect((await prisma.coinTransaction.findMany({ where: { reason: 'room_quiz' }, orderBy: { xp: 'desc' } })).map((t) => t.xp)).toEqual([13, 3]);
   });
 
@@ -252,8 +401,73 @@ describe('Study Rooms: quiz battles, Kora, scheduled sessions and streaks', () =
     expect(kora.mock.calls.at(-1)![0].input).not.toContain('Ada');
     expect(await prisma.usageEvent.count({ where: { userId: tobi.user.id, feature: 'tutor_question' } })).toBe(1);
     expect((await state(ada.as, room.id)).messages.some((m: { kind: string }) => m.kind === 'kora')).toBe(true);
+    // Ada isn't Tobi's friend: she sees the answer, not who asked.
+    expect((await state(ada.as, room.id)).messages.at(-1).data).toEqual({ replyTo: q.id });
     // Screened like chat.
     expect((await tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'say something nasty' }).expect(422)).body.reason).toBe('blocked');
+  });
+
+  it('screens Kora’s answer before the room sees it, and fails closed', async () => {
+    const { ada, tobi, room } = await room2();
+    const texts = async () => (await state(ada.as, room.id)).messages.map((m: { kind: string; text: string }) => `${m.kind}:${m.text}`);
+
+    // An answer moderation flags is never saved: the room gets the neutral "Kora couldn't answer" line.
+    kora.mockResolvedValueOnce({ output_text: 'Something nasty about your classmate.', usage: { input_tokens: 50, output_tokens: 20 } });
+    await tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'Tell me about waves' }).expect(201);
+    expect((await texts()).slice(-2)).toEqual(['text:Tell me about waves', 'system:koraFailed']);
+    expect(await prisma.studyRoomMessage.count({ where: { roomId: room.id, kind: 'kora' } })).toBe(0);
+    expect(JSON.stringify(await state(ada.as, room.id))).not.toContain('classmate');
+
+    // The same when the answer can't be checked at all (moderation goes down after the question is screened).
+    kora.mockImplementationOnce(async () => {
+      moderation.down = true;
+      return { output_text: 'Waves carry energy.', usage: { input_tokens: 50, output_tokens: 20 } };
+    });
+    try {
+      await tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'And sound waves?' }).expect(201);
+    } finally {
+      moderation.down = false;
+    }
+    expect((await texts()).at(-1)).toBe('system:koraFailed');
+    expect(await prisma.studyRoomMessage.count({ where: { roomId: room.id, kind: 'kora' } })).toBe(0);
+
+    // A clean answer still goes through.
+    await tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'And light?' }).expect(201);
+    expect((await texts()).at(-1)).toBe('kora:Speed = distance ÷ time.');
+  });
+
+  it('shows someone in distress where to get help instead of telling them off, and never posts it to the room', async () => {
+    const { ada, tobi, room } = await room2();
+    for (const send of [
+      () => tobi.as.post(`/me/study-rooms/${room.id}/messages`, { text: 'I want to hurt myself' }),
+      () => tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'I want to hurt myself' }),
+    ]) {
+      const { body } = await send().expect(422);
+      expect(body.reason).toBe('crisis');
+      // A trusted adult, the helpline whose number was checked, the international directory and the emergency number.
+      expect(body.error).toMatch(/parent, a teacher or your school counsellor/);
+      expect(body.error).toContain('0809 111 6264');
+      expect(body.error).toContain('findahelpline.com');
+      expect(body.error).toContain('112');
+      expect(body.error).not.toMatch(/study|kind/i);
+    }
+    expect(JSON.stringify(await state(ada.as, room.id))).not.toContain('hurt myself');
+    expect(kora).not.toHaveBeenCalledWith(expect.objectContaining({ input: expect.stringContaining('hurt myself') }));
+  });
+
+  it('tells Kora to give help, not study advice, when a learner discloses harm or danger', async () => {
+    const { tobi, room } = await room2();
+    await tobi.as.post(`/me/study-rooms/${room.id}/kora`, { question: 'How do I find speed?' }).expect(201);
+    const prompt = kora.mock.calls.at(-1)![0].instructions!;
+    expect(prompt).toMatch(/hurting themselves, thinking about suicide/);
+    expect(prompt).toMatch(/being abused/);
+    expect(prompt).toMatch(/a parent or guardian, a teacher, or the school counsellor/);
+    expect(prompt).toContain('Mentally Aware Nigeria Initiative (MANI) on 0809 111 6264 or 0811 168 0686');
+    expect(prompt).toContain('findahelpline.com');
+    expect(prompt).toContain('112 in Nigeria');
+    expect(prompt).toMatch(/Do not steer back to studying/);
+    expect(prompt).toMatch(/in the language the student wrote in/);
+    expect(prompt).toMatch(/Never invent a helpline or a phone number/);
   });
 
   it('schedules a session: members are told and reminded, and it starts on its own', async () => {

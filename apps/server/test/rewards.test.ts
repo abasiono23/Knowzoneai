@@ -61,22 +61,70 @@ describe('wallet and rewards', () => {
     expect(w.transactions.filter((t: { reason: string }) => t.reason.startsWith('redeem:'))).toHaveLength(4);
   });
 
-  it('accepts only capped, one-off game and quest rewards from the app', async () => {
-    const { as } = await signIn();
-    const first = await as.post('/me/rewards', { xp: 50, coins: 20, reason: 'game:level-1' }).expect(200);
-    expect(first.body.user).toMatchObject({ xp: 50, coins: 20 });
-    const again = await as.post('/me/rewards', { xp: 50, coins: 20, reason: 'game:level-1' }).expect(200);
-    expect(again.body).toMatchObject({ duplicate: true, user: { xp: 50, coins: 20 } });
-    await as.post('/me/rewards', { xp: 5000, coins: 0, reason: 'game:level-2' }).expect(400);
-    await as.post('/me/rewards', { xp: 10, coins: 10, reason: 'course:biology' }).expect(400);
-    await as.post('/me/rewards', { xp: 0, coins: -50, reason: 'quest:q1' }).expect(400);
+  it('pays a real game level once, up to what that level is worth', async () => {
+    const { as, sub } = await signIn();
+    // Space level 1 is worth 40 XP and 10 coins for three stars, plus 5 of each.
+    const first = await as.post('/me/rewards', { xp: 45, coins: 15, reason: 'game:space-1' }).expect(200);
+    expect(first.body.user).toMatchObject({ xp: 45, coins: 15 });
+    const again = await as.post('/me/rewards', { xp: 45, coins: 15, reason: 'game:space-1' }).expect(200);
+    expect(again.body).toMatchObject({ duplicate: true, user: { xp: 45, coins: 15 } });
+    // More than the level pays is refused, per level: level 10 pays more than level 2 does.
+    await as.post('/me/rewards', { xp: 46, coins: 0, reason: 'game:space-2' }).expect(400);
+    await as.post('/me/rewards', { xp: 0, coins: 16, reason: 'game:space-2' }).expect(400);
+    await as.post('/me/rewards', { xp: 125, coins: 35, reason: 'game:space-10' }).expect(200);
+    await as.post('/me/rewards', { xp: 5000, coins: 0, reason: 'game:math-1' }).expect(400);
+    expect((await as.get('/me')).body.user).toMatchObject({ xp: 170, coins: 50 });
+    expect(await prisma.coinTransaction.count({ where: { userId: sub } })).toBe(2);
+  });
+
+  it('refuses reasons that aren’t a real level or quest', async () => {
+    const { as, sub } = await signIn();
+    for (const reason of ['game:level-1', 'game:space-11', 'game:space-0', 'game:atlantis-1', 'quest:q1', 'quest:first-steps', 'quest:d-everything', 'course:biology', 'game:space-1 ', 'daily-reward:7'])
+      expect((await as.post('/me/rewards', { xp: 1, coins: 1, reason }).expect(400)).body.reason, reason).toBe('invalid');
+    await as.post('/me/rewards', { xp: 0, coins: -50, reason: 'game:space-1' }).expect(400);
+    await as.post('/me/rewards', { xp: 1.5, coins: 0, reason: 'game:space-1' }).expect(400);
+    expect(await prisma.coinTransaction.count({ where: { userId: sub } })).toBe(0);
+    expect((await as.get('/me')).body.user).toMatchObject({ xp: 0, coins: 0 });
+  });
+
+  it('pays quests the amount in the server’s table, once a day or once a week', async () => {
+    const { as, sub } = await signIn();
+    // Whatever the app asks for, a quest pays what the table says (d-levels: 20 XP, 10 coins).
+    const first = await as.post('/me/rewards', { xp: 9999, coins: 9999, reason: 'quest:d-levels' }).expect(200);
+    expect(first.body.user).toMatchObject({ xp: 20, coins: 10 });
+    expect((await as.post('/me/rewards', { xp: 20, coins: 10, reason: 'quest:d-levels' }).expect(200)).body.duplicate).toBe(true);
+    // A different day (the learner's own, from X-Timezone): it pays again. The daily challenge too.
+    const claim = (reason: string, key: string) => prisma.rewardClaim.updateMany({ where: { userId: sub, key: { startsWith: `${reason}@` } }, data: { key } });
+    await claim('quest:d-levels', 'quest:d-levels@2026-01-01');
+    expect((await as.post('/me/rewards', { xp: 20, coins: 10, reason: 'quest:d-levels' }).expect(200)).body.user).toMatchObject({ xp: 40, coins: 20 });
+    await as.post('/me/rewards', { xp: 30, coins: 15, reason: 'game:daily' }).expect(200);
+    expect((await as.post('/me/rewards', { xp: 30, coins: 15, reason: 'game:daily' }).expect(200)).body.duplicate).toBe(true);
+    await as.post('/me/rewards', { xp: 31, coins: 15, reason: 'game:daily' }).expect(400);
+
+    // Weekly quests: once in a week (w-stars: 80 XP, 40 coins), again the week after.
+    expect((await as.post('/me/rewards', { xp: 0, coins: 0, reason: 'quest:w-stars' }).expect(200)).body.user).toMatchObject({ xp: 150, coins: 75 });
+    expect((await as.post('/me/rewards', { xp: 80, coins: 40, reason: 'quest:w-stars' }).expect(200)).body.duplicate).toBe(true);
+    expect((await prisma.rewardClaim.findFirstOrThrow({ where: { userId: sub, key: { startsWith: 'quest:w-stars@' } } })).key).toMatch(/@\d{4}-W\d{2}$/);
+    await claim('quest:w-stars', 'quest:w-stars@2026-W01');
+    expect((await as.post('/me/rewards', { xp: 80, coins: 40, reason: 'quest:w-stars' }).expect(200)).body.user).toMatchObject({ xp: 230, coins: 115 });
+  });
+
+  it('pays once even when the app asks twice at the same moment, and counts levels paid before', async () => {
+    const { as, sub } = await signIn();
+    const both = await Promise.all([1, 2, 3, 4].map(() => as.post('/me/rewards', { xp: 45, coins: 15, reason: 'game:art-1' })));
+    expect(both.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+    expect(both.filter((r) => !r.body.duplicate)).toHaveLength(1);
+    expect((await as.get('/me')).body.user).toMatchObject({ xp: 45, coins: 15 });
+    // A level paid before the claims table existed is in the ledger: it isn't paid again.
+    await prisma.coinTransaction.create({ data: { userId: sub, xp: 30, coins: 10, reason: 'game:code-3' } });
+    expect((await as.post('/me/rewards', { xp: 50, coins: 15, reason: 'game:code-3' }).expect(200)).body.duplicate).toBe(true);
   });
 
   it('records learning in the reward history (157, 161)', async () => {
     const { as, sub } = await signIn();
-    await as.post('/me/rewards', { xp: 30, coins: 10, reason: 'quest:first-steps' }).expect(200);
+    await as.post('/me/rewards', { xp: 30, coins: 10, reason: 'game:nature-4' }).expect(200);
     const t = await prisma.coinTransaction.findMany({ where: { userId: sub } });
-    expect(t).toEqual([expect.objectContaining({ xp: 30, coins: 10, reason: 'quest:first-steps' })]);
+    expect(t).toEqual([expect.objectContaining({ xp: 30, coins: 10, reason: 'game:nature-4' })]);
   });
 });
 
@@ -118,11 +166,18 @@ describe('referral dashboard', () => {
     expect(r).toMatchObject({ status: 'rejected', rejectReason: expect.stringContaining('30 days') });
   });
 
-  it('a first finished game level confirms a pending invite', async () => {
+  it('a reward the app asks for never confirms an invite: only activity the server records does', async () => {
     const ada = await signIn({ email: 'ada.game@example.com', metadata: { name: 'Ada Bello', consent: { terms: true, privacy: true, age: true } } });
     const amara = await signIn();
     await amara.as.post('/me/referral', { code: ada.user.referralCode }).expect(200);
-    await amara.as.post('/me/rewards', { xp: 20, coins: 5, reason: 'game:level-1' }).expect(200);
+    // The app saying "a level was finished" pays the level, but an invite (worth AI credits to both) stays pending.
+    await amara.as.post('/me/rewards', { xp: 20, coins: 5, reason: 'game:space-1' }).expect(200);
+    await amara.as.post('/me/rewards', { xp: 20, coins: 10, reason: 'quest:d-levels' }).expect(200);
+    expect((await prisma.referral.findUniqueOrThrow({ where: { inviteeId: amara.sub } })).status).toBe('pending');
+    expect((await ada.as.get('/me')).body.user.aiCredits).toBe((await amara.as.get('/me')).body.user.aiCredits);
+    expect(await prisma.creditEntry.count({ where: { reason: { startsWith: 'referral-' } } })).toBe(0);
+    // What the server itself sees (here, as the lesson, study-pack and tutor routes call it) confirms it.
+    await confirmReferralIfEligible(amara.sub);
     expect((await prisma.referral.findUniqueOrThrow({ where: { inviteeId: amara.sub } })).status).toBe('confirmed');
   });
 });

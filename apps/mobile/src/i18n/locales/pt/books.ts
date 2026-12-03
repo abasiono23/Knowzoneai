@@ -164,6 +164,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'Guardado neste telemóvel · funciona offline',
     readingOnline: 'A ler online',
     opening: 'A abrir…',
+    cantOpen: 'Não é possível abrir este livro aqui. Volta atrás e escolhe-o nos teus livros.',
     buySoon: 'Disponível em breve',
     paidNoteBuy: 'Os manuais que as escolas usam. Compra-os nas lojas indicadas por baixo de cada livro.',
     whereToBuy: 'Onde comprar',

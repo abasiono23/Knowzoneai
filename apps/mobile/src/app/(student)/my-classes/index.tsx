@@ -63,7 +63,9 @@ export default function MyClassesScreen() {
                   first={i === 0}
                   mark={<Mark icon="people" color={c.color} />}
                   title={c.name}
-                  subtitle={t('student.classMeta', { subject: subjectLabel(c.subject), teacher: c.teacherName })}
+                  subtitle={`${t('student.classMeta', { subject: subjectLabel(c.subject), teacher: c.teacherName })}${
+                    c.teacherVerified === false ? ` · ${t('student.unverifiedTeacher')}` : ''
+                  }`}
                   end={c.pending > 0 ? <Pill text={t('student.pending', { count: c.pending })} color={Colors.reward} /> : undefined}
                   onPress={() => router.push(`/my-classes/${c.id}`)}
                 />

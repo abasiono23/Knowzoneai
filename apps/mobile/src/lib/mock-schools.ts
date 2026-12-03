@@ -228,6 +228,176 @@ const NOTES: Record<string, CourseNotes> = {
     checked: true,
     language: 'en',
   },
+  // A study guide, the fuller shape: topics with worked examples and key terms, short-answer questions,
+  // exam tips, readings and sources. (CIT101 above is the first shape, with no format, as an older server sends.)
+  'noun-ng/ECO121': {
+    format: 'guide',
+    summary:
+      'ECO121 is a first course in microeconomics. It starts from scarcity, the fact that wants are greater than the resources to meet them, and shows how people and firms choose. It then builds the model of demand and supply, uses it to find the price and quantity a market settles at, and measures how strongly buyers and sellers respond to a change in price.',
+    // What the server sends alongside a guide; the app reads the topics below instead.
+    keyTopics: [],
+    topics: [
+      {
+        title: 'Scarcity, choice and opportunity cost',
+        explanation:
+          'Economics begins with **scarcity**: people want more goods and services than the available land, labour, capital and time can produce. Because resources are limited, every person, firm and government has to choose, and every choice means giving something up.\n\nThe **opportunity cost** of a choice is the value of the next best alternative you gave up to get it. It is not the total of everything you could have done, only the best one. A student who spends an evening at a paid job gives up an evening of study; a government that builds a road gives up the clinic the same money could have built.\n\nA **production possibility frontier** (PPF) shows the combinations of two goods an economy can produce when it uses all its resources well.\n\n- Points on the curve are efficient.\n- Points inside it waste resources, for example through unemployment.\n- Points outside it cannot be reached with today’s resources and technology.\n\nThe curve slopes downward because making more of one good means making less of the other. It usually bows outward because resources are not equally good at producing both goods, so the opportunity cost of a good rises as more of it is produced. Economic growth shifts the whole curve outward.',
+        workedExample:
+          'A farmer has 10 hectares. Each hectare can grow 4 tonnes of maize or 2 tonnes of rice.\n\n**Question:** What is the opportunity cost of 1 tonne of rice?\n\n**Step 1.** One hectare gives 4 tonnes of maize or 2 tonnes of rice.\n\n**Step 2.** So 2 tonnes of rice cost 4 tonnes of maize given up.\n\n**Step 3.** Divide: 4 ÷ 2 = 2.\n\n**Answer:** Each tonne of rice costs 2 tonnes of maize. Growing 6 tonnes of rice uses 3 hectares and gives up 12 tonnes of maize.',
+        keyTerms: [
+          { term: 'Scarcity', definition: 'Wants are greater than the resources available to satisfy them.' },
+          { term: 'Opportunity cost', definition: 'The value of the next best alternative given up when a choice is made.' },
+          { term: 'Production possibility frontier', definition: 'A curve showing the most of two goods an economy can produce with its resources.' },
+        ],
+      },
+      {
+        title: 'Demand',
+        explanation:
+          '**Demand** is the amount of a good that buyers are willing and able to buy at each price over a period of time. Wanting a good is not enough; the buyer must also be able to pay.\n\nThe **law of demand** says that, with other things unchanged, a higher price leads to a lower quantity demanded. That is why a demand curve slopes downward from left to right.\n\nExaminers test one distinction again and again:\n\n- A **movement along** the demand curve happens only when the good’s own price changes. This is a change in quantity demanded.\n- A **shift** of the whole curve happens when something else changes. This is a change in demand.\n\nThe main causes of a shift are income, the prices of related goods (substitutes and complements), tastes, expectations about future prices and the number of buyers. For a **normal good**, demand rises when income rises; for an **inferior good**, it falls.',
+        workedExample: null,
+        keyTerms: [
+          { term: 'Quantity demanded', definition: 'The amount buyers will buy at one particular price.' },
+          { term: 'Substitutes', definition: 'Goods used in place of each other, such as tea and coffee.' },
+          { term: 'Complements', definition: 'Goods used together, such as phones and airtime.' },
+        ],
+      },
+      {
+        title: 'Supply',
+        explanation:
+          '**Supply** is the amount of a good that sellers are willing and able to offer for sale at each price over a period of time.\n\nThe **law of supply** says that, with other things unchanged, a higher price leads to a higher quantity supplied, because a higher price makes it worth producing more. A supply curve therefore slopes upward.\n\nAs with demand, a change in the good’s own price causes a movement along the curve. The whole curve shifts when one of these changes:\n\n- the cost of inputs such as wages, fuel or raw materials\n- technology\n- taxes and subsidies\n- the number of sellers\n- weather, for farm goods\n\nA rise in costs shifts supply to the left: less is offered at every price. Better technology or a subsidy shifts it to the right.',
+        workedExample: null,
+        keyTerms: [
+          { term: 'Quantity supplied', definition: 'The amount sellers will offer at one particular price.' },
+          { term: 'Subsidy', definition: 'A payment from government to producers that lowers their costs.' },
+        ],
+      },
+      {
+        title: 'Market equilibrium',
+        explanation:
+          'A market is in **equilibrium** at the price where quantity demanded equals quantity supplied. On a diagram it is the point where the two curves cross.\n\n- Above that price there is a **surplus**: sellers offer more than buyers want, so sellers cut prices.\n- Below it there is a **shortage**: buyers want more than is on offer, so the price is bid up.\n\nEither way the price moves back towards equilibrium, unless something holds it in place.\n\nTo predict what happens after an event, work in three steps: decide which curve the event shifts, decide the direction, then read off the new equilibrium. A rise in demand raises both price and quantity. A rise in supply lowers price and raises quantity.\n\nA **price ceiling** set below equilibrium (for example a rent control) causes a lasting shortage. A **price floor** set above equilibrium (for example a minimum wage) causes a lasting surplus.',
+        workedExample:
+          'Demand for bread in a town is Qd = 100 − 2P and supply is Qs = 20 + 2P, where P is the price in naira and Q is loaves per day.\n\n**Step 1.** Set quantity demanded equal to quantity supplied: 100 − 2P = 20 + 2P.\n\n**Step 2.** Collect terms: 80 = 4P, so P = 20.\n\n**Step 3.** Put P = 20 into either equation: Q = 100 − 2 × 20 = 60.\n\n**Answer:** The equilibrium price is 20 naira and 60 loaves are sold each day.\n\n**Check with a ceiling:** if the price is capped at 15, Qd = 70 and Qs = 50, a shortage of 20 loaves.',
+        keyTerms: [
+          { term: 'Equilibrium price', definition: 'The price at which quantity demanded equals quantity supplied.' },
+          { term: 'Shortage', definition: 'Quantity demanded is greater than quantity supplied at the current price.' },
+          { term: 'Surplus', definition: 'Quantity supplied is greater than quantity demanded at the current price.' },
+        ],
+      },
+      {
+        title: 'Elasticity',
+        explanation:
+          '**Elasticity** measures how strongly one quantity responds to a change in another.\n\n**Price elasticity of demand** (PED) is the percentage change in quantity demanded divided by the percentage change in price. It is negative, so economists usually quote its size.\n\n- Greater than 1: demand is **elastic**. Buyers respond strongly.\n- Less than 1: demand is **inelastic**. Buyers respond weakly.\n- Exactly 1: unit elastic.\n\nDemand is more elastic when a good has close substitutes, takes a large share of income, is a luxury, or when buyers have more time to adjust.\n\nElasticity tells a seller what a price change does to **total revenue** (price × quantity). If demand is elastic, a price rise lowers revenue. If demand is inelastic, a price rise increases revenue. This is why taxes are often placed on goods with inelastic demand, such as fuel.\n\n**Income elasticity** uses a change in income in place of price, and **cross elasticity** uses the price of another good: positive for substitutes, negative for complements.',
+        workedExample:
+          'The price of a bus ticket rises from 200 to 220 naira, and daily tickets sold fall from 1,000 to 950.\n\n**Step 1.** Percentage change in price: 20 ÷ 200 = 10%.\n\n**Step 2.** Percentage change in quantity: −50 ÷ 1,000 = −5%.\n\n**Step 3.** PED = −5% ÷ 10% = −0.5.\n\n**Answer:** The size is 0.5, less than 1, so demand is inelastic. Revenue rises from 200,000 to 209,000 naira.',
+        keyTerms: [
+          { term: 'Price elasticity of demand', definition: 'Percentage change in quantity demanded divided by percentage change in price.' },
+          { term: 'Inelastic demand', definition: 'Quantity demanded changes by a smaller percentage than price.' },
+          { term: 'Total revenue', definition: 'Price multiplied by the quantity sold.' },
+        ],
+      },
+    ],
+    practice: [
+      {
+        q: 'What is the basic economic problem?',
+        options: ['Inflation', 'Scarcity', 'Unemployment', 'Poverty'],
+        answer: 1,
+        why: 'Scarcity, wants greater than resources, is what forces every choice. The others are problems economics studies, not its starting point.',
+      },
+      {
+        q: 'The opportunity cost of a choice is',
+        options: ['The money spent on it', 'All the alternatives given up', 'The next best alternative given up', 'The profit it earns'],
+        answer: 2,
+        why: 'Only the single best alternative counts, not every alternative added together.',
+      },
+      {
+        q: 'A point inside the production possibility frontier shows',
+        options: ['Resources not fully or well used', 'An output that cannot be reached', 'Economic growth', 'Efficient production'],
+        answer: 0,
+        why: 'Inside the curve the economy could make more of both goods, so some resources are idle or badly used.',
+      },
+      {
+        q: 'Which of these shifts the demand curve for rice?',
+        options: ['A fall in the price of rice', 'A rise in the price of rice', 'A rise in consumers’ incomes', 'A fall in the cost of growing rice'],
+        answer: 2,
+        why: 'A change in income shifts demand. A change in the price of rice is a movement along the curve, and growing costs affect supply.',
+      },
+      {
+        q: 'Tea and coffee are substitutes. If the price of coffee rises, the demand for tea will',
+        options: ['Rise', 'Fall', 'Stay the same', 'Become zero'],
+        answer: 0,
+        why: 'Some buyers switch from the dearer coffee to tea, so the demand curve for tea shifts to the right.',
+      },
+      {
+        q: 'A rise in the cost of flour will shift the supply curve of bread',
+        options: ['To the right', 'To the left', 'Not at all', 'Upward along the demand curve only'],
+        answer: 1,
+        why: 'Higher input costs mean less is offered at every price, a leftward shift.',
+      },
+      {
+        q: 'At a price above equilibrium there is',
+        options: ['A shortage', 'A surplus', 'No trade', 'Excess demand'],
+        answer: 1,
+        why: 'Above equilibrium, quantity supplied is greater than quantity demanded: a surplus, which pushes the price down.',
+      },
+      {
+        q: 'Price rises by 10% and quantity demanded falls by 20%. Demand is',
+        options: ['Inelastic', 'Unit elastic', 'Elastic', 'Perfectly inelastic'],
+        answer: 2,
+        why: '20% ÷ 10% = 2, which is greater than 1, so demand is elastic.',
+      },
+    ],
+    written: [
+      {
+        q: 'Explain the difference between a change in quantity demanded and a change in demand. Give one example of each.',
+        modelAnswer:
+          'A **change in quantity demanded** is a movement along the same demand curve, caused only by a change in the good’s own price. Example: bread becomes cheaper, so people buy more loaves.\n\nA **change in demand** is a shift of the whole curve, caused by something other than the good’s own price, such as income, tastes or the price of a related good. Example: incomes rise, so people buy more bread at every price.',
+        why: 'Full marks need both the cause (own price against other factors) and the effect on the diagram (movement against shift), with an example of each.',
+      },
+      {
+        q: 'A government sets a maximum price for petrol below the market equilibrium. Explain what you expect to happen.',
+        modelAnswer:
+          'At the lower price buyers want more petrol and sellers offer less, so there is a **shortage**: quantity demanded is greater than quantity supplied. The price cannot rise to clear it, so the shortage lasts.\n\nPetrol then has to be shared out some other way:\n\n- queues at filling stations\n- rationing\n- an illegal market where it sells above the maximum price',
+        why: 'A good answer names the shortage, says why the price cannot remove it, and gives at least one consequence.',
+      },
+    ],
+    examTips: [
+      'Draw and label every diagram: price on the vertical axis, quantity on the horizontal, and both the old and the new equilibrium.',
+      'Say **movement along** when the good’s own price changes and **shift** for anything else. Mixing them up loses marks.',
+      'In calculations, show each step and state the units.',
+      'For elasticity, give the number and then say what it means: elastic or inelastic, and what happens to revenue.',
+      'Define the key term in your first sentence before you explain or apply it.',
+    ],
+    readings: [
+      {
+        title: 'Demand, Supply, and Equilibrium in Markets for Goods and Services',
+        url: 'https://openstax.org/books/principles-economics-3e/pages/3-1-demand-supply-and-equilibrium-in-markets-for-goods-and-services',
+        kind: 'chapter',
+        by: 'OpenStax',
+        licence: 'CC BY 4.0',
+      },
+      {
+        title: 'Principles of Economics 3e',
+        url: 'https://openstax.org/details/books/principles-economics-3e',
+        kind: 'book',
+        by: 'Steven A. Greenlaw, David Shapiro and Daniel MacDonald',
+        licence: 'CC BY 4.0',
+      },
+      {
+        title: 'Supply, demand and market equilibrium',
+        url: 'https://www.khanacademy.org/economics-finance-domain/microeconomics/supply-demand-equilibrium',
+        kind: 'video',
+        by: 'Khan Academy',
+      },
+    ],
+    sources: [
+      { title: 'OpenStax, Principles of Economics 3e', url: 'https://openstax.org/books/principles-economics-3e/pages/1-introduction', licence: 'CC BY 4.0' },
+      { title: 'Wikibooks, Microeconomics', url: 'https://en.wikibooks.org/wiki/Microeconomics', licence: 'CC BY-SA 4.0' },
+    ],
+    licence: 'CC BY-SA 4.0',
+    generated: '2026-12-02',
+    checked: true,
+    basis: 'outline+open',
+    language: 'en',
+  },
 };
 
 const BOOKS: Record<string, MatchedBook[]> = {
@@ -256,6 +426,14 @@ const BOOKS: Record<string, MatchedBook[]> = {
     },
   ],
 };
+
+/** Demo mode's answer to "where is this book read?": the demo's own free books, on the one site they are on. */
+export function demoReaderBook(id: string) {
+  const book = Object.values(BOOKS)
+    .flat()
+    .find((b) => b.id === id && b.readUrl);
+  return book?.readUrl ? { book: { id: book.id, title: book.title, readUrl: book.readUrl }, hosts: ['openstax.org'] } : null;
+}
 
 const DEMO_LIBRARY = 'demo-computing';
 const DEMO_TOPIC = 'computers-in-society';

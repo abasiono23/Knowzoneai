@@ -3,7 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import helmet from 'helmet';
 import { ZodError } from 'zod';
 
-import { config } from './config.js';
+import { corsOrigins } from './config.js';
 import { AppError, notFound } from './lib/errors.js';
 import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin.js';
@@ -36,12 +36,26 @@ import { schoolsRouter } from './routes/schools.js';
 import { tutorRouter } from './routes/tutor.js';
 import { videosRouter } from './routes/videos.js';
 
+/**
+ * What the log keeps of an unexpected error: its name, its message and (for a database error) Prisma's
+ * code. Never the whole error: a database or HTTP error object carries the query's values, request
+ * bodies and headers, which is to say people's data and sometimes credentials.
+ */
+export function describeError(err: unknown) {
+  const e = (err ?? {}) as { name?: unknown; message?: unknown; code?: unknown };
+  const code = typeof e.code === 'string' && /^P\d{4}$/.test(e.code) ? e.code : undefined;
+  let message = typeof e.message === 'string' ? e.message : String(err);
+  // Prisma's messages repeat the failing query and its arguments after the first line: the last line says what went wrong.
+  if (code || /prisma/i.test(String(e.name ?? ''))) message = message.trim().split('\n').pop()!.trim();
+  return { name: typeof e.name === 'string' ? e.name : 'Error', message: message.slice(0, 500), ...(code && { code }) };
+}
+
 /** Builds the HTTP app without listening, so tests can drive it directly. */
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet());
-  app.use(cors({ origin: config.CORS_ORIGIN === '*' ? true : config.CORS_ORIGIN.split(',') }));
+  app.use(cors({ origin: corsOrigins() ?? true }));
   // The raw bytes are kept for webhooks, whose signatures are computed over them.
   app.use(
     express.json({
@@ -128,7 +142,7 @@ export function createApp() {
       return;
     }
     const status = (err as { status?: number }).status ?? 500;
-    if (status >= 500) console.error(err);
+    if (status >= 500) console.error('Request failed:', describeError(err));
     res.status(status).json({
       error: status >= 500 ? 'Something went wrong on our side. Please try again.' : (err as Error).message,
     });

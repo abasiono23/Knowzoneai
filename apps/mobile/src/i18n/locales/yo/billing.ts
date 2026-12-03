@@ -616,7 +616,8 @@ const billing: Translation<typeof en> = {
     received: 'A ti gba ìbéèrè rẹ',
     replySoon: 'Ẹgbẹ́ ìsanwó wa yóò dá ọ lóhùn nípasẹ̀ ímeèlì láàárín ọjọ́ iṣẹ́ 2.',
     reference: 'ÌTỌ́KASÍ {{id}}',
-    refundedNote: 'Ètò rẹ ti parí, o sì ti padà sí Ọ̀fẹ́. A pa ìlọsíwájú, ọ̀wọ́ ọjọ́ àti kírẹ́dìtì rẹ mọ́.',
+    refundedNote:
+      'Ètò rẹ ti parí, o sì ti padà sí Ọ̀fẹ́. A pa ìlọsíwájú àti ọ̀wọ́ ọjọ́ rẹ mọ́. A ti gba àwọn kírẹ́dìtì AI tó bá ètò náà wá padà.',
     what: 'Kí lo nílò ìrànlọ́wọ́ fún?',
     which: 'Ìsanwó wo?',
     noPayments: 'A kò rí ìsanwó kankan lórí àkọọ́lẹ̀ yìí. Bí o bá sanwó pẹ̀lú ímeèlì mìíràn, mẹ́nu bà á nísàlẹ̀.',

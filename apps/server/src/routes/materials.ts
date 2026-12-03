@@ -9,6 +9,7 @@ import { config } from '../config.js';
 import { prisma } from '../db.js';
 import { Prisma, type Material, type QuizAttempt } from '../generated/prisma/client.js';
 import { AppError, notFound } from '../lib/errors.js';
+import { DOCX, opensInBrowser, studyFileType } from '../lib/file-type.js';
 import { regionOf } from '../services/account.js';
 import { learningLanguageOf } from '../services/personalization.js';
 import { recordActivity, requestTimeZone } from '../services/progress.js';
@@ -55,7 +56,6 @@ const aiLimiter = rateLimit({
 const MAX_FILE = 20 * 1024 * 1024;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE } });
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
-const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 // ─── Shapes the app reads ─────────────────────────────────────────────────────
 
@@ -125,18 +125,34 @@ async function ownMaterial(id: string, userId: string) {
 
 // ─── Processing ───────────────────────────────────────────────────────────────
 
-/** Ends a generation: the pack is ready, or failed with its held credit returned. */
+/**
+ * Ends a generation that failed: the pack shows as failed and its held credit goes back. Only a pack that
+ * is still being made changes, and the credit goes back only if this call is the one that released it
+ * (one statement decides it): failing twice, or failing after the pack was finished, returns nothing more.
+ */
 async function fail(id: string, code: StudyError['code'], retryable: boolean) {
   await prisma.$transaction(async (tx) => {
-    const m = await tx.material.findUnique({ where: { id }, select: { creditHeld: true, userId: true } });
-    if (!m) return;
-    await tx.material.update({
-      where: { id },
-      data: { status: 'FAILED', error: { code, retryable }, creditHeld: false },
-    });
-    if (m.creditHeld)
+    const data = { status: 'FAILED' as const, error: { code, retryable }, creditHeld: false };
+    const released = await tx.material.updateMany({ where: { id, status: 'PROCESSING', creditHeld: true }, data });
+    if (released.count === 1) {
+      const m = await tx.material.findUniqueOrThrow({ where: { id }, select: { userId: true } });
       await tx.user.update({ where: { id: m.userId }, data: { aiCredits: { increment: PACK_CREDITS } } });
+      return;
+    }
+    // Being made with no credit held (nothing to return): it still shows as failed.
+    await tx.material.updateMany({ where: { id, status: 'PROCESSING' }, data });
   });
+}
+
+/** The pack was deleted (or ended some other way) while it was being made: the job stops, with nothing to refund. */
+class PackCancelled extends Error {}
+
+/**
+ * Deleting a pack is how making it is cancelled: the job asks this before each step that costs money, and
+ * stops when the pack is gone, already failed as interrupted, or finished by another run.
+ */
+async function stillMaking(id: string) {
+  if (!(await prisma.material.findFirst({ where: { id, status: 'PROCESSING' }, select: { id: true } }))) throw new PackCancelled();
 }
 
 /**
@@ -194,6 +210,10 @@ export async function processMaterial(id: string) {
   });
   if (!m) return;
   try {
+    // From here the job spends money: deleting the pack no longer returns its credit. Deleted already
+    // (and refunded), failed or finished: there is nothing to make.
+    const started = await prisma.material.updateMany({ where: { id, status: 'PROCESSING' }, data: { spendStarted: true } });
+    if (!started.count) return;
     const file = m.files[0];
     const source: Source =
       m.sourceType === 'text'
@@ -207,7 +227,8 @@ export async function processMaterial(id: string) {
                 file: { data: Buffer.from(file?.data ?? []), mimeType: file?.mimeType ?? '', name: file?.name ?? '' },
               };
     const read = await readSource(m.userId, source);
-    await prisma.material.update({ where: { id }, data: { sourceText: read.text } });
+    await stillMaking(id);
+    await prisma.material.updateMany({ where: { id }, data: { sourceText: read.text } });
 
     const options = m.options as Options;
     const { content, title, subject } = await generateStudyContent(
@@ -215,18 +236,25 @@ export async function processMaterial(id: string) {
       { text: read.text, pdf: read.pdf, topic: m.sourceType === 'topic' ? m.sourceLabel : undefined },
       { ...options, region: regionOf(m.user) },
       learningLanguageOf(m.user),
-      (stage) => prisma.material.update({ where: { id }, data: { stage } }),
+      // Asked before each step: a pack deleted (or failed) in the meantime stops here.
+      async (stage) => {
+        const moved = await prisma.material.updateMany({ where: { id, status: 'PROCESSING' }, data: { stage } });
+        if (!moved.count) throw new PackCancelled();
+      },
     );
+    await stillMaking(id);
     // Textbook flashcards get their pictures before the pack shows as ready (20-40 s more), so no card ever shows a missing one.
     if (options.cardPictures && content.flashcards.length)
       content.flashcards = await addCardPictures(id, m.userId, options.titleSet ? m.title : title, content.flashcards);
 
-    await prisma.$transaction(async (tx) => {
+    const delivered = await prisma.$transaction(async (tx) => {
       const cur = await tx.material.findUnique({ where: { id } });
-      // Deleted while it was being made: nothing to save, and the credit was spent on nothing.
-      if (!cur) return;
-      await tx.material.update({
-        where: { id },
+      // Deleted while it was being made: nothing to save.
+      if (!cur) return false;
+      // Only a pack still being made, with its credit still held, is handed over: one that failed and was
+      // refunded in the meantime (or was finished by another run) is not also delivered.
+      const done = await tx.material.updateMany({
+        where: { id, status: 'PROCESSING', creditHeld: true },
         data: {
           status: 'READY',
           stage: 4,
@@ -238,11 +266,13 @@ export async function processMaterial(id: string) {
           folder: cur.folder || (subject === 'General' ? '' : subject),
         },
       });
-      if (cur.creditHeld)
-        await tx.creditEntry.create({ data: { userId: m.userId, credits: -PACK_CREDITS, reason: 'spend' } });
+      if (done.count !== 1) return false;
+      await tx.creditEntry.create({ data: { userId: m.userId, credits: -PACK_CREDITS, reason: 'spend' } });
+      return true;
     });
-    await recordActivity(m.userId, { xp: 20, coins: 5, minutes: 3 }, { reason: `study-pack:${id}` });
+    if (delivered) await recordActivity(m.userId, { xp: 20, coins: 5, minutes: 3 }, { reason: `study-pack:${id}` });
   } catch (err) {
+    if (err instanceof PackCancelled) return;
     if (err instanceof StudyError) return fail(id, err.code, err.retryable);
     if (err instanceof AppError && err.reason === 'not-configured') return fail(id, 'not-configured', true);
     console.error('Study pack failed', id, err);
@@ -307,14 +337,17 @@ materialsRouter.post('/materials/:id', aiLimiter, upload.single('file'), async (
 
   const isFile = input.type === 'pdf' || input.type === 'doc' || input.type === 'image';
   const file = req.file;
+  // What the file is comes from its bytes, never from its name or the type sent with it: that is what is
+  // stored, and what it is served as later.
+  const fileIs = isFile && file ? studyFileType(file.buffer) : null;
   if (isFile) {
     if (!file) throw new AppError(400, 'Choose a file to upload', 'invalid');
     const ok =
       input.type === 'pdf'
-        ? file.mimetype === 'application/pdf'
+        ? fileIs === 'application/pdf'
         : input.type === 'image'
-          ? IMAGE_TYPES.includes(file.mimetype)
-          : file.mimetype === DOCX || /\.docx$/i.test(file.originalname) || file.mimetype === 'text/plain';
+          ? !!fileIs && IMAGE_TYPES.includes(fileIs)
+          : fileIs === DOCX || fileIs === 'text/plain';
     // Old .doc files can't be read reliably; the app asks for .docx or PDF.
     if (!ok) throw new AppError(415, 'Upload a PDF, a Word file (.docx), a text file or a photo', 'unsupported-file');
   }
@@ -362,7 +395,7 @@ materialsRouter.post('/materials/:id', aiLimiter, upload.single('file'), async (
             kind: 'source',
             token: randomBytes(24).toString('base64url'),
             name: file!.originalname.slice(0, 120),
-            mimeType: file!.mimetype,
+            mimeType: fileIs!,
             data: new Uint8Array(file!.buffer),
           },
         },
@@ -384,7 +417,7 @@ materialsRouter.post('/materials/:id/retry', aiLimiter, async (req, res) => {
   await holdCredit(user.id);
   const updated = await prisma.material.update({
     where: { id: m.id },
-    data: { status: 'PROCESSING', stage: 0, error: Prisma.DbNull, creditHeld: true },
+    data: { status: 'PROCESSING', stage: 0, error: Prisma.DbNull, creditHeld: true, spendStarted: false },
     include,
   });
   startProcessing(m.id);
@@ -446,15 +479,27 @@ materialsRouter.patch('/materials/:id', async (req, res) => {
   res.json({ material: toPublicMaterial(updated) });
 });
 
-/** Delete (87). Its file, diagram and quiz history go with it. */
+/**
+ * Delete (87). Its file, diagram and quiz history go with it. Deleting a pack that is still being made is
+ * how making it is cancelled: the row goes, and the job (which asks before each paid step whether the pack
+ * is still there) stops. Its held credit goes back only if the job hadn't started spending yet; once it
+ * has, the credit is spent, as the AI work already was. One statement removes the row and says which it
+ * was, so a delete and the job can't both count the credit.
+ */
 materialsRouter.delete('/materials/:id', async (req, res) => {
-  const m = await prisma.material.findFirst({ where: { id: String(req.params.id), userId: me(req).id } });
+  const userId = me(req).id;
+  const id = String(req.params.id);
+  const m = await prisma.material.findFirst({ where: { id, userId } });
   if (m) {
+    // One left "processing" by a restart is failed (and refunded) first, like anywhere else it is read.
+    await failIfStale(m);
     await prisma.$transaction(async (tx) => {
-      // Deleted mid-generation: the held credit goes back.
-      if (m.creditHeld)
-        await tx.user.update({ where: { id: m.userId }, data: { aiCredits: { increment: PACK_CREDITS } } });
-      await tx.material.delete({ where: { id: m.id } });
+      const [gone] = await tx.$queryRaw<{ creditHeld: boolean; spendStarted: boolean }[]>`
+        DELETE FROM "Material" WHERE "id" = ${id} AND "userId" = ${userId}
+        RETURNING "creditHeld", "spendStarted"`;
+      if (!gone?.creditHeld) return;
+      if (gone.spendStarted) await tx.creditEntry.create({ data: { userId, credits: -PACK_CREDITS, reason: 'spend' } });
+      else await tx.user.update({ where: { id: userId }, data: { aiCredits: { increment: PACK_CREDITS } } });
     });
   }
   res.json({ ok: true });
@@ -630,15 +675,25 @@ materialsRouter.post('/materials/:id/diagram', aiLimiter, async (req, res) => {
   }
 });
 
-/** Source files and diagrams, by their unguessable token (no sign-in, so <Image> tags can load them). */
+/**
+ * Source files and diagrams, by their unguessable token (no sign-in, so <Image> tags can load them).
+ * An uploaded file is served as what its bytes say it is (files stored before types were read from the
+ * bytes are read again here), and only pictures and PDFs open in the browser: anything else downloads.
+ */
 materialsRouter.get('/materials/files/:token', async (req, res) => {
   const file = await prisma.materialFile.findUnique({ where: { token: String(req.params.token) } });
   if (!file) throw notFound('File not found');
+  const data = Buffer.from(file.data);
+  // Diagrams and card pictures are made by the server; a source file is whatever someone uploaded.
+  const type = file.kind === 'source' ? (studyFileType(data) ?? 'application/octet-stream') : file.mimeType;
+  const name = encodeURIComponent(file.name.replace(/[\\/\0-\x1f"]/g, '_')) || 'file';
   res
     .set({
-      'Content-Type': file.mimeType,
+      'Content-Type': type,
+      'Content-Disposition': `${opensInBrowser(type) ? 'inline' : 'attachment'}; filename*=UTF-8''${name}`,
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, max-age=31536000, immutable',
       'Cross-Origin-Resource-Policy': 'cross-origin',
     })
-    .send(Buffer.from(file.data));
+    .send(data);
 });

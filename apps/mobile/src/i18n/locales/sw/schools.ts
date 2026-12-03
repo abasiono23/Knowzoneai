@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora anaweza kuieleza sasa, akianzia jina na muhtasari wa kozi.',
       ask: 'Muulize Kora kuhusu {{code}}',
       askMore: 'Bado umekwama? Muulize Kora kuhusu {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Maelezo ya msingi',
+        basis: {
+          outlineOpen: 'Yameandikwa kutokana na muhtasari wa kozi na vitabu vya kiada vilivyo huria',
+          outline: 'Yameandikwa kutokana na muhtasari wa kozi',
+          open: 'Yameandikwa kutokana na vitabu vya kiada vilivyo huria vinavyolingana na kozi hii',
+        },
+        workedExample: 'Mfano uliotatuliwa',
+        keyTerms: 'Istilahi muhimu',
+        written: 'Maswali ya majibu mafupi',
+        showAnswer: 'Onyesha jibu la mfano',
+        hideAnswer: 'Ficha jibu la mfano',
+        modelAnswer: 'Jibu la mfano',
+        examTips: 'Vidokezo vya mtihani',
+        readings: 'Usomaji',
+        kinds: {
+          chapter: 'Sura',
+          book: 'Kitabu',
+          video: 'Video',
+        },
+        by: 'Na {{by}}',
+        sources: 'Vyanzo na leseni',
+        licence: 'Leseni: {{licence}}',
+        shared: 'Mwongozo huu unashirikiwa chini ya leseni ya {{licence}} kwa sababu unatumia vyanzo vinavyoitaka.',
+      },
     },
     ask: {
       question: 'Ninasoma {{code}} ({{title}}) katika {{school}}. Tafadhali nieleze mawazo makuu ya kozi hii na unipe maswali machache ya mazoezi.',

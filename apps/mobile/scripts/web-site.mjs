@@ -12,11 +12,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ANALYTICS } from './analytics-loader.mjs';
+import { blockedInlineScripts, deployedPolicy, framedHosts, readerHosts } from './csp.mjs';
+import { BOOT_SCRIPT, SIGNED_IN } from './inline-scripts.mjs';
 import { studyPages } from './seo/build.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = resolve(here, '../../webapp');
-const DIST = resolve(here, '../dist');
+// KZ_DIST: another folder than dist, for checking a build without touching the one that is deployed.
+const DIST = resolve(process.env.KZ_DIST ?? join(here, '../dist'));
 if (!existsSync(join(DIST, 'index.html'))) throw new Error('Run expo export --platform web first');
 if (existsSync(join(DIST, 'app.html'))) throw new Error('dist already has the site; export again first');
 
@@ -31,24 +34,12 @@ for (const f of readdirSync(JS).filter((n) => n.endsWith('.js'))) {
 // The app's page becomes app.html, so the homepage can be index.html. It gets a loading screen that
 // shows at once, in the student's language: the app is a large download, and on a phone on mobile data
 // the page would otherwise stay blank white until it arrives. The app removes it once it's ready.
-const LOADING = {
-  en: 'Loading Knowzone…',
-  pcm: 'Knowzone dey load…',
-  yo: 'Knowzone ń ṣí…',
-  ig: 'Knowzone na-ebudata…',
-  ha: 'Ana buɗe Knowzone…',
-  fr: 'Chargement de Knowzone…',
-  ar: 'جارٍ تحميل Knowzone…',
-  sw: 'Knowzone inapakia…',
-  pt: 'A carregar o Knowzone…',
-  es: 'Cargando Knowzone…',
-};
 const BOOT = `<div id="kz-boot" role="status" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(160deg,#160a4d,#2a1290 55%,#5a2fe0);font:600 16px/1.4 Manrope,system-ui,sans-serif;color:#e9e3ff;transition:opacity .35s">
 <img src="/site/assets/logo.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 20px 50px -14px rgba(0,0,0,.6)">
 <div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:kzspin .9s linear infinite"></div>
 <div id="kz-boot-text">Loading Knowzone…</div>
 <style>@keyframes kzspin{to{transform:rotate(360deg)}}</style>
-<script>try{var l=(localStorage.getItem('knowzone.language')||navigator.language||'en').split('-')[0],t=${JSON.stringify(LOADING)};document.getElementById('kz-boot-text').textContent=t[l]||t.en;if(l==='ar')document.getElementById('kz-boot').dir='rtl'}catch(e){}</script>
+${BOOT_SCRIPT}
 </div>`;
 const app = readFileSync(join(DIST, 'index.html'), 'utf8');
 if (!app.includes('<div id="root"></div>'))
@@ -73,9 +64,6 @@ function relink(text) {
     .replace(/\$\{id\}\.html/g, '/${id}')
     .replace(/(["'`])([a-z0-9-]+)\.html/g, '$1/$2');
 }
-
-/** Visitors who are already signed in skip the homepage, as in a chat app. */
-const SIGNED_IN = `<script>try{for(var k in localStorage)if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){location.replace('/home');break}}catch(e){}</script>`;
 
 // ─── Search engines and visit counts ──────────────────────────────────────────
 
@@ -118,3 +106,24 @@ writeFileSync(
 );
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 console.log(`site: ${pages.length} pages around the app (${pages.join(', ')}), and ${study.length} study pages`);
+
+// ─── The Content-Security-Policy still fits the pages ─────────────────────────
+
+// The policy (vercel.json) runs an inline script only if its hash is listed. A page with one that isn't
+// would lose its loading text, its sign-in shortcut or its visit counts without anyone noticing: stop here instead.
+const policy = deployedPolicy();
+if (!policy) throw new Error('vercel.json has no Content-Security-Policy. Run `npm run csp`.');
+// Every site page, the app's page, and a spread of the study pages (they are all made by the same code).
+const step = Math.max(1, Math.floor(study.length / 60));
+const sample = ['app.html', ...pages, ...study.filter((_, i) => i % step === 0).map((u) => join(u.path.replace(/^\//, ''), 'index.html'))].filter((p) =>
+  existsSync(join(DIST, p)),
+);
+for (const page of sample) {
+  const blocked = blockedInlineScripts(readFileSync(join(DIST, page), 'utf8'), policy);
+  if (blocked.length)
+    throw new Error(`${page} has an inline script the Content-Security-Policy would block (${blocked[0]}…). List it in scripts/inline-scripts.mjs and run \`npm run csp\`.`);
+}
+// Books read on a site the policy doesn't allow in a frame won't open in the web reader: say so, loudly.
+const unframed = readerHosts().filter((h) => !framedHosts(policy).includes(h));
+if (unframed.length) console.warn(`csp: ${unframed.length} book site(s) are missing from vercel.json (${unframed.slice(0, 5).join(', ')}). Run \`npm run csp\` and deploy again.`);
+console.log(`csp: checked ${sample.length} pages`);

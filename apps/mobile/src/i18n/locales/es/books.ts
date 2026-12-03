@@ -164,6 +164,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'Guardado en este teléfono · funciona sin conexión',
     readingOnline: 'Leyendo en línea',
     opening: 'Abriendo…',
+    cantOpen: 'Este libro no se puede abrir aquí. Vuelve y elígelo en tus libros.',
     buySoon: 'Disponible pronto',
     paidNoteBuy: 'Los libros de texto que usan las escuelas. Cómpralos en las tiendas que aparecen debajo de cada libro.',
     whereToBuy: 'Dónde comprarlo',

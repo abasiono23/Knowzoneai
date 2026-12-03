@@ -296,6 +296,8 @@ const help = {
       other: 'Something else',
     },
     titleFor: {
+      class: 'Report class',
+      announcement: 'Report announcement',
       player: 'Report player',
       video: 'Report video',
       'tutor-answer': 'Report answer',
@@ -861,6 +863,7 @@ const help = {
       battles: 'Start quiz battles with friends',
       invites: 'Send invites and referral links',
       sharing: 'Share videos and study packs',
+      comments: 'Chat, comment and post to classes',
     },
     stillWorks: 'Lessons, the AI tutor, study packs and your progress all work as normal',
     canStillDo: 'WHAT YOU CAN STILL DO',

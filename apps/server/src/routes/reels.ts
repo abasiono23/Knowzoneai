@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { settingsOf } from '../services/account.js';
-import { restrictionOf } from '../services/help.js';
+import { limited } from '../services/leagues.js';
 import { flagged } from '../services/moderation.js';
 import { requestLanguage } from '../services/language.js';
 import { allReels, cardText, feedOrder, reelById, reelsFolder } from '../services/reels.js';
@@ -143,7 +143,7 @@ reelsRouter.post('/me/reels/:id/like', async (req, res) => {
 reelsRouter.post('/me/reels/:id/comments', async (req, res) => {
   const user = me(req);
   const reel = await feedItem(String(req.params.id));
-  if (restrictionOf(user)?.limits?.includes('comments'))
+  if (limited(user, 'comments'))
     throw new AppError(403, 'Commenting is turned off on your account for now.', 'restricted');
   const text = z.string().trim().min(1).max(300).parse(req.body?.text);
   const recent = await prisma.reelComment.count({
@@ -166,12 +166,25 @@ reelsRouter.delete('/me/reels/comments/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
-/** Reporting a comment: it's hidden for everyone once several people have reported it. */
+/**
+ * Reporting a comment: it's hidden for everyone once several different people have reported it.
+ * Each person counts once, however often they tap. Reported comments show in the staff dashboard.
+ */
 reelsRouter.post('/me/reels/comments/:id/report', async (req, res) => {
+  const user = me(req);
   const c = await prisma.reelComment.findUnique({ where: { id: String(req.params.id) } });
   if (!c) throw notFound('Comment not found');
-  if (c.userId === me(req).id) throw new AppError(400, 'You can’t report your own comment.', 'own');
-  const reports = c.reports + 1;
-  await prisma.reelComment.update({ where: { id: c.id }, data: { reports, hidden: reports >= REPORTS_TO_HIDE } });
+  if (c.userId === user.id) throw new AppError(400, 'You can’t report your own comment.', 'own');
+  const first = await prisma.reelCommentReport
+    .create({ data: { commentId: c.id, userId: user.id } })
+    .then(() => true)
+    .catch((e: { code?: string }) => (e.code === 'P2002' ? false : Promise.reject(e)));
+  if (first) {
+    const reporters = await prisma.reelCommentReport.count({ where: { commentId: c.id } });
+    await prisma.reelComment.update({
+      where: { id: c.id },
+      data: { reports: { increment: 1 }, ...(reporters >= REPORTS_TO_HIDE && { hidden: true }) },
+    });
+  }
   res.json({ ok: true });
 });

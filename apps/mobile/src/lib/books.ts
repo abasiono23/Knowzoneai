@@ -320,7 +320,41 @@ export type ShelfBook = {
   levels: string[];
 };
 
+/** What the reader opens for a book: its address from the server's book lists, and the sites books are read on. */
+export type ReaderBook = { book: { id: string; title: string; readUrl: string }; hosts: string[] };
+
+const siteOf = (url: string) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' ? u.hostname.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Whether the reader may show an address: https only, on one of the sites the server's book lists are
+ * read on. Anything else (another site, http, a file or script address) is refused.
+ */
+export function readerAllows(url: string, hosts: readonly string[]) {
+  const host = siteOf(url);
+  return !!host && hosts.some((h) => h.toLowerCase() === host);
+}
+
+/**
+ * Whether a page the book itself moves to may open in the reader: an allowed site, or the same site as
+ * the book under another name (example.org for www.example.org, or a part of it). Always https.
+ */
+export function readerFollows(url: string, bookUrl: string, hosts: readonly string[]) {
+  const host = siteOf(url);
+  const home = siteOf(bookUrl);
+  if (!host || !home) return false;
+  return readerAllows(url, hosts) || host === home || host.endsWith(`.${home}`) || home === `www.${host}`;
+}
+
 export const booksApi = {
+  /** Where a free book is read. The reader asks by id; it never opens an address handed to it in a link. */
+  reader: (id: string) => request<ReaderBook>(`/books/reader/${encodeURIComponent(id)}`),
   /** A country's classes. Countries without their own books yet answer as "world". */
   classes: (country: string) =>
     request<{ country: string; name: string; levels: SchoolLevel[] }>(`/books/countries/${country}`),

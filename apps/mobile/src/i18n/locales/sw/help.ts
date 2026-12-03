@@ -303,6 +303,8 @@ const help: Translation<typeof en> = {
       other: 'Kitu kingine',
     },
     titleFor: {
+      class: 'Ripoti darasa',
+      announcement: 'Ripoti tangazo',
       player: 'Ripoti mchezaji',
       video: 'Ripoti video',
       'tutor-answer': 'Ripoti jibu',
@@ -870,6 +872,7 @@ const help: Translation<typeof en> = {
       battles: 'Kuanzisha mapambano ya maswali na marafiki',
       invites: 'Kutuma mialiko na viungo vya rufaa',
       sharing: 'Kushiriki video na vifurushi vya kusoma',
+      comments: 'Kuzungumza, kutoa maoni na kuchapisha kwenye madarasa',
     },
     stillWorks: 'Masomo, mwalimu wa AI, vifurushi vya kusoma na maendeleo yako vyote vinafanya kazi kama kawaida',
     canStillDo: 'UNACHOWEZA KUFANYA BADO',

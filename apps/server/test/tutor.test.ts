@@ -7,6 +7,8 @@ import { http, signIn } from './helpers.js';
 
 // OpenAI is replaced with fakes: the tests check everything around the model, for free.
 const ai = vi.hoisted(() => ({
+  /** How long the fake tutor takes to answer, so questions sent together really overlap. */
+  delay: 0,
   fail: 0,
   notConfigured: false,
   inputs: [] as TutorInput[],
@@ -33,6 +35,7 @@ vi.mock('../src/services/tutor-ai.js', async (importOriginal) => {
     ...real,
     tutorAnswer: vi.fn(async (userId: string, input: TutorInput) => {
       ai.inputs.push(input);
+      if (ai.delay) await new Promise((r) => setTimeout(r, ai.delay));
       if (ai.notConfigured) throw new AppError(503, 'AI features aren’t set up', 'not-configured');
       if (ai.fail > 0) {
         ai.fail--;
@@ -62,6 +65,7 @@ vi.mock('../src/services/tutor-ai.js', async (importOriginal) => {
 });
 
 const reset = () => {
+  ai.delay = 0;
   ai.fail = 0;
   ai.notConfigured = false;
   ai.inputs.length = 0;
@@ -176,6 +180,19 @@ describe('asking the tutor', () => {
     expect(ai.inputs[2].grounding).toBeUndefined();
   });
 
+  it('confirms a pending invite on a first answered question, not on a failed one', async () => {
+    reset();
+    const inviter = await signIn({ email: 'ada.invites@example.com', metadata: { name: 'Ada Bello', consent: { terms: true, privacy: true, age: true } } });
+    const { as, sub } = await signIn();
+    await as.post('/me/referral', { code: inviter.user.referralCode }).expect(200);
+    const status = async () => (await prisma.referral.findUniqueOrThrow({ where: { inviteeId: sub } })).status;
+    ai.fail = 1;
+    await as.post('/tutor/conversations/invite01/messages', { text: 'Photosynthesis?' }).expect(201);
+    expect(await status()).toBe('pending');
+    await as.post('/tutor/conversations/invite01/messages', { text: 'Photosynthesis?' }).expect(201);
+    expect(await status()).toBe('confirmed');
+  });
+
   it('turns AI failures into a reply with Retry, without using up a question (61)', async () => {
     reset();
     const { as } = await signIn();
@@ -210,6 +227,49 @@ describe('asking the tutor', () => {
     // Plus has a bigger allowance.
     await prisma.user.update({ where: { id: sub }, data: { plan: 'PLUS' } });
     expect((await as.get('/tutor/usage')).body.usage).toMatchObject({ limit: 100, remaining: 90 });
+  });
+
+  it('can’t be pushed past the allowance by questions sent at the same moment', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const answered = () => prisma.usageEvent.count({ where: { userId: sub, feature: 'tutor_question' } });
+    await prisma.usageEvent.createMany({
+      data: Array.from({ length: 8 }, () => ({ userId: sub, feature: 'tutor_question', model: 'fake', inputTokens: 0, outputTokens: 0 })),
+    });
+    // Two questions left, eight sent together: each reserves its place before the AI is asked.
+    ai.delay = 150;
+    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => as.post(`/tutor/conversations/race0${i}00/messages`, { text: `Question ${i}` })));
+    const ok = results.filter((r) => r.status === 201);
+    const refused = results.filter((r) => r.status === 429);
+    expect(ok).toHaveLength(2);
+    expect(refused).toHaveLength(6);
+    expect(refused[0]!.body.reason).toBe('tutor-limit');
+    // The AI was asked twice, not eight times, and the day's count is exactly the limit.
+    expect(ai.inputs).toHaveLength(2);
+    expect(await answered()).toBe(10);
+    expect(await prisma.usageEvent.count({ where: { userId: sub, feature: 'tutor_reserved' } })).toBe(0);
+    expect((await as.get('/tutor/usage').expect(200)).body.usage).toMatchObject({ limit: 10, used: 10, remaining: 0 });
+    // A refused question leaves nothing behind.
+    expect(await prisma.tutorMessage.count({ where: { conversation: { userId: sub }, role: 'user' } })).toBe(2);
+  });
+
+  it('gives the question back when the AI fails, and counts a retry the same way', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    await prisma.usageEvent.createMany({
+      data: Array.from({ length: 9 }, () => ({ userId: sub, feature: 'tutor_question', model: 'fake', inputTokens: 0, outputTokens: 0 })),
+    });
+    ai.fail = 1;
+    const failed = await as.post('/tutor/conversations/giveback/messages', { text: 'Will this work?' }).expect(201);
+    expect(failed.body.reply.status).toBe('error');
+    expect(failed.body.usage).toMatchObject({ used: 9, remaining: 1 });
+    // Nothing is left reserved: the last question is still there, and retries sent together use it once.
+    expect(await prisma.usageEvent.count({ where: { userId: sub, feature: 'tutor_reserved' } })).toBe(0);
+    ai.delay = 150;
+    const retry = () => as.post(`/tutor/conversations/giveback/messages/${failed.body.reply.id}/retry`);
+    const tries = await Promise.all([retry(), retry(), retry()]);
+    expect(tries.map((r) => r.status).sort()).toEqual([200, 429, 429]);
+    expect((await as.get('/tutor/usage').expect(200)).body.usage).toMatchObject({ used: 10, remaining: 0 });
   });
 
   it('keeps conversations private, and pins and deletes them (50)', async () => {

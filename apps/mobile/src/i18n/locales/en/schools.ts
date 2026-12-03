@@ -95,6 +95,32 @@ export default {
       noneBody: 'Kora can explain it now, starting from the course title and outline.',
       ask: 'Ask Kora about {{code}}',
       askMore: 'Still stuck? Ask Kora about {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Basic notes',
+        basis: {
+          outlineOpen: 'Written from the course outline and open textbooks',
+          outline: 'Written from the course outline',
+          open: 'Written from open textbooks that match this course',
+        },
+        workedExample: 'Worked example',
+        keyTerms: 'Key terms',
+        written: 'Short-answer questions',
+        showAnswer: 'Show model answer',
+        hideAnswer: 'Hide model answer',
+        modelAnswer: 'Model answer',
+        examTips: 'Exam tips',
+        readings: 'Readings',
+        kinds: {
+          chapter: 'Chapter',
+          book: 'Book',
+          video: 'Video',
+        },
+        by: 'By {{by}}',
+        sources: 'Sources and licences',
+        licence: 'Licence: {{licence}}',
+        shared: 'This guide is shared under {{licence}} because it draws on sources that require it.',
+      },
     },
     ask: {
       question:

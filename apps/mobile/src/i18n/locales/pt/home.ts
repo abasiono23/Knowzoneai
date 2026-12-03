@@ -128,6 +128,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'ex.: K7M2QX',
     error: 'Não foi possível entrar na turma',
     joinedTitle: 'Já estás dentro!',
+    unverifiedTeacher:
+      'Professor não verificado: a Knowzone não verificou que {{teacherName}} é professor. Nunca partilhes o teu número de telefone, a tua morada nem outros dados pessoais.',
     joinedBody:
       'Entraste em {{className}} com {{teacherName}}. As tarefas do teu professor vão aparecer no teu ecrã inicial.',
     backHome: 'Voltar ao início',

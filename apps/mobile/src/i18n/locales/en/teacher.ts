@@ -345,6 +345,11 @@ const teacher = {
     finished: 'Finished',
     classes: 'Classes',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Unverified teacher',
+    unverifiedTeacherHint:
+      'Knowzone hasn’t checked that this person is a teacher. Never share your phone number, address or other personal details, and tell an adult you trust if anything feels wrong.',
+    reportClass: 'Report this class',
+    reportAnnouncement: 'Report this announcement',
     pending_one: '{{count}} to do',
     pending_other: '{{count}} to do',
     scored: '{{score}}/{{total}}',

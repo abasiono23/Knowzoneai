@@ -90,7 +90,38 @@ const Notes = z.object({
   school: SchoolId,
   title: z.string().min(1),
   summary: z.string().min(1),
-  keyTopics: z.array(z.object({ title: z.string().min(1), notes: z.string().min(1) })).min(1),
+  /** The first notes' short topics. A study guide has `topics` instead; one of the two is always there. */
+  keyTopics: z.array(z.object({ title: z.string().min(1), notes: z.string().min(1) })).default([]),
+  /** A study guide's topics: a full explanation, a worked example where the subject suits one, key terms. */
+  topics: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        explanation: z.string().min(1),
+        workedExample: z.string().min(1).optional(),
+        keyTerms: z.array(z.object({ term: z.string().min(1), definition: z.string().min(1) })).default([]),
+      }),
+    )
+    .default([]),
+  /** Short-answer questions with a model answer. */
+  written: z.array(z.object({ q: z.string().min(1), modelAnswer: z.string().min(1), why: z.string().default('') })).default([]),
+  examTips: z.array(z.string().min(1)).default([]),
+  /** Free things to read or watch that fit the course, chosen when the guide was written. */
+  readings: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        url: z.string().url(),
+        kind: z.enum(['chapter', 'book', 'video']),
+        by: z.string().optional(),
+        licence: z.string().optional(),
+      }),
+    )
+    .default([]),
+  /** The openly licensed sources the guide drew on, each with its licence. */
+  sources: z.array(z.object({ title: z.string().min(1), url: z.string().url(), licence: z.string().min(1) })).default([]),
+  /** The licence the guide itself carries when a source asks for the same (CC BY-SA). */
+  licence: z.string().optional(),
   practice: z
     .array(
       z.object({
@@ -105,9 +136,12 @@ const Notes = z.object({
   model: z.string().optional(),
   /** True once a second model has checked the notes; the app says which it is. */
   checked: z.boolean().default(false),
-  /** What the notes were written from: the course's outline, or (where the school lists none) its title alone. */
-  basis: z.enum(['outline', 'title']).optional(),
-});
+  /**
+   * What the notes were written from: the official outline and an openly licensed textbook, one of the
+   * two, or (where there is neither) the course title alone, which the app calls "Basic notes".
+   */
+  basis: z.enum(['outline+open', 'outline', 'open', 'title']).optional(),
+}).refine((n) => n.keyTopics.length > 0 || n.topics.length > 0, 'no topics');
 export type SchoolNotes = z.infer<typeof Notes>;
 export const SchoolNotesSchema = Notes;
 
@@ -201,6 +235,44 @@ export function notesFor(schoolId: string, code: string): SchoolNotes | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The notes as the app reads them. The fields the first app versions read (keyTopics and multiple-choice
+ * practice) are always there: for a study guide each topic's explanation and worked example are joined
+ * into the old notes text. `already` are addresses the page lists elsewhere (matched books and videos),
+ * so the guide's readings don't repeat them.
+ */
+export function notesView(notes: SchoolNotes, already: string[] = []) {
+  const guide = notes.topics.length > 0;
+  const shown = new Set(already);
+  return {
+    format: guide ? ('guide' as const) : ('notes' as const),
+    summary: notes.summary,
+    keyTopics: guide
+      ? notes.topics.map((t) => ({
+          title: t.title,
+          notes: t.workedExample ? `${t.explanation}
+
+**Worked example**
+
+${t.workedExample}` : t.explanation,
+        }))
+      : notes.keyTopics,
+    topics: notes.topics.map((t) => ({ ...t, workedExample: t.workedExample ?? null })),
+    practice: notes.practice,
+    written: notes.written,
+    examTips: notes.examTips,
+    readings: notes.readings.filter((r) => !shown.has(r.url)),
+    sources: notes.sources,
+    licence: notes.licence ?? null,
+    generated: notes.generated ?? null,
+    checked: notes.checked,
+    // "title": written from the course title alone, which the app says under the notes' label.
+    basis: notes.basis ?? 'outline',
+    // The notes are in English for now; the app says so to readers of other languages.
+    language: 'en',
+  };
 }
 
 /** Tests can put schools and notes in without the files. `null` goes back to the files. */

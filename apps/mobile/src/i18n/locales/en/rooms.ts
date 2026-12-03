@@ -11,7 +11,7 @@ export default {
   retry: 'Try again',
   create: 'Create a room',
   joinCode: 'Join with a code',
-  codePlaceholder: 'Room code, e.g. KZ-7F3Q',
+  codePlaceholder: 'Room code, e.g. KZ-7F3QW2HB',
   join: 'Join',
   invites: 'INVITATIONS',
   invitedBy: '{{name}} invited you',
@@ -80,6 +80,26 @@ export default {
   open: 'Open',
   report: 'Report this message',
   reported: 'Reported',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Get a new code',
+  newCodeHint: 'The old code stops working. People already in the room stay.',
+  newCodeTitle: 'Get a new room code?',
+  newCodeBody:
+    'The old code stops working straight away. People already in the room stay. Share the new code with anyone else you want to join.',
+  reportPerson: 'Report this person',
+  block: 'Block',
+  blockTitle: 'Block {{name}}?',
+  blockBody:
+    'You won’t see each other’s messages, and they can’t join rooms you host or add you as a friend. They aren’t told.',
+  blocked: 'Blocked',
+  crisis: {
+    title: 'You’re not alone',
+    body:
+      'It sounds like you are going through something really hard, and you deserve help. Please talk to an adult you trust today: a parent, a teacher or your school counsellor.',
+    help:
+      'In Nigeria, call Mentally Aware Nigeria Initiative (MANI) on 0809 111 6264 or 0811 168 0686. Anywhere in the world, findahelpline.com lists free helplines near you. If you are in danger right now, call your local emergency number (112 in Nigeria).',
+    close: 'OK',
+  },
   system: {
     created: '{{name}} created the room',
     joined: '{{name}} joined',

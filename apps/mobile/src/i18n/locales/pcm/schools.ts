@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora fit explain am now, from the course title and outline.',
       ask: 'Ask Kora about {{code}}',
       askMore: 'E still dey confuse you? Ask Kora about {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Basic notes',
+        basis: {
+          outlineOpen: 'We write am from the course outline and open textbooks',
+          outline: 'We write am from the course outline',
+          open: 'We write am from open textbooks wey match this course',
+        },
+        workedExample: 'Example wey we solve',
+        keyTerms: 'Main words',
+        written: 'Short-answer questions',
+        showAnswer: 'Show model answer',
+        hideAnswer: 'Hide model answer',
+        modelAnswer: 'Model answer',
+        examTips: 'Exam tips',
+        readings: 'Wetin to read',
+        kinds: {
+          chapter: 'Chapter',
+          book: 'Book',
+          video: 'Video',
+        },
+        by: 'Na {{by}} write am',
+        sources: 'Sources and licences',
+        licence: 'Licence: {{licence}}',
+        shared: 'We dey share this guide under {{licence}} because e use sources wey require am.',
+      },
     },
     ask: {
       question: 'I dey study {{code}} ({{title}}) for {{school}}. Abeg explain the main ideas for this course and give me some practice questions.',

@@ -128,6 +128,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'ex. K7M2QX',
     error: 'Impossible de rejoindre la classe',
     joinedTitle: 'Tu es dedans !',
+    unverifiedTeacher:
+      'Enseignant non vérifié : Knowzone n’a pas vérifié que {{teacherName}} est enseignant. Ne partage jamais ton numéro de téléphone, ton adresse ni d’autres informations personnelles.',
     joinedBody:
       'Tu as rejoint {{className}} avec {{teacherName}}. Les devoirs de ton prof apparaîtront sur ton écran d’accueil.',
     backHome: 'Retour à l’accueil',

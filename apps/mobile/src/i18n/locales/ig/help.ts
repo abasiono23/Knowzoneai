@@ -300,6 +300,8 @@ const help: Translation<typeof en> = {
       other: 'Ihe ọzọ',
     },
     titleFor: {
+      class: 'Kọọ klaasị',
+      announcement: 'Kọọ ọkwa',
       player: 'Kọọ onye egwuregwu',
       video: 'Kọọ vidiyo',
       'tutor-answer': 'Kọọ azịza',
@@ -868,6 +870,7 @@ const help: Translation<typeof en> = {
       battles: 'Ibido agha ajụjụ na ndị enyi',
       invites: 'Iziga nkpọku na njikọ nkpọku',
       sharing: 'Ikesa vidiyo na ngwugwu ọmụmụ',
+      comments: 'Ikwu okwu, ikwu echiche na ibipụta na klaasị',
     },
     stillWorks: 'Ihe ọmụmụ, onye nkuzi AI, ngwugwu ọmụmụ na ọganihu gị na-arụ ọrụ dị ka ọ dị',
     canStillDo: 'IHE Ị KA NWERE IKE IME',

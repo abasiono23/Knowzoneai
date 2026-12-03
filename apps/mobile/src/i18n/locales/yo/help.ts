@@ -299,6 +299,8 @@ const help: Translation<typeof en> = {
       other: 'Nǹkan mìíràn',
     },
     titleFor: {
+      class: 'Jábọ̀ kíláàsì',
+      announcement: 'Jábọ̀ ìkéde',
       player: 'Jábọ̀ òṣèré',
       video: 'Jábọ̀ fídíò',
       'tutor-answer': 'Jábọ̀ ìdáhùn',
@@ -864,6 +866,7 @@ const help: Translation<typeof en> = {
       battles: 'Bẹ̀rẹ̀ ìjà ìdánwò pẹ̀lú àwọn ọ̀rẹ́',
       invites: 'Fi ìpè àti líǹkì ìpè ránṣẹ́',
       sharing: 'Pín fídíò àti àpò ẹ̀kọ́',
+      comments: 'Ìfọ̀rọ̀wérọ̀, ọ̀rọ̀ ìwòye àti fífi nǹkan síta nínú kíláàsì',
     },
     stillWorks: 'Ẹ̀kọ́, olùkọ́ AI, àpò ẹ̀kọ́ àti ìlọsíwájú rẹ ń ṣiṣẹ́ bí ó ṣe yẹ',
     canStillDo: 'OHUN TÍ O ṢÌ LÈ ṢE',

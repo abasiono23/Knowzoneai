@@ -666,7 +666,7 @@ const billing: Translation<typeof en> = {
     replySoon: 'Notre équipe facturation te répondra par e-mail sous 2 jours ouvrés.',
     reference: 'RÉFÉRENCE {{id}}',
     refundedNote:
-      'Ton forfait est terminé et tu es de retour sur le forfait Gratuit. Ta progression, ta série et tes crédits sont conservés.',
+      'Ton forfait est terminé et tu es de retour sur le forfait Gratuit. Ta progression et ta série sont conservées. Les crédits IA fournis avec le forfait ont été retirés.',
     what: 'De quoi as-tu besoin ?',
     which: 'Quel paiement ?',
     noPayments: 'On ne voit aucun paiement sur ce compte. Si tu as payé avec un autre e-mail, indique-le ci-dessous.',

@@ -161,6 +161,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'E dey this phone · e go work without internet',
     readingOnline: 'You dey read online',
     opening: 'E dey open…',
+    cantOpen: 'This book no fit open for here. Go back, pick am from your books.',
     buySoon: 'E go dey soon',
     paidNoteBuy: 'Na the textbooks wey schools dey use. Buy dem from the shops wey dey under each book.',
     whereToBuy: 'Where to buy am',

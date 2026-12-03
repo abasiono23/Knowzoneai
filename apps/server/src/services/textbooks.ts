@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { config } from '../config.js';
 import { prisma } from '../db.js';
 import { AppError } from '../lib/errors.js';
+import { MAX_TEXTBOOK_PAGES } from '../lib/zip-guard.js';
 import { logUsage, openaiClient } from './ai.js';
 import { MAX_SOURCE_CHARS } from './study-ai.js';
 
@@ -49,7 +50,8 @@ export async function readTextbook(data: Buffer): Promise<{ pages: string[]; boo
   try {
     let pages: string[];
     try {
-      pages = (await parser.getText()).pages.map((p) => cleanPage(p.text));
+      // A whole book, but not a file of endless pages: the first 2,000 are read.
+      pages = (await parser.getText({ first: MAX_TEXTBOOK_PAGES })).pages.map((p) => cleanPage(p.text));
     } catch {
       throw new TextbookError('unreadable-file', false);
     }

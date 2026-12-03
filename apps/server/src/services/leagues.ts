@@ -88,12 +88,21 @@ const shown = {
 /** Ranks learners by XP, hiding blocked learners and those who chose (or were told) to stay off boards. */
 async function board(viewer: User, ids: string[], from: Date, to: Date, friends = new Set<string>()) {
   const blocked = await blockedBetween(viewer.id);
-  const [people, xp] = await Promise.all([prisma.user.findMany({ where: { id: { in: ids } }, select: shown }), xpBetween(ids, from, to)]);
+  const [people, xp, friendships] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: ids } }, select: shown }),
+    xpBetween(ids, from, to),
+    // A friend's name shows on any board ("my school" no longer shows names, so friendship is what does).
+    prisma.friendship.findMany({
+      where: { status: 'accepted', OR: [{ requesterId: viewer.id }, { addresseeId: viewer.id }] },
+      select: { requesterId: true, addresseeId: true },
+    }),
+  ]);
+  const known = new Set(friendships.map((f) => (f.requesterId === viewer.id ? f.addresseeId : f.requesterId)));
   return people
     .filter(
       (p) => p.id === viewer.id || (!blocked.has(p.id) && (friends.has(p.id) || (p.worldProfile?.onLeaderboards !== false && !limited(p, 'leaderboards')))),
     )
-    .map((p) => playerView(viewer, p, { friend: friends.has(p.id), xp: xp.get(p.id) ?? 0 }))
+    .map((p) => playerView(viewer, p, { friend: known.has(p.id), xp: xp.get(p.id) ?? 0 }))
     .sort((a, b) => b.xp! - a.xp! || Number(b.me) - Number(a.me))
     .map((p, i) => ({ ...p, rank: i + 1 }));
 }

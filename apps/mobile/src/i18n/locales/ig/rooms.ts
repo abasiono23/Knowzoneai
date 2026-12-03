@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Nwaa ọzọ',
   create: 'Mepụta ọnụ ụlọ',
   joinCode: 'Banye na koodu',
-  codePlaceholder: 'Koodu ọnụ ụlọ, dịka KZ-7F3Q',
+  codePlaceholder: 'Koodu ọnụ ụlọ, dị ka KZ-7F3QW2HB',
   join: 'Banye',
   invites: 'ỌKPỤKPỌ ÒKÙ',
   invitedBy: '{{name}} kpọrọ gị òkù',
@@ -79,6 +79,26 @@ const rooms: Translation<typeof en> = {
   open: 'Meghee',
   report: 'Kọọ ozi a',
   reported: 'Akọọla ya',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Nweta koodu ọhụrụ',
+  newCodeHint: 'Koodu ochie ga-akwụsị ịrụ ọrụ. Ndị nọ n’ọnụ ụlọ ga-anọgide.',
+  newCodeTitle: 'Nweta koodu ọhụrụ maka ọnụ ụlọ?',
+  newCodeBody:
+    'Koodu ochie ga-akwụsị ịrụ ọrụ ozugbo. Ndị nọ n’ọnụ ụlọ ga-anọgide. Kesaa koodu ọhụrụ ahụ nye onye ọ bụla ị chọrọ ka ọ sonye.',
+  reportPerson: 'Kọọ onye a',
+  block: 'Gbochie',
+  blockTitle: 'Gbochie {{name}}?',
+  blockBody:
+    'Unu agaghị ahụ ozi ibe unu, ọ gaghịkwa enwe ike isonye n’ọnụ ụlọ ị na-edu ma ọ bụ tinye gị dị ka enyi. A gaghị agwa ya.',
+  blocked: 'E gbochiri',
+  crisis: {
+    title: 'Ị nọghị naanị gị',
+    body:
+      'Ọ dị ka ị na-agabiga ihe siri ezigbo ike, i kwesịkwara inweta enyemaka. Biko gwa okenye ị tụkwasịrị obi okwu taa: nne ma ọ bụ nna gị, onye nkuzi ma ọ bụ onye ndụmọdụ ụlọ akwụkwọ gị.',
+    help:
+      'Na Naịjirịa, kpọọ Mentally Aware Nigeria Initiative (MANI) na 0809 111 6264 ma ọ bụ 0811 168 0686. N’ebe ọ bụla n’ụwa, findahelpline.com na-egosi ahịrị enyemaka n’efu dị gị nso. Ọ bụrụ na ị nọ n’ihe egwu ugbu a, kpọọ nọmba mberede nke obodo gị (112 na Naịjirịa).',
+    close: 'Ọ dị mma',
+  },
   system: {
     created: '{{name}} mepụtara ọnụ ụlọ ahụ',
     joined: '{{name}} abanyela',

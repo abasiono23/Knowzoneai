@@ -153,6 +153,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Zaɓi kalmar sirri mai ƙarfi: aƙalla haruffa 8 masu ɗauke da harafi da lamba',
     'bad-code': 'Wannan lambar ba daidai ba ce ko ta ƙare. Duba imel ɗinka ko ka nemi sabuwa.',
     'rate-limited': 'Ƙoƙari ya yi yawa. Don Allah jira ’yan mintuna sannan ka sake gwadawa.',
+    'rerecord-limit': 'Ka sake naɗa layuka da yawa na wannan bidiyon yau. Sake gwadawa gobe, ko ka sake yin bidiyon.',
     'bad-email': 'Shigar da adireshin imel mai inganci',
     'signup-disabled': 'An dakatar da sabbin rajista a yanzu. Don Allah sake gwadawa nan gaba.',
     'same-password': 'Zaɓi kalmar sirri da ba ka taɓa amfani da ita ba',
@@ -167,6 +168,16 @@ const common: Translation<typeof en> = {
     suspended: 'An dakatar da asusunka',
     'signed-out': 'Don Allah sake shiga',
     invalid: 'Wasu bayanai ba su da inganci. Don Allah duba sannan ka sake gwadawa.',
+    crisis:
+      'Da alama kana cikin wani hali mai wuya sosai, kuma ka cancanci taimako. Don Allah yi magana yau da wani babba da ka yarda da shi: iyaye, malami ko mai ba da shawara na makarantarku. A Najeriya, kira Mentally Aware Nigeria Initiative (MANI) a 0809 111 6264 ko 0811 168 0686. A ko’ina a duniya, findahelpline.com yana nuna layukan taimako na kyauta kusa da kai. Idan kana cikin haɗari yanzu, kira lambar gaggawa ta ƙasarku (112 a Najeriya).',
+    'contact-info': 'Don Allah kada ka saka lambar waya, adireshin imel, @suna ko link.',
+    reserved: 'Ba za a iya amfani da wannan suna ba. Don Allah zaɓi wani.',
+    blocked: 'Ba za a iya wallafa wannan ba. Don Allah ka kasance mai kirki.',
+    restricted: 'An kashe wannan a asusunka a yanzu.',
+    'pending-limit':
+      'Kana da buƙatun abota da yawa da ke jiran amsa. Soke wasu kafin ka aika ƙari.',
+    'answers-shown': 'An riga an nuna amsoshin, don haka ba za a iya sake yin wannan jarrabawar ba.',
+    'moderation-unavailable': 'Ba za mu iya duba wannan a yanzu ba. Don Allah sake gwadawa nan da ɗan lokaci.',
     unknown: 'Wani abu ya faru ba daidai ba. Don Allah sake gwadawa.',
   },
 };

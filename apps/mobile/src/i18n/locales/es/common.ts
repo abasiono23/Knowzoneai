@@ -160,6 +160,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Elige una contraseña más segura: al menos 8 caracteres con letras y números',
     'bad-code': 'Ese código es incorrecto o ha caducado. Revisa tu correo o pide uno nuevo.',
     'rate-limited': 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
+    'rerecord-limit': 'Hoy has vuelto a grabar muchas líneas de este vídeo. Inténtalo mañana o vuelve a crear el vídeo.',
     'bad-email': 'Introduce un correo electrónico válido',
     'signup-disabled': 'Los registros nuevos están en pausa ahora mismo. Inténtalo más tarde.',
     'same-password': 'Elige una contraseña que no hayas usado antes',
@@ -174,6 +175,16 @@ const common: Translation<typeof en> = {
     suspended: 'Tu cuenta está suspendida',
     'signed-out': 'Vuelve a iniciar sesión',
     invalid: 'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.',
+    crisis:
+      'Parece que estás pasando por algo muy difícil, y mereces ayuda. Habla hoy con un adulto de confianza: tu madre o tu padre, un profesor o el orientador de tu escuela. En Nigeria, llama a Mentally Aware Nigeria Initiative (MANI) al 0809 111 6264 o al 0811 168 0686. En cualquier país, findahelpline.com muestra líneas de ayuda gratuitas cerca de ti. Si estás en peligro ahora mismo, llama al número de emergencias de tu país (112 en Nigeria).',
+    'contact-info': 'No incluyas números de teléfono, correos electrónicos, @nombres ni enlaces.',
+    reserved: 'Ese nombre no se puede usar. Elige otro.',
+    blocked: 'Esto no se puede publicar. Sé amable.',
+    restricted: 'Esto está desactivado en tu cuenta por ahora.',
+    'pending-limit':
+      'Tienes muchas solicitudes de amistad esperando respuesta. Cancela algunas antes de enviar más.',
+    'answers-shown': 'Ya se mostraron las respuestas, así que este cuestionario no se puede repetir.',
+    'moderation-unavailable': 'No podemos comprobar esto ahora. Inténtalo de nuevo en un rato.',
     unknown: 'Algo salió mal. Inténtalo de nuevo.',
   },
 };

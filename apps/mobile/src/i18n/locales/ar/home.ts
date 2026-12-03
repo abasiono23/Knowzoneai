@@ -152,6 +152,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'مثلًا: K7M2QX',
     error: 'تعذّر الانضمام إلى الفصل',
     joinedTitle: 'أنت معنا!',
+    unverifiedTeacher:
+      'معلّم غير موثَّق: لم تتحقق Knowzone من أن {{teacherName}} معلّم. لا تشارك أبدًا رقم هاتفك أو عنوانك أو أي معلومات شخصية أخرى.',
     joinedBody: 'انضممت إلى {{className}} مع {{teacherName}}. ستظهر واجبات معلّمك على شاشتك الرئيسية.',
     backHome: 'العودة إلى الرئيسية',
     openClass: 'افتح الفصل',

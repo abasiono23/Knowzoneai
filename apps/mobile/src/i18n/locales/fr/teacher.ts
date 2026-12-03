@@ -367,6 +367,11 @@ const teacher: Translation<typeof en> = {
     finished: 'Terminés',
     classes: 'Classes',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Enseignant non vérifié',
+    unverifiedTeacherHint:
+      'Knowzone n’a pas vérifié que cette personne est enseignante. Ne partage jamais ton numéro de téléphone, ton adresse ni d’autres informations personnelles, et parle à un adulte de confiance si quelque chose te met mal à l’aise.',
+    reportClass: 'Signaler cette classe',
+    reportAnnouncement: 'Signaler cette annonce',
     pending_one: '{{count}} à faire',
     pending_many: '{{count}} à faire',
     pending_other: '{{count}} à faire',

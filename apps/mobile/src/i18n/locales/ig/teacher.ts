@@ -351,6 +351,11 @@ const teacher: Translation<typeof en> = {
     finished: 'Emechara',
     classes: 'Klaasị',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Onye nkuzi a na-enyochabeghị',
+    unverifiedTeacherHint:
+      'Knowzone enyochabeghị na onye a bụ onye nkuzi. Ekekọrịtala nọmba ekwentị gị, adreesị gị ma ọ bụ ozi nkeonwe ndị ọzọ, gwakwa okenye ị tụkwasịrị obi ma ọ bụrụ na ihe ọ bụla adịghị gị mma.',
+    reportClass: 'Kọọ klaasị a',
+    reportAnnouncement: 'Kọọ ọkwa a',
     pending_one: '{{count}} fọdụrụ',
     pending_other: '{{count}} fọdụrụ',
     scored: '{{score}}/{{total}}',

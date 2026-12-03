@@ -14,6 +14,8 @@ declare global {
       userId?: string;
       sessionId?: string;
       user?: User;
+      /** The verified access token's claims (staff access checks that its email address is confirmed). */
+      authClaims?: SupabaseClaims;
     }
   }
 }
@@ -141,6 +143,7 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
     req.userId = user.id;
     req.sessionId = claims.session_id;
     req.user = user;
+    req.authClaims = claims;
   }
   next();
 }

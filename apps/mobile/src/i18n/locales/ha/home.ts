@@ -117,6 +117,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'misali K7M2QX',
     error: 'Ba a iya shiga ajin ba',
     joinedTitle: 'Ka shiga!',
+    unverifiedTeacher:
+      'Malamin da ba a tabbatar ba: Knowzone bai tabbatar cewa {{teacherName}} malami ne ba. Kada ka taɓa ba da lambar wayarka, adireshinka ko wasu bayanan kanka.',
     joinedBody:
       'Ka shiga {{className}} tare da {{teacherName}}. Ayyuka daga malaminka za su bayyana a shafinka na gida.',
     backHome: 'Koma gida',

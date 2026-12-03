@@ -24,10 +24,17 @@ export async function purgeDeletedAccounts(now = new Date()) {
   return due.length;
 }
 
-/** Removes sessions that were revoked over a week ago. */
+/** A device that hasn't been used for this long is forgotten. */
+export const SESSION_IDLE_DAYS = 90;
+
+/**
+ * Removes sessions that were revoked over a week ago, and ones idle for more than 90 days: a list of
+ * devices (with where and when they were used) isn't kept for longer than it is useful.
+ */
 export async function cleanUp(now = new Date()) {
   const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
-  await prisma.session.deleteMany({ where: { revokedAt: { lt: weekAgo } } });
+  const idle = new Date(now.getTime() - SESSION_IDLE_DAYS * 86_400_000);
+  await prisma.session.deleteMany({ where: { OR: [{ revokedAt: { lt: weekAgo } }, { lastActiveAt: { lt: idle } }] } });
 }
 
 /** In-process scheduler. Fine for one server; move to a queue (BullMQ on Redis) when scaling out. */

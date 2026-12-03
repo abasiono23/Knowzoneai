@@ -7,10 +7,11 @@ import { prisma } from '../db.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { conflict } from '../lib/errors.js';
 import { DAY, ms } from '../lib/time.js';
-import { connectionsOf, mergeSettings, ProfilePatch, settingsOf, SettingsPatch } from '../services/account.js';
+import { connectionsOf, mergeSettings, ProfilePatch, screenProfile, settingsOf, SettingsPatch } from '../services/account.js';
 import { emails, sendEmail } from '../services/mailer.js';
 import { Personalization, settingsFromPersonalization } from '../services/personalization.js';
-import { createClass } from './classes.js';
+import { contactIn, reservedIn } from '../services/text-safety.js';
+import { createClass, screened as screenedForClass } from './classes.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { toPublicUser } from '../services/users.js';
 
@@ -53,7 +54,9 @@ accountRouter.post('/me/onboarding/complete', async (req, res) => {
   const current = me(req);
   const teacher = (current.personalization as { learnerType?: string } | null)?.learnerType === 'teacher';
   const answers = current.personalization as { institution?: string; firstClass?: { name: string; subject: string; level: string } | null } | null;
-  const school = answers?.institution?.trim();
+  // The school a teacher typed is shown on their profile: no contact details, nothing posing as Knowzone.
+  const typed = answers?.institution?.trim();
+  const school = typed && !contactIn(typed) && !reservedIn(typed, 'name') ? typed : undefined;
   const user = await prisma.user.update({
     where: { id: current.id },
     data: {
@@ -64,14 +67,22 @@ accountRouter.post('/me/onboarding/complete', async (req, res) => {
   });
   // The class a teacher named while signing up is made once, ready with its join code.
   const first = teacher ? answers?.firstClass : null;
-  if (first?.name && first.subject && !(await prisma.teachClass.count({ where: { teacherId: user.id } })))
-    await createClass(user, { name: first.name, subject: first.subject, level: first.level || 'sss' });
+  if (first?.name && first.subject && !(await prisma.teachClass.count({ where: { teacherId: user.id } }))) {
+    // Screened like any class name. One that fails (or can't be checked) just isn't made: the
+    // teacher finishes signing up and makes a class from the dashboard, where they see why.
+    const ok = await screenedForClass(user, `${first.name}\n${first.subject}`).then(
+      () => true,
+      () => false,
+    );
+    if (ok) await createClass(user, { name: first.name, subject: first.subject, level: first.level || 'sss' });
+  }
   res.json({ user: toPublicUser(user) });
 });
 
 accountRouter.post('/me/profile', async (req, res) => {
   const patch = ProfilePatch.parse(req.body);
   const { username, photo, ...rest } = patch;
+  await screenProfile(me(req), patch);
   try {
     const user = await prisma.user.update({
       where: { id: me(req).id },

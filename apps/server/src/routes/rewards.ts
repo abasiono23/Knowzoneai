@@ -3,12 +3,11 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 
-import { DAILY_CYCLE, GAME_REWARD_LIMITS, GAME_REWARD_REASON, REWARD_RULES } from '../data/rewards.js';
+import { DAILY_CYCLE, GAME_REWARDS, REWARD_RULES } from '../data/rewards.js';
 import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
-import { localDayKey } from '../lib/time.js';
+import { localDayKey, weekKey } from '../lib/time.js';
 import { recordActivity, requestTimeZone } from '../services/progress.js';
-import { confirmReferralIfEligible } from '../services/referrals.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { levelFor, toPublicUser } from '../services/users.js';
 
@@ -107,23 +106,42 @@ rewardsRouter.post('/me/daily-reward', async (req, res) => {
 const Grant = z.object({
   xp: z.number().int().min(0),
   coins: z.number().int().min(0),
-  reason: z.string().regex(GAME_REWARD_REASON, 'Unknown reward'),
+  reason: z.string().max(80),
 });
 
 /**
- * Rewards for Knowzone World levels and quests, which are still checked on the device: each one
- * can be earned once, and amounts are capped. (Everything else is awarded by the server itself.)
+ * Rewards for Knowzone World levels and quests, which are still played on the device. The server
+ * pays only for the levels and quests in its own table (data/rewards.ts): each level once, the daily
+ * challenge and daily quests once a day, weekly quests once a week, and never more than the table
+ * says. Everything else is awarded by the server itself.
  */
 rewardsRouter.post('/me/rewards', async (req, res) => {
   const user = me(req);
   const { xp, coins, reason } = Grant.parse(req.body);
-  if (xp > GAME_REWARD_LIMITS.xp || coins > GAME_REWARD_LIMITS.coins) throw new AppError(400, 'That reward is too large', 'invalid');
-  if (await prisma.coinTransaction.findFirst({ where: { userId: user.id, reason }, select: { id: true } })) {
+  const rule = GAME_REWARDS[reason];
+  if (!rule) throw new AppError(400, 'Unknown reward', 'invalid');
+  if (!rule.fixed && (xp > rule.xp || coins > rule.coins)) throw new AppError(400, 'That reward is too large', 'invalid');
+  const pay = rule.fixed ? { xp: rule.xp, coins: rule.coins } : { xp, coins };
+
+  const tz = requestTimeZone(req);
+  const today = localDayKey(new Date(), tz);
+  const key = rule.every === 'once' ? reason : `${reason}@${rule.every === 'day' ? today : weekKey(today)}`;
+  // Claimed first (one row per learner and key), so two requests at once can't both be paid. Levels
+  // paid before this table existed are in the ledger under the same reason.
+  const paidBefore =
+    rule.every === 'once' && !!(await prisma.coinTransaction.findFirst({ where: { userId: user.id, reason }, select: { id: true } }));
+  const claimed =
+    !paidBefore &&
+    (await prisma.rewardClaim
+      .create({ data: { userId: user.id, key } })
+      .then(() => true)
+      .catch((e: { code?: string }) => (e.code === 'P2002' ? false : Promise.reject(e))));
+  if (!claimed) {
     res.json({ user: toPublicUser(user), duplicate: true });
     return;
   }
-  const fresh = await recordActivity(user.id, { xp, coins, minutes: 1 }, { reason, tz: requestTimeZone(req) });
-  // A finished level counts as the first activity that confirms an invite.
-  await confirmReferralIfEligible(user.id);
+  // A referral is not confirmed here: this call comes from the app, which could send it without
+  // playing. Referrals confirm on things the server sees for itself (a lesson, a study pack, a tutor answer).
+  const fresh = await recordActivity(user.id, { ...pay, minutes: 1 }, { reason, tz });
   res.json({ user: toPublicUser(fresh) });
 });

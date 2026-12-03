@@ -1,3 +1,5 @@
+import { WORLD_IDS } from './world/types.js';
+
 /**
  * The reward catalogue's rules: what each reward costs and when it can be redeemed. The server is the
  * source of truth (it checks every redemption and sends these to the app, which uses them over its
@@ -53,8 +55,57 @@ export const DAILY_CYCLE = [
 ];
 
 /**
- * Rewards the app may ask for until Knowzone World is checked by the server: a game level or quest,
- * once each, with at most these amounts.
+ * Rewards the app may ask for until Knowzone World is checked by the server. Play still happens on
+ * the device, so the server can't tell whether a level was really cleared; what it can do is pay
+ * only for levels and quests that exist, never more than each is worth, and never twice.
+ *
+ * The amounts mirror the app (apps/mobile/src/lib/world/levels.ts and progress.ts). When a level or
+ * quest is added or re-priced there, change it here too, or the app's request is refused.
  */
-export const GAME_REWARD_LIMITS = { xp: 120, coins: 60 };
-export const GAME_REWARD_REASON = /^(game|quest):[A-Za-z0-9_-]{1,60}$/;
+export type GameReward = {
+  xp: number;
+  coins: number;
+  /** How often it can pay: a level once ever, the daily challenge and daily quests once a day, weekly quests once a week. */
+  every: 'once' | 'day' | 'week';
+  /** Quests pay a fixed amount, whatever the app asks for. Levels pay what the app asks, up to the cap (stars earned). */
+  fixed?: boolean;
+};
+
+/** XP and coins for a full three-star clear of levels 1–10, the same in every world. */
+const LEVEL_LADDER = [
+  [40, 10],
+  [40, 10],
+  [45, 10],
+  [55, 12],
+  [60, 15],
+  [70, 16],
+  [75, 18],
+  [85, 20],
+  [95, 22],
+  [120, 30],
+] as const;
+/** On top of the ladder: 5 XP for finishing with a star and 5 coins for a first three-star clear. */
+const LEVEL_BONUS = { xp: 5, coins: 5 };
+
+const quest = (every: 'day' | 'week', xp: number, coins: number): GameReward => ({ xp, coins, every, fixed: true });
+
+export const GAME_REWARDS: Record<string, GameReward> = {
+  ...Object.fromEntries(
+    WORLD_IDS.flatMap((world) =>
+      LEVEL_LADDER.map(([xp, coins], i): [string, GameReward] => [
+        `game:${world}-${i + 1}`,
+        { xp: xp + LEVEL_BONUS.xp, coins: coins + LEVEL_BONUS.coins, every: 'once' },
+      ]),
+    ),
+  ),
+  'game:daily': { xp: 30, coins: 15, every: 'day' },
+  'quest:d-levels': quest('day', 20, 10),
+  'quest:d-correct': quest('day', 25, 10),
+  'quest:d-stars': quest('day', 20, 10),
+  'quest:d-daily': quest('day', 15, 10),
+  'quest:w-battles': quest('week', 60, 30),
+  'quest:w-boss': quest('week', 60, 30),
+  'quest:w-words': quest('week', 40, 20),
+  'quest:w-daily': quest('week', 50, 25),
+  'quest:w-stars': quest('week', 80, 40),
+};

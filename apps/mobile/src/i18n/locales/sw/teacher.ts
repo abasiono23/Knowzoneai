@@ -355,6 +355,11 @@ const teacher: Translation<typeof en> = {
     finished: 'Zilizokamilika',
     classes: 'Madarasa',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Mwalimu ambaye hajathibitishwa',
+    unverifiedTeacherHint:
+      'Knowzone haijathibitisha kuwa mtu huyu ni mwalimu. Usishiriki kamwe namba yako ya simu, anwani yako wala taarifa nyingine binafsi, na mwambie mtu mzima unayemwamini ikiwa jambo lolote halionekani sawa.',
+    reportClass: 'Ripoti darasa hili',
+    reportAnnouncement: 'Ripoti tangazo hili',
     pending_one: '{{count}} ya kufanya',
     pending_other: '{{count}} za kufanya',
     scored: '{{score}}/{{total}}',

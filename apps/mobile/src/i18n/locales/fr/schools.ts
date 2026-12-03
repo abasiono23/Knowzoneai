@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora peut l’expliquer tout de suite, à partir du titre et du plan du cours.',
       ask: 'Demander à Kora à propos de {{code}}',
       askMore: 'Encore bloqué ? Demande à Kora à propos de {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Notes de base',
+        basis: {
+          outlineOpen: 'Rédigé à partir du plan du cours et de manuels libres',
+          outline: 'Rédigé à partir du plan du cours',
+          open: 'Rédigé à partir de manuels libres qui correspondent à ce cours',
+        },
+        workedExample: 'Exemple résolu',
+        keyTerms: 'Termes clés',
+        written: 'Questions à réponse courte',
+        showAnswer: 'Afficher la réponse modèle',
+        hideAnswer: 'Masquer la réponse modèle',
+        modelAnswer: 'Réponse modèle',
+        examTips: 'Conseils pour l’examen',
+        readings: 'Lectures',
+        kinds: {
+          chapter: 'Chapitre',
+          book: 'Livre',
+          video: 'Vidéo',
+        },
+        by: 'Par {{by}}',
+        sources: 'Sources et licences',
+        licence: 'Licence : {{licence}}',
+        shared: 'Ce guide est partagé sous licence {{licence}}, car il s’appuie sur des sources qui l’exigent.',
+      },
     },
     ask: {
       question: 'J’étudie {{code}} ({{title}}) à {{school}}. Explique-moi les idées principales de ce cours et donne-moi quelques questions d’entraînement.',

@@ -155,6 +155,7 @@ const common = {
     'weak-password': 'Choose a stronger password: at least 8 characters with letters and numbers',
     'bad-code': 'That code is wrong or has expired. Check your email or ask for a new one.',
     'rate-limited': 'Too many attempts. Please wait a few minutes and try again.',
+    'rerecord-limit': 'You’ve re-recorded a lot of lines on this video today. Try again tomorrow, or make the video again.',
     'bad-email': 'Enter a valid email address',
     'signup-disabled': 'New sign-ups are paused right now. Please try again later.',
     'same-password': 'Choose a password you haven’t used before',
@@ -169,6 +170,16 @@ const common = {
     suspended: 'Your account is suspended',
     'signed-out': 'Please sign in again',
     invalid: 'Some details aren’t valid. Please check and try again.',
+    crisis:
+      'It sounds like you are going through something really hard, and you deserve help. Please talk to an adult you trust today: a parent, a teacher or your school counsellor. In Nigeria, call Mentally Aware Nigeria Initiative (MANI) on 0809 111 6264 or 0811 168 0686. Anywhere in the world, findahelpline.com lists free helplines near you. If you are in danger right now, call your local emergency number (112 in Nigeria).',
+    'contact-info': 'Please leave out phone numbers, email addresses, @names and links.',
+    reserved: 'That name can’t be used. Please choose another.',
+    blocked: 'This can’t be posted. Please keep it kind.',
+    restricted: 'This is turned off on your account for now.',
+    'pending-limit':
+      'You have a lot of friend requests waiting for an answer. Cancel some before sending more.',
+    'answers-shown': 'The answers have been shown, so this quiz can’t be taken again.',
+    'moderation-unavailable': 'We can’t check this right now. Please try again in a little while.',
     unknown: 'Something went wrong. Please try again.',
   },
 };

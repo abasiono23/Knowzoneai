@@ -32,7 +32,8 @@ export async function supabaseToken(o: TokenOptions = {}) {
     session_id: o.sessionId ?? randomUUID(),
     role: 'authenticated',
     app_metadata: { provider, providers: o.providers ?? [provider] },
-    user_metadata: o.metadata ?? {},
+    // Like Supabase's own tokens for a confirmed address; a test can say otherwise with email_verified: false.
+    user_metadata: { email_verified: true, ...(o.metadata ?? {}) },
   })
     .setProtectedHeader({ alg: 'ES256', kid: testKeys.kid })
     .setSubject(o.sub ?? randomUUID())

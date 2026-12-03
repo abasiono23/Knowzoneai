@@ -3,12 +3,12 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 
-import { config } from '../config.js';
-import { CURRENCIES, CURRENCY_NAMES, MOBILE_MONEY, PRICES, PROMOS, REFUND_DAYS, fromMinor, toMinor, type BillingPeriod, type Currency, type PaidPlan } from '../data/plans.js';
+import { config, corsOrigins } from '../config.js';
+import { CURRENCIES, CURRENCY_NAMES, MOBILE_MONEY, PRICES, PROMOS, fromMinor, toMinor, type BillingPeriod, type Currency, type PaidPlan } from '../data/plans.js';
 import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
-import { billingOf, markGoogleRefund, settle, syncGooglePurchase, toPublicPayment } from '../services/billing.js';
-import { bankTransfer, currencyRefused, hostedPayment, refund, ussd, validWebhook } from '../services/flutterwave.js';
+import { COUNTED, STAFF_REVIEW, billingOf, markGoogleRefund, newTicketId, requestRefund, settle, syncGooglePurchase, toPublicPayment } from '../services/billing.js';
+import { bankTransfer, currencyRefused, hostedPayment, ussd, validWebhook } from '../services/flutterwave.js';
 import { GooglePlayRejected, googlePlayConfigured, validWebhook as validGoogleWebhook } from '../services/google-play.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { toPublicUser } from '../services/users.js';
@@ -39,7 +39,11 @@ billingRouter.get('/me/billing', async (req, res) => {
   });
 });
 
-/** A promo code for this plan and period (217): exists, not expired, right period, not used before. */
+/**
+ * A promo code for this plan and period (217): exists, not expired, right period, not used before.
+ * A code counts as used once a payment with it was paid, refunded later or not: a refund doesn't hand
+ * the "first payment" discount out again.
+ */
 async function promoFor(userId: string, code: string | undefined, period: BillingPeriod) {
   if (!code) return null;
   const c = code.trim().toUpperCase();
@@ -49,7 +53,7 @@ async function promoFor(userId: string, code: string | undefined, period: Billin
   if (promo.months && !promo.months.includes(period)) throw new AppError(400, 'That code only works on monthly plans.', 'promo-period');
   if (
     await prisma.payment.findFirst({
-      where: { userId, promo: c, status: 'paid' },
+      where: { userId, promo: c, OR: [{ status: { in: COUNTED } }, { paidAt: { not: null } }] },
       select: { id: true },
     })
   )
@@ -70,7 +74,7 @@ function allowedRedirect(url: string | undefined) {
   if (!url) return null;
   try {
     const u = new URL(url);
-    const origins = [config.APP_URL, ...(config.CORS_ORIGIN === '*' ? [] : config.CORS_ORIGIN.split(','))].map((o) => new URL(o).origin);
+    const origins = [config.APP_URL, ...(corsOrigins() ?? [])].map((o) => new URL(o).origin);
     const local = config.NODE_ENV !== 'production' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
     return origins.includes(u.origin) || local || u.protocol === 'knowzone:' ? url : null;
   } catch {
@@ -177,6 +181,7 @@ billingRouter.post('/me/billing/checkout', async (req, res) => {
       where: { id: payment.id },
       data: {
         status: 'failed',
+        failedBy: 'start',
         failureReason: 'We couldn’t start the payment. Nothing was charged. Please try again.',
       },
     });
@@ -426,8 +431,9 @@ const Support = z.object({
 });
 
 /**
- * Refund and payment support (218). A first payment is refunded in full within 7 days, no questions
- * asked (through Flutterwave); everything else is reviewed by the team. "Not activated" rechecks the payment.
+ * Refund and payment support (218). An account's first-ever payment is refunded in full within 7 days, no
+ * questions asked (through Flutterwave), and the AI credits it gave are taken back; every other refund is
+ * reviewed by the team (services/billing.ts, requestRefund). "Not activated" rechecks the payment.
  */
 billingRouter.post('/me/billing/support', async (req, res) => {
   const user = me(req);
@@ -440,46 +446,22 @@ billingRouter.post('/me/billing/support', async (req, res) => {
   let status = 'open';
   let resolution: string | null = null;
 
-  if (input.topic === 'not-activated' && payment?.status === 'pending') {
+  if (input.topic === 'not-activated' && payment && (payment.status === 'pending' || payment.failedBy === 'stale')) {
     const after = await settle(payment);
     if (after.status === 'paid') {
       status = 'resolved';
       resolution = 'We found your payment and your plan is now active.';
     }
   } else if (input.topic === 'refund') {
-    const eligible = payment?.status === 'paid' && !payment.renewal && payment.paidAt && Date.now() - payment.paidAt.getTime() < REFUND_DAYS * DAY;
-    // Google Play purchases are refunded through Google Play (by the team, in Play Console), not Flutterwave.
-    if (eligible && payment.providerRef && payment.provider === 'flutterwave') {
-      try {
-        await refund(payment.providerRef, fromMinor(payment.amount));
-        await prisma.$transaction([
-          prisma.payment.update({
-            where: { id: payment.id },
-            data: { status: 'refunded', refundedAt: new Date() },
-          }),
-          prisma.subscription.updateMany({
-            where: { userId: user.id },
-            data: { status: 'expired', currentPeriodEnd: new Date() },
-          }),
-          prisma.user.update({
-            where: { id: user.id },
-            data: { plan: 'FREE' },
-          }),
-        ]);
-        status = 'resolved';
-        resolution = 'Refund approved. It reaches your account in 5–10 working days, depending on your bank.';
-      } catch {
-        resolution = 'A billing specialist will process your refund within 2 working days.';
-      }
-    } else resolution = 'A billing specialist will review this within 2 working days.';
+    ({ status, resolution } = await requestRefund(payment));
   }
 
   // Whatever isn't settled here goes to the team, and the learner is told when to expect an answer.
-  resolution ??= 'A billing specialist will review this within 2 working days.';
+  resolution ??= STAFF_REVIEW;
 
   const ticket = await prisma.billingTicket.create({
     data: {
-      id: `T-${randomBytes(3).toString('hex').toUpperCase()}`,
+      id: newTicketId(),
       userId: user.id,
       topic: input.topic,
       paymentId: payment?.id ?? null,

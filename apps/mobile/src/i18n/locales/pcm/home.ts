@@ -117,6 +117,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'e.g. K7M2QX',
     error: 'We no fit join you to the class',
     joinedTitle: 'You don enter!',
+    unverifiedTeacher:
+      'Teacher wey we never verify: Knowzone never check say {{teacherName}} na teacher. No ever share your phone number, address or other personal details.',
     joinedBody:
       'You don join {{className}} with {{teacherName}}. Work from your teacher go show for your home screen.',
     backHome: 'Go back to home',

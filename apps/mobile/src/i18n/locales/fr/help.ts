@@ -306,6 +306,8 @@ const help: Translation<typeof en> = {
       other: 'Autre chose',
     },
     titleFor: {
+      class: 'Signaler la classe',
+      announcement: 'Signaler l’annonce',
       player: 'Signaler le joueur',
       video: 'Signaler la vidéo',
       'tutor-answer': 'Signaler la réponse',
@@ -874,6 +876,7 @@ const help: Translation<typeof en> = {
       battles: 'Lancer des duels de quiz avec tes amis',
       invites: 'Envoyer des invitations et des liens de parrainage',
       sharing: 'Partager des vidéos et des packs de révision',
+      comments: 'Discuter, commenter et publier dans les classes',
     },
     stillWorks: 'Les leçons, le tuteur IA, les packs de révision et ta progression fonctionnent normalement',
     canStillDo: 'CE QUE TU PEUX ENCORE FAIRE',

@@ -354,6 +354,11 @@ const teacher: Translation<typeof en> = {
     finished: 'Ti parí',
     classes: 'Kíláàsì',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Olùkọ́ tí a kò tíì fìdí rẹ̀ múlẹ̀',
+    unverifiedTeacherHint:
+      'Knowzone kò tíì ṣàyẹ̀wò pé olùkọ́ ni ẹni yìí. Má ṣe pín nọ́ńbà fóònù rẹ, àdírẹ́sì rẹ tàbí àlàyé ara ẹni mìíràn láé, sì sọ fún àgbàlagbà kan tí o fọkàn tán bí nǹkan kan kò bá tẹ́ ọ lọ́rùn.',
+    reportClass: 'Fi ẹjọ́ kíláàsì yìí sùn',
+    reportAnnouncement: 'Fi ẹjọ́ ìkéde yìí sùn',
     pending_one: '{{count}} láti ṣe',
     pending_other: '{{count}} láti ṣe',
     scored: '{{score}}/{{total}}',

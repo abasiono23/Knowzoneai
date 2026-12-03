@@ -64,7 +64,11 @@ export default function ProgrammeScreen() {
         <View style={styles.tags}>
           <Tag icon={AWARD_ICON[programme.award]} label={t(`school.awards.${programme.award}`)} />
           {programme.faculty && <Tag label={programme.faculty} />}
-          <Tag icon="list-outline" label={t('school.courses', { count: courses.length })} />
+          {courses.length > 0 ? (
+            <Tag icon="list-outline" label={t('school.courses', { count: courses.length })} />
+          ) : (
+            <Tag icon="time-outline" label={t('find.soon')} />
+          )}
         </View>
         {isMine ? (
           <View style={styles.mine}>

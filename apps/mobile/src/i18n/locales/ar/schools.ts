@@ -111,6 +111,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'تستطيع كورا شرحه الآن، انطلاقًا من عنوان المقرر ومحاوره.',
       ask: 'اسأل كورا عن {{code}}',
       askMore: 'ما زلت عالقًا؟ اسأل كورا عن {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'ملاحظات أساسية',
+        basis: {
+          outlineOpen: 'كُتب انطلاقًا من محاور المقرر وكتب دراسية مفتوحة',
+          outline: 'كُتب انطلاقًا من محاور المقرر',
+          open: 'كُتب انطلاقًا من كتب دراسية مفتوحة توافق هذا المقرر',
+        },
+        workedExample: 'مثال محلول',
+        keyTerms: 'المصطلحات الأساسية',
+        written: 'أسئلة الإجابات القصيرة',
+        showAnswer: 'أظهر الإجابة النموذجية',
+        hideAnswer: 'أخفِ الإجابة النموذجية',
+        modelAnswer: 'الإجابة النموذجية',
+        examTips: 'نصائح للامتحان',
+        readings: 'قراءات',
+        kinds: {
+          chapter: 'فصل',
+          book: 'كتاب',
+          video: 'فيديو',
+        },
+        by: 'تأليف {{by}}',
+        sources: 'المصادر والتراخيص',
+        licence: 'الترخيص: {{licence}}',
+        shared: 'هذا الدليل متاح بموجب ترخيص {{licence}} لأنه يعتمد على مصادر تشترط ذلك.',
+      },
     },
     ask: {
       question: 'أدرس {{code}} ({{title}}) في {{school}}. اشرح لي من فضلك الأفكار الرئيسية لهذا المقرر وأعطني بعض أسئلة التدرّب.',

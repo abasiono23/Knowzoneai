@@ -616,7 +616,8 @@ const billing: Translation<typeof en> = {
     received: 'We don receive your request',
     replySoon: 'Our payment team go reply you by email inside 2 working days.',
     reference: 'REFERENCE {{id}}',
-    refundedNote: 'Your plan don end and you don go back to Free. Your progress, streak and credits dey safe.',
+    refundedNote:
+      'Your plan don end and you don go back to Free. Your progress and streak dey safe. The AI credits wey follow the plan come, we don collect dem back.',
     what: 'Wetin you need help for?',
     which: 'Which payment?',
     noPayments: 'We no see any payment for this account. If you pay with another email, mention am below.',

@@ -7,14 +7,16 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { Prisma, type AssignmentSubmission, type ClassAssignment, type User } from '../generated/prisma/client.js';
 import { AppError, conflict, forbidden, notFound } from '../lib/errors.js';
+import { localDayKey } from '../lib/time.js';
 import { regionOf, settingsOf } from '../services/account.js';
 import { allPapers, canOpen, paperById } from '../services/exams.js';
 import { examsForRegion } from '../data/exams.js';
-import { restrictionOf } from '../services/help.js';
+import { limited } from '../services/leagues.js';
 import { accessFor, needsPlan } from '../services/plan-limits.js';
 import { flagged } from '../services/moderation.js';
 import type { Template } from '../services/notifications.js';
 import { recordActivity, requestTimeZone } from '../services/progress.js';
+import { refuseContact } from '../services/text-safety.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { youtubeId, type StudyContent } from '../services/study-ai.js';
 import { shortName } from '../services/users.js';
@@ -36,6 +38,10 @@ classesRouter.use(['/teacher', '/teacher/*rest'], (req, _res, next) => {
 export const MAX_CLASSES = 30;
 export const MAX_STUDENTS = 200;
 const MAX_ASSIGNMENTS = 200;
+/** Announcements a class can be sent in a day (each one notifies every student). */
+export const ANNOUNCEMENTS_PER_DAY = 10;
+/** How long before the same assignment's stragglers can be nudged again. */
+export const REMIND_EVERY_MS = 12 * 60 * 60_000;
 const DAY = 86_400_000;
 /** An AI quiz still "preparing" this long after it was set was interrupted (e.g. a server restart). */
 const PREPARE_MS = 12 * 60_000;
@@ -207,12 +213,16 @@ async function ownAssignment(id: string, teacherId: string) {
   return { c, a: found };
 }
 
-/** Text a teacher writes for students is screened like anything else people post for others. */
-async function screened(user: User, text: string) {
-  if (restrictionOf(user)?.limits?.includes('comments'))
-    throw new AppError(403, 'Posting is turned off on your account for now.', 'restricted');
-  if (text.trim() && (await flagged(text)))
-    throw new AppError(422, 'This can’t be posted. Please keep it kind and about learning.', 'blocked');
+/**
+ * Text a teacher writes for students is screened like anything else people post for others. It also
+ * can't carry a way to reach the teacher outside Knowzone (a phone number, an email address, an
+ * @name or a link): "teacher" is self-declared, and students here are often children.
+ */
+export async function screened(user: Pick<User, 'restriction'>, text: string) {
+  if (limited(user, 'comments')) throw new AppError(403, 'Posting is turned off on your account for now.', 'restricted');
+  if (!text.trim()) return;
+  refuseContact(text, 'Please leave out phone numbers, email addresses, @names and links. Students can reach you through the class.');
+  if (await flagged(text)) throw new AppError(422, 'This can’t be posted. Please keep it kind and about learning.', 'blocked');
 }
 
 /** An inbox notification for everyone in the class who hasn't switched class notifications off. */
@@ -460,6 +470,12 @@ classesRouter.post('/teacher/classes/:id/announcements', async (req, res) => {
   if (c.archivedAt) throw conflict('This class is archived.', 'archived');
   const { body } = Announcement.parse(req.body);
   await screened(user, body);
+  // A daily limit per class, kept on the class so deleting an announcement doesn't hand the slot back.
+  const today = localDayKey();
+  const sentToday = c.announcedDay === today ? c.announcedCount : 0;
+  if (sentToday >= ANNOUNCEMENTS_PER_DAY)
+    throw new AppError(429, `A class can have ${ANNOUNCEMENTS_PER_DAY} announcements a day. Try again tomorrow.`, 'rate-limited');
+  await prisma.teachClass.update({ where: { id: c.id }, data: { announcedDay: today, announcedCount: sentToday + 1 } });
   const n = await prisma.classAnnouncement.create({ data: { classId: c.id, body } });
   await notifyClass(c.id, {
     template: 'classAnnouncement',
@@ -570,7 +586,17 @@ classesRouter.post('/teacher/assignments', aiLimiter, async (req, res) => {
   if (c.archivedAt) throw conflict('This class is archived.', 'archived');
   if (c.assignments.length >= MAX_ASSIGNMENTS) throw conflict('This class has a lot of work already. Delete some to add more.', 'too-many');
   if (input.dueAt.getTime() < Date.now() - 60_000) throw new AppError(400, 'Choose a due date in the future', 'invalid');
-  await screened(user, [input.title, input.topic, input.instructions, input.source.type === 'notes' ? input.source.text : ''].join('\n'));
+  await screened(
+    user,
+    [
+      input.title,
+      input.topic,
+      input.instructions,
+      input.source.type === 'notes' ? input.source.text : '',
+      // The label a teacher gives a link is shown to students like the title.
+      input.source.type === 'link' ? (input.source.label ?? '') : '',
+    ].join('\n'),
+  );
 
   const { source, kind } = input;
   const invalid = () => new AppError(400, 'That source doesn’t fit this kind of work', 'invalid');
@@ -585,6 +611,7 @@ classesRouter.post('/teacher/assignments', aiLimiter, async (req, res) => {
       stored = { type: 'ai', count: source.count };
     } else if (source.type === 'pack') {
       const m = await ownPack(source.materialId, user.id);
+      await screened(user, m.title);
       questions = packQuestions(m.content, source.count);
       stored = { type: 'pack', label: m.title };
     } else if (source.type === 'paper') {
@@ -606,6 +633,7 @@ classesRouter.post('/teacher/assignments', aiLimiter, async (req, res) => {
   } else if (kind === 'reading') {
     if (source.type === 'pack') {
       const m = await ownPack(source.materialId, user.id);
+      await screened(user, m.title);
       content = { title: m.title, summary: m.content.summary, notes: m.content.notes };
       stored = { type: 'pack', label: m.title };
     } else if (source.type === 'notes') {
@@ -743,6 +771,13 @@ classesRouter.delete('/teacher/assignments/:id', async (req, res) => {
 classesRouter.post('/teacher/assignments/:id/remind', async (req, res) => {
   const { c, a } = await ownAssignment(String(req.params.id), me(req).id);
   if (a.status !== 'ready') throw conflict('This assignment isn’t ready yet.', 'not-ready');
+  // One nudge per assignment every 12 hours, claimed first so two taps can't both send.
+  const cutoff = new Date(Date.now() - REMIND_EVERY_MS);
+  const { count: claimed } = await prisma.classAssignment.updateMany({
+    where: { id: a.id, OR: [{ remindedAt: null }, { remindedAt: { lt: cutoff } }] },
+    data: { remindedAt: new Date() },
+  });
+  if (!claimed) throw new AppError(429, 'You reminded this class a little while ago. You can remind them again in 12 hours.', 'rate-limited');
   const done = new Set(a.submissions.map((s) => s.userId));
   const waiting = c.members.filter((m) => !done.has(m.userId)).map((m) => m.userId);
   const reminded = waiting.length
@@ -755,7 +790,7 @@ classesRouter.post('/teacher/assignments/:id/remind', async (req, res) => {
 
 const mineInclude = (userId: string) =>
   ({
-    teacher: { select: { name: true } },
+    teacher: { select: { name: true, teacherVerified: true } },
     assignments: {
       where: { status: 'ready' },
       include: { submissions: { where: { userId } } },
@@ -792,6 +827,8 @@ function myClass(c: MyClass) {
     color: c.color,
     /** Students see their teacher's name as the class shows it, never their email. */
     teacherName: c.teacher.name,
+    /** False until staff have checked this teacher: the app then says "Unverified teacher" beside the name. */
+    teacherVerified: c.teacher.teacherVerified,
     archived: !!c.archivedAt,
     pending: c.archivedAt ? 0 : c.assignments.filter((a) => !a.submissions.length).length,
   };
@@ -816,7 +853,7 @@ classesRouter.post('/classes/join', joinLimiter, async (req, res) => {
   if (user.role === 'teacher') throw forbidden('Teacher accounts can’t join a class as a student.', 'teacher-account');
   const c = await prisma.teachClass.findUnique({
     where: { joinCode: code },
-    include: { teacher: { select: { name: true } }, _count: { select: { members: true } } },
+    include: { teacher: { select: { name: true, teacherVerified: true } }, _count: { select: { members: true } } },
   });
   if (!c || c.archivedAt) throw notFound('We couldn’t find a class with that code. Check it with your teacher.');
   if (c.teacherId === user.id) throw conflict('This is your own class.', 'own-class');
@@ -834,7 +871,7 @@ classesRouter.post('/classes/join', joinLimiter, async (req, res) => {
       },
     });
   }
-  res.json({ classId: c.id, className: c.name, teacherName: c.teacher.name, alreadyJoined: !!already });
+  res.json({ classId: c.id, className: c.name, teacherName: c.teacher.name, teacherVerified: c.teacher.teacherVerified, alreadyJoined: !!already });
 });
 
 /** My classes, and the work still to do across them (soonest first). */
@@ -874,7 +911,8 @@ function studentView(a: Awaited<ReturnType<typeof myAssignment>>) {
   return {
     ...work(a.class, a),
     instructions: a.instructions,
-    allowRetries: a.allowRetries,
+    // Once the right answers are showing, the quiz can't be taken again (see the submit route).
+    allowRetries: a.allowRetries && !review,
     showAnswers: a.showAnswers,
     closed: !!a.class.archivedAt,
     ...(a.content != null && { content: a.content as Content }),
@@ -911,6 +949,9 @@ classesRouter.post('/classes/assignments/:id/submit', async (req, res) => {
   if (a.kind === 'quiz') {
     if (answers.length !== qs.length) throw new AppError(400, 'Answer every question (or skip it) before handing in', 'invalid');
     if (prior && !a.allowRetries) throw conflict('You’ve already handed this in.', 'no-retries');
+    // After handing in, the right answers show once the due date has passed (or at once, with no
+    // retries). From then on another try would just be copying them in.
+    if (prior && canReview(a)) throw conflict('The answers have been shown, so this quiz can’t be taken again.', 'answers-shown');
   }
   const score = qs.filter((q, i) => answers[i] === q.correctIndex).length;
   const weak = [...new Set(qs.filter((q, i) => answers[i] !== q.correctIndex).map((q) => q.topic))];

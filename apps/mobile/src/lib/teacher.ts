@@ -199,6 +199,8 @@ export type MyClass = {
   level: string;
   color: string;
   teacherName: string;
+  /** False until Knowzone staff have checked this teacher: shown as "Unverified teacher". */
+  teacherVerified?: boolean;
   archived: boolean;
   pending: number;
 };
@@ -232,7 +234,9 @@ export type WorkDetail = ClassWork & {
 
 export const classesApi = {
   join: (code: string) =>
-    post<{ classId: string; className: string; teacherName: string; alreadyJoined: boolean }>('/classes/join', { code }),
+    post<{ classId: string; className: string; teacherName: string; teacherVerified?: boolean; alreadyJoined: boolean }>('/classes/join', {
+      code,
+    }),
   mine: () => request<{ classes: MyClass[]; work: ClassWork[] }>('/classes'),
   detail: (id: string) => request<{ class: MyClassDetail }>(`/classes/${id}`),
   leave: (id: string) => post<{ ok: true }>(`/classes/${id}/leave`),

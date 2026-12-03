@@ -117,6 +117,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'àpẹẹrẹ: K7M2QX',
     error: 'A kò lè darapọ̀ mọ́ kíláàsì náà',
     joinedTitle: 'O ti wọlé!',
+    unverifiedTeacher:
+      'Olùkọ́ tí a kò tíì fìdí rẹ̀ múlẹ̀: Knowzone kò tíì ṣàyẹ̀wò pé olùkọ́ ni {{teacherName}}. Má ṣe pín nọ́ńbà fóònù rẹ, àdírẹ́sì rẹ tàbí àlàyé ara ẹni mìíràn láé.',
     joinedBody:
       'O ti darapọ̀ mọ́ {{className}} pẹ̀lú {{teacherName}}. Iṣẹ́ láti ọ̀dọ̀ olùkọ́ rẹ yóò hàn lójú-ìwé ilé rẹ.',
     backHome: 'Padà sí ilé',

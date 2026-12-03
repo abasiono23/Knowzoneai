@@ -120,6 +120,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'dịka K7M2QX',
     error: 'Anyị enweghị ike ime ka ị sonye na klaasị ahụ',
     joinedTitle: 'Ị banyela!',
+    unverifiedTeacher:
+      'Onye nkuzi a na-enyochabeghị: Knowzone enyochabeghị na {{teacherName}} bụ onye nkuzi. Ekekọrịtala nọmba ekwentị gị, adreesị gị ma ọ bụ ozi nkeonwe ndị ọzọ.',
     joinedBody:
       'Ị sonyela na {{className}} ya na {{teacherName}}. Ọrụ si n’aka onye nkuzi gị ga-apụta n’ihuenyo ụlọ gị.',
     backHome: 'Laghachi n’ụlọ',

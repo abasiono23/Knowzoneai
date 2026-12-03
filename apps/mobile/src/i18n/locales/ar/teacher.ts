@@ -410,6 +410,11 @@ const teacher: Translation<typeof en> = {
     finished: 'المنتهية',
     classes: 'الفصول',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'معلّم غير موثَّق',
+    unverifiedTeacherHint:
+      'لم تتحقق Knowzone من أن هذا الشخص معلّم. لا تشارك أبدًا رقم هاتفك أو عنوانك أو أي معلومات شخصية أخرى، وأخبر شخصًا بالغًا تثق به إذا شعرت بأن شيئًا غير صحيح.',
+    reportClass: 'أبلغ عن هذا الفصل',
+    reportAnnouncement: 'أبلغ عن هذا الإعلان',
     pending_zero: 'لا شيء مطلوب',
     pending_one: 'واجب واحد مطلوب',
     pending_two: 'واجبان مطلوبان',

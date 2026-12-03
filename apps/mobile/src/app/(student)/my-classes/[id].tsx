@@ -1,7 +1,8 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { StudentWorkRow } from '@/components/teacher/student-work-row';
 import { Column, Columns, Empty, Page, Panel, TextButton } from '@/components/teacher/ui';
@@ -54,6 +55,11 @@ export default function MyClassScreen() {
       setError(errorText(e, t('actionFailed')));
     }
   };
+  // Reports go to Knowzone staff, never to the teacher.
+  const report = (type: 'class' | 'announcement', itemId: string) => {
+    setMenu(false);
+    router.push({ pathname: '/help/report', params: { type, id: itemId, title: c.name } });
+  };
   const todo = c.work.filter((w) => !w.done);
   const done = c.work.filter((w) => w.done);
 
@@ -64,6 +70,19 @@ export default function MyClassScreen() {
         title={c.name}
         right={<IconButton icon="ellipsis-horizontal" label={t('classDetail.more')} onPress={() => setMenu(true)} />}
       />
+      {c.teacherVerified === false && (
+        <Panel style={[styles.note, styles.unverified]}>
+          <Ionicons name="alert-circle" size={20} color={Colors.reward} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="bodyStrong" style={{ fontSize: 14 }}>
+              {t('student.unverifiedTeacher')}
+            </Text>
+            <Text variant="small" color={Colors.textSecondary}>
+              {t('student.unverifiedTeacherHint')}
+            </Text>
+          </View>
+        </Panel>
+      )}
       {c.archived && (
         <Panel style={styles.note}>
           <Text variant="small" color={Colors.textSecondary}>
@@ -113,12 +132,22 @@ export default function MyClassScreen() {
                 {c.announcements.map((n, i) => (
                   <View key={n.id} style={[styles.note, i > 0 && styles.line]}>
                     <Text style={{ fontSize: 15 }}>{n.body}</Text>
-                    <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
-                      {t('student.announcedBy', {
-                        teacher: c.teacherName,
-                        when: timeAgoMs(new Date(n.createdAt).getTime()),
-                      })}
-                    </Text>
+                    <View style={styles.by}>
+                      <Text variant="small" color={Colors.textMuted} style={{ flex: 1, fontSize: 12 }}>
+                        {t('student.announcedBy', {
+                          teacher: c.teacherName,
+                          when: timeAgoMs(new Date(n.createdAt).getTime()),
+                        })}
+                        {c.teacherVerified === false ? ` · ${t('student.unverifiedTeacher')}` : ''}
+                      </Text>
+                      <Pressable
+                        onPress={() => report('announcement', n.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('student.reportAnnouncement')}
+                        hitSlop={8}>
+                        <Ionicons name="flag-outline" size={14} color={Colors.textMuted} />
+                      </Pressable>
+                    </View>
                   </View>
                 ))}
               </Panel>
@@ -131,6 +160,7 @@ export default function MyClassScreen() {
         visible={menu}
         title={c.name}
         options={[
+          { label: t('student.reportClass'), icon: 'flag-outline', onPress: () => report('class', c.id) },
           { label: t('student.leave'), icon: 'exit-outline', destructive: true, onPress: () => setConfirm(true) },
         ]}
         onClose={() => setMenu(false)}
@@ -148,5 +178,7 @@ export default function MyClassScreen() {
 const styles = StyleSheet.create({
   section: { gap: Spacing.sm },
   note: { padding: 14, gap: 4 },
+  unverified: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
+  by: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   line: { borderTopWidth: 1, borderTopColor: Colors.border },
 });

@@ -8,7 +8,7 @@ import { forbidden, notFound } from '../lib/errors.js';
 import { allCountries, allCourseBooks } from '../services/books.js';
 import { decideAppeal, staffReply, type Restriction } from '../services/help.js';
 import { requireAuth } from '../services/sessions.js';
-import { recordAction, staffRole } from '../services/staff.js';
+import { recordAction, staffAccess, staffRole } from '../services/staff.js';
 import { adminLibraryRouter } from './admin-library.js';
 import { adminSchoolsRouter, uploadsWaiting } from './admin-schools.js';
 import { adminSettingsRouter } from './admin-settings.js';
@@ -28,8 +28,10 @@ const DAY = 86_400_000;
 const PAGE = 50;
 
 async function onlyStaff(req: Request, res: Response, next: NextFunction) {
-  const role = await staffRole(req.user!.email);
+  const { role, emailConfirmed } = await staffAccess(req);
   if (!role) throw forbidden('This account is not on the staff list');
+  // The staff list names email addresses: one that was never confirmed proves nothing about who this is.
+  if (!emailConfirmed) throw forbidden('Confirm your email address, then sign in again to use the staff dashboard', 'email-unverified');
   res.locals.staffRole = role;
   next();
 }
@@ -180,6 +182,7 @@ adminRouter.get('/admin/users/:id', async (req, res) => {
       school: true,
       grade: true,
       role: true,
+      teacherVerified: true,
       plan: true,
       authProvider: true,
       providers: true,
@@ -210,12 +213,19 @@ adminRouter.get('/admin/users/:id', async (req, res) => {
   res.json(user);
 });
 
+/**
+ * What a restricted account can be kept from: leaderboards, battles, invites (friend requests and
+ * making, joining or inviting to study rooms), sharing files, and comments (study room chat, reel
+ * comments, and a teacher's announcements and class work).
+ */
+const LIMITS = ['leaderboards', 'battles', 'invites', 'sharing', 'comments'] as const;
+
 const RestrictionBody = z.object({
   kind: z.enum(['restricted', 'suspended']),
   reason: z.string().trim().min(3).max(500),
   days: z.number().int().min(1).max(3650).optional(),
   limits: z
-    .array(z.enum(['leaderboards', 'battles', 'invites', 'sharing']))
+    .array(z.enum(LIMITS))
     .min(1)
     .optional(),
 });
@@ -233,7 +243,7 @@ adminRouter.post('/admin/users/:id/restriction', async (req, res) => {
     reason: body.reason,
     at: now,
     ...(body.days && { until: now + body.days * DAY }),
-    ...(body.kind === 'restricted' && { limits: body.limits ?? ['leaderboards', 'battles', 'invites', 'sharing'] }),
+    ...(body.kind === 'restricted' && { limits: body.limits ?? [...LIMITS] }),
   };
   await prisma.user.update({ where: { id }, data: { restriction } }).catch(() => {
     throw notFound('No such account');
@@ -249,6 +259,21 @@ adminRouter.delete('/admin/users/:id/restriction', async (req, res) => {
   });
   await audit(req, 'lifted restriction on', id);
   res.json({ ok: true });
+});
+
+/**
+ * Marks a teacher as checked by staff (or takes that back). Students see "Unverified teacher"
+ * beside the name of a teacher who isn't, and only verified teachers get the Lecturer badge on files.
+ */
+adminRouter.post('/admin/users/:id/teacher-verified', async (req, res) => {
+  const { verified } = z.object({ verified: z.boolean() }).parse(req.body);
+  const id = param(req, 'id');
+  const target = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+  if (!target) throw notFound('No such account');
+  if (target.role !== 'teacher') throw forbidden('This isn’t a teacher account');
+  await prisma.user.update({ where: { id }, data: { teacherVerified: verified } });
+  await audit(req, verified ? 'verified teacher' : 'unverified teacher', id);
+  res.json({ ok: true, teacherVerified: verified });
 });
 
 /* ---------- Support ---------- */
@@ -289,7 +314,54 @@ adminRouter.get('/admin/tickets/:id', async (req, res) => {
     },
   });
   if (!ticket) throw notFound('No such request');
-  res.json(ticket);
+  res.json({ ...ticket, reported: await reportedItem(ticket.meta) });
+});
+
+/**
+ * What a safety report is about, as it stands now, so staff can act from the ticket: a study room
+ * message (still there? hidden? how many people reported it?), or a class or announcement and the
+ * teacher behind it. Null for anything else.
+ */
+async function reportedItem(meta: unknown) {
+  const m = (meta ?? {}) as Record<string, string | undefined>;
+  if (m.type === 'room-message' && m.itemId) {
+    const msg = await prisma.studyRoomMessage.findUnique({
+      where: { id: m.itemId },
+      select: { id: true, text: true, hidden: true, reports: true, kind: true, userId: true, createdAt: true },
+    });
+    const author = msg?.userId ? await prisma.user.findUnique({ where: { id: msg.userId }, select: { id: true, email: true, name: true } }) : null;
+    return { type: 'room-message' as const, message: msg, author };
+  }
+  if ((m.type === 'class' || m.type === 'announcement') && m.classId) {
+    const c = await prisma.teachClass.findUnique({
+      where: { id: m.classId },
+      select: { id: true, name: true, teacher: { select: { id: true, email: true, name: true, teacherVerified: true } } },
+    });
+    const announcement =
+      m.type === 'announcement' && m.itemId
+        ? await prisma.classAnnouncement.findUnique({ where: { id: m.itemId }, select: { id: true, body: true, createdAt: true } })
+        : null;
+    return { type: m.type, class: c, announcement };
+  }
+  return null;
+}
+
+/** Deletes a reported study room message for everyone in the room. */
+adminRouter.delete('/admin/room-messages/:id', async (req, res) => {
+  const id = param(req, 'id');
+  const { count } = await prisma.studyRoomMessage.deleteMany({ where: { id } });
+  if (!count) throw notFound('No such message (it may already be gone)');
+  await audit(req, 'deleted room message', id);
+  res.json({ ok: true });
+});
+
+/** Deletes a reported class announcement. */
+adminRouter.delete('/admin/announcements/:id', async (req, res) => {
+  const id = param(req, 'id');
+  const { count } = await prisma.classAnnouncement.deleteMany({ where: { id } });
+  if (!count) throw notFound('No such announcement (it may already be gone)');
+  await audit(req, 'deleted class announcement', id);
+  res.json({ ok: true });
 });
 
 const Reply = z.object({ text: z.string().trim().min(1).max(4000), resolve: z.boolean().default(false) });

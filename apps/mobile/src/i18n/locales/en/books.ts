@@ -152,6 +152,7 @@ export default {
     readingSaved: 'Saved on this phone · works offline',
     readingOnline: 'Reading online',
     opening: 'Opening…',
+    cantOpen: 'This book can’t be opened here. Go back and choose it from your books.',
     buySoon: 'Available soon',
     paidNoteBuy: 'The textbooks schools use. Buy them from the shops listed under each book.',
     whereToBuy: 'Where to buy',

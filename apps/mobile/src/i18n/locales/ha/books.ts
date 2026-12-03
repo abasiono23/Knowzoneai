@@ -162,6 +162,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'An ajiye a wannan waya · yana aiki ba tare da intanet ba',
     readingOnline: 'Ana karantawa ta intanet',
     opening: 'Ana buɗewa…',
+    cantOpen: 'Ba za a iya buɗe wannan littafin a nan ba. Koma baya ka zaɓe shi daga littattafanka.',
     buySoon: 'Za a samu nan ba da daɗewa ba',
     paidNoteBuy: 'Littattafan da makarantu ke amfani da su. Saya su daga shagunan da aka nuna a ƙarƙashin kowane littafi.',
     whereToBuy: 'Inda za a saya',

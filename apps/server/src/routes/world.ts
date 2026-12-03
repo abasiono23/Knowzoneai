@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 
 import { bankLevel } from '../data/world/bank.js';
@@ -70,7 +71,20 @@ worldRouter.get('/me/friends', async (req, res) => {
   res.json(await friendsView(me(req)));
 });
 
-worldRouter.post('/me/friends', async (req, res) => {
+/**
+ * Adding a friend looks an account up by its code or username, so it is also a way to test which
+ * usernames exist. 20 tries in 10 minutes for one account and 60 for one connection, and 40 requests
+ * a day for one account.
+ */
+const test = () => process.env.NODE_ENV === 'test';
+const slowDown = { error: 'Too many tries. Please wait a few minutes and try again.', reason: 'rate-limited' };
+const friendLimiter = [
+  rateLimit({ windowMs: 10 * 60_000, limit: 60, skip: test, message: slowDown }),
+  rateLimit({ windowMs: 10 * 60_000, limit: 20, keyGenerator: (req) => req.userId ?? 'anon', skip: test, message: slowDown }),
+  rateLimit({ windowMs: 24 * 60 * 60_000, limit: 40, keyGenerator: (req) => req.userId ?? 'anon', skip: test, message: slowDown }),
+];
+
+worldRouter.post('/me/friends', ...friendLimiter, async (req, res) => {
   const { code } = z.object({ code: z.string().trim().min(3).max(40) }).parse(req.body);
   const result = await addFriend(me(req), code);
   res.status(result.status === 'pending' ? 201 : 200).json({ ...result, ...(await friendsView(me(req))) });

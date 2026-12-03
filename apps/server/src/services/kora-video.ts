@@ -41,6 +41,13 @@ import { vultrLogModel } from './vultr.js';
 
 export const koraVideosOn = () => !!config.VULTR_INFERENCE_API_KEY;
 
+/** The video was deleted (or ended some other way) while it was being made: the job stops, and there is nothing to refund. */
+export class VideoCancelled extends Error {
+  constructor() {
+    super('The video was deleted while it was being made');
+  }
+}
+
 /** The most one lesson may spend at Vultr before it is stopped (a five-minute one costs about a quarter of this). */
 const CAP_USD = 0.75;
 /** As much of the student's notes as the writer and the reviewer read. */
@@ -137,7 +144,10 @@ export type KoraVideoInput = {
   language: LanguageId;
   /** The subjects a lesson can be filed under. */
   subjects: string[];
-  /** Told as each step starts: 0 script, 1 board, 2 voice, 3 pictures and timing, 4 building. */
+  /**
+   * Told as each step starts: 0 script, 1 board, 2 voice, 3 pictures and timing, 4 building. It throws
+   * VideoCancelled when the video is no longer being made, which stops the lesson before the step's cost.
+   */
   onStage: (stage: number) => Promise<unknown>;
   /**
    * For a video that opens with a moving clip: makes it (or finds the one it has), given what its picture
@@ -165,13 +175,33 @@ export type KoraVideoResult = {
  * Vultr key; any other failure is the caller's to turn into a failed video with its credits returned.
  */
 export async function makeKoraVideo(input: KoraVideoInput): Promise<KoraVideoResult> {
+  // Deleting the video is how making it is cancelled. Every paid call first looks at `gone` (run.budget
+  // below), which is kept fresh here: asked of the database every second while the lesson is made, and
+  // again after every paid call. Each step and the moving clip ask the database themselves (onStage, clip).
+  const watch = { gone: false };
+  const look = () =>
+    prisma.video
+      .findFirst({ where: { id: input.videoId, status: 'generating' }, select: { id: true } })
+      .then((v) => {
+        if (!v) watch.gone = true;
+      })
+      .catch(() => {});
+  const timer = setInterval(look, 1000);
+  timer.unref();
+  try {
+    return await makeLesson(input, watch, look);
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+async function makeLesson(input: KoraVideoInput, watch: { gone: boolean }, look: () => Promise<void>): Promise<KoraVideoResult> {
   const key = config.VULTR_INFERENCE_API_KEY;
   if (!key) throw new AppError(503, 'Lessons with Kora aren’t set up on this server yet', 'not-configured');
   const { videoId, userId } = input;
 
   let spent = 0;
   let stage = 0;
-  let gone = false;
   let lastBeat = Date.now();
   let speechSeconds = 0;
   const setStage = async (n: number) => {
@@ -190,7 +220,8 @@ export async function makeKoraVideo(input: KoraVideoInput): Promise<KoraVideoRes
     lenientAlign: true,
     gate: speechGate,
     budget(next) {
-      if (gone) throw new Error('The video was deleted while it was being made');
+      // Checked before every paid call: a deleted video costs nothing more.
+      if (watch.gone) throw new VideoCancelled();
       if (spent + next > CAP_USD) throw new Error(`Lesson stopped at its spending cap ($${spent.toFixed(2)})`);
     },
     spend(what, model, cost, note, tokens) {
@@ -201,12 +232,12 @@ export async function makeKoraVideo(input: KoraVideoInput): Promise<KoraVideoRes
       if (Date.now() - lastBeat > 20_000) {
         lastBeat = Date.now();
         prisma.video
-          .updateMany({ where: { id: videoId }, data: { stage } })
+          .updateMany({ where: { id: videoId, status: 'generating' }, data: { stage } })
           .then((r) => {
-            if (!r.count) gone = true;
+            if (!r.count) watch.gone = true;
           })
           .catch(() => {});
-      }
+      } else void look();
     },
     log: (message) => console.log(`Kora video ${videoId}:${message}`),
   };

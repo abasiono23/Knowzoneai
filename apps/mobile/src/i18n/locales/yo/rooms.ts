@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Tún gbìyànjú',
   create: 'Ṣẹ̀dá yàrá',
   joinCode: 'Wọlé pẹ̀lú kóòdù',
-  codePlaceholder: 'Kóòdù yàrá, bí KZ-7F3Q',
+  codePlaceholder: 'Kóòdù yàrá, àpẹẹrẹ KZ-7F3QW2HB',
   join: 'Wọlé',
   invites: 'ÌPÈ',
   invitedBy: '{{name}} pè ọ́',
@@ -79,6 +79,26 @@ const rooms: Translation<typeof en> = {
   open: 'Ṣí i',
   report: 'Fi ẹjọ́ ọ̀rọ̀ yìí sùn',
   reported: 'A ti fi ẹjọ́ sùn',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Gba kóòdù tuntun',
+  newCodeHint: 'Kóòdù àtijọ́ yóò dẹ́kun iṣẹ́. Àwọn tó ti wà nínú yàrá yóò dúró.',
+  newCodeTitle: 'Ṣé kí o gba kóòdù tuntun fún yàrá?',
+  newCodeBody:
+    'Kóòdù àtijọ́ yóò dẹ́kun iṣẹ́ lẹ́sẹ̀kẹsẹ̀. Àwọn tó ti wà nínú yàrá yóò dúró. Pín kóòdù tuntun náà pẹ̀lú ẹnikẹ́ni tí o fẹ́ kí ó darapọ̀.',
+  reportPerson: 'Fi ẹjọ́ ẹni yìí sùn',
+  block: 'Dínà',
+  blockTitle: 'Ṣé kí o dínà {{name}}?',
+  blockBody:
+    'Ẹ kò ní rí ọ̀rọ̀ ara yín mọ́, kò sì ní lè darapọ̀ mọ́ yàrá tí o ń darí tàbí fi ọ́ kún àwọn ọ̀rẹ́ rẹ̀. A kò ní sọ fún un.',
+  blocked: 'A ti dínà',
+  crisis: {
+    title: 'Ìwọ nìkan kọ́',
+    body:
+      'Ó dà bíi pé o ń la nǹkan tó le gan-an kọjá, o sì yẹ fún ìrànlọ́wọ́. Jọ̀ọ́ bá àgbàlagbà kan tí o fọkàn tán sọ̀rọ̀ lónìí: òbí rẹ, olùkọ́ kan tàbí olùgbani-nímọ̀ràn ilé-ẹ̀kọ́ rẹ.',
+    help:
+      'Ní Nàìjíríà, pe Mentally Aware Nigeria Initiative (MANI) lórí 0809 111 6264 tàbí 0811 168 0686. Níbikíbi lágbàáyé, findahelpline.com ń fi àwọn ìlà ìrànlọ́wọ́ ọ̀fẹ́ tó wà nítòsí rẹ hàn. Bí o bá wà nínú ewu báyìí, pe nọ́ńbà pàjáwìrì orílẹ̀-èdè rẹ (112 ní Nàìjíríà).',
+    close: 'Ó dáa',
+  },
   system: {
     created: '{{name}} ṣẹ̀dá yàrá náà',
     joined: '{{name}} wọlé',

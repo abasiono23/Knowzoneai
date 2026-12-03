@@ -153,6 +153,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Choose password wey strong pass: at least 8 characters wey get letters and numbers',
     'bad-code': 'That code no correct or e don expire. Check your email or ask for new one.',
     'rate-limited': 'You don try too many times. Abeg wait small minutes come try again.',
+    'rerecord-limit': 'You don record plenty lines again for this video today. Try again tomorrow, or make the video again.',
     'bad-email': 'Put correct email address',
     'signup-disabled': 'We don pause new sign-ups for now. Abeg try again later.',
     'same-password': 'Choose password wey you never use before',
@@ -167,6 +168,16 @@ const common: Translation<typeof en> = {
     suspended: 'Dem don suspend your account',
     'signed-out': 'Abeg sign in again',
     invalid: 'Some details no correct. Abeg check am come try again.',
+    crisis:
+      'E be like say you dey pass through something wey hard well well, and you deserve help. Abeg talk to one adult wey you trust today: your papa or mama, teacher or your school counsellor. For Nigeria, call Mentally Aware Nigeria Initiative (MANI) for 0809 111 6264 or 0811 168 0686. Anywhere for the world, findahelpline.com dey show free helplines wey near you. If you dey for danger now now, call your country emergency number (112 for Nigeria).',
+    'contact-info': 'Abeg no put phone number, email address, @name or link.',
+    reserved: 'You no fit use that name. Abeg choose another one.',
+    blocked: 'You no fit post this one. Abeg dey kind.',
+    restricted: 'We don off this one for your account for now.',
+    'pending-limit':
+      'You get plenty friend requests wey still dey wait for answer. Cancel some before you send more.',
+    'answers-shown': 'Dem don show the answers, so you no fit do this quiz again.',
+    'moderation-unavailable': 'We no fit check this one now. Abeg try again small time.',
     unknown: 'Something no work well. Abeg try am again.',
   },
 };

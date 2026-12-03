@@ -300,6 +300,8 @@ const help: Translation<typeof en> = {
       other: 'Another thing',
     },
     titleFor: {
+      class: 'Report class',
+      announcement: 'Report notice',
       player: 'Report player',
       video: 'Report video',
       'tutor-answer': 'Report answer',
@@ -866,6 +868,7 @@ const help: Translation<typeof en> = {
       battles: 'Start quiz battles with friends',
       invites: 'Send invites and referral links',
       sharing: 'Share videos and study packs',
+      comments: 'Chat, comment and post for classes',
     },
     stillWorks: 'Lessons, the AI tutor, study packs and your progress dey work as normal',
     canStillDo: 'WETIN YOU FIT STILL DO',

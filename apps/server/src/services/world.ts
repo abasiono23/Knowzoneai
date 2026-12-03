@@ -68,20 +68,29 @@ export async function nextQuestItem(userId: string) {
 
 // ─── How other learners see you ───────────────────────────────────────────────
 
-type Viewer = Pick<User, 'id' | 'school'>;
-type Target = Pick<User, 'id' | 'name' | 'school' | 'settings' | 'streak'> & { worldProfile?: { avatar: unknown; anonymous?: boolean } | null };
+type Viewer = Pick<User, 'id'>;
+type Target = Pick<User, 'id' | 'name' | 'settings' | 'streak'> & { worldProfile?: { avatar: unknown; anonymous?: boolean } | null };
 
-const sameSchool = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+/**
+ * Whether the viewer may see this learner's name and avatar: always for themselves and their
+ * friends, and for anyone when the learner's profile is set to "everyone" and they aren't anonymous.
+ *
+ * The "my school" setting counts the same as "friends only". A school is free text on the profile,
+ * so anyone could type a school's name to see the names of the children who go there; until schools
+ * are verified, sharing a school name opens nothing.
+ */
+export function visibleTo(viewer: Viewer, t: Target, friend = false) {
+  if (viewer.id === t.id || friend) return true;
+  return !t.worldProfile?.anonymous && settingsOf(t as User).privacy.profileVisibility === 'everyone';
+}
 
 /**
  * Another learner as the viewer may see them. Their name ("Tobi A.") and avatar show when their
- * privacy setting allows it: everyone, their school, or their friends. Otherwise they're "a learner".
+ * privacy setting allows it (see `visibleTo`). Otherwise they're "a learner".
  */
 export function playerView(viewer: Viewer, t: Target, extra: { friend?: boolean; xp?: number } = {}) {
-  const visibility = settingsOf(t as User).privacy.profileVisibility;
   const me = viewer.id === t.id;
-  const visible =
-    me || extra.friend || (!t.worldProfile?.anonymous && (visibility === 'everyone' || (visibility === 'school' && sameSchool(viewer.school, t.school))));
+  const visible = visibleTo(viewer, t, extra.friend);
   const [first, last] = t.name.trim().split(/\s+/);
   return {
     id: t.id,

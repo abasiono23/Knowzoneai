@@ -302,6 +302,8 @@ const help: Translation<typeof en> = {
       other: 'شيء آخر',
     },
     titleFor: {
+      class: 'الإبلاغ عن فصل',
+      announcement: 'الإبلاغ عن إعلان',
       player: 'الإبلاغ عن لاعب',
       video: 'الإبلاغ عن فيديو',
       'tutor-answer': 'الإبلاغ عن إجابة',
@@ -861,6 +863,7 @@ const help: Translation<typeof en> = {
       battles: 'بدء معارك أسئلة مع الأصدقاء',
       invites: 'إرسال الدعوات وروابط الإحالة',
       sharing: 'مشاركة الفيديوهات والحزم الدراسية',
+      comments: 'المحادثة والتعليق والنشر في الفصول',
     },
     stillWorks: 'الدروس والمدرّس الذكي والحزم الدراسية وتقدّمك، كلها تعمل كالمعتاد',
     canStillDo: 'ما لا يزال بإمكانك فعله',

@@ -305,6 +305,8 @@ const help: Translation<typeof en> = {
       other: 'Otra cosa',
     },
     titleFor: {
+      class: 'Denunciar clase',
+      announcement: 'Denunciar aviso',
       player: 'Denunciar jugador',
       video: 'Denunciar video',
       'tutor-answer': 'Denunciar respuesta',
@@ -872,6 +874,7 @@ const help: Translation<typeof en> = {
       battles: 'Empezar batallas de quiz con amigos',
       invites: 'Enviar invitaciones ni enlaces de invitación',
       sharing: 'Compartir videos ni paquetes de estudio',
+      comments: 'Chatear, comentar y publicar en clases',
     },
     stillWorks: 'Las lecciones, el tutor de IA, los paquetes de estudio y tu progreso funcionan con normalidad',
     canStillDo: 'LO QUE SÍ PUEDES HACER',

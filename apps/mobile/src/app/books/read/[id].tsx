@@ -9,29 +9,44 @@ import { BookView } from '@/components/books/book-view';
 import { Text } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { useFlipStyle } from '@/i18n/provider';
+import { booksApi, readerAllows } from '@/lib/books';
 import { rememberPage, savedBook, savedUri } from '@/lib/reader';
+
+type Source = { uri: string; local: boolean; title: string; hosts: string[] };
 
 /**
  * Reading a free book inside Knowzone: the saved copy when there is one (works offline), otherwise
  * the book's online reader. Saved PDFs open on the page the reader was last on.
+ *
+ * The screen is opened with a book's id and nothing else. Where the book is read comes from the server's
+ * book lists (never from the link that opened this screen), and only an https address on one of the sites
+ * books are read on is shown: a link made to look like a book can't put another site inside the app.
  */
 export default function ReadBook() {
   const { t } = useTranslation('books');
   const flip = useFlipStyle();
-  const { id, title, readUrl } = useLocalSearchParams<{ id: string; title: string; readUrl?: string }>();
-  const [source, setSource] = useState<{ uri: string; local: boolean } | null>(null);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [source, setSource] = useState<Source | null>(null);
+  const [refused, setRefused] = useState(false);
 
   useEffect(() => {
     let live = true;
-    void savedBook(id).then(async (s) => {
+    void (async () => {
+      const saved = await savedBook(id).catch(() => null);
+      if (saved) {
+        const uri = await savedUri(saved);
+        if (live) setSource({ uri, local: true, title: saved.title, hosts: [] });
+        return;
+      }
+      const { book, hosts } = await booksApi.reader(id);
       if (!live) return;
-      if (s) setSource({ uri: await savedUri(s), local: true });
-      else if (readUrl) setSource({ uri: readUrl, local: false });
-    });
+      if (readerAllows(book.readUrl, hosts)) setSource({ uri: book.readUrl, local: false, title: book.title, hosts });
+      else setRefused(true);
+    })().catch(() => live && setRefused(true));
     return () => {
       live = false;
     };
-  }, [id, readUrl]);
+  }, [id]);
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
@@ -46,7 +61,7 @@ export default function ReadBook() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text variant="bodyStrong" numberOfLines={1}>
-            {title}
+            {source?.title ?? ''}
           </Text>
           {source && (
             <Text variant="small" color={source.local ? Colors.success : Colors.textSecondary} style={{ fontSize: 12 }}>
@@ -56,11 +71,11 @@ export default function ReadBook() {
         </View>
       </SafeAreaView>
       {source ? (
-        <BookView uri={source.uri} local={source.local} onPage={(page) => void rememberPage(id, page)} />
+        <BookView uri={source.uri} local={source.local} hosts={source.hosts} onPage={(page) => void rememberPage(id, page)} />
       ) : (
         <View style={styles.center}>
-          <Text variant="small" color={Colors.textSecondary}>
-            {t('shelf.opening')}
+          <Text variant="small" color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+            {refused ? t('shelf.cantOpen') : t('shelf.opening')}
           </Text>
         </View>
       )}
@@ -87,5 +102,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.surfaceRaised,
   },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
 });

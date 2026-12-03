@@ -161,6 +161,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'Kimehifadhiwa kwenye simu hii · kinafanya kazi bila intaneti',
     readingOnline: 'Unasoma mtandaoni',
     opening: 'Inafunguka…',
+    cantOpen: 'Kitabu hiki hakiwezi kufunguliwa hapa. Rudi nyuma ukichague kwenye vitabu vyako.',
     buySoon: 'Vitapatikana hivi karibuni',
     paidNoteBuy: 'Vitabu vya kiada ambavyo shule hutumia. Vinunue kwenye maduka yaliyoonyeshwa chini ya kila kitabu.',
     whereToBuy: 'Mahali pa kununua',

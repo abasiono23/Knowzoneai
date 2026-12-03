@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Intentar de nuevo',
   create: 'Crear una sala',
   joinCode: 'Unirse con un código',
-  codePlaceholder: 'Código de sala, p. ej. KZ-7F3Q',
+  codePlaceholder: 'Código de sala, p. ej. KZ-7F3QW2HB',
   join: 'Unirse',
   invites: 'INVITACIONES',
   invitedBy: '{{name}} te invitó',
@@ -83,6 +83,26 @@ const rooms: Translation<typeof en> = {
   open: 'Abrir',
   report: 'Denunciar este mensaje',
   reported: 'Denunciado',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Obtener un código nuevo',
+  newCodeHint: 'El código anterior deja de funcionar. Quienes ya están en la sala se quedan.',
+  newCodeTitle: '¿Obtener un código nuevo para la sala?',
+  newCodeBody:
+    'El código anterior deja de funcionar enseguida. Quienes ya están en la sala se quedan. Comparte el código nuevo con quien quieras que se una.',
+  reportPerson: 'Denunciar a esta persona',
+  block: 'Bloquear',
+  blockTitle: '¿Bloquear a {{name}}?',
+  blockBody:
+    'No verán los mensajes del otro, y esa persona no podrá unirse a tus salas ni añadirte como amigo. No se le avisa.',
+  blocked: 'Bloqueado',
+  crisis: {
+    title: 'No estás solo',
+    body:
+      'Parece que estás pasando por algo muy difícil, y mereces ayuda. Habla hoy con un adulto de confianza: tu madre o tu padre, un profesor o el orientador de tu escuela.',
+    help:
+      'En Nigeria, llama a Mentally Aware Nigeria Initiative (MANI) al 0809 111 6264 o al 0811 168 0686. En cualquier país, findahelpline.com muestra líneas de ayuda gratuitas cerca de ti. Si estás en peligro ahora mismo, llama al número de emergencias de tu país (112 en Nigeria).',
+    close: 'Aceptar',
+  },
   system: {
     created: '{{name}} creó la sala',
     joined: '{{name}} se unió',

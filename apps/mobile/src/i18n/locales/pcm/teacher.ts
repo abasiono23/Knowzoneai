@@ -343,6 +343,11 @@ const teacher: Translation<typeof en> = {
     finished: 'Finished',
     classes: 'Classes',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Teacher wey we never verify',
+    unverifiedTeacherHint:
+      'Knowzone never check say this person na teacher. No ever share your phone number, address or other personal details, and tell one adult wey you trust if anything no feel right.',
+    reportClass: 'Report this class',
+    reportAnnouncement: 'Report this notice',
     pending_one: '{{count}} to do',
     pending_other: '{{count}} to do',
     scored: '{{score}}/{{total}}',

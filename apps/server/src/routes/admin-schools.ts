@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { conflict, notFound } from '../lib/errors.js';
-import { uploadSelect } from '../services/school-uploads.js';
+import { uploadSelect, uploadUrl } from '../services/school-uploads.js';
 import { schoolCard } from '../services/schools.js';
 import { recordAction } from '../services/staff.js';
 
@@ -53,7 +53,8 @@ adminSchoolsRouter.get('/admin/school-uploads', async (req, res) => {
     items: rows.map(({ token, sha256: _hash, reportList, ...u }) => ({
       ...u,
       schoolName: schoolCard(u.schoolId)?.short ?? u.schoolId,
-      url: u.status === 'removed' ? null : `${base}/schools/uploads/files/${token}`,
+      // Held files open only for their uploader and for staff: this link is signed for the next hour.
+      url: uploadUrl({ token, status: u.status }, base, true),
       reportList: reportList.map((r) => ({ reason: r.reason, details: r.details, at: r.createdAt, by: r.user.email })),
     })),
     total,

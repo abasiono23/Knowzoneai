@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Jaribu tena',
   create: 'Unda chumba',
   joinCode: 'Jiunge kwa msimbo',
-  codePlaceholder: 'Msimbo wa chumba, mf. KZ-7F3Q',
+  codePlaceholder: 'Msimbo wa chumba, k.m. KZ-7F3QW2HB',
   join: 'Jiunge',
   invites: 'MIALIKO',
   invitedBy: '{{name}} amekualika',
@@ -79,6 +79,26 @@ const rooms: Translation<typeof en> = {
   open: 'Fungua',
   report: 'Ripoti ujumbe huu',
   reported: 'Imeripotiwa',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Pata msimbo mpya',
+  newCodeHint: 'Msimbo wa zamani utaacha kufanya kazi. Walio chumbani tayari wanabaki.',
+  newCodeTitle: 'Upate msimbo mpya wa chumba?',
+  newCodeBody:
+    'Msimbo wa zamani utaacha kufanya kazi mara moja. Walio chumbani tayari wanabaki. Shiriki msimbo mpya na yeyote unayetaka ajiunge.',
+  reportPerson: 'Ripoti mtu huyu',
+  block: 'Zuia',
+  blockTitle: 'Umzuie {{name}}?',
+  blockBody:
+    'Hamtaona ujumbe wa kila mmoja, na hataweza kujiunga na vyumba unavyoongoza wala kukuongeza kama rafiki. Hataarifiwa.',
+  blocked: 'Amezuiwa',
+  crisis: {
+    title: 'Hauko peke yako',
+    body:
+      'Inaonekana unapitia jambo gumu sana, na unastahili msaada. Tafadhali zungumza leo na mtu mzima unayemwamini: mzazi, mwalimu au mshauri wa shule yako.',
+    help:
+      'Nchini Nigeria, piga simu Mentally Aware Nigeria Initiative (MANI) kwa 0809 111 6264 au 0811 168 0686. Popote duniani, findahelpline.com inaonyesha namba za msaada za bure zilizo karibu nawe. Ukiwa hatarini sasa hivi, piga namba ya dharura ya nchi yako (112 nchini Nigeria).',
+    close: 'Sawa',
+  },
   system: {
     created: '{{name}} ameunda chumba',
     joined: '{{name}} amejiunga',

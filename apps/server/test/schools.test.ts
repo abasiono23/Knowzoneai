@@ -3,16 +3,24 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'v
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
 import { useCourseBooks } from '../src/services/books.js';
-import { fileType } from '../src/services/school-uploads.js';
+import { fileType, heldAccess, validHeldAccess } from '../src/services/school-uploads.js';
 import { materialFor, SchoolSchema, useSchools, type School, type SchoolNotes } from '../src/services/schools.js';
 import { useSubjectVideos } from '../src/services/subject-videos.js';
 import { http, signIn } from './helpers.js';
 
-// Moderation: anything containing "nasty" is flagged.
+// Moderation: anything containing "nasty" is flagged, and so is the picture BAD_JPEG. `down` makes it fail.
+const moderation = vi.hoisted(() => ({ down: false, inputs: [] as unknown[] }));
 vi.mock('../src/services/ai.js', async (original) => ({
   ...(await original<typeof import('../src/services/ai.js')>()),
   openaiClient: () => ({
-    moderations: { create: async ({ input }: { input: string }) => ({ results: [{ flagged: /nasty/i.test(input) }] }) },
+    moderations: {
+      create: async ({ input }: { input: unknown }) => {
+        if (moderation.down) throw new Error('moderation is down');
+        moderation.inputs.push(input);
+        const sent = JSON.stringify(input);
+        return { results: [{ flagged: /nasty/i.test(sent) || sent.includes(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x0b, 0xad, 0xff, 0xd9]).toString('base64')) }] };
+      },
+    },
   }),
 }));
 
@@ -153,6 +161,20 @@ function makePdf(lines: string[]) {
   return Buffer.from(out, 'latin1');
 }
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9]);
+/** The picture the fake safety check flags. */
+const BAD_JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x0b, 0xad, 0xff, 0xd9]);
+/** A page of ordinary notes: enough text for the automatic check to have really read the file. */
+const PAGE = [
+  'A computer takes in data, works on it by following stored instructions and gives out information.',
+  'Its main parts are the processor, the memory, storage, and the devices for input and output.',
+  'Software is the set of instructions; hardware is the machine that carries them out.',
+];
+const notesPdf = (lines: string[]) => makePdf([...lines, ...PAGE]);
+const fetchFile = (url: string, token?: string) => {
+  const u = new URL(url);
+  const r = http().get(u.pathname + u.search);
+  return token ? r.set('Authorization', `Bearer ${token}`) : r;
+};
 
 type Fields = { title?: string; kind?: string; rights?: string };
 const share = (token: string | null, code: string, file: Buffer, filename: string, fields: Fields = {}) => {
@@ -388,7 +410,7 @@ describe('Uploads by students and lecturers', () => {
   });
 
   it('takes a file with a title, a type and the rights box ticked, from signed-in people only', async () => {
-    const pdf = makePdf(['CIT101 week one', 'What a computer is']);
+    const pdf = notesPdf(['CIT101 week one', 'What a computer is']);
     await share(null, 'CIT101', pdf, 'week1.pdf').expect(401);
     const amara = await signIn({ email: 'amara@schools.example' });
 
@@ -510,7 +532,7 @@ describe('Uploads by students and lecturers', () => {
 
   it('lets anyone signed in report an upload: it joins the staff queue, and several reports take it down', async () => {
     const amara = await signIn({ email: 'amara@schools.example' });
-    const upload = (await share(amara.token, 'CIT101', makePdf(['My own notes']), 'mine.pdf').expect(201)).body.upload;
+    const upload = (await share(amara.token, 'CIT101', notesPdf(['My own notes']), 'mine.pdf').expect(201)).body.upload;
     const report = (who: Awaited<ReturnType<typeof signIn>>, body: object = { reason: 'copyright', details: 'From a textbook' }) =>
       who.as.post(`/schools/uploads/${upload.id}/report`, body);
 
@@ -547,5 +569,100 @@ describe('Uploads by students and lecturers', () => {
     // An account that's deleted takes its uploads with it.
     await prisma.user.delete({ where: { id: amara.sub } });
     expect(await prisma.schoolUpload.count()).toBe(0);
+  });
+
+  it('looks at pictures before they go live', async () => {
+    const amara = await signIn({ email: 'amara@schools.example' });
+    moderation.inputs.length = 0;
+    const fine = (await share(amara.token, 'CIT101', JPEG, 'page.jpg', { title: 'Past questions 2024' }).expect(201)).body.upload;
+    expect(fine.status).toBe('live');
+    // The picture itself went to the safety check, with its title.
+    expect(moderation.inputs).toEqual([
+      [
+        { type: 'text', text: 'Past questions 2024' },
+        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${JPEG.toString('base64')}` } },
+      ],
+    ]);
+    const bad = (await share(amara.token, 'CIT101', BAD_JPEG, 'bad.jpg', { title: 'Lecture slide' }).expect(201)).body.upload;
+    expect(bad).toMatchObject({ status: 'held', heldFor: 'safety' });
+    const badTitle = (await share(amara.token, 'CIT101', Buffer.concat([JPEG, Buffer.from([1])]), 't.jpg', { title: 'Nasty picture' }).expect(201)).body.upload;
+    expect(badTitle).toMatchObject({ status: 'held', heldFor: 'safety' });
+    expect((await uploadsOf()).map((u) => u.id)).toEqual([fine.id]);
+  });
+
+  it('holds for staff what the check can’t read, and everything while the check is down', async () => {
+    const amara = await signIn({ email: 'amara@schools.example' });
+    const held = { status: 'held', heldFor: 'unchecked' };
+    // A scanned PDF (no text), an old Word file, PowerPoints old and new: nothing reads them.
+    expect((await share(amara.token, 'CIT101', makePdf([]), 'scan.pdf').expect(201)).body.upload).toMatchObject(held);
+    expect((await share(amara.token, 'CIT101', makePdf(['p. 1']), 'almost-empty.pdf').expect(201)).body.upload).toMatchObject(held);
+    const ole = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 1, 2, 3]);
+    expect((await share(amara.token, 'CIT101', ole, 'old.doc').expect(201)).body.upload).toMatchObject(held);
+    expect((await share(amara.token, 'CIT101', Buffer.concat([ole, Buffer.from([9])]), 'slides.ppt').expect(201)).body.upload).toMatchObject(held);
+    const pptx = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('ppt/slides/slide1.xml')]);
+    expect((await share(amara.token, 'CIT101', pptx, 'slides.pptx').expect(201)).body.upload).toMatchObject(held);
+    // A Word file that isn't a readable zip (or is a zip bomb) is never unpacked: held, unread.
+    const docx = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('word/document.xml')]);
+    expect((await share(amara.token, 'CIT101', docx, 'notes.docx').expect(201)).body.upload).toMatchObject(held);
+
+    // The safety check is down: a file that would have passed waits for staff instead of going live.
+    moderation.down = true;
+    onTestFinished(() => void (moderation.down = false));
+    expect((await share(amara.token, 'CIT101', notesPdf(['Good notes']), 'good.pdf').expect(201)).body.upload).toMatchObject(held);
+    expect((await share(amara.token, 'CIT101', JPEG, 'page.jpg').expect(201)).body.upload).toMatchObject(held);
+    moderation.down = false;
+
+    expect(await uploadsOf()).toEqual([]);
+    const boss = await signIn({ email: ADMIN });
+    expect((await boss.as.get('/admin/school-uploads').expect(200)).body.total).toBe(8);
+  });
+
+  it('opens a held file only for the person who shared it and for staff', async () => {
+    const amara = await signIn({ email: 'amara@schools.example' });
+    const bola = await signIn({ email: 'bola@schools.example' });
+    const boss = await signIn({ email: ADMIN });
+    const pdf = notesPdf(['Something nasty inside']);
+    const made = (await share(amara.token, 'CIT101', pdf, 'held.pdf').expect(201)).body.upload;
+    expect(made).toMatchObject({ status: 'held', heldFor: 'safety' });
+    const row = await prisma.schoolUpload.findUniqueOrThrow({ where: { id: made.id } });
+    const bare = `http://x/schools/uploads/files/${row.token}`;
+
+    // The link by itself opens nothing: not signed out, not for another learner.
+    await fetchFile(bare).expect(404);
+    await fetchFile(bare, bola.token).expect(404);
+    // Nobody else is even given a link; the uploader's own carries a signature that opens it in a browser tab.
+    expect(await uploadsOf(bola.as)).toEqual([]);
+    expect(made.url).toMatch(/\?e=\d+&k=[\w-]+$/);
+    const mine = (await uploadsOf(amara.as))[0]!;
+    const opened = await fetchFile(mine.url!).expect(200);
+    expect(opened.headers['content-type']).toBe('application/pdf');
+    expect(opened.headers['cache-control']).toBe('private, no-store');
+    // Their sign-in opens it too, and so does a staff member's.
+    await fetchFile(bare, amara.token).expect(200);
+    await fetchFile(bare, boss.token).expect(200);
+    // Staff get a signed link in the queue.
+    const queue = (await boss.as.get('/admin/school-uploads').expect(200)).body;
+    await fetchFile(queue.items[0].url).expect(200);
+
+    // A signature is for one file and one hour: changed, borrowed or expired, it opens nothing.
+    const { e, k } = Object.fromEntries(new URL(mine.url!).searchParams) as { e: string; k: string };
+    await fetchFile(`${bare}?e=${e}&k=${k.slice(0, -2)}xx`).expect(404);
+    await fetchFile(`${bare}?e=${Number(e) + 1}&k=${k}`).expect(404);
+    const other = (await share(amara.token, 'CIT101', notesPdf(['Another nasty file']), 'held2.pdf').expect(201)).body.upload;
+    const otherRow = await prisma.schoolUpload.findUniqueOrThrow({ where: { id: other.id } });
+    await fetchFile(`http://x/schools/uploads/files/${otherRow.token}?e=${e}&k=${k}`).expect(404);
+    const now = Date.now();
+    const old = new URLSearchParams(heldAccess(row.token, now - 2 * 3_600_000));
+    expect(validHeldAccess(row.token, old.get('e'), old.get('k'), now)).toBe(false);
+    const fresh = new URLSearchParams(heldAccess(row.token, now));
+    expect(validHeldAccess(row.token, fresh.get('e'), fresh.get('k'), now)).toBe(true);
+    expect(validHeldAccess(row.token, String(now + 10 * 3_600_000), fresh.get('k'), now)).toBe(false);
+    expect(validHeldAccess(row.token, fresh.get('e'), undefined, now)).toBe(false);
+
+    // Approved: it's an ordinary link again, for everyone.
+    await boss.as.post(`/admin/school-uploads/${made.id}`, { action: 'approve' }).expect(200);
+    const live = (await uploadsOf()).find((u) => u.id === made.id)!;
+    expect(live.url).not.toContain('?');
+    await fetchFile(live.url!).expect(200);
   });
 });

@@ -153,6 +153,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Chagua nenosiri imara zaidi: angalau herufi 8 zenye herufi na namba',
     'bad-code': 'Msimbo huo si sahihi au muda wake umeisha. Angalia barua pepe yako au omba mpya.',
     'rate-limited': 'Majaribio mengi mno. Tafadhali subiri dakika chache kisha ujaribu tena.',
+    'rerecord-limit': 'Umerekodi upya mistari mingi ya video hii leo. Jaribu tena kesho, au tengeneza video upya.',
     'bad-email': 'Weka barua pepe halali',
     'signup-disabled': 'Usajili mpya umesitishwa kwa sasa. Tafadhali jaribu tena baadaye.',
     'same-password': 'Chagua nenosiri ambalo hujawahi kulitumia',
@@ -167,6 +168,16 @@ const common: Translation<typeof en> = {
     suspended: 'Akaunti yako imesimamishwa',
     'signed-out': 'Tafadhali ingia tena',
     invalid: 'Baadhi ya taarifa si sahihi. Tafadhali kagua kisha ujaribu tena.',
+    crisis:
+      'Inaonekana unapitia jambo gumu sana, na unastahili msaada. Tafadhali zungumza leo na mtu mzima unayemwamini: mzazi, mwalimu au mshauri wa shule yako. Nchini Nigeria, piga simu Mentally Aware Nigeria Initiative (MANI) kwa 0809 111 6264 au 0811 168 0686. Popote duniani, findahelpline.com inaonyesha namba za msaada za bure zilizo karibu nawe. Ukiwa hatarini sasa hivi, piga namba ya dharura ya nchi yako (112 nchini Nigeria).',
+    'contact-info': 'Tafadhali usiweke namba za simu, anwani za barua pepe, @majina wala viungo.',
+    reserved: 'Jina hilo haliwezi kutumika. Tafadhali chagua jingine.',
+    blocked: 'Hii haiwezi kuchapishwa. Tafadhali kuwa mwema.',
+    restricted: 'Hii imezimwa kwenye akaunti yako kwa sasa.',
+    'pending-limit':
+      'Una maombi mengi ya urafiki yanayosubiri jibu. Ghairi baadhi kabla ya kutuma mengine.',
+    'answers-shown': 'Majibu yameshaonyeshwa, kwa hiyo jaribio hili haliwezi kufanywa tena.',
+    'moderation-unavailable': 'Hatuwezi kukagua hii sasa hivi. Tafadhali jaribu tena baada ya muda mfupi.',
     unknown: 'Kuna hitilafu. Tafadhali jaribu tena.',
   },
 };

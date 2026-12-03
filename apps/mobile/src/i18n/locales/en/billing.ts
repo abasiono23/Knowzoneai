@@ -613,7 +613,8 @@ const billing = {
     received: 'Request received',
     replySoon: 'Our billing team will reply by email within 2 working days.',
     reference: 'REFERENCE {{id}}',
-    refundedNote: 'Your plan has ended and you’re back on Free. Your progress, streak and credits are kept.',
+    refundedNote:
+      'Your plan has ended and you’re back on Free. Your progress and streak are kept. The AI credits that came with the plan have been taken back.',
     what: 'What do you need help with?',
     which: 'Which payment?',
     noPayments: 'We don’t see any payments on this account. If you paid with another email, mention it below.',

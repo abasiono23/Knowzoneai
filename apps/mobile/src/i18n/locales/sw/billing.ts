@@ -631,7 +631,7 @@ const billing: Translation<typeof en> = {
     replySoon: 'Timu yetu ya malipo itakujibu kwa barua pepe ndani ya siku 2 za kazi.',
     reference: 'KUMBUKUMBU {{id}}',
     refundedNote:
-      'Mpango wako umeisha na umerudi kwenye mpango wa Bure. Maendeleo, mfululizo na krediti zako zimebaki.',
+      'Mpango wako umeisha na umerudi kwenye mpango wa Bure. Maendeleo na mfululizo wako vimebaki. Krediti za AI zilizokuja na mpango zimeondolewa.',
     what: 'Unahitaji msaada wa nini?',
     which: 'Malipo yapi?',
     noPayments: 'Hatuoni malipo yoyote kwenye akaunti hii. Ikiwa ulilipa kwa barua pepe nyingine, itaje hapa chini.',

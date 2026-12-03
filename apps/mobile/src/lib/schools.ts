@@ -58,15 +58,43 @@ export type ProgrammePage = {
   courses: CourseRow[];
 };
 export type PracticeQuestion = { q: string; options: string[]; answer: number; why: string };
+/** One topic of a study guide. `explanation` and `workedExample` are Markdown. */
+export type GuideTopic = {
+  title: string;
+  explanation: string;
+  workedExample?: string | null;
+  keyTerms?: { term: string; definition: string }[];
+};
+/** A short-answer question with a model answer to compare with. */
+export type WrittenQuestion = { q: string; modelAnswer: string; why: string };
+export type ReadingKind = 'chapter' | 'book' | 'video';
+export type GuideReading = { title: string; url: string; kind: ReadingKind; by?: string; licence?: string };
+export type GuideSource = { title: string; url: string; licence: string };
 export type CourseNotes = {
+  /**
+   * `guide`: a fuller study guide, read from `topics`, `written`, `examTips`, `readings` and `sources`.
+   * `notes` (or absent, from an older server): the first shape, read from `keyTopics`.
+   */
+  format?: 'guide' | 'notes';
   summary: string;
+  /** The first shape's topics. A guide has them too (made from `topics`), but they are shown only for `notes`. */
   keyTopics: { title: string; notes: string }[];
+  topics?: GuideTopic[];
   practice: PracticeQuestion[];
+  written?: WrittenQuestion[];
+  examTips?: string[];
+  readings?: GuideReading[];
+  sources?: GuideSource[];
+  /** Set when the guide itself must carry a licence, e.g. "CC BY-SA 4.0" from a share-alike source. */
+  licence?: string | null;
   generated: string | null;
   /** True once a second model has checked the notes. */
   checked: boolean;
-  /** `title`: written from the course title alone (the school lists no outline). */
-  basis?: 'outline' | 'title';
+  /**
+   * What it was written from. `title`: the course title alone (the school lists no outline).
+   * `open`: open textbooks that match the course.
+   */
+  basis?: 'outline+open' | 'outline' | 'open' | 'title';
   language: string;
 };
 export type MatchedBook = {
@@ -233,6 +261,12 @@ export const AWARD_ICON: Record<Award, keyof typeof Ionicons.glyphMap> = {
   diploma: 'document-text',
   certificate: 'document',
   foundation: 'layers',
+};
+
+export const READING_ICON: Record<ReadingKind, keyof typeof Ionicons.glyphMap> = {
+  chapter: 'document-text',
+  book: 'book',
+  video: 'play-circle',
 };
 
 export const UPLOAD_ICON: Record<UploadKind, keyof typeof Ionicons.glyphMap> = {

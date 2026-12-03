@@ -29,7 +29,7 @@ export const helpRouter = Router();
 helpRouter.use(['/me/help', '/me/help/*rest', '/me/safety', '/me/safety/*rest', '/me/report', '/me/appeal'], requireAuth);
 
 const Topic = z.enum(['account', 'learning', 'ai', 'payments', 'technical', 'safety', 'other']);
-const ItemType = z.enum(['video', 'course', 'lesson', 'study-pack', 'tutor-answer', 'player', 'other']);
+const ItemType = z.enum(['video', 'course', 'lesson', 'study-pack', 'tutor-answer', 'player', 'class', 'announcement', 'other']);
 const Meta = z
   .record(z.string().max(40), z.string().max(2000))
   .refine((m) => Object.keys(m).length <= 30, 'Too many details')
@@ -147,12 +147,13 @@ helpRouter.post('/me/report', async (req, res) => {
   const user = me(req);
   const r = Report.parse(req.body);
   await underLimit(user.id);
+  const about = await classReport(user.id, r.type, r.id);
   const ticket = await openTicket(user, {
     kind: 'report',
     topic: 'safety',
-    subject: `Report: ${r.title || r.type}`,
+    subject: `Report: ${about?.title ?? (r.title || r.type)}`,
     message: [r.reason, r.details].filter(Boolean).join('\n\n'),
-    meta: { type: r.type, itemId: r.id, title: r.title, reason: r.reason },
+    meta: { type: r.type, itemId: r.id, title: r.title, reason: r.reason, ...about?.meta },
   });
   if (r.hide)
     await prisma.hiddenItem.upsert({
@@ -163,6 +164,29 @@ helpRouter.post('/me/report', async (req, res) => {
   if (r.block) await block(user.id, r.id, r.title);
   res.status(201).json({ ticket: toPublicTicket(ticket), safety: await safetyOf(user.id) });
 });
+
+/**
+ * A report about a class or one of its announcements, from a student in that class: what staff need
+ * to find it (the class, its teacher's account, the announcement's words as they were when reported).
+ */
+async function classReport(userId: string, type: string, id: string) {
+  if (type !== 'class' && type !== 'announcement') return null;
+  const announcement = type === 'announcement' ? await prisma.classAnnouncement.findUnique({ where: { id } }) : null;
+  const c = await prisma.teachClass.findFirst({
+    where: { id: announcement?.classId ?? id, members: { some: { userId } } },
+    select: { id: true, name: true, teacherId: true },
+  });
+  if (!c || (type === 'announcement' && !announcement)) throw notFound('Class not found');
+  return {
+    title: type === 'class' ? `class "${c.name}"` : `announcement in "${c.name}"`,
+    meta: {
+      classId: c.id,
+      className: c.name,
+      teacherId: c.teacherId,
+      ...(announcement && { text: announcement.body.slice(0, 2000), sentAt: announcement.createdAt.toISOString() }),
+    },
+  };
+}
 
 const block = (userId: string, blockedId: string, name: string) =>
   prisma.blockedUser.upsert({ where: { userId_blockedId: { userId, blockedId } }, create: { userId, blockedId, name }, update: {} });

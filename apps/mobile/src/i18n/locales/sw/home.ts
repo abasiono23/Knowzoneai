@@ -120,6 +120,8 @@ const home: Translation<typeof en> = {
     codePlaceholder: 'mf. K7M2QX',
     error: 'Imeshindikana kujiunga na darasa',
     joinedTitle: 'Umeingia!',
+    unverifiedTeacher:
+      'Mwalimu ambaye hajathibitishwa: Knowzone haijathibitisha kuwa {{teacherName}} ni mwalimu. Usishiriki kamwe namba yako ya simu, anwani yako wala taarifa nyingine binafsi.',
     joinedBody:
       'Umejiunga na {{className}} pamoja na {{teacherName}}. Kazi kutoka kwa mwalimu wako zitaonekana kwenye skrini yako ya nyumbani.',
     backHome: 'Rudi nyumbani',

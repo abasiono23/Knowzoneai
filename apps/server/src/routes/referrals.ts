@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 
 import { config } from '../config.js';
@@ -32,11 +33,25 @@ async function checkCode(code: string, user: User | undefined): Promise<{ invite
   return { inviter };
 }
 
-/** Checks a code before applying it. Works signed in or out; never reveals more than a short name. */
-referralsRouter.post('/referrals/validate', optionalAuth, async (req, res) => {
+/** Anyone can call this without signing in, so guessing codes is slowed down: 20 checks in 10 minutes per connection. */
+const validateLimiter = rateLimit({
+  windowMs: 10 * 60_000,
+  limit: 20,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { error: 'Too many tries. Please wait a few minutes and try again.', reason: 'rate-limited' },
+});
+
+/** "Amara Okeke" → "Amara": all a stranger holding a code learns about its owner. */
+const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+
+/**
+ * Checks a code before applying it. Works signed in or out, so it reveals only the inviter's first
+ * name: a code is also the learner's friend code, and a full name with it would identify a child.
+ */
+referralsRouter.post('/referrals/validate', validateLimiter, optionalAuth, async (req, res) => {
   const { code } = Code.parse(req.body);
   const result = await checkCode(code, req.user);
-  res.json('inviter' in result ? { valid: true, inviterName: shortName(result.inviter.name) } : { valid: false, reason: result.reason });
+  res.json('inviter' in result ? { valid: true, inviterName: firstNameOf(result.inviter.name) } : { valid: false, reason: result.reason });
 });
 
 /**

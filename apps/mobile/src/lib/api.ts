@@ -87,10 +87,21 @@ export type HelpTicket = {
   /** Extra details: device info for bugs, the reported item, a rating for feedback. */
   meta?: Record<string, string>;
 };
-export type ReportableType = 'video' | 'course' | 'lesson' | 'study-pack' | 'tutor-answer' | 'player' | 'other';
+export type ReportableType =
+  | 'video'
+  | 'course'
+  | 'lesson'
+  | 'study-pack'
+  | 'tutor-answer'
+  | 'player'
+  /** A teacher's class, or one announcement in it (reported by a student of the class). */
+  | 'class'
+  | 'announcement'
+  | 'other';
 export type Safety = {
   blockedUsers: { id: string; name: string; at: number }[];
-  hidden: { type: ReportableType; id: string; title: string; at: number }[];
+  /** Classes and announcements are reported, never hidden: you leave a class instead. */
+  hidden: { type: Exclude<ReportableType, 'class' | 'announcement'>; id: string; title: string; at: number }[];
 };
 
 // Knowzone World word games (English)

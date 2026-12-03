@@ -51,6 +51,9 @@ model User {
   consentAt          DateTime?
   onboardingComplete Boolean      @default(false)
   role               Role         @default(learner)
+  /// Teachers say they teach when they sign up; staff set this once they have checked. Until then
+  /// students see "Unverified teacher" beside the name.
+  teacherVerified    Boolean      @default(false)
   plan               Plan         @default(FREE)
 
   // Profile (screen 178)
@@ -148,6 +151,10 @@ model User {
   classSubmissions  AssignmentSubmission[]
   schoolUploads     SchoolUpload[]
   schoolUploadReports SchoolUploadReport[]
+  roomBans          StudyRoomBan[]
+  roomMessageReports StudyRoomMessageReport[]
+  reelCommentReports ReelCommentReport[]
+  rewardClaims      RewardClaim[]
 }
 
 /// One signed-in device, keyed by the Supabase session id in the access token. A revoked row
@@ -178,6 +185,17 @@ model CoinTransaction {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// A Knowzone World reward that has been paid: a level once, a daily quest once a day, a weekly
+/// quest once a week. The key is the reason, with the day or week for the ones that repeat.
+model RewardClaim {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  createdAt DateTime @default(now())
+
+  @@id([userId, key])
 }
 
 model Redemption {
@@ -501,6 +519,8 @@ model Material {
   shareToken  String?        @unique
   /// The credit reserved for the current generation, returned if it fails.
   creditHeld  Boolean        @default(false)
+  /// Set by the making job just before its first paid step. A pack deleted before that gets its credit back.
+  spendStarted Boolean       @default(false)
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
@@ -612,6 +632,9 @@ model Video {
   revision    Int         @default(1)
   /// AI credits held while this video is made, returned if it fails.
   creditsHeld Int         @default(0)
+  /// Set by the making job just before its first paid step. A video deleted before that gets its credits back;
+  /// one deleted after it doesn't, and the job stops before its next paid step.
+  spendStarted Boolean    @default(false)
   views       Int         @default(0)
   /// Starting likes for Originals; real likes are counted from VideoUserState.
   baseLikes   Int         @default(0)
@@ -881,8 +904,15 @@ model Payment {
   discount      Int       @default(0)
   /// NGN | USD
   currency      String    @default("NGN")
-  /// pending | paid | failed | refunded
+  /// pending | paid | failed | refunding (claimed for a refund; Flutterwave is being asked) | refunded
   status        String    @default("pending")
+  /// Why it failed: stale (nobody paid within a day; honoured if the money turns up later) | provider
+  /// (Flutterwave said it failed) | start (the payment couldn't be started).
+  failedBy      String?
+  /// AI credits this payment gave when it was paid, taken back if it is refunded. Null: paid before this was recorded.
+  creditsGranted Int?
+  /// When an automatic refund claimed this payment (status refunding). One left claimed is handed to staff.
+  refundClaimedAt DateTime?
   /// { type: card | transfer | ussd, label }
   method        Json
   /// Our reference, sent to Flutterwave as the tx_ref.
@@ -1192,11 +1222,25 @@ model ReelComment {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   text      String
+  /// Goes up once for each different learner who reports it (one row each in ReelCommentReport).
   reports   Int      @default(0)
   hidden    Boolean  @default(false)
   createdAt DateTime @default(now())
+  reported  ReelCommentReport[]
 
   @@index([reelId, createdAt])
+}
+
+/// One report per learner per comment, so one person can't hide a comment by reporting it twice.
+model ReelCommentReport {
+  commentId String
+  comment   ReelComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([commentId, userId])
+  @@index([userId, createdAt])
 }
 
 /// Study Rooms: small rooms (up to 8) where friends study together with a shared focus timer, chat
@@ -1207,9 +1251,10 @@ model StudyRoom {
   code          String             @unique
   name          String
   subject       String?
-  /// private (invite or code only) | school (listed for people at the same school)
+  /// Always "private" (invite or code only). Rooms used to be listable by school, but a school is
+  /// free text anyone can type, so that was removed; the column stays for older app versions.
   visibility    String             @default("private")
-  /// The host's school, for school rooms.
+  /// No longer used (see visibility).
   school        String?
   hostId        String
   goal          String?
@@ -1236,6 +1281,7 @@ model StudyRoom {
   history       StudyRoomSession[]
   quizzes       StudyRoomQuiz[]
   strokes       StudyRoomStroke[]
+  bans          StudyRoomBan[]
   /// Goes up when strokes are removed (undo, clear), so phones reload the whole board.
   boardVersion  Int                @default(0)
 
@@ -1261,6 +1307,30 @@ model StudyRoomMember {
 }
 
 /// Chat: text, a shared item (study pack, reel, lesson, past paper) or a system line. Screened first.
+/// People the host removed: they can't come back with the code or an old invitation.
+model StudyRoomBan {
+  roomId    String
+  room      StudyRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@id([roomId, userId])
+  @@index([userId])
+}
+
+/// One report per learner per message; a message is hidden once enough different people report it.
+model StudyRoomMessageReport {
+  messageId String
+  message   StudyRoomMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+
+  @@id([messageId, userId])
+  @@index([userId, createdAt])
+}
+
 model StudyRoomMessage {
   id        String    @id @default(cuid())
   roomId    String
@@ -1270,11 +1340,13 @@ model StudyRoomMessage {
   /// text | share | system
   kind      String
   text      String
-  /// share: { type, id, title }; system: { event, name }
+  /// share: { type, id, title }; system: { event, by } (by = a user id; the name is worked out for each viewer)
   data      Json?
+  /// Goes up once for each different learner who reports it (one row each in StudyRoomMessageReport).
   reports   Int       @default(0)
   hidden    Boolean   @default(false)
   createdAt DateTime  @default(now())
+  reported  StudyRoomMessageReport[]
 
   @@index([roomId, createdAt])
 }
@@ -1457,6 +1529,9 @@ model TeachClass {
   color      String
   /// Archived classes take no new students or work; their reports stay readable.
   archivedAt DateTime?
+  /// Announcements sent on `announcedDay` (YYYY-MM-DD): the daily limit counts deleted ones too.
+  announcedDay   String?
+  announcedCount Int     @default(0)
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
@@ -1502,6 +1577,8 @@ model ClassAssignment {
   materialId   String?
   allowRetries Boolean    @default(true)
   showAnswers  Boolean    @default(true)
+  /// When the teacher last nudged the students who hadn't handed it in (once every 12 hours).
+  remindedAt   DateTime?
   createdAt    DateTime   @default(now())
 
   submissions AssignmentSubmission[]
@@ -1565,7 +1642,7 @@ model SchoolUpload {
   rightsAt      DateTime
   /// live | held (waiting for staff: the automatic check or several reports) | removed
   status        String   @default("live")
-  /// Why it's held: safety | copyright | reports
+  /// Why it's held: safety | copyright | reports | unchecked (a file the automatic check can't read, or a check that failed)
   heldFor       String?
   /// Open reports. Staff approving the upload clears them.
   reports       Int      @default(0)

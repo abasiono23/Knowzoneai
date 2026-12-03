@@ -11,7 +11,7 @@ import { errorText } from '@/i18n/errors';
 import { USE_MOCKS } from '@/lib/config';
 import { roomsApi, type RoomsHome } from '@/lib/rooms';
 
-/** Study Rooms: invitations, your rooms, rooms open to your school, and joining with a code. */
+/** Study Rooms: invitations, your rooms, and joining with a code. */
 export default function RoomsScreen() {
   const { t } = useTranslation('rooms');
   const [data, setData] = useState<RoomsHome | null>(null);
@@ -64,7 +64,7 @@ export default function RoomsScreen() {
             placeholderTextColor={Colors.textMuted}
             autoCapitalize="characters"
             autoCorrect={false}
-            maxLength={8}
+            maxLength={14}
             accessibilityLabel={t('joinCode')}
             style={styles.code}
           />
@@ -139,17 +139,6 @@ export default function RoomsScreen() {
               </Text>
             )}
           </View>
-
-          {data.school.length > 0 && (
-            <View style={{ gap: Spacing.sm }}>
-              <Text variant="label" color={Colors.success}>
-                {t('schoolRooms')}
-              </Text>
-              {data.school.map((r) => (
-                <RoomRow key={r.id} room={r} onPress={() => void join({ roomId: r.id })} />
-              ))}
-            </View>
-          )}
         </>
       )}
     </Screen>

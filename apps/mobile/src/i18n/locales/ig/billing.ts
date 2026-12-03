@@ -623,7 +623,8 @@ const billing: Translation<typeof en> = {
     received: 'Anatala arịrịọ',
     replySoon: 'Otu ndị na-ahụ maka ịkwụ ụgwọ ga-aza gị site na email n’ime ụbọchị ọrụ 2.',
     reference: 'NTỤAKA {{id}}',
-    refundedNote: 'Atụmatụ gị akwụsịla, ị laghachiela na Free. A na-edobe ọganihu, streak na kredit gị.',
+    refundedNote:
+      'Atụmatụ gị akwụsịla, ị laghachiela na Free. A na-edobe ọganihu na streak gị. E wepụla kredit AI ndị so atụmatụ ahụ bịa.',
     what: 'Gịnị ka ị chọrọ enyemaka na ya?',
     which: 'Kedu ịkwụ ụgwọ?',
     noPayments: 'Anyị ahụghị ịkwụ ụgwọ ọ bụla n’akaụntụ a. Ọ bụrụ na i ji email ọzọ kwụọ, kwuo ya n’okpuru.',

@@ -3,7 +3,7 @@
  * before the backend endpoints exist. Enabled with EXPO_PUBLIC_USE_MOCKS=true.
  * Data persists on the device so reloads keep you signed in.
  */
-import { schoolsMock } from './mock-schools';
+import { demoReaderBook, schoolsMock } from './mock-schools';
 import { DEMO_SKILLS } from './mock-skills';
 import type {
   AppSettings,
@@ -613,6 +613,13 @@ export async function mockRequest<T>(path: string, init: RequestInit, token: str
     const course = path.split('/')[3].split('?')[0];
     const region = /[?&]region=([A-Z]{2})/.exec(path)?.[1] ?? 'NG';
     return done({ course, books: demoCourseBooks(course, region), free: 0 });
+  }
+
+  // Where a free book is read (the reader asks by id): the demo's own books.
+  if (path.startsWith('/books/reader/')) {
+    const found = demoReaderBook(decodeURIComponent(path.slice('/books/reader/'.length)));
+    if (!found) throw new MockError(404, 'This book can’t be read here');
+    return done(found);
   }
 
   // Schools and course codes: a few demo schools, with notes and shared files for one course.

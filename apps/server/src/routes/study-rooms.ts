@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 
 import { EXAM_SUBJECTS, EXAMS, hasSubject } from '../data/exams.js';
@@ -6,16 +7,18 @@ import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { localDayKey } from '../lib/time.js';
 import { friendIds } from '../services/friends.js';
-import { restrictionOf } from '../services/help.js';
+import { CRISIS_MESSAGE } from '../services/crisis.js';
+import { openTicket, ticketsThisHour, TICKETS_PER_HOUR } from '../services/help.js';
 import { requestLanguage } from '../services/language.js';
-import { flagged } from '../services/moderation.js';
+import { limited } from '../services/leagues.js';
+import { moderate } from '../services/moderation.js';
 import { notify } from '../services/notifications.js';
 import { koraReply } from '../services/room-kora.js';
 import { me, requireAuth } from '../services/sessions.js';
 import {
+  cleanCode,
   closesAt,
   drawQuestions,
-  listedFor,
   liveStreak,
   MAX_MEMBERS,
   MAX_ROOMS,
@@ -30,6 +33,7 @@ import {
   type QuizQuestion,
 } from '../services/study-rooms.js';
 import type { User } from '../generated/prisma/client.js';
+import { blockedBetween, visibleTo } from '../services/world.js';
 import { requireAllowance } from './tutor.js';
 
 /**
@@ -40,11 +44,31 @@ import { requireAllowance } from './tutor.js';
 export const studyRoomsRouter = Router();
 studyRoomsRouter.use(['/me/study-rooms', '/me/study-rooms/*rest'], requireAuth);
 
+/** A message is hidden for everyone once this many different people have reported it. */
 const REPORTS_TO_HIDE = 2;
 const DAY = 86_400_000;
 /** A quiz answer sent just as time runs out still counts. */
 const GRACE_MS = 1500;
 const firstName = (u: Pick<User, 'name'>) => u.name.trim().split(/\s+/)[0] ?? '';
+
+const test = () => process.env.NODE_ENV === 'test';
+const tooMany = { error: 'Too many tries. Check the code and try again in a few minutes.', reason: 'rate-limited' };
+/**
+ * Guessing room codes is slowed to a crawl: 20 tries in 10 minutes for one account, and 60 for one
+ * connection (a school or a family shares one, so that limit is looser).
+ */
+const joinLimiter = [
+  rateLimit({ windowMs: 10 * 60_000, limit: 60, skip: test, message: tooMany }),
+  rateLimit({ windowMs: 10 * 60_000, limit: 20, keyGenerator: (req) => req.userId ?? 'anon', skip: test, message: tooMany }),
+];
+/** Kora in a room costs real money per answer: 6 questions a minute per learner, on top of the daily allowance. */
+const aiLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 6,
+  keyGenerator: (req) => req.userId ?? 'anon',
+  skip: test,
+  message: { error: 'Slow down a little — try again in a minute.', reason: 'rate-limited' },
+});
 
 async function member(roomId: string, user: User) {
   const m = await prisma.studyRoomMember.findUnique({ where: { roomId_userId: { roomId, userId: user.id } }, include: { room: true } });
@@ -56,24 +80,56 @@ async function host(roomId: string, user: User) {
   if (m.room.hostId !== user.id) throw new AppError(403, 'Only the room’s host can do that.', 'host');
   return m;
 }
-/** Text people post for others: no chat for restricted accounts, and screened before it's saved. */
+/**
+ * Text people post for others: no chat for accounts staff have limited, and screened before it's
+ * saved. Someone whose message suggests they may hurt themselves is shown where to get help.
+ */
 async function screened(user: User, text: string) {
-  if (restrictionOf(user)?.limits?.includes('comments')) throw new AppError(403, 'Chat is turned off on your account for now.', 'restricted');
-  if (await flagged(text)) throw new AppError(422, 'This can’t be posted. Please keep it kind and about studying.', 'blocked');
+  if (limited(user, 'comments')) throw new AppError(403, 'Chat is turned off on your account for now.', 'restricted');
+  const check = await moderate(text);
+  if (check.selfHarm) throw new AppError(422, CRISIS_MESSAGE, 'crisis');
+  if (check.flagged) throw new AppError(422, 'This can’t be posted. Please keep it kind and about studying.', 'blocked');
+}
+/** Making rooms, inviting and joining are off for accounts staff have limited from inviting. */
+function mayInvite(user: User) {
+  if (limited(user, 'invites')) throw new AppError(403, 'Study rooms are paused on your account for now.', 'restricted');
 }
 
-async function join(roomId: string, user: User) {
+/**
+ * The first name of whoever did something, for a notification to `to`: only when that person may
+ * see it (a friend, or the sender shows their profile to everyone). The app says "Someone" otherwise.
+ */
+async function nameFor(sender: User, to: string, friends: Set<string>) {
+  if (friends.has(to)) return firstName(sender);
+  const full = await prisma.user.findUnique({ where: { id: sender.id }, include: { worldProfile: { select: { avatar: true, anonymous: true } } } });
+  return full && visibleTo({ id: to }, full) ? firstName(sender) : null;
+}
+
+async function join(roomId: string, hostId: string, user: User) {
   const already = await prisma.studyRoomMember.findUnique({ where: { roomId_userId: { roomId, userId: user.id } } });
   if (already) return;
+  mayInvite(user);
+  // Someone the host removed, or who blocked (or was blocked by) the host, is told only that there's no such room.
+  if (await prisma.studyRoomBan.findUnique({ where: { roomId_userId: { roomId, userId: user.id } } })) throw notFound('No room with that code');
+  if ((await blockedBetween(user.id)).has(hostId)) throw notFound('No room with that code');
   const [count, mine] = await Promise.all([prisma.studyRoomMember.count({ where: { roomId } }), prisma.studyRoomMember.count({ where: { userId: user.id } })]);
   if (count >= MAX_MEMBERS) throw new AppError(409, 'This room is full (8 people).', 'full');
   if (mine >= MAX_ROOMS) throw new AppError(409, 'You’re in 10 rooms already. Leave one to join another.', 'too-many');
   await prisma.studyRoomMember.create({ data: { roomId, userId: user.id } });
   await prisma.studyRoomInvite.updateMany({ where: { roomId, toId: user.id, status: 'pending' }, data: { status: 'accepted' } });
-  await systemMessage(roomId, 'joined', firstName(user));
+  await systemMessage(roomId, 'joined', user.id);
 }
 
-/** Your rooms, rooms open to your school, and invitations waiting for you. */
+/** A fresh code no other room has. */
+async function freshCode() {
+  for (let tries = 0; tries < 5; tries++) {
+    const code = newCode();
+    if (!(await prisma.studyRoom.findUnique({ where: { code }, select: { id: true } }))) return code;
+  }
+  throw new AppError(500, 'Couldn’t make a room code. Please try again.');
+}
+
+/** Your rooms and invitations waiting for you. Rooms are found only by invitation or code. */
 studyRoomsRouter.get('/me/study-rooms', async (req, res) => {
   const user = me(req);
   const mine = await prisma.studyRoom.findMany({
@@ -81,75 +137,56 @@ studyRoomsRouter.get('/me/study-rooms', async (req, res) => {
     orderBy: { createdAt: 'desc' },
     include: { _count: { select: { members: true } } },
   });
-  const school = user.school
-    ? await prisma.studyRoom.findMany({
-        where: { visibility: 'school', school: { equals: user.school.trim(), mode: 'insensitive' }, id: { notIn: mine.map((r) => r.id) } },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        include: { _count: { select: { members: true } } },
-      })
-    : [];
-  const invites = await prisma.studyRoomInvite.findMany({
-    where: { toId: user.id, status: 'pending' },
-    orderBy: { createdAt: 'desc' },
-    include: { room: { include: { _count: { select: { members: true } } } } },
-  });
+  const blocked = await blockedBetween(user.id);
+  const invites = (
+    await prisma.studyRoomInvite.findMany({
+      where: { toId: user.id, status: 'pending' },
+      orderBy: { createdAt: 'desc' },
+      include: { room: { include: { _count: { select: { members: true } } } } },
+    })
+  ).filter((i) => !blocked.has(i.fromId) && !blocked.has(i.room.hostId));
   const senders = await prisma.user.findMany({ where: { id: { in: invites.map((i) => i.fromId) } }, select: { id: true, name: true } });
   res.json({
     rooms: mine.map((r) => roomSummary(r, user)),
-    school: school.map((r) => roomSummary(r, user)),
+    // Rooms listed by school are gone; app versions from before still read this list.
+    school: [],
     invites: invites.map((i) => ({ id: i.id, room: roomSummary(i.room, user), from: firstName(senders.find((s) => s.id === i.fromId) ?? { name: '' }) })),
   });
 });
 
 studyRoomsRouter.post('/me/study-rooms', async (req, res) => {
   const user = me(req);
-  const body = z
-    .object({
-      name: z.string().trim().min(1).max(40),
-      subject: z.string().trim().max(40).optional(),
-      visibility: z.enum(['private', 'school']).default('private'),
-    })
-    .parse(req.body);
-  if (body.visibility === 'school' && !user.school) throw new AppError(400, 'Add your school to your profile to open a room to your school.', 'no-school');
+  // App versions from before also send `visibility`; it is ignored: every room is invite or code only.
+  const body = z.object({ name: z.string().trim().min(1).max(40), subject: z.string().trim().max(40).optional() }).parse(req.body);
+  mayInvite(user);
   await screened(user, `${body.name} ${body.subject ?? ''}`);
   if ((await prisma.studyRoomMember.count({ where: { userId: user.id } })) >= MAX_ROOMS)
     throw new AppError(409, 'You’re in 10 rooms already. Leave one to make another.', 'too-many');
   let room;
   for (let tries = 0; !room && tries < 5; tries++) {
     room = await prisma.studyRoom
-      .create({
-        data: {
-          code: newCode(),
-          name: body.name,
-          subject: body.subject || null,
-          visibility: body.visibility,
-          school: body.visibility === 'school' ? user.school!.trim() : null,
-          hostId: user.id,
-        },
-      })
+      .create({ data: { code: newCode(), name: body.name, subject: body.subject || null, hostId: user.id } })
       .catch((e: { code?: string }) => (e.code === 'P2002' ? undefined : Promise.reject(e)));
   }
   if (!room) throw new AppError(500, 'Couldn’t make a room code. Please try again.');
   await prisma.studyRoomMember.create({ data: { roomId: room.id, userId: user.id } });
-  await systemMessage(room.id, 'created', firstName(user));
+  await systemMessage(room.id, 'created', user.id);
   res.status(201).json({ room: { id: room.id, code: room.code } });
 });
 
-/** Join with a code (or a school room from the list). */
-studyRoomsRouter.post('/me/study-rooms/join', async (req, res) => {
+/** Join with a code, or a room you were invited to. */
+studyRoomsRouter.post('/me/study-rooms/join', ...joinLimiter, async (req, res) => {
   const user = me(req);
-  const { code, roomId } = z.object({ code: z.string().trim().max(12).optional(), roomId: z.string().max(40).optional() }).parse(req.body);
+  const { code, roomId } = z.object({ code: z.string().trim().max(20).optional(), roomId: z.string().max(40).optional() }).parse(req.body);
   const room = code
-    ? await prisma.studyRoom.findUnique({ where: { code: code.toUpperCase().replace(/^(KZ)?-?/, 'KZ-') } })
+    ? await prisma.studyRoom.findUnique({ where: { code: cleanCode(code) } })
     : roomId
       ? await prisma.studyRoom.findUnique({ where: { id: roomId } })
       : null;
   if (!room) throw notFound('No room with that code');
-  // Without a code, only school rooms (for that school) or rooms you were invited to can be joined.
-  if (!code && !listedFor(room, user) && !(await prisma.studyRoomInvite.findFirst({ where: { roomId: room.id, toId: user.id } })))
-    throw notFound('Room not found');
-  await join(room.id, user);
+  // Without the code, only a room you were invited to can be joined.
+  if (!code && !(await prisma.studyRoomInvite.findFirst({ where: { roomId: room.id, toId: user.id } }))) throw notFound('Room not found');
+  await join(room.id, room.hostId, user);
   res.json({ room: { id: room.id, code: room.code } });
 });
 
@@ -170,15 +207,23 @@ studyRoomsRouter.get('/me/study-rooms/:id', async (req, res) => {
   res.json(await roomState(String(req.params.id), user, since));
 });
 
-/** Invite friends: they get a notification and the invitation in their Study Rooms. */
+/**
+ * Invite friends: they get a notification and the invitation in their Study Rooms. Someone the host
+ * removed can only be invited back by the host (which lets them in again).
+ */
 studyRoomsRouter.post('/me/study-rooms/:id/invite', async (req, res) => {
   const user = me(req);
   const m = await member(String(req.params.id), user);
+  mayInvite(user);
   const { friends } = z.object({ friends: z.array(z.string().max(60)).min(1).max(MAX_MEMBERS) }).parse(req.body);
   const mine = new Set(await friendIds(user.id));
+  const blocked = await blockedBetween(user.id);
   const already = new Set((await prisma.studyRoomMember.findMany({ where: { roomId: m.roomId }, select: { userId: true } })).map((x) => x.userId));
+  const banned = new Set((await prisma.studyRoomBan.findMany({ where: { roomId: m.roomId }, select: { userId: true } })).map((x) => x.userId));
+  const isHost = m.room.hostId === user.id;
   let sent = 0;
-  for (const id of friends.filter((f) => mine.has(f) && !already.has(f))) {
+  for (const id of friends.filter((f) => mine.has(f) && !already.has(f) && !blocked.has(f) && (isHost || !banned.has(f)))) {
+    if (banned.has(id)) await prisma.studyRoomBan.deleteMany({ where: { roomId: m.roomId, userId: id } });
     const invite = await prisma.studyRoomInvite.upsert({
       where: { roomId_toId: { roomId: m.roomId, toId: id } },
       create: { roomId: m.roomId, fromId: user.id, toId: id },
@@ -193,6 +238,13 @@ studyRoomsRouter.post('/me/study-rooms/:id/invite', async (req, res) => {
     sent++;
   }
   res.json({ sent });
+});
+
+/** A new code (host): the old code stops working, for one that got passed around. People already in stay. */
+studyRoomsRouter.post('/me/study-rooms/:id/code', async (req, res) => {
+  const m = await host(String(req.params.id), me(req));
+  const room = await prisma.studyRoom.update({ where: { id: m.roomId }, data: { code: await freshCode() } });
+  res.json({ code: room.code });
 });
 
 studyRoomsRouter.post('/me/study-rooms/:id/messages', async (req, res) => {
@@ -217,14 +269,65 @@ studyRoomsRouter.post('/me/study-rooms/:id/messages', async (req, res) => {
   res.status(201).json({ id: msg.id });
 });
 
+/**
+ * The conversation around a reported message, for whoever reviews it: the few messages before it
+ * and the replies after, with who said each (by account id, never by name).
+ */
+async function contextOf(roomId: string, msg: { id: string; createdAt: Date }) {
+  const where = { roomId, kind: { in: ['text', 'share', 'kora'] }, id: { not: msg.id } };
+  const [before, after] = await Promise.all([
+    prisma.studyRoomMessage.findMany({ where: { ...where, createdAt: { lte: msg.createdAt } }, orderBy: { createdAt: 'desc' }, take: 6 }),
+    prisma.studyRoomMessage.findMany({ where: { ...where, createdAt: { gt: msg.createdAt } }, orderBy: { createdAt: 'asc' }, take: 3 }),
+  ]);
+  const line = (x: { kind: string; userId: string | null; text: string }) =>
+    `${x.kind === 'kora' ? 'Kora' : (x.userId ?? 'someone who left')}: ${x.text.slice(0, 200)}`;
+  return [...before.reverse().map(line), '>> the reported message <<', ...after.map(line)].join('\n');
+}
+
+/**
+ * Reporting a message. Each person counts once however often they tap; the message is hidden for
+ * everyone once enough different people report it, and every report goes to the staff safety queue
+ * with the message and what was said around it, so one report is enough for a person to look.
+ */
 studyRoomsRouter.post('/me/study-rooms/:id/messages/:mid/report', async (req, res) => {
   const user = me(req);
   const m = await member(String(req.params.id), user);
   const msg = await prisma.studyRoomMessage.findFirst({ where: { id: String(req.params.mid), roomId: m.roomId } });
   if (!msg) throw notFound('Message not found');
-  if (msg.userId === user.id || !msg.userId) throw new AppError(400, 'You can’t report that message.', 'own');
-  const reports = msg.reports + 1;
-  await prisma.studyRoomMessage.update({ where: { id: msg.id }, data: { reports, hidden: reports >= REPORTS_TO_HIDE } });
+  if (msg.userId === user.id || msg.kind === 'system') throw new AppError(400, 'You can’t report that message.', 'own');
+  if (await prisma.studyRoomMessageReport.findUnique({ where: { messageId_userId: { messageId: msg.id, userId: user.id } } })) {
+    res.json({ ok: true });
+    return;
+  }
+  if ((await ticketsThisHour(user.id)) >= TICKETS_PER_HOUR)
+    throw new AppError(429, 'You’ve sent a lot of reports this hour. Try again a little later.', 'rate-limited');
+  const first = await prisma.studyRoomMessageReport
+    .create({ data: { messageId: msg.id, userId: user.id } })
+    .then(() => true)
+    .catch((e: { code?: string }) => (e.code === 'P2002' ? false : Promise.reject(e)));
+  if (first) {
+    const reporters = await prisma.studyRoomMessageReport.count({ where: { messageId: msg.id } });
+    await prisma.studyRoomMessage.update({
+      where: { id: msg.id },
+      data: { reports: { increment: 1 }, ...(reporters >= REPORTS_TO_HIDE && { hidden: true }) },
+    });
+    await openTicket(user, {
+      kind: 'report',
+      topic: 'safety',
+      subject: `Report: study room message in "${m.room.name}"`,
+      message: msg.text,
+      meta: {
+        type: 'room-message',
+        itemId: msg.id,
+        roomId: m.roomId,
+        room: m.room.name,
+        author: msg.kind === 'kora' ? 'Kora' : (msg.userId ?? ''),
+        sentAt: msg.createdAt.toISOString(),
+        text: msg.text,
+        context: await contextOf(m.roomId, msg),
+      },
+    });
+  }
   res.json({ ok: true });
 });
 
@@ -245,10 +348,10 @@ studyRoomsRouter.post('/me/study-rooms/:id/timer', async (req, res) => {
       where: { id: m.roomId },
       data: { phase: 'focus', phaseEndsAt: new Date(Date.now() + focus * 60_000), focusMinutes: focus, breakMinutes: body.breakMinutes ?? m.room.breakMinutes },
     });
-    await systemMessage(m.roomId, 'focusStarted', firstName(user));
+    await systemMessage(m.roomId, 'focusStarted', user.id);
   } else {
     await prisma.studyRoom.update({ where: { id: m.roomId }, data: { phase: 'idle', phaseEndsAt: null } });
-    await systemMessage(m.roomId, 'timerStopped', firstName(user));
+    await systemMessage(m.roomId, 'timerStopped', user.id);
   }
   res.json(await roomState(m.roomId, user));
 });
@@ -265,7 +368,7 @@ studyRoomsRouter.patch('/me/study-rooms/:id', async (req, res) => {
   });
   if (body.goal !== undefined) {
     await prisma.studyRoomMember.updateMany({ where: { roomId: m.roomId }, data: { goalDone: false } });
-    if (body.goal) await systemMessage(m.roomId, 'goalSet', firstName(user));
+    if (body.goal) await systemMessage(m.roomId, 'goalSet', user.id);
   }
   res.json(await roomState(m.roomId, user));
 });
@@ -277,13 +380,21 @@ studyRoomsRouter.post('/me/study-rooms/:id/goal', async (req, res) => {
   const { done } = z.object({ done: z.boolean() }).parse(req.body);
   if (!m.room.goal) throw new AppError(400, 'This room has no goal yet.', 'no-goal');
   await prisma.studyRoomMember.update({ where: { roomId_userId: { roomId: m.roomId, userId: user.id } }, data: { goalDone: done } });
-  if (done && !m.goalDone) await systemMessage(m.roomId, 'goalDone', firstName(user));
+  if (done && !m.goalDone) await systemMessage(m.roomId, 'goalDone', user.id);
   res.json(await roomState(m.roomId, user));
 });
 
-/** Kora answers a question in the room for everyone to read. Uses one of the asker's daily tutor questions. */
+/**
+ * Kora answers a question in the room for everyone to read. Uses one of the asker's daily tutor
+ * questions. Her answer is screened like anyone's message before it is saved: if it is flagged, or
+ * the check can't be run, the room gets a neutral "Kora couldn't answer" line instead.
+ *
+ * `koraBusy` (one answer at a time per room) lives in this process's memory. With more than one
+ * server instance two answers could overlap in a room; the per-learner limiter and daily allowance
+ * still hold, so that costs a little and breaks nothing. Move it to the database if that changes.
+ */
 const koraBusy = new Set<string>();
-studyRoomsRouter.post('/me/study-rooms/:id/kora', async (req, res) => {
+studyRoomsRouter.post('/me/study-rooms/:id/kora', aiLimiter, async (req, res) => {
   const user = me(req);
   const m = await member(String(req.params.id), user);
   const { question } = z.object({ question: z.string().trim().min(2).max(500) }).parse(req.body);
@@ -307,7 +418,16 @@ studyRoomsRouter.post('/me/study-rooms/:id/kora', async (req, res) => {
         recent: recent.reverse().map((x) => ({ name: x.kind === 'kora' ? 'Kora' : x.userId === user.id ? 'Asker' : 'Student', text: x.text.slice(0, 300) })),
         language: requestLanguage(req),
       });
-      await prisma.studyRoomMessage.create({ data: { roomId: m.roomId, kind: 'kora', text: answer, data: { replyTo: asked.id, askedBy: firstName(user) } } });
+      // Fail closed: an answer that is flagged, or can't be checked, is never shown.
+      const safe = await moderate(answer).then(
+        (check) => !check.flagged,
+        (e) => {
+          console.error('Room Kora answer could not be screened', e);
+          return false;
+        },
+      );
+      if (safe) await prisma.studyRoomMessage.create({ data: { roomId: m.roomId, kind: 'kora', text: answer, data: { replyTo: asked.id, askedById: user.id } } });
+      else await systemMessage(m.roomId, 'koraFailed');
     } catch (e) {
       await systemMessage(m.roomId, 'koraFailed');
       throw e;
@@ -331,7 +451,7 @@ studyRoomsRouter.post('/me/study-rooms/:id/quiz', async (req, res) => {
   const questions = drawQuestions(exam, subject);
   if (questions.length < QUIZ.count) throw new AppError(404, 'There aren’t enough questions for that subject yet.', 'no-questions');
   await prisma.studyRoomQuiz.create({ data: { roomId: m.roomId, exam, subject, questions, startedAt: new Date() } });
-  await systemMessage(m.roomId, 'quizStarted', firstName(user), { exam, subject });
+  await systemMessage(m.roomId, 'quizStarted', user.id, { exam, subject });
   res.status(201).json(await roomState(m.roomId, user));
 });
 
@@ -372,20 +492,23 @@ studyRoomsRouter.post('/me/study-rooms/:id/schedule', async (req, res) => {
   if (body.at === null) {
     if (m.room.nextSessionAt) {
       await prisma.studyRoom.update({ where: { id: m.roomId }, data: { nextSessionAt: null } });
-      await systemMessage(m.roomId, 'scheduleCancelled', firstName(user));
+      await systemMessage(m.roomId, 'scheduleCancelled', user.id);
     }
   } else {
     if (body.at < Date.now() + 60_000 || body.at > Date.now() + 7 * DAY) throw new AppError(400, 'Pick a time in the next 7 days.', 'time');
     await prisma.studyRoom.update({ where: { id: m.roomId }, data: { nextSessionAt: new Date(body.at), nextSessionMinutes: body.minutes, remindedAt: null } });
-    await systemMessage(m.roomId, 'scheduled', firstName(user), { at: body.at, minutes: body.minutes });
+    await systemMessage(m.roomId, 'scheduled', user.id, { at: body.at, minutes: body.minutes });
     const others = await prisma.studyRoomMember.findMany({ where: { roomId: m.roomId, userId: { not: user.id } }, select: { userId: true } });
-    for (const o of others)
+    const friends = new Set(await friendIds(user.id));
+    for (const o of others) {
+      const name = await nameFor(user, o.userId, friends);
       await notify(o.userId, {
         type: 'reminder',
         template: 'studyRoomScheduled',
-        params: { name: firstName(user), room: m.room.name, at: body.at, minutes: body.minutes },
+        params: { ...(name && { name }), room: m.room.name, at: body.at, minutes: body.minutes },
         href: `/rooms/${m.roomId}`,
       });
+    }
   }
   res.json(await roomState(m.roomId, user));
 });
@@ -442,6 +565,8 @@ studyRoomsRouter.get('/me/study-rooms/:id/board', async (req, res) => {
 studyRoomsRouter.post('/me/study-rooms/:id/board', async (req, res) => {
   const user = me(req);
   const m = await member(String(req.params.id), user);
+  // Drawing is another way of saying something to the room: it is off with chat.
+  if (limited(user, 'comments')) throw new AppError(403, 'Chat is turned off on your account for now.', 'restricted');
   const body = z
     .object({
       color: z.enum(BOARD_COLORS),
@@ -479,7 +604,7 @@ studyRoomsRouter.post('/me/study-rooms/:id/board/clear', async (req, res) => {
   const isHost = m.room.hostId === user.id;
   await prisma.studyRoomStroke.deleteMany({ where: { roomId: m.roomId, ...(!isHost && { userId: user.id }) } });
   await prisma.studyRoom.update({ where: { id: m.roomId }, data: { boardVersion: { increment: 1 } } });
-  if (isHost) await systemMessage(m.roomId, 'boardCleared', firstName(user));
+  if (isHost) await systemMessage(m.roomId, 'boardCleared', user.id);
   res.json({ ok: true, all: isHost });
 });
 
@@ -492,12 +617,12 @@ studyRoomsRouter.post('/me/study-rooms/:id/leave', async (req, res) => {
   if (!left.length) await prisma.studyRoom.delete({ where: { id: m.roomId } });
   else {
     if (m.room.hostId === user.id) await prisma.studyRoom.update({ where: { id: m.roomId }, data: { hostId: left[0]!.userId } });
-    await systemMessage(m.roomId, 'left', firstName(user));
+    await systemMessage(m.roomId, 'left', user.id);
   }
   res.json({ ok: true });
 });
 
-/** The host removes someone from the room. */
+/** The host removes someone from the room. They can't come back with the code unless the host invites them again. */
 studyRoomsRouter.delete('/me/study-rooms/:id/members/:userId', async (req, res) => {
   const user = me(req);
   const m = await host(String(req.params.id), user);
@@ -505,6 +630,11 @@ studyRoomsRouter.delete('/me/study-rooms/:id/members/:userId', async (req, res) 
   if (target === user.id) throw new AppError(400, 'Use Leave to leave your own room.', 'self');
   const { count } = await prisma.studyRoomMember.deleteMany({ where: { roomId: m.roomId, userId: target } });
   if (!count) throw notFound('Member not found');
+  await prisma.studyRoomBan.upsert({
+    where: { roomId_userId: { roomId: m.roomId, userId: target } },
+    create: { roomId: m.roomId, userId: target },
+    update: {},
+  });
   await prisma.studyRoomInvite.deleteMany({ where: { roomId: m.roomId, toId: target } });
   await systemMessage(m.roomId, 'removed');
   res.json(await roomState(m.roomId, user));

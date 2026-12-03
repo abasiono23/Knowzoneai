@@ -7,6 +7,8 @@ import {
   booksFor,
   country,
   courseBooksFor,
+  readerBook,
+  readerHosts,
   streamsFor,
   subjectsFor,
   visibleBooks,
@@ -120,4 +122,15 @@ booksRouter.get('/books/courses/:course', (req, res) => {
     }),
   );
   res.json({ course, books, free: books.filter((b) => b.free).length });
+});
+
+/**
+ * Where a free book is read, for the app's reader. The reader is given only a book's id and asks here for
+ * its address: an address in a link is never opened, so a crafted link can't make the app show another
+ * site as if it were a book. `hosts` are the only sites the reader may show.
+ */
+booksRouter.get('/books/reader/:id', (req, res) => {
+  const book = readerBook(String(req.params.id).slice(0, 200));
+  if (!book) throw notFound('This book can’t be read here');
+  res.set('Cache-Control', 'public, max-age=300').json({ book, hosts: readerHosts() });
 });

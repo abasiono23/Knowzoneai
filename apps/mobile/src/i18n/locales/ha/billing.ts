@@ -625,7 +625,8 @@ const billing: Translation<typeof en> = {
     received: 'An karɓi buƙata',
     replySoon: 'Ƙungiyarmu ta biyan kuɗi za ta ba ka amsa ta imel cikin kwanakin aiki 2.',
     reference: 'LAMBAR SHAIDA {{id}}',
-    refundedNote: 'Tsarinka ya ƙare kuma ka koma Kyauta. An riƙe ci gabanka, jerin kwanakinka da kiredit ɗinka.',
+    refundedNote:
+      'Tsarinka ya ƙare kuma ka koma Kyauta. An riƙe ci gabanka da jerin kwanakinka. An karɓe kiredit ɗin AI da suka zo tare da tsarin.',
     what: 'Me kake buƙatar taimako a kai?',
     which: 'Wane biyan kuɗi?',
     noPayments: 'Ba mu ga wani biyan kuɗi a wannan asusu ba. Idan ka biya da wani imel, ka ambace shi a ƙasa.',

@@ -56,10 +56,24 @@ describe('Did you know? reels', () => {
     expect((await b.as.get('/reels/space-01/comments').expect(200)).body.comments).toEqual([]);
     expect((await http().get('/reels/space-01/comments').expect(200)).body.comments).toHaveLength(1);
 
-    // Three reports hide a comment for everyone; you can't report your own.
+    // You can't report your own. One person reporting over and over counts once: the comment stays up.
     await a.as.post(`/me/reels/comments/${posted.id}/report`).expect(400);
-    for (let i = 0; i < 3; i++) await (await signIn({ email: `r${i}@example.com` })).as.post(`/me/reels/comments/${posted.id}/report`).expect(200);
+    for (let i = 0; i < 5; i++) await b.as.post(`/me/reels/comments/${posted.id}/report`).expect(200);
+    expect(await prisma.reelComment.findUniqueOrThrow({ where: { id: posted.id } })).toMatchObject({ reports: 1, hidden: false });
+    expect(await prisma.reelCommentReport.count({ where: { commentId: posted.id } })).toBe(1);
+    expect((await http().get('/reels/space-01/comments').expect(200)).body.comments).toHaveLength(1);
+    // Three different people hide it for everyone.
+    for (let i = 0; i < 2; i++) await (await signIn({ email: `r${i}@example.com` })).as.post(`/me/reels/comments/${posted.id}/report`).expect(200);
+    expect(await prisma.reelComment.findUniqueOrThrow({ where: { id: posted.id } })).toMatchObject({ reports: 3, hidden: true });
     expect((await http().get('/reels/space-01/comments').expect(200)).body.comments).toEqual([]);
+
+    // Staff can turn commenting off for an account; a limit that has run out no longer applies.
+    const limit = (until?: number) =>
+      prisma.user.update({ where: { id: b.user.id }, data: { restriction: { kind: 'restricted', reason: 'Spam', at: Date.now(), limits: ['comments'], ...(until && { until }) } } });
+    await limit();
+    expect((await b.as.post('/me/reels/biology-01/comments', { text: 'Hello' }).expect(403)).body.reason).toBe('restricted');
+    await limit(Date.now() - 1000);
+    await b.as.post('/me/reels/biology-01/comments', { text: 'Hello' }).expect(201);
 
     const mine = (await a.as.post('/me/reels/biology-01/comments', { text: 'Cool' }).expect(201)).body.comment;
     await b.as.delete(`/me/reels/comments/${mine.id}`).expect(404);

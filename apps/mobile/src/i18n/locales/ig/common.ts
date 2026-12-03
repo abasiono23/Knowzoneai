@@ -153,6 +153,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Họrọ paswọọdụ siri ike karị: opekata mpe mkpụrụedemede 8 nwere mkpụrụedemede na ọnụọgụ',
     'bad-code': 'Koodu ahụ ezighi ezi ma ọ bụ na oge ya agafeela. Lelee email gị ma ọ bụ rịọ maka nke ọhụrụ.',
     'rate-limited': 'Ị nwaala ọtụtụ ugboro. Biko chere nkeji ole na ole ma nwaa ọzọ.',
+    'rerecord-limit': 'Ị dekọghachila ọtụtụ ahịrị na vidiyo a taa. Nwaa ọzọ echi, ma ọ bụ mee vidiyo ahụ ọzọ.',
     'bad-email': 'Tinye adreesị email ziri ezi',
     'signup-disabled': 'Edebanyeghị aha ọhụrụ ugbu a. Biko nwaa ọzọ ma emechaa.',
     'same-password': 'Họrọ paswọọdụ ị na-ejibeghị mbụ',
@@ -167,6 +168,16 @@ const common: Translation<typeof en> = {
     suspended: 'Akwụsịtụrụ akaụntụ gị',
     'signed-out': 'Biko banye ọzọ',
     invalid: 'Ụfọdụ nkọwa ezighi ezi. Biko lelee ma nwaa ọzọ.',
+    crisis:
+      'Ọ dị ka ị na-agabiga ihe siri ezigbo ike, i kwesịkwara inweta enyemaka. Biko gwa okenye ị tụkwasịrị obi okwu taa: nne ma ọ bụ nna gị, onye nkuzi ma ọ bụ onye ndụmọdụ ụlọ akwụkwọ gị. Na Naịjirịa, kpọọ Mentally Aware Nigeria Initiative (MANI) na 0809 111 6264 ma ọ bụ 0811 168 0686. N’ebe ọ bụla n’ụwa, findahelpline.com na-egosi ahịrị enyemaka n’efu dị gị nso. Ọ bụrụ na ị nọ n’ihe egwu ugbu a, kpọọ nọmba mberede nke obodo gị (112 na Naịjirịa).',
+    'contact-info': 'Biko etinyela nọmba ekwentị, adreesị email, @aha ma ọ bụ njikọ.',
+    reserved: 'Enweghị ike iji aha ahụ. Biko họrọ ọzọ.',
+    blocked: 'Enweghị ike ibipụta nke a. Biko nwee obiọma.',
+    restricted: 'A gbanyụrụ nke a n’akaụntụ gị ugbu a.',
+    'pending-limit':
+      'I nwere ọtụtụ arịrịọ enyi na-eche azịza. Kagbuo ụfọdụ tupu i zipụ ndị ọzọ.',
+    'answers-shown': 'E gosila azịza ya, ya mere enweghị ike ime ule a ọzọ.',
+    'moderation-unavailable': 'Anyị enweghị ike ilele nke a ugbu a. Biko nwaa ọzọ ka obere oge gasịrị.',
     unknown: 'Ihe adịghị mma mere. Biko nwaa ọzọ.',
   },
 };

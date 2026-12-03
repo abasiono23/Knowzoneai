@@ -25,8 +25,8 @@ export async function confirmReferralIfEligible(inviteeId: string) {
   });
   if (!referral || referral.status !== 'pending' || !referral.invitee.emailVerified) return;
   if (Date.now() - referral.createdAt.getTime() > REFERRAL_WINDOW_DAYS * 86_400_000) {
-    await prisma.referral.update({
-      where: { id: referral.id },
+    await prisma.referral.updateMany({
+      where: { id: referral.id, status: 'pending' },
       data: { status: 'rejected', rejectReason: 'Didn’t finish a first lesson, quiz or level within 30 days' },
     });
     return;
@@ -34,23 +34,29 @@ export async function confirmReferralIfEligible(inviteeId: string) {
   if ((await confirmedThisMonth(referral.inviterId)) >= REFERRAL_MONTHLY_CAP) return;
 
   const credits = referral.credits;
-  await prisma.$transaction([
-    prisma.referral.update({ where: { id: referral.id }, data: { status: 'confirmed', qualifiedAt: new Date() } }),
-    prisma.user.update({
+  await prisma.$transaction(async (tx) => {
+    // Claimed in one statement: of any number of activities finishing at once, only one finds it pending,
+    // and only that one gives the credits.
+    const claimed = await tx.referral.updateMany({
+      where: { id: referral.id, status: 'pending' },
+      data: { status: 'confirmed', qualifiedAt: new Date() },
+    });
+    if (claimed.count !== 1) return;
+    await tx.user.update({
       where: { id: referral.inviterId },
       data: {
         aiCredits: { increment: credits },
         creditEntries: { create: { credits, reason: 'referral-inviter', friendName: referral.friendName } },
       },
-    }),
-    prisma.user.update({
+    });
+    await tx.user.update({
       where: { id: inviteeId },
       data: {
         aiCredits: { increment: credits },
         creditEntries: { create: { credits, reason: 'referral-invitee', friendName: shortInviter(referral.inviter.name) } },
       },
-    }),
-    prisma.notification.create({
+    });
+    await tx.notification.create({
       data: {
         userId: referral.inviterId,
         type: 'referral',
@@ -58,8 +64,8 @@ export async function confirmReferralIfEligible(inviteeId: string) {
         params: { friend: referral.friendName, credits },
         href: '/rewards/wallet',
       },
-    }),
-  ]);
+    });
+  });
 }
 
 const shortInviter = (name: string) => {

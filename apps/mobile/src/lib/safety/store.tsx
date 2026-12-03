@@ -69,7 +69,7 @@ export function useSafety() {
 }
 
 /** What a restricted account can't do (codes come from moderation). Labels: t(`accountStatus.limits.${id}`). */
-export const LIMIT_IDS = ['leaderboards', 'battles', 'invites', 'sharing'] as const;
+export const LIMIT_IDS = ['leaderboards', 'battles', 'invites', 'sharing', 'comments'] as const;
 export type LimitId = (typeof LIMIT_IDS)[number];
 export const isKnownLimit = (code: string): code is LimitId => (LIMIT_IDS as readonly string[]).includes(code);
 export const restrictedFrom = (limits: string[] | undefined, what: string) => !!limits?.includes(what);

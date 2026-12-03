@@ -8,7 +8,7 @@ import { prisma } from '../db.js';
 import { Prisma, type Video } from '../generated/prisma/client.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { catalogFor } from '../services/catalog.js';
-import { koraVideosOn, makeKoraVideo } from '../services/kora-video.js';
+import { koraVideosOn, makeKoraVideo, VideoCancelled } from '../services/kora-video.js';
 import { requestLanguage } from '../services/language.js';
 import { LANGUAGES, type LanguageId } from '../services/personalization.js';
 import { findPicture, photoQueries, pictureQueries, type PictureQuery } from '../services/real-photos.js';
@@ -96,12 +96,61 @@ const likesFor = async (ids: string[]) =>
 
 type ErrorCode = 'render-timeout' | 'lesson-missing' | 'material-missing' | 'textbook-missing' | 'not-configured';
 
+/**
+ * Ends a making that failed: the video shows as failed and its held credits go back. Only a video that is
+ * still being made, with those credits still held, changes (one statement decides it), and the credits go
+ * back only if it did: failing twice, or failing after it finished, returns nothing a second time.
+ */
 async function fail(id: string, code: ErrorCode, retryable: boolean) {
   await prisma.$transaction(async (tx) => {
     const v = await tx.video.findUnique({ where: { id }, select: { creditsHeld: true, userId: true } });
     if (!v) return;
-    await tx.video.update({ where: { id }, data: { status: 'failed', error: { code, retryable }, creditsHeld: 0 } });
-    if (v.creditsHeld && v.userId) await tx.user.update({ where: { id: v.userId }, data: { aiCredits: { increment: v.creditsHeld } } });
+    const failed = await tx.video.updateMany({
+      where: { id, status: 'generating', creditsHeld: v.creditsHeld },
+      data: { status: 'failed', error: { code, retryable }, creditsHeld: 0 },
+    });
+    if (failed.count === 1 && v.creditsHeld && v.userId)
+      await tx.user.update({ where: { id: v.userId }, data: { aiCredits: { increment: v.creditsHeld } } });
+  });
+}
+
+/**
+ * Whether a video is still there and still being made. Deleting a video is how making it is cancelled:
+ * the job asks this before each step that costs money, and stops when the answer is no (deleted, or
+ * already failed as interrupted, or finished by another run).
+ */
+const stillMaking = async (id: string) =>
+  !!(await prisma.video.findFirst({ where: { id, status: 'generating' }, select: { id: true } }));
+
+/**
+ * Marks that the job is about to spend money on the video. From here on, deleting the video doesn't return
+ * its credits. False when there is nothing to make any more: the video was deleted first (and got its credits back).
+ */
+const startSpending = async (id: string) =>
+  (await prisma.video.updateMany({ where: { id, status: 'generating' }, data: { spendStarted: true } })).count === 1;
+
+/** Moves a video that is still being made to its next step; stops the job if it isn't any more. */
+async function toStage(id: string, stage: number) {
+  const moved = await prisma.video.updateMany({ where: { id, status: 'generating' }, data: { stage } });
+  if (!moved.count) throw new VideoCancelled();
+}
+
+/**
+ * Hands a finished video over: it becomes ready and its held credits are spent. Only a video that is
+ * still being made changes; false when it was deleted, or failed and refunded, in the meantime, in which
+ * case nothing is delivered (a refunded video is never also handed over for free).
+ */
+async function deliver(id: string, userId: string, data: Prisma.VideoUncheckedUpdateManyInput) {
+  return prisma.$transaction(async (tx) => {
+    const cur = await tx.video.findUnique({ where: { id }, select: { creditsHeld: true } });
+    if (!cur) return false;
+    const done = await tx.video.updateMany({
+      where: { id, status: 'generating', creditsHeld: cur.creditsHeld },
+      data: { ...data, status: 'ready', stage: 4, error: Prisma.DbNull, creditsHeld: 0 },
+    });
+    if (done.count !== 1) return false;
+    if (cur.creditsHeld) await tx.creditEntry.create({ data: { userId, credits: -cur.creditsHeld, reason: 'spend' } });
+    return true;
   });
 }
 
@@ -244,6 +293,8 @@ async function existingClip(videoId: string) {
 /** Makes and stores the opening clip; null if it fails (the video still opens with its picture). */
 async function openingClip(videoId: string, userId: string, title: string, picture: string | undefined, settings: VideoSettings) {
   try {
+    // The clip is the costliest step (about $0.80): never for a video that was deleted or has already failed.
+    if (!(await stillMaking(videoId))) return null;
     const mp4 = await makeClip(userId, title, picture, settings.styleId);
     const token = newToken();
     await prisma.videoFile.create({ data: { videoId, token, kind: 'clip', mimeType: 'video/mp4', data: new Uint8Array(mp4) } });
@@ -267,6 +318,8 @@ async function dropUnusedFiles(videoId: string, scenes: Scene[]) {
 
 /** What a video failed with, from what its making threw. */
 function failWith(id: string, err: unknown) {
+  // Deleted (or already ended) while it was being made: there is nothing left to fail or refund.
+  if (err instanceof VideoCancelled) return;
   if (err instanceof SourceMissing) return fail(id, err.code, false);
   if (err instanceof AppError && err.reason === 'not-configured') return fail(id, 'not-configured', true);
   console.error('Video failed', id, err);
@@ -286,15 +339,19 @@ async function processKoraVideo(v: Video) {
   const source = v.source as Source;
   try {
     const subjects = ['General', ...(await catalogFor('en')).subjects.map((s) => s.name)];
+    const from = await sourceText(userId, source, settings.language);
+    // Nothing has cost anything so far. Deleted already: nothing to make (its credits went back with it).
+    if (!(await startSpending(v.id))) return;
     const made = await makeKoraVideo({
       videoId: v.id,
       userId,
       title: v.title,
-      ...(await sourceText(userId, source, settings.language)),
+      ...from,
       length: settings.length,
       language: settings.language,
       subjects,
-      onStage: (stage) => prisma.video.updateMany({ where: { id: v.id }, data: { stage } }),
+      // Asked before each step: a video deleted (or failed) in the meantime stops here.
+      onStage: (stage) => toStage(v.id, stage),
       // A textbook video on a paid plan still opens with its moving clip, shown on Kora's board.
       // It is bought once, with the first try; a remake shows the same clip again.
       ...(wantsClip(source) && {
@@ -302,26 +359,19 @@ async function processKoraVideo(v: Video) {
           (await existingClip(v.id)) ?? (v.revision === 1 ? openingClip(v.id, userId, v.title, picture, { ...settings, styleId: REALISTIC_STYLE }) : null),
       }),
     });
-    await prisma.$transaction(async (tx) => {
-      const cur = await tx.video.findUnique({ where: { id: v.id } });
-      if (!cur) return;
-      await tx.video.update({
-        where: { id: v.id },
-        data: {
-          subject: made.subject,
-          level: made.level,
-          description: made.description,
-          scenes: made.scenes,
-          format: 'kora',
-          koraLesson: made.lesson.split('/').pop()!,
-          status: 'ready',
-          stage: 4,
-          error: Prisma.DbNull,
-          creditsHeld: 0,
-        },
-      });
-      if (cur.creditsHeld) await tx.creditEntry.create({ data: { userId, credits: -cur.creditsHeld, reason: 'spend' } });
+    const delivered = await deliver(v.id, userId, {
+      subject: made.subject,
+      level: made.level,
+      description: made.description,
+      scenes: made.scenes,
+      format: 'kora',
+      koraLesson: made.lesson.split('/').pop()!,
     });
+    // Not delivered (it failed and was refunded, or another run finished it): this run's files aren't kept.
+    if (!delivered) {
+      await prisma.videoFile.deleteMany({ where: { videoId: v.id, token: { in: made.tokens } } });
+      return;
+    }
     await prisma.videoFile.deleteMany({ where: { videoId: v.id, token: { notIn: made.tokens }, kind: { not: 'clip' } } });
   } catch (err) {
     return failWith(v.id, err);
@@ -342,8 +392,10 @@ export async function processVideo(id: string, opts: { voiceOnly?: boolean } = {
   if (v.format === 'kora') return processKoraVideo(v);
   const userId = v.userId;
   const settings = v.settings as VideoSettings;
-  const stage = (n: number) => prisma.video.update({ where: { id }, data: { stage: n } });
+  // Asked before each step that costs money: a video deleted (or failed) in the meantime stops here.
+  const stage = (n: number) => toStage(id, n);
   try {
+    if (!(await startSpending(id))) return;
     let scenes = v.scenes as Scene[];
     let meta: Partial<Pick<Video, 'subject' | 'level' | 'description'>> = {};
     let clip: Promise<string | null> = Promise.resolve(null);
@@ -375,15 +427,8 @@ export async function processVideo(id: string, opts: { voiceOnly?: boolean } = {
     await stage(3);
     await stage(4);
 
-    await prisma.$transaction(async (tx) => {
-      const cur = await tx.video.findUnique({ where: { id } });
-      if (!cur) return;
-      await tx.video.update({
-        where: { id },
-        data: { ...meta, scenes, status: 'ready', stage: 4, error: Prisma.DbNull, creditsHeld: 0 },
-      });
-      if (cur.creditsHeld) await tx.creditEntry.create({ data: { userId, credits: -cur.creditsHeld, reason: 'spend' } });
-    });
+    // Not delivered (it failed and was refunded in the meantime): the scenes it had are kept as they were.
+    if (!(await deliver(id, userId, { ...meta, scenes }))) return;
     await dropUnusedFiles(id, scenes);
   } catch (err) {
     return failWith(id, err);
@@ -514,7 +559,7 @@ videosRouter.post('/videos/mine/:id/retry', aiLimiter, async (req, res) => {
   const updated = await prisma.video.update({
     where: { id: v.id },
     // Whatever it was first ordered as, it is made as a Lesson with Kora now.
-    data: { format: 'kora', status: 'generating', stage: 0, error: Prisma.DbNull, creditsHeld: credits },
+    data: { format: 'kora', status: 'generating', stage: 0, error: Prisma.DbNull, creditsHeld: credits, spendStarted: false },
   });
   startProcessing(v.id);
   res.status(202).json({ video: toPublicVideo(updated) });
@@ -545,11 +590,38 @@ videosRouter.post('/videos/mine/:id/regenerate', aiLimiter, async (req, res) => 
       error: Prisma.DbNull,
       revision: { increment: 1 },
       creditsHeld: REGENERATE_CREDITS,
+      spendStarted: false,
     },
   });
   startProcessing(v.id, { voiceOnly });
   res.status(202).json({ video: toPublicVideo(updated) });
 });
+
+/**
+ * Edited narration lines are re-recorded at no cost, and each one is a paid text-to-speech call: a video
+ * gets this many re-recorded lines a day. Past that, the edit is refused until tomorrow (or the video is
+ * remade, for a credit).
+ */
+export const RERECORDS_PER_DAY = 20;
+
+/** Takes `lines` of the video's re-records for today, all or none, one request at a time for each video. */
+async function reserveRerecords(userId: string, videoId: string, lines: number) {
+  const ok = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`video-rerecord:${videoId}`}))`;
+    const where = { userId, feature: 'video_rerecord', model: videoId, createdAt: { gte: new Date(Date.now() - 86_400_000) } };
+    if ((await tx.usageEvent.count({ where })) + lines > RERECORDS_PER_DAY) return false;
+    await tx.usageEvent.createMany({
+      data: Array.from({ length: lines }, () => ({ userId, feature: 'video_rerecord', model: videoId, inputTokens: 0, outputTokens: 0 })),
+    });
+    return true;
+  });
+  if (!ok)
+    throw new AppError(
+      429,
+      'You’ve re-recorded a lot of lines on this video today. Try again tomorrow, or remake the video.',
+      'rerecord-limit',
+    );
+}
 
 const SceneEdit = z.object({
   id: z.string().max(40),
@@ -566,7 +638,7 @@ const Edit = z.object({
 
 /**
  * Instant adjustments (106): title, style, captions and script text. Edited narration lines are
- * re-recorded (only those), at no cost.
+ * re-recorded (only those), at no cost, up to RERECORDS_PER_DAY lines a day for each video.
  */
 videosRouter.patch('/videos/mine/:id', aiLimiter, async (req, res) => {
   const user = me(req);
@@ -584,6 +656,7 @@ videosRouter.patch('/videos/mine/:id', aiLimiter, async (req, res) => {
       const e = byId.get(s.id);
       return e ? { ...s, heading: e.heading, caption: e.caption, ...(e.body !== undefined && { body: e.body }), ...(e.bullets && { bullets: e.bullets }) } : s;
     });
+    if (changed.size && hasNarration(settings.voiceId)) await reserveRerecords(user.id, v.id, changed.size);
     if (changed.size) scenes = await recordScenes(v.id, user.id, scenes, settings, changed);
   }
   const updated = await prisma.video.update({
@@ -594,13 +667,26 @@ videosRouter.patch('/videos/mine/:id', aiLimiter, async (req, res) => {
   res.json({ video: toPublicVideo(updated) });
 });
 
+/**
+ * Delete. Deleting a video that is still being made is how making it is cancelled: the row goes, and the
+ * job (which asks before each paid step whether the video is still there) stops. Its held credits go back
+ * only if the job hadn't started spending yet; once it has, they are spent, as the AI work already was.
+ * One statement removes the row and says which it was, so a delete and the job can't both count the credits.
+ */
 videosRouter.delete('/videos/mine/:id', async (req, res) => {
-  const v = await prisma.video.findFirst({ where: { id: String(req.params.id), userId: me(req).id, origin: 'generated' } });
+  const userId = me(req).id;
+  const id = String(req.params.id);
+  const v = await prisma.video.findFirst({ where: { id, userId, origin: 'generated' } });
   if (v) {
+    // One left "generating" by a restart is failed (and refunded) first, like anywhere else it is read.
+    await failIfStale(v);
     await prisma.$transaction(async (tx) => {
-      // Deleted while being made: the held credits go back.
-      if (v.creditsHeld && v.userId) await tx.user.update({ where: { id: v.userId }, data: { aiCredits: { increment: v.creditsHeld } } });
-      await tx.video.delete({ where: { id: v.id } });
+      const [gone] = await tx.$queryRaw<{ creditsHeld: number; spendStarted: boolean }[]>`
+        DELETE FROM "Video" WHERE "id" = ${id} AND "userId" = ${userId} AND "origin" = 'generated'
+        RETURNING "creditsHeld", "spendStarted"`;
+      if (!gone?.creditsHeld) return;
+      if (gone.spendStarted) await tx.creditEntry.create({ data: { userId, credits: -gone.creditsHeld, reason: 'spend' } });
+      else await tx.user.update({ where: { id: userId }, data: { aiCredits: { increment: gone.creditsHeld } } });
     });
   }
   res.json({ ok: true });

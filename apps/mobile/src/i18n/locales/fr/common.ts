@@ -160,6 +160,7 @@ const common: Translation<typeof en> = {
     'weak-password': 'Choisis un mot de passe plus solide : au moins 8 caractères avec des lettres et des chiffres',
     'bad-code': 'Ce code est incorrect ou a expiré. Vérifie tes e-mails ou demande un nouveau code.',
     'rate-limited': 'Trop de tentatives. Patiente quelques minutes et réessaie.',
+    'rerecord-limit': 'Tu as réenregistré beaucoup de lignes de cette vidéo aujourd’hui. Réessaie demain, ou refais la vidéo.',
     'bad-email': 'Saisis une adresse e-mail valide',
     'signup-disabled': 'Les nouvelles inscriptions sont en pause pour le moment. Réessaie plus tard.',
     'same-password': 'Choisis un mot de passe que tu n’as jamais utilisé',
@@ -174,6 +175,16 @@ const common: Translation<typeof en> = {
     suspended: 'Ton compte est suspendu',
     'signed-out': 'Reconnecte-toi',
     invalid: 'Certaines informations ne sont pas valides. Vérifie et réessaie.',
+    crisis:
+      'On dirait que tu traverses quelque chose de très difficile, et tu mérites de l’aide. Parle dès aujourd’hui à un adulte de confiance : un parent, un enseignant ou le conseiller de ton école. Au Nigeria, appelle Mentally Aware Nigeria Initiative (MANI) au 0809 111 6264 ou au 0811 168 0686. Partout dans le monde, findahelpline.com indique des lignes d’écoute gratuites près de chez toi. Si tu es en danger maintenant, appelle le numéro d’urgence de ton pays (112 au Nigeria).',
+    'contact-info': 'Merci de ne pas mettre de numéro de téléphone, d’adresse e-mail, de @pseudo ni de lien.',
+    reserved: 'Ce nom ne peut pas être utilisé. Choisis-en un autre.',
+    blocked: 'Ceci ne peut pas être publié. Reste bienveillant.',
+    restricted: 'Cette fonction est désactivée sur ton compte pour le moment.',
+    'pending-limit':
+      'Tu as beaucoup de demandes d’ami en attente de réponse. Annule-en quelques-unes avant d’en envoyer d’autres.',
+    'answers-shown': 'Les réponses ont été affichées : ce quiz ne peut plus être refait.',
+    'moderation-unavailable': 'Nous ne pouvons pas vérifier cela pour le moment. Réessaie dans un instant.',
     unknown: 'Un problème est survenu. Réessaie.',
   },
 };

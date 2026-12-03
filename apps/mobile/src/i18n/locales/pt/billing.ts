@@ -660,7 +660,8 @@ const billing: Translation<typeof en> = {
     received: 'Pedido recebido',
     replySoon: 'A nossa equipa de pagamentos vai responder por email em 2 dias úteis.',
     reference: 'REFERÊNCIA {{id}}',
-    refundedNote: 'O teu plano terminou e voltaste ao plano Grátis. O teu progresso, sequência e créditos ficam.',
+    refundedNote:
+      'O teu plano terminou e voltaste ao plano Grátis. O teu progresso e a tua sequência ficam. Os créditos de IA que vieram com o plano foram retirados.',
     what: 'Com que precisas de ajuda?',
     which: 'Que pagamento?',
     noPayments: 'Não vemos nenhum pagamento nesta conta. Se pagaste com outro email, indica-o abaixo.',

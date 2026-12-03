@@ -274,3 +274,44 @@ export const booksFor = (c: Country, subject: string, level: string) =>
   visibleBooks(c.books)
     .filter((b) => b.placements.some((p) => p.subject === subject && p.levels.includes(level)))
     .sort((a, b) => Number(b.free) - Number(a.free) || a.title.localeCompare(b.title));
+
+// ─── Reading a free book in the app ───────────────────────────────────────────
+
+/** A book's online reader, if its address is one the app may open: https, nothing else. */
+function readerUrl(url: string | null | undefined) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && !u.username && !u.password ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+const everyBook = () => [...[...allCountries().values()].flatMap((c) => c.books), ...allCourseBooks()];
+
+/**
+ * The sites free books are read on (openstax.org, …): every host that a book in the lists has an online
+ * reader on. The app's reader opens nothing else, whatever address it is handed.
+ */
+export function readerHosts(): string[] {
+  const hosts = new Set<string>();
+  for (const b of everyBook()) {
+    const u = readerUrl(b.readUrl);
+    if (u) hosts.add(u.hostname.toLowerCase());
+  }
+  return [...hosts].sort();
+}
+
+/**
+ * The book the app's reader opens for an id: found in the book lists here, never taken from a link. Null
+ * for an unknown or hidden book, or one with no online reader.
+ */
+export function readerBook(id: string): { id: string; title: string; readUrl: string } | null {
+  for (const b of visibleBooks(everyBook())) {
+    if (b.id !== id) continue;
+    const u = readerUrl(b.readUrl);
+    if (u) return { id: b.id, title: b.title, readUrl: u.toString() };
+  }
+  return null;
+}

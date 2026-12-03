@@ -9,10 +9,12 @@ async function inviter() {
 }
 
 describe('referral code entry', () => {
-  it('checks codes signed out, showing only a short name', async () => {
+  it('checks codes signed out, showing only a first name', async () => {
     const ada = await inviter();
     const ok = await http().post('/referrals/validate').send({ code: ` ${ada.user.referralCode.toLowerCase()} ` }).expect(200);
-    expect(ok.body).toEqual({ valid: true, inviterName: 'Ada B.' });
+    // Anyone can call this, so it gives away no surname (not even its first letter).
+    expect(ok.body).toEqual({ valid: true, inviterName: 'Ada' });
+    expect(JSON.stringify(ok.body)).not.toContain('B');
     expect((await http().post('/referrals/validate').send({ code: 'NOPE123' })).body).toEqual({ valid: false, reason: 'not-found' });
     expect((await http().post('/referrals/validate').send({ code: 'SUMMER25' })).body).toEqual({ valid: false, reason: 'expired' });
     await http().post('/referrals/validate').send({ code: '' }).expect(400);
@@ -48,6 +50,23 @@ describe('referral code entry', () => {
       });
     }
     expect((await http().post('/referrals/validate').send({ code: ada.user.referralCode })).body).toEqual({ valid: false, reason: 'cap-reached' });
+  });
+
+  it('rewards both people once, however many activities finish at the same moment', async () => {
+    const ada = await inviter();
+    const amara = await signIn();
+    await amara.as.post('/me/referral', { code: ada.user.referralCode }).expect(200);
+    const adaBefore = (await prisma.user.findUniqueOrThrow({ where: { id: ada.sub } })).aiCredits;
+    const amaraBefore = (await prisma.user.findUniqueOrThrow({ where: { id: amara.sub } })).aiCredits;
+    // A quiz, a lesson and a game level all finish together.
+    await Promise.all(Array.from({ length: 8 }, () => confirmReferralIfEligible(amara.sub)));
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: ada.sub } })).aiCredits).toBe(adaBefore + 5);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: amara.sub } })).aiCredits).toBe(amaraBefore + 5);
+    expect(await prisma.creditEntry.count({ where: { reason: { in: ['referral-inviter', 'referral-invitee'] } } })).toBe(2);
+    expect(await prisma.notification.count({ where: { userId: ada.sub, template: 'referralConfirmed' } })).toBe(1);
+    // And again later: nothing more.
+    await confirmReferralIfEligible(amara.sub);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: ada.sub } })).aiCredits).toBe(adaBefore + 5);
   });
 
   it('rewards both people once the new student finishes a first activity', async () => {

@@ -563,19 +563,39 @@
     } else {
       const reason = h('textarea', { required: true, minlength: 3, maxlength: 500 });
       const days = h('input', { type: 'number', min: 1, max: 3650, inputmode: 'numeric' });
+      // What a restricted account is kept from. All ticked to start with; untick to leave something open.
+      const LIMITS = [
+        ['leaderboards', 'Leaderboards'],
+        ['battles', 'Battles'],
+        ['invites', 'Invites (friend requests, study rooms)'],
+        ['sharing', 'Sharing files'],
+        ['comments', 'Comments (room chat, reel comments, class announcements)'],
+      ];
+      const limitBoxes = LIMITS.map(([value, label]) => {
+        const box = h('input', { type: 'checkbox', value, checked: true });
+        return { box, row: h('label', { class: 'check' }, box, ` ${label}`) };
+      });
       const send = (kind) => async () => {
         if (reason.value.trim().length < 3) throw new Error('Write the reason the learner will see.');
         const n = days.value ? Number(days.value) : undefined;
         const length = n ? `for ${n} days` : 'until reviewed';
+        const limits = limitBoxes.filter((l) => l.box.checked).map((l) => l.box.value);
+        if (kind === 'restricted' && !limits.length) throw new Error('Tick at least one thing to restrict.');
         if (!window.confirm(`${kind === 'suspended' ? 'Suspend' : 'Restrict'} ${u.email} ${length}?`)) return;
-        await post(`/admin/users/${encodeURIComponent(id)}/restriction`, { kind, reason: reason.value.trim(), ...(n && { days: n }) });
+        await post(`/admin/users/${encodeURIComponent(id)}/restriction`, {
+          kind,
+          reason: reason.value.trim(),
+          ...(n && { days: n }),
+          ...(kind === 'restricted' && { limits }),
+        });
         reload();
       };
       standing = h(
         'section',
         { class: 'card' },
         h('h2', null, 'Restrict or suspend'),
-        h('p', { class: 'muted' }, 'Restricted: no leaderboards, battles, invites or sharing. Suspended: they can only see their status, get help, manage their data and appeal.'),
+        h('p', { class: 'muted' }, 'Restricted: kept from the things ticked below. Suspended: they can only see their status, get help, manage their data and appeal.'),
+        h('fieldset', null, h('legend', null, 'Restrict from'), limitBoxes.map((l) => l.row)),
         h('label', null, 'Reason (the learner sees this)', reason),
         h('label', null, 'Days (leave empty for until reviewed)', days),
         note,
@@ -588,6 +608,36 @@
       );
     }
 
+    const teacherNote = h('p', { role: 'alert' });
+    const teacher =
+      u.role === 'teacher' &&
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', null, u.teacherVerified ? 'Verified teacher' : 'Unverified teacher'),
+        h(
+          'p',
+          { class: 'muted' },
+          u.teacherVerified
+            ? 'Staff have checked that this person teaches. Their files carry the Lecturer badge.'
+            : 'This person said they teach when signing up; nobody has checked. Students see “Unverified teacher” beside their name, and their files have no Lecturer badge.',
+        ),
+        teacherNote,
+        h(
+          'div',
+          null,
+          button(u.teacherVerified ? 'Remove verification' : 'Mark as verified', {
+            kind: u.teacherVerified ? undefined : 'primary',
+            note: teacherNote,
+            work: async () => {
+              if (!u.teacherVerified && !window.confirm(`Have you checked that ${u.email} really teaches? Students will stop seeing “Unverified teacher”.`)) return;
+              await post(`/admin/users/${encodeURIComponent(id)}/teacher-verified`, { verified: !u.teacherVerified });
+              reload();
+            },
+          }),
+        ),
+      );
+
     return [
       h('div', null, h('button', { type: 'button', class: 'link', onClick: () => show(usersPage) }, '← People')),
       h('div', { class: 'row' }, h('h1', { class: 'wrap' }, u.name), r ? tag(r.kind) : tag('active'), u.deleteAt && tag('deleting')),
@@ -597,6 +647,7 @@
         details([
           ['Email', u.email],
           ['Account id', u.id],
+          ['Role', u.role === 'teacher' ? (u.teacherVerified ? 'teacher (verified)' : 'teacher (unverified)') : (u.role ?? '—')],
           ['Username', u.username ?? '—'],
           ['School', [u.school, u.grade].filter(Boolean).join(' · ') || '—'],
           ['Signs in with', u.providers.join(', ') || u.authProvider],
@@ -607,6 +658,7 @@
           u.deleteAt && ['Deleting on', date(u.deleteAt)],
         ]),
       ),
+      teacher,
       standing,
       h('h2', null, 'Help requests'),
       u.helpTickets.length
@@ -687,6 +739,58 @@
       reload();
     };
     const meta = Object.entries(t.meta ?? {});
+    const person = (p) => (p ? h('button', { type: 'button', class: 'link', onClick: () => show(() => userPage(p.id)) }, `${p.name} (${p.email})`) : '—');
+    const reportedNote = h('p', { role: 'alert' });
+    const remove = (label, path, question) =>
+      button(label, {
+        kind: 'danger',
+        note: reportedNote,
+        work: async () => {
+          if (!window.confirm(question)) return;
+          await api(path, { method: 'DELETE' });
+          reload();
+        },
+      });
+    const rep = t.reported;
+    let reported = null;
+    if (rep?.type === 'room-message') {
+      const m = rep.message;
+      reported = h(
+        'section',
+        { class: 'card' },
+        h('h2', null, 'Reported study room message'),
+        m
+          ? details([
+              ['Message', h('span', { class: 'wrap' }, m.text)],
+              ['Written by', m.kind === 'kora' ? 'Kora (the AI tutor)' : person(rep.author)],
+              ['Sent', time(m.createdAt)],
+              ['Reported by', `${number(m.reports)} ${m.reports === 1 ? 'person' : 'people'}`],
+              ['Showing in the room', m.hidden ? 'No (hidden after reports)' : 'Yes'],
+              t.meta?.context && ['Just before it', h('span', { class: 'wrap pre' }, t.meta.context)],
+            ])
+          : h('p', { class: 'muted' }, 'This message has been deleted (or its room was closed).'),
+        reportedNote,
+        m && h('div', null, remove('Delete this message', `/admin/room-messages/${encodeURIComponent(m.id)}`, 'Delete this message for everyone in the room?')),
+      );
+    } else if (rep?.type === 'class' || rep?.type === 'announcement') {
+      const a = rep.announcement;
+      reported = h(
+        'section',
+        { class: 'card' },
+        h('h2', null, rep.type === 'class' ? 'Reported class' : 'Reported announcement'),
+        rep.class
+          ? details([
+              ['Class', rep.class.name],
+              ['Teacher', person(rep.class.teacher)],
+              ['Teacher checked by staff', rep.class.teacher.teacherVerified ? 'Yes' : 'No (unverified)'],
+              rep.type === 'announcement' && ['Announcement', a ? h('span', { class: 'wrap' }, a.body) : 'Deleted'],
+              a && ['Sent', time(a.createdAt)],
+            ])
+          : h('p', { class: 'muted' }, 'This class no longer exists.'),
+        reportedNote,
+        a && h('div', null, remove('Delete this announcement', `/admin/announcements/${encodeURIComponent(a.id)}`, 'Delete this announcement for the whole class?')),
+      );
+    }
     return [
       h('div', null, h('button', { type: 'button', class: 'link', onClick: () => show(supportPage) }, '← Support')),
       h('div', { class: 'row' }, h('h1', { class: 'wrap' }, t.subject), tag(t.status)),
@@ -702,6 +806,7 @@
           ...meta.map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]),
         ]),
       ),
+      reported,
       h(
         'section',
         { class: 'thread', 'aria-label': 'Messages' },
@@ -837,7 +942,7 @@
       // Files students and lecturers shared on a course-code page: held by the automatic check, or reported.
       const data = await api(`/admin/school-uploads?${params}`);
       const decide = (u, body) => setStatus(`/admin/school-uploads/${encodeURIComponent(u.id)}`, body);
-      const HELD = { safety: 'the safety check', copyright: 'a publisher’s notice in the file', reports: 'several reports' };
+      const HELD = { safety: 'the safety check', copyright: 'a publisher’s notice in the file', reports: 'several reports', unchecked: 'a file the automatic check couldn’t read (a scan, an old Word file or a PowerPoint), or a check that failed: open it and decide' };
       list = [
         h('p', { class: 'muted' }, 'Files shared for a course code that the automatic check held, or that people reported. Open the file, then approve it or remove it. Removing deletes the file for good.'),
         data.items.length

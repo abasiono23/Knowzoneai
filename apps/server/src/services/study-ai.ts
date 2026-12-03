@@ -8,6 +8,7 @@ import { fetchTranscript } from 'youtube-transcript-plus';
 import { z } from 'zod';
 
 import { config } from '../config.js';
+import { checkZip, MAX_PDF_PAGES } from '../lib/zip-guard.js';
 import { extractTextFromImage, logUsage, openaiClient } from './ai.js';
 import { catalogFor } from './catalog.js';
 import { DEFAULT_REGION, REGION_EXAM_NAMES } from '../data/exams.js';
@@ -73,7 +74,8 @@ export async function readSource(
       const parser = new PDFParse({ data: new Uint8Array(source.file.data) });
       let text = '';
       try {
-        text = (await parser.getText()).text;
+        // The first 300 pages are plenty (60,000 characters are used), and a PDF of endless pages can't hold the server up.
+        text = (await parser.getText({ first: MAX_PDF_PAGES })).text;
       } catch {
         throw new StudyError('unreadable-file', false);
       } finally {
@@ -91,6 +93,8 @@ export async function readSource(
       }
       if (!/\.docx$/i.test(source.file.name) && !source.file.mimeType.includes('openxmlformats'))
         throw new StudyError('unsupported-file', false);
+      // A Word file is a zip: one that unpacks to far more than it weighs (a "zip bomb") is never unpacked.
+      if (checkZip(source.file.data) !== 'ok') throw new StudyError('unreadable-file', false);
       const text = await mammoth
         .extractRawText({ buffer: source.file.data })
         .then((r) => r.value)

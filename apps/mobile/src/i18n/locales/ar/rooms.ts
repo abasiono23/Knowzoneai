@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'حاول مرة أخرى',
   create: 'أنشئ غرفة',
   joinCode: 'انضمّ برمز',
-  codePlaceholder: 'رمز الغرفة، مثل KZ-7F3Q',
+  codePlaceholder: 'رمز الغرفة، مثل KZ-7F3QW2HB',
   join: 'انضمّ',
   invites: 'الدعوات',
   invitedBy: 'دعاك {{name}}',
@@ -95,6 +95,26 @@ const rooms: Translation<typeof en> = {
   open: 'افتح',
   report: 'أبلغ عن هذه الرسالة',
   reported: 'تم الإبلاغ',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'احصل على رمز جديد',
+  newCodeHint: 'يتوقف الرمز القديم عن العمل. يبقى الموجودون في الغرفة.',
+  newCodeTitle: 'هل تريد رمزًا جديدًا للغرفة؟',
+  newCodeBody:
+    'يتوقف الرمز القديم عن العمل فورًا. يبقى الموجودون في الغرفة. شارك الرمز الجديد مع من تريد أن ينضم.',
+  reportPerson: 'أبلغ عن هذا الشخص',
+  block: 'حظر',
+  blockTitle: 'هل تريد حظر {{name}}؟',
+  blockBody:
+    'لن يرى أحدكما رسائل الآخر، ولن يستطيع الانضمام إلى غرفك أو إضافتك صديقًا. لن يُخبَر بذلك.',
+  blocked: 'محظور',
+  crisis: {
+    title: 'لست وحدك',
+    body:
+      'يبدو أنك تمرّ بشيء صعب جدًا، وأنت تستحق المساعدة. تحدّث اليوم إلى شخص بالغ تثق به: أحد والديك أو معلّم أو المرشد في مدرستك.',
+    help:
+      'في نيجيريا، اتصل بـ Mentally Aware Nigeria Initiative (MANI) على 0809 111 6264 أو 0811 168 0686. في أي بلد، يعرض findahelpline.com خطوط مساعدة مجانية قريبة منك. إذا كنت في خطر الآن، اتصل برقم الطوارئ في بلدك (112 في نيجيريا).',
+    close: 'حسنًا',
+  },
   system: {
     created: 'أنشأ {{name}} الغرفة',
     joined: 'انضمّ {{name}}',

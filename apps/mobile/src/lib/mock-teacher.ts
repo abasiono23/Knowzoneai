@@ -666,6 +666,8 @@ export function studentMock(
     level: c.level,
     color: c.color,
     teacherName,
+    // Nobody verifies a demo teacher, so the demo shows what students of a new teacher see.
+    teacherVerified: false,
     archived: c.archived,
     pending: c.archived ? 0 : ready(c).filter((a) => !a.subs[me.id]).length,
   });
@@ -675,7 +677,8 @@ export function studentMock(
     return {
       ...work(c, a),
       instructions: a.instructions,
-      allowRetries: a.allowRetries,
+      // Once the right answers are showing, the quiz can't be taken again.
+      allowRetries: a.allowRetries && !review,
       showAnswers: a.showAnswers,
       closed: c.archived,
       ...(a.content && { content: a.content }),
@@ -694,7 +697,7 @@ export function studentMock(
       if (teacherId === me.id) throw new Refused(409, 'This is your own class.', 'own-class');
       const alreadyJoined = c.students.some((s) => s.id === me.id);
       if (!alreadyJoined) c.students.push({ id: me.id, name: me.name, joinedAt: iso(Date.now()) });
-      return { classId: c.id, className: c.name, teacherName: t.ownerName, alreadyJoined };
+      return { classId: c.id, className: c.name, teacherName: t.ownerName, teacherVerified: false, alreadyJoined };
     }
     throw notFound('We couldn’t find a class with that code. Check it with your teacher.');
   }
@@ -717,6 +720,8 @@ export function studentMock(
       const answers = (body.answers as (number | null)[] | undefined) ?? [];
       const prior = a.subs[me.id];
       if (a.kind === 'quiz' && prior && !a.allowRetries) throw new Refused(409, 'You’ve already handed this in.', 'no-retries');
+      if (a.kind === 'quiz' && prior && a.showAnswers && new Date(a.dueAt).getTime() < Date.now())
+        throw new Refused(409, 'The answers have been shown, so this quiz can’t be taken again.', 'answers-shown');
       const marked = mark(a, answers);
       if (!prior) a.subs[me.id] = { answers, ...marked, attempts: 1, submittedAt: iso(Date.now()) };
       else if (a.kind === 'quiz') {

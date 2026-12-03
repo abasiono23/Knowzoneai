@@ -169,6 +169,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'محفوظ على هذا الهاتف · يعمل دون إنترنت',
     readingOnline: 'قراءة عبر الإنترنت',
     opening: 'جارٍ الفتح…',
+    cantOpen: 'تعذّر فتح هذا الكتاب هنا. ارجع واختره من كتبك.',
     buySoon: 'متاح قريبًا',
     paidNoteBuy: 'الكتب التي تستخدمها المدارس. اشترِها من المتاجر المذكورة تحت كل كتاب.',
     whereToBuy: 'أين تشتريه',

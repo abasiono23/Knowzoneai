@@ -6,13 +6,14 @@ import multer from 'multer';
 import { z } from 'zod';
 
 import { prisma } from '../db.js';
-import { Prisma, type Plan, type TutorConversation, type TutorMessage } from '../generated/prisma/client.js';
+import { Prisma, type TutorConversation, type TutorMessage } from '../generated/prisma/client.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { catalogFor } from '../services/catalog.js';
 import { regionOf } from '../services/account.js';
 import { learningLanguageOf } from '../services/personalization.js';
-import { TUTOR_DAILY } from '../services/plan-limits.js';
+import { DAILY_LIMITS, requireAllowance, reserveAllowance, usageOf } from '../services/tutor-allowance.js';
 import { tutorReferences } from '../services/semantic-search.js';
+import { confirmReferralIfEligible } from '../services/referrals.js';
 import { me, requireAuth } from '../services/sessions.js';
 import {
   answerAsText,
@@ -32,31 +33,9 @@ tutorRouter.use(['/tutor', '/tutor/*rest'], (req, res, next) =>
 
 // ─── Daily allowance (60) ─────────────────────────────────────────────────────
 
-/**
- * Questions a day by plan. The allowance applies even while "everything is free" is on in the dashboard:
- * every answer costs money, and that switch only opens content.
- */
-export const DAILY_LIMITS = TUTOR_DAILY;
-const DAY = 86_400_000;
-/** Days start at midnight in Lagos (UTC+1, no daylight saving). */
-const OFFSET = 3_600_000;
-const dayStart = (now = Date.now()) => new Date(Math.floor((now + OFFSET) / DAY) * DAY - OFFSET);
-
-async function usageOf(userId: string, plan: Plan) {
-  const start = dayStart();
-  const used = await prisma.usageEvent.count({
-    where: { userId, feature: 'tutor_question', createdAt: { gte: start } },
-  });
-  const limit = DAILY_LIMITS[plan];
-  return { limit, used, remaining: Math.max(0, limit - used), resetAt: start.getTime() + DAY };
-}
-
-export async function requireAllowance(userId: string, plan: Plan) {
-  const usage = await usageOf(userId, plan);
-  if (usage.remaining <= 0)
-    throw new AppError(429, `You’ve used all ${usage.limit} tutor questions for today.`, 'tutor-limit');
-  return usage;
-}
+// Counted and enforced in services/tutor-allowance.ts: a question is reserved before the AI is asked, so
+// requests sent at once can't go past the day's limit.
+export { DAILY_LIMITS, requireAllowance };
 
 tutorRouter.get('/tutor/usage', async (req, res) => {
   const user = me(req);
@@ -324,7 +303,12 @@ tutorRouter.post('/tutor/conversations/:id/messages', aiLimiter, upload.single('
   const id = ConversationId.parse(req.params.id);
   const input = Ask.parse(req.body);
   if (!input.text && !req.file) throw new AppError(400, 'Type a question or add a photo', 'invalid');
-  const usage = await requireAllowance(user.id, user.plan);
+  // One of today's questions is reserved before anything is saved or the AI is asked (so requests sent at
+  // once can't go past the limit), and given back when the request ends: a good answer's own log entry is
+  // what counts from then on, and a failed one costs nothing.
+  const held = await reserveAllowance(user.id, user.plan);
+  const usage = held.usage;
+  try {
 
   let conversation = await prisma.tutorConversation.findUnique({ where: { id } });
   if (conversation && conversation.userId !== user.id) throw notFound('Conversation not found');
@@ -375,12 +359,17 @@ tutorRouter.post('/tutor/conversations/:id/messages', aiLimiter, upload.single('
     data: { conversationId: id, role: 'user', text: input.text, attachment: attachment ?? undefined },
   });
   const { saved, updated } = await reply(conversation, question, user);
+  // A first answered question is real use of the app: it confirms a pending invite.
+  if (saved.status === 'ok') await confirmReferralIfEligible(user.id);
   res.status(201).json({
     conversation: toPublicConversation(updated),
     question: toPublicMessage(question),
     reply: toPublicMessage(saved),
     usage: saved.status === 'ok' ? { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 } : usage,
   });
+  } finally {
+    await held.release();
+  }
 });
 
 /** Retry (61): answers the same question again in place of the failed reply. */
@@ -392,8 +381,9 @@ tutorRouter.post('/tutor/conversations/:id/messages/:messageId/retry', aiLimiter
   });
   const question = failed?.replyToId && (await prisma.tutorMessage.findUnique({ where: { id: failed.replyToId } }));
   if (!failed || !question) throw notFound('Message not found');
-  const usage = await requireAllowance(user.id, user.plan);
-  const { saved } = await reply(conversation, question, user, failed.id);
+  const held = await reserveAllowance(user.id, user.plan);
+  const usage = held.usage;
+  const { saved } = await reply(conversation, question, user, failed.id).finally(held.release);
   res.json({
     reply: toPublicMessage(saved),
     usage: saved.status === 'ok' ? { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 } : usage,

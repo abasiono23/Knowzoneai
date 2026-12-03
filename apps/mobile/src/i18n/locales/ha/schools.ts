@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora na iya bayyana shi yanzu, ta fara daga sunan kwas ɗin da tsarinsa.',
       ask: 'Tambayi Kora game da {{code}}',
       askMore: 'Har yanzu ba ka gane ba? Tambayi Kora game da {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Bayanai na asali',
+        basis: {
+          outlineOpen: 'An rubuta shi ne daga tsarin kwas ɗin da buɗaɗɗun littattafan karatu',
+          outline: 'An rubuta shi ne daga tsarin kwas ɗin',
+          open: 'An rubuta shi ne daga buɗaɗɗun littattafan karatu da suka dace da wannan kwas',
+        },
+        workedExample: 'Misali da aka warware',
+        keyTerms: 'Muhimman kalmomi',
+        written: 'Tambayoyin gajeriyar amsa',
+        showAnswer: 'Nuna amsar misali',
+        hideAnswer: 'Ɓoye amsar misali',
+        modelAnswer: 'Amsar misali',
+        examTips: 'Shawarwarin jarrabawa',
+        readings: 'Abubuwan karatu',
+        kinds: {
+          chapter: 'Babi',
+          book: 'Littafi',
+          video: 'Bidiyo',
+        },
+        by: 'Na {{by}}',
+        sources: 'Tushe da lasisi',
+        licence: 'Lasisi: {{licence}}',
+        shared: 'Ana raba wannan jagora ƙarƙashin lasisin {{licence}} saboda ya dogara da tushen da ke buƙatar haka.',
+      },
     },
     ask: {
       question: 'Ina karanta {{code}} ({{title}}) a {{school}}. Don Allah ki bayyana min manyan ra’ayoyin wannan kwas ɗin, ki kuma ba ni wasu tambayoyin gwaji.',

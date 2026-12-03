@@ -115,6 +115,8 @@ const home = {
     codePlaceholder: 'e.g. K7M2QX',
     error: 'Could not join the class',
     joinedTitle: 'You’re in!',
+    unverifiedTeacher:
+      'Unverified teacher: Knowzone hasn’t checked that {{teacherName}} is a teacher. Never share your phone number, address or other personal details.',
     joinedBody:
       'You joined {{className}} with {{teacherName}}. Work from your teacher will appear on your home screen.',
     backHome: 'Back to home',

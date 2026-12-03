@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 import {
   PERIOD_DAYS,
@@ -6,6 +6,7 @@ import {
   PLAY_BASE_PLANS,
   PLAY_PRODUCTS,
   PRICES,
+  REFUND_DAYS,
   fromMinor,
   toMinor,
   type BillingPeriod,
@@ -14,7 +15,7 @@ import {
 import { prisma } from '../db.js';
 import type { Payment, Prisma, Subscription } from '../generated/prisma/client.js';
 import { AppError } from '../lib/errors.js';
-import { flutterwaveConfigured, verify } from './flutterwave.js';
+import { flutterwaveConfigured, refund, verify } from './flutterwave.js';
 import { acknowledge, getSubscription, googlePlayConfigured, type PlayState } from './google-play.js';
 import { notify } from './notifications.js';
 
@@ -35,7 +36,8 @@ export function toPublicPayment(p: Payment) {
     amount: fromMinor(p.amount),
     discount: fromMinor(p.discount),
     currency: p.currency,
-    status: p.status,
+    // "refunding" lasts as long as the call to Flutterwave: until it answers, the payment is still a paid one.
+    status: p.status === 'refunding' ? 'paid' : p.status,
     method,
     reference: p.reference,
     /** flutterwave | google_play */
@@ -150,7 +152,14 @@ async function givePlan(
       ...(first ? { aiCredits: { increment: credits }, creditEntries: { create: { credits, reason: 'plan' } } } : {}),
     },
   });
+  /** The AI credits this gave, so a refund of the payment can take them back. */
+  return first ? credits : 0;
 }
+
+/** A payment nobody completed within a day and that was given up on, as opposed to one Flutterwave refused. */
+const gaveUpOn = (p: Pick<Payment, 'status' | 'failedBy'>) => p.status === 'failed' && p.failedBy === 'stale';
+/** How long after it was started a given-up payment is still looked up again when a notice or a check arrives. */
+const LATE_DAYS = 90;
 
 /**
  * Marks a payment paid and gives the plan. Safe to call twice (webhook and the app's check can both
@@ -160,13 +169,15 @@ async function givePlan(
  */
 export async function activate(paymentId: string) {
   return prisma.$transaction(async (tx) => {
+    // Pending, or given up on as stale and paid late. Never one Flutterwave refused, or one already counted.
     const marked = await tx.payment.updateMany({
-      where: { id: paymentId, status: 'pending' },
-      data: { status: 'paid', paidAt: new Date() },
+      where: { id: paymentId, OR: [{ status: 'pending' }, { status: 'failed', failedBy: 'stale' }] },
+      data: { status: 'paid', paidAt: new Date(), failedBy: null, failureReason: null },
     });
     if (!marked.count) return false;
     const p = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
-    await givePlan(tx, { ...p, method: p.method as object }, { provider: 'flutterwave' });
+    const creditsGranted = await givePlan(tx, { ...p, method: p.method as object }, { provider: 'flutterwave' });
+    await tx.payment.update({ where: { id: paymentId }, data: { creditsGranted } });
     return true;
   });
 }
@@ -174,9 +185,14 @@ export async function activate(paymentId: string) {
 /**
  * Applies what Flutterwave says about a pending payment. The plan unlocks only for a successful
  * payment of at least the full amount, in the same currency.
+ *
+ * A payment that was given up on after a day (nobody had paid) is asked about again when Flutterwave's
+ * notice or the learner's own check arrives, and honoured if the money did come: bank transfers can land
+ * late. One Flutterwave itself said failed is never reopened.
  */
 export async function settle(payment: Payment) {
-  if (payment.status !== 'pending' || !flutterwaveConfigured()) return payment;
+  const late = gaveUpOn(payment) && Date.now() - payment.createdAt.getTime() < LATE_DAYS * DAY;
+  if ((payment.status !== 'pending' && !late) || !flutterwaveConfigured()) return payment;
   let tx;
   try {
     tx = await verify(payment.reference);
@@ -196,12 +212,90 @@ export async function settle(payment: Payment) {
       where: { id: payment.id, status: 'pending' },
       data: {
         status: 'failed',
+        failedBy: 'provider',
         providerRef: tx.id,
         failureReason: 'The payment didn’t go through. Nothing was charged.',
       },
     });
   }
   return prisma.payment.findUniqueOrThrow({ where: { id: payment.id } });
+}
+
+// ─── Refunds ──────────────────────────────────────────────────────────────────
+
+export const newTicketId = () => `T-${randomBytes(3).toString('hex').toUpperCase()}`;
+export const STAFF_REVIEW = 'A billing specialist will review this within 2 working days.';
+const STAFF_REFUND = 'A billing specialist will process your refund within 2 working days.';
+const REFUND_APPROVED = 'Refund approved. It reaches your account in 5–10 working days, depending on your bank.';
+
+/** Every state in which a payment took (or is about to give back) money: what "has paid before" means. */
+export const COUNTED = ['paid', 'refunding', 'refunded'];
+
+/**
+ * The refund policy: the account's first-ever paid payment is refunded automatically, in full, within
+ * 7 days, and the AI credits it gave are taken back. Every other refund request (a later payment, a
+ * renewal, past 7 days, a Google Play purchase) is for staff to decide.
+ *
+ * Answers what the support ticket should say: resolved (refunded), or open for staff.
+ *
+ * The refund is claimed first (paid → refunding, one statement, so only one of any number of requests at
+ * once gets it), and Flutterwave is asked only by the one that claimed it. If Flutterwave says no, the
+ * payment goes back to paid and staff take over.
+ */
+export async function requestRefund(payment: Payment | null): Promise<{ status: 'open' | 'resolved'; resolution: string }> {
+  const review = { status: 'open' as const, resolution: STAFF_REVIEW };
+  if (!payment || payment.status !== 'paid' || payment.renewal || !payment.paidAt) return review;
+  if (Date.now() - payment.paidAt.getTime() >= REFUND_DAYS * DAY) return review;
+  // Google Play purchases are refunded through Google Play (by the team, in Play Console), not Flutterwave.
+  if (payment.provider !== 'flutterwave' || !payment.providerRef) return review;
+  // First-ever: the account has never paid for anything else, refunded since or not.
+  const others = await prisma.payment.count({ where: { userId: payment.userId, id: { not: payment.id }, paidAt: { not: null } } });
+  if (others) return review;
+
+  const claimed = await prisma.payment.updateMany({
+    where: { id: payment.id, status: 'paid' },
+    data: { status: 'refunding', refundClaimedAt: new Date() },
+  });
+  // Another request claimed it a moment ago: that one does the refund.
+  if (claimed.count !== 1) return review;
+
+  try {
+    await refund(payment.providerRef, fromMinor(payment.amount));
+  } catch (e) {
+    console.warn('Flutterwave refund failed:', payment.id, e instanceof Error ? e.message : e);
+    await prisma.payment.updateMany({ where: { id: payment.id, status: 'refunding' }, data: { status: 'paid', refundClaimedAt: null } });
+    return { status: 'open', resolution: STAFF_REFUND };
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const done = await tx.payment.updateMany({
+        where: { id: payment.id, status: 'refunding' },
+        data: { status: 'refunded', refundedAt: new Date() },
+      });
+      if (done.count !== 1) return;
+      await tx.subscription.updateMany({
+        where: { userId: payment.userId },
+        data: { status: 'expired', autoRenew: false, currentPeriodEnd: new Date() },
+      });
+      // The credits the payment gave go back, as far as there are any left (never below zero).
+      const granted = payment.creditsGranted ?? MONTHLY_CREDITS[payment.plan as PaidPlan] ?? 0;
+      const [row] = await tx.$queryRaw<{ aiCredits: number }[]>`SELECT "aiCredits" FROM "User" WHERE "id" = ${payment.userId} FOR UPDATE`;
+      const taken = Math.max(0, Math.min(granted, row?.aiCredits ?? 0));
+      await tx.user.update({
+        where: { id: payment.userId },
+        data: {
+          plan: 'FREE',
+          ...(taken > 0 && { aiCredits: { decrement: taken }, creditEntries: { create: { credits: -taken, reason: 'refund' } } }),
+        },
+      });
+    });
+  } catch (e) {
+    // Flutterwave has refunded it, but our records didn't follow: it stays claimed (so it can't be refunded twice) for staff.
+    console.error('Refund paid out but not recorded:', payment.id, e instanceof Error ? e.message : e);
+    return { status: 'open', resolution: STAFF_REFUND };
+  }
+  return { status: 'resolved', resolution: REFUND_APPROVED };
 }
 
 // ─── Google Play (the Android app) ────────────────────────────────────────────
@@ -362,7 +456,7 @@ async function applyGooglePurchase(
         },
       });
       const cancelled = sub.state === 'SUBSCRIPTION_STATE_CANCELED';
-      await givePlan(
+      const creditsGranted = await givePlan(
         tx,
         { userId: owner, plan, period, method: PLAY_METHOD },
         {
@@ -374,6 +468,7 @@ async function applyGooglePurchase(
           credits: charged,
         },
       );
+      if (charged) payment = await tx.payment.update({ where: { id: payment.id }, data: { creditsGranted } });
       return { status: 'active' as const, userId: owner, payment, acknowledged: sub.acknowledged, ended: null };
     }
 
@@ -528,11 +623,35 @@ export async function billingUpkeep(now = Date.now()) {
   for (const p of stale) {
     const after = await settle(p);
     if (after.status === 'pending' && now - p.createdAt.getTime() > DAY)
-      await prisma.payment.update({
-        where: { id: p.id },
+      // Given up on, not refused: if the money turns up later, settle() honours it.
+      await prisma.payment.updateMany({
+        where: { id: p.id, status: 'pending' },
         data: {
           status: 'failed',
+          failedBy: 'stale',
           failureReason: 'The payment wasn’t completed.',
+        },
+      });
+  }
+
+  // A refund that was claimed but never finished (the server stopped mid-way): nobody knows whether
+  // Flutterwave paid it out, so it stays claimed (no second refund) and staff are asked to look.
+  const stuck = await prisma.payment.findMany({
+    where: { status: 'refunding', refundClaimedAt: { lt: new Date(now - 15 * 60_000) } },
+    take: 20,
+  });
+  for (const p of stuck) {
+    const asked = await prisma.billingTicket.findFirst({ where: { paymentId: p.id, topic: 'refund', status: 'open' }, select: { id: true } });
+    if (!asked)
+      await prisma.billingTicket.create({
+        data: {
+          id: newTicketId(),
+          userId: p.userId,
+          topic: 'refund',
+          paymentId: p.id,
+          message: 'Automatic refund did not finish. Check in Flutterwave whether it was paid out, then mark the payment refunded or paid.',
+          status: 'open',
+          resolution: STAFF_REVIEW,
         },
       });
   }

@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Try again',
   create: 'Create room',
   joinCode: 'Join with code',
-  codePlaceholder: 'Room code, like KZ-7F3Q',
+  codePlaceholder: 'Room code, e.g. KZ-7F3QW2HB',
   join: 'Join',
   invites: 'INVITATIONS',
   invitedBy: '{{name}} invite you',
@@ -79,6 +79,26 @@ const rooms: Translation<typeof en> = {
   open: 'Open',
   report: 'Report this message',
   reported: 'You don report am',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Get new code',
+  newCodeHint: 'The old code go stop to work. People wey don dey inside the room go remain.',
+  newCodeTitle: 'You wan get new room code?',
+  newCodeBody:
+    'The old code go stop to work sharp sharp. People wey don dey inside the room go remain. Share the new code with anybody wey you want make e join.',
+  reportPerson: 'Report this person',
+  block: 'Block',
+  blockTitle: 'Block {{name}}?',
+  blockBody:
+    'Una no go see each other message, and e no go fit join room wey you dey host or add you as friend. We no go tell am.',
+  blocked: 'Blocked',
+  crisis: {
+    title: 'You no dey alone',
+    body:
+      'E be like say you dey pass through something wey hard well well, and you deserve help. Abeg talk to one adult wey you trust today: your papa or mama, teacher or your school counsellor.',
+    help:
+      'For Nigeria, call Mentally Aware Nigeria Initiative (MANI) for 0809 111 6264 or 0811 168 0686. Anywhere for the world, findahelpline.com dey show free helplines wey near you. If you dey for danger now now, call your country emergency number (112 for Nigeria).',
+    close: 'OK',
+  },
   system: {
     created: '{{name}} create the room',
     joined: '{{name}} don join',

@@ -18,7 +18,7 @@ type Icon = keyof typeof Ionicons.glyphMap;
 type ReasonId = keyof typeof en.report.reasons;
 /** `label` is what moderators receive, so it stays in English; the screen shows t(`report.reasons.${id}`). */
 type Reason = { id: ReasonId; label: string; icon: Icon };
-type HideableType = Exclude<ReportableType, 'player'>;
+type HideableType = Exclude<ReportableType, 'player' | 'class' | 'announcement'>;
 
 const PLAYER_REASONS: Reason[] = [
   { id: 'bullying', label: 'Bullying or harassment', icon: 'sad' },
@@ -35,6 +35,15 @@ const CONTENT_REASONS: Reason[] = [
   { id: 'incorrect', label: 'Wrong or misleading information', icon: 'alert-circle' },
   { id: 'spam', label: 'Spam or scam', icon: 'mail-unread' },
   { id: 'copyright', label: 'Copies someone’s work', icon: 'copy' },
+  { id: 'other', label: 'Something else', icon: 'ellipsis-horizontal-circle' },
+];
+/** A class or an announcement: what a student might need to tell staff about a teacher. */
+const CLASS_REASONS: Reason[] = [
+  { id: 'underage-risk', label: 'Asking for personal details or to meet', icon: 'warning' },
+  { id: 'inappropriate', label: 'Sexual, violent or not suitable for students', icon: 'eye-off' },
+  { id: 'bullying', label: 'Bullying or harassment', icon: 'sad' },
+  { id: 'impersonation', label: 'Pretending to be someone else', icon: 'people' },
+  { id: 'spam', label: 'Spam or scam', icon: 'mail-unread' },
   { id: 'other', label: 'Something else', icon: 'ellipsis-horizontal-circle' },
 ];
 /** What can be picked when nothing was passed in (labels: report.types.<id>). */
@@ -54,9 +63,10 @@ export default function ReportContentScreen() {
   const [error, setError] = useState<string | null>(null);
   const [ticket, setTicket] = useState<HelpTicket | null>(null);
   const known = !!params.type && !!params.id;
-  const reasons = type === 'player' ? PLAYER_REASONS : CONTENT_REASONS;
+  const aboutClass = type === 'class' || type === 'announcement';
+  const reasons = type === 'player' ? PLAYER_REASONS : aboutClass ? CLASS_REASONS : CONTENT_REASONS;
   // Hiding only makes sense for an item we can find again; a typed description can't be filtered.
-  const canHide = known && type !== 'player' && type !== 'other';
+  const canHide = known && type !== 'player' && type !== 'other' && !aboutClass;
 
   const send = async () => {
     if (!type || !reason) return;
@@ -194,7 +204,7 @@ export default function ReportContentScreen() {
             <Card style={styles.toggle}>
               <View style={{ flex: 1 }}>
                 <Text variant="bodyStrong" style={{ fontSize: 14 }}>
-                  {type === 'player' ? t('report.alsoBlock', { name: what }) : t(`report.hideToggle.${type}`)}
+                  {type === 'player' ? t('report.alsoBlock', { name: what }) : t(`report.hideToggle.${type as HideableType}`)}
                 </Text>
                 <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
                   {type === 'player' ? t('report.alsoBlockHint') : t('report.hideHint')}

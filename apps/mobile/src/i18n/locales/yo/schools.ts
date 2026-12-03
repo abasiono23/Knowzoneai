@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora lè ṣàlàyé rẹ̀ báyìí, láti orí àkọlé àti ìlànà kọ́ọ̀sì náà.',
       ask: 'Bi Kora nípa {{code}}',
       askMore: 'Ṣé kò tíì yé ọ? Bi Kora nípa {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Àkọsílẹ̀ ìpìlẹ̀',
+        basis: {
+          outlineOpen: 'A kọ ọ́ láti inú ìlànà kọ́ọ̀sì náà àti àwọn ìwé ẹ̀kọ́ ọ̀fẹ́ tó ṣí sílẹ̀',
+          outline: 'A kọ ọ́ láti inú ìlànà kọ́ọ̀sì náà',
+          open: 'A kọ ọ́ láti inú àwọn ìwé ẹ̀kọ́ tó ṣí sílẹ̀ tó bá kọ́ọ̀sì yìí mu',
+        },
+        workedExample: 'Àpẹẹrẹ tí a yanjú',
+        keyTerms: 'Àwọn ọ̀rọ̀ pàtàkì',
+        written: 'Àwọn ìbéèrè ìdáhùn kúkúrú',
+        showAnswer: 'Fi ìdáhùn àwòkọ́ṣe hàn',
+        hideAnswer: 'Fi ìdáhùn àwòkọ́ṣe pamọ́',
+        modelAnswer: 'Ìdáhùn àwòkọ́ṣe',
+        examTips: 'Ìmọ̀ràn fún ìdánwò',
+        readings: 'Àwọn ohun kíkà',
+        kinds: {
+          chapter: 'Orí ìwé',
+          book: 'Ìwé',
+          video: 'Fídíò',
+        },
+        by: 'Láti ọwọ́ {{by}}',
+        sources: 'Àwọn orísun àti ìwé-àṣẹ',
+        licence: 'Ìwé-àṣẹ: {{licence}}',
+        shared: 'A ń pín ìtọ́sọ́nà yìí lábẹ́ ìwé-àṣẹ {{licence}} nítorí pé ó gbára lé àwọn orísun tó béèrè fún un.',
+      },
     },
     ask: {
       question: 'Mo ń kọ́ {{code}} ({{title}}) ní {{school}}. Jọ̀wọ́ ṣàlàyé àwọn kókó pàtàkì kọ́ọ̀sì yìí fún mi, kí o sì fún mi ní àwọn ìbéèrè ìdánrawò díẹ̀.',

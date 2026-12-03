@@ -10,6 +10,8 @@ import { blockedBetween, playerView } from './world.js';
  * search, so learners only connect with people they know. They accept or decline; either can remove.
  */
 export const MAX_FRIENDS = 100;
+/** Requests you've sent that nobody has answered yet. Stops one account asking hundreds of learners. */
+export const MAX_PENDING = 30;
 
 const person = { id: true, name: true, school: true, settings: true, streak: true, worldProfile: { select: { avatar: true } } } as const;
 
@@ -63,6 +65,8 @@ export async function addFriend(viewer: User, code: string) {
   if (existing?.status === 'accepted') throw new AppError(409, 'You’re already friends', 'already');
   if (existing && existing.requesterId === target.id) return acceptFriend(viewer, existing.id);
   if (existing) throw new AppError(409, 'You already sent a request', 'already');
+  if ((await prisma.friendship.count({ where: { requesterId: viewer.id, status: 'pending' } })) >= MAX_PENDING)
+    throw new AppError(409, `You have ${MAX_PENDING} friend requests waiting for an answer. Cancel some before sending more.`, 'pending-limit');
   const f = await prisma.friendship.create({ data: { requesterId: viewer.id, addresseeId: target.id, status: 'pending' } });
   await notify(target.id, { type: 'system', template: 'friendRequest', params: { name: viewer.name.split(/\s+/)[0]! }, href: '/world/friends' });
   return { status: 'pending' as const, id: f.id };

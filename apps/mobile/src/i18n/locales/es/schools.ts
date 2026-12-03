@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'Kora puede explicártela ahora, a partir del título y el temario de la asignatura.',
       ask: 'Preguntar a Kora sobre {{code}}',
       askMore: '¿Sigues con dudas? Pregunta a Kora sobre {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Apuntes básicos',
+        basis: {
+          outlineOpen: 'Escrito a partir del temario de la asignatura y de libros de texto abiertos',
+          outline: 'Escrito a partir del temario de la asignatura',
+          open: 'Escrito a partir de libros de texto abiertos que encajan con esta asignatura',
+        },
+        workedExample: 'Ejemplo resuelto',
+        keyTerms: 'Términos clave',
+        written: 'Preguntas de respuesta corta',
+        showAnswer: 'Mostrar la respuesta modelo',
+        hideAnswer: 'Ocultar la respuesta modelo',
+        modelAnswer: 'Respuesta modelo',
+        examTips: 'Consejos para el examen',
+        readings: 'Lecturas',
+        kinds: {
+          chapter: 'Capítulo',
+          book: 'Libro',
+          video: 'Vídeo',
+        },
+        by: 'De {{by}}',
+        sources: 'Fuentes y licencias',
+        licence: 'Licencia: {{licence}}',
+        shared: 'Esta guía se comparte bajo la licencia {{licence}} porque se basa en fuentes que así lo exigen.',
+      },
     },
     ask: {
       question: 'Estoy estudiando {{code}} ({{title}}) en {{school}}. Explícame las ideas principales de esta asignatura y dame algunas preguntas de práctica.',

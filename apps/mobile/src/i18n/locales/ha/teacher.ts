@@ -352,6 +352,11 @@ const teacher: Translation<typeof en> = {
     finished: 'An kammala',
     classes: 'Azuzuwa',
     classMeta: '{{subject}} · {{teacher}}',
+    unverifiedTeacher: 'Malamin da ba a tabbatar ba',
+    unverifiedTeacherHint:
+      'Knowzone bai tabbatar cewa wannan mutum malami ne ba. Kada ka taɓa ba da lambar wayarka, adireshinka ko wasu bayanan kanka, kuma ka gaya wa wani babba da ka yarda da shi idan wani abu bai yi maka daidai ba.',
+    reportClass: 'Kai rahoton wannan aji',
+    reportAnnouncement: 'Kai rahoton wannan sanarwa',
     pending_one: '{{count}} na jiranka',
     pending_other: '{{count}} na jiranka',
     scored: '{{score}}/{{total}}',

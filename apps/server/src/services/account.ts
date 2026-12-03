@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 import { DEFAULT_REGION, isRegion } from '../data/exams.js';
 import type { User } from '../generated/prisma/client.js';
+import { AppError } from '../lib/errors.js';
+import { flagged } from './moderation.js';
+import { contactIn, reservedIn } from './text-safety.js';
 
 /** A study region: an ISO 3166-1 alpha-2 country code ("ZZ" = another country). */
 export const Region = z.string().regex(/^[A-Z]{2}$/, 'Use a two-letter country code');
@@ -152,3 +155,56 @@ export const ProfilePatch = z.object({
   bio: z.string().trim().max(160, 'Keep your bio under 160 characters').optional(),
   photo: Photo.optional(),
 });
+
+/**
+ * Checks what a profile update would show other people, looking only at the fields that changed.
+ *
+ *  - Name, username, school and bio can't carry a phone number, email address, @name or link.
+ *  - A name or username can't use a word that makes the account look like Knowzone staff (knowzone,
+ *    admin, support, staff, moderator, official). A school or bio only can't claim to be Knowzone:
+ *    "University Staff School" and "I support Arsenal" are ordinary things to write there.
+ *  - Everything goes through moderation. If moderation can't be reached, a name, username or school
+ *    is still saved (the checks above have run, and people must be able to fix their name), but a
+ *    bio is not: it is free text shown to others, so it waits until it can be checked.
+ */
+export async function screenProfile(
+  current: Pick<User, 'name' | 'username' | 'school' | 'bio'>,
+  patch: { name?: string; username?: string; school?: string; bio?: string },
+) {
+  const changed = (field: 'name' | 'username' | 'school' | 'bio') => {
+    const next = patch[field];
+    return next !== undefined && next !== '' && next !== (current[field] ?? '') ? next : undefined;
+  };
+  const name = changed('name');
+  const username = changed('username');
+  const school = changed('school');
+  const bio = changed('bio');
+
+  const contact = (text: string | undefined, what: string) => {
+    if (text && contactIn(text))
+      throw new AppError(422, `Please leave phone numbers, email addresses, @names and links out of your ${what}.`, 'contact-info');
+  };
+  contact(name, 'name');
+  contact(school, 'school');
+  contact(bio, 'bio');
+  const reserved = new AppError(422, 'That name can’t be used. Please choose another.', 'reserved');
+  if (name && reservedIn(name, 'name')) throw reserved;
+  if (username && reservedIn(username, 'username')) throw reserved;
+  if ([school, bio].some((text) => text && /know\s*zone/i.test(text))) throw reserved;
+
+  const blocked = new AppError(422, 'That can’t be used on your profile. Please keep it kind.', 'blocked');
+  const short = [name, username?.replace(/_/g, ' '), school].filter(Boolean).join('\n');
+  if (short) {
+    const bad = await flagged(short).catch((e) => {
+      console.error('Profile names saved without moderation (service unreachable)', e instanceof Error ? e.message : e);
+      return false;
+    });
+    if (bad) throw blocked;
+  }
+  if (bio) {
+    const bad = await flagged(bio).catch(() => {
+      throw new AppError(503, 'We can’t check your bio right now. Please try again in a little while.', 'moderation-unavailable');
+    });
+    if (bad) throw blocked;
+  }
+}

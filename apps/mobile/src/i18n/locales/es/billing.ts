@@ -661,7 +661,7 @@ const billing: Translation<typeof en> = {
     replySoon: 'Nuestro equipo de facturación te responderá por correo en un plazo de 2 días hábiles.',
     reference: 'REFERENCIA {{id}}',
     refundedNote:
-      'Tu plan ha terminado y vuelves a estar en el plan Gratis. Conservas tu progreso, tu racha y tus créditos.',
+      'Tu plan ha terminado y vuelves a estar en el plan Gratis. Conservas tu progreso y tu racha. Los créditos de IA que venían con el plan se han retirado.',
     what: '¿Con qué necesitas ayuda?',
     which: '¿Qué pago?',
     noPayments: 'No vemos ningún pago en esta cuenta. Si pagaste con otro correo, indícalo abajo.',

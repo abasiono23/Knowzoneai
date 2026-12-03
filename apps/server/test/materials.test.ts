@@ -8,6 +8,9 @@ import { http, signIn } from './helpers.js';
 // processing, credits and marking are real.
 const ai = vi.hoisted(() => ({
   fail: 0,
+  /** While set, the AI doesn't answer: a pack stays "being made" until the test lets go. */
+  hold: null as Promise<void> | null,
+  stages: [] as number[],
   calls: [] as { text: string; topic?: string; opts: GenerateOptions; language: string }[],
 }));
 
@@ -65,7 +68,11 @@ vi.mock('../src/services/study-ai.js', async (importOriginal) => {
         onStage: (n: number) => Promise<unknown>,
       ) => {
         ai.calls.push({ text: src.text, topic: src.topic, opts, language });
-        for (const s of [1, 2, 3, 4]) await onStage(s);
+        if (ai.hold) await ai.hold;
+        for (const s of [1, 2, 3, 4]) {
+          await onStage(s);
+          ai.stages.push(s);
+        }
         if (ai.fail > 0) {
           ai.fail--;
           throw new Error('OpenAI timed out');
@@ -91,8 +98,27 @@ vi.mock('../src/services/card-pictures.js', () => ({
 
 const reset = () => {
   ai.fail = 0;
+  ai.hold = null;
+  ai.stages.length = 0;
   ai.calls.length = 0;
 };
+/** Stops the fake AI until the returned function is called. */
+function holdAi() {
+  let release!: () => void;
+  ai.hold = new Promise<void>((r) => (release = r));
+  return () => {
+    ai.hold = null;
+    release();
+  };
+}
+const until = async (ok: () => boolean | Promise<boolean>, what = 'condition') => {
+  for (let i = 0; i < 100; i++) {
+    if (await ok()) return;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  throw new Error(`timed out waiting for ${what}`);
+};
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const NOTES = 'Cells are the basic unit of life. Mitochondria release energy from glucose in respiration. '.repeat(4);
 
 /** Waits for background processing to finish. */
@@ -175,9 +201,51 @@ describe('making a study pack', () => {
     expect(file).toMatchObject({ kind: 'source', name: 'notes.jpg', mimeType: 'image/jpeg' });
     await up('olddoc01')
       .field('type', 'doc')
-      .attach('file', Buffer.from('x'), { filename: 'notes.doc', contentType: 'application/msword' })
+      .attach('file', Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]), { filename: 'notes.doc', contentType: 'application/msword' })
       .expect(415);
     await up('nofile01').field('type', 'pdf').expect(400);
+  });
+
+  it('goes by what a file is, not what it is called or sent as, and serves it as that', async () => {
+    reset();
+    const { token, as } = await signIn();
+    const up = (id: string) => http().post(`/materials/${id}`).set('Authorization', `Bearer ${token}`);
+    const page = Buffer.from('<html><script>alert(document.domain)</script></html>');
+    // A web page sent as a photo, as a PDF and as a Word file: none of them is one.
+    await up('fake0001').field('type', 'image').attach('file', page, { filename: 'notes.jpg', contentType: 'image/jpeg' }).expect(415);
+    await up('fake0002').field('type', 'pdf').attach('file', page, { filename: 'notes.pdf', contentType: 'application/pdf' }).expect(415);
+    await up('fake0003').field('type', 'doc').attach('file', Buffer.from([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]), { filename: 'notes.docx', contentType: 'text/html' }).expect(415);
+    expect(await prisma.materialFile.count()).toBe(0);
+
+    // A real photo sent with a web page's type is stored, and served, as the photo it is.
+    await up('real0001').field('type', 'image').attach('file', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), { filename: 'notes.html', contentType: 'text/html' }).expect(202);
+    const photo = await prisma.materialFile.findFirstOrThrow({ where: { materialId: 'real0001' } });
+    expect(photo.mimeType).toBe('image/png');
+    const shown = await http().get(`/materials/files/${photo.token}`).expect(200);
+    expect(shown.headers['content-type']).toBe('image/png');
+    expect(shown.headers['content-disposition']).toMatch(/^inline/);
+    expect(shown.headers['x-content-type-options']).toBe('nosniff');
+
+    // Text (whatever it says) is text: stored as text/plain, and only ever downloaded.
+    await up('text0001').field('type', 'doc').attach('file', page, { filename: 'page.docx', contentType: 'text/html' }).expect(202);
+    const text = await prisma.materialFile.findFirstOrThrow({ where: { materialId: 'text0001' } });
+    expect(text.mimeType).toBe('text/plain');
+    const got = await http().get(`/materials/files/${text.token}`).expect(200);
+    expect(got.headers['content-type']).toMatch(/^text\/plain/);
+    expect(got.headers['content-disposition']).toMatch(/^attachment/);
+
+    // A file stored before types were read from the bytes, with a type someone made up: read again when served.
+    await prisma.materialFile.update({ where: { id: text.id }, data: { mimeType: 'text/html' } });
+    const old = await http().get(`/materials/files/${text.token}`).expect(200);
+    expect(old.headers['content-type']).toMatch(/^text\/plain/);
+    expect(old.headers['content-disposition']).toMatch(/^attachment/);
+    await prisma.materialFile.update({ where: { id: photo.id }, data: { mimeType: 'text/html', data: new Uint8Array([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]) } });
+    const unknown = await http().get(`/materials/files/${photo.token}`).expect(200);
+    expect(unknown.headers['content-type']).toBe('application/octet-stream');
+    expect(unknown.headers['content-disposition']).toMatch(/^attachment/);
+    // The packs these uploads started finish (or fail) before the next test begins.
+    await settled(as, 'real0001');
+    await settled(as, 'text0001');
   });
 
   it('fails unreadable files without charging, and retries failures (70)', async () => {
@@ -189,7 +257,7 @@ describe('making a study pack', () => {
       .post('/materials/badpdf01')
       .set('Authorization', `Bearer ${token}`)
       .field('type', 'pdf')
-      .attach('file', Buffer.from('not a pdf'), { filename: 'notes.pdf', contentType: 'application/pdf' })
+      .attach('file', Buffer.from('%PDF-1.4\nnot really a pdf'), { filename: 'notes.pdf', contentType: 'application/pdf' })
       .expect(202);
     const bad = await settled(as, 'badpdf01');
     expect(bad).toMatchObject({ status: 'failed', error: { code: 'unreadable-file', retryable: false } });
@@ -241,6 +309,88 @@ describe('making a study pack', () => {
     const m = (await as.get('/materials/stuck001').expect(200)).body.material;
     expect(m).toMatchObject({ status: 'failed', error: { code: 'ai-failed', retryable: true } });
     expect(await credits(sub)).toBe(before);
+  });
+});
+
+describe('credits are returned once, and a refunded pack is never also delivered', () => {
+  const spends = (userId: string) => prisma.creditEntry.count({ where: { userId, reason: 'spend' } });
+
+  it('deleting a pack that is being made stops the job and doesn’t return its credit', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    const release = holdAi();
+    await as.post('/materials/gone0001', { type: 'text', text: NOTES }).expect(202);
+    // The AI has been asked: money is being spent.
+    await until(() => ai.calls.length === 1, 'the AI call');
+    expect(await prisma.material.findUniqueOrThrow({ where: { id: 'gone0001' } })).toMatchObject({ spendStarted: true, creditHeld: true });
+    await as.delete('/materials/gone0001').expect(200);
+    expect(await credits(sub)).toBe(before - 1);
+    expect(await spends(sub)).toBe(1);
+
+    // The job finds the pack gone before its next step, and stops: nothing more is asked of the AI.
+    release();
+    await pause(300);
+    expect(ai.stages).toEqual([]);
+    expect(await prisma.material.count({ where: { id: 'gone0001' } })).toBe(0);
+    expect(await credits(sub)).toBe(before - 1);
+    expect(await spends(sub)).toBe(1);
+    expect(await prisma.coinTransaction.count({ where: { userId: sub, reason: 'study-pack:gone0001' } })).toBe(0);
+  });
+
+  it('deleting a pack before its job has spent anything returns the credit, once', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    await prisma.user.update({ where: { id: sub }, data: { aiCredits: { decrement: 1 } } });
+    await prisma.material.create({
+      data: { id: 'early001', userId: sub, title: 'Early', sourceType: 'topic', sourceLabel: 'Early', options: {}, creditHeld: true, status: 'PROCESSING' },
+    });
+    await Promise.all([as.delete('/materials/early001').expect(200), as.delete('/materials/early001').expect(200), as.delete('/materials/early001').expect(200)]);
+    expect(await credits(sub)).toBe(before);
+    expect(await spends(sub)).toBe(0);
+  });
+
+  it('returns the credit once when a pack fails from several places at once', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    await prisma.user.update({ where: { id: sub }, data: { aiCredits: { decrement: 1 } } });
+    await prisma.material.create({
+      data: { id: 'twice001', userId: sub, title: 'Stuck', sourceType: 'topic', sourceLabel: 'Stuck', options: {}, creditHeld: true, status: 'PROCESSING' },
+    });
+    await prisma.$executeRaw`UPDATE "Material" SET "updatedAt" = (now() at time zone 'utc') - interval '20 minutes' WHERE id = 'twice001'`;
+    // The app's list, the pack's own page and a retry all notice the interrupted pack at the same moment.
+    await Promise.all([as.get('/materials/twice001'), as.get('/materials/twice001'), as.get('/materials'), as.get('/materials/twice001'), as.get('/materials')]);
+    expect(await prisma.material.findUniqueOrThrow({ where: { id: 'twice001' } })).toMatchObject({ status: 'FAILED', creditHeld: false });
+    expect(await credits(sub)).toBe(before);
+  });
+
+  it('doesn’t hand over a pack that failed and was refunded while its job was still running', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    const release = holdAi();
+    await as.post('/materials/late0001', { type: 'text', text: NOTES }).expect(202);
+    await until(() => ai.calls.length === 1, 'the AI call');
+    // The job looks dead (no sign of life for 20 minutes): the pack is failed and its credit returned.
+    await prisma.$executeRaw`UPDATE "Material" SET "updatedAt" = (now() at time zone 'utc') - interval '20 minutes' WHERE id = 'late0001'`;
+    expect((await as.get('/materials/late0001').expect(200)).body.material.status).toBe('failed');
+    expect(await credits(sub)).toBe(before);
+
+    // The job wasn't dead after all, and finishes: the refunded pack stays failed, with nothing delivered.
+    release();
+    await pause(400);
+    const after = await prisma.material.findUniqueOrThrow({ where: { id: 'late0001' } });
+    expect(after).toMatchObject({ status: 'FAILED', creditHeld: false });
+    expect(after.content).toBeNull();
+    expect(await credits(sub)).toBe(before);
+    expect(await spends(sub)).toBe(0);
+    // Trying again is a new, paid, making.
+    await as.post('/materials/late0001/retry').expect(202);
+    expect((await settled(as, 'late0001')).status).toBe('ready');
+    expect(await credits(sub)).toBe(before - 1);
+    expect(await spends(sub)).toBe(1);
   });
 });
 

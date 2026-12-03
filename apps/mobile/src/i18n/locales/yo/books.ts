@@ -164,6 +164,7 @@ const books: Translation<typeof en> = {
     readingSaved: 'Ó wà lórí fóònù yìí · ó ń ṣiṣẹ́ láìsí íntánẹ́ẹ̀tì',
     readingOnline: 'Ò ń kà á lórí íntánẹ́ẹ̀tì',
     opening: 'Ó ń ṣí…',
+    cantOpen: 'A kò lè ṣí ìwé yìí níbí. Padà sẹ́yìn kí o sì yàn án láti inú àwọn ìwé rẹ.',
     buySoon: 'Yóò wà láìpẹ́',
     paidNoteBuy: 'Àwọn ìwé ẹ̀kọ́ tí àwọn ilé ìwé ń lò. Rà wọ́n ní àwọn ṣọ́ọ̀bù tí ó wà lábẹ́ ìwé kọ̀ọ̀kan.',
     whereToBuy: 'Ibi tí o ti lè rà á',

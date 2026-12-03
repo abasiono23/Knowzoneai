@@ -1,5 +1,8 @@
+import type { Request } from 'express';
+
 import { config } from '../config.js';
 import { prisma } from '../db.js';
+import { emailConfirmed } from './supabase.js';
 
 /**
  * Who runs the staff dashboard. Emails in ADMIN_EMAILS are superadmins and can only be changed on the server,
@@ -19,6 +22,25 @@ export async function staffRole(email: string): Promise<StaffRole | null> {
   if (ownerEmails().includes(address)) return 'superadmin';
   const member = await prisma.staffMember.findUnique({ where: { email: address } });
   return member ? (member.role as StaffRole) : null;
+}
+
+/**
+ * The signed-in person's staff role, and whether their email address is confirmed. Both are needed to
+ * act as staff: the staff list names email addresses, so an unconfirmed one proves nothing.
+ *
+ * TODO(security): staff sign in with one factor. Require a second (Supabase MFA: the token's `aal` claim
+ * is "aal2" after a TOTP challenge) once every staff member has enrolled one.
+ */
+export async function staffAccess(req: Request): Promise<{ role: StaffRole | null; emailConfirmed: boolean }> {
+  if (!req.user) return { role: null, emailConfirmed: false };
+  const role = await staffRole(req.user.email);
+  return { role, emailConfirmed: !!role && (await emailConfirmed(req.authClaims)) };
+}
+
+/** Whether the request is from staff (on the list, email confirmed). */
+export async function isStaff(req: Request) {
+  const access = await staffAccess(req);
+  return !!access.role && access.emailConfirmed;
 }
 
 export async function listStaff() {

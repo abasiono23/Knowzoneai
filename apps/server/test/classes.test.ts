@@ -3,14 +3,21 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../src/db.js';
 import { usePapers, type Paper } from '../src/services/exams.js';
 import type { StudyContent } from '../src/services/study-ai.js';
+import { ANNOUNCEMENTS_PER_DAY, REMIND_EVERY_MS } from '../src/routes/classes.js';
 import { http, signIn } from './helpers.js';
 
 // Moderation flags anything containing "nasty". The study-pack AI is a fake; credits, the
 // background processing, marking and every permission check are real.
+const moderation = vi.hoisted(() => ({ down: false }));
 vi.mock('../src/services/ai.js', async (original) => ({
   ...(await original<typeof import('../src/services/ai.js')>()),
   openaiClient: () => ({
-    moderations: { create: async ({ input }: { input: string }) => ({ results: [{ flagged: /nasty/i.test(input) }] }) },
+    moderations: {
+      create: async ({ input }: { input: string }) => {
+        if (moderation.down) throw new Error('moderation is down');
+        return { results: [{ flagged: /nasty/i.test(input) }] };
+      },
+    },
   }),
 }));
 
@@ -141,6 +148,34 @@ describe('signing up as a teacher', () => {
     // Finishing onboarding again never makes a second one.
     await t.as.post('/me/onboarding/complete').expect(200);
     expect((await t.as.get('/teacher/classes')).body.classes).toHaveLength(1);
+    // Saying you teach doesn't make you a verified teacher: staff decide that.
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: t.sub } })).toMatchObject({ role: 'teacher', teacherVerified: false });
+  });
+
+  it('screens the first class named while signing up, and still finishes signing up', async () => {
+    const signUp = async (email: string, firstClass: object, institution = 'Unity College') => {
+      const t = await signIn({ email, metadata: { name: 'Ngozi Adeyemi', consent: { terms: true, privacy: true, age: true, marketing: false } } });
+      await t.as.post('/me/personalization', { learnerType: 'teacher', teacherRole: 'school-teacher', institution, firstClass }).expect(200);
+      const done = await t.as.post('/me/onboarding/complete').expect(200);
+      expect(done.body.user).toMatchObject({ role: 'teacher', onboardingComplete: true });
+      return { classes: (await t.as.get('/teacher/classes').expect(200)).body.classes as { name: string }[], user: done.body.user };
+    };
+    // A name moderation flags, or one carrying a way to reach the teacher outside the app, makes no class.
+    expect((await signUp('a@example.com', { name: 'Nasty class', subject: 'Chemistry', level: 'sss' })).classes).toEqual([]);
+    expect((await signUp('b@example.com', { name: 'SS2 Chem, WhatsApp 08091116264', subject: 'Chemistry', level: 'sss' })).classes).toEqual([]);
+    expect((await signUp('c@example.com', { name: 'SS2 Chem', subject: 'join t.me/mrsbello', level: 'sss' })).classes).toEqual([]);
+    // Nor does one that can't be checked because moderation is unreachable.
+    moderation.down = true;
+    try {
+      expect((await signUp('d@example.com', { name: 'SS2 Chemistry', subject: 'Chemistry', level: 'sss' })).classes).toEqual([]);
+    } finally {
+      moderation.down = false;
+    }
+    // The school typed while signing up is shown on the profile: contact details in it are dropped.
+    const withPhone = await signUp('e@example.com', { name: 'SS2 Chemistry', subject: 'Chemistry', level: 'sss' }, 'Unity College 08091116264');
+    expect(withPhone.classes.map((c) => c.name)).toEqual(['SS2 Chemistry']);
+    expect(withPhone.user).not.toHaveProperty('school');
+    expect(await prisma.teachClass.count()).toBe(1);
   });
 });
 
@@ -376,6 +411,42 @@ describe('assignments', () => {
     expect((await kid.as.post(`/classes/assignments/${a.id}/submit`, { answers: [1, 1] }).expect(409)).body.reason).toBe('no-retries');
   });
 
+  it('refuses another try at a quiz once its answers have been shown to that student', async () => {
+    const t = await teacher();
+    const c = await classOf(t);
+    const [kid, late] = await Promise.all([student('Zainab Musa', 'zainab@example.com'), student('Tunde Bakare', 'tunde@example.com')]);
+    for (const s of [kid, late]) await s.as.post('/classes/join', { code: c.joinCode }).expect(200);
+    // Retries on, answers shown after the due date.
+    const a = (await quizFromPack(t, c.id, await pack(t.sub)).expect(201)).body.assignment;
+    const first = await kid.as.post(`/classes/assignments/${a.id}/submit`, { answers: [0, 0, 0, 0] }).expect(200);
+    expect(first.body.attempt).toEqual({ score: 0, total: 4 });
+    expect(first.body.assignment).toMatchObject({ allowRetries: true });
+    expect(first.body.assignment.questions[0].correctIndex).toBeUndefined();
+
+    // The due date passes: the student who handed in now sees every right answer…
+    await prisma.classAssignment.update({ where: { id: a.id }, data: { dueAt: new Date(Date.now() - 60_000) } });
+    const shown = (await kid.as.get(`/classes/assignments/${a.id}`).expect(200)).body.assignment;
+    expect(shown.questions.map((q: { correctIndex: number }) => q.correctIndex)).toEqual([1, 1, 1, 1]);
+    // …so the app is told there are no more tries, and copying the answers in is refused.
+    expect(shown.allowRetries).toBe(false);
+    const again = await kid.as.post(`/classes/assignments/${a.id}/submit`, { answers: [1, 1, 1, 1] }).expect(409);
+    expect(again.body.reason).toBe('answers-shown');
+    expect(await prisma.assignmentSubmission.findFirstOrThrow({ where: { assignmentId: a.id, userId: kid.sub } })).toMatchObject({ score: 0, attempts: 1 });
+    expect((await t.as.get(`/teacher/assignments/${a.id}`).expect(200)).body.assignment.results.find((r: { studentId: string }) => r.studentId === kid.sub)).toMatchObject({ score: 0, attempts: 1 });
+
+    // Someone who never handed in hasn't seen the answers: they can still hand in (late), once.
+    const before = (await late.as.get(`/classes/assignments/${a.id}`).expect(200)).body.assignment;
+    expect(before.questions[0].correctIndex).toBeUndefined();
+    expect((await late.as.post(`/classes/assignments/${a.id}/submit`, { answers: [1, 0, 0, 0] }).expect(200)).body.attempt).toEqual({ score: 1, total: 4 });
+    expect((await late.as.post(`/classes/assignments/${a.id}/submit`, { answers: [1, 1, 1, 1] }).expect(409)).body.reason).toBe('answers-shown');
+
+    // With answers never shown, retries stay open after the due date as before.
+    const hiddenAnswers = (await quizFromPack(t, c.id, 'packmoles1', { showAnswers: false, title: 'No answers shown' }).expect(201)).body.assignment;
+    await kid.as.post(`/classes/assignments/${hiddenAnswers.id}/submit`, { answers: [0, 0, 0, 0] }).expect(200);
+    await prisma.classAssignment.update({ where: { id: hiddenAnswers.id }, data: { dueAt: new Date(Date.now() - 60_000) } });
+    expect((await kid.as.post(`/classes/assignments/${hiddenAnswers.id}/submit`, { answers: [1, 1, 1, 1] }).expect(200)).body.assignment.submission).toMatchObject({ score: 4, attempts: 2 });
+  });
+
   it('sets a quiz from a practice paper', async () => {
     const t = await teacher();
     const c = await classOf(t);
@@ -509,6 +580,139 @@ describe('announcements and export', () => {
     expect((await t.as.get(`/teacher/classes/${c.id}`).expect(200)).body.class.announcements).toHaveLength(1);
     await t.as.delete(`/teacher/announcements/${body.announcement.id}`).expect(200);
     expect((await kid.as.get(`/classes/${c.id}`).expect(200)).body.class.announcements).toEqual([]);
+  });
+
+  it('keeps phone numbers, emails, @names and links out of what a teacher posts to a class', async () => {
+    const t = await teacher();
+    const c = await classOf(t);
+    const kid = await student('Zainab Musa', 'zainab@example.com');
+    await kid.as.post('/classes/join', { code: c.joinCode }).expect(200);
+    const refused = async (res: { status: number; body: { reason?: string } }, what: string) => {
+      expect(res.status, what).toBe(422);
+      expect(res.body.reason, what).toBe('contact-info');
+    };
+    for (const body of [
+      'Extra lessons: call me on 0809 111 6264',
+      'Message me on +234 809 111 6264',
+      'Send your work to mrsbello@example.com',
+      'Follow @mrs_bello for answers',
+      'Join the group: https://chat.whatsapp.com/AbC123',
+      'Join wa.me/2348091116264',
+      'My Telegram: mrsbello',
+      'Notes are on mrsbello-tutors.com',
+    ])
+      await refused(await t.as.post(`/teacher/classes/${c.id}/announcements`, { body }), body);
+    expect(await prisma.classAnnouncement.count()).toBe(0);
+    expect((await inbox(kid)).some((n) => n.template === 'classAnnouncement')).toBe(false);
+
+    // Assignment titles, topics, instructions, typed notes and link labels are checked the same way.
+    const work = (extra: object) => t.as.post('/teacher/assignments', { classId: c.id, kind: 'reading', title: 'Read this', dueAt: NEXT_WEEK(), source: { type: 'notes', text: 'Moles count particles. One mole is 6.02 × 10²³ particles.' }, ...extra });
+    await refused(await work({ title: 'Read this, then call 08091116264' }), 'title');
+    await refused(await work({ topic: 'Ask @mrs_bello' }), 'topic');
+    await refused(await work({ instructions: 'Email answers to mrsbello@example.com' }), 'instructions');
+    await refused(await work({ source: { type: 'notes', text: 'For private lessons WhatsApp me: 0809 111 6264. Moles count particles.' } }), 'notes');
+    await refused(await work({ source: { type: 'link', link: '/books/chemistry-1', label: 'More at t.me/mrsbello' } }), 'label');
+    await refused(await work({ kind: 'video', source: { type: 'link', link: 'https://youtu.be/dQw4w9WgXcQ', label: 'Call 08091116264' } }), 'video label');
+    // A link label is screened by moderation too (it used to skip it).
+    const flaggedLabel = await work({ source: { type: 'link', link: '/books/chemistry-1', label: 'A nasty label' } });
+    expect([flaggedLabel.status, flaggedLabel.body.reason]).toEqual([422, 'blocked']);
+    expect(await prisma.classAssignment.count()).toBe(0);
+    // Class names too.
+    await refused(await t.as.post('/teacher/classes', { name: 'Chem 0809 111 6264', subject: 'Chemistry', level: 'sss' }), 'class name');
+    await refused(await t.as.patch(`/teacher/classes/${c.id}`, { name: 'Chem @mrs_bello' }), 'rename');
+
+    // Ordinary teaching text goes through: dates, times, page numbers, scores and science.
+    await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'Test on 12/03/2026 at 10:30. Revise pages 120-135. Avogadro: 6.02214076 × 10^23. Pass mark 50/100.' }).expect(201);
+    await work({ title: 'Read chapters 3-4', instructions: 'Due 2026-12-10. Answer questions 1 to 20.', source: { type: 'link', link: '/books/chemistry-1', label: 'Chemistry book 1, chapter 3' } }).expect(201);
+    // The video itself is still a YouTube link: only the words around it are checked.
+    await work({ kind: 'video', title: 'Watch: the mole', source: { type: 'link', link: 'https://youtu.be/dQw4w9WgXcQ', label: 'The mole explained' } }).expect(201);
+  });
+
+  it('limits announcements to 10 a day per class (deleting one frees nothing) and reminders to one per assignment per 12 hours', async () => {
+    const t = await teacher();
+    const c = await classOf(t);
+    await prisma.user.update({ where: { id: t.sub }, data: { plan: 'PLUS' } });
+    const other = await classOf(t, 'SS3 Chemistry');
+    const kid = await student('Zainab Musa', 'zainab@example.com');
+    await kid.as.post('/classes/join', { code: c.joinCode }).expect(200);
+    let last = '';
+    for (let i = 0; i < ANNOUNCEMENTS_PER_DAY; i++)
+      last = (await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: `Note ${i + 1}` }).expect(201)).body.announcement.id;
+    const refused = await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'One more' }).expect(429);
+    expect(refused.body.reason).toBe('rate-limited');
+    await t.as.delete(`/teacher/announcements/${last}`).expect(200);
+    await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'One more' }).expect(429);
+    expect((await inbox(kid)).filter((n) => n.template === 'classAnnouncement')).toHaveLength(ANNOUNCEMENTS_PER_DAY);
+    // The limit is per class, and starts again the next day.
+    await t.as.post(`/teacher/classes/${other.id}/announcements`, { body: 'Hello SS3' }).expect(201);
+    await prisma.teachClass.update({ where: { id: c.id }, data: { announcedDay: '2026-01-01' } });
+    await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'A new day' }).expect(201);
+
+    // Reminders: once per assignment, then again after 12 hours.
+    const a = (await quizFromPack(t, c.id, await pack(t.sub)).expect(201)).body.assignment;
+    const b = (await quizFromPack(t, c.id, 'packmoles1', { title: 'Second quiz' }).expect(201)).body.assignment;
+    const reminders = async () => (await inbox(kid)).filter((n) => n.template === 'classReminder').length;
+    expect((await t.as.post(`/teacher/assignments/${a.id}/remind`).expect(200)).body).toEqual({ reminded: 1, waiting: 1 });
+    expect((await t.as.post(`/teacher/assignments/${a.id}/remind`).expect(429)).body.reason).toBe('rate-limited');
+    expect(await reminders()).toBe(1);
+    await t.as.post(`/teacher/assignments/${b.id}/remind`).expect(200);
+    await prisma.classAssignment.update({ where: { id: a.id }, data: { remindedAt: new Date(Date.now() - REMIND_EVERY_MS - 1000) } });
+    await t.as.post(`/teacher/assignments/${a.id}/remind`).expect(200);
+    expect(await reminders()).toBe(3);
+    // Two taps at once send one reminder.
+    await prisma.classAssignment.update({ where: { id: a.id }, data: { remindedAt: null } });
+    const both = await Promise.all([t.as.post(`/teacher/assignments/${a.id}/remind`), t.as.post(`/teacher/assignments/${a.id}/remind`)]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 429]);
+  });
+
+  it('turns posting off for a teacher staff have limited from commenting', async () => {
+    const t = await teacher();
+    const c = await classOf(t);
+    await prisma.user.update({ where: { id: t.sub }, data: { restriction: { kind: 'restricted', reason: 'Spam', at: Date.now(), limits: ['comments'] } } });
+    expect((await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'Hello class' }).expect(403)).body.reason).toBe('restricted');
+    expect((await t.as.post('/teacher/classes', { name: 'Another', subject: 'Chemistry', level: 'sss' }).expect(403)).body.reason).toBe('restricted');
+    expect((await quizFromPack(t, c.id, await pack(t.sub)).expect(403)).body.reason).toBe('restricted');
+    // A limit that has run out no longer applies.
+    await prisma.user.update({ where: { id: t.sub }, data: { restriction: { kind: 'restricted', reason: 'Spam', at: Date.now() - 2000, until: Date.now() - 1000, limits: ['comments'] } } });
+    await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'Hello class' }).expect(201);
+  });
+
+  it('tells students when a teacher hasn’t been verified, and lets them report a class or an announcement to staff', async () => {
+    const t = await teacher();
+    const c = await classOf(t);
+    const kid = await student('Zainab Musa', 'zainab@example.com');
+    const outsider = await student('Tunde Bakare', 'tunde@example.com');
+    // Everywhere a student meets the teacher's name: joining, the class list, the class page.
+    expect((await kid.as.post('/classes/join', { code: c.joinCode }).expect(200)).body).toMatchObject({ teacherName: 'Ngozi Adeyemi', teacherVerified: false });
+    expect((await kid.as.get('/classes').expect(200)).body.classes[0]).toMatchObject({ teacherName: 'Ngozi Adeyemi', teacherVerified: false });
+    expect((await kid.as.get(`/classes/${c.id}`).expect(200)).body.class).toMatchObject({ teacherVerified: false });
+    await prisma.user.update({ where: { id: t.sub }, data: { teacherVerified: true } });
+    expect((await kid.as.get(`/classes/${c.id}`).expect(200)).body.class).toMatchObject({ teacherVerified: true });
+    expect((await kid.as.post('/classes/join', { code: c.joinCode }).expect(200)).body).toMatchObject({ teacherVerified: true, alreadyJoined: true });
+
+    // Reporting an announcement files a safety ticket with what staff need to find it.
+    const n = (await t.as.post(`/teacher/classes/${c.id}/announcements`, { body: 'Come to my house for extra lessons.' }).expect(201)).body.announcement;
+    const report = (body: object) => kid.as.post('/me/report', { reason: 'Asking for personal details or to meet', details: '', ...body });
+    const sent = (await report({ type: 'announcement', id: n.id, title: 'SS2 Chemistry' }).expect(201)).body.ticket;
+    expect(sent).toMatchObject({ kind: 'report', topic: 'safety', status: 'open', subject: 'Report: announcement in "SS2 Chemistry"' });
+    expect((await prisma.helpTicket.findUniqueOrThrow({ where: { id: sent.id } })).meta).toMatchObject({
+      type: 'announcement',
+      itemId: n.id,
+      classId: c.id,
+      className: 'SS2 Chemistry',
+      teacherId: t.sub,
+      text: 'Come to my house for extra lessons.',
+    });
+    // The words are kept in the report even if the teacher deletes the announcement afterwards.
+    await t.as.delete(`/teacher/announcements/${n.id}`).expect(200);
+    expect((await prisma.helpTicket.findUniqueOrThrow({ where: { id: sent.id } })).meta).toMatchObject({ text: 'Come to my house for extra lessons.' });
+    // And a whole class.
+    const whole = (await report({ type: 'class', id: c.id, title: 'SS2 Chemistry' }).expect(201)).body.ticket;
+    expect((await prisma.helpTicket.findUniqueOrThrow({ where: { id: whole.id } })).meta).toMatchObject({ type: 'class', classId: c.id, teacherId: t.sub });
+    // Only the class's own students can report it, so reports can't be used to probe for classes.
+    await outsider.as.post('/me/report', { type: 'class', id: c.id, title: 'x', reason: 'Spam or scam' }).expect(404);
+    await outsider.as.post('/me/report', { type: 'announcement', id: n.id, title: 'x', reason: 'Spam or scam' }).expect(404);
+    expect(await prisma.helpTicket.count({ where: { kind: 'report' } })).toBe(2);
   });
 
   it('exports the class as CSV, one row per student, safe to open in a spreadsheet', async () => {

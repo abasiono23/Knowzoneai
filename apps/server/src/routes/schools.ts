@@ -23,6 +23,7 @@ import {
   UPLOAD_KINDS,
   UPLOADS_PER_DAY,
   uploadSelect,
+  validHeldAccess,
 } from '../services/school-uploads.js';
 import {
   courseOf,
@@ -37,9 +38,11 @@ import {
   SchoolId,
   schoolNamed,
   schoolPage,
+  notesView,
   searchSchools,
 } from '../services/schools.js';
 import { me, optionalAuth, requireAuth } from '../services/sessions.js';
+import { isStaff } from '../services/staff.js';
 
 /**
  * Schools and course codes: find your school, its programmes and each course code, with Knowzone's notes,
@@ -170,21 +173,12 @@ schoolsRouter.get('/schools/:school/courses/:code', readLimiter, (req, res) => {
   const found = courseOf(id, code);
   if (!found) throw notFound('Course not found');
   const notes = notesFor(id, found.course.code);
-  res.json({
-    ...found,
-    notes: notes && {
-      summary: notes.summary,
-      keyTopics: notes.keyTopics,
-      practice: notes.practice,
-      generated: notes.generated ?? null,
-      checked: notes.checked,
-      // "title": written from the course title alone, which the app says under the notes' label.
-      basis: notes.basis ?? 'outline',
-      // The notes are in English for now; the app says so to readers of other languages.
-      language: 'en',
-    },
-    ...materialFor(found.course, requestLanguage(req)),
-  });
+  const material = materialFor(found.course, requestLanguage(req));
+  const listed = [
+    ...material.books.flatMap((b) => (b.readUrl ? [b.readUrl] : [])),
+    ...material.videos.map((v) => `https://www.youtube.com/watch?v=${v.youtubeId}`),
+  ];
+  res.json({ ...found, notes: notes && notesView(notes, listed), ...material });
 });
 
 // ─── Uploads by students and lecturers ────────────────────────────────────────
@@ -304,23 +298,41 @@ schoolsRouter.post(
   },
 );
 
-/** The file itself, by its unguessable link. Gone once the upload is removed. */
+/** Whether the request is signed in as the person who shared the file, or as staff. */
+async function uploaderOrStaff(req: Request, res: Response, uploaderId: string) {
+  await optionalAuth(req, res, () => {});
+  if (!req.user) return false;
+  return req.user.id === uploaderId || (await isStaff(req));
+}
+
+/**
+ * The file itself, by its unguessable link. Gone once the upload is removed. While it is held (waiting
+ * for staff), it opens only for the person who shared it and for staff: by the signed link the API gives
+ * those two, or with their sign-in. For everyone else a held file doesn't exist.
+ */
 schoolsRouter.get('/schools/uploads/files/:token', readLimiter, async (req, res) => {
+  const token = String(req.params.token);
   const file = await prisma.schoolUpload.findUnique({
-    where: { token: String(req.params.token) },
-    select: { status: true, mimeType: true, fileName: true, data: true },
+    where: { token },
+    select: { status: true, mimeType: true, fileName: true, userId: true },
   });
   if (!file || file.status === 'removed') throw notFound('File not found');
+  const held = file.status === 'held';
+  if (held && !validHeldAccess(token, req.query.e, req.query.k) && !(await uploaderOrStaff(req, res, file.userId)))
+    throw notFound('File not found');
+  const stored = await prisma.schoolUpload.findUnique({ where: { token }, select: { data: true } });
+  if (!stored) throw notFound('File not found');
   const name = encodeURIComponent(file.fileName);
   res
     .set({
       'Content-Type': file.mimeType,
       'Content-Disposition': `${opensInline(file.mimeType) ? 'inline' : 'attachment'}; filename*=UTF-8''${name}`,
-      'Cache-Control': 'private, max-age=3600',
+      // A held file is never kept by a browser or a proxy: it may be removed, or approved, at any time.
+      'Cache-Control': held ? 'private, no-store' : 'private, max-age=3600',
       'Cross-Origin-Resource-Policy': 'cross-origin',
       'X-Content-Type-Options': 'nosniff',
     })
-    .send(Buffer.from(file.data));
+    .send(Buffer.from(stored.data));
 });
 
 const UploadId = z.string().regex(/^[a-z0-9]{10,40}$/, 'Invalid id');

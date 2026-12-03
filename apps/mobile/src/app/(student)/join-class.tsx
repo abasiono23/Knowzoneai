@@ -25,7 +25,9 @@ export default function JoinClassScreen() {
   const [code, setCode] = useState(clean(params.code ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [joined, setJoined] = useState<{ classId: string; className: string; teacherName: string } | null>(null);
+  const [joined, setJoined] = useState<{ classId: string; className: string; teacherName: string; teacherVerified?: boolean } | null>(
+    null,
+  );
 
   const join = async () => {
     setBusy(true);
@@ -59,6 +61,11 @@ export default function JoinClassScreen() {
           <Text color={Colors.textSecondary} center>
             {t('joinClass.joinedBody', { className: joined.className, teacherName: joined.teacherName })}
           </Text>
+          {joined.teacherVerified === false && (
+            <Text variant="small" color={Colors.textSecondary} center>
+              {t('joinClass.unverifiedTeacher', { teacherName: joined.teacherName })}
+            </Text>
+          )}
         </Animated.View>
       </AuthScreen>
     );

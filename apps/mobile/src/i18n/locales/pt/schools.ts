@@ -95,6 +95,32 @@ const schools: Translation<typeof en> = {
       noneBody: 'A Kora pode explicá-la já, a partir do título e do programa da disciplina.',
       ask: 'Perguntar à Kora sobre {{code}}',
       askMore: 'Ainda com dúvidas? Pergunta à Kora sobre {{code}}',
+      // A study guide: the fuller notes, with worked examples, short-answer questions, readings and sources.
+      guide: {
+        basic: 'Apontamentos básicos',
+        basis: {
+          outlineOpen: 'Escrito a partir do programa da disciplina e de manuais abertos',
+          outline: 'Escrito a partir do programa da disciplina',
+          open: 'Escrito a partir de manuais abertos que correspondem a esta disciplina',
+        },
+        workedExample: 'Exemplo resolvido',
+        keyTerms: 'Termos-chave',
+        written: 'Perguntas de resposta curta',
+        showAnswer: 'Mostrar a resposta-modelo',
+        hideAnswer: 'Ocultar a resposta-modelo',
+        modelAnswer: 'Resposta-modelo',
+        examTips: 'Dicas para o exame',
+        readings: 'Leituras',
+        kinds: {
+          chapter: 'Capítulo',
+          book: 'Livro',
+          video: 'Vídeo',
+        },
+        by: 'De {{by}}',
+        sources: 'Fontes e licenças',
+        licence: 'Licença: {{licence}}',
+        shared: 'Este guia é partilhado sob a licença {{licence}} porque se baseia em fontes que o exigem.',
+      },
     },
     ask: {
       question: 'Estou a estudar {{code}} ({{title}}) em {{school}}. Explica-me as ideias principais desta disciplina e dá-me algumas perguntas para praticar.',

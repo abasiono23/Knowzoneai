@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TEMPLATES, type QuestEvent } from '../src/data/quests.js';
 import { prisma } from '../src/db.js';
 import { leagueWeek } from '../src/lib/time.js';
+import { MAX_PENDING } from '../src/services/friends.js';
 import { GROUP_SIZE, joinLeague } from '../src/services/leagues.js';
 import { recordActivity } from '../src/services/progress.js';
 import { recordQuestEvent } from '../src/services/quests.js';
@@ -126,7 +127,14 @@ describe('weekly leagues', () => {
     const rows: Row[] = (await viewer.as.get('/me/leagues').expect(200)).body.rows;
     const byId = (id: string) => rows.find((r) => r.id === id);
     expect(byId(priv.sub)).toMatchObject({ name: null, xp: 40 });
-    expect(byId(mate.sub)?.name).toBe('Sam M.');
+    // "My school" used to show a name to anyone who typed the same school on their profile. A school is
+    // free text, so it now counts the same as friends only.
+    expect(byId(mate.sub)).toMatchObject({ name: null, avatar: null, xp: 30 });
+    await prisma.friendship.create({ data: { requesterId: viewer.sub, addresseeId: mate.sub, status: 'accepted' } });
+    const asFriend: Row[] = (await viewer.as.get('/me/leagues').expect(200)).body.rows;
+    expect(asFriend.find((r) => r.id === mate.sub)?.name).toBe('Sam M.');
+    const open = await learner('Eve Ryone', 5, { privacy: 'everyone', school: 'Somewhere Else' });
+    expect(((await viewer.as.get('/me/leagues').expect(200)).body.rows as Row[]).find((r) => r.id === open.sub)?.name).toBe('Eve R.');
     expect(byId(hidden.sub)).toBeUndefined();
     expect(byId(blocker.sub)).toBeUndefined();
     expect(byId(anon.sub)).toMatchObject({ name: null, avatar: null, xp: 15 });
@@ -170,5 +178,32 @@ describe('friends', () => {
     expect((await b.as.get('/me/friends').expect(200)).body.friends).toEqual([]);
     await b.as.post('/me/friends', { code: codeA }).expect(404);
     await http().get('/me/friends').expect(401);
+  });
+
+  it('caps requests waiting for an answer at 30, and frees a slot when one is answered or cancelled', async () => {
+    const a = await learner('Chidi Okafor', 0);
+    const others = await prisma.user.createManyAndReturn({
+      data: Array.from({ length: MAX_PENDING + 1 }, (_, i) => ({ id: `stranger-${i}`, email: `stranger${i}@example.com`, name: `Stranger ${i}`, referralCode: `STR${String(i).padStart(3, '0')}` })),
+    });
+    for (const o of others.slice(0, MAX_PENDING)) await a.as.post('/me/friends', { code: o.referralCode }).expect(201);
+    const refused = await a.as.post('/me/friends', { code: others[MAX_PENDING]!.referralCode }).expect(409);
+    expect(refused.body.reason).toBe('pending-limit');
+    expect(await prisma.friendship.count({ where: { requesterId: a.sub } })).toBe(MAX_PENDING);
+    expect(await prisma.notification.count({ where: { userId: others[MAX_PENDING]!.id } })).toBe(0);
+    // Cancelling one makes room for another.
+    await a.as.delete(`/me/friends/${others[0]!.id}`).expect(200);
+    await a.as.post('/me/friends', { code: others[MAX_PENDING]!.referralCode }).expect(201);
+    // Requests other people sent you don't count against you.
+    const b = await learner('Dupe Ajayi', 0);
+    await b.as.post('/me/friends', { code: (await a.as.get('/me/friends').expect(200)).body.code }).expect(201);
+    expect((await a.as.get('/me/friends').expect(200)).body.incoming).toHaveLength(1);
+  });
+
+  it('pauses adding friends for accounts staff have limited from inviting', async () => {
+    const a = await learner('Chidi Okafor', 0);
+    const b = await learner('Dupe Ajayi', 0);
+    await prisma.user.update({ where: { id: a.sub }, data: { restriction: { kind: 'restricted', reason: 'Spam', at: Date.now(), limits: ['invites'] } } });
+    const code = (await b.as.get('/me/friends').expect(200)).body.code;
+    expect((await a.as.post('/me/friends', { code }).expect(403)).body.reason).toBe('restricted');
   });
 });

@@ -29,6 +29,7 @@ import {
   type SystemData,
 } from '@/lib/rooms';
 import { goalExampleExam } from '@/lib/region';
+import { useSafety } from '@/lib/safety/store';
 import { useMaterials } from '@/lib/studio/store';
 
 const POLL_MS = 3000;
@@ -58,6 +59,11 @@ export default function RoomScreen() {
   const [picked, setPicked] = useState<Record<string, Record<number, number>>>({});
   const [closedQuiz, setClosedQuiz] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'leave' | 'close' | null>(null);
+  // Host: a new room code. Anyone: blocking someone in the room.
+  const [ask, setAsk] = useState<{ kind: 'code' } | { kind: 'block'; id: string; name: string } | null>(null);
+  // The learner's own message suggested they may be in distress: where to get help, instead of an error.
+  const [crisis, setCrisis] = useState(false);
+  const safety = useSafety();
   const [goalDraft, setGoalDraft] = useState<string | null>(null);
   const [reported, setReported] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
@@ -121,7 +127,8 @@ export default function RoomScreen() {
       if (res && typeof res === 'object' && 'room' in res) apply(res as RoomState, false);
       else void poll();
     } catch (e) {
-      setNote(errorText(e));
+      if ((e as { reason?: string } | null)?.reason === 'crisis') setCrisis(true);
+      else setNote(errorText(e));
     }
   };
 
@@ -528,14 +535,22 @@ export default function RoomScreen() {
         roomId={room.id}
         code={room.code}
         name={room.name}
+        host={room.host}
         memberIds={members.map((m) => m.id)}
+        onNewCode={() => setAsk({ kind: 'code' })}
         onClose={() => setSheet(null)}
       />
       <PeopleSheet
         visible={sheet === 'people'}
         state={state}
+        isBlocked={safety.isBlocked}
         onClose={() => setSheet(null)}
         onRemove={(userId) => void act(() => roomsApi.remove(room.id, userId))}
+        onReport={(m) => {
+          setSheet(null);
+          router.push({ pathname: '/help/report', params: { type: 'player', id: m.id, title: m.name ?? t('learner') } });
+        }}
+        onBlock={(m) => setAsk({ kind: 'block', id: m.id, name: m.name ?? t('learner') })}
         onLeave={() => setConfirm('leave')}
         onCloseRoom={() => setConfirm('close')}
       />
@@ -591,6 +606,35 @@ export default function RoomScreen() {
         }}
         onCancel={() => setConfirm(null)}
       />
+      <ConfirmDialog
+        visible={!!ask}
+        icon={ask?.kind === 'block' ? 'ban' : 'refresh'}
+        destructive={ask?.kind === 'block'}
+        title={ask?.kind === 'block' ? t('blockTitle', { name: ask.name }) : t('newCodeTitle')}
+        body={ask?.kind === 'block' ? t('blockBody') : t('newCodeBody')}
+        confirmLabel={ask?.kind === 'block' ? t('block') : t('newCode')}
+        cancelLabel={t('cancel')}
+        onConfirm={() => {
+          const what = ask;
+          setAsk(null);
+          if (what?.kind === 'block')
+            void safety
+              .block(what.id, what.name)
+              .then(() => poll(true))
+              .catch((e) => setNote(errorText(e)));
+          else if (what) void act(() => roomsApi.newCode(room.id));
+        }}
+        onCancel={() => setAsk(null)}
+      />
+      <Sheet visible={crisis} title={t('crisis.title')} onClose={() => setCrisis(false)}>
+        <Text variant="body" color={Colors.text}>
+          {t('crisis.body')}
+        </Text>
+        <Text variant="bodyStrong" color={Colors.text}>
+          {t('crisis.help')}
+        </Text>
+        <Button title={t('crisis.close')} onPress={() => setCrisis(false)} />
+      </Sheet>
     </View>
   );
 }
@@ -720,14 +764,18 @@ function InviteSheet({
   roomId,
   code,
   name,
+  host,
   memberIds,
+  onNewCode,
   onClose,
 }: {
   visible: boolean;
   roomId: string;
   code: string;
   name: string;
+  host: boolean;
   memberIds: string[];
+  onNewCode: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation('rooms');
@@ -750,6 +798,14 @@ function InviteSheet({
         icon="share-social"
         onPress={() => void Share.share({ message: t('shareMessage', { name, code }) }).catch(() => {})}
       />
+      {host && (
+        <View style={{ gap: 4 }}>
+          <Button title={t('newCode')} variant="ghost" icon="refresh" onPress={onNewCode} />
+          <Text variant="small" color={Colors.textMuted} center>
+            {t('newCodeHint')}
+          </Text>
+        </View>
+      )}
       <ScrollView style={{ maxHeight: 320 }}>
         {friends === null ? (
           <Loading />
@@ -809,15 +865,21 @@ function InviteSheet({
 function PeopleSheet({
   visible,
   state,
+  isBlocked,
   onClose,
   onRemove,
+  onReport,
+  onBlock,
   onLeave,
   onCloseRoom,
 }: {
   visible: boolean;
   state: RoomState;
+  isBlocked: (id: string) => boolean;
   onClose: () => void;
   onRemove: (userId: string) => void;
+  onReport: (m: RoomState['members'][number]) => void;
+  onBlock: (m: RoomState['members'][number]) => void;
   onLeave: () => void;
   onCloseRoom: () => void;
 }) {
@@ -836,6 +898,29 @@ function PeopleSheet({
                 {t('minutes', { count: m.focusMinutes })}
               </Text>
             </View>
+            {!m.me && (
+              <Pressable
+                onPress={() => onReport(m)}
+                accessibilityRole="button"
+                accessibilityLabel={t('reportPerson')}
+                hitSlop={8}>
+                <Ionicons name="flag-outline" size={20} color={Colors.textSecondary} />
+              </Pressable>
+            )}
+            {!m.me &&
+              (isBlocked(m.id) ? (
+                <Text variant="small" color={Colors.textMuted}>
+                  {t('blocked')}
+                </Text>
+              ) : (
+                <Pressable
+                  onPress={() => onBlock(m)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('block')}
+                  hitSlop={8}>
+                  <Ionicons name="ban" size={20} color={Colors.textSecondary} />
+                </Pressable>
+              ))}
             {state.room.host && !m.me && (
               <Pressable
                 onPress={() => onRemove(m.id)}

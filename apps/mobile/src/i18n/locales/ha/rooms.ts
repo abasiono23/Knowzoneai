@@ -12,7 +12,7 @@ const rooms: Translation<typeof en> = {
   retry: 'Sake gwadawa',
   create: 'Ƙirƙiri ɗaki',
   joinCode: 'Shiga da lamba',
-  codePlaceholder: 'Lambar ɗaki, misali KZ-7F3Q',
+  codePlaceholder: 'Lambar ɗaki, misali KZ-7F3QW2HB',
   join: 'Shiga',
   invites: 'GAYYATA',
   invitedBy: '{{name}} ya gayyace ka',
@@ -79,6 +79,26 @@ const rooms: Translation<typeof en> = {
   open: 'Buɗe',
   report: 'Kai rahoton wannan saƙo',
   reported: 'An kai rahoto',
+  // Safety: a new code, reporting and blocking people, and help for someone in distress
+  newCode: 'Samu sabuwar lamba',
+  newCodeHint: 'Tsohuwar lambar za ta daina aiki. Waɗanda ke cikin ɗakin za su ci gaba da zama.',
+  newCodeTitle: 'A samu sabuwar lambar ɗaki?',
+  newCodeBody:
+    'Tsohuwar lambar za ta daina aiki nan take. Waɗanda ke cikin ɗakin za su ci gaba da zama. Raba sabuwar lambar da duk wanda kake so ya shigo.',
+  reportPerson: 'Kai rahoton wannan mutum',
+  block: 'Toshe',
+  blockTitle: 'A toshe {{name}}?',
+  blockBody:
+    'Ba za ku ga saƙonnin juna ba, kuma ba zai iya shiga ɗakunan da kake jagoranta ko ya ƙara ka a matsayin aboki ba. Ba za a gaya masa ba.',
+  blocked: 'An toshe',
+  crisis: {
+    title: 'Ba kai kaɗai ba ne',
+    body:
+      'Da alama kana cikin wani hali mai wuya sosai, kuma ka cancanci taimako. Don Allah yi magana yau da wani babba da ka yarda da shi: iyaye, malami ko mai ba da shawara na makarantarku.',
+    help:
+      'A Najeriya, kira Mentally Aware Nigeria Initiative (MANI) a 0809 111 6264 ko 0811 168 0686. A ko’ina a duniya, findahelpline.com yana nuna layukan taimako na kyauta kusa da kai. Idan kana cikin haɗari yanzu, kira lambar gaggawa ta ƙasarku (112 a Najeriya).',
+    close: 'To',
+  },
   system: {
     created: '{{name}} ya ƙirƙiri ɗakin',
     joined: '{{name}} ya shigo',

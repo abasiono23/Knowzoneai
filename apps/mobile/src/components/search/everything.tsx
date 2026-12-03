@@ -58,7 +58,7 @@ export function BookResult({ book }: { book: SearchBook }) {
     book.readUrl
       ? router.push({
           pathname: '/books/read/[id]',
-          params: { id: book.id, title: book.title, readUrl: book.readUrl ?? '' },
+          params: { id: book.id },
         } as unknown as Href)
       : router.push(book.shelf as Href);
   return (

@@ -25,6 +25,10 @@ const ai = vi.hoisted(() => ({
   clips: 0,
   clipStyles: [] as string[],
   clipFail: false,
+  /** While set, the writer doesn't answer: a video stays "being made" until the test lets go. */
+  hold: null as Promise<void> | null,
+  /** Every request made of the fake Vultr, by kind. */
+  asked: [] as string[],
 }));
 
 vi.mock('../src/services/video-ai.js', async (importOriginal) => {
@@ -119,6 +123,7 @@ async function fakeVultr(input: string | URL | Request, init?: RequestInit): Pro
   if (url.includes('commons.wikimedia.org')) return json({ query: { pages: {} } });
   if (!url.startsWith('https://api.vultrinference.com/')) throw new Error(`Unexpected request to ${url}`);
   if ((init?.headers as Record<string, string>).Authorization !== 'Bearer test-key') return json({ error: 'bad key' }, 401);
+  ai.asked.push(url.endsWith('/audio/alignments') ? 'align' : url.endsWith('/audio/speech') ? 'speech' : 'chat');
   if (url.endsWith('/audio/alignments')) return json({ duration: 1, lines: [], words: [] });
   const body = JSON.parse(String(init!.body)) as { messages?: { content: string }[]; input?: string; language?: string };
   if (url.endsWith('/audio/speech')) {
@@ -140,6 +145,7 @@ async function fakeVultr(input: string | URL | Request, init?: RequestInit): Pro
     return answer(fakeBoard(prompt));
   }
   ai.drafts.push(prompt);
+  if (ai.hold) await ai.hold;
   return answer(fakeScript(prompt));
 }
 
@@ -162,7 +168,33 @@ const reset = () => {
   ai.clips = 0;
   ai.clipStyles.length = 0;
   ai.clipFail = false;
+  ai.hold = null;
+  ai.asked.length = 0;
 };
+/** Stops the fake writer until the returned function is called. */
+function holdAi() {
+  let release!: () => void;
+  ai.hold = new Promise<void>((r) => (release = r));
+  return () => {
+    ai.hold = null;
+    release();
+  };
+}
+const until = async (ok: () => boolean | Promise<boolean>, what = 'condition') => {
+  for (let i = 0; i < 200; i++) {
+    if (await ok()) return;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  throw new Error(`timed out waiting for ${what}`);
+};
+/** Waits until the fake Vultr has been left alone for a while: the job has stopped. */
+async function quiet() {
+  let seen = -1;
+  while (seen !== ai.asked.length) {
+    seen = ai.asked.length;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+}
 
 const SETTINGS: VideoSettings = { length: '1m', voiceId: 'ada', styleId: 'galaxy', captions: true, captionStyle: 'karaoke', language: 'en' };
 const NOTES = 'My notes from class. Photosynthesis happens in the chloroplasts of the leaf. Mrs Ade says: remember "light in, sugar out". The leaf takes in carbon dioxide through its stomata.';
@@ -454,6 +486,39 @@ describe('videos made before Lessons with Kora', () => {
     expect((await as.get('/videos/edit0001')).body.video.settings.voiceId).toBe('ada');
   }, 120_000);
 
+  it('re-record at most 20 edited lines a day for each video, however the edits arrive', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const old = await oldVideo('edit0002', sub);
+    const before = await credits(sub);
+    // An edit of some lines: the others are sent as they were last recorded.
+    const said = old.map((s) => s.caption);
+    const edit = (n: number, lines = [0, 1, 2]) =>
+      as.patch('/videos/mine/edit0002', { scenes: old.map((s, i) => ({ id: s.id, heading: s.heading, caption: lines.includes(i) ? `Take ${n}, line ${i}.` : said[i] })) });
+    // Six edits of all three lines: 18 recordings.
+    for (let n = 0; n < 6; n++) await edit(n).expect(200);
+    said.splice(0, 3, 'Take 5, line 0.', 'Take 5, line 1.', 'Take 5, line 2.');
+    expect(ai.narrated).toHaveLength(18);
+    // Three more would make 21: refused whole, and nothing is recorded or changed.
+    const over = await edit(6).expect(429);
+    expect(over.body.reason).toBe('rerecord-limit');
+    expect(ai.narrated).toHaveLength(18);
+    expect((await as.get('/videos/edit0002').expect(200)).body.video.scenes[0].caption).toBe('Take 5, line 0.');
+    // Two lines still fit; sent four times at once, only one of them gets through.
+    const burst = await Promise.all([7, 8, 9, 10].map((n) => edit(n, [0, 1])));
+    expect(burst.map((r) => r.status).sort()).toEqual([200, 429, 429, 429]);
+    expect(ai.narrated).toHaveLength(20);
+    // Edits that record nothing (a heading, the title, the style) are never counted or refused.
+    await as.patch('/videos/mine/edit0002', { title: 'Atoms again', settings: { styleId: 'paper' } }).expect(200);
+    // Another video has its own count, and yesterday's recordings don't count today.
+    await oldVideo('edit0003', sub);
+    await as.patch('/videos/mine/edit0003', { scenes: [{ id: 's0', heading: 'Atoms', caption: 'A new first line.' }] }).expect(200);
+    await prisma.usageEvent.updateMany({ where: { feature: 'video_rerecord', model: 'edit0002' }, data: { createdAt: new Date(Date.now() - 25 * 3_600_000) } });
+    await edit(11).expect(200);
+    // Re-recording stays free.
+    expect(await credits(sub)).toBe(before);
+  }, 120_000);
+
   it('become Lessons with Kora when they are made again at a new length', async () => {
     reset();
     const { as, sub } = await signIn();
@@ -625,5 +690,101 @@ describe('textbook video summaries', () => {
     expect(v.status).toBe('ready');
     expect(ai.clips).toBe(1);
     expect(clipOf(await lessonOf(v))).toHaveLength(0);
+  }, 120_000);
+});
+
+describe('credits are returned once, and a refunded video is never also delivered', () => {
+  const book = (id: string, userId: string) =>
+    prisma.textbook.create({
+      data: {
+        id,
+        userId,
+        title: 'Senior Biology',
+        fileName: 'senior-biology.pdf',
+        status: 'ready',
+        pageCount: 1,
+        pages: ['Osmosis is the movement of water across a membrane. '.repeat(6)],
+        topics: [{ id: 't1', title: 'Osmosis', startPage: 1, endPage: 1 }],
+      },
+    });
+  const spent = async (userId: string) => (await prisma.creditEntry.findMany({ where: { userId, reason: 'spend' } })).map((e) => e.credits);
+
+  it('deleting a video that is being made stops the job: no refund, no more AI calls, and never the clip', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    await prisma.user.update({ where: { id: sub }, data: { plan: 'PLUS', aiCredits: 20 } });
+    await book('bookdel1', sub);
+    const release = holdAi();
+    // A textbook video on a paid plan: 1 credit, and 4 more for its moving clip.
+    await as.post('/videos/mine/delmid01', { title: 'Osmosis', source: { kind: 'textbook', textbookId: 'bookdel1', topic: 'Osmosis', label: 'Osmosis' }, settings: SETTINGS }).expect(202);
+    await until(() => ai.drafts.length === 1, 'the script request');
+    expect(await prisma.video.findUniqueOrThrow({ where: { id: 'delmid01' } })).toMatchObject({ creditsHeld: 5, spendStarted: true, status: 'generating' });
+
+    await as.delete('/videos/mine/delmid01').expect(200);
+    // The credits are spent, not returned: the script was already being written.
+    expect(await credits(sub)).toBe(15);
+    expect(await spent(sub)).toEqual([-5]);
+
+    // The job looks every second whether its video is still there; the writer answers after that.
+    await new Promise((r) => setTimeout(r, 1500));
+    release();
+    await quiet();
+    // The job stopped at its next step: no review, no board, no voice, and the clip (the costly part) was never ordered.
+    expect(ai.asked).toEqual(['chat']);
+    expect(ai.spoken).toHaveLength(0);
+    expect(ai.clips).toBe(0);
+    expect(await prisma.video.count({ where: { id: 'delmid01' } })).toBe(0);
+    expect(await prisma.videoFile.count({ where: { videoId: 'delmid01' } })).toBe(0);
+    expect(await credits(sub)).toBe(15);
+    expect(await spent(sub)).toEqual([-5]);
+  }, 120_000);
+
+  it('deleting a video before its job has spent anything returns the credits, once', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    await prisma.user.update({ where: { id: sub }, data: { aiCredits: { decrement: 3 } } });
+    await prisma.video.create({ data: { id: 'early001', userId: sub, origin: 'generated', format: 'kora', title: 'Early', settings: SETTINGS, source: { kind: 'topic', topic: 'Atoms' }, creditsHeld: 3 } });
+    await Promise.all([as.delete('/videos/mine/early001').expect(200), as.delete('/videos/mine/early001').expect(200), as.delete('/videos/mine/early001').expect(200)]);
+    expect(await credits(sub)).toBe(before);
+    expect(await spent(sub)).toEqual([]);
+  });
+
+  it('returns the credits once when a video fails from several places at once', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    await prisma.user.update({ where: { id: sub }, data: { aiCredits: { decrement: 3 } } });
+    await prisma.video.create({ data: { id: 'twice001', userId: sub, origin: 'generated', format: 'kora', title: 'Stuck', settings: SETTINGS, source: { kind: 'topic', topic: 'Atoms' }, creditsHeld: 3, spendStarted: true } });
+    await prisma.$executeRaw`UPDATE "Video" SET "updatedAt" = (now() at time zone 'utc') - interval '30 minutes' WHERE id = 'twice001'`;
+    await Promise.all([as.get('/videos/twice001'), as.get('/videos/mine'), as.get('/videos/twice001'), as.get('/videos/mine'), as.get('/videos/twice001')]);
+    expect(await prisma.video.findUniqueOrThrow({ where: { id: 'twice001' } })).toMatchObject({ status: 'failed', creditsHeld: 0 });
+    expect(await credits(sub)).toBe(before);
+    // Deleting it now returns nothing more.
+    await as.delete('/videos/mine/twice001').expect(200);
+    expect(await credits(sub)).toBe(before);
+  });
+
+  it('doesn’t hand over a video that failed and was refunded while its job was still running', async () => {
+    reset();
+    const { as, sub } = await signIn();
+    const before = await credits(sub);
+    const release = holdAi();
+    await as.post('/videos/mine/late0001', { title: 'Atoms', source: { kind: 'topic', topic: 'Atoms' }, settings: SETTINGS }).expect(202);
+    await until(() => ai.drafts.length === 1, 'the script request');
+    // No sign of life for half an hour: the video is failed and its credit returned.
+    await prisma.$executeRaw`UPDATE "Video" SET "updatedAt" = (now() at time zone 'utc') - interval '30 minutes' WHERE id = 'late0001'`;
+    expect((await as.get('/videos/late0001').expect(200)).body.video).toMatchObject({ status: 'failed', error: { retryable: true } });
+    expect(await credits(sub)).toBe(before);
+
+    // The job wasn't dead after all. It stops at its next step, and the refunded video stays failed.
+    release();
+    await quiet();
+    expect(ai.spoken).toHaveLength(0);
+    const after = await prisma.video.findUniqueOrThrow({ where: { id: 'late0001' } });
+    expect(after).toMatchObject({ status: 'failed', creditsHeld: 0, koraLesson: null });
+    expect(await prisma.videoFile.count({ where: { videoId: 'late0001' } })).toBe(0);
+    expect(await credits(sub)).toBe(before);
+    expect(await spent(sub)).toEqual([]);
   }, 120_000);
 });
