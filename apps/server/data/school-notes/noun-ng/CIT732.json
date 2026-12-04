@@ -2,99 +2,248 @@
  "code": "CIT732",
  "school": "noun-ng",
  "title": "Programming in Pascal",
- "summary": "CIT732 introduces postgraduate students to structured programming in Pascal, from basic syntax and data types through control structures, subprograms, structured data types and file handling, to disciplined program design and testing. Pascal remains a strong teaching language because its strict typing and clear block structure make good programming habits explicit, and the skills transfer directly to later work in algorithms, data structures and software engineering. The course matters because it builds the ability to design, code, debug and document correct programs rather than merely read them.",
- "keyTopics": [
+ "summary": "CIT732 introduces postgraduate students to structured programming in Pascal: the language's syntax, data types, control structures, subprograms, arrays and records, and file handling, together with the discipline of writing, tracing and debugging small programs. It matters because Pascal's clean, strongly typed design makes it an excellent vehicle for learning algorithm design and for building the careful, stepwise habits that later work in C, Java or Python demands, especially for students who will teach computing or write administrative and scientific software.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Program Structure, Identifiers and Basic Data Types",
-   "notes": "A Pascal program is a block that begins with the reserved word **program** (optional in many compilers), followed by a declaration part and a compound statement enclosed by **begin** and **end.** with a full stop after the final end. The declaration part typically contains **uses** (for units such as SysUtils), **const**, **type**, **var**, and subprogram declarations, in that order. Every identifier must be declared before use, and Pascal is **strongly typed**: a value of one type cannot be silently assigned to a variable of an incompatible type.\n\nStandard scalar types include **integer**, **real**, **char** and **boolean**. Integer subranges such as byte and word, and enumerated types, are also available. Constants are declared with **const** and cannot be reassigned; variables are declared with **var**. Assignment uses **:=** while **=** is the equality comparison, a distinction that catches many beginners.\n\nExample: a program fragment that stores a student's score and computes a percentage.\n\n```pascal\nprogram ScoreDemo;\nvar\n  score, total: integer;\n  percent: real;\nbegin\n  score := 45;\n  total := 60;\n  percent := (score / total) * 100;\n  writeln('Percentage: ', percent:0:2);\nend.\n```\n\nNote that **/** always produces a real result, while **div** gives integer division and **mod** gives the remainder. Output formatting with field widths (percent:0:2) is a standard Pascal convenience."
+   "title": "Selection: if, case and Boolean Logic",
+   "explanation": "**Selection** lets a program choose between paths. The **if statement** has the form if Condition then Statement else Statement. The condition must be a Boolean expression; Pascal will not accept if N then, because an integer is not a Boolean. The **else** part is optional, and a semicolon before else is a classic error: if X > 0 then WriteLn('positive'); else WriteLn('not positive') fails to compile because the semicolon ends the if statement.\n\n**Compound statements** are needed when a branch contains several statements: if Mark >= 40 then begin Grade := 'P'; Count := Count + 1 end else Grade := 'F';\n\n**Boolean operators** are and, or, not and xor. Their precedence is lower than that of the relational operators (=, <>, <, <=, >, >=), which in turn are lower than the arithmetic operators. So the expression Mark >= 40 and Mark <= 70 parses as (Mark >= 40) and (Mark <= 70), which is what is intended. Mixing and with or without brackets is a frequent source of error because and binds more tightly than or: A or B and C means A or (B and C).\n\n**Short-circuit evaluation** is not guaranteed in standard Pascal; some compilers evaluate both operands of and/or. Do not rely on a guard such as (List <> nil) and (List^.Value > 0) to protect against a nil dereference unless you know the compiler short-circuits.\n\n**The case statement** selects among many alternatives on an ordinal expression: case Grade of 'A': WriteLn('Excellent'); 'B': WriteLn('Good'); 'C', 'D': WriteLn('Pass'); 'F': WriteLn('Fail') end; Each label must be a constant of the selector's type, labels must not overlap, and an optional else handles the rest. Case is clearer and faster than a long if-else chain.\n\nExample: a Nigerian bank charges transfer fees by band. Amount below 5000 naira: 10 naira; 5000 to 49999: 25 naira; 50000 and above: 50 naira. A case on a computed band, or a nested if, expresses this cleanly.\n\n- Conditions are Boolean; never compare against True unnecessarily.\n- Use begin/end for multi-statement branches.\n- Prefer case for multiway selection on one ordinal value.",
+   "workedExample": "Problem: a Lagos cinema prices tickets by age. Under 5: free; 5 to 17: 500 naira; 18 to 59: 1000 naira; 60 and above: 400 naira. Write the selection for a given Age.\n\nStep 1: the bands are ordered, so a nested if on Age works.\nStep 2: if Age < 5 then Price := 0 else if Age <= 17 then Price := 500 else if Age <= 59 then Price := 1000 else Price := 400;\nStep 3: test boundaries: Age 17 gives 500, Age 18 gives 1000, Age 59 gives 1000, Age 60 gives 400.\nAnswer: the nested if above is correct because each test assumes the earlier ones failed, so the upper bound alone suffices.",
+   "keyTerms": [
+    {
+     "term": "Boolean expression",
+     "definition": "An expression that evaluates to True or False and is required as the condition of an if or while."
+    },
+    {
+     "term": "Compound statement",
+     "definition": "A begin...end block used wherever one statement is expected but several are needed."
+    },
+    {
+     "term": "Case statement",
+     "definition": "A multiway selection on an ordinal expression, with constant labels and an optional else."
+    },
+    {
+     "term": "Operator precedence",
+     "definition": "The order in which operators bind: arithmetic first, then relational, then logical operators such as and, or and not."
+    },
+    {
+     "term": "Short-circuit evaluation",
+     "definition": "Evaluation that skips the second operand of and/or when the first decides the result; not guaranteed in standard Pascal."
+    }
+   ]
   },
   {
-   "title": "Expressions, Operators and Simple Input/Output",
-   "notes": "Pascal provides arithmetic, relational, logical and set operators, each with defined **precedence**. Arithmetic operators are * and / (and div, mod) at the higher level, then + and -; relational operators (=, <>, <, <=, >, >=) sit below arithmetic; **and**, **or** and **not** apply to boolean operands. Parentheses override precedence and should be used freely for clarity.\n\nStandard input and output use **read/readln** and **write/writeln**. readln reads values for the listed variables and skips to the next line; writeln writes values and ends the line. Character and string values are read differently from numeric values, and mixing them in one readln can cause problems, so a common pattern is to read a whole line into a string and convert it.\n\nExample: computing the average of three course scores entered by a user.\n\n```pascal\nvar a, b, c, avg: real;\nbegin\n  write('Enter three scores: ');\n  readln(a, b, c);\n  avg := (a + b + c) / 3;\n  writeln('Average = ', avg:0:2);\nend.\n```\n\nBecause **readln** leaves the input positioned at the start of the next line, prompts written with **write** (no newline) appear on the same line as the user's typing, which is the expected interactive behaviour."
-  },
-  {
-   "title": "Control Structures: Selection and Iteration",
-   "notes": "Pascal offers two selection constructs. The **if** statement has the form if condition then statement else statement; the else binds to the nearest unmatched if, so nested ifs should be indented and, where ambiguity threatens, structured with begin/end blocks. The **case** statement selects among constant labels of an ordinal type and is clearer than long if-else chains.\n\nIteration comes in three forms:\n\n- **for** loops with a counter of an ordinal type, counting up (to) or down (downto); the counter cannot be modified inside the loop body.\n- **while** loops that test the condition before each iteration, suitable when the number of repetitions is unknown.\n- **repeat ... until** loops that test after the body, so the body always executes at least once.\n\nExample: summing the first n positive integers.\n\n```pascal\nvar i, n, sum: integer;\nbegin\n  n := 10;\n  sum := 0;\n  for i := 1 to n do\n    sum := sum + i;\n  writeln('Sum = ', sum);\nend.\n```\n\nChoosing the right loop matters: use **for** when the count is known in advance, **while** when it may be zero, and **repeat** when at least one pass is required, such as validating input until a valid value is entered."
+   "title": "Repetition: for, while and repeat",
+   "explanation": "Pascal offers three loop forms, each suited to a different situation. The **for loop** counts a fixed number of times: for I := 1 to 10 do WriteLn(I); The control variable must be an ordinal (usually Integer or Char), the bounds are evaluated once at entry, and the variable must not be modified inside the body in standard Pascal. A downto variant counts downward. If the initial value exceeds the final value in a to loop, the body executes zero times.\n\nThe **while loop** tests before each iteration: while I <= 10 do begin WriteLn(I); I := I + 1 end; If the condition is false at entry, the body never runs. The programmer must ensure something in the body moves the condition toward falsity, or the loop runs forever.\n\nThe **repeat loop** tests after the body: repeat Write('Enter mark: '); ReadLn(Mark) until (Mark >= 0) and (Mark <= 100); The body always runs at least once, which suits input validation. Note that repeat...until continues while the condition is false and stops when it becomes true — the opposite of while. There is no begin/end around a repeat body; repeat and until are themselves the brackets.\n\n**Nested loops** place one loop inside another. The inner loop completes all its iterations for each single iteration of the outer loop, so the total count is the product. Printing a multiplication table or a pattern of stars uses this.\n\n**Sentinel-controlled loops** read values until a special value appears: ReadLn(Score); while Score <> -1 do begin Total := Total + Score; Count := Count + 1; ReadLn(Score) end; The sentinel itself is not processed.\n\nExample: a Nigerian microfinance office wants the average of daily savings deposits until a zero is entered. A while loop with a sentinel of 0, accumulating Total and Count, then dividing, is the standard pattern; guard against Count = 0 before dividing.\n\n- for when the count is known; while when it may be zero; repeat when at least one pass is needed.\n- Always check the loop variable changes.\n- Trace loops by hand for small counts to confirm off-by-one behaviour.",
+   "workedExample": "Problem: how many times does the body of this nested loop execute, and what is printed?\n\nfor I := 1 to 3 do\n  for J := 1 to I do\n    Write('*');\nWriteLn\n\nStep 1: when I = 1, J runs 1 to 1, printing one star.\nStep 2: when I = 2, J runs 1 to 2, printing two stars.\nStep 3: when I = 3, J runs 1 to 3, printing three stars.\nStep 4: the total is 1 + 2 + 3 = 6 stars, on one line, because WriteLn comes after the outer loop.\nAnswer: six stars are printed as *** on a single line (one, two and three stars in succession).",
+   "keyTerms": [
+    {
+     "term": "Sentinel value",
+     "definition": "A special input value that signals the end of a data sequence and is not processed as data."
+    },
+    {
+     "term": "Loop control variable",
+     "definition": "The ordinal variable in a for loop whose value changes automatically on each iteration."
+    },
+    {
+     "term": "Pretest loop",
+     "definition": "A loop such as while that tests its condition before each iteration, so the body may run zero times."
+    },
+    {
+     "term": "Posttest loop",
+     "definition": "A loop such as repeat...until that tests after the body, so the body runs at least once."
+    },
+    {
+     "term": "Nested loop",
+     "definition": "A loop placed inside another, where the inner loop completes fully for each outer iteration."
+    }
+   ]
   },
   {
    "title": "Procedures, Functions and Parameter Passing",
-   "notes": "Subprograms let a program be decomposed into named, reusable units. A **procedure** performs an action and returns no value; a **function** returns a single value through its name, and its result type is declared in the heading. Both have a heading, a declaration part and a block, and must be declared before they are called (or forward-declared).\n\nParameters may be passed **by value** (the default: the subprogram gets a copy, so changes do not affect the caller) or **by reference** using **var** (the subprogram works on the caller's variable, so changes persist). Value parameters protect data; var parameters are used when a subprogram must return more than one result or modify a structure.\n\nExample: a procedure that swaps two integers needs var parameters.\n\n```pascal\nprocedure Swap(var x, y: integer);\nvar t: integer;\nbegin\n  t := x; x := y; y := t;\nend;\n```\n\nWithout **var**, the swap would only exchange local copies and the caller's values would be unchanged. **Scope** rules mean identifiers declared inside a subprogram are local to it, and a local declaration hides a global of the same name; good design keeps globals few and passes data explicitly."
+   "explanation": "**Subprograms** break a program into named, testable pieces. A **procedure** performs an action and returns no value; a **function** computes and returns exactly one value, assigned to the function's own name and declared with a return type: function Square(X: Integer): Integer; begin Square := X * X end;\n\nBoth have a heading, a declaration part and a body. **Parameters** are the formal names in the heading; **arguments** are the actual values supplied at the call. **Value parameters** receive a copy, so changes inside the subprogram do not affect the caller's variable. **Variable parameters**, marked with var, receive the variable itself, so assignments inside are visible to the caller. Use var when the subprogram must return more than one result or modify a large structure; use value when the subprogram should not disturb the caller.\n\n**Scope** determines where a name is visible. Identifiers declared in a procedure are local and vanish on return; identifiers declared in the main program are global and visible inside subprograms unless shadowed by a local declaration of the same name. Pascal's **nested subprograms** allow a procedure inside a procedure, with access to the enclosing scope.\n\n**Recursion** is a subprogram calling itself. Every recursive function needs a **base case** that stops the recursion and a recursive case that moves toward it. function Factorial(N: Integer): Integer; begin if N <= 1 then Factorial := 1 else Factorial := N * Factorial(N - 1) end; Without the base case the program overflows the stack.\n\nExample: a Nigerian examination office needs a procedure to convert a raw score to a grade and count how many passed. procedure Classify(Score: Integer; var Grade: Char; var Passed: Boolean); The score is a value parameter (it is only read); grade and passed are var parameters because the procedure must send results back. A function Average(Total, Count: Integer): Real would suit the averaging step.\n\n- One job per subprogram, with a meaningful name.\n- Document each parameter's role and direction.\n- Test subprograms separately before combining them.",
+   "workedExample": "Problem: trace the output.\n\nprocedure Change(A: Integer; var B: Integer);\nbegin A := A + 10; B := B + 10; WriteLn(A, ' ', B) end;\nvar X, Y: Integer;\nbegin X := 1; Y := 1; Change(X, Y); WriteLn(X, ' ', Y) end.\n\nStep 1: X is passed by value, so A is a copy holding 1; Y is passed by reference, so B is Y itself.\nStep 2: inside, A becomes 11 and B becomes 11; the procedure prints 11 11.\nStep 3: on return, A is discarded, so X is still 1, while Y is now 11.\nAnswer: the program prints 11 11 then 1 11.",
+   "keyTerms": [
+    {
+     "term": "Value parameter",
+     "definition": "A parameter that receives a copy of the argument, so changes inside the subprogram do not affect the caller."
+    },
+    {
+     "term": "Variable parameter",
+     "definition": "A parameter declared with var that refers to the caller's variable, allowing the subprogram to modify it."
+    },
+    {
+     "term": "Function",
+     "definition": "A subprogram that returns a single value, assigned to its own name and declared with a result type."
+    },
+    {
+     "term": "Scope",
+     "definition": "The region of a program in which a declared identifier is visible and usable."
+    },
+    {
+     "term": "Base case",
+     "definition": "The condition in a recursive subprogram that stops further calls and returns a direct result."
+    }
+   ]
   },
   {
-   "title": "Structured Data Types and File Handling",
-   "notes": "Pascal's structured types include **arrays**, **records**, **sets** and **files**. An array is a fixed-size collection of elements of one type, indexed by an ordinal type; a one-dimensional array of real scores for 40 students is declared as scores: array[1..40] of real. A **record** groups fields of possibly different types under one name, accessed with the dot notation, and is the natural way to model an entity such as a student with a name, matriculation number and scores.\n\n```pascal\ntype\n  TStudent = record\n    name: string[40];\n    matric: string[15];\n    score: real;\n  end;\nvar s: TStudent;\nbegin\n  s.name := 'Ada Obi';\n  s.score := 72.5;\nend.\n```\n\n**Files** allow data to persist beyond a program run. A text file is declared as var f: text and used with assign, rewrite (create/overwrite), reset (open for reading), readln/writeln, and close. Typed files store fixed-size records and support read/write of whole records, which suits simple student-record stores.\n\nAlways **close** files after use and check for input errors (for example with I/O result checks) so that a missing file does not crash the program silently. Arrays of records plus file storage form the basis of small administrative programs such as a results-processing utility."
+   "title": "Arrays, Records and File Handling",
+   "explanation": "An **array** is a fixed-size collection of elements of one type, indexed by an ordinal type: var Marks: array[1..50] of Integer; Elements are accessed as Marks[3]. The index range is part of the type, and an index outside it is a runtime error or undefined behaviour, so loops must respect the bounds. **One-dimensional arrays** suit lists; **two-dimensional arrays** suit grids: var Seat: array[1..5, 1..6] of Char; for a classroom plan. **Packed arrays** of Char store characters compactly. Arrays are passed as var parameters when a procedure must fill or change them, because copying a large array by value is wasteful.\n\nA **record** groups fields of different types under one name: type Student = record Matric: string[12]; Name: string[30]; Score: Integer end; var S: Student; Fields are reached with the dot: S.Score := 75. A record may contain arrays, and an array may contain records, giving the **array of records** that models a real table of students or stock items. **With** allows shorthand: with S do Score := 75;\n\n**Files** give persistence. A **text file** holds characters in lines: var F: Text; Assign(F, 'marks.txt'); Rewrite(F) creates, Reset(F) opens for reading, WriteLn(F, ...) writes, ReadLn(F, ...) reads, and Close(F) finishes. **Typed files** store values of one type in binary: var G: file of Student; and are read and written with Read and Write rather than ReadLn and WriteLn. Always check the result of opening with the IOResult function or {$I-} directives in Turbo-style Pascal, because opening a missing file otherwise aborts the program.\n\nExample: a Nigerian polytechnic stores each student's matric number, name and CGPA in an array of records, sorts by CGPA, and writes the result to results.txt for printing. The record defines the row; the array holds the rows; the text file preserves them after the program ends.\n\n- Bounds: loop from the declared low index to the high index.\n- Records: declare the type, then the variable.\n- Files: Assign, then Rewrite or Reset, then read/write, then Close.",
+   "workedExample": "Problem: a record type holds Matric, Name and Score. Write the declarations and a fragment that reads three students into an array and prints those with Score at least 50.\n\nStep 1: type Student = record Matric: string[12]; Name: string[30]; Score: Integer end;\nStep 2: var S: array[1..3] of Student; I: Integer;\nStep 3: for I := 1 to 3 do begin ReadLn(S[I].Matric); ReadLn(S[I].Name); ReadLn(S[I].Score) end;\nStep 4: for I := 1 to 3 do if S[I].Score >= 50 then WriteLn(S[I].Matric, ' ', S[I].Name);\nAnswer: the array of records stores the rows and the second loop filters on the Score field, printing only passing students.",
+   "keyTerms": [
+    {
+     "term": "Array",
+     "definition": "A fixed-size, indexed collection of elements all of the same type, with the index range declared as part of the type."
+    },
+    {
+     "term": "Record",
+     "definition": "A composite type grouping named fields of possibly different types under one variable name."
+    },
+    {
+     "term": "Field",
+     "definition": "One named component of a record, accessed with the dot notation such as S.Score."
+    },
+    {
+     "term": "Text file",
+     "definition": "A file of characters organised in lines, opened with Reset or Rewrite and read or written with ReadLn and WriteLn."
+    },
+    {
+     "term": "Array of records",
+     "definition": "An array whose elements are records, used to model a table of rows such as students or stock items."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which operator in Pascal always yields a real result even when both operands are integers?",
+   "q": "Which line correctly declares a constant named PassMark with value 40?",
    "options": [
-    "/",
-    "div",
-    "mod",
-    "+"
-   ],
-   "answer": 0,
-   "why": "The slash operator performs real division, so integer operands are converted and the result is real; div and mod give integer results and + preserves the operand type."
-  },
-  {
-   "q": "A procedure must exchange the values held in two variables belonging to the calling program. How should those parameters be declared?",
-   "options": [
-    "As var parameters of the same type as the variables",
-    "As constants in the procedure's declaration part",
-    "As value parameters of type real",
-    "As a function result returned through the procedure name"
-   ],
-   "answer": 0,
-   "why": "Var parameters give the procedure direct access to the caller's variables so the exchange persists; value parameters would only swap local copies, and a procedure cannot return a value through its name."
-  },
-  {
-   "q": "Which loop guarantees that its body executes at least once?",
-   "options": [
-    "for i := 1 to 10 do",
-    "repeat ... until condition",
-    "if condition then",
-    "while condition do"
-   ],
-   "answer": 1,
-   "why": "A repeat-until loop tests its condition after the body, so the body always runs at least once; for and while loops may execute zero times, and if is a selection statement, not a loop."
-  },
-  {
-   "q": "In a Pascal program, which symbol is used for assignment and which for testing equality?",
-   "options": [
-    "= for assignment and := for equality",
-    ":= for both assignment and equality",
-    ":= for assignment and = for equality",
-    "== for assignment and = for equality"
+    "const PassMark := 40;",
+    "var PassMark = 40;",
+    "const PassMark = 40;",
+    "type PassMark = 40;"
    ],
    "answer": 2,
-   "why": "Pascal distinguishes the assignment operator := from the relational operator =, a rule that prevents accidental assignment inside conditions."
+   "why": "Constants are introduced by the reserved word const and assigned with =, not :=, which is for executable assignment."
   },
   {
-   "q": "A record type TStudent has fields name and score. Given the variable s: TStudent, which statement correctly assigns 72.5 to the score field?",
+   "q": "What is the value of 17 mod 5?",
    "options": [
-    "s.score := 72.5;",
-    "score(s) := 72.5;",
-    "s[score] := 72.5;",
-    "TStudent.score := 72.5;"
+    "2",
+    "3.4",
+    "3",
+    "0"
    ],
    "answer": 0,
-   "why": "Record fields are accessed with dot notation on a variable of the record type, so the field is written as the variable name, a dot, then the field name."
+   "why": "mod gives the remainder after integer division; 17 divided by 5 leaves 2, while 3 would be the quotient from div."
   },
   {
-   "q": "Which sequence of standard file operations correctly creates a new text file, writes one line, and then finishes cleanly?",
+   "q": "In Pascal, which statement about and, or and not is correct?",
    "options": [
-    "reset, readln, close",
-    "assign, reset, writeln, close",
-    "rewrite, assign, readln, close",
-    "assign, rewrite, writeln, close"
+    "They are arithmetic operators with the same precedence as * and /",
+    "They are relational operators with the same precedence as = and <",
+    "They are only allowed in case statements",
+    "They are logical operators with lower precedence than the relational operators"
    ],
    "answer": 3,
-   "why": "The file variable must first be associated with a name by assign, then rewrite creates or truncates the file for writing, writeln writes the line, and close releases it; reset opens an existing file for reading."
+   "why": "and, or and not operate on Boolean values and bind less tightly than comparisons, so Mark >= 40 and Mark <= 70 groups the comparisons first."
+  },
+  {
+   "q": "A procedure heading is procedure Update(var Total: Integer); What happens to the caller's variable when the procedure assigns to Total?",
+   "options": [
+    "The caller's variable is changed, because a variable parameter was used",
+    "The change is visible only if Total is global",
+    "Nothing, because a copy was passed",
+    "The program stops with a type error"
+   ],
+   "answer": 0,
+   "why": "The var keyword makes the parameter refer to the caller's variable, so assignments inside the procedure persist after return."
+  },
+  {
+   "q": "How many times does the body of this loop run? for K := 5 to 2 do WriteLn(K);",
+   "options": [
+    "Three times",
+    "Four times",
+    "Zero times",
+    "Once"
+   ],
+   "answer": 2,
+   "why": "In a to loop whose initial value exceeds the final value, the body is skipped entirely; downto would be needed to count downward."
+  },
+  {
+   "q": "Which loop form guarantees that its body executes at least once?",
+   "options": [
+    "for",
+    "repeat...until",
+    "case",
+    "while"
+   ],
+   "answer": 1,
+   "why": "repeat tests its condition after the body, so the body always runs once; while tests before and may skip the body."
+  },
+  {
+   "q": "A function declared as function Half(N: Integer): Real; must return its result by:",
+   "options": [
+    "placing the value in a var parameter",
+    "writing it with WriteLn",
+    "using the return statement",
+    "assigning to the function's own name"
+   ],
+   "answer": 3,
+   "why": "Pascal functions return a value by assigning to the function identifier itself, as in Half := N / 2; there is no return statement in standard Pascal."
+  },
+  {
+   "q": "Which is the correct way to access the Score field of record variable S?",
+   "options": [
+    "S[Score]",
+    "Score(S)",
+    "S.Score",
+    "S^Score"
+   ],
+   "answer": 2,
+   "why": "Record fields are selected with the dot notation; brackets are for array indexing and the caret is for pointers."
+  },
+  {
+   "q": "What is the correct order of operations for using a text file for output?",
+   "options": [
+    "Assign, Rewrite, WriteLn, Close",
+    "Assign, Reset, WriteLn, Close",
+    "Reset, Assign, WriteLn, Close",
+    "Rewrite, Assign, Close, WriteLn"
+   ],
+   "answer": 0,
+   "why": "The file variable is first associated with a name by Assign, then created with Rewrite, written to, and finally closed; Reset opens an existing file for reading."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between a value parameter and a variable parameter, and give one situation where each is appropriate.",
+   "modelAnswer": "A value parameter receives a copy of the argument, so assignments inside the subprogram leave the caller's variable unchanged; it suits inputs that are only read, such as a score to be classified. A variable parameter, marked with var, refers to the caller's variable, so changes are visible after return; it suits outputs, such as returning a grade and a pass flag from one procedure, or filling a large array without copying it.",
+   "why": "The marker looks for the copy-versus-reference distinction, the role of the var keyword, and a sensible example for each direction."
+  },
+  {
+   "q": "Why is Pascal described as strongly typed, and what practical benefit does this give a programmer?",
+   "modelAnswer": "Every variable has a type fixed at declaration, and the compiler rejects operations that mix incompatible types, such as assigning a Real expression to an Integer variable or using an integer as an if condition. The benefit is that many mistakes are caught before the program runs, so debugging focuses on logic rather than on silent data corruption.",
+   "why": "The marker wants a definition of strong typing, at least one concrete rejected operation, and a stated benefit connected to early error detection."
+  },
+  {
+   "q": "State the three loop forms in Pascal and the situation each best handles.",
+   "modelAnswer": "The for loop counts a known number of iterations over an ordinal range and is best when the count is fixed in advance. The while loop tests before each pass and suits cases where the body may need to run zero times, such as reading until a sentinel appears. The repeat...until loop tests after the body, so it runs at least once, which suits input validation.",
+   "why": "The marker checks all three forms, the pretest/posttest distinction, and a correct matching of each to a use case."
+  }
+ ],
+ "examTips": [
+  "Memorise the fixed order of the declaration sections (label, const, type, var, subprograms) and the begin...end. skeleton; many marks are lost on structure alone.",
+  "Keep operator precedence straight: arithmetic first, then relational, then logical operators such as and, or and not. Never describe and/or as arithmetic operators; bracket mixed Boolean expressions to show your intent.",
+  "When tracing code, draw a table of variable values after each statement or iteration; loop and parameter questions are marked on the trace, not just the final answer.",
+  "For subprogram questions, state explicitly whether each parameter is value or var and why, and always include the base case when writing a recursive function.",
+  "In file-handling answers, write the full sequence Assign, Rewrite or Reset, read/write, Close, and mention checking that the open succeeded."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

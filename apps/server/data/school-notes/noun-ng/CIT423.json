@@ -2,99 +2,364 @@
  "code": "CIT423",
  "school": "noun-ng",
  "title": "Computer Networks and Communication",
- "summary": "This course introduces the principles of data communication and computer networking, from the physical behaviour of signals through to the protocols that govern packet-switched networks. It covers signal analysis, channel and media characteristics, impairments, modulation, multiplexing, switching and network architectures. These foundations matter because every networked system a graduate will build, operate or troubleshoot, from a campus LAN to national fibre backbones, rests on them.",
- "keyTopics": [
+ "summary": "CIT423 covers the fundamentals of how data moves between computers: signals and Fourier analysis, channel impairments, transmission media, modulation, multiplexing, and the protocols and structures that organise networks. It matters because every networked application — from mobile banking in Lagos to a university LAN — depends on these physical and logical foundations, and 400-level students must be able to reason about bandwidth, noise, and protocol behaviour rather than just name them.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Signals, Fourier Analysis and Channel Characteristics",
-   "notes": "Data is carried as **signals**: analog signals vary continuously, while digital signals take discrete levels. A **periodic signal** can be decomposed into a sum of sinusoids using **Fourier analysis**; the Fourier series expresses a periodic signal as a constant plus sine and cosine terms at the fundamental frequency and its harmonics. For a square wave of frequency f, the series contains components at f, 3f, 5f and so on, with decreasing amplitude. This explains **bandwidth**: a channel must pass enough harmonics to reproduce the signal shape, so a digital pulse train needs a wider range of frequencies than a slow-changing analog wave.\n\n**Channel characteristics** describe how a medium treats signals. **Attenuation** is loss of signal strength with distance, often expressed in decibels: loss (dB) = 10 log10(Pin/Pout). **Bandwidth** is the range of frequencies a channel passes; **capacity** is the maximum data rate it can support. Nyquist's theorem gives the maximum symbol rate for a noiseless channel of bandwidth B as 2B baud, while Shannon's theorem gives capacity C = B log2(1 + S/N) for a channel with signal-to-noise ratio S/N. A telephone line with 3 kHz bandwidth and 30 dB SNR can carry roughly 30 kbps by Shannon's formula, which is why early dial-up modems were slow."
+   "title": "Communication Fundamentals and Measures",
+   "explanation": "A communication system moves information from a **source** to a **destination** through a **transmitter**, a **channel** (transmission medium) and a **receiver**. The information starts as data (text, voice, video); the transmitter converts it into an electromagnetic **signal** — an electrical voltage on copper, light in fibre, or a radio wave, microwave or infrared signal in free space. The receiver converts the signal back into data. The channel is the weakest link: it attenuates, delays and adds noise.\n\nThe two ways of placing data on a channel are **baseband transmission**, where a sequence of pulses from a line code is sent directly (typical on a LAN cable), and **passband transmission**, where the data modulates a continuously varying carrier waveform so it can occupy a band of frequencies (typical of radio and of broadband links). In both cases the receiver must **synchronise** with the transmitter; without timing agreement, bits cannot be sampled correctly.\n\nPerformance is measured by **bandwidth** (range of frequencies a channel passes, in hertz), **data rate** (bits per second), **baud rate** (symbols per second), and **latency** (propagation delay plus processing). Nyquist's theorem gives the maximum symbol rate for a noiseless channel of bandwidth B: max rate = 2B baud. Shannon's theorem gives the capacity of a noisy channel: C = B log2(1 + S/N), where S/N is a linear power ratio.\n\nExample: a Nigerian university connecting two campuses by radio link must budget for bandwidth, choose passband modulation, and allow for rain fading and interference — the same fundamentals in a local setting.",
+   "workedExample": "A telephone channel has a bandwidth of 3000 Hz and a signal-to-noise ratio of 30 dB. Find the Shannon capacity.\n\nStep 1: Convert the ratio from decibels to a linear power ratio: S/N = 10^(30/10) = 1000.\nStep 2: Apply Shannon's formula: C = B log2(1 + S/N) = 3000 x log2(1001).\nStep 3: log2(1001) is approximately 9.97 (since 2^10 = 1024).\nStep 4: C = 3000 x 9.97 = 29,910 bits per second, about 29.9 kbps.\n\nAnswer: the channel can carry roughly 30 kbps; no modulation scheme can exceed this. Note that the 30 dB figure is a power ratio, so it must be converted before use.",
+   "keyTerms": [
+    {
+     "term": "Channel",
+     "definition": "The transmission medium (copper, fibre, wireless, storage media or computer bus) over which a signal travels from transmitter to receiver."
+    },
+    {
+     "term": "Baseband transmission",
+     "definition": "Sending data as a direct sequence of pulses using a line code, without shifting it onto a carrier."
+    },
+    {
+     "term": "Passband transmission",
+     "definition": "Sending data by modulating a carrier so that the signal occupies a specified band of frequencies."
+    },
+    {
+     "term": "Bandwidth",
+     "definition": "The range of frequencies a channel can pass, measured in hertz."
+    },
+    {
+     "term": "Signal-to-noise ratio",
+     "definition": "The ratio of signal power to noise power at a point in the system, often expressed in decibels."
+    }
+   ]
   },
   {
-   "title": "Transmission Media, Noise and Distortion",
-   "notes": "**Transmission media** are either guided or unguided. Guided media include **twisted pair** (cheap, used in telephone lines and Ethernet LANs), **coaxial cable** (better shielding, used in cable TV and older LANs) and **optical fibre** (very high bandwidth, immune to electromagnetic interference, used in backbone links). Unguided media are wireless: radio, microwave and infrared, which need line of sight or suitable frequencies and are subject to interference.\n\nImpairments degrade signals in transit. **Attenuation** weakens the signal and is compensated by amplifiers or repeaters. **Distortion** changes the signal shape, typically because different frequency components travel at different speeds (**delay distortion**). **Noise** is unwanted energy added to the signal: **thermal noise** from electron motion, **intermodulation noise**, **crosstalk** from nearby conductors, and **impulse noise** from switching or lightning. In Nigeria, impulse noise from unstable power switching and crosstalk on dense overhead copper pairs are familiar practical problems, which is one reason fibre and shielded cabling are preferred for reliable links. Signal-to-noise ratio determines error rates, so designers budget for noise margins."
+   "title": "Fourier Analysis and Channel Characteristics",
+   "explanation": "**Fourier analysis** is the mathematical bridge between a signal in time and its frequency content. Fourier's theorem states that any reasonably well-behaved periodic signal can be decomposed into a sum of sinusoids — a DC component plus harmonics at integer multiples of the fundamental frequency — each with its own amplitude and phase. The **Fourier series** gives this sum for periodic signals; the **Fourier transform** extends the idea to non-periodic signals and yields a continuous spectrum. A pure sine wave has a single spectral line; a square pulse train has a fundamental plus odd harmonics whose amplitudes fall as 1/n.\n\nWhy this matters for networking: a channel is characterised by its **frequency response** — how much it attenuates and how much it phase-shifts each frequency. A channel that passes only a limited band (a **band-limited channel**) truncates the higher harmonics of a pulse, so the pulse spreads and smears into neighbouring bit slots, producing **intersymbol interference (ISI)**. This is why bandwidth limits data rate, and why real channels are described by their **bandwidth**, **attenuation** (loss in dB per kilometre), **delay distortion** (different frequencies travel at different speeds) and **phase response**.\n\nKey channel characteristics to know:\n- Attenuation increases with distance and usually with frequency, so repeaters or amplifiers are needed.\n- Delay distortion arises because propagation speed varies with frequency, distorting pulse shape.\n- Noise and interference set the floor below which signals cannot be recovered.\n- A channel's capacity is bounded by bandwidth and noise, as Shannon showed.\n\nExample: a coaxial cable carrying a fast pulse train over several kilometres will round off the pulse edges because high-frequency components are attenuated — the same effect that makes a badly tuned radio lose clarity.",
+   "workedExample": "A periodic square wave of fundamental frequency 1 kHz is passed through a channel that only passes frequencies up to 3 kHz. Explain what arrives at the receiver.\n\nStep 1: A square wave contains a fundamental at 1 kHz plus odd harmonics at 3 kHz, 5 kHz, 7 kHz and so on, with amplitudes falling as 1/n.\nStep 2: The channel passes the 1 kHz and 3 kHz components but blocks 5 kHz and above.\nStep 3: The output is therefore a sum of only the first two terms: a rounded waveform with slow edges, not a sharp square wave.\nStep 4: Because the high harmonics that create sharp transitions are removed, the pulse spreads in time, increasing the risk of intersymbol interference at high bit rates.\n\nAnswer: the receiver sees a smoothed, band-limited version of the square wave, demonstrating that channel bandwidth determines how faithfully a digital pulse can be reproduced.",
+   "keyTerms": [
+    {
+     "term": "Fourier series",
+     "definition": "A representation of a periodic signal as a sum of sinusoids at the fundamental frequency and its harmonics."
+    },
+    {
+     "term": "Harmonic",
+     "definition": "A sinusoidal component at an integer multiple of the fundamental frequency."
+    },
+    {
+     "term": "Frequency response",
+     "definition": "The way a channel attenuates and phase-shifts each frequency in the signal."
+    },
+    {
+     "term": "Intersymbol interference",
+     "definition": "Distortion in which energy from one transmitted symbol spills into neighbouring symbol periods."
+    },
+    {
+     "term": "Attenuation",
+     "definition": "The reduction in signal strength as it travels along a medium, usually measured in decibels."
+    }
+   ]
   },
   {
-   "title": "Modulation, Demodulation and Multiplexing",
-   "notes": "**Modulation** is the process of varying a carrier wave to carry information; **demodulation** recovers the information at the receiver. Analog modulation includes **amplitude modulation (AM)**, **frequency modulation (FM)** and **phase modulation (PM)**. Digital modulation maps bits to signal states: **ASK** (amplitude shift keying), **FSK** (frequency shift keying), **PSK** (phase shift keying) and **QAM** (quadrature amplitude modulation), which combines amplitude and phase to send several bits per symbol. A modem performs modulation and demodulation, allowing digital data to travel over analog links such as telephone lines.\n\n**Multiplexing** lets several signals share one medium. **Frequency division multiplexing (FDM)** assigns each signal a different frequency band, as in radio broadcasting. **Time division multiplexing (TDM)** gives each signal a recurring time slot; **synchronous TDM** assigns fixed slots, while **statistical (asynchronous) TDM** allocates slots on demand to improve efficiency. **Code division multiplexing (CDM)** lets users share the same band simultaneously using distinct codes. Related to multiplexing is the choice between **parallel transmission**, where several bits travel on separate lines at once (fast but costly over distance), and **serial transmission**, where bits travel one after another on a single line (standard for long-distance links)."
+   "title": "Transmission Media",
+   "explanation": "Transmission media are the physical paths that carry signals. They divide into **guided** media (signals confined to a cable) and **unguided** media (signals radiate through space).\n\n**Twisted-pair cable** consists of two insulated copper wires twisted together. The twist creates a magnetic field pattern that improves performance and, crucially, cancels **crosstalk** — interference picked up from neighbouring wires. There are two forms: **unshielded twisted pair (UTP)**, cheap and widely used in LANs and telephone lines, and **shielded twisted pair (STP)**, which adds a metallic shield for noisier environments. Twisted pair is the dominant LAN medium because it is inexpensive and easy to install.\n\n**Coaxial cable** has an inner copper conductor, a layer of flexible insulation, a braided copper or metallic foil shield, and an outer jacket. The shield acts as a second conductor and reduces outside interference, giving coaxial cable better noise immunity and higher bandwidth than twisted pair. It was long used in cable television and early Ethernet.\n\n**Fibre-optic cable** consists of hundreds of clear glass or plastic strands about the thickness of a human hair. Data travels as light pulses at billions of bits per second. Fibre offers the highest bandwidth, the longest distances without repeaters, and immunity to electromagnetic interference, because light is not affected by electrical noise and needs no special shielding. It is the most expensive medium but is increasingly replacing copper where high speed justifies the cost.\n\n**Unguided media** include radio waves, microwaves and infrared. Radio and microwave links suit difficult terrain and mobile access; infrared suits short line-of-sight links. In Nigeria, fibre backbones between cities and microwave links to rural areas are common, while UTP dominates campus and office LANs.",
+   "keyTerms": [
+    {
+     "term": "Twisted-pair cable",
+     "definition": "Two insulated copper wires twisted together to reduce crosstalk and interference, used mainly in LANs and telephone lines."
+    },
+    {
+     "term": "Crosstalk",
+     "definition": "Unwanted interference coupled from one wire or channel into another."
+    },
+    {
+     "term": "Coaxial cable",
+     "definition": "A cable with an inner conductor, insulation, a braided or foil shield and an outer jacket, giving good noise immunity."
+    },
+    {
+     "term": "Fibre-optic cable",
+     "definition": "A medium of fine glass or plastic strands that carries data as light pulses at very high bandwidth over long distances."
+    },
+    {
+     "term": "UTP",
+     "definition": "Unshielded twisted pair, the common low-cost copper cable used in local area networks."
+    }
+   ]
   },
   {
-   "title": "Switching, Network Structures and Protocols",
-   "notes": "**Data switching** determines how data moves through a network. In **circuit switching**, a dedicated path is set up for the whole session, as in traditional telephone calls; it guarantees capacity but wastes it when idle. In **packet switching**, data is broken into packets that are routed independently and reassembled at the destination; this is efficient and robust, and it underlies the Internet. **Message switching** stores and forwards whole messages. Broadcast techniques send one transmission to all stations on a shared medium, as in early Ethernet or radio.\n\nNetworks are organised into **LANs**, **MANs** and **WANs**, and topologies include **bus**, **star**, **ring** and mesh. In a **bus** structure all nodes share one backbone; in a **loop (ring)** system each node connects to two neighbours and data circulates in one direction. **Protocols** are agreed rules for format, timing and meaning of messages, commonly organised in layers such as the OSI reference model and TCP/IP. **ARPANET**, developed from the late 1960s, was the pioneering packet-switching network and the ancestor of the Internet; its success demonstrated that distributed packet switching could survive link failures."
+   "title": "Noise, Distortion and Modulation",
+   "explanation": "**Noise** is any unwanted energy that corrupts a signal; **distortion** is a change in the signal's shape caused by the channel itself. Common noise types are **thermal noise** (random electron motion, present in every conductor), **intermodulation noise** (mixing of frequencies in non-linear components), **crosstalk** (coupling from adjacent wires) and **impulse noise** (short spikes from switching or lightning). Distortion includes **attenuation distortion** (different frequencies attenuated unequally) and **delay distortion** (different frequencies arriving at different times), both of which cause intersymbol interference. The **signal-to-noise ratio** measures how far the signal stands above the noise; when it falls too low, errors occur and the receiver cannot decide whether a bit was 0 or 1.\n\n**Modulation** is the process of varying a carrier wave in line with the data; **demodulation** recovers the data at the receiver, and a **modem** performs both. With a sinusoidal carrier, three parameters can be varied: **amplitude (ASK)**, **frequency (FSK)** and **phase (PSK)**. **QAM** combines amplitude and phase to carry several bits per symbol. Digital modulation is chosen to match the channel: FSK is robust and simple, PSK is efficient, and QAM gives high throughput where the signal-to-noise ratio is good. Standard 2G GSM uses **GMSK**, a constant-envelope form of frequency-shift keying, while later generations such as LTE use QAM for higher rates.\n\nModulation matters because baseband pulses cannot travel over radio or long band-limited links; shifting the data onto a carrier matches it to the channel and allows many signals to share the medium at different frequencies.",
+   "workedExample": "A 16-QAM system transmits 2400 symbols per second. What is the bit rate?\n\nStep 1: In 16-QAM there are 16 distinct symbols, so each symbol carries log2(16) = 4 bits.\nStep 2: Bit rate = symbol rate x bits per symbol.\nStep 3: Bit rate = 2400 x 4 = 9600 bits per second.\n\nAnswer: the system carries 9600 bps, or 9.6 kbps. If noise forced a fall back to QPSK (2 bits per symbol), the same symbol rate would carry only 4800 bps — showing why higher-order modulation needs a better signal-to-noise ratio.",
+   "keyTerms": [
+    {
+     "term": "Noise",
+     "definition": "Unwanted energy that corrupts a signal, such as thermal noise, crosstalk or impulse noise."
+    },
+    {
+     "term": "Distortion",
+     "definition": "A change in signal shape caused by the channel, including attenuation and delay distortion."
+    },
+    {
+     "term": "Modulation",
+     "definition": "Varying a carrier's amplitude, frequency or phase in accordance with the data to be transmitted."
+    },
+    {
+     "term": "QAM",
+     "definition": "Quadrature amplitude modulation, which combines amplitude and phase shifts to carry multiple bits per symbol."
+    },
+    {
+     "term": "Modem",
+     "definition": "A device that modulates digital data onto a carrier for transmission and demodulates it at the receiver."
+    }
+   ]
   },
   {
-   "title": "Network Design Considerations and Examples",
-   "notes": "Designing a network involves balancing cost, performance, reliability and scalability. Key **design considerations** include the required data rate and traffic patterns, distance and choice of medium, error rates and redundancy, security, and the topology that fits the site. A campus network in Nigeria, for example, might use fibre between buildings, twisted-pair Ethernet within buildings, and wireless access points for mobile users, with routers connecting to an ISP.\n\nPerformance measures include **throughput**, **delay** (transmission, propagation, processing and queueing delay), **jitter** and **error rate**. **Bandwidth utilisation** and congestion control affect how well a design meets demand. Redundancy, such as dual links or mesh paths, improves availability where power and links may be unreliable.\n\nReal networks illustrate these ideas. **ARPANET** used packet switching with minicomputers as switches. Local area networks such as Ethernet use shared or switched media, while wide area networks such as the public Internet connect many autonomous networks through routers. Understanding these examples helps a designer choose between circuit and packet switching, select media and topology, and plan for growth and fault tolerance."
+   "title": "Multiplexing and Transmission Modes",
+   "explanation": "**Multiplexing** lets several signals share one physical channel, which is essential because a single high-capacity link is cheaper than many low-capacity ones. The main techniques are **FDM (frequency-division multiplexing)**, where each signal is shifted to its own sub-band of frequencies; **TDM (time-division multiplexing)**, where each signal gets recurring time slots on the same band; and **FCM (frequency-code multiplexing, i.e. code-division multiplexing)**, where signals are spread by distinct codes and separated at the receiver. FDM suits analog traffic such as broadcast radio and older telephone trunks; TDM suits digital traffic and is the basis of telephone trunk hierarchies; code division underlies spread-spectrum and mobile systems.\n\nAt the bit level, transmission is either **parallel** (several bits at once over separate lines, fast but costly and limited to short distances) or **serial** (bits one after another on a single line, the normal choice for longer links). Serial links need **synchronisation**, giving two modes. In **asynchronous transmission**, small bursts of data are sent, each framed with start and stop bits, so the receiver only has to synchronise with the start of each burst; it works when the two devices are close in speed. In **synchronous transmission**, much larger blocks are sent, preceded or accompanied by signalling that keeps transmitter and receiver in step, giving higher efficiency for bulk data.\n\nExample: a Nigerian bank's branch network may lease an E1-type TDM trunk that time-shares 32 channels over one line, while its ATMs use asynchronous serial links to their controllers.",
+   "workedExample": "A TDM link has 24 time slots per frame and each slot carries 8 bits. The frame rate is 8000 frames per second. Find the total bit rate and the rate available to one channel.\n\nStep 1: Bits per frame = 24 x 8 = 192 bits.\nStep 2: Total bit rate = 192 x 8000 = 1,536,000 bits per second.\nStep 3: Each channel gets one slot per frame, so its rate = 8 x 8000 = 64,000 bits per second.\n\nAnswer: the link carries 1.536 Mbps in total, and each of the 24 channels gets 64 kbps — the classic TDM arrangement used in digital telephone trunks.",
+   "keyTerms": [
+    {
+     "term": "Multiplexing",
+     "definition": "Combining several signals onto one channel so they can be transmitted together and separated at the receiver."
+    },
+    {
+     "term": "FDM",
+     "definition": "Frequency-division multiplexing, in which each signal occupies its own frequency sub-band."
+    },
+    {
+     "term": "TDM",
+     "definition": "Time-division multiplexing, in which each signal is given recurring time slots on a shared channel."
+    },
+    {
+     "term": "Asynchronous transmission",
+     "definition": "A mode where small data bursts are framed with start and stop bits so the receiver resynchronises at each burst."
+    },
+    {
+     "term": "Synchronous transmission",
+     "definition": "A mode where large blocks are sent with signalling that keeps transmitter and receiver synchronised continuously."
+    }
+   ]
+  },
+  {
+   "title": "Network Structures, Switching and Protocols",
+   "explanation": "A **computer network** is a set of interconnected nodes that exchange data. Its **topology** — bus, star, ring (loop system) or mesh — determines cost, reliability and how failures propagate. **Bus structures** share one backbone, so a fault can disable the whole segment; **loop or ring systems** pass data from node to node and can survive a single break with dual rings. Design considerations include scale, traffic patterns, reliability, security, cost and growth path.\n\n**Data switching** decides how messages traverse the network. **Circuit switching** reserves a path for the whole session (classic telephony). **Packet switching** breaks messages into packets that are routed independently and reassembled at the destination, which is efficient and resilient — the basis of the Internet. **Broadcast techniques** send one copy to all stations, as in early Ethernet and radio; **multicast** reaches a group. Early packet-switching networks such as **ARPANET** demonstrated the idea and led to the TCP/IP suite.\n\n**Protocols** are agreed rules for format, timing and meaning. The transport layer offers two contrasting services. **TCP** is connection-oriented and reliable: it uses sequence numbers, acknowledgements, flow control and retransmission, and it optimises performance with delayed acknowledgements and **Nagle's algorithm**, which buffers small writes until the previous byte is acknowledged. **UDP** is connectionless and unreliable: it has an 8-byte header (source port, destination port, length, optional checksum), no acknowledgements, no sequencing and no flow control, so it is fast and suits streaming media. **Ports** (0–65535, with 0–1023 well known) identify which application on a host should receive the data.",
+   "workedExample": "A user types one character at a time into a remote editor over TCP. Explain the bandwidth problem and how Nagle's algorithm reduces it.\n\nStep 1: Without optimisation, each keystroke produces a 21-byte TCP segment inside a 41-byte IP datagram; the receiver returns a 40-byte acknowledgement and later a 40-byte window update, and the echo adds another 41 bytes — four segments and 162 bytes per character.\nStep 2: Delaying acknowledgements and window updates for up to 500 ms lets them ride on the echo, roughly halving the traffic.\nStep 3: Nagle's algorithm attacks the sender side: send the first byte, buffer the rest until it is acknowledged, then send all buffered characters in one segment.\nStep 4: With fast typing, many characters share each segment, greatly reducing overhead.\n\nAnswer: Nagle's algorithm trades a little latency for much lower bandwidth use; it is disabled for applications such as remote mouse control where delay is unacceptable.",
+   "keyTerms": [
+    {
+     "term": "Packet switching",
+     "definition": "A switching method in which messages are split into packets routed independently and reassembled at the destination."
+    },
+    {
+     "term": "Protocol",
+     "definition": "An agreed set of rules governing the format, timing and meaning of messages exchanged between systems."
+    },
+    {
+     "term": "TCP",
+     "definition": "A connection-oriented transport protocol providing reliable, ordered delivery using acknowledgements and retransmission."
+    },
+    {
+     "term": "UDP",
+     "definition": "A connectionless, unreliable transport protocol with an 8-byte header, used where speed matters more than reliability."
+    },
+    {
+     "term": "Port",
+     "definition": "A 16-bit number identifying a specific application or process on a host, ranging from 0 to 65535."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A periodic square wave is analysed using a Fourier series. Which statement is correct?",
+   "q": "A channel has a bandwidth of 4 kHz and a signal-to-noise ratio of 15 dB. Which value of S/N should be used in Shannon's formula?",
    "options": [
-    "It contains only even harmonics",
-    "It contains only its fundamental frequency",
-    "It contains no frequency components above the fundamental",
-    "It contains the fundamental frequency and odd harmonics with decreasing amplitude"
+    "1500",
+    "15",
+    "4",
+    "31.6"
    ],
    "answer": 3,
-   "why": "A square wave is built from a fundamental sine plus odd harmonics whose amplitudes fall as the harmonic order rises, which is why bandwidth matters for preserving its shape."
+   "why": "Decibels must be converted to a linear power ratio: 10^(15/10) is about 31.6."
   },
   {
-   "q": "A channel has bandwidth 3 kHz and a signal-to-noise ratio of 30 dB. Using Shannon's theorem, its approximate capacity is:",
+   "q": "Why is twisted-pair cable twisted rather than run as parallel wires?",
    "options": [
-    "3 kbps",
-    "300 kbps",
-    "9 kbps",
-    "30 kbps"
+    "To increase the physical strength of the cable",
+    "To raise the voltage carried by the cable",
+    "To reduce crosstalk and interference between the wires",
+    "To allow the cable to carry light pulses"
+   ],
+   "answer": 2,
+   "why": "The twist cancels interference coupled between adjacent wires, which is the main reason for the design."
+  },
+  {
+   "q": "A 64-QAM system runs at 1200 symbols per second. What is its bit rate?",
+   "options": [
+    "6400 bps",
+    "4800 bps",
+    "7200 bps",
+    "1200 bps"
+   ],
+   "answer": 2,
+   "why": "Each 64-QAM symbol carries log2(64) = 6 bits, so 1200 x 6 = 7200 bps."
+  },
+  {
+   "q": "Which statement best describes UDP?",
+   "options": [
+    "It uses a 20-byte header containing a window field",
+    "It establishes a connection before sending data and retransmits lost segments",
+    "It guarantees ordered delivery using sequence numbers",
+    "It is connectionless, has no acknowledgements and suits streaming media"
    ],
    "answer": 3,
-   "why": "30 dB corresponds to a power ratio of 1000, so C = 3000 x log2(1001), which is about 30 kbps."
+   "why": "UDP is connectionless and unreliable with an 8-byte header, which is why it is fast and used for streaming."
   },
   {
-   "q": "Which impairment is caused by different frequency components of a signal travelling at different speeds?",
+   "q": "In a TDM system with 32 slots per frame, 8 bits per slot and 8000 frames per second, what is the total bit rate?",
    "options": [
-    "Attenuation",
-    "Delay distortion",
-    "Impulse noise",
-    "Thermal noise"
-   ],
-   "answer": 1,
-   "why": "Delay distortion arises because propagation speed varies with frequency, changing the signal's shape; attenuation is loss of strength and noise is added unwanted energy."
-  },
-  {
-   "q": "A radio station broadcasts several programmes simultaneously by giving each a different frequency band. This is an example of:",
-   "options": [
-    "Code division multiplexing",
-    "Synchronous TDM",
-    "Frequency division multiplexing",
-    "Statistical TDM"
+    "256 kbps",
+    "1.544 Mbps",
+    "2.048 Mbps",
+    "64 kbps"
    ],
    "answer": 2,
-   "why": "FDM divides the medium into frequency bands, one per signal, which is exactly how multiple radio programmes share the airwaves."
+   "why": "32 x 8 x 8000 = 2,048,000 bps, i.e. 2.048 Mbps."
   },
   {
-   "q": "Which statement best describes packet switching compared with circuit switching?",
+   "q": "A channel passes only frequencies up to 4 kHz. What happens to a fast square pulse train sent through it?",
    "options": [
-    "A dedicated path is reserved for the entire session",
-    "It requires no addressing information",
-    "Packets are routed independently and reassembled at the destination",
-    "It is only suitable for voice calls"
-   ],
-   "answer": 2,
-   "why": "Packet switching breaks data into addressed packets that may take different routes and are reassembled at the receiver, unlike circuit switching's reserved path."
-  },
-  {
-   "q": "In a ring (loop) topology, how are nodes connected?",
-   "options": [
-    "Each node connects to two neighbours so data circulates in one direction",
-    "All nodes connect to a single shared backbone",
-    "All nodes connect to one central hub only",
-    "Every node connects directly to every other node"
+    "Its high harmonics are removed, so the pulses round off and spread",
+    "It becomes sharper because low frequencies are amplified",
+    "It is unaffected because bandwidth does not affect pulse shape",
+    "It is converted from digital to analog with no change in shape"
    ],
    "answer": 0,
-   "why": "A ring links each node to its two neighbours, forming a closed loop along which data travels, unlike a bus or star arrangement."
+   "why": "Truncating the high-frequency harmonics removes the sharp edges, spreading the pulse and risking intersymbol interference."
+  },
+  {
+   "q": "Which medium is least affected by electromagnetic interference and needs no special shielding?",
+   "options": [
+    "Shielded twisted pair",
+    "Fibre-optic cable",
+    "Coaxial cable",
+    "Unshielded twisted pair"
+   ],
+   "answer": 1,
+   "why": "Fibre carries light rather than electrical current, so it is immune to electromagnetic interference."
+  },
+  {
+   "q": "What is the main purpose of Nagle's algorithm?",
+   "options": [
+    "To increase the size of the TCP receive window",
+    "To buffer small writes and send them together, reducing overhead",
+    "To speed up acknowledgements so latency falls",
+    "To add sequence numbers to UDP datagrams"
+   ],
+   "answer": 1,
+   "why": "Nagle's algorithm holds small pieces of data until the outstanding byte is acknowledged, then sends them in one segment."
+  },
+  {
+   "q": "Which best distinguishes circuit switching from packet switching?",
+   "options": [
+    "Circuit switching requires no connection setup at all",
+    "Circuit switching is used only for data, while packet switching is used only for voice",
+    "Circuit switching reserves a path for the whole session, while packet switching routes packets independently",
+    "Packet switching always delivers packets in order without any protocol"
+   ],
+   "answer": 2,
+   "why": "Circuit switching dedicates a path for the session; packet switching sends packets independently and reassembles them at the destination."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why a channel's bandwidth limits the maximum data rate it can support.",
+   "modelAnswer": "A digital pulse is made up of a fundamental frequency and many harmonics, so it occupies a range of frequencies. A band-limited channel removes the higher harmonics, rounding the pulse edges and spreading it in time so that it overlaps neighbouring symbol slots (intersymbol interference). Because the receiver must sample each symbol before the next arrives, this spreading caps the symbol rate; Nyquist's theorem formalises this as 2B baud for a noiseless channel of bandwidth B, and Shannon's theorem adds the further limit imposed by noise.",
+   "why": "The marker looks for the link from harmonics and pulse shape to intersymbol interference, and for correct use of the bandwidth-limited rate relationship."
+  },
+  {
+   "q": "Compare TCP and UDP, giving one application that suits each.",
+   "modelAnswer": "TCP is connection-oriented and reliable: it uses sequence numbers, acknowledgements, retransmission and flow control, so data arrive ordered and complete, which suits web pages, file transfer and email. UDP is connectionless and unreliable: it has an 8-byte header, no acknowledgements, no sequencing and no flow control, so it is fast and low-overhead, which suits streaming audio and video where a late packet is useless anyway. Ports identify the application in both cases.",
+   "why": "The marker wants the reliability, connection and header differences stated clearly, plus a sensible application justified by those properties."
+  },
+  {
+   "q": "Describe the three main guided transmission media and state one advantage of each.",
+   "modelAnswer": "Twisted-pair cable twists two insulated copper wires to cancel crosstalk; it is cheap and easy to install, which is why it dominates LANs. Coaxial cable has an inner conductor, insulation, a braided or foil shield and a jacket; the shield gives good immunity to interference and higher bandwidth than twisted pair. Fibre-optic cable carries data as light pulses through fine glass or plastic strands; it offers the highest bandwidth, the longest distances without repeaters and immunity to electromagnetic interference.",
+   "why": "The marker checks that each medium's construction is correct and that the stated advantage follows from that construction."
+  }
+ ],
+ "examTips": [
+  "Convert decibels to a linear ratio before using Shannon's formula: S/N = 10^(dB/10). Writing the dB figure directly into C = B log2(1 + S/N) is the most common numerical error.",
+  "Memorise the bit-rate relationship for digital modulation: bits per symbol = log2(number of symbol states), so bit rate = symbol rate x bits per symbol. Practise with ASK, FSK, PSK and QAM.",
+  "Know the standard modulation for named technologies: 2G GSM uses GMSK, not QAM; QAM appears in later generations such as LTE. Exam questions often test this distinction.",
+  "For comparison questions (TCP vs UDP, FDM vs TDM, circuit vs packet switching), structure the answer as a short definition of each, then two or three explicit points of contrast, then one application.",
+  "When explaining channel effects, always trace the chain: limited bandwidth removes harmonics, pulse spreads, intersymbol interference appears, errors rise. This chain earns marks that a bare definition does not."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Information Systems: Computer Networks",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Computer_Networks",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Communication Networks: TCP and UDP Protocols",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks/TCP_and_UDP_Protocols",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Computer Networks.  Part One: LANs and WANs",
+   "url": "https://www.youtube.com/watch?v=ApbOARvYZY4",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Computer Networks.  Part Two: Network Hardware",
+   "url": "https://www.youtube.com/watch?v=maG8gHMLfl4",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Data Communication - N10-008 CompTIA Network+ : 1.1",
+   "url": "https://www.youtube.com/watch?v=jKjVTPpcZT0",
+   "kind": "video",
+   "by": "Professor Messer"
+  },
+  {
+   "title": "IPv4 Addresses and Subnetting - CompTIA Network+ N10-006 - 1.8",
+   "url": "https://www.youtube.com/watch?v=_bn0CF5zqvo",
+   "kind": "video",
+   "by": "Professor Messer"
+  },
+  {
+   "title": "Computer Networks.  Part Four: LAN Topology",
+   "url": "https://www.youtube.com/watch?v=b0zX03N-FIU",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Computer Networks: Crash Course Computer Science #28",
+   "url": "https://www.youtube.com/watch?v=3QhU9jd03a0",
+   "kind": "video",
+   "by": "CrashCourse"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Communication Networks (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

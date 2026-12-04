@@ -2,99 +2,288 @@
  "code": "MST-015",
  "school": "ignou-in",
  "title": "Introduction to R Software",
- "summary": "This course introduces the fundamental data structures and coding concepts of R, a free software environment widely used for statistical computing and graphics. Learners gain practical skills in handling vectors, lists, matrices, arrays, factors, and data frames; reading and writing data; producing graphs; writing control structures, functions, and loop functions; and computing descriptive statistics and correlations. These skills are essential for applying statistical techniques to real data, a core competency for data-driven work across Africa and worldwide.",
- "keyTopics": [
+ "summary": "MST-015 introduces the R programming language as a practical tool for statistical work, starting from the basic data structures (vectors, lists, matrices, arrays, factors and data frames) and moving through data input/output, graphics, control structures, user-written functions, loop functions and descriptive analysis. It matters because the rest of an applied statistics programme depends on turning theory into working code: cleaning a dataset, summarising it, plotting it and computing correlations correctly. The skills are directly transferable to real African data work in health, agriculture, finance and research.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Vectors and Lists in R",
-   "notes": "**Vectors** are the most basic R data structure: an ordered collection of elements of the same type (numeric, character, logical, etc.). Create them with `c()`, e.g. `c(2, 4, 6)`. Use `length()` to count elements and `[ ]` to subset, e.g. `v[2]` gives the second element. Vectors support element-wise arithmetic: `c(1,2,3) * 2` yields `2 4 6`. **Coercion** happens when types are mixed: `c(1, \"a\")` turns everything into character. **Lists** are ordered collections that can hold elements of different types, including other lists. Create with `list()`, e.g. `list(name = \"Ada\", scores = c(70, 85))`. Access list elements with `[[ ]]` for the content or `$` for named elements: `person$scores`. Lists are useful for storing heterogeneous results, such as a model output with coefficients, residuals, and diagnostics. Example: a Nigerian farmer’s record could be a list with `name`, `state`, and `yield_kg` vector. Remember: vectors are homogeneous; lists are heterogeneous and can nest other structures."
+   "title": "Vectors and Lists: R's Core Data Structures",
+   "explanation": "A **vector** is the simplest R object: an ordered collection of values that all share the same **mode** (type), such as numeric, character or logical. You create one with the combining function c(): heights <- c(165, 172, 158, 180). Because every element must be the same type, R applies **coercion** when you mix types, moving up a hierarchy from logical to integer to double to character. So c(1, TRUE, \"a\") becomes the character vector \"1\", \"TRUE\", \"a\". This silent coercion is a common source of bugs, so always check a vector with class() or str().\n\nVectors support **vectorised** arithmetic: if x <- c(2, 4, 6), then x * 3 gives 6, 12, 18 without any loop. **Indexing** uses square brackets and starts at 1, not 0: x[1] is the first element, x[c(1,3)] picks the first and third, and x[-2] drops the second. Logical indexing is powerful: x[x > 4] returns the elements greater than 4.\n\nA **list** is a general container whose elements can be of different types and even different lengths. Create one with list(name = \"Ada\", scores = c(70, 85, 90), passed = TRUE). Use [[ ]] to extract an element itself and [ ] to get a sub-list. Named elements are reached with the dollar sign: student$scores.\n\nWhy does this matter? Almost every R analysis begins with vectors, and many statistical functions return lists (for example, a regression fit is a list of components). Understanding the difference between a vector (atomic, homogeneous) and a list (recursive, heterogeneous) prevents confusion when results are extracted.\n\nExample: a researcher in Ibadan records daily rainfall in millimetres as rain <- c(0, 12.5, 0, 4.2, 30.1). The total is sum(rain), the rainy days are rain[rain > 0], and the count of rainy days is length(rain[rain > 0]).",
+   "workedExample": "Suppose marks <- c(45, 62, 78, 51, 90) and you want the marks above 55 and their mean.\nStep 1: Build the logical test: marks > 55 gives FALSE, TRUE, TRUE, FALSE, TRUE.\nStep 2: Index with it: marks[marks > 55] returns 62, 78, 90.\nStep 3: Take the mean: mean(marks[marks > 55]) = (62 + 78 + 90)/3 = 230/3 = 76.67 (to 2 dp).\nAnswer: the qualifying marks are 62, 78 and 90, with mean 76.67. Note that the first element, 45, is not greater than 55, so it is correctly excluded.",
+   "keyTerms": [
+    {
+     "term": "Vector",
+     "definition": "An ordered, homogeneous collection of values of one mode, created with c()."
+    },
+    {
+     "term": "Coercion",
+     "definition": "R's automatic conversion of mixed types to a single common type, following a fixed hierarchy."
+    },
+    {
+     "term": "List",
+     "definition": "A container whose elements may be of different types and lengths, extracted with [[ ]] or $."
+    },
+    {
+     "term": "Vectorisation",
+     "definition": "Applying an operation to every element of a vector at once without writing a loop."
+    },
+    {
+     "term": "Indexing",
+     "definition": "Selecting elements with square brackets, where position 1 is the first element."
+    }
+   ]
   },
   {
-   "title": "Matrices, Arrays, and Factors",
-   "notes": "A **matrix** is a two-dimensional array with elements of one type. Create one with `matrix(data, nrow, ncol, byrow = FALSE)`; by default R fills column-wise. Example: `matrix(1:6, nrow = 2, ncol = 3)` gives a 2×3 matrix. Subset with `[row, col]`, e.g. `m[1, 2]`. Matrix multiplication uses `%*%`; element-wise multiplication uses `*`. **Arrays** extend matrices to more than two dimensions: `array(1:8, dim = c(2, 2, 2))`. Access elements with as many indices as dimensions. **Factors** represent categorical data and store categories as **levels**. Create with `factor()`, e.g. `factor(c(\"Lagos\", \"Kano\", \"Lagos\"))`; levels are the unique categories. Factors are important in statistical modelling and plotting because R treats them as categorical, not numeric. Use `levels()` to view or set levels and `table()` to count occurrences. Example: a survey of crops grown in three Nigerian states can store the crop type as a factor, enabling correct grouping in summaries and graphs."
+   "title": "Matrices, Arrays and Factors",
+   "explanation": "A **matrix** is a two-dimensional array where all elements share one type. Create it with matrix(data, nrow, ncol, byrow). By default R fills **column-wise**, so matrix(1:6, nrow = 2) gives columns (1,2), (3,4), (5,6). Set byrow = TRUE to fill rows instead. Access elements with two indices: m[2, 3] is row 2, column 3; m[, 2] is the whole second column; m[1, ] is the first row. **Matrix multiplication** uses %*%, while * multiplies element by element, a distinction examiners love.\n\nAn **array** generalises this to any number of dimensions: array(1:24, dim = c(2, 3, 4)) creates a three-dimensional structure. Arrays are useful for storing data indexed by several factors, such as yield by plot, season and treatment.\n\nA **factor** represents categorical data with a fixed set of **levels**. sex <- factor(c(\"M\", \"F\", \"F\", \"M\")) stores integer codes internally but prints the labels. Factors matter because R's modelling and plotting functions treat them as groups. You can set an order with levels = and ordered = TRUE, and rename levels with levels(). A frequent trap: reading text data without stringsAsFactors = FALSE (in older R versions) or converting numbers to factors by accident, after which arithmetic fails.\n\nWhy learn these? Matrices underlie many statistical computations (design matrices, distance matrices, correlation matrices), and factors are the correct way to represent grouping variables such as region or treatment in Nigerian field trials or survey data.\n\nExample: a maize trial with three treatments recorded as a factor lets you compute group means with tapply(yield, treatment, mean), which would be meaningless if treatment were stored as plain text with inconsistent spellings.",
+   "workedExample": "Create a 2 x 3 matrix from 1 to 6 filled by row, then find the sum of its second column.\nStep 1: m <- matrix(1:6, nrow = 2, byrow = TRUE) gives rows (1, 2, 3) and (4, 5, 6).\nStep 2: Extract the second column: m[, 2] returns 2 and 5.\nStep 3: Sum it: sum(m[, 2]) = 7.\nAnswer: 7. If byrow had been omitted, the matrix would be rows (1, 3, 5) and (2, 4, 6), and the second column would be 3 and 4, summing to 7 as well here, but in general the fill order changes every element position, so always state it.",
+   "keyTerms": [
+    {
+     "term": "Matrix",
+     "definition": "A two-dimensional, homogeneous data structure accessed with row and column indices."
+    },
+    {
+     "term": "Array",
+     "definition": "A homogeneous data structure with two or more dimensions, set by the dim argument."
+    },
+    {
+     "term": "Factor",
+     "definition": "A categorical variable stored as integer codes with labelled levels."
+    },
+    {
+     "term": "Levels",
+     "definition": "The set of permitted categories of a factor, which can be ordered or unordered."
+    },
+    {
+     "term": "byrow",
+     "definition": "An argument that fills a matrix row by row instead of the default column-wise order."
+    }
+   ]
   },
   {
-   "title": "Data Frames and Data Input/Output",
-   "notes": "A **data frame** is a table-like structure: columns are variables (vectors) and rows are observations. Columns can have different types. Create one with `data.frame()`, e.g. `data.frame(name = c(\"Ada\", \"Bola\"), age = c(21, 24))`. Access columns with `$` or `[ ]`: `df$age`, `df[[\"age\"]]`, `df[1, ]` (first row), `df[, \"age\"]`. Use `head()` and `str()` to inspect structure. **Reading data**: `read.csv(\"file.csv\")` imports a comma-separated file; `read.table()` handles other delimiters. **Writing data**: `write.csv(df, \"out.csv\", row.names = FALSE)`. Always check the working directory with `getwd()` and set it with `setwd()`. Example: a clinic in Kenya can read a CSV of patient visits, inspect it with `str()`, and write a cleaned subset. Keep file paths correct and use `stringsAsFactors = FALSE` in older R versions to avoid unwanted factor conversion."
+   "title": "Data Frames and Reading/Writing Data",
+   "explanation": "A **data frame** is R's structure for a dataset: a list of equal-length vectors, one per variable, displayed as a table. Columns may be different types (numeric, character, factor) but must have the same number of rows. Create one with data.frame(name = c(\"Ada\", \"Bola\"), age = c(21, 24)) or by reading a file. Access columns with df$age, df[[\"age\"]] or df[, \"age\"]; access rows with df[2, ] and cells with df[2, \"age\"]. The function str() shows the structure and head() shows the first rows, both essential first steps after any import.\n\n**Reading data** is where most practical work starts. read.csv(\"file.csv\", header = TRUE) imports comma-separated files; read.table() handles general delimited text; read.delim() assumes tabs. Key arguments include sep, header, stringsAsFactors, na.strings and skip. Always check that numbers arrived as numeric and missing values as NA, not as the text \"NA\" or \"-\". **Writing** uses write.csv(df, \"out.csv\", row.names = FALSE), and saveRDS()/readRDS() store R objects exactly for later use.\n\nA common workflow: import, inspect with str() and summary(), fix types, then analyse. For example, a Nigerian household survey exported from Excel may have region names with trailing spaces and income stored as text with commas; cleaning these before analysis prevents wrong summaries.\n\nWhy it matters: nearly all statistical modelling functions in R expect a data frame, and the quality of your import step determines the validity of everything downstream.",
+   "workedExample": "A file scores.csv holds three students with columns name and score, but score was read as character because one entry was \"88,\".\nStep 1: Import with df <- read.csv(\"scores.csv\", header = TRUE, stringsAsFactors = FALSE).\nStep 2: Inspect with str(df) and find score is chr.\nStep 3: Clean the stray comma: df$score <- as.numeric(gsub(\",\", \"\", df$score)).\nStep 4: Verify with str(df) that score is now num, and with summary(df$score) that the values look sensible.\nAnswer: the column is numeric and ready for mean(df$score, na.rm = TRUE).",
+   "keyTerms": [
+    {
+     "term": "Data frame",
+     "definition": "A table-like list of equal-length column vectors that may have different types."
+    },
+    {
+     "term": "read.csv",
+     "definition": "The function that imports a comma-separated file into a data frame."
+    },
+    {
+     "term": "str",
+     "definition": "A function that compactly displays the structure and types of an R object."
+    },
+    {
+     "term": "NA",
+     "definition": "R's symbol for a missing value, which most functions handle only with na.rm = TRUE."
+    },
+    {
+     "term": "write.csv",
+     "definition": "The function that exports a data frame to a comma-separated file."
+    }
+   ]
   },
   {
-   "title": "Graphics, Control Structures, and Functions",
-   "notes": "**Graphics**: base R provides quick plots. `plot(x, y)` makes a scatter plot; `hist(x)` a histogram; `boxplot(x ~ group)` a box plot; `barplot()` a bar chart. Add labels with `xlab`, `ylab`, `main`. Example: plot maize yield against rainfall for farms in Ghana. **Control structures** direct flow: `if (condition) { ... } else { ... }`; `for (i in 1:n) { ... }` loops a set number of times; `while (condition) { ... }` repeats while true. Use `break` to exit and `next` to skip. **Functions** package reusable code: `my_fun <- function(arg1, arg2) { ... return(value) }`. Arguments can have defaults. Example: a function that converts Celsius to Fahrenheit: `f <- function(c) c * 9/5 + 32`. Functions keep code readable and reduce repetition. Always test small examples and use `print()` or `return()` to see results. These tools turn R from a calculator into a programming environment for data analysis."
+   "title": "Graphical Representation of Data",
+   "explanation": "R's base graphics system builds plots from high-level functions that draw a complete graph and low-level functions that add to it. The main high-level functions are:\n\n- plot(x, y): scatter plot for two numeric variables, or a general dispatch depending on input.\n- hist(x): histogram of one numeric variable, with breaks controlling bin width.\n- boxplot(y ~ group): box-and-whisker plot comparing groups.\n- barplot(height): bar chart for counts or means.\n- pie(): pie chart, useful for simple proportions but discouraged for precise comparison.\n\nLabels and appearance are controlled by arguments: xlab, ylab, main, col, pch (point symbol), lty (line type) and xlim/ylim. Low-level additions include lines(), points(), abline() for reference lines and legend(). Use par(mfrow = c(2, 2)) to place four plots on one page, and remember to reset with par(mfrow = c(1, 1)).\n\nWhy plot at all? Graphs reveal shape, outliers and grouping that summary numbers hide. A histogram of household expenditure may show a long right tail, warning you that the mean is misleading and a transformation or median is preferable. A boxplot by region quickly shows which region has the widest spread.\n\nExample: with monthly inflation rates for Nigeria, hist(inflation, breaks = 12, main = \"Monthly inflation\", xlab = \"Percent\") shows the distribution, while boxplot(inflation ~ year) compares years side by side. Always label axes and give a title, because an unlabelled graph cannot be interpreted by a reader.",
+   "workedExample": "Plot the relationship between study hours and marks for five students and add a horizontal pass line at 50.\nStep 1: hours <- c(2, 4, 6, 8, 10); marks <- c(40, 52, 61, 70, 84).\nStep 2: plot(hours, marks, xlab = \"Hours studied\", ylab = \"Mark\", main = \"Study time and marks\", pch = 19) draws the scatter.\nStep 3: abline(h = 50, lty = 2) adds a dashed horizontal line at the pass mark.\nAnswer: the scatter shows a clear upward pattern, and the dashed line shows which students cleared 50.",
+   "keyTerms": [
+    {
+     "term": "Histogram",
+     "definition": "A plot showing the frequency distribution of a numeric variable across bins."
+    },
+    {
+     "term": "Boxplot",
+     "definition": "A plot displaying median, quartiles and outliers, often used to compare groups."
+    },
+    {
+     "term": "pch",
+     "definition": "The argument that sets the plotting symbol used for points."
+    },
+    {
+     "term": "par(mfrow)",
+     "definition": "A setting that arranges multiple plots in a grid of rows and columns."
+    },
+    {
+     "term": "abline",
+     "definition": "A low-level function that adds a straight reference line to an existing plot."
+    }
+   ]
   },
   {
-   "title": "Loop Functions, Descriptive Statistics, and Correlation",
-   "notes": "**Loop functions** apply a function over elements without writing explicit loops. `apply(m, 1, mean)` applies mean to each row of a matrix; `lapply(list, fun)` returns a list; `sapply(list, fun)` simplifies to a vector; `tapply(x, group, fun)` applies by factor groups. Example: `tapply(df$yield, df$state, mean)` gives mean yield per state. **Descriptive statistics**: `mean()`, `median()`, `sd()`, `var()`, `min()`, `max()`, `range()`, `summary()` (five-number summary plus mean), and `table()` for counts. Use `na.rm = TRUE` to ignore missing values, e.g. `mean(x, na.rm = TRUE)`. **Correlation**: `cor(x, y)` gives Pearson’s r, ranging from -1 to 1; `cor.test(x, y)` adds a significance test. Example: correlation between rainfall and crop yield across Nigerian states. Remember: correlation measures linear association, not causation. Always plot data (`plot(x, y)`) before trusting a correlation coefficient."
+   "title": "Control Structures and Functions",
+   "explanation": "**Control structures** direct the flow of execution. The main ones are:\n\n- if (condition) { ... } else { ... }: runs a block only when a logical condition is TRUE.\n- for (i in sequence) { ... }: repeats a block a fixed number of times.\n- while (condition) { ... }: repeats while a condition stays TRUE, so the condition must eventually change or the loop never ends.\n- repeat with break: an unconditional loop exited by break.\n\nConditions must be single logical values; using a vector in if() gives a warning and tests only the first element, a classic error. Combine tests with && and || (scalar) rather than & and | (vectorised) inside if().\n\nA **function** packages reusable code: myfun <- function(x, y = 1) { ... return(value) }. Arguments can have defaults, and the last evaluated expression is returned if return() is omitted. Functions have their own **scope**: objects created inside are local and vanish afterwards, while global objects are visible inside unless shadowed. Writing functions makes analysis reproducible and avoids copy-paste errors.\n\nWhy it matters: real data cleaning needs conditional logic (\"if the value is negative, set it to NA\") and repetition over many variables or files. Functions turn a one-off calculation into a tested tool you can reuse across datasets.\n\nExample: a function that converts naira to thousands and flags values above a threshold can be applied to a whole column of a budget dataset, keeping the rule in one place.",
+   "workedExample": "Write a function that returns \"pass\" when a mark is at least 50 and \"fail\" otherwise, then apply it to c(45, 50, 72).\nStep 1: grade <- function(mark) { if (mark >= 50) { \"pass\" } else { \"fail\" } }.\nStep 2: Test one value: grade(45) returns \"fail\" because 45 >= 50 is FALSE.\nStep 3: Apply to the vector with sapply(c(45, 50, 72), grade), giving \"fail\", \"pass\", \"pass\".\nAnswer: the results are fail, pass and pass. Note that 50 counts as a pass because the test uses >=, not >.",
+   "keyTerms": [
+    {
+     "term": "if-else",
+     "definition": "A control structure that executes one block when a condition is TRUE and another otherwise."
+    },
+    {
+     "term": "for loop",
+     "definition": "A control structure that repeats a block once for each value in a sequence."
+    },
+    {
+     "term": "Function",
+     "definition": "A named, reusable block of code with arguments and a returned value."
+    },
+    {
+     "term": "Scope",
+     "definition": "The rule determining which objects are visible inside a function and where new ones live."
+    },
+    {
+     "term": "break",
+     "definition": "A statement that exits the innermost loop immediately."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which R structure is homogeneous and one-dimensional?",
+   "q": "What does the expression c(1, TRUE, \"a\") produce?",
    "options": [
-    "List",
-    "Data frame",
-    "Vector",
-    "Factor"
+    "A numeric vector containing 1, 1 and NA",
+    "A character vector containing \"1\", \"TRUE\" and \"a\"",
+    "A list with three elements of different types",
+    "An error, because types cannot be mixed"
+   ],
+   "answer": 1,
+   "why": "R coerces mixed types up the hierarchy to the highest type present, which is character here, so every element becomes text."
+  },
+  {
+   "q": "For v <- c(10, 25, 8, 40, 15), what does v[v > 12] return?",
+   "options": [
+    "10, 25, 40, 15",
+    "25, 40, 15",
+    "25, 8, 40",
+    "TRUE, TRUE, FALSE, TRUE, TRUE"
+   ],
+   "answer": 1,
+   "why": "The test is FALSE, TRUE, FALSE, TRUE, TRUE because 10 and 8 are not greater than 12, so only 25, 40 and 15 are kept."
+  },
+  {
+   "q": "By default, how does matrix(1:6, nrow = 2) fill the matrix?",
+   "options": [
+    "Column by column, giving columns (1,2), (3,4), (5,6)",
+    "Randomly across the cells",
+    "It fills only the diagonal and leaves other cells NA",
+    "Row by row, giving rows (1,2,3) and (4,5,6)"
+   ],
+   "answer": 0,
+   "why": "R fills matrices column-wise unless byrow = TRUE is set, so the first column gets 1 and 2, the second 3 and 4, and so on."
+  },
+  {
+   "q": "Which function best computes the mean yield separately for each level of a treatment factor?",
+   "options": [
+    "sapply",
+    "apply",
+    "tapply",
+    "lapply"
    ],
    "answer": 2,
-   "why": "A vector holds elements of a single type in one dimension, while lists and data frames can mix types and factors are categorical."
+   "why": "tapply applies a function within groups defined by a factor, which is exactly the grouped-mean task."
   },
   {
-   "q": "What does `matrix(1:6, nrow = 2, ncol = 3)` produce by default?",
+   "q": "A data frame column of income was imported as character because some entries contained commas. What is the correct fix?",
    "options": [
-    "A 3×2 matrix filled column-wise with 1 to 6",
-    "A 2×3 matrix filled row-wise with 1 to 6",
-    "A vector of length 6",
-    "A 2×3 matrix filled column-wise with 1 to 6"
+    "Convert the whole data frame to a matrix",
+    "Delete the column and retype the values by hand",
+    "Apply summary() to the column and use the printed mean",
+    "Remove the commas with gsub and convert with as.numeric"
    ],
    "answer": 3,
-   "why": "R fills matrices column-wise unless `byrow = TRUE` is set, so the result is a 2×3 matrix with columns 1,2; 3,4; 5,6."
+   "why": "Cleaning the text then coercing to numeric restores the values; summaries or matrix conversion would not fix the underlying type problem."
   },
   {
-   "q": "Which command reads a comma-separated file into a data frame?",
+   "q": "What is the main difference between a vector and a list in R?",
    "options": [
-    "read.csv()",
-    "read.table()",
-    "scan()",
-    "write.csv()"
+    "A vector can hold mixed types while a list cannot",
+    "A vector is always longer than a list",
+    "A list cannot be indexed with square brackets",
+    "A list can hold elements of different types and lengths while a vector cannot"
+   ],
+   "answer": 3,
+   "why": "Vectors are homogeneous atomic objects, whereas lists are recursive containers whose elements may differ in type and length."
+  },
+  {
+   "q": "Which statement about correlation computed with cor(x, y) is correct?",
+   "options": [
+    "It measures linear association and lies between -1 and 1",
+    "It can exceed 1 when the variables are in different units",
+    "It proves that x causes y",
+    "It measures the strength of any relationship, including curved ones"
    ],
    "answer": 0,
-   "why": "`read.csv()` is the standard function for importing comma-separated files; `write.csv()` exports data and `read.table()` is for other delimiters."
+   "why": "Pearson's r quantifies linear association only and is bounded by -1 and 1 regardless of units."
   },
   {
-   "q": "What is the result of `sapply(list(a = 1:3, b = 4:6), mean)`?",
+   "q": "What does par(mfrow = c(2, 2)) do before plotting?",
    "options": [
-    "An error because lists cannot be used with sapply",
-    "A list of two means",
-    "A single mean of all six values",
-    "A numeric vector of two means"
+    "Sets the plotting symbol to a filled circle",
+    "Draws a two-by-two table of summary statistics",
+    "Sets the axis limits to 2 and 2",
+    "Arranges the next four plots in a two-by-two grid"
    ],
    "answer": 3,
-   "why": "`sapply()` applies the function to each list element and simplifies the result to a vector when possible, giving the mean of each vector."
+   "why": "mfrow sets the number of rows and columns of the figure region so several plots appear on one page."
   },
   {
-   "q": "In R, what does `cor(x, y)` compute by default?",
+   "q": "Inside if(), why is a vector condition such as c(TRUE, FALSE) problematic?",
    "options": [
-    "Coefficient of determination",
-    "Spearman’s rank correlation",
-    "Kendall’s tau",
-    "Pearson’s correlation coefficient"
+    "if() rejects logical values entirely",
+    "if() automatically loops over all elements",
+    "if() requires a single logical value and uses only the first element with a warning",
+    "if() converts the vector to a character string"
    ],
-   "answer": 3,
-   "why": "The default method for `cor()` is Pearson’s correlation, which measures linear association between two numeric vectors."
-  },
-  {
-   "q": "Which function gives a five-number summary plus the mean for a numeric vector?",
-   "options": [
-    "summary()",
-    "str()",
-    "describe()",
-    "table()"
-   ],
-   "answer": 0,
-   "why": "`summary()` on a numeric vector returns minimum, first quartile, median, mean, third quartile, and maximum; `table()` counts categories."
+   "answer": 2,
+   "why": "The condition must be length one; a longer logical vector triggers a warning and only its first element is tested."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a matrix and a data frame, and state one situation where each is the better choice.",
+   "modelAnswer": "A matrix is a two-dimensional, homogeneous structure where every element has the same type, and it is accessed with two indices. A data frame is a table of equal-length columns that may have different types, so it can hold numeric, character and factor variables together. A matrix suits numerical linear algebra such as matrix multiplication or a correlation matrix, while a data frame suits a survey dataset with mixed variable types.",
+   "why": "The marker looks for the homogeneity/heterogeneity contrast, the shared two-dimensional table form, and a sensible use case for each."
+  },
+  {
+   "q": "Describe how you would import a CSV file, check that it was read correctly, and fix a numeric column that arrived as text.",
+   "modelAnswer": "Import with read.csv() setting header = TRUE and stringsAsFactors = FALSE. Inspect with str() and head() to confirm column names, types and missing values. If a numeric column is character, clean stray characters with gsub() and convert with as.numeric(), then re-check with str() and summary().",
+   "why": "The marker wants the import call, a verification step using structure inspection, and a concrete cleaning and re-verification sequence."
+  },
+  {
+   "q": "Why are loop functions such as sapply and tapply often preferred to a for loop in R? Give one example of each.",
+   "modelAnswer": "Loop functions express the operation compactly, avoid the bookkeeping errors of manual indexing, and return simplified results. sapply applies a function to each element of a list or vector and simplifies the output, for example sapply(marks, grade) to label each mark. tapply applies a function within factor groups, for example tapply(yield, region, mean) for regional mean yields.",
+   "why": "The marker looks for readability and error-avoidance reasons plus a correct, distinct example of each function."
+  }
+ ],
+ "examTips": [
+  "Memorise the coercion hierarchy (logical, integer, double, character) and the default column-wise fill of matrix(); both are frequent short-answer traps.",
+  "When asked to write code, state the function, its key arguments and the expected output; marks are usually given for the correct call and for showing what it returns.",
+  "Distinguish carefully between * (element-wise) and %*% (matrix multiplication), and between [ ] and [[ ]] for lists; these pairs are commonly confused.",
+  "For descriptive and correlation questions, always mention na.rm = TRUE and the interpretation of r (direction, strength, linear only, not causation).",
+  "Check indexing by hand: R counts from 1, and logical vectors must match the data length, so write out the logical result before selecting elements."
+ ],
+ "readings": [
+  {
+   "title": "Software Engineering: Crash Course Computer Science #16",
+   "url": "https://www.youtube.com/watch?v=O753uuutqH8",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "Model Driven Software Engineering - Computerphile",
+   "url": "https://www.youtube.com/watch?v=3aoLV5i1feo",
+   "kind": "video",
+   "by": "Computerphile"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

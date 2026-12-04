@@ -2,99 +2,317 @@
  "code": "CIT381",
  "school": "noun-ng",
  "title": "File Processing and Management",
- "summary": "CIT381 introduces how operating systems and application programs store, organise, retrieve and protect files on secondary storage. It covers file concepts and attributes, directory structures and allocation methods, disk space and free-space management, and basic file protection and access control, with attention to efficiency and reliability. These ideas matter because almost every real system — from a bank's transaction records in Lagos to a student's project folder — depends on files being stored correctly and found quickly.",
- "keyTopics": [
+ "summary": "CIT381 File Processing and Management teaches how data is stored, organised and retrieved in files on secondary storage, from the flow of data between memory and disk through blocking, file organisation methods, searching, sorting and merging, to validation and report generation. It matters because almost every real system — banking, school records, payroll, hospital records — depends on well-designed files that are fast to access, secure and accurate.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "File Concepts, Attributes and Operations",
-   "notes": "A **file** is a named collection of related information recorded on secondary storage, treated by the operating system as a logical unit. The file system hides disk details and gives programs a simple view: a name, a size, and a stream of bytes or records.\n\nImportant **file attributes** kept in the directory or file control block include:\n- **Name** and **identifier** (an internal number used by the OS)\n- **Type** (text, executable, image), **location** on disk, **size**\n- **Protection** bits (who may read, write, execute)\n- **Time stamps** (created, last modified, last accessed)\n- **Owner**\n\n**File operations** provided by the OS include create, open, read, write, reposition (seek), delete, truncate and close. Opening a file returns a handle or file descriptor, and the OS keeps a per-process **open-file table** plus a system-wide table so that several processes can share one open file safely.\n\nExample: a Nigerian bank's core application writes each transaction to a log file. The log has a name, an owner (the application account), a size that grows with each record, and protection bits that stop ordinary users from modifying it, while auditors get read access."
+   "title": "File Processing Concepts and Terminology",
+   "explanation": "A **file** is a named collection of related records stored on secondary storage and treated as a unit by the operating system. A **record** is a collection of related fields describing one entity, and a **field** (or data item) is the smallest unit of named data, such as a student's matriculation number or surname. A **file management system** is the software that organises files and makes them available to users; it provides navigation through the folder hierarchy, operations such as open, save, close, copy, move, delete, rename, new and share, security through login procedures, storage maintenance, communication links for sending files, and a search function.\n\nFiles are described by attributes: name, type or extension, size, location, owner, and dates of creation and modification. **Metadata** is data about the file — its author, keywords or tags — which search tools can use to find files even when the name is not known. Search tools may locate a file by its name, by its folder, by characters in the name, by metadata tags, or by file type (document, spreadsheet, video, song).\n\nA **master file** holds relatively permanent data (for example, all registered students), while a **transaction file** holds day-to-day changes (new registrations, fee payments) that are applied to the master file during processing. A **backup** is a copy kept for recovery, and **archiving** moves inactive files to cheaper storage.\n\nExample: in a Nigerian university records office, the master file is the student register; each semester's course registration forms a transaction file that is used to update it. Utility programs support this work: disk check, disk cleanup, defragmentation and compression keep storage organised, while backup and recovery programs, antivirus, antispyware and firewalls protect the data.",
+   "workedExample": "A records clerk must classify these items: (i) 'MATRIC NO' inside a student record, (ii) one complete student record, (iii) the whole STUDENT file, (iv) the file's author tag. Solution: Step 1 — 'MATRIC NO' names a single data item, so it is a field. Step 2 — one student's details together form a record. Step 3 — all the records together form the file. Step 4 — the author tag describes the file rather than forming part of its data, so it is metadata. Answer: field, record, file, metadata.",
+   "keyTerms": [
+    {
+     "term": "File",
+     "definition": "A named collection of related records stored on secondary storage and treated as a unit."
+    },
+    {
+     "term": "Record",
+     "definition": "A collection of related fields describing one entity, such as one student."
+    },
+    {
+     "term": "Field",
+     "definition": "The smallest named unit of data in a record, such as a surname or matriculation number."
+    },
+    {
+     "term": "Master file",
+     "definition": "A file holding relatively permanent data that is updated by transaction files."
+    },
+    {
+     "term": "Metadata",
+     "definition": "Data about a file, such as its author, keywords or tags, used for description and searching."
+    }
+   ]
   },
   {
-   "title": "File Organisation and Access Methods",
-   "notes": "**File organisation** is how records inside a file are arranged; **access method** is how they are read or written. The main organisations are:\n- **Sequential**: records stored one after another; reading record n requires passing records 1 to n-1. Simple and good for batch processing.\n- **Direct/relative**: each record has a key or relative number, so the system can jump close to it; used for random access.\n- **Indexed**: an index (like a small table of key-to-address entries) is kept so records can be found without scanning the whole file.\n\nCommon **access methods** are sequential access (tape-like), direct access (disk-like, seek to a block), and indexed access through an index file. **Indexed sequential** files combine a sorted data file with an index, supporting both batch scans and quick key lookup.\n\nChoosing wrongly costs time. A payroll file processed once a month in employee-number order suits sequential organisation; a student records system where a clerk looks up one matriculation number at a time needs direct or indexed access. In general, sequential is cheapest in storage overhead, while indexed access trades extra index space for speed."
+   "title": "File System Structure and Memory-to-Storage Dataflow",
+   "explanation": "A **file system** is the part of the operating system that manages how files are named, stored, located and protected on storage devices. Its structure is usually **hierarchical**: a root directory contains directories (folders), which contain subdirectories and files. The **directory** is itself a file that maps file names to their locations and attributes. A **path** such as /home/student/cit381/notes.txt names a file by its route through the hierarchy. The file system keeps a **file control block** or index entry per file, recording size, owner, permissions and the disk blocks allocated.\n\nData does not move straight from a running program to disk. The **dataflow** is: an application program issues a read or write request; the operating system's file manager translates the logical file name and record position into a physical disk address; data passes through one or more **buffers** in main memory; the disk controller then transfers whole **blocks** between the buffer and the storage surface. Because disk access is thousands of times slower than memory access, buffers and caching are used to reduce the number of physical transfers. On a write, the program may continue before the data actually reaches the disk (**buffered write**); on a close or flush, the buffer is forced out.\n\nThe **logical view** is what the programmer sees — a stream of records or bytes. The **physical view** is what the disk sees — numbered blocks, tracks and sectors. The file manager's job is to map one to the other.\n\nExample: a teller's terminal in a Lagos bank writes a deposit. The program writes the record to a memory buffer; the file manager locates the free block on disk; the block is transferred; only after the transfer is confirmed is the transaction treated as committed.",
+   "workedExample": "A program writes a 900-byte record to a file whose disk blocks hold 512 bytes, and the file system uses one buffer of 512 bytes. How many block transfers are needed, and what does buffering change? Solution: Step 1 — the record is larger than one block, so it cannot fit in a single transfer. Step 2 — 900 / 512 = 1.76, so two blocks are needed (512 + 388 bytes). Step 3 — without buffering, each write request would cause a separate physical transfer; with buffering, the file manager can accumulate data in memory and write full blocks, reducing transfers. Answer: two block transfers; buffering reduces the number of physical disk operations by holding data in memory until a full block is ready.",
+   "keyTerms": [
+    {
+     "term": "File system",
+     "definition": "The operating system component that names, stores, locates and protects files on storage."
+    },
+    {
+     "term": "Directory",
+     "definition": "A file that maps file names to their locations and attributes, forming the hierarchy."
+    },
+    {
+     "term": "Buffer",
+     "definition": "A area of main memory used to hold data temporarily during transfer between program and disk."
+    },
+    {
+     "term": "Block",
+     "definition": "The fixed-size unit in which data is physically transferred between memory and storage."
+    },
+    {
+     "term": "Logical view",
+     "definition": "The programmer's view of a file as a stream of records or bytes, independent of disk layout."
+    }
+   ]
   },
   {
-   "title": "Directory Structures and File System Implementation",
-   "notes": "A **directory** is a table that maps file names to their attributes and disk locations. It is itself a file in most modern systems. Directory structures evolved from **single-level** (one directory for all users, causing name clashes) to **two-level** (one directory per user) to **tree-structured** (directories inside directories, giving paths such as /home/ada/report.txt).\n\nA **path name** identifies a file: absolute paths start from the root, relative paths start from the current directory. The OS resolves a path component by component, checking permissions at each step.\n\nImplementation uses structures such as:\n- **File control block (FCB)** or inode: stores attributes and block pointers\n- **Mount table**: records which file systems are attached where\n- **Caches**: the directory cache and buffer cache speed repeated lookups\n\nWhen a file is opened, the OS searches the directory, loads the FCB, checks permissions, and sets up an entry in the open-file table. Example: on a shared university server, two students may both have a file called assignment.docx; the tree structure keeps them apart as /students/ada/assignment.docx and /students/bola/assignment.docx."
+   "title": "Blocking and Deblocking",
+   "explanation": "Storage devices read and write in fixed-size units called **blocks** (or physical records). A **logical record** is the unit the program works with, such as one student's details. **Blocking** is the process of packing several logical records into one physical block; **deblocking** is the reverse — extracting individual logical records from a block after it is read into memory. The number of logical records in a block is the **blocking factor**.\n\nBlocking factor = floor(block size / record size). For example, with a block of 1024 bytes and records of 200 bytes, the blocking factor is 5, leaving 24 bytes unused as **internal fragmentation**. If records are not an exact divisor of the block size, the leftover space is wasted unless **spanning** is allowed, in which a record may cross a block boundary.\n\nBlocking matters because every disk transfer costs time. With a blocking factor of 5, one transfer brings five records into memory, so the number of transfers needed to read a file of N records falls to about N/5. This reduces I/O time and improves throughput. The cost is **buffer space**: the program must reserve memory for at least one full block, and more buffers allow more overlap between processing and I/O.\n\nThere are three common blocking methods: **fixed-length blocking**, where every block holds the same number of fixed records (simple, but wastes space); **variable-length blocking**, where records vary in size and a block holds as many as fit (needs record-length indicators); and **spanning**, where a record may be split across two blocks. Deblocking must know the record layout to separate records correctly; with variable-length records, each record carries a length field.\n\nExample: a Nigerian exam records system stores 150-byte result records on 600-byte blocks. The blocking factor is 4, so reading 10,000 results needs about 2,500 block transfers instead of 10,000.",
+   "workedExample": "A file has 12,000 records of 180 bytes each. The disk block size is 1024 bytes and records may not span blocks. Find the blocking factor, the wasted bytes per block, and the number of blocks needed. Solution: Step 1 — blocking factor = floor(1024 / 180) = floor(5.69) = 5 records per block. Step 2 — space used per block = 5 x 180 = 900 bytes, so wasted = 1024 - 900 = 124 bytes per block. Step 3 — blocks needed = ceil(12,000 / 5) = 2,400 blocks. Answer: blocking factor 5, 124 wasted bytes per block, 2,400 blocks.",
+   "keyTerms": [
+    {
+     "term": "Blocking",
+     "definition": "Packing several logical records into one physical block for transfer."
+    },
+    {
+     "term": "Deblocking",
+     "definition": "Extracting individual logical records from a block after it is read into memory."
+    },
+    {
+     "term": "Blocking factor",
+     "definition": "The number of logical records stored in one physical block."
+    },
+    {
+     "term": "Internal fragmentation",
+     "definition": "Unused space left at the end of a block when records do not exactly fill it."
+    },
+    {
+     "term": "Spanning",
+     "definition": "Allowing a logical record to cross a block boundary rather than leaving wasted space."
+    }
+   ]
   },
   {
-   "title": "Disk Space Allocation and Free-Space Management",
-   "notes": "**Allocation methods** decide how disk blocks are given to a file:\n- **Contiguous**: each file occupies a run of consecutive blocks. Fast for sequential and direct access, but suffers **external fragmentation** and makes file growth hard.\n- **Linked**: each block holds a pointer to the next. No external fragmentation, but only sequential access is efficient and one damaged pointer breaks the chain.\n- **Indexed**: an index block holds the addresses of the file's data blocks; supports direct access with no external fragmentation, at the cost of index-block space.\n\n**Free-space management** tracks unused blocks using a **bitmap** (one bit per block, 1 = free), a **free list** (linked list of free blocks), or grouping/counting schemes. A bitmap of a 1 TB disk with 4 KB blocks needs about 32 MB, which is acceptable and allows fast searching for runs of free blocks.\n\nExample: a video streaming server storing large lecture videos benefits from contiguous or extent-based allocation for fast playback, while a mail server with many small, growing files is better served by indexed allocation."
+   "title": "Searching, Sorting and Merging",
+   "explanation": "**Searching** is finding a record with a given key. **Serial (linear) search** examines records one by one from the start; it works on unsorted files and costs on average N/2 comparisons for N records. **Binary search** requires the file to be sorted by the key; it repeatedly halves the search interval, so it needs at most about log2(N) comparisons — for 1,000 records, about 10 instead of 500. **Indexed search** uses a separate index file of key-and-address pairs, so the index can be searched quickly and the record fetched directly. **Hashing** computes the record's address from the key, giving near-constant access time when the hash function distributes keys well.\n\n**Sorting** arranges records in order of a key. **Internal sorting** happens entirely in memory (for example, bubble sort, insertion sort, quicksort); **external sorting** is used when the file is too large for memory. A common external method is **merge sort**: read chunks that fit in memory, sort each chunk, write it back as a sorted **run**, then repeatedly merge runs two at a time until one sorted file remains.\n\n**Merging** combines two or more sorted files into one sorted file by repeatedly comparing the current record of each input and writing the smaller one to the output. Merging is the heart of external sorting and is also used to combine a sorted master file with a sorted transaction file during file update.\n\nExample: a Nigerian voters' register of 50 million records cannot be sorted in memory. The records are split into runs of, say, 100,000 records each, each run is sorted internally, and the runs are merged in passes until one ordered register exists.",
+   "workedExample": "Merge the sorted lists A = [12, 25, 40] and B = [18, 30, 52]. Solution: Step 1 — compare 12 and 18; write 12 (output: 12). Step 2 — compare 25 and 18; write 18 (12, 18). Step 3 — compare 25 and 30; write 25 (12, 18, 25). Step 4 — compare 40 and 30; write 30 (12, 18, 25, 30). Step 5 — compare 40 and 52; write 40 (12, 18, 25, 30, 40). Step 6 — A is exhausted, so copy the rest of B: 52. Answer: [12, 18, 25, 30, 40, 52].",
+   "keyTerms": [
+    {
+     "term": "Serial search",
+     "definition": "Examining records one by one from the beginning until the key is found."
+    },
+    {
+     "term": "Binary search",
+     "definition": "Halving the search interval of a sorted file until the key is located."
+    },
+    {
+     "term": "Index",
+     "definition": "A separate file of key-and-address entries used to locate records quickly."
+    },
+    {
+     "term": "External sort",
+     "definition": "Sorting a file too large for memory by creating sorted runs and merging them."
+    },
+    {
+     "term": "Merge",
+     "definition": "Combining two or more sorted files into one sorted file by comparing current records."
+    }
+   ]
   },
   {
-   "title": "File Protection, Access Control and Reliability",
-   "notes": "**Protection** controls who may access a file and how; **security** protects against deliberate attack. Basic mechanisms:\n- **Access-control lists (ACLs)**: list each user and permitted operations (read, write, execute, delete).\n- **Permission bits**: a compact scheme with owner, group and others, each having read/write/execute bits, as in Unix-style systems.\n- **Passwords** per file: simple but weak, since one password grants all rights and is hard to manage at scale.\n\n**Reliability** concerns keeping data consistent after crashes. Techniques include **backup** (periodic copies to separate media), **journaling** (write intended changes to a log before applying them, so recovery can replay or undo), and **consistency checking** programs that scan metadata after an unclean shutdown. **RAID** uses redundancy across disks to survive disk failure.\n\nExample: a hospital records system should use ACLs so only authorised clinicians read patient files, journaling so a power cut does not corrupt the record index, and nightly backups stored off-site. Protection alone is not enough; without backup and journaling, a hardware fault can still destroy correct data."
+   "title": "File Organisation Methods",
+   "explanation": "**File organisation** is the way records are arranged on storage and the access method used to reach them. The main methods are sequential, indexed sequential, direct (random), and hashed.\n\n**Sequential organisation** stores records one after another in key order. Reading is fast when the whole file is processed in order, but finding one record requires scanning from the start; inserting a record in the middle means rewriting the file. It suits batch processing such as payroll and end-of-semester result processing.\n\n**Indexed sequential organisation** keeps records in key order plus an index that points to the block where a key range begins. A search reads the index, then scans only the relevant block. It supports both sequential and direct access, at the cost of index maintenance.\n\n**Direct (random) organisation** places records at addresses computed from the key, so any record can be reached without reading earlier ones. It is ideal for interactive systems such as bank account lookup. **Hashed organisation** is a form of direct organisation in which a hash function converts the key to a block address; **collisions** (two keys mapping to the same address) are handled by overflow areas or chaining.\n\nChoosing a method depends on access pattern, file activity (how many records are read or updated per run), hit rate, and whether records are fixed or variable length. High-activity interactive files favour direct or hashed organisation; low-activity batch files favour sequential.\n\nExample: a Nigerian bank's customer account file needs single-account lookup at any time, so direct or hashed organisation is appropriate; the monthly statement run reads all accounts in order, which sequential organisation handles well.",
+   "workedExample": "A file uses hashed organisation with 100 blocks and hash function h(key) = key mod 100. Insert keys 245, 317 and 445. Solution: Step 1 — 245 mod 100 = 45, so key 245 goes to block 45. Step 2 — 317 mod 100 = 17, so key 317 goes to block 17. Step 3 — 445 mod 100 = 45, which is already occupied by 245; this is a collision. Step 4 — the record is placed in an overflow area or chained from block 45. Answer: keys 245 and 317 go to blocks 45 and 17; key 445 collides at block 45 and must be handled by overflow or chaining.",
+   "keyTerms": [
+    {
+     "term": "File organisation",
+     "definition": "The arrangement of records on storage and the access method used to reach them."
+    },
+    {
+     "term": "Sequential organisation",
+     "definition": "Storing records one after another in key order, suited to batch processing."
+    },
+    {
+     "term": "Indexed sequential organisation",
+     "definition": "Sequential records plus an index that points to the block where a key range begins."
+    },
+    {
+     "term": "Direct (random) organisation",
+     "definition": "Placing records at addresses computed from the key so any record can be reached directly."
+    },
+    {
+     "term": "Collision",
+     "definition": "Two different keys mapping to the same hashed address, requiring overflow handling."
+    }
+   ]
+  },
+  {
+   "title": "Validation and Report Generation",
+   "explanation": "**Data validation** checks that data is acceptable before it is processed or stored. It differs from **verification**, which checks that data has been copied or entered accurately. Common validation checks include: **presence check** (a field is not blank), **range check** (a value lies within limits, such as a score between 0 and 100), **type check** (numeric where numeric is required), **length check** (a matriculation number has the right number of characters), **format check** (a pattern such as three letters followed by five digits), **check digit** (a calculated digit appended to a number to detect transcription errors), and **consistency check** (two fields agree, such as state of origin and local government area).\n\nValidation reduces **GIGO** — garbage in, garbage out — but cannot catch every error: a correctly formatted but wrong value still passes. Validation is therefore paired with **verification** (double entry, proofreading) and with **file integrity** controls such as backup, access control and audit trails.\n\n**Report generation** is the production of organised output from processed files. Reports may be **detailed** (every record), **summary** (totals and averages), **exception** (only records that break a rule, such as students with fees outstanding), or **control** (counts and totals used to check a run). A report has a heading, column headings, the body, control totals and a footer. Good reports are accurate, timely, relevant and well laid out.\n\nExample: a Nigerian university's results system validates each score with a range check (0–100) and a format check on the matriculation number, then produces a summary report of pass rates per department and an exception report of students with missing scores.",
+   "workedExample": "A file accepts matriculation numbers of the form three uppercase letters followed by five digits, and scores from 0 to 100. Test entries: (a) ABU12345, (b) ABU1234, (c) ABU123456, (d) ABU12X45 with score 72. Solution: Step 1 — (a) has 3 letters and 5 digits, so it passes the format and length checks. Step 2 — (b) has only 4 digits, so it fails the length check. Step 3 — (c) has 6 digits, so it fails the length check. Step 4 — (d) contains a letter where a digit is required, so it fails the format check. Answer: only (a) is accepted.",
+   "keyTerms": [
+    {
+     "term": "Validation",
+     "definition": "Checking that data is acceptable before it is processed or stored."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking that data has been copied or entered accurately, for example by double entry."
+    },
+    {
+     "term": "Range check",
+     "definition": "A validation check that a value lies within specified limits."
+    },
+    {
+     "term": "Check digit",
+     "definition": "A calculated digit appended to a number to detect transcription errors."
+    },
+    {
+     "term": "Exception report",
+     "definition": "A report listing only the records that break a stated rule."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which file attribute is used internally by the operating system to identify a file uniquely, independent of its human-readable name?",
+   "q": "In a student records file, the collection of all fields describing one student is called a:",
    "options": [
-    "The file extension",
-    "The last-modified time stamp",
-    "The file identifier",
-    "The owner name"
-   ],
-   "answer": 2,
-   "why": "The identifier is the internal number the OS uses to refer to a file, whereas the name, extension and time stamp are separate attributes."
-  },
-  {
-   "q": "A monthly payroll file is processed from the first record to the last in employee-number order. Which file organisation is most natural?",
-   "options": [
-    "Direct",
-    "Sequential",
-    "Indexed",
-    "Random"
-   ],
-   "answer": 1,
-   "why": "Sequential organisation stores records one after another and suits batch processing that reads every record in order."
-  },
-  {
-   "q": "Why does a tree-structured directory avoid the name clashes of a single-level directory?",
-   "options": [
-    "It forbids two users from creating files",
-    "It stores each file in a separate disk partition",
-    "It allows the same file name in different directories, distinguished by path",
-    "It automatically renames duplicate files"
-   ],
-   "answer": 2,
-   "why": "In a tree, files are identified by their full path, so identical names can exist in different directories without conflict."
-  },
-  {
-   "q": "Which allocation method supports efficient direct access to any block of a file while avoiding external fragmentation?",
-   "options": [
-    "Indexed allocation",
-    "Linked allocation",
-    "Single-level directory allocation",
-    "Contiguous allocation"
+    "Record",
+    "File",
+    "Field",
+    "Directory"
    ],
    "answer": 0,
-   "why": "An index block holds the addresses of the file's data blocks, so any block can be reached directly and blocks need not be consecutive."
+   "why": "A record is a collection of related fields describing one entity; a field is a single data item and a file is the collection of all records."
   },
   {
-   "q": "A 1 TB disk uses 4 KB blocks. Approximately how much space does a bitmap free-space map require?",
+   "q": "A disk block holds 1024 bytes and each logical record is 200 bytes. What is the blocking factor?",
    "options": [
-    "About 1 GB",
-    "About 32 MB",
-    "About 256 KB",
-    "About 4 KB"
+    "5",
+    "6",
+    "4",
+    "7"
    ],
-   "answer": 1,
-   "why": "There are about 268 million blocks; one bit each gives roughly 32 MB, since 8 bits make a byte."
+   "answer": 0,
+   "why": "The blocking factor is the floor of 1024 divided by 200, which is 5; the remaining 24 bytes are wasted."
   },
   {
-   "q": "After an unexpected power failure, a file system replays its log to bring metadata back to a consistent state. Which reliability technique is this?",
+   "q": "Which search method requires the file to be sorted by the search key?",
    "options": [
-    "Access-control lists",
-    "Permission bits",
-    "Journaling",
-    "Contiguous allocation"
+    "Linear search",
+    "Serial search",
+    "Binary search",
+    "Hashed search"
    ],
    "answer": 2,
-   "why": "Journaling records intended changes in a log before applying them, so recovery can replay or undo them after a crash."
+   "why": "Binary search repeatedly halves a sorted interval, so it only works when the records are in key order."
+  },
+  {
+   "q": "A bank needs to retrieve any single customer account immediately by account number. The most suitable organisation is:",
+   "options": [
+    "Direct or hashed",
+    "Indexed sequential",
+    "Chronological",
+    "Sequential"
+   ],
+   "answer": 0,
+   "why": "Direct or hashed organisation computes the address from the key, giving immediate access without scanning earlier records."
+  },
+  {
+   "q": "Checking that a score lies between 0 and 100 is an example of:",
+   "options": [
+    "A check digit",
+    "A presence check",
+    "Verification",
+    "A range check"
+   ],
+   "answer": 3,
+   "why": "A range check confirms that a value falls within stated limits; verification concerns accuracy of copying, not acceptability."
+  },
+  {
+   "q": "The main purpose of blocking records is to:",
+   "options": [
+    "Reduce the number of physical disk transfers",
+    "Encrypt the records",
+    "Eliminate the need for an index",
+    "Sort the file automatically"
+   ],
+   "answer": 0,
+   "why": "One transfer brings a whole block of records into memory, so fewer transfers are needed to read the file."
+  },
+  {
+   "q": "In external merge sort, a sorted run is:",
+   "options": [
+    "The final merged output file",
+    "A block of records read from disk",
+    "An index entry for a key range",
+    "A chunk of records sorted in memory and written back"
+   ],
+   "answer": 3,
+   "why": "Each chunk that fits in memory is sorted internally and written back as a sorted run, and the runs are then merged."
+  },
+  {
+   "q": "Which of these is metadata about a file rather than part of its data?",
+   "options": [
+    "A score field in a result record",
+    "The matriculation number key",
+    "The author tag stored with the file",
+    "A student's surname in a record"
+   ],
+   "answer": 2,
+   "why": "Metadata describes the file itself, such as its author or keywords, rather than forming part of the records it contains."
+  },
+  {
+   "q": "Two keys, 208 and 308, are hashed with h(key) = key mod 100. What happens?",
+   "options": [
+    "They are stored in blocks 2 and 3",
+    "They are stored in blocks 8 and 8, causing a collision",
+    "They are stored sequentially in block 100",
+    "They are rejected as invalid keys"
+   ],
+   "answer": 1,
+   "why": "Both 208 mod 100 and 308 mod 100 equal 8, so both map to the same block and a collision must be resolved by overflow or chaining."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between blocking and deblocking, and state one benefit of blocking.",
+   "modelAnswer": "Blocking packs several logical records into one physical block for transfer, while deblocking extracts the individual logical records from a block after it has been read into memory. Blocking reduces the number of physical disk transfers needed to read a file, because one transfer brings many records into memory at once.",
+   "why": "The marker looks for a clear definition of each process, the correct direction of each (packing versus extracting), and a stated benefit such as fewer I/O operations."
+  },
+  {
+   "q": "Compare sequential and direct file organisation, giving one application suited to each.",
+   "modelAnswer": "Sequential organisation stores records one after another in key order, so processing the whole file in order is fast but finding one record requires scanning from the start. Direct organisation computes a record's address from its key, so any record can be reached immediately. Sequential suits batch payroll or end-of-semester result processing, while direct suits interactive bank account lookup.",
+   "why": "The marker looks for the access method of each organisation, a correct trade-off, and an application that genuinely fits each method."
+  },
+  {
+   "q": "Distinguish validation from verification and give two validation checks with examples.",
+   "modelAnswer": "Validation checks that data is acceptable before processing, while verification checks that data has been copied or entered accurately. A range check confirms a score lies between 0 and 100; a format check confirms a matriculation number has three letters followed by five digits.",
+   "why": "The marker looks for the acceptability-versus-accuracy distinction and for two named checks with correct examples, not just names."
+  }
+ ],
+ "examTips": [
+  "Memorise the formulas: blocking factor = floor(block size / record size), wasted bytes = block size - (blocking factor x record size), and blocks needed = ceil(number of records / blocking factor). Show each step.",
+  "Know the trade-offs of the four file organisation methods by access pattern: sequential for batch, indexed sequential for mixed access, direct or hashed for immediate single-record lookup.",
+  "Do not confuse validation with verification, or blocking with deblocking; define both terms in any answer that uses them, since examiners award marks for precise definitions.",
+  "When asked to compare searching methods, state the precondition (binary search needs a sorted file), the cost in comparisons, and when each is preferred.",
+  "For report generation questions, name the report type (detailed, summary, exception, control) and describe its heading, body and control totals rather than describing only the output medium."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Information Systems: System Software",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/System_Software",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

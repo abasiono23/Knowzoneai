@@ -1,0 +1,283 @@
+{
+ "code": "COS4861",
+ "school": "unisa-za",
+ "title": "Natural Language Processing",
+ "summary": "COS4861 introduces the computational techniques required to process and understand human language, bridging computer science with linguistics and cognitive psychology. The course covers the mathematical and algorithmic foundations of text analysis, from basic tokenization to advanced neural architectures, preparing students to build systems that interpret meaning in diverse linguistic contexts.",
+ "generated": "2026-12-04",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Foundations of Natural Language Processing",
+   "explanation": "Natural Language Processing (NLP) is a subfield of artificial intelligence focused on the interaction between computers and human language. As noted in broader AI contexts, NLP is part of a complex interdisciplinary effort involving computer science, linguistics, mathematics, and cognitive psychology. The primary goal is to enable computers to understand, interpret, and generate human language in a way that is both meaningful and useful. This involves handling the inherent ambiguity of human speech, where the same word or sentence can have multiple meanings depending on context.\n\nThe field has evolved from rule-based systems, which relied on manually coded grammar rules, to statistical methods, and finally to deep learning approaches. Modern NLP systems are often categorized under **Natural Language Understanding (NLU)** and **Natural Language Generation (NLG)**. NLU focuses on extracting meaning from text, such as identifying the intent behind a user query, while NLG focuses on producing coherent text, such as summarizing a document or translating a sentence. A key challenge in NLP is that language is not just a sequence of symbols but a structured system of sounds, words, phrases, and sentences that convey meaning.\n\nIn the African context, NLP faces unique challenges due to the linguistic diversity of the continent. For example, processing Yoruba or Igbo requires handling tonal distinctions that change word meaning, which standard English-centric models may miss. Furthermore, code-switching, where speakers mix English with local languages like Pidgin, requires models that can handle mixed-language inputs. Understanding these foundations is critical because it dictates how we design data pipelines and choose algorithms. If a system cannot correctly parse the basic structure of a sentence, higher-level tasks like sentiment analysis or machine translation will fail. Therefore, NLP is not just about coding; it is about modeling human cognition and communication patterns computationally.",
+   "keyTerms": [
+    {
+     "term": "Natural Language Processing",
+     "definition": "The interdisciplinary field of AI focused on the interaction between computers and human language."
+    },
+    {
+     "term": "Ambiguity",
+     "definition": "The property of language where a word or sentence can have multiple possible meanings."
+    },
+    {
+     "term": "Natural Language Understanding",
+     "definition": "The aspect of NLP concerned with extracting meaning and intent from text."
+    },
+    {
+     "term": "Code-switching",
+     "definition": "The practice of alternating between two or more languages or varieties of language in conversation."
+    }
+   ]
+  },
+  {
+   "title": "Text Preprocessing and Tokenization",
+   "explanation": "Before any meaningful analysis can occur, raw text must be converted into a structured format that algorithms can process. This initial stage is known as **text preprocessing**. Raw text from sources like social media, news articles, or academic papers contains noise such as HTML tags, punctuation, and inconsistent capitalization. The first step is typically **tokenization**, which involves breaking a continuous stream of text into smaller units called tokens. These tokens are usually words or sub-words. For instance, the sentence \"NLP is fun\" is split into [\"NLP\", \"is\", \"fun\"].\n\nHowever, simple splitting is often insufficient. We must consider **morphology**, the structure of words. In many African languages, such as Swahili, words are agglutinative, meaning they consist of multiple morphemes (roots, prefixes, suffixes) joined together. A single word might contain the subject, verb, object, and tense. Therefore, sub-word tokenization methods like Byte Pair Encoding (BPE) are often preferred over simple whitespace splitting. This ensures that rare words are still represented by known sub-units rather than being treated as unknown tokens.\n\nAnother critical step is **normalization**, which includes lowercasing, removing punctuation, and correcting spelling errors. Following this, we often remove **stop words**, which are common words like \"the,\" \"is,\" and \"at\" that carry little semantic value. While this reduces noise, care must be taken in languages where these words might carry grammatical weight. For example, in a Nigerian Pidgin sentence, \"dey\" might be a stop word in English models but is crucial for aspect in Pidgin grammar. Finally, **stemming** or **lemmatization** reduces words to their root form. Stemming is a crude heuristic (e.g., \"running\" to \"runn\"), while lemmatization uses vocabulary and morphological analysis to return the base form (e.g., \"running\" to \"run\"). Proper preprocessing ensures that the model focuses on meaningful content rather than superficial variations.",
+   "workedExample": "Problem: Preprocess the sentence \"The students are studying NLP in Lagos!\" for a basic bag-of-words model.\n\nSolution:\nStep 1: Lowercase the text: \"the students are studying nlp in lagos!\"\nStep 2: Remove punctuation: \"the students are studying nlp in lagos\"\nStep 3: Tokenize by whitespace: [\"the\", \"students\", \"are\", \"studying\", \"nlp\", \"in\", \"lagos\"]\nStep 4: Remove stop words (assuming standard English list): [\"students\", \"studying\", \"nlp\", \"lagos\"]\nStep 5: Lemmatize: \"studying\" becomes \"study\".\nFinal Tokens: [\"student\", \"study\", \"nlp\", \"lagos\"]\n\nAnswer: The final processed tokens are [\"student\", \"study\", \"nlp\", \"lagos\"].",
+   "keyTerms": [
+    {
+     "term": "Tokenization",
+     "definition": "The process of breaking text into individual units such as words or sub-words."
+    },
+    {
+     "term": "Stop Words",
+     "definition": "Common words filtered out during preprocessing because they carry little semantic meaning."
+    },
+    {
+     "term": "Lemmatization",
+     "definition": "Reducing a word to its base or dictionary form using morphological analysis."
+    },
+    {
+     "term": "Agglutinative",
+     "definition": "A language type where words are formed by stringing together morphemes, common in many African languages."
+    }
+   ]
+  },
+  {
+   "title": "Statistical Language Modeling",
+   "explanation": "Statistical language models estimate the probability of a sequence of words. They are fundamental to tasks like speech recognition, machine translation, and text generation. The core assumption is that the probability of a word depends on the preceding words. This is formalized using the **chain rule of probability**. However, calculating the probability of a word given all previous words is computationally impossible due to data sparsity. Therefore, we use the **Markov assumption**, which limits the history to the previous n-1 words, creating an **n-gram model**.\n\nFor example, in a **bigram model**, the probability of a word depends only on the immediately preceding word. The probability P(w2 | w1) is estimated by counting how often w2 follows w1 in a training corpus, divided by how often w1 appears. While simple, n-gram models suffer from the **sparsity problem**: many word combinations never appear in the training data, leading to zero probabilities. To fix this, we use **smoothing** techniques like Laplace (add-one) smoothing or Kneser-Ney smoothing, which redistribute probability mass to unseen events.\n\nThese models are also crucial for information retrieval. When searching for documents, users often use key words rather than natural language questions. As noted in academic writing guides, searching for \"multiple choice test reliability\" yields better results than a full sentence. NLP systems use statistical models to rank documents based on the likelihood that they contain the query terms. In the African context, statistical models trained on local corpora, such as news articles from Nigeria or Kenya, can better capture local idioms and proper nouns than generic global models. Understanding the trade-off between model complexity (higher n) and data sparsity is key to building effective systems.",
+   "workedExample": "Problem: Calculate the bigram probability P(\"Lagos\" | \"in\") from a corpus with 1000 total tokens. The word \"in\" appears 50 times. The sequence \"in Lagos\" appears 10 times.\n\nSolution:\nStep 1: Identify the formula for bigram probability: P(w2 | w1) = Count(w1, w2) / Count(w1).\nStep 2: Identify Count(w1, w2) which is Count(\"in Lagos\") = 10.\nStep 3: Identify Count(w1) which is Count(\"in\") = 50.\nStep 4: Divide the joint count by the context count: 10 / 50.\nStep 5: Simplify the fraction: 0.2.\n\nAnswer: The probability P(\"Lagos\" | \"in\") is 0.2.",
+   "keyTerms": [
+    {
+     "term": "N-gram",
+     "definition": "A contiguous sequence of n items from a given sample of text or speech."
+    },
+    {
+     "term": "Smoothing",
+     "definition": "Techniques used to assign non-zero probabilities to events that were not observed in the training data."
+    },
+    {
+     "term": "Sparsity",
+     "definition": "The problem where most possible word combinations do not appear in the training data."
+    },
+    {
+     "term": "Markov Assumption",
+     "definition": "The assumption that the probability of a word depends only on a limited number of preceding words."
+    }
+   ]
+  },
+  {
+   "title": "Vector Space Models and Word Embeddings",
+   "explanation": "To perform mathematical operations on text, words must be represented as numbers. Traditional methods like **One-Hot Encoding** represent each word as a sparse vector with a single 1 and many 0s. This fails to capture semantic relationships because the distance between any two distinct words is the same. To address this, we use **Vector Space Models** where words are mapped to dense vectors in a continuous space. In this space, words with similar meanings are located close to each other.\n\nThe most famous technique for creating these vectors is **Word2Vec**, which uses neural networks to learn word embeddings from large corpora. It operates on the distributional hypothesis: words that appear in similar contexts have similar meanings. For example, \"king\" and \"queen\" are close in vector space, while \"king\" and \"table\" are far apart. This allows for analogical reasoning, such as Vector(king) - Vector(man) + Vector(woman) ≈ Vector(queen).\n\nMore advanced models like **GloVe** (Global Vectors) combine global statistical information with local context. In recent years, **contextual embeddings** like BERT have become standard. Unlike static embeddings where \"bank\" has one vector, contextual models generate different vectors for \"bank\" depending on whether it refers to a river or a financial institution. This is vital for African languages with high polysemy. For instance, in Hausa, a word might have different meanings based on tone and context. Contextual embeddings capture these nuances by considering the entire sentence. These vectors serve as the input for downstream tasks like classification and clustering, making them the backbone of modern NLP.",
+   "workedExample": "Problem: Given two word vectors A = [1, 2, 3] and B = [4, 5, 6], calculate the cosine similarity to determine how semantically similar they are.\n\nSolution:\nStep 1: Calculate the dot product A · B = (1*4) + (2*5) + (3*6) = 4 + 10 + 18 = 32.\nStep 2: Calculate the magnitude of A: ||A|| = sqrt(1^2 + 2^2 + 3^2) = sqrt(1 + 4 + 9) = sqrt(14) ≈ 3.74.\nStep 3: Calculate the magnitude of B: ||B|| = sqrt(4^2 + 5^2 + 6^2) = sqrt(16 + 25 + 36) = sqrt(77) ≈ 8.77.\nStep 4: Apply the cosine similarity formula: cos(θ) = (A · B) / (||A|| * ||B||).\nStep 5: Compute: 32 / (3.74 * 8.77) ≈ 32 / 32.8 ≈ 0.975.\n\nAnswer: The cosine similarity is approximately 0.975, indicating high similarity.",
+   "keyTerms": [
+    {
+     "term": "Word Embedding",
+     "definition": "A dense vector representation of a word that captures its semantic meaning."
+    },
+    {
+     "term": "Cosine Similarity",
+     "definition": "A metric used to measure how similar the direction of two vectors is, regardless of their magnitude."
+    },
+    {
+     "term": "Contextual Embedding",
+     "definition": "A word representation that changes based on the surrounding words in the sentence."
+    },
+    {
+     "term": "Distributional Hypothesis",
+     "definition": "The theory that words appearing in similar contexts have similar meanings."
+    }
+   ]
+  },
+  {
+   "title": "Sequence Labeling and Syntactic Parsing",
+   "explanation": "Syntactic parsing involves analyzing the grammatical structure of a sentence. This is essential for tasks that require understanding relationships between words, such as question answering or information extraction. The most common representation is the **dependency tree**, where words are nodes and edges represent grammatical relationships like \"subject\" or \"object.\" For example, in \"The student reads the book,\" \"reads\" is the root, \"student\" is the subject, and \"book\" is the object.\n\nModern parsers often use **sequence labeling** techniques, where each word is assigned a tag. **Part-of-Speech (POS) tagging** assigns categories like noun, verb, or adjective. **Named Entity Recognition (NER)** identifies entities like people, organizations, or locations. In a Nigerian news article, NER would identify \"Abuja\" as a location and \"President Tinubu\" as a person. These tasks are often solved using **Conditional Random Fields (CRFs)** or **Recurrent Neural Networks (RNNs)** like LSTMs, which can capture long-range dependencies in the sequence.\n\nThe challenge in parsing is handling ambiguity. A sentence like \"I saw the man with the telescope\" can mean I used a telescope to see the man, or the man had a telescope. Statistical parsers use probabilities to choose the most likely structure. In African languages, parsing is complicated by free word order and rich morphology. For example, in Yoruba, the verb may change form based on the subject and object, requiring the parser to understand agreement features. Accurate parsing allows systems to extract structured data from unstructured text, which is crucial for building knowledge graphs and automated summarization tools.",
+   "keyTerms": [
+    {
+     "term": "Dependency Parsing",
+     "definition": "A method of analyzing sentence structure by identifying grammatical relationships between words."
+    },
+    {
+     "term": "Named Entity Recognition",
+     "definition": "The task of locating and classifying named entities such as people, places, and organizations."
+    },
+    {
+     "term": "Part-of-Speech Tagging",
+     "definition": "The process of assigning a grammatical category to each word in a text."
+    },
+    {
+     "term": "Sequence Labeling",
+     "definition": "A task where each element in a sequence is assigned a label, such as a POS tag or entity type."
+    }
+   ]
+  },
+  {
+   "title": "Deep Learning for NLP",
+   "explanation": "Deep learning has revolutionized NLP by enabling models to learn complex patterns from raw data without extensive feature engineering. **Recurrent Neural Networks (RNNs)** were the first deep models widely used, designed to handle sequential data by maintaining a hidden state that captures information from previous steps. However, standard RNNs struggle with long-term dependencies. **Long Short-Term Memory (LSTM)** networks and **Gated Recurrent Units (GRUs)** introduced gating mechanisms to control information flow, allowing models to remember important context over longer sequences.\n\nThe current state-of-the-art is the **Transformer** architecture, which relies on the **self-attention mechanism**. Unlike RNNs, Transformers process all words in parallel, making them faster to train and better at capturing global context. The attention mechanism allows the model to weigh the importance of different words in a sentence when processing a specific word. For example, when translating \"bank\" in \"river bank,\" the model attends to \"river\" to determine the correct meaning.\n\nPre-trained models like **BERT** (Bidirectional Encoder Representations from Transformers) have further advanced the field. These models are trained on massive corpora to perform masked language modeling, learning general language representations that can be fine-tuned for specific tasks. For African languages, transfer learning is particularly valuable because labeled data is scarce. A model pre-trained on English can be fine-tuned on a small dataset of Hausa or Zulu text, leveraging the general linguistic knowledge learned during pre-training. This approach reduces the need for large annotated datasets, which are often unavailable for low-resource languages.",
+   "keyTerms": [
+    {
+     "term": "Transformer",
+     "definition": "A neural network architecture that uses self-attention to process sequential data in parallel."
+    },
+    {
+     "term": "Self-Attention",
+     "definition": "A mechanism that allows a model to weigh the importance of different parts of the input when producing an output."
+    },
+    {
+     "term": "Fine-tuning",
+     "definition": "The process of adapting a pre-trained model to a specific task using a smaller, task-specific dataset."
+    },
+    {
+     "term": "Recurrent Neural Network",
+     "definition": "A class of neural networks designed for sequential data, where the output depends on previous inputs."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which of the following best describes the primary goal of Natural Language Processing?",
+   "options": [
+    "To design user interfaces that only accept numeric input.",
+    "To create databases that store text files efficiently.",
+    "To replace human translators entirely with rule-based systems.",
+    "To enable computers to understand, interpret, and generate human language."
+   ],
+   "answer": 3,
+   "why": "NLP focuses on the interaction between computers and human language, aiming for understanding and generation, not just storage or UI design."
+  },
+  {
+   "q": "What is the main disadvantage of One-Hot Encoding for word representation?",
+   "options": [
+    "It requires a labeled dataset to function.",
+    "It is too dense and computationally expensive.",
+    "It fails to capture semantic relationships between similar words.",
+    "It cannot handle capitalization differences."
+   ],
+   "answer": 2,
+   "why": "One-hot vectors are orthogonal, meaning the distance between any two distinct words is the same, so it cannot represent semantic similarity."
+  },
+  {
+   "q": "In the context of n-gram models, what does the 'Markov assumption' imply?",
+   "options": [
+    "The model uses neural networks to predict the next word.",
+    "The probability of a word depends only on a limited number of preceding words.",
+    "The probability of a word depends on all previous words in the history.",
+    "Words are independent of each other."
+   ],
+   "answer": 1,
+   "why": "The Markov assumption simplifies calculation by assuming that a word's probability depends only on a fixed window of previous words (n-1)."
+  },
+  {
+   "q": "Which technique is commonly used to handle words that never appeared in the training data in an n-gram model?",
+   "options": [
+    "Tokenization",
+    "Stemming",
+    "Lemmatization",
+    "Smoothing"
+   ],
+   "answer": 3,
+   "why": "Smoothing redistributes probability mass to unseen events to avoid zero probabilities, addressing the sparsity problem."
+  },
+  {
+   "q": "Why are contextual embeddings like BERT preferred over static embeddings like Word2Vec?",
+   "options": [
+    "They generate different vectors for a word depending on its context.",
+    "They are smaller and faster to compute.",
+    "They only work for English language processing.",
+    "They do not require any training data."
+   ],
+   "answer": 0,
+   "why": "Contextual embeddings capture polysemy by generating dynamic vectors based on surrounding words, unlike static embeddings which are fixed."
+  },
+  {
+   "q": "What is the primary function of the self-attention mechanism in Transformers?",
+   "options": [
+    "To convert text into audio signals.",
+    "To process words sequentially from left to right.",
+    "To remove stop words from the input text.",
+    "To weigh the importance of different words in the input when processing a specific word."
+   ],
+   "answer": 3,
+   "why": "Self-attention allows the model to focus on relevant parts of the input sequence, capturing long-range dependencies and context."
+  },
+  {
+   "q": "In Named Entity Recognition (NER), which of the following would typically be classified as a 'Location' entity?",
+   "options": [
+    "Abuja",
+    "2024",
+    "University of South Africa",
+    "President Tinubu"
+   ],
+   "answer": 0,
+   "why": "Abuja is a geographical place, whereas the others are organizations, persons, or dates."
+  },
+  {
+   "q": "What is the main challenge of applying standard NLP models to African languages like Yoruba?",
+   "options": [
+    "African languages have no grammar rules.",
+    "African languages do not use written scripts.",
+    "There is no digital text available for African languages.",
+    "Standard models may miss tonal distinctions and agglutinative morphology."
+   ],
+   "answer": 3,
+   "why": "Many African languages are tonal and agglutinative, requiring specialized handling that standard English-centric models often lack."
+  },
+  {
+   "q": "Which preprocessing step reduces words like 'running' and 'runs' to their base form 'run'?",
+   "options": [
+    "Lemmatization",
+    "Lowercasing",
+    "Stop word removal",
+    "Tokenization"
+   ],
+   "answer": 0,
+   "why": "Lemmatization uses morphological analysis to return the dictionary base form, whereas stemming is a cruder heuristic."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between stemming and lemmatization, and provide one example of each.",
+   "modelAnswer": "Stemming is a heuristic process that crudely chops off the ends of words to reduce them to a root form, which may not be a real word (e.g., 'running' to 'runn'). Lemmatization uses vocabulary and morphological analysis to return the base or dictionary form of a word (e.g., 'running' to 'run'). Lemmatization is more accurate but computationally more expensive.",
+   "why": "The answer must distinguish between the heuristic nature of stemming and the morphological accuracy of lemmatization, providing clear examples."
+  },
+  {
+   "q": "Why is the sparsity problem significant in n-gram language models, and how does smoothing address it?",
+   "modelAnswer": "The sparsity problem occurs because many possible word combinations never appear in the training data, leading to zero probabilities for valid sentences. Smoothing addresses this by redistributing some probability mass from frequent events to unseen events, ensuring that no sentence has a zero probability, which allows the model to generalize better.",
+   "why": "The answer must explain the cause (lack of data for rare combinations) and the effect (zero probabilities), and describe how smoothing mitigates this by adjusting probability distributions."
+  },
+  {
+   "q": "Describe how the self-attention mechanism in Transformers improves upon Recurrent Neural Networks for processing long sequences.",
+   "modelAnswer": "RNNs process sequences sequentially, which makes them slow to train and prone to forgetting long-range dependencies. Transformers use self-attention to process all words in parallel and directly compute relationships between any two words in the sequence, regardless of distance. This allows for better capture of global context and faster training speeds.",
+   "why": "The answer should highlight the parallel processing capability and the ability to capture long-range dependencies without the vanishing gradient issues common in RNNs."
+  }
+ ],
+ "examTips": [
+  "When calculating n-gram probabilities, always check if the denominator (context count) is zero; if so, apply smoothing logic or state that the probability is undefined without smoothing.",
+  "Distinguish clearly between 'stemming' and 'lemmatization' in definitions; examiners often look for the keyword 'morphological analysis' for lemmatization and 'heuristic' for stemming.",
+  "For vector space questions, remember that cosine similarity measures direction, not magnitude; a high cosine similarity means semantic similarity, even if vector lengths differ.",
+  "In preprocessing questions, justify why you remove stop words (reduce noise) but acknowledge risks in languages where common words carry grammatical weight, such as in African languages.",
+  "When discussing Transformers, emphasize 'parallel processing' and 'self-attention' as the key advantages over RNNs/LSTMs for long-sequence handling."
+ ],
+ "readings": [
+  {
+   "title": "What is NLP (Natural Language Processing)?",
+   "url": "https://www.youtube.com/watch?v=fLvJ8VdHLA0",
+   "kind": "video",
+   "by": "IBM Technology"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

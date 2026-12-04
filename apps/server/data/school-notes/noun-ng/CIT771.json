@@ -2,99 +2,260 @@
  "code": "CIT771",
  "school": "noun-ng",
  "title": "Computer Graphics and Animation",
- "summary": "This course introduces the principles and practice of computer graphics and animation, covering how two- and three-dimensional images are represented, modelled, transformed and rendered on a computer, and how animation sequences are produced. It matters because graphics and animation underpin visualisation, simulation, games, film, education and design, and postgraduate students need both the mathematical foundations and the practical pipeline knowledge to build and evaluate such systems.",
- "keyTopics": [
+ "summary": "This course introduces the principles and practice of computer graphics and animation at postgraduate level: how two- and three-dimensional images are represented, modelled, transformed, rendered and then set in motion. It matters because graphics and animation underpin games, film, simulation, medical imaging, architectural visualisation and the growing African creative-technology industry, and because a graduate needs both the mathematics behind the picture and the practical pipeline that produces it.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Graphics Systems, Hardware and Output Devices",
-   "notes": "Computer graphics is the generation, manipulation and display of pictures by computer. A graphics system has an input side (keyboard, mouse, tablet, scanner), a processor, memory including a **frame buffer**, and output devices.\n\nThe **frame buffer** is a region of memory holding the colour value of every pixel on screen. Its size in bits is width x height x bits per pixel; for example a 1024 x 768 display at 24 bits per pixel needs 1024 x 768 x 24 bits, about 2.4 megabytes. More bits per pixel means more colours: 8 bits gives 256 colours, 24 bits gives about 16.7 million.\n\n**Raster** displays (most monitors) draw images as a grid of pixels and suit filled areas and photographs; **vector** displays (plotters, some older terminals) draw lines and curves directly and suit line drawings. **Resolution** is the number of pixels, and **aspect ratio** is width divided by height.\n\nDisplay technologies include cathode ray tubes, liquid crystal displays and light-emitting diodes. **Refresh rate** is how often the image is redrawn per second; too low a rate causes visible flicker. **Colour depth** and **dot pitch** affect perceived image quality."
+   "title": "Graphics Systems, Displays and Colour",
+   "explanation": "Computer graphics is the generation, storage and manipulation of pictures by computer. A graphics system has four parts: a **processor**, a **display device**, an input device and **memory** holding the image. The image is stored in a **frame buffer**, a block of memory holding one colour value per pixel. A display of W pixels wide and H pixels high with b bits per pixel needs W x H x b bits of frame-buffer memory; at 1024 x 768 with 24-bit colour that is 1024 x 768 x 24 = 18,874,368 bits, about 2.36 MB. **Raster** displays scan the buffer line by line; **vector** (calligraphic) displays draw lines directly and are now rare.\n\nColour is produced by mixing **primary colours**. Additive mixing (light: red, green, blue) is used by monitors; subtractive mixing (pigment: cyan, magenta, yellow, black) is used by printers. A 24-bit **true colour** pixel gives 8 bits each for red, green and blue, so 16,777,216 colours. Fewer bits force a **colour look-up table (palette)**, where each pixel stores an index and the table holds the actual colour.\n\nResolution is the number of pixels; **aspect ratio** is width divided by height. **Aliasing** is the jagged staircase on slanted edges caused by sampling a continuous line onto a grid; **anti-aliasing** reduces it by averaging several samples per pixel and blending edge colours.\n\nIn practice, a Nigerian design studio producing graphics for a mobile app must choose resolutions that suit low-cost Android phones, so it may target 720 x 1280 rather than 4K, and use palettes or compressed textures to keep memory small. Understanding the arithmetic above is how such decisions are justified rather than guessed.",
+   "workedExample": "A monitor is 1280 pixels wide and 720 high and uses 24-bit true colour. How much frame-buffer memory is needed, and how many colours can be shown?\n\nStep 1: pixels = 1280 x 720 = 921,600.\nStep 2: bits = 921,600 x 24 = 22,118,400 bits.\nStep 3: bytes = 22,118,400 / 8 = 2,764,800 bytes.\nStep 4: in megabytes = 2,764,800 / (1024 x 1024) = about 2.64 MB.\nStep 5: colours = 2^24 = 16,777,216.\n\nAnswer: about 2.64 MB of frame buffer and 16,777,216 simultaneous colours. If the system used an 8-bit palette instead, memory would fall to 921,600 bytes (about 0.88 MB) but only 256 colours could appear at once.",
+   "keyTerms": [
+    {
+     "term": "Frame buffer",
+     "definition": "The area of memory that stores the colour value of every pixel in the displayed image."
+    },
+    {
+     "term": "Pixel",
+     "definition": "The smallest addressable picture element on a raster display."
+    },
+    {
+     "term": "Aliasing",
+     "definition": "The jagged, staircase appearance of lines and edges caused by sampling continuous shapes onto a pixel grid."
+    },
+    {
+     "term": "Colour look-up table",
+     "definition": "A palette of available colours in which each pixel stores an index into the table rather than a full colour value."
+    },
+    {
+     "term": "Aspect ratio",
+     "definition": "The ratio of a display's width to its height, such as 16:9."
+    }
+   ]
   },
   {
-   "title": "Scan Conversion: Drawing Lines, Circles and Filling Regions",
-   "notes": "**Scan conversion** (rasterisation) is the process of deciding which pixels to set to approximate a geometric shape. Because pixels sit on a grid, straight lines and curves must be approximated, and the aim is smooth-looking results with few calculations.\n\n**DDA (Digital Differential Analyser)** draws a line by stepping along the axis with the greater change and computing the other coordinate from the line equation. For a line from (x0, y0) to (x1, y1), the increments are dx = x1 - x0, dy = y1 - y0, and at each step x increases by 1 and y increases by dy/dx (assuming |dx| >= |dy|). It uses floating-point arithmetic and rounding.\n\n**Bresenham's line algorithm** avoids floating point: it keeps an integer decision variable that is updated by addition only, choosing at each step between the two candidate pixels nearest the true line. This makes it fast and exact, which is why it is standard in hardware and software.\n\n**Midpoint circle algorithm** exploits symmetry: a circle is drawn by computing points in one octant and reflecting them into the other seven, again using only integer arithmetic and a decision variable. **Polygon filling** uses scan-line algorithms: for each scan line, find intersections with polygon edges, sort them, and fill between pairs using a parity rule; **flood fill** starts from a seed pixel and spreads to connected pixels of the same colour."
+   "title": "2D Transformations and Homogeneous Coordinates",
+   "explanation": "Objects are moved, scaled and rotated by applying **transformations** to their coordinates. In two dimensions the basic matrices are: translation by (tx, ty), scaling by (sx, sy) about the origin, and rotation by angle theta about the origin, with the rotation matrix rows (cos, -sin) and (sin, cos).\n\nThe problem is that translation is an addition while scaling and rotation are multiplications, so they cannot be combined into one matrix in ordinary coordinates. The fix is **homogeneous coordinates**: a 2D point (x, y) is written (x, y, 1), and every transformation becomes a 3 x 3 matrix. Translation then has the offsets in the third column. Now any sequence of transformations can be multiplied into a single **composite matrix**, applied to every vertex at once — the basis of all graphics pipelines.\n\nOrder matters. Matrices do not commute: rotating then translating gives a different result from translating then rotating. To rotate an object about its own centre rather than the origin, compose three steps: translate the centre to the origin, rotate, then translate back.\n\nExample: a Nigerian animation studio placing a rotating logo in the corner of a broadcast ident builds a composite matrix T(centre) x R(angle) x T(-centre) once, then applies it to the logo's vertices each frame instead of repeating three operations per vertex.",
+   "workedExample": "Rotate the point (2, 1) by 90 degrees anticlockwise about the origin, then translate it by (3, 4).\n\nStep 1: rotation matrix for 90 degrees has cos = 0 and sin = 1, so rows are (0, -1) and (1, 0).\nStep 2: apply to (2, 1): x' = 0(2) - 1(1) = -1; y' = 1(2) + 0(1) = 2. The point is now (-1, 2).\nStep 3: translate by (3, 4): (-1 + 3, 2 + 4) = (2, 6).\n\nAnswer: (2, 6). Note that translating first would give (5, 5) and then rotating would give (-5, 5) — a different point, which shows why the order of composition must be fixed and stated.",
+   "keyTerms": [
+    {
+     "term": "Homogeneous coordinates",
+     "definition": "A representation adding an extra coordinate (usually 1) so that translation, rotation and scaling can all be expressed as matrix multiplications."
+    },
+    {
+     "term": "Composite transformation",
+     "definition": "A single matrix formed by multiplying several transformation matrices, applied to a point in one operation."
+    },
+    {
+     "term": "Rotation matrix",
+     "definition": "The matrix of sines and cosines that turns a point through a given angle about the origin."
+    },
+    {
+     "term": "Scaling",
+     "definition": "Enlarging or shrinking an object by multiplying its coordinates by scale factors."
+    }
+   ]
   },
   {
-   "title": "2D and 3D Transformations and Viewing",
-   "notes": "**Geometric transformations** move or reshape objects. In two dimensions the basic ones are **translation** (shift by tx, ty), **rotation** (turn by angle theta about the origin) and **scaling** (multiply coordinates by sx, sy).\n\nUsing **homogeneous coordinates**, a 2D point (x, y) is written (x, y, 1), so all three transformations become 3 x 3 matrix multiplications and can be combined by multiplying matrices. For example translation is x' = x + tx, y' = y + ty; rotation is x' = x cos(theta) - y sin(theta), y' = x sin(theta) + y cos(theta).\n\n**Composite transformations** apply several matrices in sequence; order matters, because rotating then translating generally differs from translating then rotating. Transformations about an arbitrary point are done by translating that point to the origin, transforming, then translating back.\n\nIn three dimensions we add rotation about the z axis and use 4 x 4 matrices with homogeneous coordinates (x, y, z, 1). **Projection** maps 3D to 2D: **parallel (orthographic)** projection preserves parallel lines and is used in engineering drawings, while **perspective** projection makes distant objects smaller and mimics human vision, using a centre of projection. **Viewing transformations** place the camera and define the view volume, and **clipping** removes parts outside it."
+   "title": "3D Modelling, Projection and Viewing",
+   "explanation": "Three-dimensional objects are built from **polygonal meshes**: lists of vertices plus faces that index them. A cube needs 8 vertices and 6 faces. Meshes may be stored as a **wireframe**, a **surface** model or a **solid** model; solid modelling adds information about inside and outside, needed for volume and mass properties. Curved surfaces are approximated by many small polygons, controlled by a **tessellation** level.\n\nTo show a 3D scene on a 2D screen we **project** it. **Parallel (orthographic)** projection keeps parallel lines parallel and preserves measurements, so it suits engineering drawings. **Perspective** projection makes distant objects smaller, giving realism; the simplest form divides x and y by z, so the projected point is (x/z, y/z). A **viewing pipeline** transforms model coordinates to world coordinates, then to camera (eye) coordinates, then projects, then maps to screen coordinates through the viewport.\n\nThe camera is defined by an eye position, a look-at point and an up vector. **Hidden-surface removal** decides which faces are visible; **back-face culling** discards polygons facing away from the camera, and the **painter's algorithm** draws far objects before near ones, while the **z-buffer** stores the nearest depth per pixel and is the standard hardware method.\n\nExample: an architectural practice visualising a proposed estate in Abuja uses perspective views for client presentations and orthographic plans for construction drawings — the same model, two projections.",
+   "workedExample": "A point (6, 4, 3) is projected onto the picture plane using simple perspective with the eye at the origin looking along z, dividing x and y by z. Where does it appear, and how does this compare with orthographic projection?\n\nStep 1: perspective x = 6 / 3 = 2.\nStep 2: perspective y = 4 / 3 = 1.33.\nStep 3: the projected point is (2, 1.33).\nStep 4: orthographic projection simply drops z, giving (6, 4).\n\nAnswer: perspective gives (2, 1.33) and orthographic gives (6, 4). The perspective result is smaller, and a point twice as far away (z = 6) would halve again to (1, 0.67), which is exactly the foreshortening that makes perspective look realistic while orthographic keeps true proportions.",
+   "keyTerms": [
+    {
+     "term": "Polygon mesh",
+     "definition": "A 3D object represented by a list of vertices and a list of faces that connect them."
+    },
+    {
+     "term": "Perspective projection",
+     "definition": "A projection in which objects farther from the viewer appear smaller, produced by dividing coordinates by depth."
+    },
+    {
+     "term": "Orthographic projection",
+     "definition": "A parallel projection that preserves true sizes and keeps parallel lines parallel."
+    },
+    {
+     "term": "Z-buffer",
+     "definition": "A depth array storing, for each pixel, the distance of the nearest surface so that hidden surfaces can be suppressed."
+    },
+    {
+     "term": "Back-face culling",
+     "definition": "Discarding polygons whose outward normal points away from the viewer because they cannot be seen."
+    }
+   ]
   },
   {
-   "title": "3D Modelling, Visible-Surface Determination and Rendering",
-   "notes": "**Modelling** builds a scene from primitives. **Wireframe** models store only edges; **surface** models store faces, usually as **polygon meshes** of vertices and edges; **solid** models (for example boundary representation and constructive solid geometry) store volume information so that inside and outside are defined. **Sweep** and **extrusion** generate shapes by moving a profile, and **fractal** methods generate natural-looking forms.\n\nWhen a 3D scene is projected, hidden parts must be removed. **Back-face culling** discards polygons facing away from the viewer. The **painter's algorithm** draws polygons from back to front so nearer ones overpaint farther ones, but it fails for overlapping or cyclic cases. The **z-buffer (depth buffer)** stores, for each pixel, the depth of the nearest surface so far; each new fragment replaces the stored value only if it is nearer. It is simple, works for most scenes, and needs memory proportional to the number of pixels.\n\n**Rendering** computes the final image. **Illumination models** such as Lambert (diffuse) and Phong (ambient, diffuse and specular) estimate light at a surface point. **Shading** applies these across a polygon: flat shading uses one normal, Gouraud shading interpolates vertex intensities, and Phong shading interpolates normals. **Ray tracing** follows rays from the eye through pixels into the scene to compute reflections and shadows, giving realistic results at high computational cost."
+   "title": "Rendering: Lighting, Shading and Texture",
+   "explanation": "**Rendering** turns a geometric model into a picture by simulating how light meets surfaces. The main inputs are the light sources, the surface **material** and the **normal** (perpendicular vector) at each point.\n\nLighting models combine **ambient** light (a constant everywhere), **diffuse** reflection (Lambert's law: brightness proportional to the cosine of the angle between the normal and the light direction) and **specular** reflection (highlights, strongest when the view direction mirrors the light direction). The Phong model sums these three terms. **Shading** decides how often the model is evaluated: **flat** shading uses one normal per face, **Gouraud** shading interpolates colours across the polygon, and **Phong** shading interpolates normals and is smoothest but costliest.\n\n**Texture mapping** pastes an image onto a surface using texture coordinates (u, v), which adds visual detail without extra geometry. **Bump mapping** perturbs normals to fake surface relief.\n\nTwo broad rendering families exist: **rasterisation** (fast, hardware, used for real-time games) and **ray tracing** (follows rays from the eye, handles reflection and shadow accurately but slowly). **Global illumination** accounts for light bouncing between surfaces.\n\nExample: a game set in a West African market can use Gouraud shading with a small texture atlas of fabric patterns to look convincing on a low-end phone, whereas a film studio rendering a hero shot can afford ray tracing for accurate reflections.",
+   "workedExample": "A surface has normal pointing straight up and a light arrives at 60 degrees to the normal. Ambient intensity is 0.2 and the diffuse coefficient is 0.8. Using Lambert's law, what is the diffuse-plus-ambient brightness?\n\nStep 1: Lambert's law says diffuse contribution = coefficient x cos(angle).\nStep 2: cos 60 degrees = 0.5.\nStep 3: diffuse = 0.8 x 0.5 = 0.4.\nStep 4: add ambient: total = 0.2 + 0.4 = 0.6.\n\nAnswer: brightness 0.6 on a 0-to-1 scale. If the light were directly overhead (0 degrees, cos = 1) the total would be 0.2 + 0.8 = 1.0, fully lit; at 90 degrees the diffuse term vanishes and only the ambient 0.2 remains, which is why surfaces facing away from a light are dim but not black.",
+   "keyTerms": [
+    {
+     "term": "Normal vector",
+     "definition": "The unit vector perpendicular to a surface at a point, used to compute how much light it receives."
+    },
+    {
+     "term": "Lambert's law",
+     "definition": "The rule that diffuse brightness is proportional to the cosine of the angle between the surface normal and the light direction."
+    },
+    {
+     "term": "Gouraud shading",
+     "definition": "A shading method that computes lighting at vertices and interpolates the resulting colours across the polygon."
+    },
+    {
+     "term": "Texture mapping",
+     "definition": "Applying a 2D image to a 3D surface using texture coordinates to add detail without extra geometry."
+    },
+    {
+     "term": "Ray tracing",
+     "definition": "A rendering method that traces rays from the eye through pixels to compute visibility, reflection and shadow."
+    }
+   ]
   },
   {
-   "title": "Animation: Principles, Techniques and File Formats",
-   "notes": "**Animation** is the production of the illusion of motion by displaying a sequence of images, each slightly different, fast enough that the eye blends them; the **persistence of vision** and the **phi phenomenon** explain why this works. Standard rates are about 24 frames per second for film and higher for smooth computer display.\n\n**Traditional (cel) animation** uses hand-drawn frames with **key frames** drawn by senior animators and **in-between** frames filled by assistants. Computer animation automates this: the animator sets key frames and the system interpolates using **tweening**, often with **spline** interpolation for smooth motion.\n\nMain techniques:\n- **Frame-by-frame** animation, storing every frame.\n- **Keyframe and parameter interpolation**, animating position, rotation and scale over time.\n- **Procedural animation**, where rules or physics generate motion.\n- **Motion capture**, recording real movement and applying it to a model.\n- **Morphing**, blending one shape into another.\n\nGood animation follows principles such as squash and stretch, anticipation, timing and easing (slow in, slow out). **Sprite** animation moves small bitmaps over a background, common in games. File formats matter: **GIF** supports simple frame animation and limited colours; video formats such as MPEG store compressed motion sequences; vector formats such as SVG animate shapes with less data. Compression reduces storage and transmission cost, and **frame rate**, **resolution** and **compression** trade off quality against size."
+   "title": "Animation Principles, Techniques and File Size",
+   "explanation": "**Animation** is the creation of the illusion of motion by displaying a sequence of still images, or **frames**, fast enough that the eye blends them — typically 24 frames per second for film and 25 or 30 for video. Each frame differs slightly from the next; the difference is what the viewer reads as movement.\n\nThe classical **principles of animation** include squash and stretch (to convey weight and flexibility), anticipation (a small preparatory movement), staging, follow-through and overlapping action, slow in and slow out (easing), arcs, secondary action, timing, exaggeration, solid drawing and appeal. These are not decoration: they are the rules that make motion read as physical.\n\nTechniques include **frame-by-frame (cel) animation**, **keyframing with interpolation** (the animator sets key poses and the software generates **in-betweens**), **motion capture**, and **procedural** animation driven by rules or physics. **Morphing** interpolates between two shapes and **tweening** between two positions.\n\nStorage matters. An uncompressed frame of W x H pixels at 3 bytes per pixel is W x H x 3 bytes; multiply by the number of frames to get the raw sequence size. Compression (**codecs**), lower resolution and shorter sequences are the standard remedies. A student animating a short advert for a Nigerian small business must plan frame rate, resolution and length together, because these three decide whether the file can be delivered at all.",
+   "workedExample": "An animation runs for 2 minutes at 25 frames per second at a resolution of 1280 x 720 with 24-bit colour, stored uncompressed. What is the raw file size?\n\nStep 1: frames = 2 x 60 x 25 = 3,000 frames.\nStep 2: bytes per frame = 1280 x 720 x 3 = 2,764,800 bytes.\nStep 3: total bytes = 3,000 x 2,764,800 = 8,294,400,000 bytes.\nStep 4: in decimal gigabytes = 8,294,400,000 / 1,000,000,000 = about 8.29 GB.\n\nAnswer: about 8.29 GB uncompressed (about 7.73 GiB if using binary units). A 90-second version at the same settings would be 2,250 frames x 2,764,800 = 6,220,800,000 bytes, about 6.22 GB. Compression or a lower resolution is clearly essential for delivery.",
+   "keyTerms": [
+    {
+     "term": "Frame",
+     "definition": "A single still image in an animated sequence."
+    },
+    {
+     "term": "Keyframe",
+     "definition": "A frame that defines an important pose, with intermediate frames generated between keyframes."
+    },
+    {
+     "term": "In-betweening",
+     "definition": "Generating the frames that lie between two key poses."
+    },
+    {
+     "term": "Frame rate",
+     "definition": "The number of frames displayed per second, which determines the smoothness of apparent motion."
+    },
+    {
+     "term": "Squash and stretch",
+     "definition": "An animation principle that deforms an object to convey weight, impact and flexibility."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A display has a resolution of 800 x 600 pixels and uses 24 bits per pixel. What is the minimum size of the frame buffer?",
+   "q": "Why is Bresenham's line algorithm preferred in graphics hardware?",
    "options": [
-    "19,200 bits",
-    "480,000 bits",
-    "1,440,000 bits",
-    "11,520,000 bits"
-   ],
-   "answer": 3,
-   "why": "The frame buffer must store one colour value per pixel, so the size is 800 x 600 x 24 = 11,520,000 bits."
-  },
-  {
-   "q": "Why is Bresenham's line algorithm preferred over the DDA in many graphics systems?",
-   "options": [
-    "It produces anti-aliased lines without extra computation",
-    "It uses only integer arithmetic and addition, avoiding floating-point rounding",
+    "It compresses the frame buffer",
+    "It uses only integer addition and comparison, avoiding division",
     "It removes hidden surfaces automatically",
-    "It draws curves as well as straight lines"
+    "It produces perfectly smooth curves"
    ],
    "answer": 1,
-   "why": "Bresenham's algorithm maintains an integer decision variable updated by addition, so it is fast and exact, whereas DDA needs floating-point division and rounding."
+   "why": "The algorithm maintains an integer decision variable updated by addition, so it is fast and cheap to implement in hardware."
   },
   {
-   "q": "A point (2, 3) is rotated by 90 degrees about the origin in the anticlockwise direction. Where does it end up?",
+   "q": "What is the main purpose of homogeneous coordinates?",
    "options": [
-    "(2, -3)",
-    "(3, 2)",
-    "(-2, 3)",
-    "(-3, 2)"
+    "To convert raster images to vector form",
+    "To allow translation, rotation and scaling to be combined into one matrix",
+    "To remove aliasing from slanted lines",
+    "To store colour values in the frame buffer"
    ],
-   "answer": 3,
-   "why": "Using x' = x cos(theta) - y sin(theta) and y' = x sin(theta) + y cos(theta) with theta = 90 degrees gives x' = -3 and y' = 2."
+   "answer": 1,
+   "why": "Adding a third coordinate turns translation into a multiplication, so all affine transformations become matrices that can be composed."
   },
   {
-   "q": "Which hidden-surface method stores, for every pixel, the depth of the nearest surface found so far?",
+   "q": "In perspective projection, a point at (8, 4, 4) is projected by dividing x and y by z. Where does it appear?",
    "options": [
-    "Scan-line polygon filling",
-    "Painter's algorithm",
+    "(4, 2)",
+    "(2, 1)",
+    "(0.5, 0.25)",
+    "(8, 4)"
+   ],
+   "answer": 1,
+   "why": "Dividing each of x and y by z = 4 gives 8/4 = 2 and 4/4 = 1."
+  },
+  {
+   "q": "Which shading method interpolates vertex normals across a polygon to give the smoothest result?",
+   "options": [
+    "Wireframe shading",
+    "Phong shading",
+    "Flat shading",
+    "Gouraud shading"
+   ],
+   "answer": 1,
+   "why": "Phong shading interpolates normals and recomputes lighting per pixel, which is smoother than interpolating colours."
+  },
+  {
+   "q": "A surface faces a light at 60 degrees to its normal. If the diffuse coefficient is 1.0, what is the diffuse contribution?",
+   "options": [
+    "0.866",
+    "0.5",
+    "1.0",
+    "0.0"
+   ],
+   "answer": 1,
+   "why": "Lambert's law gives cosine of 60 degrees, which is 0.5, multiplied by the coefficient of 1.0."
+  },
+  {
+   "q": "Which technique removes polygons facing away from the camera before rendering?",
+   "options": [
     "Back-face culling",
-    "Z-buffer method"
+    "Morphing",
+    "Flood fill",
+    "Anti-aliasing"
+   ],
+   "answer": 0,
+   "why": "Back-face culling tests the polygon normal against the view direction and discards those pointing away."
+  },
+  {
+   "q": "An animation of 10 seconds at 24 frames per second needs how many frames?",
+   "options": [
+    "240",
+    "360",
+    "24",
+    "120"
+   ],
+   "answer": 0,
+   "why": "10 seconds multiplied by 24 frames per second gives 240 frames."
+  },
+  {
+   "q": "Which pair correctly matches an animation principle to its purpose?",
+   "options": [
+    "Tessellation — storing colour palettes",
+    "Aliasing — smoothing polygon edges",
+    "Clipping — generating in-between frames",
+    "Anticipation — preparing the viewer for the main action"
    ],
    "answer": 3,
-   "why": "The z-buffer keeps a depth value per pixel and replaces it only when a nearer fragment arrives, which resolves visibility for most scenes."
-  },
-  {
-   "q": "In the animation pipeline, what does tweening refer to?",
-   "options": [
-    "Compressing video by removing repeated frames",
-    "Generating in-between frames from specified key frames",
-    "Recording real human motion for reuse",
-    "Rendering shadows and reflections in a scene"
-   ],
-   "answer": 1,
-   "why": "Tweening is the automatic interpolation of intermediate frames between key frames, often using spline interpolation for smooth motion."
-  },
-  {
-   "q": "A scene contains two polygons that overlap in a way that makes the painter's algorithm draw them in the wrong order. Which approach most reliably fixes the problem?",
-   "options": [
-    "Increase the display refresh rate",
-    "Reduce the colour depth to 8 bits",
-    "Use the z-buffer method instead",
-    "Convert the polygons to wireframe"
-   ],
-   "answer": 2,
-   "why": "The painter's algorithm fails for overlapping or cyclic polygons, while the z-buffer resolves visibility per pixel by depth and handles such cases correctly."
+   "why": "Anticipation is a small preparatory movement that signals the main action about to follow."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why the order in which 2D transformations are composed matters, using rotation and translation as an example.",
+   "modelAnswer": "Matrix multiplication is not commutative, so applying rotation then translation generally gives a different point from applying translation then rotation. For example, rotating (2, 1) by 90 degrees gives (-1, 2) and translating by (3, 4) gives (2, 6); translating first gives (5, 5) and rotating gives (-5, 5). The composite matrix must therefore be built in the intended order, and to rotate about an object's own centre one composes translate-to-origin, rotate, translate-back.",
+   "why": "A marker looks for the statement that transformations do not commute, a correct concrete numerical demonstration, and the practical rule for composing in the intended order."
+  },
+  {
+   "q": "Distinguish between Gouraud and Phong shading and state when each is appropriate.",
+   "modelAnswer": "Gouraud shading computes lighting at the polygon vertices and interpolates the resulting colours across the face, so it is cheap but can miss highlights inside large polygons. Phong shading interpolates the vertex normals and recomputes the lighting at every pixel, producing smoother highlights and better curved surfaces but at higher cost. Gouraud suits real-time work on limited hardware, while Phong is chosen where visual quality matters more than speed.",
+   "why": "A marker wants the distinction between interpolating colours and interpolating normals, the cost/quality trade-off, and a sensible statement of when each is used."
+  },
+  {
+   "q": "Outline the stages of the 3D viewing pipeline from model to screen.",
+   "modelAnswer": "Model coordinates are first transformed by modelling transformations into world coordinates. A viewing transformation then maps world coordinates into camera or eye coordinates using the eye position, look-at point and up vector. Projection, either parallel or perspective, maps the scene onto the picture plane, and finally the viewport transformation scales and positions the result in screen coordinates. Hidden-surface removal such as the z-buffer is applied so that only visible surfaces reach the screen.",
+   "why": "A marker looks for the correct sequence — model, world, camera, projection, screen — plus correct naming of projection types and mention of visibility handling."
+  }
+ ],
+ "examTips": [
+  "Memorise the frame-buffer formula W x H x bits and practise converting bits to bytes and to MB or GB; memory-size questions are common and marks are lost on unit slips.",
+  "Be able to reproduce Bresenham's decision rule and one short trace by hand, and to state clearly why integer arithmetic makes it fast.",
+  "Learn the transformation matrices for translation, scaling and rotation in homogeneous form, and always state the order of composition in any answer involving several transformations.",
+  "Keep the lighting and shading terms distinct: ambient, diffuse and specular are components of a lighting model, while flat, Gouraud and Phong are shading methods — examiners penalise mixing the two.",
+  "For animation questions, link the classical principles to concrete motion (for example squash and stretch in a bouncing ball) and always relate frame rate, resolution and duration to file size."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

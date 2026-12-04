@@ -2,99 +2,352 @@
  "code": "CIT211",
  "school": "noun-ng",
  "title": "Introduction to Operating System",
- "summary": "This course introduces the operating system as the software layer that manages a computer's hardware and provides services to programs and users. It covers OS types and examples, core components such as process, memory, file and I/O management, and the interfaces between the OS, hardware (interrupts, registers, deadlocks) and other system software. These ideas matter because every application, from a bank's ATM network to a student's laptop, depends on the OS for safety, speed and fair sharing of resources.",
- "keyTopics": [
+ "summary": "This course introduces the operating system as the layer of software that sits between users, applications and computer hardware. It covers what an operating system is and the main types (batch, real-time, time-sharing, single- and multi-user), with examples from DOS and CP/M through UNIX/Linux to modern Windows, then moves to the internal components — supervisor, memory manager, I/O handlers and file system — and the mechanisms they use: processes, interrupts, memory protection and virtual memory, storage organization and protection. The material matters because every program you will ever write or run depends on these services, and understanding them explains why systems slow down, crash, or keep your files safe.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Operating System Definition and Types",
-   "notes": "An **operating system (OS)** is system software that manages hardware resources (CPU, memory, storage, input/output devices) and provides a convenient, safe environment in which application programs run. It acts as an intermediary: users and programs see a simplified machine, while the OS controls the real hardware underneath.\n\nOS types are often classified by how they serve users and schedule work:\n\n- **Single-user vs multi-user**: a single-user system serves one person at a time (e.g., a personal computer), while a multi-user system lets several people share one machine, with the OS protecting each user's files and memory.\n- **Batch systems**: jobs are grouped and run one after another without user interaction; good for large repetitive work but poor for quick feedback.\n- **Time-sharing systems**: the CPU switches rapidly among many interactive users so each feels they have the machine.\n- **Real-time systems**: correctness depends on meeting deadlines, not just producing the right answer.\n- **Distributed and embedded systems**: an OS spread across networked machines, or built into a device such as a phone or router.\n\nExample: a Nigerian university's computer laboratory may run a multi-user server so many students can log in at once, while each student's own laptop runs a single-user OS."
+   "title": "What an operating system is and why it exists",
+   "explanation": "An **operating system (OS)** is system software that manages the hardware of a computer and provides services to application programs and users. It sits between the raw machine and everything else: without it, every program would have to know the exact details of every disk, keyboard and printer, and two programs could not safely share one machine.\n\nThe OS does two broad jobs. As a **resource manager**, it allocates the CPU, memory, storage and devices among competing programs, deciding who gets what and when. As an **extended machine** (or abstract machine), it hides hardware detail behind convenient services: instead of writing sectors to a disk controller, a program asks the file system to save a file by name.\n\nKey services an OS provides:\n\n- **Process management**: creating, scheduling and terminating programs.\n- **Memory management**: allocating memory and stopping programs from touching each other's data.\n- **File and storage management**: organizing data on disks and controlling who may read or write it.\n- **Device and I/O management**: driving printers, keyboards, disks and network cards through handlers.\n- **Protection and security**: checking every access against permissions.\n- **User interface**: a command line or graphical interface.\n\nA useful way to remember the boundary is the **kernel**, the core that runs in privileged (supervisor) mode and has unrestricted access to hardware; ordinary applications run in protected mode and must ask the kernel for hardware services. The kernel is loaded at start-up by the bootloader, before any protected environment exists.\n\nExample: a Lagos cybercafé runs one PC with several customer sessions and a shared printer. The OS schedules each session's CPU time, keeps each user's files separate, and queues print jobs so that one customer's document does not print in the middle of another's.",
+   "keyTerms": [
+    {
+     "term": "Operating system",
+     "definition": "System software that manages hardware resources and provides common services to application programs and users."
+    },
+    {
+     "term": "Kernel",
+     "definition": "The core part of the operating system that runs in supervisor mode and has unrestricted access to hardware."
+    },
+    {
+     "term": "Resource manager",
+     "definition": "The role of the OS in allocating CPU time, memory, storage and devices among competing programs."
+    },
+    {
+     "term": "Extended machine",
+     "definition": "The view of the OS as a layer that hides hardware detail and offers programs convenient, higher-level services."
+    }
+   ]
   },
   {
-   "title": "Real-Time and Time-Sharing Systems",
-   "notes": "**Time-sharing** systems let many users run programs interactively on one computer. The OS gives each process a small slice of CPU time, called a **time quantum**, then switches to another process; this rapid switching is called **context switching**. Because switches happen many times per second, each user gets the impression of a private machine. The goals are fast response time and fairness, and the main danger is overhead from switching too often.\n\n**Real-time systems** must respond within a guaranteed time limit. A **hard real-time** system fails if a deadline is missed (e.g., an aircraft control system or a car's anti-lock brakes). A **soft real-time** system merely degrades in quality when late (e.g., video streaming). Real-time OSes use priority scheduling and predictable, short interrupt handling rather than fairness.\n\n- Time-sharing optimises average response and throughput; real-time optimises worst-case timing.\n- Time-sharing can delay a task unpredictably; real-time scheduling is designed to bound that delay.\n\nExample: a hospital patient-monitoring device needs hard real-time behaviour so an alarm fires immediately, whereas a cybercafé machine in Lagos running several browsers for different customers is a time-sharing situation."
+   "title": "Types of operating systems: batch, real-time and time-sharing",
+   "explanation": "Operating systems are classified by how they share the machine among users and jobs.\n\n**Single-user vs multi-user.** A single-user system serves one person at a time (early MS-DOS on a PC). A multi-user system lets several people use one computer concurrently, each with the impression of a private machine; UNIX and Linux servers are the classic examples.\n\n**Batch systems.** Jobs are collected, grouped and run one after another without the user present, and results are produced later. They suit large, repetitive workloads such as payroll or end-of-semester result processing, where no interaction is needed. The weakness is turnaround time: a small error may only be discovered hours later.\n\n**Time-sharing systems.** The CPU switches rapidly between many interactive users, giving each a small slice of time. Because the switch is fast, each user feels the computer is dedicated to them. Time-sharing made interactive computing and multi-user terminals possible; the Dartmouth time-sharing work and systems such as TSS/360 and the Michigan Terminal System are historical landmarks.\n\n**Real-time systems.** These must respond to events within a guaranteed deadline. A **hard real-time** system must never miss a deadline (an aircraft control surface, a pacemaker); a **soft real-time** system may occasionally miss one with degraded quality (video streaming). Real-time systems are usually single-purpose and prioritise predictability over average speed.\n\nReal-time systems may also be single-user or multi-user: a single-user real-time system serves one controlling task, while a multi-user real-time system serves several operators or processes with deadlines.\n\nExample: a Nigerian bank's core banking server is multi-user and time-sharing, so many tellers work interactively at once; the same bank's automated teller machines and its card-authorisation switch need soft real-time responses so a transaction is approved within seconds.",
+   "keyTerms": [
+    {
+     "term": "Batch processing",
+     "definition": "Running queued jobs one after another without user interaction, with results collected afterwards."
+    },
+    {
+     "term": "Time-sharing",
+     "definition": "A multi-user mode in which the CPU switches rapidly between users so each appears to have the machine to itself."
+    },
+    {
+     "term": "Hard real-time system",
+     "definition": "A system that must meet every deadline, since a missed deadline is a failure."
+    },
+    {
+     "term": "Soft real-time system",
+     "definition": "A system that aims to meet deadlines but tolerates occasional misses with reduced quality."
+    },
+    {
+     "term": "Multi-user system",
+     "definition": "An operating system that allows several users to use one computer concurrently."
+    }
+   ]
   },
   {
-   "title": "Examples of Operating Systems",
-   "notes": "Different OS families show the range of design choices:\n\n- **DOS (Disk Operating System)**: an early single-user, single-tasking PC system with a command-line interface; programs had to manage memory largely themselves.\n- **CP/M (Control Program for Microcomputers)**: an early microcomputer OS, also command-line and single-user, which influenced later systems.\n- **UNIX**: a multi-user, multitasking OS known for a hierarchical file system, a powerful command shell and the idea that small tools combine to do big jobs. It became the model for many later systems.\n- **ZENIX**: a UNIX-like OS used on some early microcomputers.\n- **Linux**: a free, open-source UNIX-like kernel; distributions such as Ubuntu and Fedora bundle it with tools. It dominates web servers and Android phones.\n- **MS Windows 95/98/2000**: Microsoft's PC systems. Windows 95 and 98 were consumer systems with graphical interfaces; Windows 2000 was a more robust business system built on the NT kernel, with better memory protection and multi-user support.\n\nExample: many Nigerian banks and universities run Linux servers, while staff desktops commonly run Windows; Android phones, widely used across Africa, are built on a Linux kernel."
+   "title": "Examples of operating systems and their components",
+   "explanation": "You should be able to name and place the major families.\n\n- **DOS** (Disk Operating System): a single-user, command-line system for early microcomputers; MS-DOS dominated IBM-compatible PCs. IBM's mainframe DOS/360 was a different, earlier product.\n- **CP/M** (Control Program for Microcomputers): an early microcomputer OS that influenced MS-DOS.\n- **UNIX**: a multi-user, time-sharing system written largely in C, portable across machines; its design (files, processes, permissions, shells) shaped later systems. **ZENIX** was a UNIX-like system for Intel processors, and **Linux** is a free, open-source UNIX-like kernel plus utilities now widely used on servers and Android phones.\n- **MS Windows 95/98/2000**: desktop systems of the 1990s; Windows 2000 was built on the NT line with stronger memory protection and multi-user support.\n\nInternally, an OS is built from cooperating **components**:\n\n- The **supervisor** (kernel) controls execution, handles interrupts and enforces protection.\n- The **memory manager** allocates memory and implements protection and virtual memory.\n- **I/O handlers** (device drivers) talk to hardware and hide its detail.\n- The **file system** organizes data on storage and enforces access rights.\n- The **process manager/scheduler** decides which process runs next.\n- The **command interpreter** (shell) accepts user commands.\n\nThese components interact through well-defined interfaces, which is why a new disk driver can be added without rewriting the scheduler. Example: a Nigerian university's computer laboratory may run Linux on servers and Windows on student desktops; both provide the same broad components, but Linux exposes a shell while Windows emphasises a graphical interface.",
+   "keyTerms": [
+    {
+     "term": "CP/M",
+     "definition": "An early single-user microcomputer operating system that influenced MS-DOS."
+    },
+    {
+     "term": "UNIX",
+     "definition": "A multi-user, time-sharing operating system written largely in C and portable across hardware."
+    },
+    {
+     "term": "Supervisor",
+     "definition": "The kernel component that controls execution, handles interrupts and enforces protection."
+    },
+    {
+     "term": "Device driver",
+     "definition": "An I/O handler program that controls a particular hardware device and hides its details from the rest of the OS."
+    },
+    {
+     "term": "Command interpreter",
+     "definition": "The shell component that reads user commands and arranges for them to be executed."
+    }
+   ]
   },
   {
-   "title": "Operating System Components and Process Management",
-   "notes": "A typical OS is organised into cooperating components:\n\n- The **supervisor (kernel)** is the core that runs in privileged mode and controls everything else.\n- The **process manager** creates, schedules and terminates processes.\n- The **memory manager** allocates memory and protects processes from one another.\n- **I/O handlers and device drivers** translate requests into hardware commands.\n- The **file system** organises data into files and directories.\n- A **command interpreter (shell)** accepts user commands.\n\nA **process** is a program in execution, with its own code, data, registers and state (new, ready, running, waiting, terminated). The OS keeps a **process control block (PCB)** for each process holding its state, program counter and memory information. **Scheduling** decides which ready process runs next; a common simple policy is first-come-first-served, while priority and round-robin policies balance fairness and responsiveness.\n\n**Deadlock** occurs when processes wait forever for resources held by each other, e.g., process A holds a printer and waits for a scanner while B holds the scanner and waits for the printer. OSes prevent it by ordering resource requests, avoid it by checking safe states, or detect and recover from it.\n\nExample: a campus print server running many student print jobs must schedule them fairly and avoid deadlock when jobs need both a printer and a scanner."
+   "title": "Processes, the hardware interface and interrupts",
+   "explanation": "A **process** is a program in execution, together with its current state: the program counter, CPU registers, memory allocation and open files. Because many processes share one CPU, the OS must save one process's state and restore another's; this is a **context switch**.\n\nA process moves through states: **new**, **ready** (able to run, waiting for the CPU), **running**, **blocked/waiting** (waiting for I/O or an event) and **terminated**. The **scheduler** picks a ready process; when its time slice ends or it blocks, control returns to the kernel.\n\nThe OS meets the hardware through **interrupts**. When a device needs attention it sends an interrupt signal; the CPU saves enough information about what it was doing, then jumps to the **interrupt handler** for that device. A keyboard press, a disk completing a read, or a timer tick all arrive this way. The **timer interrupt**, emitted at regular intervals by a timer chip, is especially important: it lets the kernel regain control from a running program, which is what makes pre-emptive time-sharing possible.\n\nA **software interrupt** is generated by the processor executing an instruction — for example a divide-by-zero or a **page fault** — and is handled much like a hardware interrupt. A user program can leave protected mode only by triggering an interrupt, which passes control back to the kernel.\n\n**Deadlock** occurs when processes wait on each other in a cycle, each holding a resource the other needs, so none can proceed. The OS may prevent deadlock by ordering resource requests, avoid it by checking each request against a safe state, or detect and recover from it.\n\nExample: a student's phone plays music while a download runs. The disk controller interrupts when data arrives, the audio device interrupts when its buffer needs refilling, and the timer interrupt keeps switching between the two so neither starves.",
+   "workedExample": "Two processes, A and B, each need a printer and a scanner. A has been granted the printer; B has been granted the scanner. A now requests the scanner and is made to wait because B holds it. B now requests the printer and waits because A holds it. Neither will release what it holds until it gets the other resource.\n\nStep 1: List holders and waiters. A holds printer, waits for scanner. B holds scanner, waits for printer.\nStep 2: Draw the wait-for graph: an arrow from A to B (A waits for B's resource) and from B to A.\nStep 3: Look for a cycle. A cycle exists, so the system is deadlocked.\nStep 4: Break it. Force one process to release its resource (e.g. pre-empt the printer from A), or restart B, or from the start impose an order such as 'acquire scanner before printer' so no cycle can form.\n\nAnswer: the state is a deadlock, removable by pre-emption or by a fixed resource-ordering rule.",
+   "keyTerms": [
+    {
+     "term": "Process",
+     "definition": "A program in execution together with its state, including registers, memory and open files."
+    },
+    {
+     "term": "Context switch",
+     "definition": "Saving the state of one process and restoring another so that the CPU can be shared."
+    },
+    {
+     "term": "Interrupt",
+     "definition": "A signal that causes the CPU to save its current work and jump to a handler, usually for a device or an exception."
+    },
+    {
+     "term": "Timer interrupt",
+     "definition": "A regular interrupt from a timer chip that lets the kernel regain control from a running program."
+    },
+    {
+     "term": "Deadlock",
+     "definition": "A situation in which processes wait on each other in a cycle and none can proceed."
+    }
+   ]
   },
   {
-   "title": "Memory, Virtual Memory, Hardware Interface and Storage Protection",
-   "notes": "**Memory management** allocates memory to processes and protects each process's space. **Virtual memory** gives each process the illusion of a large, continuous address space by mapping virtual addresses to physical frames through **page tables**; pages not in memory can be kept on disk and loaded on demand (demand paging). A **page fault** occurs when a needed page is not in memory, and the OS fetches it. Virtual memory lets programs exceed physical RAM and isolates processes, but excessive paging (**thrashing**) slows the machine badly.\n\nThe OS talks to hardware through **interrupts**: a device signals the CPU to stop its current work and run an interrupt handler. The CPU saves its state in **registers** and a **status word** (which records condition flags and interrupt state) before handling the interrupt. **I/O channels** and **multiplexers** let one controller serve several devices efficiently.\n\nThe OS also interfaces with other system software: **linkers** combine compiled modules into one program, **translators (compilers and assemblers)** convert source code into machine code, and **libraries** supply ready-made routines. **Storage organisation** arranges data in files, directories and blocks, and **protection** uses access rights (read, write, execute) checked by the OS so users cannot read or alter each other's files.\n\nExample: a student's laptop can run a large document editor even with limited RAM because virtual memory swaps inactive pages to disk."
+   "title": "Memory management and virtual memory",
+   "explanation": "The **memory manager** allocates main memory among processes and protects each process from the others. In early **cooperative memory management**, programs were trusted not to exceed their allocation; one buggy or malicious program could overwrite another's memory or crash the whole system, so this approach is essentially gone.\n\nModern systems use **memory protection**, usually through **segmentation** (dividing memory into variable-sized logical pieces) or **paging** (dividing it into fixed-size blocks called pages, with a page table mapping each page to a physical frame). Both need hardware support, such as registers holding the limits of a process's allowed memory; an attempt to alter protected registers or to access memory outside the allowed range causes a trap to the kernel, which may kill the offending program.\n\n**Virtual memory** makes programs behave as if they have a large, continuous memory even when RAM is small. The kernel maps the addresses a program uses (virtual addresses) onto physical memory or onto disk. If a program accesses a page that has been allocated to it but is not currently in RAM, the hardware raises a **page fault**; the kernel then loads the page from disk and resumes the program. Pages not recently used can be moved out to disk, a technique called **swapping**, freeing RAM for other work.\n\nThis gives the kernel discretion over where each program's memory lives and allows the same physical memory to be reused by different tasks over time. The cost is that excessive paging (thrashing) slows the machine badly, because disk access is far slower than RAM.\n\nExample: a 200-level student opens a word processor, a browser with many tabs and a compiler on a laptop with modest RAM. Virtual memory lets all three run; when the compiler is idle its pages are swapped out, and they fault back in when the student returns to it.",
+   "workedExample": "A system has 4 physical page frames and a program of 6 pages. Pages 0, 1, 2 and 3 are loaded; pages 4 and 5 are on disk but allocated to the program. The program accesses page 4.\n\nStep 1: The CPU translates the virtual address using the page table and finds page 4 marked 'not present'.\nStep 2: The hardware raises a page fault and traps to the kernel.\nStep 3: The kernel checks that page 4 belongs to this program (it does), chooses a victim frame — say the frame holding page 2, which has not been used recently — and writes page 2 to disk if it has changed.\nStep 4: The kernel reads page 4 from disk into the freed frame and updates the page table.\nStep 5: The faulting instruction is restarted; the program continues, unaware of the interruption.\n\nAnswer: one page fault, one page written out, one page read in, and the program resumes normally.",
+   "keyTerms": [
+    {
+     "term": "Virtual memory",
+     "definition": "A technique that gives programs the illusion of a large continuous memory by mapping addresses onto RAM and disk."
+    },
+    {
+     "term": "Page fault",
+     "definition": "An interrupt raised when a program accesses an allocated page that is not currently in physical memory."
+    },
+    {
+     "term": "Paging",
+     "definition": "Dividing memory into fixed-size pages mapped to physical frames by a page table."
+    },
+    {
+     "term": "Swapping",
+     "definition": "Moving pages or whole processes between RAM and disk to free memory for other work."
+    },
+    {
+     "term": "Memory protection",
+     "definition": "Hardware-supported limits that stop a process from accessing memory outside its allocation."
+    }
+   ]
+  },
+  {
+   "title": "Storage organization and protection",
+   "explanation": "The **file system** is the part of the OS that organizes data on secondary storage and controls access to it. Data is stored in **files**, grouped in **directories** (folders); a directory tree gives every file a path, such as /home/ada/report.txt on UNIX-like systems or C:\\Users\\Ada\\report.txt on Windows.\n\nA file has a **name**, **type**, **size**, **owner**, **permissions** and a record of where its blocks lie on the disk. The OS keeps this metadata in structures such as a file allocation table or inode table, and allocates disk space in blocks. Free space is tracked so new files can be placed efficiently.\n\n**Protection** means controlling who may do what to each file. A common scheme records, for each file, permissions for the owner, a group and everyone else, with separate rights to **read**, **write** and **execute**. Every access request is checked by the kernel against these rights; a program cannot bypass the check because it runs in protected mode and must ask the kernel.\n\nProtection also covers the system as a whole: the OS tracks the resources each process uses — memory, file space, open files — and reclaims them when the process ends, and it can lock a file during an update so two programs do not corrupt it.\n\nExample: in a shared departmental server, a lecturer's marks file might be readable and writable by the lecturer, readable by the examinations group, and inaccessible to students. A student who tries to open it is refused by the kernel, not by the application, so the rule cannot be evaded by using a different program.",
+   "workedExample": "A file has permissions set so that the owner may read and write, the group may read only, and others have no access. The file is owned by user 'ada' in group 'exams'. Decide the outcome when (a) ada opens it for writing, (b) a group member opens it for reading, (c) a group member opens it for writing, (d) a student outside the group opens it for reading.\n\nStep 1: Identify the requester's category. (a) owner; (b) group; (c) group; (d) others.\nStep 2: Compare the requested operation with that category's rights. Owner: read and write — allowed. Group: read only — reading allowed, writing refused. Others: no rights — refused.\nStep 3: State the result. (a) allowed; (b) allowed; (c) refused; (d) refused.\n\nAnswer: only the owner may write, the group may read, and everyone else is denied.",
+   "keyTerms": [
+    {
+     "term": "File system",
+     "definition": "The OS component that organizes files and directories on storage and enforces access rights."
+    },
+    {
+     "term": "Directory",
+     "definition": "A container that groups files and other directories, giving each file a path name."
+    },
+    {
+     "term": "Permission",
+     "definition": "A rule stating which users may read, write or execute a particular file."
+    },
+    {
+     "term": "Metadata",
+     "definition": "Information about a file, such as its size, owner, permissions and block locations."
+    },
+    {
+     "term": "File locking",
+     "definition": "Preventing other programs from modifying a file while it is being updated."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes an operating system?",
+   "q": "Which of the following best describes the kernel?",
    "options": [
-    "A programming language used to write device drivers",
-    "System software that manages hardware and provides services to application programs",
-    "An application program for editing documents and spreadsheets",
-    "A hardware chip that stores the program currently running"
+    "A compiler that translates source code into machine code",
+    "The core of the OS that runs in supervisor mode with unrestricted hardware access",
+    "A user application that displays windows and menus",
+    "A device driver supplied by the printer manufacturer"
    ],
    "answer": 1,
-   "why": "An OS is system software that manages hardware resources and offers a safe environment and services to applications, not an application, chip or language."
+   "why": "The kernel is the privileged core that controls hardware and memory; applications run in protected mode and must request its services."
   },
   {
-   "q": "A system must guarantee that a braking response happens within a fixed time limit or it fails. What type of system is this?",
+   "q": "A system must respond to a sensor within a fixed deadline every time, and a missed deadline counts as failure. This system is:",
    "options": [
-    "Hard real-time",
-    "Soft real-time",
-    "Time-sharing",
-    "Batch"
+    "A batch system",
+    "A hard real-time system",
+    "A cooperative multitasking system",
+    "A time-sharing system"
    ],
-   "answer": 0,
-   "why": "Hard real-time systems fail if a deadline is missed, which matches a guaranteed braking response; soft real-time only degrades in quality when late."
+   "answer": 1,
+   "why": "Hard real-time systems must meet every deadline; batch and time-sharing systems offer no such guarantee."
   },
   {
-   "q": "In a time-sharing system, what is the small slice of CPU time given to each process before switching called?",
+   "q": "What is the main purpose of the timer interrupt?",
    "options": [
-    "Interrupt vector",
-    "Page fault",
-    "Time quantum",
-    "Process control block"
-   ],
-   "answer": 2,
-   "why": "The time quantum is the fixed slice of CPU time allotted before a context switch; a page fault and PCB are unrelated memory and process structures."
-  },
-  {
-   "q": "Which OS is a free, open-source UNIX-like kernel that also underlies Android?",
-   "options": [
-    "DOS",
-    "MS Windows 98",
-    "Linux",
-    "CP/M"
+    "To translate virtual addresses into physical addresses",
+    "To read data from the keyboard into memory",
+    "To let the kernel regain control from a running program so the CPU can be shared",
+    "To detect that a page is not in physical memory"
    ],
    "answer": 2,
-   "why": "Linux is the open-source UNIX-like kernel used in many distributions and in Android; CP/M, Windows 98 and DOS are not open-source UNIX-like kernels."
+   "why": "The timer fires at regular intervals, forcing a return to the kernel so it can schedule another process; page faults and address translation are separate mechanisms."
   },
   {
-   "q": "Two processes each hold one resource and wait forever for the resource the other holds. What is this situation called?",
+   "q": "A program accesses an address that has been allocated to it but whose page is currently on disk. What happens?",
    "options": [
-    "Deadlock",
-    "Thrashing",
-    "Demand paging",
-    "Context switching"
-   ],
-   "answer": 0,
-   "why": "Deadlock is the permanent waiting where each process holds a resource the other needs; thrashing and demand paging concern memory, and context switching is normal scheduling."
-  },
-  {
-   "q": "A program accesses a page that is not currently in physical memory. What does the OS handle?",
-   "options": [
-    "A context switch to the shell",
-    "An interrupt from the printer",
-    "A linker error in the program",
-    "A page fault, loading the page from disk"
+    "The whole operating system is restarted",
+    "The access is silently ignored",
+    "The program is always terminated immediately",
+    "A page fault occurs and the kernel loads the page"
    ],
    "answer": 3,
-   "why": "A page fault occurs when a needed page is absent from memory, and the OS loads it from disk; the other events are unrelated to virtual memory access."
+   "why": "An allocated but absent page causes a page fault; the kernel brings the page in and restarts the instruction, terminating the program only if the access is illegal."
+  },
+  {
+   "q": "Which statement about cooperative memory management is correct?",
+   "options": [
+    "It relies on programs voluntarily staying within their allocation and is rarely used today",
+    "It uses hardware paging tables to enforce limits on every access",
+    "It is the standard method used by modern UNIX and Windows systems",
+    "It guarantees that a buggy program cannot affect another program's memory"
+   ],
+   "answer": 0,
+   "why": "Cooperative schemes trust programs to behave; one faulty program can corrupt others, which is why hardware-enforced protection replaced them."
+  },
+  {
+   "q": "Four conditions must hold together for a deadlock to occur. Which set is correct?",
+   "options": [
+    "Paging, segmentation, swapping, thrashing",
+    "Read, write, execute, delete",
+    "Ready, running, blocked, terminated",
+    "Mutual exclusion, hold and wait, no pre-emption, circular wait"
+   ],
+   "answer": 3,
+   "why": "These are the four Coffman conditions; the other lists are process states, memory techniques and file permissions."
+  },
+  {
+   "q": "A file is owned by 'tunde' in group 'staff'. Its permissions allow the owner to read and write, the group to read, and others nothing. A member of group 'staff' tries to open it for writing. The result is:",
+   "options": [
+    "Refused, because only the owner may read the file",
+    "Refused, because the group has read permission only",
+    "Allowed, because the owner is in the group",
+    "Allowed, because group members may read the file"
+   ],
+   "answer": 1,
+   "why": "The requester falls in the group category, which holds read but not write, so writing is denied by the kernel."
+  },
+  {
+   "q": "What does a context switch involve?",
+   "options": [
+    "Saving the state of the current process and restoring the state of another",
+    "Deleting the current process from memory permanently",
+    "Converting a virtual address into a physical address",
+    "Moving a file from one directory to another"
+   ],
+   "answer": 0,
+   "why": "A context switch preserves registers and program counter of one process and loads those of the next so the CPU can be shared."
+  },
+  {
+   "q": "Which statement about virtual memory is correct?",
+   "options": [
+    "It is only found on single-user batch systems",
+    "It removes the need for any memory protection between processes",
+    "It gives programs the impression of more RAM than physically exists by using disk",
+    "It stores all of a program's pages permanently in RAM"
+   ],
+   "answer": 2,
+   "why": "Virtual memory maps addresses onto RAM and disk so programs see a large continuous space; protection is still required and pages are not all resident."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a process being 'ready' and being 'blocked', and say what causes each transition.",
+   "modelAnswer": "A ready process is able to run and is waiting only for the CPU; it becomes ready when it is created, when its time slice expires, or when the event it was waiting for occurs. A blocked (waiting) process cannot run until some event happens, typically the completion of an I/O operation; it enters this state when it requests I/O or another resource that is not yet available. When the event completes, the process moves from blocked back to ready, not directly to running.",
+   "why": "A marker looks for the distinction between waiting for the CPU and waiting for an event, and for the correct transitions, especially that blocked goes to ready rather than straight to running."
+  },
+  {
+   "q": "Describe how virtual memory and page faults allow a program larger than available RAM to run.",
+   "modelAnswer": "The kernel maps the program's virtual addresses onto physical frames and disk storage, so only the pages currently needed must be in RAM. When the program accesses an allocated page that is not resident, the hardware raises a page fault and traps to the kernel. The kernel selects a victim page, writes it to disk if it has changed, reads the requested page into the freed frame, updates the page table and restarts the instruction. The program therefore runs as if it had a large continuous memory.",
+   "why": "The answer must mention address mapping, the page fault trap, choosing and possibly writing back a victim, loading the needed page, and resuming the instruction."
+  },
+  {
+   "q": "Outline the main components of an operating system and state one function of each.",
+   "modelAnswer": "The supervisor or kernel controls execution, handles interrupts and enforces protection. The process manager creates processes and schedules them onto the CPU. The memory manager allocates memory and implements protection and virtual memory. I/O handlers or device drivers operate hardware devices and hide their details. The file system organizes data on storage and enforces access permissions, while the command interpreter accepts and runs user commands.",
+   "why": "A marker wants several named components, each with a correct, specific function rather than a vague 'manages things'."
+  }
+ ],
+ "examTips": [
+  "Learn the classification of operating systems by a clear criterion (number of users, interaction, deadline) and be ready to place a named system such as UNIX, CP/M or MS-DOS in the right class with a reason.",
+  "Memorise the process state diagram and the four necessary conditions for deadlock; questions often ask you to identify a state transition or to say which condition a scenario violates.",
+  "Distinguish carefully between related pairs that examiners test: interrupt versus trap (software interrupt), paging versus segmentation, swapping versus virtual memory, hard versus soft real-time. Define each in one sentence before comparing.",
+  "For questions on memory or files, structure the answer as: what the mechanism is, how it works step by step, and one example; this earns method marks even when the final detail is imperfect.",
+  "When a question asks for components or services, give named components with a specific function each, and avoid listing overlapping items such as 'memory management' and 'virtual memory' as if they were separate components."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen): 3: System Software",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)/03%3A_System_Software",
+   "kind": "chapter",
+   "by": "LibreTexts",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Operating System Design: Processes: Interrupt",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Processes/Interrupt",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "User Operating System Interface",
+   "url": "https://www.youtube.com/watch?v=psDpbWscPuE",
+   "kind": "video",
+   "by": "Neso Academy"
+  },
+  {
+   "title": "38. OCR GCSE (J277) 1.5 The purpose of operating systems",
+   "url": "https://www.youtube.com/watch?v=tArQQD4SZ7Q",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "Operating Systems: Crash Course Computer Science #18",
+   "url": "https://www.youtube.com/watch?v=26QPDBe-NB8",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "39. OCR GCSE (J277) 1.5 Operating systems 1",
+   "url": "https://www.youtube.com/watch?v=dX9zhaBLJ7w",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "Operating System Functions 1: User Interface",
+   "url": "https://www.youtube.com/watch?v=65szLDXZI28",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen) (LibreTexts)",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Operating System Design (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

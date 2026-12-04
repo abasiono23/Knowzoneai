@@ -1,0 +1,333 @@
+{
+ "code": "IRM4723",
+ "school": "unisa-za",
+ "title": "Database Systems IV",
+ "summary": "This course introduces the principles and practice of database systems: how data is stored, organised, retrieved and protected, and how database management systems (DBMS) support single-user and multiuser, centralized and distributed, disk-based and in-memory environments. It matters because almost every information system in government, business and education depends on reliable, concurrent, recoverable data storage, and graduates in information resource management must be able to choose, design and query such systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Data, Information and the Role of a DBMS",
+   "explanation": "A **database** is an organised collection of related data that models some part of the real world, while a **database management system (DBMS)** is the software that lets users and programs create, read, update and delete that data without dealing with the underlying files directly. Data by itself is raw facts; **information** is data processed into something meaningful for a decision. A DBMS adds value by controlling redundancy, enforcing consistency, supporting concurrent access, providing security and enabling recovery after failure.\n\nThe historical reason DBMSs exist is that early applications only needed sequential access to large files, but requirements grew to random access, concurrent access by parallel processes, recovery after hardware and software failures, high performance and scalability. A DBMS therefore implements fast read and write algorithms for central memory and mass storage, such as **B-trees**, **ISAM (Index Sequential Access Method)** and other indexing techniques, plus buffering of dirty and non-dirty blocks. These routines are not unique to DBMSs; file systems and operating systems use them too, but the DBMS packages them behind a data model and a query language.\n\nThe most important guarantee a DBMS gives in a multiuser environment is compliance with the **ACID paradigm**. All changes within one transaction are **atomic** (all take place or none), **consistent** (the database moves from one valid state to another), **isolated** (concurrent transactions do not affect each other) and **durable** (committed changes survive a crash).\n\nExample: a Nigerian bank's core banking application uses a DBMS so that a transfer from a Lagos account to a Kano account either debits and credits both accounts or neither, even if the power fails mid-transaction. Without ACID guarantees the branch staff would have to reconcile paper records by hand.",
+   "workedExample": "A customer transfers N50,000 from account A to account B. The DBMS executes: Step 1: read balance of A (N120,000). Step 2: write A = N70,000. Step 3: read balance of B (N30,000). Step 4: write B = N80,000. Step 5: commit. If the system crashes after Step 2, the atomicity rule means the whole transaction is rolled back, so A returns to N120,000 and B stays at N30,000. If the crash happens after Step 5, durability means the committed N70,000 and N80,000 survive. The answer: the transfer is never left half-done.",
+   "keyTerms": [
+    {
+     "term": "Database",
+     "definition": "An organised collection of related data stored so that it can be accessed, managed and updated."
+    },
+    {
+     "term": "DBMS",
+     "definition": "Software that creates, modifies, analyses and controls access to a database."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A logical unit of work whose changes must all succeed or all be undone."
+    },
+    {
+     "term": "ACID",
+     "definition": "The four properties atomicity, consistency, isolation and durability that a DBMS guarantees for transactions."
+    },
+    {
+     "term": "Index",
+     "definition": "A data structure such as a B-tree that speeds up retrieval of records without scanning the whole file."
+    }
+   ]
+  },
+  {
+   "title": "Single-User and Multiuser Database Systems",
+   "explanation": "A **single-user database system** is located on one computer and is designed for one user at a time, typically for personal use or a small business. Only one person can use the database at a time, so if one user is working in it, other users must wait until that user is finished. Personal DBMS products such as Microsoft Access and Apache OpenOffice.org Base are examples: they create, modify and analyse databases (Access in its own Microsoft Access Database format, Base in open-database ODB format), and both can read and write other database formats as well. These systems are primarily used to develop and analyse single-user databases and are not meant to be shared across a network or the Internet.\n\nA **multiuser database system** is accessed through a network so that more than one person can access and change the data in the system. Because several users may write at the same time, most multiuser systems use some kind of **lock** on the database so that there are no conflicts between people making changes. Locks may be placed on a whole table, a page or a single row; the finer the lock, the more concurrency is allowed but the more bookkeeping the DBMS must do. The system may run on one computer or on several.\n\nChoosing between the two is a matter of scale and risk. A single-user system is cheap and simple but cannot support a team, and it offers weak recovery and security. A multiuser system costs more to licence and administer but supports shared work, controlled concurrent access and central backup.\n\nExample: a small Lagos bookshop can run its stock list in OpenOffice Base on one desktop, but a supermarket chain with branches in Ibadan, Abuja and Port Harcourt needs a multiuser system so that branch staff can sell and update stock simultaneously without overwriting each other's sales.",
+   "workedExample": "Two clerks in a multiuser system both try to update the same stock row: clerk 1 reads quantity 10 and plans to subtract 2, clerk 2 reads quantity 10 and plans to subtract 3. Without locking, both write 8 and 7 respectively and one sale is lost. With row-level locking, clerk 1 obtains the lock, writes 8 and commits; clerk 2 then waits, re-reads 8, subtracts 3 and writes 5. The answer: locking serialises conflicting writes so the final quantity of 5 is correct.",
+   "keyTerms": [
+    {
+     "term": "Single-user database system",
+     "definition": "A database on one computer designed for one user at a time, often for personal or small-business use."
+    },
+    {
+     "term": "Multiuser database system",
+     "definition": "A database accessed through a network so that several users can read and change data concurrently."
+    },
+    {
+     "term": "Lock",
+     "definition": "A mechanism that prevents conflicting concurrent changes to the same data."
+    },
+    {
+     "term": "Personal DBMS",
+     "definition": "A desktop product such as Microsoft Access or OpenOffice Base used mainly for single-user databases."
+    }
+   ]
+  },
+  {
+   "title": "Client-Server, N-Tier and Middleware Architectures",
+   "explanation": "Most multiuser database systems are **client-server** systems: a server holds resources and the client makes a service request that the server completes. The client is called the **front end** and the database server the **back end**. For example, a secretary on her PC (the client) looks up the cost of a product held on the server, not on her own PC. The client sends a request, the server processes it and returns only the result, which keeps network traffic low and centralises control.\n\nSome client-server systems add a middle part called a **tier**, giving **n-tier** database systems. In n-tier systems the client and the database never communicate directly; all data passes through the middle layer. The advantages are that the middle tier provides a **layer of abstraction**, so parts of the back end can be changed without modifying the front end, responsibilities are separated (presentation, business logic, data), and the system can be more efficient. The cost is extra complexity and another component to administer.\n\nClient-server systems use **middleware**, the part between the network and the application software that lets client applications reach the network and talk to the server. E-mail is a type of middleware because it sits between the network and the application. Client-server connections communicate by **messages** sent through a network that may include both the intranet and the internet, and messages can be sent whether the server is online or offline; the network relays them. The main use of a client-server arrangement is to produce a useful application for the business's needs.\n\nExample: a Nigerian university's student records system may use a three-tier design: a web browser front end, an application server holding the admission and results logic, and a database server holding the records. When the university changes its grading rules, only the middle tier changes and the browser pages stay the same.",
+   "workedExample": "A three-tier student portal receives a request for a transcript. Step 1: the browser (client tier) sends the student number to the application server. Step 2: the application server checks the student's identity and calls the database server with a query. Step 3: the database server returns the rows. Step 4: the application server formats the transcript and sends it to the browser. Because the browser never talks to the database directly, the database credentials stay on the server. The answer: the request is served through the middle tier, giving abstraction and separation of responsibilities.",
+   "keyTerms": [
+    {
+     "term": "Client-server system",
+     "definition": "An arrangement where a client requests services and a server holding the resources completes them."
+    },
+    {
+     "term": "Front end",
+     "definition": "The client part of a client-server system that presents and requests data."
+    },
+    {
+     "term": "Back end",
+     "definition": "The database server part of a client-server system that stores and processes data."
+    },
+    {
+     "term": "N-tier system",
+     "definition": "A client-server system with one or more middle tiers through which all client-database communication passes."
+    },
+    {
+     "term": "Middleware",
+     "definition": "Software between the network and the application that lets client applications communicate with the server."
+    }
+   ]
+  },
+  {
+   "title": "Centralized, Distributed and Cloud Database Systems",
+   "explanation": "A **centralized database system** has all its data located on one computer, which may be a server or a mainframe. Its advantage is that all information is in one place, which simplifies control, backup and consistency. Its disadvantage is that a **bottleneck** may occur: having all information on one computer can make it easier for some users but difficult for others who want to access the files, and a failure of that one machine can stop everyone.\n\nA **distributed database system** shares a network and divides the data between several computers connected to that network. Its advantage is that the database can be accessed using any computer on the network even if all the information is not on one computer, so information can be easily found; it also ensures that all data will not be lost as it might be in a centralized system, because copies or fragments exist on more than one machine. The costs are complexity of design, coordination of updates across sites and the need to keep copies consistent. Distributed systems are often the preferred type for large organisations.\n\nRecent technology adds the **cloud** as another way to store database information over the Internet, which goes hand in hand with disk-based and in-memory systems. **Disk-based** systems keep data on conventional hard drives; **in-memory** systems hold all data in the main memory of the computer, which creates faster performance than disk-based storage because there is no disk input/output delay. The trade-off is cost and volatility: main memory is smaller and more expensive, and must be protected against loss on power failure.\n\nExample: a pan-African retailer with stores in Nairobi, Accra and Johannesburg may keep local stock databases in each country (distributed) while a central data warehouse on one server (centralized) holds consolidated sales for management reports.",
+   "workedExample": "A bank has branches in three cities and considers two designs. Centralized: one server in Lagos holds all accounts; a branch in Kano queries it over the network. If the link fails, Kano cannot trade, and all queries compete for one machine (bottleneck). Distributed: each city holds its own customers' accounts and the system synchronises balances. If the Lagos link fails, Kano continues trading on local data. The answer: distributed design improves availability and spreads load but requires synchronisation rules to keep balances consistent.",
+   "keyTerms": [
+    {
+     "term": "Centralized database system",
+     "definition": "A system in which all data is located on one computer such as a server or mainframe."
+    },
+    {
+     "term": "Distributed database system",
+     "definition": "A system in which data is divided across several computers connected by a network."
+    },
+    {
+     "term": "Bottleneck",
+     "definition": "A point of congestion where all requests must pass through one limited resource, slowing the system."
+    },
+    {
+     "term": "In-memory database",
+     "definition": "A database that holds all data in main memory for faster performance than disk-based storage."
+    },
+    {
+     "term": "Disk-based database",
+     "definition": "A database whose data is stored on conventional hard drives and read into memory as needed."
+    }
+   ]
+  },
+  {
+   "title": "The Relational Model, Keys and Normalisation",
+   "explanation": "The **relational model** represents data as **relations** (tables) made of **tuples** (rows) and **attributes** (columns). Each table has a **primary key**, an attribute or set of attributes that uniquely identifies each row, and may have **foreign keys**, attributes that refer to the primary key of another table and so enforce **referential integrity**. A **candidate key** is any minimal set of attributes that could serve as primary key; the designer chooses one as primary and the rest become alternate keys.\n\n**Normalisation** is the step-by-step process of structuring tables to reduce redundancy and avoid update anomalies. First normal form (1NF) requires atomic values and no repeating groups. Second normal form (2NF) requires 1NF plus no **partial dependency**, that is, no non-key attribute dependent on only part of a composite key. Third normal form (3NF) requires 2NF plus no **transitive dependency**, that is, no non-key attribute dependent on another non-key attribute. Higher forms exist, but 3NF is the usual practical target.\n\nThe argument for normalisation is that redundancy causes **insertion**, **update** and **deletion anomalies**: the same fact stored in many rows must be changed in many places, and deleting one row may destroy the only copy of a fact. The argument against over-normalising is that highly normalised schemas need many joins, which can slow read-heavy reports; designers sometimes **denormalise** deliberately for performance.\n\nExample: a Nigerian secondary school records results in one table (StudentID, StudentName, Subject, Teacher, TeacherPhone). TeacherPhone depends on Teacher, not on the whole key, so the table is not in 3NF. Splitting into Student, Subject, Teacher and Result tables removes the anomaly where changing a teacher's phone number means editing every result row.",
+   "workedExample": "Table: (StudentID, Subject, Teacher, TeacherPhone) with key (StudentID, Subject). Step 1: check 1NF, values are atomic, so it passes. Step 2: check 2NF. Teacher depends on Subject only, not on StudentID plus Subject, so there is a partial dependency; split into (StudentID, Subject) and (Subject, Teacher). Step 3: check 3NF on (Subject, Teacher, TeacherPhone). TeacherPhone depends on Teacher, a non-key attribute, so there is a transitive dependency; split into (Subject, Teacher) and (Teacher, TeacherPhone). The answer: three tables in 3NF, with no redundancy of teacher phone numbers.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A table of rows and columns in the relational model."
+    },
+    {
+     "term": "Primary key",
+     "definition": "An attribute or set of attributes that uniquely identifies each row of a table."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute that refers to the primary key of another table and enforces referential integrity."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "The process of organising tables to reduce redundancy and avoid update anomalies."
+    },
+    {
+     "term": "Transitive dependency",
+     "definition": "A situation where a non-key attribute depends on another non-key attribute, violating 3NF."
+    }
+   ]
+  },
+  {
+   "title": "SQL, Transactions and Recovery",
+   "explanation": "**SQL (Structured Query Language)** is the standard language for defining, manipulating and controlling relational data. It has three broad families: **DDL** (data definition language) with CREATE, ALTER and DROP for defining tables and constraints; **DML** (data manipulation language) with SELECT, INSERT, UPDATE and DELETE for working with rows; and **DCL** (data control language) with GRANT and REVOKE for privileges. A SELECT statement is built from clauses: SELECT columns, FROM tables, WHERE row condition, GROUP BY grouping, HAVING group condition and ORDER BY sorting. **Joins** combine rows from two tables on a matching condition, and **aggregate functions** such as COUNT, SUM, AVG, MIN and MAX summarise groups.\n\nTransactions group DML statements into one logical unit and the DBMS enforces the **ACID** properties: atomicity, consistency, isolation and durability. Isolation is implemented with locking or versioning; durability is implemented with a **log** written before data changes, so that after a crash the DBMS can **roll forward** committed transactions from the log and **roll back** uncommitted ones. A **checkpoint** limits how much log must be reprocessed.\n\nRecovery matters because hardware and software failures are normal events, especially where power supply is unreliable. The DBMS must restore the database to the last consistent state without losing committed work.\n\nExample: a Nigerian payments company records every transfer in a transaction log. If the server loses power after debiting a sender but before crediting a receiver, restart recovery reads the log, finds the uncommitted transaction and rolls it back, so no money disappears.",
+   "workedExample": "Query: list each department with more than three staff and its average salary. Step 1: SELECT Department, AVG(Salary) FROM Employee. Step 2: add GROUP BY Department so averages are computed per department. Step 3: add HAVING COUNT(*) > 3 to keep only large departments, because WHERE cannot filter on an aggregate. Step 4: add ORDER BY Department for readable output. The answer: SELECT Department, AVG(Salary) FROM Employee GROUP BY Department HAVING COUNT(*) > 3 ORDER BY Department;",
+   "keyTerms": [
+    {
+     "term": "SQL",
+     "definition": "The standard language for defining, querying and controlling relational databases."
+    },
+    {
+     "term": "DDL",
+     "definition": "The SQL subset with CREATE, ALTER and DROP used to define database structures."
+    },
+    {
+     "term": "Join",
+     "definition": "An SQL operation that combines rows from two or more tables on a matching condition."
+    },
+    {
+     "term": "Rollback",
+     "definition": "Undoing the changes of an uncommitted transaction during recovery."
+    },
+    {
+     "term": "Checkpoint",
+     "definition": "A point at which the DBMS records that data up to then is safely on disk, limiting recovery work."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which property of the ACID paradigm guarantees that a transfer either completes fully or not at all?",
+   "options": [
+    "Atomicity",
+    "Durability",
+    "Isolation",
+    "Consistency"
+   ],
+   "answer": 0,
+   "why": "Atomicity means all changes in a transaction take place or none do, which is exactly the all-or-nothing rule for a transfer."
+  },
+  {
+   "q": "A small business installs Microsoft Access on a single desktop for one accountant. This is best described as:",
+   "options": [
+    "An n-tier database system",
+    "A client-server database system",
+    "A single-user database system",
+    "A distributed database system"
+   ],
+   "answer": 2,
+   "why": "Access on one desktop used by one person at a time fits the definition of a single-user, personal database system."
+  },
+  {
+   "q": "In a client-server database system, the database server is referred to as the:",
+   "options": [
+    "Front end",
+    "Middle tier",
+    "Back end",
+    "Middleware"
+   ],
+   "answer": 2,
+   "why": "The client is the front end and the database server holding the resources is the back end."
+  },
+  {
+   "q": "What is the main advantage of an n-tier database system over a simple two-tier client-server system?",
+   "options": [
+    "It guarantees that no user ever waits for a lock",
+    "It removes the need for a database server",
+    "The middle tier provides abstraction so the back end can change without modifying the front end",
+    "It stores all data in main memory"
+   ],
+   "answer": 2,
+   "why": "The middle tier separates presentation from data and logic, so changes on one side need not force changes on the other."
+  },
+  {
+   "q": "A company keeps all its data on one mainframe. Which disadvantage is most directly associated with this design?",
+   "options": [
+    "Data is duplicated across many sites",
+    "The system cannot enforce ACID properties",
+    "Indexes cannot be built on the data",
+    "A bottleneck may occur and a single failure can stop all users"
+   ],
+   "answer": 3,
+   "why": "Centralisation concentrates load and risk on one machine, creating congestion and a single point of failure."
+  },
+  {
+   "q": "Which statement about in-memory databases is correct?",
+   "options": [
+    "They hold all data in main memory and give faster performance than disk-based systems",
+    "They store data only on conventional hard drives",
+    "They cannot support transactions",
+    "They are always distributed across a network"
+   ],
+   "answer": 0,
+   "why": "In-memory systems keep all data in main memory, avoiding disk input/output delay and so performing faster."
+  },
+  {
+   "q": "Which SQL clause filters groups after aggregation?",
+   "options": [
+    "ORDER BY",
+    "HAVING",
+    "FROM",
+    "WHERE"
+   ],
+   "answer": 1,
+   "why": "WHERE filters rows before grouping, while HAVING filters the aggregated groups produced by GROUP BY."
+  },
+  {
+   "q": "After a power failure, the DBMS uses its log to undo a transaction that had not committed. This process is called:",
+   "options": [
+    "Checkpointing",
+    "Rollback",
+    "Roll forward",
+    "Normalisation"
+   ],
+   "answer": 1,
+   "why": "Rollback removes the effects of uncommitted transactions, whereas roll forward reapplies committed ones."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between a single-user and a multiuser database system, and state one mechanism multiuser systems use to avoid conflicts.",
+   "modelAnswer": "A single-user database system is located on one computer and is designed for one user at a time, so other users must wait; it is typically used for personal use or small businesses, as with Microsoft Access or OpenOffice Base. A multiuser database system is accessed through a network so that more than one person can read and change data concurrently, and it is used by larger organisations. To prevent conflicts when users write at the same time, multiuser systems use locks on the data being changed.",
+   "why": "The marker looks for the one-user-versus-network distinction, a mention of waiting in single-user systems, and a named concurrency mechanism such as locking."
+  },
+  {
+   "q": "Describe the ACID properties and explain why they matter in a banking application.",
+   "modelAnswer": "Atomicity means all changes in a transaction take place or none; consistency means the database moves from one valid state to another; isolation means concurrent transactions do not affect each other; durability means committed changes survive a crash. In banking, a transfer must never leave one account debited and the other not credited, concurrent withdrawals must not both spend the same balance, and a committed deposit must survive a power failure.",
+   "why": "The marker wants all four properties correctly defined and each linked to a concrete banking consequence, not just listed."
+  },
+  {
+   "q": "Give one advantage and one disadvantage of a distributed database system compared with a centralized one.",
+   "modelAnswer": "An advantage of a distributed database system is that the database can be accessed from any computer on the network even if not all information is on one computer, and the data is not all lost if one site fails. A disadvantage is the added complexity of dividing and coordinating data across sites, including keeping copies consistent. A centralized system avoids that complexity but risks a bottleneck and a single point of failure.",
+   "why": "The marker looks for a correct advantage and disadvantage of distribution and a fair comparison with centralisation, ideally naming consistency or single-point-of-failure issues."
+  }
+ ],
+ "examTips": [
+  "Memorise the ACID definitions word for word and practise attaching each one to a short scenario; questions often ask you to identify which property a situation violates.",
+  "Learn the architecture vocabulary as paired opposites (front end/back end, single-user/multiuser, centralized/distributed, disk-based/in-memory) because comparison questions reward precise use of these terms.",
+  "When asked to normalise a table, show each step explicitly: state the key, test 1NF, 2NF and 3NF in turn, name the dependency that fails, and write the resulting tables; marks are for the reasoning, not just the final schema.",
+  "For SQL questions, write the clauses in the fixed order SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, and remember that WHERE cannot test an aggregate.",
+  "In longer answers, define the term first, then explain how it works, then give a concrete example; examiners deduct marks for answers that only list advantages without explaining them."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business: 4: Data and Databases",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business/01%3A_What_Is_an_Information_System/04%3A_Data_and_Databases",
+   "kind": "chapter",
+   "by": "LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems: Database",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Database",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business (LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

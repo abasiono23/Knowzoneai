@@ -2,99 +2,273 @@
  "code": "MMT-001",
  "school": "ignou-in",
  "title": "Programme and Data Structure",
- "summary": "This course introduces the C programming language and the basic data structures used to organise data in memory, starting from first principles and building toward practical problem solving. It matters because C gives a clear, close-to-the-machine view of how programs actually work, and the structures covered (arrays, linked lists, stacks, queues, trees) underpin almost every later computing or mathematical modelling course. The emphasis is on writing and testing real programs rather than on becoming a professional C developer.",
- "keyTopics": [
+ "summary": "This course introduces the C programming language and fundamental data structures, specifically tailored for mathematicians who need to implement algorithms for research rather than professional software engineering. It emphasizes practical application through laboratory work, covering memory management, control structures, and the implementation of linear and non-linear data structures like arrays, linked lists, and trees.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Getting Started with C: Structure, Compilation and Basic Input/Output",
-   "notes": "A C program is a collection of functions, one of which is `main`, where execution begins. Every program passes through **preprocessing** (handling lines starting with `#`, such as `#include <stdio.h>`), **compilation** (translating source into object code), and **linking** (joining object code with library code to produce an executable).\n\nKey ideas at this level:\n\n- **Header files** declare library functions; `stdio.h` provides `printf` and `scanf`.\n- **Statements** end with a semicolon; **blocks** are enclosed in braces `{ }`.\n- `printf` writes formatted output; `scanf` reads input using format specifiers such as `%d` for int and `%f` for float.\n- **Comments** `/* ... */` and `// ...` are ignored by the compiler.\n\nExample: a program that reads a student's score and prints it.\n\n```c\n#include <stdio.h>\nint main(void) {\n    int score;\n    printf(\"Enter score: \");\n    scanf(\"%d\", &score);\n    printf(\"Score is %d\\n\", score);\n    return 0;\n}\n```\n\nThe `&` before `score` passes the **address** of the variable so `scanf` can store into it. Forgetting it is a classic beginner error. `return 0;` signals successful termination to the operating system."
+   "title": "C Programming Fundamentals and Data Types",
+   "explanation": "C is a procedural programming language that serves as the foundation for understanding how computers process data. Unlike higher-level languages that hide memory details, C requires the programmer to manage data types and memory explicitly. This is crucial for mathematicians implementing numerical algorithms where precision and memory usage are critical. The basic building blocks of any C program are **data types**, which define the kind of data a variable can hold. Common primitive types include `int` for integers, `float` and `double` for real numbers, and `char` for characters. In C, a **string** is not a distinct primitive type but is represented as an array of characters terminated by a null character (`\\0`). Understanding the size and range of these types is essential to prevent overflow errors in calculations. For instance, when calculating large factorials or Fibonacci sequences, using an `int` might cause overflow, whereas a `long long` or `double` might be more appropriate depending on the required precision.\n\nVariables must be declared before use, specifying their type and name. Initialization assigns an initial value. C is strictly typed, meaning operations between incompatible types (like adding a character to an integer) require explicit casting or result in unexpected behavior. This strictness helps catch errors at compile time but requires careful planning. For a mathematician, this means defining the domain of your variables clearly. If you are simulating population growth in Lagos, you might use `double` for fractional growth rates but `int` for the actual number of people, ensuring you cast appropriately when mixing them.\n\nControl structures dictate the flow of execution. **Conditional statements** (`if`, `else`, `switch`) allow the program to make decisions based on logical conditions. **Loops** (`for`, `while`, `do-while`) enable repetition, which is fundamental for iterating through data sets or performing iterative numerical methods. A common mistake for beginners is confusing the assignment operator (`=`) with the equality operator (`==`) in conditions. Additionally, understanding operator precedence is vital; multiplication is performed before addition, and parentheses should be used liberally to clarify intent. These fundamentals form the syntax upon which all data structures are built.",
+   "keyTerms": [
+    {
+     "term": "Primitive Type",
+     "definition": "A basic data type provided by the language, such as int, char, or float, which represents single values."
+    },
+    {
+     "term": "String",
+     "definition": "In C, a sequence of characters stored in a char array, terminated by a null character."
+    },
+    {
+     "term": "Control Structure",
+     "definition": "A programming construct that directs the flow of execution, including conditionals and loops."
+    }
+   ]
   },
   {
-   "title": "Programming Fundamentals: Data Types, Operators and Control Flow",
-   "notes": "C is a **statically typed** language: every variable has a declared type. The basic types are `int` (whole numbers), `float` and `double` (real numbers), and `char` (single characters). **Variables** are named memory locations; **constants** cannot change. Declare before use.\n\n**Operators** include arithmetic (`+ - * / %`), relational (`< <= > >= == !=`), logical (`&& || !`), and assignment (`=`). Note that `%` works only on integers, and integer division truncates: `7 / 2` gives `3`.\n\n**Control flow** decides which statements run:\n\n- **Selection**: `if`, `if ... else`, and `switch` for multi-way branching on integer or character values.\n- **Iteration**: `while` (test first), `do ... while` (test after, runs at least once), and `for` (initialise, test, update in one line).\n- **Jump**: `break` leaves a loop early; `continue` skips to the next iteration.\n\nExample: summing the first n natural numbers.\n\n```c\nint sum = 0;\nfor (int i = 1; i <= n; i++) sum += i;\n```\n\nA common trap is using `=` (assignment) where `==` (comparison) is meant, which silently changes values instead of testing them. Always test loop conditions carefully to avoid infinite loops."
+   "title": "Memory Management and Pointers",
+   "explanation": "Pointers are variables that store memory addresses rather than data values. They are the most powerful and challenging feature of C, allowing for dynamic memory allocation and efficient data structure implementation. In C, every variable has a memory address, accessible using the address-of operator (`&`). A pointer holds this address. Dereferencing a pointer using the `*` operator accesses the value stored at that address. For example, if `int x = 10;` and `int *p = &x;`, then `*p` is 10. Pointers are essential for passing large structures to functions without copying them, saving time and memory.\n\n**Dynamic memory allocation** is performed using `malloc` (memory allocation) and `calloc` (contiguous allocation). These functions request memory from the heap at runtime. The size is specified in bytes, often calculated using `sizeof(type)`. Crucially, C does not have a **garbage collector**. The programmer is responsible for freeing memory using `free()` when it is no longer needed. Failing to do so results in a **memory leak**, where memory is consumed but never released, eventually crashing the program. Conversely, freeing memory twice or accessing freed memory leads to undefined behavior and crashes. This responsibility is a key distinction from languages like Java or Python.\n\nWhen dealing with complex data structures like linked lists or trees, memory management becomes recursive. As noted in standard practices, `free()` is not intelligent or recursive. If you have a structure that contains pointers to other dynamically allocated structures, calling `free()` on the top-level pointer will not free the nested allocations. You must manually traverse the structure and free each node individually. For instance, in a binary tree, you must recursively free the left and right children before freeing the current node. This manual management requires rigorous discipline to ensure every `malloc` has a corresponding `free`.",
+   "workedExample": "Problem: A student writes a function to create a node for a linked list but forgets to free it. \n\nCode: `struct Node *n = malloc(sizeof(struct Node)); n->data = 5; // ... use n ... // Program ends without free(n);`\n\nSolution: This code causes a memory leak. The memory allocated for `n` is not returned to the system. \n\nStep 1: Identify that `malloc` was used. \nStep 2: Check if `free(n)` is called before the program exits or the pointer is lost. \nStep 3: It is not. \nAnswer: The program leaks memory. The fix is to add `free(n);` after the last use of `n`.",
+   "keyTerms": [
+    {
+     "term": "Pointer",
+     "definition": "A variable that stores the memory address of another variable."
+    },
+    {
+     "term": "Dynamic Allocation",
+     "definition": "Requesting memory from the heap at runtime using functions like malloc or calloc."
+    },
+    {
+     "term": "Memory Leak",
+     "definition": "A bug where allocated memory is not freed, causing the program to consume increasing amounts of memory."
+    }
+   ]
   },
   {
-   "title": "Functions, Arrays and Strings",
-   "notes": "**Functions** break a program into reusable pieces. A function has a **return type**, a **name**, and a **parameter list**; it is declared by a **prototype** before use and defined once. Parameters in C are passed **by value**: the function receives a copy, so changes do not affect the caller's variable unless you pass an address (a pointer).\n\n**Arrays** store many values of one type under one name, indexed from 0 to size-1. `int marks[5];` creates five integers. Accessing `marks[5]` is out of bounds and undefined behaviour. Arrays are useful for tabulating data, e.g. the monthly rainfall figures for a station in Kano.\n\n**Strings** in C are arrays of `char` ending with the **null character** `'\\0'`. Library functions in `string.h` such as `strlen`, `strcpy` and `strcmp` operate on them. Because the terminator occupies a slot, a string of n characters needs an array of at least n+1.\n\nExample: computing the average of an array.\n\n```c\ndouble average(int a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return (double)s / n;\n}\n```\n\nThe cast `(double)` prevents integer division from losing the fractional part."
+   "title": "Arrays and Strings",
+   "explanation": "Arrays are the simplest data structure, representing a contiguous block of memory holding elements of the same type. In C, arrays are zero-indexed, meaning the first element is at index 0. The size of an array must be known at compile time if declared statically, or dynamically allocated if its size is determined at runtime. Arrays provide constant-time access to elements via index calculation, making them efficient for mathematical operations like matrix multiplication. However, inserting or deleting elements in the middle of an array is expensive because it requires shifting all subsequent elements.\n\n**Strings** in C are implemented as arrays of characters. Unlike high-level languages, C strings do not store their length. Instead, they rely on a sentinel value, the null character (`\\0`), to mark the end of the string. This design choice means that string manipulation functions (like `strcpy`, `strlen`, `strcmp`) must iterate through the array until they find the null terminator. If the terminator is missing, these functions will read past the end of the array, causing buffer overflows and security vulnerabilities. For example, if a student reads a name into a buffer of size 10 but the name is 15 characters long, the `scanf` or `strcpy` function will overwrite adjacent memory.\n\nHandling strings requires careful attention to buffer sizes. Always ensure the destination buffer is large enough to hold the source string plus the null terminator. When processing text data, such as parsing student records from a file, one must validate input lengths. A common practice is to use `strncpy` instead of `strcpy` to limit the number of characters copied, but one must manually add the null terminator if the source was longer than the limit. Understanding the underlying array nature of strings helps in debugging issues where text appears garbled or programs crash unexpectedly.",
+   "keyTerms": [
+    {
+     "term": "Array",
+     "definition": "A collection of elements of the same type stored in contiguous memory locations."
+    },
+    {
+     "term": "Null Terminator",
+     "definition": "A special character (\\0) used to mark the end of a string in C."
+    },
+    {
+     "term": "Buffer Overflow",
+     "definition": "A condition where data is written beyond the boundaries of an allocated memory buffer."
+    }
+   ]
   },
   {
-   "title": "Pointers, Structures and Dynamic Memory",
-   "notes": "A **pointer** is a variable holding a memory address. `int *p;` declares a pointer to int; `p = &x;` stores the address of x, and `*p` accesses the value pointed to (**dereferencing**). Pointers let functions modify caller variables and let programs build linked structures.\n\n**Dynamic memory** is requested at run time with `malloc` (and `calloc`) and released with `free`. This allows arrays whose size is known only while the program runs, e.g. reading an unknown number of records. Failing to `free` causes a **memory leak**; using memory after freeing it is undefined behaviour.\n\nA **structure** groups related items of different types:\n\n```c\nstruct Student { char name[30]; int age; float score; };\nstruct Student s1;\ns1.age = 20;\n```\n\nStructures can be combined with pointers (`s1ptr->age`) to build records and nodes. This combination — a structure containing a pointer to another structure of the same type — is exactly what makes linked lists and trees possible, and it is the bridge from plain programming to data structures."
+   "title": "Structures and Unions",
+   "explanation": "**Structures** (`struct`) allow grouping of different data types under a single name, creating a composite data type. This is essential for modeling real-world entities, such as a student record containing an ID (int), name (char array), and GPA (float). Structures provide a way to organize related data, improving code readability and maintainability. Accessing members of a structure is done using the dot operator (`.`) for direct access or the arrow operator (`->`) when accessing through a pointer. For example, if `student` is a pointer to a struct, `student->gpa` accesses the GPA field.\n\nStructures can also contain pointers to other structures, enabling the creation of complex data structures like linked lists and trees. A **self-referential structure** is a structure that contains a pointer to a structure of the same type. This is the basis for linked lists, where each node points to the next node. For instance, a node in a singly linked list might have an `int data` and a `struct Node *next`. This allows dynamic growth of the data structure, unlike arrays which have fixed sizes.\n\n**Unions** are similar to structures but share the same memory location for all members. Only one member can hold a value at any given time. Unions are useful for saving memory when you know that only one field will be used at a time, such as in a variant record. However, they require careful management to avoid reading from an inactive member, which yields undefined results. In mathematical applications, unions can be used to interpret the same bits as different types, though this is advanced and risky. For most university-level data structure tasks, structures are the primary tool for creating nodes and records.",
+   "workedExample": "Problem: Define a structure for a 2D point and a function to calculate distance. \n\nSolution: \nStep 1: Define `struct Point { double x; double y; };`. \nStep 2: Create a function `double dist(struct Point a, struct Point b)`. \nStep 3: Calculate `dx = a.x - b.x` and `dy = a.y - b.y`. \nStep 4: Return `sqrt(dx*dx + dy*dy)`. \nAnswer: This structure groups coordinates, making the distance function clean and reusable.",
+   "keyTerms": [
+    {
+     "term": "Structure",
+     "definition": "A user-defined data type that groups variables of different types under a single name."
+    },
+    {
+     "term": "Self-Referential Structure",
+     "definition": "A structure that contains a pointer to a structure of the same type, used for linked data structures."
+    },
+    {
+     "term": "Union",
+     "definition": "A data type where all members share the same memory location, allowing only one member to be active at a time."
+    }
+   ]
   },
   {
-   "title": "Data Structures in C: Lists, Stacks, Queues and Trees",
-   "notes": "A **data structure** is a way of organising data so that operations such as insert, delete and search are efficient. The core structures at this level:\n\n- **Linear array**: contiguous storage, fast access by index (O(1)), but insertion and deletion in the middle cost O(n) because elements shift.\n- **Linked list**: nodes connected by pointers. Insertion and deletion at a known position cost O(1), but search is O(n) and extra memory is needed for pointers. A **singly linked list** has one link per node; a **doubly linked list** has two.\n- **Stack**: Last-In-First-Out (LIFO). Operations `push` and `pop` act at one end, the top. Useful for reversing data and for tracking nested calls.\n- **Queue**: First-In-First-Out (FIFO). `enqueue` at the rear, `dequeue` at the front — like a queue at a bank in Lagos.\n- **Binary tree**: each node has at most two children. In a **binary search tree**, smaller keys go left and larger go right, giving search of O(log n) when the tree is balanced.\n\nChoosing the right structure matters: a queue models fair service order, a stack models undo or recursion, and a search tree speeds up lookup compared with scanning a list. Practical lab work involves implementing these with arrays and pointers and testing them on small data sets."
+   "title": "Linked Lists and Dynamic Data Structures",
+   "explanation": "Linked lists are linear data structures where elements are stored in nodes, and each node points to the next. Unlike arrays, linked lists do not require contiguous memory, allowing them to grow and shrink dynamically. This makes them ideal for applications where the number of elements is unknown or changes frequently, such as managing a queue of tasks in an operating system. There are several types: singly linked lists (one pointer), doubly linked lists (two pointers, forward and backward), and circular linked lists. \n\nThe primary advantage of linked lists is efficient insertion and deletion. To insert a node at the beginning, you only need to update a few pointers, regardless of the list size. In contrast, inserting at the beginning of an array requires shifting all existing elements. However, accessing an element by index in a linked list is O(n), as you must traverse from the head. This trade-off between access time and modification time is critical in choosing the right data structure.\n\nImplementing linked lists in C requires careful pointer manipulation. Common operations include `insert`, `delete`, and `search`. When deleting a node, you must update the `next` pointer of the previous node to skip the deleted node. If you forget to update this pointer, the list becomes broken. Additionally, you must `free()` the memory of the deleted node to prevent leaks. A common error is losing the head pointer during traversal, making the rest of the list inaccessible. Always keep a copy of the head if you need to return to the start. For a mathematician implementing sparse matrices, linked lists can efficiently store only non-zero elements, saving significant memory compared to dense arrays.",
+   "workedExample": "Problem: Insert a new node with value 5 at the head of a singly linked list. \n\nSolution: \nStep 1: Allocate memory for the new node: `Node *newNode = malloc(sizeof(Node));`. \nStep 2: Set data: `newNode->data = 5;`. \nStep 3: Set next pointer: `newNode->next = head;`. \nStep 4: Update head: `head = newNode;`. \nAnswer: The new node is now at the front, pointing to the old first node.",
+   "keyTerms": [
+    {
+     "term": "Linked List",
+     "definition": "A linear data structure where each element is a separate object containing data and a pointer to the next element."
+    },
+    {
+     "term": "Head",
+     "definition": "A pointer to the first node in a linked list."
+    },
+    {
+     "term": "Node",
+     "definition": "A single element in a linked list, containing data and a pointer to the next node."
+    }
+   ]
+  },
+  {
+   "title": "Trees and Recursion",
+   "explanation": "Trees are hierarchical data structures consisting of nodes connected by edges. A **Binary Search Tree (BST)** is a common type where each node has at most two children, and for any node, all values in the left subtree are smaller, and all values in the right subtree are larger. This property allows for efficient searching, insertion, and deletion, typically in O(log n) time for balanced trees. Trees are fundamental in computer science for organizing data and implementing algorithms like sorting and searching.\n\n**Recursion** is a natural way to process trees. A recursive function calls itself with a smaller subset of the problem until a base case is reached. For trees, the base case is usually a null node. To traverse a tree, you visit the current node and recursively traverse the left and right subtrees. Common traversals include pre-order (root, left, right), in-order (left, root, right), and post-order (left, right, root). In-order traversal of a BST yields sorted values.\n\nMemory management in trees is complex. As highlighted in standard practices, `free()` is not recursive. If you allocate a tree node by node, you cannot simply free the root to delete the entire tree. You must write a recursive function that frees the left subtree, then the right subtree, and finally the current node. Failing to do this leaves the child nodes allocated, causing memory leaks. This recursive freeing pattern is a critical skill for C programmers. For a mathematician, trees can represent expression parsing or decision processes, where recursion simplifies the logic of evaluating complex nested structures.",
+   "workedExample": "Problem: Write a recursive function to free a BST. \n\nSolution: \nStep 1: Check if node is NULL. If so, return. \nStep 2: Recursively call free on left child. \nStep 3: Recursively call free on right child. \nStep 4: Call free on the current node. \nAnswer: This ensures all nodes are deallocated in post-order, preventing leaks.",
+   "keyTerms": [
+    {
+     "term": "Binary Search Tree",
+     "definition": "A tree data structure where the left child is smaller than the parent and the right child is larger."
+    },
+    {
+     "term": "Recursion",
+     "definition": "A method where a function calls itself to solve a smaller instance of the same problem."
+    },
+    {
+     "term": "Traversal",
+     "definition": "The process of visiting all nodes in a tree in a specific order."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which line correctly reads an integer into the variable n using scanf?",
+   "q": "What is the primary reason C programmers must manually manage memory?",
    "options": [
-    "scanf(\"%d\", &n);",
-    "scanf(\"%d\", n);",
-    "scanf(\"%f\", &n);",
-    "scanf(\"&d\", n);"
-   ],
-   "answer": 0,
-   "why": "scanf needs the address of the variable to store the value, written with the & operator, and %d is the correct specifier for an int."
-  },
-  {
-   "q": "In C, what is the value of 7 / 2 when both operands are int?",
-   "options": [
-    "4",
-    "2",
-    "3.5",
-    "3"
-   ],
-   "answer": 3,
-   "why": "Integer division truncates the fractional part, so seven divided by two yields three; a cast to double would be needed for 3.5."
-  },
-  {
-   "q": "A function receives an int parameter by value. What happens if it changes that parameter inside the function?",
-   "options": [
-    "The caller's variable changes because they share memory",
-    "The change is stored in a global variable",
-    "The program fails to compile",
-    "The caller's variable is unchanged because the function works on a copy"
-   ],
-   "answer": 3,
-   "why": "Passing by value copies the argument into the parameter, so assignments inside the function affect only the local copy."
-  },
-  {
-   "q": "Which data structure gives Last-In-First-Out behaviour?",
-   "options": [
-    "Binary search tree",
-    "Stack",
-    "Singly linked list used as a list",
-    "Queue"
+    "C is an object-oriented language.",
+    "C does not have a garbage collector.",
+    "C uses static typing exclusively.",
+    "C does not support pointers."
    ],
    "answer": 1,
-   "why": "A stack pushes and pops at the same end, so the most recently added item is removed first, which is LIFO."
+   "why": "C lacks automatic garbage collection, so the programmer must explicitly allocate and free memory to avoid leaks or crashes."
   },
   {
-   "q": "What is the main advantage of a linked list over an array for inserting an element at a known position?",
+   "q": "In C, how are strings typically represented?",
    "options": [
-    "It automatically sorts the data",
-    "It always uses less memory",
-    "It gives faster access by index",
-    "It allows O(1) insertion without shifting other elements"
+    "As an array of characters terminated by a null character.",
+    "As a fixed-size integer array.",
+    "As a dedicated String object class.",
+    "As a linked list of characters."
    ],
-   "answer": 3,
-   "why": "Insertion in a linked list only rewires pointers, whereas an array must shift elements, costing time proportional to the number of items."
+   "answer": 0,
+   "why": "C does not have a built-in string type; strings are char arrays ending with a null terminator (\\0)."
   },
   {
-   "q": "Why must a C string of n characters be stored in an array of at least n+1 chars?",
+   "q": "What happens if you call free() on a pointer to a struct that contains other malloc'd pointers?",
    "options": [
-    "Because characters are stored as two bytes each",
-    "Because arrays always reserve one extra element for safety",
-    "Because the null character '\\0' marking the end needs one slot",
-    "Because strlen adds a terminator when called"
+    "All nested pointers are automatically freed.",
+    "The compiler throws an error.",
+    "Only the top-level struct is freed, causing memory leaks for nested data.",
+    "The program crashes immediately."
    ],
    "answer": 2,
-   "why": "C strings are terminated by the null character, which occupies a position, so the array needs one more slot than the visible characters."
+   "why": "free() is not recursive; it only frees the memory pointed to by the argument, leaving nested allocations leaked."
+  },
+  {
+   "q": "Which data structure allows O(1) insertion at the beginning?",
+   "options": [
+    "Hash Table",
+    "Singly Linked List",
+    "Binary Search Tree",
+    "Array"
+   ],
+   "answer": 1,
+   "why": "Inserting at the head of a linked list only requires updating a few pointers, whereas arrays require shifting elements."
+  },
+  {
+   "q": "What is the base case in a recursive tree traversal function?",
+   "options": [
+    "When the tree is empty.",
+    "When the current node is NULL.",
+    "When the value is zero.",
+    "When the current node has no children."
+   ],
+   "answer": 1,
+   "why": "Recursion stops when it reaches a null pointer, indicating the end of a branch in the tree."
+  },
+  {
+   "q": "Why are unions used in C?",
+   "options": [
+    "To create complex inheritance hierarchies.",
+    "To store multiple values simultaneously.",
+    "To save memory when only one field is needed at a time.",
+    "To enforce type safety."
+   ],
+   "answer": 2,
+   "why": "Unions share memory among members, allowing different types to be stored in the same location, saving space."
+  },
+  {
+   "q": "What is a common error when using scanf to read strings?",
+   "options": [
+    "Type mismatch between int and char.",
+    "Memory leak if the string is not freed.",
+    "Buffer overflow if the input exceeds the array size.",
+    "Infinite loop if the input is empty."
+   ],
+   "answer": 2,
+   "why": "scanf does not check bounds, so long inputs can overwrite adjacent memory, causing buffer overflows."
+  },
+  {
+   "q": "In a Binary Search Tree, where is a value smaller than the root located?",
+   "options": [
+    "In the left subtree.",
+    "In the right subtree.",
+    "At the root.",
+    "It cannot be inserted."
+   ],
+   "answer": 0,
+   "why": "By definition, BSTs place smaller values in the left subtree and larger values in the right subtree."
+  },
+  {
+   "q": "What does the arrow operator (->) do in C?",
+   "options": [
+    "Frees a structure.",
+    "Allocates memory for a structure.",
+    "Accesses a member of a structure via a pointer.",
+    "Compares two pointers."
+   ],
+   "answer": 2,
+   "why": "The arrow operator is shorthand for dereferencing a pointer and accessing a member (e.g., p->member)."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why free() is not sufficient to deallocate a linked list and describe the correct method.",
+   "modelAnswer": "free() only deallocates the memory of the node passed to it. Since linked list nodes are connected via pointers, freeing the head does not free the subsequent nodes, leading to memory leaks. The correct method is to traverse the list, saving the next pointer, freeing the current node, and moving to the next until the list is empty.",
+   "why": "The answer must identify that free() is non-recursive and describe the iterative or recursive traversal required to free all nodes."
+  },
+  {
+   "q": "Compare arrays and linked lists in terms of memory allocation and access time.",
+   "modelAnswer": "Arrays use contiguous memory and allow O(1) random access but require fixed size or reallocation for growth. Linked lists use dynamic memory, allowing flexible size, but require O(n) time to access elements by index due to sequential traversal. Arrays are better for frequent access; linked lists are better for frequent insertions/deletions.",
+   "why": "The answer should contrast contiguous vs. dynamic memory and O(1) vs. O(n) access times, highlighting the trade-offs."
+  },
+  {
+   "q": "Why is it important for a mathematician writing C code to understand data types like float vs. double?",
+   "modelAnswer": "Mathematical simulations often require high precision. Using float (32-bit) instead of double (64-bit) can lead to significant rounding errors in iterative calculations or large datasets. Understanding type limits prevents overflow and ensures numerical stability in research algorithms.",
+   "why": "The answer should link data type precision to the accuracy of mathematical computations, a key concern for the course's target audience."
+  }
+ ],
+ "examTips": [
+  "Always check for NULL pointers before dereferencing them in linked list or tree operations to prevent segmentation faults.",
+  "When writing recursive functions for trees, clearly define the base case (usually NULL) and ensure the recursive calls move towards the base case.",
+  "Remember that strings in C are arrays; always account for the null terminator when calculating buffer sizes.",
+  "In memory management questions, explicitly state that every malloc must have a corresponding free, and explain how to handle nested allocations.",
+  "For data structure comparisons, focus on time complexity (Big O) for insertion, deletion, and access, as this is a common exam theme."
+ ],
+ "readings": [
+  {
+   "title": "C programming: Memory management",
+   "url": "https://en.wikibooks.org/wiki/C_programming/Memory_management",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Python Lecture 22: Reading and Saving Data Files",
+   "url": "https://www.youtube.com/watch?v=SMXV3gAhD8M",
+   "kind": "video",
+   "by": "LearnChemE"
+  }
+ ],
+ "sources": [
+  {
+   "title": "C programming (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/C_Programming",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

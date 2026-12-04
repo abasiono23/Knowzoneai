@@ -1,0 +1,313 @@
+{
+ "code": "STA4813",
+ "school": "unisa-za",
+ "title": "Generalized Linear Models",
+ "summary": "STA4813 extends ordinary linear regression to responses that are not normally distributed — counts, proportions, binary outcomes and skewed positive data — by combining an exponential-family distribution, a linear predictor and a link function, with parameters estimated by maximum likelihood. The course develops the theory of generalized linear models (exponential families, canonical links, deviance, iteratively reweighted least squares) and applies it to logistic, Poisson and related models, including diagnostics, overdispersion and interpretation of effects. These tools matter because most real African survey, health, agricultural and policy data are binary or count-valued, where OLS fails.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Why GLMs: limits of OLS and the three components",
+   "explanation": "Ordinary least squares assumes the response Y is continuous, has constant variance and is linearly related to the predictors, with normally distributed errors. Many responses break these assumptions: whether a household is poor (0/1), the number of clinic visits in a year (0, 1, 2, ...), or the proportion of a maize plot that germinated. Fitting OLS to such data gives impossible predictions (probabilities below 0 or above 1, negative counts) and wrong standard errors.\n\nA **generalized linear model** solves this by separating three components:\n\n- The **random component**: the distribution of Y, assumed to belong to an **exponential family** — Gaussian, Binomial, Poisson, Gamma, Inverse Gaussian, and others. This distribution supplies the mean-variance relationship, for example variance = mean for Poisson or variance = mean(1 − mean) for binary data.\n- The **systematic component**: the linear predictor eta = a + b1X1 + b2X2 + ... + bkXk, exactly as in regression.\n- The **link function** g(.), which connects the mean of Y to the linear predictor: g(mu) = eta. For binary data the usual link is the logit, g(p) = log(p/(1 − p)); for counts it is the log, g(mu) = log(mu).\n\nBecause the link is invertible, the model predicts mu = g-inverse(eta), which keeps predictions inside the valid range. Parameters are estimated by **maximum likelihood**, not least squares, so the fitting algorithm is iterative. The Gaussian family with the identity link reproduces ordinary regression as a special case, which is why GLMs are described as a unifying framework rather than a collection of unrelated techniques.\n\nExample: modelling whether a Nigerian household uses a formal bank account (1) or not (0) against income and education. OLS could predict a probability of 1.3; a binomial GLM with a logit link cannot leave the interval (0, 1).",
+   "workedExample": "A researcher fits a Gaussian identity-link model and a Poisson log-link model to the same count of antenatal visits per woman. For the Poisson model the fitted linear predictor for one woman is eta = 0.8. Step 1: apply the inverse link, mu = exp(0.8). Step 2: exp(0.8) is about 2.23. Step 3: interpret — the model predicts about 2.2 antenatal visits for a woman with those covariate values, and because the Poisson variance equals the mean, the implied variance is also about 2.23. The Gaussian model, by contrast, would predict 0.8 visits, which is not even a plausible count. Answer: the Poisson GLM gives a valid, positive predicted count of about 2.2.",
+   "keyTerms": [
+    {
+     "term": "Generalized linear model",
+     "definition": "A regression framework with a random component from an exponential family, a linear predictor, and a link function joining them, fitted by maximum likelihood."
+    },
+    {
+     "term": "Link function",
+     "definition": "The function g(.) that maps the expected response mu onto the linear scale, such as the logit for binary data or the log for counts."
+    },
+    {
+     "term": "Linear predictor",
+     "definition": "The systematic part eta = a + b1X1 + ... + bkXk formed from the covariates and coefficients."
+    },
+    {
+     "term": "Exponential family",
+     "definition": "A class of distributions (Gaussian, binomial, Poisson, gamma and others) whose density can be written in a standard form, giving a mean-variance relationship and a canonical link."
+    },
+    {
+     "term": "Mean-variance relationship",
+     "definition": "The rule linking the variance of Y to its mean, such as variance = mean for Poisson or variance = mean(1 − mean) for binary responses."
+    }
+   ]
+  },
+  {
+   "title": "Exponential families and canonical links",
+   "explanation": "The theory of GLMs rests on the **exponential family**. A distribution belongs to it if its probability or density can be written in the form f(y; theta) = exp[ (y*theta − b(theta))/a(phi) + c(y, phi) ], where theta is the **natural (canonical) parameter**, b(theta) is a cumulant function, phi is a dispersion parameter, and a, b, c are known functions. This compact form is not a curiosity: it delivers three results used throughout the course.\n\nFirst, the mean and variance follow from derivatives of b: mu = b'(theta) and Var(Y) = a(phi) * b''(theta). Second, the variance can always be written as Var(Y) = phi * V(mu), where V(mu) is the **variance function**. For the Gaussian, V(mu) = 1; for the Poisson, V(mu) = mu; for the binomial, V(mu) = mu(1 − mu)/n; for the gamma, V(mu) = mu squared. Third, each family has a **canonical link**, the link that equates the linear predictor with the natural parameter: identity for the Gaussian, log for the Poisson, logit for the binomial, inverse for the gamma.\n\nCanonical links are convenient because they simplify the likelihood equations and often give good behaviour, but they are not compulsory. A binomial model can use a probit or complementary log-log link; a Poisson model can use a square-root link. The choice should follow the range of the mean and the interpretation wanted, not mere convenience.\n\nThe dispersion parameter phi equals 1 for binomial and Poisson models but is estimated for Gaussian, gamma and quasi-families. Understanding this machinery explains why one algorithm can fit all GLMs and why software asks for a family and a link.\n\nExample: in a study of the number of children ever born to women in a South African district, the Poisson family with log link is natural because counts are non-negative and the variance grows with the mean.",
+   "workedExample": "Show that the Poisson distribution has variance function V(mu) = mu. Step 1: write the Poisson mass function as f(y; mu) = exp(y log mu − mu − log y!). Step 2: match to the exponential-family form, giving theta = log mu, so mu = exp(theta). Step 3: b(theta) = exp(theta), hence b'(theta) = exp(theta) = mu. Step 4: b''(theta) = exp(theta) = mu, and with a(phi) = 1 the variance is mu. Answer: Var(Y) = mu, so the Poisson variance function is V(mu) = mu and the canonical link is the log.",
+   "keyTerms": [
+    {
+     "term": "Natural parameter",
+     "definition": "The parameter theta in the exponential-family form, which the canonical link sets equal to the linear predictor."
+    },
+    {
+     "term": "Variance function",
+     "definition": "The function V(mu) in Var(Y) = phi*V(mu) that captures how variance changes with the mean for a given family."
+    },
+    {
+     "term": "Canonical link",
+     "definition": "The link that equates the linear predictor with the natural parameter, such as log for Poisson or logit for binomial."
+    },
+    {
+     "term": "Dispersion parameter",
+     "definition": "The scale parameter phi, fixed at 1 for Poisson and binomial models and estimated for Gaussian, gamma and quasi-families."
+    }
+   ]
+  },
+  {
+   "title": "Maximum likelihood and iteratively reweighted least squares",
+   "explanation": "GLMs are fitted by **maximum likelihood estimation (MLE)**. The likelihood function expresses the probability of the observed data as a function of the unknown coefficients; MLE asks which coefficient values make the observed sample most likely. Because observations are independent, the likelihood is the product of each observation's contribution, and we maximise its logarithm, the **log-likelihood**, since the log turns products into sums and is easier to differentiate.\n\nStep 1: write the log-likelihood in terms of the linear predictor and the link. Step 2: differentiate it with respect to each coefficient and set the derivatives to zero, giving the **score equations**. Step 3: these equations are nonlinear in the coefficients, so they cannot be solved directly; instead they are solved by an iterative scheme. For canonical links the score equations simplify to the neat condition that the observed and fitted totals of the sufficient statistic agree.\n\nThe standard algorithm is **iteratively reweighted least squares (IRLS)**. At each iteration a working response is formed from the current fitted values, and a weighted least-squares regression is run with weights that depend on the variance function and the link derivative. The new coefficients update the fitted values, and the process repeats until the change in the log-likelihood or in the coefficients is negligible. IRLS usually converges in a handful of iterations and is what software such as R's glm() implements.\n\nStandard errors come from the inverse of the **Fisher information matrix**, the matrix of expected second derivatives, evaluated at the final estimates. Wald tests and likelihood-ratio tests then compare coefficients or nested models. Two cautions: separation in logistic models can push coefficients to infinity, and poor starting values or non-canonical links can slow convergence.\n\nExample: fitting a logistic model to whether smallholder farmers in Kenya adopt hybrid seed, with income and extension contact as predictors, is done by IRLS, and the reported z-values come from the information matrix.",
+   "workedExample": "A logistic model has one predictor and estimated coefficient b = 0.70 with standard error 0.25. Step 1: the Wald statistic is z = b/se = 0.70/0.25 = 2.80. Step 2: compare with a standard normal; 2.80 exceeds 1.96, so the coefficient is significant at the 5% level. Step 3: the odds ratio is exp(0.70) = 2.01, so a one-unit rise in X roughly doubles the odds of Y = 1. Step 4: a 95% confidence interval for the coefficient is 0.70 ± 1.96(0.25), giving about 0.21 to 1.19; exponentiating gives an odds-ratio interval of about 1.23 to 3.29. Answer: the predictor is significant, with an odds ratio near 2.",
+   "keyTerms": [
+    {
+     "term": "Maximum likelihood estimation",
+     "definition": "The method that chooses parameter values making the observed sample most probable under the assumed model."
+    },
+    {
+     "term": "Log-likelihood",
+     "definition": "The natural logarithm of the likelihood, maximised in place of the product because it is easier to differentiate and numerically stable."
+    },
+    {
+     "term": "Score equations",
+     "definition": "The first derivatives of the log-likelihood set to zero, whose solution gives the maximum likelihood estimates."
+    },
+    {
+     "term": "Iteratively reweighted least squares",
+     "definition": "The iterative algorithm that repeatedly fits weighted least-squares regressions with updated working responses and weights until convergence."
+    },
+    {
+     "term": "Fisher information",
+     "definition": "The matrix of expected second derivatives of the log-likelihood, whose inverse supplies the standard errors of the estimates."
+    }
+   ]
+  },
+  {
+   "title": "Binary responses: logistic regression and interpretation",
+   "explanation": "The most common GLM in applied work has a binary response coded 0/1, such as whether a child is fully immunised, whether a loan is repaid, or whether a voter turns out. The binomial family with the **logit link** gives **logistic regression**. The model is log(p/(1 − p)) = a + b1X1 + ... + bkXk, where p is the probability that Y = 1.\n\nThe quantity p/(1 − p) is the **odds**, and its logarithm, the **logit** or log-odds, ranges from minus infinity when p = 0 to plus infinity when p = 1. This unbounded range is exactly what a linear predictor needs, which is why the logit works. Reversing the logit gives the predicted probability p = 1/(1 + exp(−eta)), an S-shaped curve that always lies between 0 and 1.\n\nInterpretation is the part students most often get wrong. A coefficient b is the change in the **log-odds** for a one-unit increase in X, holding other variables constant — not the change in probability. Exponentiating gives the **odds ratio** exp(b): values above 1 mean higher odds, below 1 lower odds, and exactly 1 no association. The change in probability depends on where you start on the curve, so it is largest near p = 0.5 and small near 0 or 1. Predicted probabilities for specific covariate profiles, and graphs of p against X, communicate results far better than raw coefficients.\n\nEstimation is by MLE via IRLS, and fit can be judged by the log-likelihood, deviance, AIC, and classification or ROC measures. **Separation**, where a predictor perfectly splits the outcomes, makes estimates diverge and needs penalisation or removal of the offending variable.\n\nExample: in a Nigerian household survey, a logit model of modern contraceptive use on education and urban residence gives an odds ratio of 1.8 for urban residence, meaning urban women have 80% higher odds of use, other things equal.",
+   "workedExample": "A logit model of loan default gives eta = −1.2 + 0.5(income shortfall score). For a borrower with score 2: Step 1: eta = −1.2 + 0.5(2) = −0.2. Step 2: the odds are exp(−0.2) = 0.819. Step 3: the probability is p = 0.819/(1 + 0.819) = 0.45. Step 4: for a borrower with score 4, eta = 0.8, odds = 2.225, p = 0.69. Answer: raising the shortfall score from 2 to 4 lifts the predicted default probability from about 45% to about 69%, and the coefficient 0.5 means each extra point raises the log-odds by 0.5, i.e. multiplies the odds by exp(0.5) = 1.65.",
+   "keyTerms": [
+    {
+     "term": "Logit",
+     "definition": "The natural logarithm of the odds, log(p/(1 − p)), used as the link for binary responses."
+    },
+    {
+     "term": "Odds ratio",
+     "definition": "exp(b), the multiplicative change in the odds of the outcome for a one-unit increase in a predictor."
+    },
+    {
+     "term": "Predicted probability",
+     "definition": "The inverse-logit value 1/(1 + exp(−eta)), always between 0 and 1."
+    },
+    {
+     "term": "Separation",
+     "definition": "A situation where a predictor or combination perfectly predicts the outcome, causing maximum likelihood estimates to diverge."
+    },
+    {
+     "term": "Deviance",
+     "definition": "Twice the difference between the log-likelihood of a saturated model and the fitted model, used to compare and test models."
+    }
+   ]
+  },
+  {
+   "title": "Count responses: Poisson and negative binomial models",
+   "explanation": "Counts — clinic visits, children ever born, claims on an insurance policy, road accidents per district — are non-negative integers, often with variance growing with the mean. The **Poisson** GLM assumes Y has a Poisson distribution with mean mu, uses the **log link** log(mu) = eta, and therefore predicts mu = exp(eta), which is always positive. The Poisson variance equals the mean, so the model has one parameter per observation and dispersion phi = 1.\n\nCoefficients are interpreted on the log scale: a one-unit rise in X changes log(mu) by b, so it multiplies the expected count by exp(b). This **rate ratio** interpretation is the count analogue of the odds ratio. Because the log link is canonical for the Poisson, the sufficient statistic is the total count, and the fitted totals match the observed totals.\n\nA key diagnostic is **overdispersion**, where the observed variance exceeds the mean. It arises from unmodelled heterogeneity, clustering, or excess zeros, and it inflates standard errors if ignored. A simple check compares the Pearson chi-square statistic divided by its degrees of freedom; values well above 1 signal overdispersion. Remedies include the **quasi-Poisson** model, which estimates a dispersion parameter and widens standard errors without changing the point estimates, and the **negative binomial** model, which adds a variance term so that Var(Y) = mu + mu squared/k. The negative binomial is a genuine probability model and is often preferred when overdispersion is substantial.\n\n**Exposure** must be handled when counts arise over unequal periods or population sizes: include log(exposure) as an **offset**, a predictor whose coefficient is fixed at 1, so the model describes rates rather than raw counts. Zero-inflated models are used when there are more zeros than the Poisson allows.\n\nExample: modelling the number of outpatient visits per clinic in Ghana, with population served as an offset, gives incidence-rate ratios rather than raw count effects.",
+   "workedExample": "A Poisson model of the number of antenatal visits gives eta = 1.1 + 0.3(education level). For a woman with education level 2: Step 1: eta = 1.1 + 0.6 = 1.7. Step 2: predicted count = exp(1.7) = 5.47. Step 3: the rate ratio for a one-level increase is exp(0.3) = 1.35, so each extra education level raises the expected number of visits by about 35%. Step 4: if the Pearson chi-square is 240 on 100 degrees of freedom, the ratio 2.4 suggests overdispersion, so standard errors from the plain Poisson are too small and a quasi-Poisson or negative binomial fit is advisable. Answer: predicted count about 5.5, rate ratio 1.35, and evidence of overdispersion.",
+   "keyTerms": [
+    {
+     "term": "Poisson GLM",
+     "definition": "A model for counts with a Poisson distribution and log link, assuming variance equals the mean."
+    },
+    {
+     "term": "Rate ratio",
+     "definition": "exp(b) in a log-link model, the multiplicative change in the expected count per unit increase in a predictor."
+    },
+    {
+     "term": "Overdispersion",
+     "definition": "The situation where observed variance exceeds the model's assumed variance, inflating test statistics if ignored."
+    },
+    {
+     "term": "Offset",
+     "definition": "A predictor with its coefficient fixed at 1, such as log(exposure), used to model rates rather than counts."
+    },
+    {
+     "term": "Negative binomial model",
+     "definition": "A count model with an extra dispersion parameter, Var(Y) = mu + mu squared/k, used when the Poisson is overdispersed."
+    }
+   ]
+  },
+  {
+   "title": "Model checking, deviance and comparing GLMs",
+   "explanation": "Fitting a GLM is only half the job; the course also covers assessment. The **deviance** is the key quantity: D = 2[log-likelihood of the saturated model − log-likelihood of the fitted model], where the saturated model has one parameter per observation. For the Gaussian with identity link the deviance reduces to the residual sum of squares, so deviance generalises the OLS idea of unexplained variation. Deviance is always non-negative and smaller for better-fitting models with the same data.\n\nNested models can be compared with the **likelihood-ratio test**: the difference in deviances has an approximate chi-square distribution with degrees of freedom equal to the number of extra parameters, provided the dispersion is known (binomial and Poisson). For non-nested models or when dispersion is estimated, the **AIC**, defined as −2 log-likelihood + 2p, penalises complexity and allows comparison; smaller AIC is better. The **Pearson chi-square** statistic divided by residual degrees of freedom estimates dispersion and flags overdispersion.\n\n**Residuals** need care. Raw residuals are not comparable across observations because variances differ. **Pearson residuals** divide by the estimated standard deviation, and **deviance residuals** are the observation-level contributions to the deviance; both are used in plots. Standard plots are residuals against fitted values and against each covariate, to look for curvature, and a normal quantile plot of deviance residuals as a rough check. **Leverage** and **Cook's distance** identify influential observations.\n\nOther checks include the linearity of the link on the scale used (for example, plotting empirical logits against a continuous predictor), the adequacy of the variance function, and calibration of predicted probabilities. Model selection should be driven by the research question and subject knowledge, not by automated stepping alone.\n\nExample: comparing a Poisson and a negative binomial model of household health expenditure counts, the negative binomial has a lower AIC and a dispersion estimate near 1, so it is preferred.",
+   "workedExample": "Two nested Poisson models are compared. The smaller model has deviance 84.2 on 40 degrees of freedom; adding two predictors reduces deviance to 71.5 on 38 degrees of freedom. Step 1: the deviance difference is 84.2 − 71.5 = 12.7. Step 2: the degrees of freedom difference is 40 − 38 = 2. Step 3: compare 12.7 with a chi-square distribution on 2 degrees of freedom; the 5% critical value is 5.99. Step 4: 12.7 exceeds 5.99, so the two added predictors jointly improve the fit significantly. Answer: reject the smaller model; the extra terms are jointly significant.",
+   "keyTerms": [
+    {
+     "term": "Deviance",
+     "definition": "Twice the log-likelihood difference between the saturated and fitted models, generalising the residual sum of squares."
+    },
+    {
+     "term": "Likelihood-ratio test",
+     "definition": "A test comparing nested models using the difference in deviances against a chi-square distribution."
+    },
+    {
+     "term": "AIC",
+     "definition": "The Akaike information criterion, −2 log-likelihood + 2p, used to compare models with a penalty for complexity."
+    },
+    {
+     "term": "Pearson residual",
+     "definition": "The raw residual divided by the estimated standard deviation of the observation, used in diagnostic plots."
+    },
+    {
+     "term": "Dispersion estimate",
+     "definition": "The Pearson chi-square divided by residual degrees of freedom, indicating whether variance is larger than assumed."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a generalized linear model, what does the link function do?",
+   "options": [
+    "It connects the expected response to the linear predictor.",
+    "It specifies the distribution of the response variable.",
+    "It removes influential observations from the data.",
+    "It estimates the dispersion parameter."
+   ],
+   "answer": 0,
+   "why": "The link g(.) maps the mean mu onto the linear scale so that g(mu) = eta, keeping predictions in the valid range."
+  },
+  {
+   "q": "Which variance function belongs to the Poisson family?",
+   "options": [
+    "V(mu) = mu",
+    "V(mu) = mu squared",
+    "V(mu) = 1",
+    "V(mu) = mu(1 − mu)"
+   ],
+   "answer": 0,
+   "why": "For the Poisson, the variance equals the mean, so V(mu) = mu; the other options belong to Gaussian, binomial and gamma families."
+  },
+  {
+   "q": "A logistic regression coefficient for a predictor is 0.693. What is the odds ratio for a one-unit increase?",
+   "options": [
+    "0.693",
+    "About 1.69",
+    "About 0.5",
+    "About 2.0"
+   ],
+   "answer": 3,
+   "why": "The odds ratio is exp(0.693), which is approximately 2, meaning the odds double."
+  },
+  {
+   "q": "Why is the logit link suitable for a binary response?",
+   "options": [
+    "It maps probabilities in (0, 1) onto the whole real line.",
+    "It guarantees the residuals are normally distributed.",
+    "It forces all predicted probabilities to equal 0.5.",
+    "It makes the response variance constant across observations."
+   ],
+   "answer": 0,
+   "why": "The log-odds can take any real value, matching the unbounded linear predictor, and the inverse logit returns a valid probability."
+  },
+  {
+   "q": "A Poisson model shows a Pearson chi-square of 310 on 120 residual degrees of freedom. What does this suggest?",
+   "options": [
+    "The model fits perfectly.",
+    "The model is underdispersed and standard errors are too large.",
+    "There is overdispersion, so standard errors are likely underestimated.",
+    "The log link should be replaced by the identity link."
+   ],
+   "answer": 2,
+   "why": "The ratio 310/120 is about 2.6, well above 1, indicating variance exceeds the Poisson assumption and standard errors are too small."
+  },
+  {
+   "q": "What is the role of an offset in a Poisson GLM?",
+   "options": [
+    "It removes the intercept from the model.",
+    "It converts a Poisson model into a logistic model.",
+    "It adds a predictor whose coefficient is fixed at 1, often log exposure.",
+    "It estimates the dispersion parameter directly."
+   ],
+   "answer": 2,
+   "why": "An offset such as log(exposure) lets the model describe rates per unit of exposure rather than raw counts."
+  },
+  {
+   "q": "Which statement about maximum likelihood estimation in GLMs is correct?",
+   "options": [
+    "It chooses coefficients that make the observed sample most probable.",
+    "It minimises the sum of squared residuals directly in one step.",
+    "It requires the response to be normally distributed.",
+    "It cannot be used with a non-canonical link."
+   ],
+   "answer": 0,
+   "why": "MLE maximises the likelihood, the probability of the observed data as a function of the parameters, and works for any link."
+  },
+  {
+   "q": "Two nested Poisson models differ in deviance by 9.4 with 3 extra parameters. At the 5% level, the chi-square critical value on 3 degrees of freedom is 7.81. What is the conclusion?",
+   "options": [
+    "The extra parameters are not jointly significant.",
+    "The dispersion parameter must be estimated first.",
+    "The models cannot be compared by deviance.",
+    "The larger model is significantly better."
+   ],
+   "answer": 3,
+   "why": "Since 9.4 exceeds 7.81, the likelihood-ratio test rejects the smaller model in favour of the larger one."
+  },
+  {
+   "q": "What does iteratively reweighted least squares do at each iteration?",
+   "options": [
+    "It sets all coefficients to zero and restarts.",
+    "It replaces the link function with the identity.",
+    "It randomly resamples the data to build confidence intervals.",
+    "It refits a weighted least-squares regression using updated working responses and weights."
+   ],
+   "answer": 3,
+   "why": "IRLS forms a working response and weights from current fitted values, runs weighted least squares, and repeats until convergence."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why ordinary least squares is unsuitable for a binary response, and how a logistic GLM addresses the problem.",
+   "modelAnswer": "OLS assumes a continuous response with constant variance and can predict values outside 0 and 1 for a binary outcome, and its constant-variance assumption is violated because the variance of a binary variable depends on its mean. A logistic GLM instead assumes a binomial distribution and uses the logit link, so the linear predictor maps onto the whole real line and the inverse logit always gives a probability between 0 and 1. Parameters are estimated by maximum likelihood rather than least squares.",
+   "why": "A marker looks for the two failures of OLS (invalid predictions and wrong variance) and for the binomial family plus logit link as the remedy, with MLE mentioned."
+  },
+  {
+   "q": "A Poisson regression of clinic visits shows a dispersion estimate of 3.1. What does this mean and what should the analyst do?",
+   "modelAnswer": "A dispersion estimate of 3.1 means the observed variance is about three times the mean, so the data are overdispersed relative to the Poisson assumption. The Poisson standard errors are therefore too small and tests too liberal. The analyst should refit using a quasi-Poisson model, which estimates the dispersion and widens standard errors, or a negative binomial model, which adds a variance term and is a full probability model.",
+   "why": "A marker looks for the definition of overdispersion, its consequence for inference, and at least one valid remedy with a reason."
+  },
+  {
+   "q": "Interpret a logistic regression coefficient of −0.45 for a predictor in a model of whether a firm exports.",
+   "modelAnswer": "The coefficient is on the log-odds scale: a one-unit increase in the predictor lowers the log-odds of exporting by 0.45, holding other variables constant. Exponentiating gives an odds ratio of exp(−0.45), about 0.64, so the odds of exporting are multiplied by roughly 0.64, a decrease of about 36%. The change in probability depends on the starting probability, so it cannot be read directly from the coefficient.",
+   "why": "A marker looks for the log-odds interpretation, the odds ratio exp(b) with its value, the direction of effect, and the caution that probability change is not constant."
+  }
+ ],
+ "examTips": [
+  "Always state the three components (random component, linear predictor, link) when asked to define a GLM; marks are usually allocated per component, and naming the family and link for each model earns easy credit.",
+  "Memorise the canonical links and variance functions for Gaussian, binomial, Poisson and gamma families, since questions frequently ask you to match a response type to a family and link.",
+  "Distinguish carefully between coefficients, odds ratios and probability changes in logistic models, and between coefficients and rate ratios in log-link models; the most common lost marks come from interpreting a coefficient as a probability change.",
+  "When asked to compare models, name the correct tool: likelihood-ratio test via deviance differences for nested models with known dispersion, and AIC for non-nested or estimated-dispersion comparisons.",
+  "Show the arithmetic for predicted values and tests: write the linear predictor, apply the inverse link, and state the conclusion in context, because method marks are given for each visible step."
+ ],
+ "readings": [
+  {
+   "title": "Quantitative Research Methods for Political Science, Public Policy and Public Administration: 16: Logit Regression",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Book%3A_Quantitative_Research_Methods_for_Political_Science_Public_Policy_and_Public_Administration_(Jenkins-Smith_et_al.)/16%3A_Logit_Regression",
+   "kind": "chapter",
+   "by": "LibreTexts (Jenkins-Smith et al.)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Quantitative Research Methods for Political Science, Public Policy and Public Administration (LibreTexts (Jenkins-Smith et al.))",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Book%3A_Quantitative_Research_Methods_for_Political_Science_Public_Policy_and_Public_Administration_(Jenkins-Smith_et_al.)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

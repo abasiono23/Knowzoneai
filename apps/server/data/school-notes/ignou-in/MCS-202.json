@@ -2,99 +2,342 @@
  "code": "MCS-202",
  "school": "ignou-in",
  "title": "Computer Organisation",
- "summary": "MCS-202 Computer Organisation explains how a computer is built from digital logic up to the running of assembly programs: how data is represented, how instructions are fetched and executed, how memory and I/O are organised, and how the CPU's datapath and control unit work together. It matters because efficient programming and system design depend on understanding what happens beneath the source code, from cache behaviour to interrupt handling.",
- "keyTopics": [
+ "summary": "MCS-202 introduces the internal organisation of computer systems: how data is represented in binary, how instructions are fetched and executed, how logic circuits and buses connect components, how memory and I/O are organised, and how the CPU's datapath and control unit work together, ending with assembly language programming and modern architectures such as RISC and multiprocessors. It matters because writing efficient software, diagnosing performance problems and understanding hardware security all depend on knowing what happens beneath the programming language level.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Data Representation and Digital Logic Basics",
-   "notes": "Computers store everything as patterns of bits. **Unsigned integers** use straight binary; **signed integers** are usually in **two's complement**, where the most significant bit carries negative weight, so an n-bit number ranges from -2^(n-1) to 2^(n-1) - 1. Negation is done by inverting all bits and adding 1, and subtraction becomes addition of the complement, which lets one adder circuit serve both operations.\n\nFixed-point numbers place an implied binary point; **floating-point** numbers store sign, exponent and mantissa (fraction) separately, giving wide range at the cost of precision. Characters are encoded with standards such as ASCII (7-bit) and Unicode.\n\n**Boolean algebra** describes logic: AND, OR, NOT, plus identities like A + A' = 1 and De Morgan's laws, (A.B)' = A' + B'. Any Boolean function can be built from **logic gates**, and **Karnaugh maps** or algebraic simplification reduce gate count. For example, a security gate at a Lagos office that opens only when a valid staff card is read AND the door sensor is clear is a two-input AND function; adding an override key makes it a three-input function that can be simplified before wiring."
+   "title": "Data Representation and Number Systems",
+   "explanation": "Everything inside a computer is stored as a pattern of **bits**, so the first job is to understand how numbers, characters and logic values are mapped onto binary patterns. **Positional notation** means each digit's value depends on its place: in decimal 507 = 5×10^2 + 0×10^1 + 7×10^0, and in binary 1011 = 1×2^3 + 0×2^2 + 1×2^1 + 1×2^0 = 11. Converting between bases uses repeated division (decimal to base b: divide by b, keep remainders, read them upwards) and expansion (base b to decimal: multiply each digit by its power of b and add). Octal and hexadecimal are used as shorthand because each hex digit stands for exactly four bits and each octal digit for three.\n\n**Signed integers** are usually held in **two's complement**: a positive number is plain binary, and a negative number is formed by inverting all bits and adding 1. With n bits the range is -2^(n-1) to 2^(n-1) - 1, so 8 bits cover -128 to +127. Two's complement is preferred because addition and subtraction need no special cases: A - B is computed as A + (two's complement of B), and overflow is detected when the carry into the sign bit differs from the carry out of it.\n\n**Fractions** use **floating point**: a sign, an exponent and a mantissa, with the value sign × mantissa × 2^exponent. Floating point covers a huge range but cannot represent most decimals exactly, which is why 0.1 + 0.2 is not exactly 0.3 in most languages. **Characters** are encoded with standards such as ASCII (7-bit codes for English letters and digits) and Unicode (which covers scripts including those used across Africa).\n\n**Boolean algebra** provides the rules for manipulating these bit patterns as logic values: AND, OR, NOT, plus identities such as A + A' = 1 and De Morgan's laws (A·B)' = A' + B'. These laws are what let designers simplify a truth table into a small, cheap circuit. For example, a vending machine that must dispense only when a coin is inserted AND a selection is made is an AND function; adding a refund condition turns it into a small Boolean expression that can be minimised before building.",
+   "workedExample": "Represent -45 in 8-bit two's complement and verify the range. Step 1: write +45 in binary: 45 = 32 + 8 + 4 + 1, so 00101101. Step 2: invert all eight bits: 11010010. Step 3: add 1: 11010011. So -45 is 11010011. Check the value: the leading 1 means negative; the magnitude is obtained by inverting and adding 1 again, giving 00101101 = 45, so the pattern is -45. Check the range: 8-bit two's complement holds -128 to +127, and -45 lies inside it, so no overflow. If we instead tried to store -200 in 8 bits, it would fall outside the range and the pattern would silently represent a different number, which is the classic overflow error.",
+   "keyTerms": [
+    {
+     "term": "Bit",
+     "definition": "A single binary digit, 0 or 1, the smallest unit of data a computer stores."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed-number representation in which a negative value is the bitwise inverse of its positive form plus one, allowing subtraction to be done by addition."
+    },
+    {
+     "term": "Floating point",
+     "definition": "A representation of real numbers as sign, exponent and mantissa, giving a wide range at the cost of exactness."
+    },
+    {
+     "term": "Boolean algebra",
+     "definition": "The algebra of logic values 0 and 1 with AND, OR and NOT operations and laws used to simplify circuits."
+    },
+    {
+     "term": "Overflow",
+     "definition": "The condition in which a result is too large or too small to be held in the available number of bits."
+    }
+   ]
   },
   {
-   "title": "Instruction Execution, Interrupts and Buses",
-   "notes": "The **fetch-decode-execute cycle** is the heartbeat of a processor: the program counter (PC) holds the address of the next instruction, the instruction is fetched into the instruction register, decoded, operands are read, the operation is performed, and results are written back. A **bus** is a shared set of wires carrying addresses, data and control signals; because several devices share it, **bus arbitration** decides who gets control, and synchronous buses use a clock while asynchronous buses use handshaking.\n\nAn **interrupt** is a signal that suspends the current program so the CPU can service a device or an error. The CPU saves its state (PC and flags) on the stack, jumps to an **interrupt service routine** via an interrupt vector, and later returns. Interrupts may be maskable or non-maskable, and are prioritised so urgent events are handled first.\n\nExample: a bank terminal in Kano printing a receipt while the operator types the next transaction uses interrupts so the printer's completion signal is handled without the CPU constantly checking the printer."
+   "title": "Instruction Execution and Interrupts",
+   "explanation": "A program is a sequence of **instructions** held in memory, and the CPU executes them in a repeated cycle. The **fetch-decode-execute cycle** works like this. Step 1: the **program counter (PC)** holds the address of the next instruction, which is placed on the address bus. Step 2: the instruction is read from memory into the **instruction register (IR)** and the PC is incremented. Step 3: the **control unit** decodes the operation code and works out the operand addresses. Step 4: operands are fetched, the **ALU** performs the operation, and the result is written back to a register or memory. Step 5: status flags such as zero and carry are updated, and the cycle repeats.\n\nEach instruction's execution is broken into **micro-operations**, small register transfers such as MAR <- PC or R1 <- R1 + R2. These micro-operations are what the control unit actually sequences, and understanding them is the bridge between the instruction set and the hardware.\n\nAn **interrupt** is a signal that makes the CPU suspend the current program and run a special routine. Interrupts may come from hardware (a keyboard press, a disk completing a transfer, a timer tick) or from software (a system call or an error such as division by zero). The CPU responds by saving the current PC and status flags on the stack, identifying the source, and jumping to the appropriate **interrupt service routine (ISR)**; on return it restores the saved state so the original program continues as if nothing happened. Interrupts may be **maskable** (can be temporarily ignored) or **non-maskable** (reserved for serious events such as power failure).\n\nInterrupts are what make a computer responsive: without them the CPU would have to keep checking every device in turn. A familiar African example is a mobile-money or POS terminal: while the processor is busy updating a display, a card-reader or network event raises an interrupt, the ISR handles it promptly, and the user sees no freeze. **Priority** schemes decide which of several simultaneous interrupts is served first, and **interrupt vectors** give the starting addresses of the routines.",
+   "workedExample": "Trace the cycle for the instruction ADD R1, R2 on a simple machine. Step 1: PC contains 200; the address 200 is sent to memory and the instruction is loaded into IR; PC becomes 201. Step 2: the control unit decodes the opcode as ADD with register operands R1 and R2, so no memory operand fetch is needed. Step 3: the ALU adds the contents of R1 and R2. Step 4: the result is written into R1, and the zero and carry flags are set according to the result. Step 5: the control unit checks for pending interrupts; if the timer has raised one, the PC (now 201) and flags are pushed and the ISR runs before the next fetch. The instruction is complete in one cycle after fetch because both operands are in registers.",
+   "keyTerms": [
+    {
+     "term": "Program counter",
+     "definition": "The register holding the address of the next instruction to be fetched."
+    },
+    {
+     "term": "Instruction register",
+     "definition": "The register that holds the instruction currently being decoded and executed."
+    },
+    {
+     "term": "Interrupt",
+     "definition": "A signal that causes the CPU to suspend the current program and transfer control to a service routine."
+    },
+    {
+     "term": "Interrupt service routine",
+     "definition": "The program that handles a particular interrupt and then returns control to the interrupted program."
+    },
+    {
+     "term": "Micro-operation",
+     "definition": "A single elementary register-transfer step performed during the execution of an instruction."
+    }
+   ]
   },
   {
-   "title": "Memory Hierarchy, Cache and Secondary Storage",
-   "notes": "No single memory is both fast and cheap, so computers use a **memory hierarchy**: registers (fastest, smallest), cache, main memory (RAM), and secondary storage (slowest, largest, non-volatile). The hierarchy works because of **locality of reference**: programs tend to reuse recently used data (**temporal locality**) and nearby addresses (**spatial locality**).\n\n**Cache memory** holds recently used blocks of main memory. On a hit the CPU is served quickly; on a miss the block is fetched and may evict another. Mapping schemes include **direct mapping** (each block goes to exactly one line), **fully associative** (any line) and **set associative** (a fixed set of lines). **Average access time** = hit time + miss rate x miss penalty. Write policies are write-through and write-back.\n\nSecondary storage includes magnetic disks, where access time = seek time + rotational latency + transfer time, and flash memory used in SSDs and phones. Example: a university portal in Nairobi feels fast after the first visit because the browser and server caches keep frequently requested pages and files close at hand."
+   "title": "Buses and Logic Circuit Design",
+   "explanation": "A **bus** is a shared set of wires carrying information between components. The **address bus** carries the location being accessed and is usually unidirectional, the **data bus** carries the actual data and is bidirectional, and the **control bus** carries signals such as read, write, clock and interrupt request. The width of the address bus fixes the addressable memory (n lines give 2^n locations), while the width of the data bus fixes how many bits move at once. Because several devices share the bus, only one may drive it at a time, and **bus arbitration** decides who gets it; a **bus master** initiates transfers while a **slave** responds. Common arrangements are a single system bus, a two-bus structure separating CPU and memory traffic from slower I/O, and hierarchical buses with bridges.\n\n**Logic circuit design** turns a specification into gates. The procedure is: Step 1: list the inputs and outputs and build a **truth table**. Step 2: write the Boolean expression in sum-of-products form from the rows where the output is 1. Step 3: simplify with Boolean algebra or a **Karnaugh map**. Step 4: draw the circuit using AND, OR and NOT gates, or convert to NAND/NAND form because NAND gates are cheap to fabricate. Step 5: verify against the truth table.\n\nCombinational circuits have no memory: adders, multiplexers, decoders and comparators. A **half adder** produces sum = A XOR B and carry = A AND B; a **full adder** adds three inputs and is cascaded to make a ripple-carry adder. **Sequential circuits** include memory through **flip-flops** and are driven by a clock: registers, counters and memory cells. **Multiplexers** select one of several inputs, and **decoders** activate one output line for each input code, which is exactly how a memory chip is selected.\n\nThese ideas are visible in everyday equipment. A campus cybercafé switch connects many computers to one shared medium and must arbitrate so that only one transmits at a time, and the address decoder inside each network card decides whether an incoming frame is meant for it.",
+   "workedExample": "Design a circuit that outputs 1 when a two-bit input AB represents a number greater than 1. Step 1: truth table: AB = 00 gives 0, 01 gives 0, 10 gives 1, 11 gives 1. Step 2: sum-of-products from the 1 rows: F = A·B' + A·B. Step 3: simplify: F = A(B' + B) = A. Step 4: the circuit is simply the wire A, with no gates needed. Step 5: verify: whenever A = 1 the number is 2 or 3, both greater than 1, and whenever A = 0 the number is 0 or 1, so the output is 0. The example shows why simplification matters: a two-gate expression collapses to a single connection, saving cost and delay.",
+   "keyTerms": [
+    {
+     "term": "Bus",
+     "definition": "A shared group of wires carrying addresses, data and control signals between computer components."
+    },
+    {
+     "term": "Bus arbitration",
+     "definition": "The process of deciding which device may control the bus when several request it."
+    },
+    {
+     "term": "Truth table",
+     "definition": "A table listing every combination of inputs and the corresponding output of a logic function."
+    },
+    {
+     "term": "Karnaugh map",
+     "definition": "A grid arrangement of a truth table used to simplify Boolean expressions visually."
+    },
+    {
+     "term": "Flip-flop",
+     "definition": "A clocked circuit element that stores one bit and forms the basis of registers and memory."
+    }
+   ]
   },
   {
-   "title": "Input-Output Techniques and DMA",
-   "notes": "The CPU must communicate with peripherals such as keyboards, disks and network cards. In **programmed I/O**, the CPU repeatedly polls a status register, wasting cycles. In **interrupt-driven I/O**, the device signals the CPU when ready, freeing the CPU in between. **Direct Memory Access (DMA)** goes further: a DMA controller transfers a block between a device and memory directly, and interrupts the CPU only when the whole block is done, which suits high-speed devices like disk controllers.\n\nAn **I/O interface** provides status, control and data registers and handles the mismatch in speed and format between the CPU bus and the device. **Memory-mapped I/O** gives device registers addresses in the same space as memory, while isolated I/O uses special instructions.\n\nExample: copying a large video file from a phone to a laptop is efficient with DMA, because the CPU starts the transfer and continues other work while the controller moves the data."
+   "title": "Memory System and Hierarchy",
+   "explanation": "The **memory hierarchy** exists because fast memory is expensive and small while cheap memory is large and slow. From top to bottom the levels are registers, cache, main memory (RAM) and secondary storage, with each level larger and slower than the one above. The aim is to give the programmer the size of the cheap levels with the speed of the expensive ones, which works because programs show **locality of reference**: **temporal locality** means an item used once is likely to be used again soon, and **spatial locality** means items near an address just used are likely to be used next.\n\n**Main memory** is built from semiconductor cells. **SRAM** uses flip-flops, is fast and needs no refresh, and is used for cache; **DRAM** stores charge in capacitors, is denser and cheaper but must be refreshed periodically, and is used for main memory. Memory is organised as words at addresses; the CPU sends an address, the decoder selects the chip and row, and data is read or written. **Read-only memory** (ROM, PROM, EPROM, EEPROM) keeps its contents without power and holds firmware such as a device's boot code.\n\n**Cache memory** is a small fast buffer holding recently used blocks of main memory. On each access the CPU first checks the cache; a **hit** is served quickly, while a **miss** requires fetching the block from main memory. The **hit ratio** is the fraction of accesses that hit, and the **average access time** is hit time plus miss rate times miss penalty. Cache is organised in three ways: **direct mapped**, where each block has exactly one possible line; **fully associative**, where a block may go anywhere; and **set associative**, a compromise where a block goes into one of several lines in a set. Replacement policies such as LRU decide which line to evict, and write policies (write-through versus write-back) decide when main memory is updated.\n\nA concrete case is a university computer laboratory running a data-processing exercise over student records. Because the loop reads records in sequence, spatial locality means whole blocks are loaded and most accesses hit, so the same program runs far faster than one that jumps randomly through a large array.",
+   "workedExample": "A cache has a hit time of 5 ns, a miss penalty of 80 ns, and a hit ratio of 0.90. Find the average access time. Step 1: miss rate = 1 - 0.90 = 0.10. Step 2: average access time = hit time + miss rate × miss penalty = 5 + 0.10 × 80. Step 3: 0.10 × 80 = 8 ns. Step 4: average = 5 + 8 = 13 ns. Answer: 13 ns per access. Now suppose the hit ratio improves to 0.95: average = 5 + 0.05 × 80 = 9 ns. The example shows that a small improvement in hit ratio produces a large improvement in performance, which is why cache design receives so much attention.",
+   "keyTerms": [
+    {
+     "term": "Memory hierarchy",
+     "definition": "The layered arrangement of storage from fast small registers to slow large secondary storage."
+    },
+    {
+     "term": "Locality of reference",
+     "definition": "The tendency of programs to reuse recently accessed items and nearby addresses."
+    },
+    {
+     "term": "Hit ratio",
+     "definition": "The fraction of memory accesses that are satisfied by the cache."
+    },
+    {
+     "term": "Direct mapping",
+     "definition": "A cache organisation in which each memory block can occupy only one fixed cache line."
+    },
+    {
+     "term": "SRAM",
+     "definition": "Fast semiconductor memory built from flip-flops, used for cache and needing no refresh."
+    }
+   ]
   },
   {
-   "title": "CPU Organisation, Control Unit and Assembly Programming",
-   "notes": "The **instruction set architecture** defines the instructions a CPU can execute, their formats (opcode plus operand fields) and addressing modes (immediate, direct, indirect, register, indexed). The **ALU** performs arithmetic and logic operations; it is built from adders, multiplexers and logic gates, and subtraction uses two's complement addition. The **control unit** generates the signals that steer data through the datapath. In **hardwired control**, fixed logic and a sequence counter produce signals quickly but inflexibly; **micro-programmed control** stores control words in a control memory, so changing the microprogram changes the instruction set. **Wilkes control** is the classic micro-programmed scheme using a control store and sequencing.\n\n**Assembly language** uses mnemonics such as MOV, ADD, JMP and LOAD, with labels and directives, assembled into machine code. Writing a small loop to sum an array teaches registers, flags and branching directly. **RISC** designs favour simple fixed-length instructions and many registers, while **CISC** designs favour powerful variable-length instructions; multiprocessors extend these ideas across several CPUs sharing memory or messages."
+   "title": "Secondary Storage, Cache Organisation and Input-Output",
+   "explanation": "**Secondary storage** holds data permanently. **Magnetic disks** store bits on rotating platters in concentric tracks divided into sectors; access time is the sum of **seek time** (moving the head to the track), **rotational latency** (waiting for the sector to arrive) and transfer time. **Optical disks** such as CD and DVD use laser reflection, and **flash memory** (used in USB drives, memory cards and solid-state disks) stores charge in cells with no moving parts, giving fast random access and shock resistance. Flash wears out after a limited number of erase cycles, so controllers spread writes across cells.\n\n**Cache organisation** was introduced with the memory hierarchy; here the emphasis is on the mechanics. A memory address is split into a **tag**, a **line or set index**, and a **block offset**. The index selects the line or set, the tag is compared with the stored tag to confirm a hit, and the offset picks the word within the block. In set-associative caches the tags of all lines in the set are compared in parallel. Replacement policies (LRU, FIFO, random) and write policies complete the design.\n\n**Input-output** connects the CPU to peripherals. **Programmed I/O** makes the CPU poll a device status register and transfer each word itself, which is simple but wastes processor time. **Interrupt-driven I/O** lets the device signal the CPU when it is ready, freeing the CPU in between. **Direct memory access (DMA)** goes further: the CPU programs a DMA controller with the source, destination and count, the controller moves the data directly between the device and memory, and it raises an interrupt when finished. This is essential for high-speed devices such as disk drives and network cards.\n\n**I/O interfaces** adapt speed and format differences between the CPU bus and peripherals, and **I/O processors** are dedicated units that run their own programs for complex device handling. **External communication interfaces** include serial ports, USB and network interfaces. **Bus arbitration** and **interrupt processing** tie these together so that many devices can share the system without conflict. A Nigerian banking hall illustrates the contrast: a clerk who personally carries every file to the archive is doing programmed I/O, while a records officer given a batch list and told to fetch it all and report back is doing DMA.",
+   "workedExample": "A disk has an average seek time of 8 ms, rotates at 7200 rpm and transfers 512-byte sectors at 50 MB/s. Find the average time to read one sector. Step 1: rotational latency is half a revolution on average. One revolution takes 60/7200 s = 0.00833 s = 8.33 ms, so average latency = 4.17 ms. Step 2: transfer time for 512 bytes at 50 MB/s = 512 / (50 × 10^6) s = 10.24 microseconds, about 0.01 ms. Step 3: total = 8 + 4.17 + 0.01 = 12.18 ms. Answer: about 12.2 ms per sector. The calculation shows that mechanical positioning dominates, which is why reading many nearby sectors together is far more efficient than reading scattered ones.",
+   "keyTerms": [
+    {
+     "term": "Seek time",
+     "definition": "The time taken by a disk head to move to the required track."
+    },
+    {
+     "term": "DMA",
+     "definition": "Direct memory access, a technique in which a controller transfers data between a device and memory without per-word CPU involvement."
+    },
+    {
+     "term": "Programmed I/O",
+     "definition": "An input-output method in which the CPU repeatedly checks device status and performs each transfer itself."
+    },
+    {
+     "term": "Flash memory",
+     "definition": "Non-volatile semiconductor storage that keeps data without power and has no moving parts."
+    },
+    {
+     "term": "Rotational latency",
+     "definition": "The delay while the disk waits for the required sector to rotate under the head."
+    }
+   ]
+  },
+  {
+   "title": "CPU Instruction Set, ALU and Control Unit",
+   "explanation": "The **instruction set architecture (ISA)** is the programmer-visible interface of the CPU: the instructions, registers, addressing modes and data types. Instructions are divided into data transfer (LOAD, STORE, MOVE), arithmetic and logic (ADD, SUB, AND), control transfer (JUMP, CALL, branch) and I/O. An instruction has an **operation code** and operand fields, and the **instruction format** fixes how many bits each field uses. **Addressing modes** determine how an operand is located: immediate (the value is in the instruction), direct (the address is in the instruction), indirect (the address points to the address), register, register indirect, indexed and relative. The number of addresses per instruction (three, two, one or zero) shapes how programs are written.\n\nThe **ALU** performs arithmetic and logic. Its core is the adder; subtraction is done by adding the two's complement, and multiplication and division by repeated shifting and adding. The ALU also computes condition flags (zero, sign, carry, overflow) used by conditional branches. A simple ALU can be designed as a set of operations selected by a multiplexer: the control lines choose whether the output is A AND B, A OR B, A + B or A - B, and a status register records the flags.\n\nThe **control unit** directs the datapath by issuing control signals in the right sequence. In **hardwired control**, a combinational circuit decodes the opcode and step counter to generate signals; it is fast but rigid and hard to modify. In **micro-programmed control**, associated with **Wilkes**, each machine instruction is a sequence of micro-instructions stored in a control memory; a micro-instruction specifies the micro-operations and the next micro-instruction address. This is flexible and easier to design but slower. Between these lie hybrid approaches. **Micro-operations** are the common language: both control styles ultimately produce the same register transfers.\n\nA practical illustration is a simple calculator: pressing the multiply key selects the ALU function, and the control unit sequences the repeated additions and shifts that produce the product, setting the overflow flag if the result does not fit.",
+   "workedExample": "Evaluate the instruction LOAD R1, 500(R2) with R2 = 2000 and memory word 2500 containing 77. Step 1: identify the addressing mode: 500(R2) is indexed, so the effective address is the contents of R2 plus the displacement. Step 2: effective address = 2000 + 500 = 2500. Step 3: fetch the operand from memory location 2500, which holds 77. Step 4: place 77 in register R1. Step 5: the control unit sequences these as micro-operations: MAR <- R2 + 500, then MDR <- M[MAR], then R1 <- MDR. The example shows how an addressing mode is really a small arithmetic step performed before the operand fetch.",
+   "keyTerms": [
+    {
+     "term": "Instruction set architecture",
+     "definition": "The programmer-visible set of instructions, registers and addressing modes of a processor."
+    },
+    {
+     "term": "Addressing mode",
+     "definition": "The rule that specifies how the operand of an instruction is located."
+    },
+    {
+     "term": "ALU",
+     "definition": "The arithmetic logic unit that performs arithmetic and logical operations and sets condition flags."
+    },
+    {
+     "term": "Hardwired control",
+     "definition": "A control unit built from fixed combinational logic that generates control signals directly."
+    },
+    {
+     "term": "Micro-programmed control",
+     "definition": "A control unit in which each instruction is executed by a stored sequence of micro-instructions."
+    }
+   ]
+  },
+  {
+   "title": "Assembly Programming, RISC and Multiprocessors",
+   "explanation": "**Assembly language** is a symbolic form of machine language: mnemonics such as MOV, ADD and JMP replace binary opcodes, and labels replace numeric addresses. An **assembler** translates it into machine code, resolving labels and allocating storage. A program typically has data declarations, a code section and directives. Registers are the fastest storage, so good assembly keeps frequently used values in registers and uses memory only when necessary. Control flow uses conditional jumps after a compare or test instruction, and subroutines use CALL and RETURN with a stack for return addresses. **Macros** and assembler directives make programs readable.\n\nWriting assembly teaches what high-level languages hide: the cost of a memory access, the effect of addressing modes, and how flags drive branches. A typical loop counts down in a register, tests for zero and branches back, which maps directly onto the fetch-decode-execute cycle studied earlier.\n\n**Microprocessors** integrate the CPU on a single chip, and their evolution moved from 8-bit to 32-bit and 64-bit designs with pipelines and caches. **RISC** (reduced instruction set computer) architectures use a small set of simple, fixed-length instructions that mostly complete in one cycle, with many registers and load/store memory access; **CISC** designs offer many complex instructions of variable length. RISC relies on the compiler to schedule simple instructions efficiently, and pipelining works well because instruction lengths are uniform.\n\n**Multiprocessors** put several processors to work together. In **symmetric multiprocessing** all processors share one memory and run the operating system as equals, requiring **cache coherence** so that no processor works from stale data. **Clusters** connect independent computers by a network, and **multicore** chips place several cores on one die. Parallel programs must divide work and coordinate it, and **Amdahl's law** warns that the serial part of a program limits the speedup however many processors are added. A mobile-money server handling many simultaneous transactions is a real multiprocessor workload: each core serves different requests while shared data structures are protected.",
+   "workedExample": "Write an assembly-style loop that adds the numbers 1 to 10. Step 1: initialise SUM = 0 and COUNT = 10. Step 2: label LOOP. Step 3: SUM <- SUM + COUNT. Step 4: COUNT <- COUNT - 1. Step 5: if COUNT is not zero, jump to LOOP. Step 6: halt, with SUM holding the result. Trace: after the first pass SUM = 10, COUNT = 9; after the second SUM = 19, COUNT = 8; continuing, the final pass gives SUM = 55 and COUNT = 0, so the loop exits. The trace shows how a conditional branch, driven by the zero flag, turns a straight-line instruction sequence into repetition.",
+   "keyTerms": [
+    {
+     "term": "Assembler",
+     "definition": "A program that translates assembly language into machine code."
+    },
+    {
+     "term": "RISC",
+     "definition": "A processor design using a small set of simple fixed-length instructions that mostly execute in one cycle."
+    },
+    {
+     "term": "Pipeline",
+     "definition": "An arrangement in which several instructions are in different stages of execution at the same time."
+    },
+    {
+     "term": "Cache coherence",
+     "definition": "The property that all processors in a shared-memory system see a consistent view of memory."
+    },
+    {
+     "term": "Symmetric multiprocessing",
+     "definition": "A design in which several identical processors share memory and run one operating system."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In an 8-bit two's complement system, what is the decimal value of the bit pattern 11110011?",
+   "q": "What is the 8-bit two's complement representation of -20?",
    "options": [
-    "-13",
-    "-12",
-    "243",
-    "13"
-   ],
-   "answer": 0,
-   "why": "The leading 1 means negative; inverting and adding 1 gives 00001101, which is 13, so the value is -13. Reading it as unsigned would wrongly give 243."
-  },
-  {
-   "q": "A program repeatedly accesses the same small array in a loop. Which principle explains why this runs faster after the first pass?",
-   "options": [
-    "DMA, because the controller moves the array",
-    "Bus arbitration, because the CPU wins the bus",
-    "Temporal locality, because the same addresses are reused",
-    "Spatial locality, because the array elements are adjacent in memory"
+    "11101011",
+    "00010100",
+    "11101100",
+    "10010100"
    ],
    "answer": 2,
-   "why": "Reusing the same addresses shortly after they were used is temporal locality, which cache exploits. Spatial locality concerns nearby addresses, not repeated access to the same ones."
+   "why": "+20 is 00010100; inverting gives 11101011 and adding 1 gives 11101100."
   },
   {
-   "q": "What is the main advantage of DMA over interrupt-driven I/O for a disk transfer?",
+   "q": "Which register holds the address of the next instruction to be fetched?",
    "options": [
-    "It lets the controller move a block while the CPU does other work",
-    "It removes the need for an I/O interface",
-    "It guarantees the transfer is faster than cache access",
-    "It eliminates interrupts entirely"
+    "Memory address register",
+    "Accumulator",
+    "Program counter",
+    "Instruction register"
    ],
-   "answer": 0,
-   "why": "DMA transfers a whole block between device and memory without per-byte CPU involvement, interrupting only at completion. An interface is still needed, and interrupts are still used to signal completion."
+   "answer": 2,
+   "why": "The program counter supplies the fetch address and is incremented after each fetch."
   },
   {
-   "q": "In direct-mapped cache, where can a given main-memory block be placed?",
+   "q": "A cache has a hit time of 4 ns, a miss penalty of 60 ns and a hit ratio of 0.95. What is the average access time?",
    "options": [
-    "In any cache line",
-    "In exactly one predetermined cache line",
-    "In any line within one set",
-    "Only in the first cache line"
-   ],
-   "answer": 1,
-   "why": "Direct mapping computes a single line index from the block address, so each block has one possible location. 'Any line' describes fully associative, and 'any line in a set' describes set associative."
-  },
-  {
-   "q": "Which statement best distinguishes hardwired control from micro-programmed control?",
-   "options": [
-    "Hardwired control uses fixed logic and is fast but hard to modify",
-    "Hardwired control stores control words in a control memory",
-    "Micro-programmed control uses fixed random logic only",
-    "Micro-programmed control cannot implement complex instructions"
-   ],
-   "answer": 0,
-   "why": "Hardwired control generates signals from fixed logic, giving speed but little flexibility. Micro-programmed control keeps control words in a control store, which is easier to change."
-  },
-  {
-   "q": "An instruction is being executed. What does the program counter hold during the fetch phase?",
-   "options": [
-    "The number of interrupts pending",
-    "The address of the instruction being fetched",
-    "The data just read from memory",
-    "The result of the previous ALU operation"
+    "10 ns",
+    "7 ns",
+    "4 ns",
+    "64 ns"
    ],
    "answer": 1,
-   "why": "The PC points to the next instruction to fetch, and is normally incremented after the fetch. Data and ALU results live in registers such as the instruction register or accumulator, not the PC."
+   "why": "Miss rate is 0.05, so average = 4 + 0.05 × 60 = 7 ns."
+  },
+  {
+   "q": "Which technique lets a disk controller move data to memory without the CPU handling each word?",
+   "options": [
+    "Programmed I/O",
+    "Polling",
+    "Memory-mapped I/O",
+    "Direct memory access"
+   ],
+   "answer": 3,
+   "why": "A DMA controller performs the block transfer itself and interrupts the CPU only on completion."
+  },
+  {
+   "q": "In a direct-mapped cache, how many cache lines can a given memory block occupy?",
+   "options": [
+    "Any line in the cache",
+    "Exactly one",
+    "Two",
+    "One line per set"
+   ],
+   "answer": 1,
+   "why": "Direct mapping fixes a unique line for each block, determined by the index bits."
+  },
+  {
+   "q": "What is the main advantage of micro-programmed control over hardwired control?",
+   "options": [
+    "It removes the need for a clock",
+    "It is always faster",
+    "It is easier to modify and extend",
+    "It needs no control memory"
+   ],
+   "answer": 2,
+   "why": "Micro-instructions are stored in control memory, so changing the instruction set means changing the stored sequences rather than rewiring logic."
+  },
+  {
+   "q": "Which memory type must be periodically refreshed because it stores data as charge on capacitors?",
+   "options": [
+    "ROM",
+    "SRAM",
+    "Flash",
+    "DRAM"
+   ],
+   "answer": 3,
+   "why": "DRAM cells leak charge and therefore need refresh cycles, unlike SRAM flip-flops."
+  },
+  {
+   "q": "An instruction LOAD R1, 300(R3) with R3 = 1200 accesses which memory location?",
+   "options": [
+    "900",
+    "1500",
+    "300",
+    "1200"
+   ],
+   "answer": 1,
+   "why": "Indexed addressing adds the displacement to the register contents: 1200 + 300 = 1500."
+  },
+  {
+   "q": "What does a RISC architecture typically emphasise?",
+   "options": [
+    "Simple fixed-length instructions with load/store memory access",
+    "Micro-programmed control for every instruction",
+    "Direct execution of high-level language statements",
+    "Many complex variable-length instructions"
+   ],
+   "answer": 0,
+   "why": "RISC keeps instructions simple and uniform, with memory reached only through load and store instructions."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why interrupts improve CPU utilisation compared with programmed I/O.",
+   "modelAnswer": "With programmed I/O the CPU repeatedly reads a device status register and waits, wasting processor cycles on devices that are slow. With interrupts the CPU starts the device and continues useful work; the device raises an interrupt only when it needs attention, and the CPU saves its state, runs the service routine and resumes. The gain is largest when devices are slow relative to the CPU, as with keyboards and printers.",
+   "why": "A good answer contrasts polling and interrupt operation, mentions saving and restoring state, and explains that the benefit comes from not idling the CPU."
+  },
+  {
+   "q": "State the difference between temporal and spatial locality and give one example of each.",
+   "modelAnswer": "Temporal locality means a value used recently is likely to be used again soon, such as a loop counter held in a register across iterations. Spatial locality means addresses near one just accessed are likely to be accessed next, such as reading the elements of an array in order. Together they justify loading whole blocks into cache.",
+   "why": "The marker looks for correct definitions of both terms and examples that genuinely illustrate reuse in time versus proximity in address."
+  },
+  {
+   "q": "Why is two's complement preferred over sign-magnitude for representing signed integers?",
+   "modelAnswer": "In two's complement, addition and subtraction use the same adder circuit because subtracting a number is the same as adding its complement, so no separate subtraction hardware or sign correction is needed. It also has a single representation of zero, whereas sign-magnitude has both +0 and -0, and it uses the full range of bit patterns efficiently.",
+   "why": "The answer should mention unified arithmetic hardware, the single zero, and efficient use of the range."
+  }
+ ],
+ "examTips": [
+  "Memorise the fetch-decode-execute cycle and be ready to trace a named instruction through its micro-operations; questions often ask for the sequence, not just the definition.",
+  "For cache and disk numericals, write the formula first, substitute values with units, and state the answer with units; most lost marks come from mixing hit ratio with miss rate.",
+  "When asked to design a logic circuit, always show the truth table, the sum-of-products expression and the simplification before drawing gates, because marks are allocated to each stage.",
+  "Keep the distinctions sharp between programmed I/O, interrupt-driven I/O and DMA, and between hardwired and micro-programmed control; comparison questions reward a clear table-like contrast in prose.",
+  "In assembly questions, trace register values step by step in the margin and state the final register contents, since markers check the trace as much as the code."
+ ],
+ "readings": [
+  {
+   "title": "Boolean Logic & Logic Gates: Crash Course Computer Science #3",
+   "url": "https://www.youtube.com/watch?v=gI-qXk7XojA",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "Memory & Storage: Crash Course Computer Science #19",
+   "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+   "kind": "video",
+   "by": "CrashCourse"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

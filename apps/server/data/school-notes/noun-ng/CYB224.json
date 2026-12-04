@@ -2,99 +2,302 @@
  "code": "CYB224",
  "school": "noun-ng",
  "title": "Python for Cyber Security",
- "summary": "This course introduces Python programming as a practical tool for cyber security work at 200 level. It covers Python fundamentals, file and network handling, hashing and password security, log and data analysis, and simple automation of security tasks. It matters because security analysts and defenders use scripting daily to detect threats, inspect systems and automate repetitive checks.",
- "keyTopics": [
+ "summary": "CYB224 introduces Python programming as a practical tool for cyber security work at 200 level: the language basics, file and network handling, text processing, and the standard libraries that security analysts use daily. It matters because most real security tasks — log analysis, password auditing, scanning, malware triage and automation — are done with small scripts rather than manual clicking, and employers expect graduates to read and write them safely.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Python Fundamentals for Security Scripts",
-   "notes": "Python is a high-level, interpreted language: the interpreter reads and runs code line by line, which makes it quick to test ideas. For security work this matters because scripts are often short, changed often, and run on many machines.\n\nCore building blocks you must know:\n- **Variables and data types**: int, float, str, bool, list, tuple, dict, set. A dict such as `{'ip': '10.0.0.1', 'port': 22}` is ideal for storing a record about a host.\n- **Control flow**: `if`/`elif`/`else`, `for` and `while` loops, with `break` and `continue`.\n- **Functions**: defined with `def`, take parameters, return values; they keep scripts reusable.\n- **Modules**: imported with `import`; the standard library gives ready-made tools such as `os`, `socket`, `hashlib` and `re`.\n- **Exceptions**: `try`/`except` stops a script crashing when a file is missing or a connection fails, which is common in security tooling.\n\nExample: a function that flags weak passwords:\n\n```python\ndef is_weak(pw):\n    return len(pw) < 8 or pw.lower() in ('password', '12345678')\n```\n\nCalling `is_weak('Password')` returns True. Small functions like this are the basis of larger security checks."
+   "title": "Python Basics for Security Scripts",
+   "explanation": "Python is a **high-level, interpreted** language: you write a script in a plain text file and the interpreter runs it line by line, which suits security work where you test a small idea quickly. At this level you must be fluent in the core building blocks before you can automate anything.\n\n**Variables and data types.** Python has integers, floats, strings, booleans and None. Strings are immutable sequences, so `s[0]` gives the first character and `s.lower()` returns a new string. Lists are ordered and changeable; tuples are fixed; dictionaries map keys to values and are the natural structure for parsed records such as one log line. **Type conversion** matters in security: data read from a file or socket arrives as text, so you must call `int()` or `float()` before arithmetic, and handle the `ValueError` when the text is not a number.\n\n**Control flow.** `if`/`elif`/`else` chooses a branch; `for` loops over a sequence; `while` repeats while a condition holds. **Functions** group reusable logic with `def`, take parameters and return values. Keep functions small and single-purpose, for example one function that parses a line and another that decides whether the line is suspicious.\n\n**Modules.** `import` brings in the standard library: `os`, `sys`, `re`, `socket`, `hashlib`, `json`, `csv`. This is why Python dominates security tooling — the batteries are included.\n\n**Errors.** Use `try`/`except` around anything that touches the outside world (files, network, user input). A script that crashes on the first malformed log line is useless during an incident.\n\nExample: a small script that reads a file of login attempts, splits each line on whitespace, counts failures per username in a dictionary, and prints the top five. That is the whole pattern — read, parse, aggregate, report — repeated throughout the course.",
+   "workedExample": "Problem: a file `auth.txt` has lines like `2024-05-01 09:12 ada FAIL` and `2024-05-01 09:13 ada FAIL`. Count failures per user and print users with three or more.\n\nStep 1: open the file and loop over lines.\nStep 2: `parts = line.split()` gives date, time, user, status.\nStep 3: if `parts[3] == \"FAIL\"`, increment `counts[parts[2]]` using `counts.get(user, 0) + 1`.\nStep 4: loop over `counts.items()` and print any user whose count is at least 3.\n\nAnswer: the script prints `ada 3` (or whichever users cross the threshold), demonstrating read-parse-aggregate-report.",
+   "keyTerms": [
+    {
+     "term": "Interpreter",
+     "definition": "A program that executes source code line by line without a separate compilation step."
+    },
+    {
+     "term": "Dictionary",
+     "definition": "A Python mapping of keys to values, used to store counts or parsed records by name."
+    },
+    {
+     "term": "Exception",
+     "definition": "A runtime error object that can be caught with try/except so the script continues."
+    },
+    {
+     "term": "Function",
+     "definition": "A named, reusable block of code defined with def that takes parameters and may return a value."
+    },
+    {
+     "term": "Module",
+     "definition": "A file or library of Python code imported with import to reuse existing functionality."
+    }
+   ]
   },
   {
-   "title": "Working with Files, Text and Regular Expressions",
-   "notes": "Security analysts constantly read files: logs, configuration files, exported user lists, and captured data. Python makes this straightforward.\n\n**File handling** uses `open(path, mode)`. Modes include `'r'` (read), `'w'` (write, overwrites), `'a'` (append) and `'rb'` (read binary). The safe pattern is a `with` block, which closes the file automatically:\n\n```python\nwith open('auth.log') as f:\n    for line in f:\n        print(line.strip())\n```\n\n**Strings** have useful methods: `.strip()`, `.split()`, `.lower()`, `.startswith()`, `.replace()`. These help parse log lines into fields.\n\n**Regular expressions** (the `re` module) match patterns in text. Common functions are `re.search()` (first match), `re.findall()` (all matches) and `re.sub()` (replace). For example, to find IPv4 addresses in a log line:\n\n```python\nimport re\nips = re.findall(r'\\d{1,3}(\\.\\d{1,3}){3}', line)\n```\n\nA Nigerian university's web server log might contain lines like `203.0.113.5 - - [10/May/2024] \"GET /login HTTP/1.1\" 401`. A script can split or regex this to count failed logins per IP, a basic intrusion-detection idea."
+   "title": "Strings, Regular Expressions and Log Parsing",
+   "explanation": "Most security data is text: web server logs, firewall logs, authentication records, email headers, command output. **Text processing** is therefore the single most transferable skill in this course.\n\n**String methods.** `split()` breaks on whitespace or a chosen separator, `strip()` removes surrounding whitespace and newlines, `replace()` substitutes, `startswith()` and `endswith()` test prefixes and suffixes, `lower()` normalises case, and f-strings format output. These handle the majority of simple parsing tasks.\n\n**Regular expressions** handle patterns that plain splitting cannot. A **regex** is a pattern language: `\\d` matches a digit, `\\w` a word character, `.` any character, `*` zero or more, `+` one or more, `?` optional, `{1,3}` a repetition range, `[]` a character class, `^` and `$` anchors, and `()` capture groups. In Python you `import re`, then use `re.search()` for the first match, `re.findall()` for all matches, `re.match()` for a match at the start, and `re.sub()` to replace. Prefix patterns with `r` (raw strings) so backslashes are not double-escaped.\n\n**Why it matters.** A typical Nigerian university web server log line looks like `10.0.0.5 - - [12/Mar/2024:10:22:01] \"GET /admin HTTP/1.1\" 404 512`. A regex such as `(\\d+\\.\\d+\\.\\d+\\.\\d+).*?\"(\\w+) ([^\"]+)\" (\\d{3})` extracts the client IP, method, path and status code into groups. You can then count 404s per IP to spot directory brute-forcing, or flag requests to `/admin` or `../` paths.\n\n**Pitfalls.** Greedy quantifiers over-match; use non-greedy `.*?` where needed. Always test a regex on a few real lines before running it over a large file, and never trust a pattern to be perfect — log formats vary between servers.",
+   "workedExample": "Problem: extract all IPv4 addresses from the line `Failed login from 192.168.1.20 and 10.0.0.7 at 10:22`.\n\nStep 1: build the pattern `r\"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b\"`. The group `(?:\\d{1,3}\\.){3}` matches three blocks of one to three digits followed by a dot; `\\d{1,3}` matches the last block; `\\b` are word boundaries.\nStep 2: call `re.findall(pattern, line)`.\nStep 3: the result is the list `['192.168.1.20', '10.0.0.7']`.\n\nAnswer: two addresses extracted, ready to be counted or checked against a blocklist.",
+   "keyTerms": [
+    {
+     "term": "Regular expression",
+     "definition": "A pattern language for matching and extracting structured text such as IPs, dates and URLs."
+    },
+    {
+     "term": "Capture group",
+     "definition": "A parenthesised part of a regex whose matched text is returned separately by the regex module."
+    },
+    {
+     "term": "Raw string",
+     "definition": "A Python string prefixed with r in which backslashes are treated literally, ideal for regex patterns."
+    },
+    {
+     "term": "Greedy quantifier",
+     "definition": "A quantifier such as * or + that matches as much text as possible, sometimes over-matching."
+    },
+    {
+     "term": "Log parsing",
+     "definition": "The process of splitting raw log lines into structured fields for counting and analysis."
+    }
+   ]
   },
   {
-   "title": "Networking Basics with Sockets",
-   "notes": "Most cyber security work involves networks, and Python's `socket` module lets scripts send and receive data over TCP and UDP.\n\nKey ideas:\n- An **IP address** identifies a host; a **port** identifies a service on that host (for example, port 80 for HTTP, 22 for SSH).\n- **TCP** is connection-oriented and reliable; **UDP** is connectionless and faster but unreliable.\n- A **socket** is an endpoint for communication, created with `socket.socket(socket.AF_INET, socket.SOCK_STREAM)` for TCP.\n\nA simple TCP client connects with `s.connect((host, port))`, sends bytes with `s.sendall(b'...')`, and reads with `s.recv(1024)`. A server uses `bind()`, `listen()` and `accept()`.\n\nExample: checking whether a service is reachable:\n\n```python\nimport socket\ns = socket.socket()\ns.settimeout(2)\ntry:\n    s.connect(('127.0.0.1', 22))\n    print('SSH open')\nexcept OSError:\n    print('closed or filtered')\nfinally:\n    s.close()\n```\n\nAlways set a **timeout** so a script does not hang on silent hosts. Only scan or connect to systems you own or have written permission to test; unauthorised probing is illegal and unethical."
+   "title": "Files, Hashing and Password Security",
+   "explanation": "Security scripts constantly read and write files, and they constantly hash data. This topic covers both, plus the correct way to think about passwords.\n\n**File handling.** Use `with open(path, \"r\") as f:` so the file is closed automatically even if an error occurs. Read all at once with `f.read()`, line by line with `for line in f:` (memory-friendly for large logs), or use `csv` and `json` modules for structured formats. Write with mode `\"w\"` (overwrite) or `\"a\"` (append). Always validate a path before opening it — never build a path by joining untrusted input, because `../../etc/passwd` style traversal is a real risk.\n\n**Hashing.** A **hash function** maps input of any size to a fixed-size digest. `hashlib.sha256(data).hexdigest()` gives a 64-character hex string. Hashes are **one-way**: you cannot recover the input, but the same input always gives the same digest. This is used for file integrity (compare a downloaded file's hash with the published one) and for storing passwords.\n\n**Password storage.** Never store plain passwords. Store a **salted** hash: generate a random salt per user, hash salt+password with a slow algorithm such as bcrypt, scrypt or PBKDF2, and store salt and digest. The salt defeats precomputed **rainbow tables**; slowness defeats brute force. MD5 and SHA-1 are broken for security purposes and must not be used for passwords.\n\n**Password auditing.** A defensive exercise is to check your own users' hashes against a list of common passwords (for example `password`, `123456`, `admin`) by hashing each candidate with the stored salt and comparing. This is legitimate only with authorisation; doing it to systems you do not own is an offence.",
+   "workedExample": "Problem: verify that a downloaded file matches its published SHA-256 digest `3a7b...` (64 hex characters).\n\nStep 1: open the file in binary mode: `with open(\"update.bin\", \"rb\") as f:`.\nStep 2: read the bytes: `data = f.read()`.\nStep 3: compute `digest = hashlib.sha256(data).hexdigest()`.\nStep 4: compare `digest` with the published value using `==`.\n\nAnswer: if they match, the file is intact; if not, it was corrupted or tampered with, and it must not be installed.",
+   "keyTerms": [
+    {
+     "term": "Hash function",
+     "definition": "A one-way function producing a fixed-length digest from any input, used for integrity and password storage."
+    },
+    {
+     "term": "Salt",
+     "definition": "A random value stored with a password hash so identical passwords produce different digests."
+    },
+    {
+     "term": "Rainbow table",
+     "definition": "A precomputed table of hashes used to reverse unsalted password hashes."
+    },
+    {
+     "term": "Context manager",
+     "definition": "The with statement that guarantees a file is closed after use, even on error."
+    },
+    {
+     "term": "Path traversal",
+     "definition": "An attack that uses ../ sequences in a filename to reach files outside the intended directory."
+    }
+   ]
   },
   {
-   "title": "Hashing, Passwords and the hashlib Module",
-   "notes": "A **hash function** takes input of any size and returns a fixed-size digest. It is one-way (you cannot reverse it) and should be collision-resistant. Common algorithms are SHA-256 and SHA-512; MD5 and SHA-1 are considered broken for security use.\n\nPython's `hashlib` module computes hashes:\n\n```python\nimport hashlib\nh = hashlib.sha256(b'hello').hexdigest()\n```\n\nInput must be **bytes**, so encode strings with `.encode()`.\n\nFor storing passwords, plain hashes are not enough: attackers use precomputed tables and fast brute force. Proper password storage uses a **salt** (random bytes added to each password) and a deliberately slow function such as **PBKDF2**, available as `hashlib.pbkdf2_hmac()`, or the `bcrypt`/`scrypt` libraries. The salt is stored alongside the hash; it is not secret, but it makes each hash unique.\n\nWhen comparing hashes or tokens, use a **constant-time comparison** to avoid timing attacks: `hmac.compare_digest(a, b)` (or `secrets.compare_digest`). Do not use `==`, and note that `hashlib` has no `compare_digest` function.\n\nExample: verifying a login by recomputing PBKDF2 with the stored salt and comparing with `hmac.compare_digest`. Never store passwords in plain text."
+   "title": "Network Programming with Sockets",
+   "explanation": "Cyber security is largely about networks, and Python's `socket` module lets you build and inspect network connections directly. Understanding sockets explains how scanning, banners and simple clients work.\n\n**The socket model.** A **socket** is an endpoint identified by an IP address and a port. TCP (`SOCK_STREAM`) is connection-oriented and reliable; UDP (`SOCK_DGRAM`) is connectionless. A server calls `socket()`, `bind()` to an address and port, `listen()`, then `accept()` to get a connection; a client calls `socket()` and `connect()`. Data moves with `send()`/`sendall()` and `recv()`.\n\n**Ports and services.** Ports 0–1023 are well known (22 SSH, 80 HTTP, 443 HTTPS, 25 SMTP, 3306 MySQL). A **port scan** tries to connect to a range of ports and records which succeed; a completed TCP handshake means the port is open. A simple scanner loops over ports, sets a short timeout with `settimeout()`, and catches `ConnectionRefusedError` and `socket.timeout`.\n\n**Banners.** Many services send a greeting on connect. Reading it identifies the software and version, which feeds vulnerability research — and reminds you to hide or change banners on your own servers.\n\n**Ethics and law.** Scanning or connecting to systems without written permission is unlawful and unprofessional. In this course, practise only against `localhost`, your own virtual machines, or deliberately vulnerable training targets. Nigerian law (the Cybercrimes Act) criminalises unauthorised access, so authorisation is not optional.\n\n**DNS and HTTP.** `socket.gethostbyname(\"example.com\")` resolves a name; the `http.client` or `requests` library fetches web content. Always validate and sanitise any host or URL that comes from user input.",
+   "workedExample": "Problem: write the core of a TCP connect scan for ports 20–25 on 127.0.0.1.\n\nStep 1: `import socket`.\nStep 2: for each port, create `s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)` and `s.settimeout(0.5)`.\nStep 3: call `s.connect_ex((\"127.0.0.1\", port))`; a return value of 0 means open.\nStep 4: print the port if open, then `s.close()`.\n\nAnswer: the loop reports which of ports 20–25 accepted a connection; on a typical machine port 22 (SSH) may be open while the rest are closed or filtered.",
+   "keyTerms": [
+    {
+     "term": "Socket",
+     "definition": "A software endpoint for network communication identified by an IP address and port."
+    },
+    {
+     "term": "TCP handshake",
+     "definition": "The three-step SYN, SYN-ACK, ACK exchange that establishes a reliable connection."
+    },
+    {
+     "term": "Port scan",
+     "definition": "Probing a range of ports to discover which services are listening on a host."
+    },
+    {
+     "term": "Banner",
+     "definition": "The greeting text a service sends on connection, often revealing software and version."
+    },
+    {
+     "term": "Timeout",
+     "definition": "A limit on how long a network operation waits before failing, essential for fast scanning."
+    }
+   ]
   },
   {
-   "title": "Log Analysis, Automation and Safe Scripting",
-   "notes": "Security operations rely on turning raw data into findings, and Python automates this.\n\n**Log analysis** means parsing log lines into structured records and summarising them. A typical task: read a web server log, extract the client IP and status code, and count how many 401 or 403 responses each IP produced. A `dict` maps IP to count; sorting the items shows the top offenders. This is the seed of **brute-force detection**.\n\n**Automation** connects tools: reading a list of hosts from a file, checking each one, and writing results to a CSV report with the `csv` module. Scheduling with `time.sleep()` or an operating-system scheduler lets checks run regularly.\n\n**Safe scripting practices**:\n- Validate and sanitise input; never build shell commands from untrusted strings (use `subprocess` with a list of arguments, not `shell=True`).\n- Handle exceptions so one bad record does not stop a long run.\n- Log actions and keep scripts idempotent (safe to run twice).\n- Respect scope and permission; test only on authorised systems.\n\nExample: a Nigerian bank's IT team might script a daily check that reads authentication logs, flags any account with more than five failed logins in an hour, and emails a report to the security desk, replacing a manual review."
+   "title": "Automating Security Tasks and Handling Data",
+   "explanation": "The point of learning Python in security is **automation**: doing repetitive checks reliably and at scale, and turning raw data into something a human can act on.\n\n**Script structure.** A good security script has clear stages: acquire input (file, directory, network), validate it, process it, and report. Put the entry point under `if __name__ == \"__main__\":` so the file can also be imported. Accept arguments with `sys.argv` or `argparse` rather than editing the script each time.\n\n**Working with structured data.** The `json` module converts between Python objects and JSON text (`json.loads`, `json.dumps`), which is how threat feeds and APIs deliver indicators. The `csv` module reads and writes rows, useful for exporting findings to a spreadsheet. `os` and `os.path` (or `pathlib`) walk directories, check existence and join paths safely.\n\n**Typical tasks at this level.** Hash every file in a folder and compare against a baseline to find changed files; extract all IPs and domains from a log and count them; check a list of indicators against a local blocklist; rename or quarantine suspicious files; produce a summary report with counts and top offenders.\n\n**Safety and quality.** Never run an untrusted script with elevated privileges; read it first. Log actions with timestamps so an investigation can be reconstructed. Handle errors per item so one bad file does not abort a whole run. Test on copies of data, not originals. Keep secrets out of source code — read them from environment variables.\n\nExample: a script that walks a directory, computes SHA-256 for each file, compares with a stored JSON baseline, and prints files that are new or changed. That is a minimal file-integrity monitor, a standard defensive tool.",
+   "workedExample": "Problem: build a minimal integrity check. Baseline JSON maps filename to SHA-256. Report changed files.\n\nStep 1: load the baseline with `json.load`.\nStep 2: for each file in the directory, compute `hashlib.sha256(open(p,\"rb\").read()).hexdigest()`.\nStep 3: if the name is absent from the baseline, mark it NEW; if present but the digest differs, mark it CHANGED; otherwise OK.\nStep 4: print the NEW and CHANGED lists.\n\nAnswer: the output lists files added or modified since the baseline was taken, which is exactly what an analyst reviews after a suspected intrusion.",
+   "keyTerms": [
+    {
+     "term": "Automation",
+     "definition": "Using scripts to perform repetitive security tasks consistently and at scale."
+    },
+    {
+     "term": "JSON",
+     "definition": "A text format for structured data widely used by APIs and threat-intelligence feeds."
+    },
+    {
+     "term": "Baseline",
+     "definition": "A known-good record of file hashes or system state used to detect later changes."
+    },
+    {
+     "term": "argparse",
+     "definition": "The standard library module for parsing command-line arguments in a script."
+    },
+    {
+     "term": "File integrity monitoring",
+     "definition": "Detecting unauthorised changes to files by comparing hashes against a baseline."
+    }
+   ]
+  },
+  {
+   "title": "Safe Coding, Ethics and Legal Context",
+   "explanation": "A security script can cause harm as easily as it can prevent it, so this topic covers defensive coding habits and the professional and legal frame around them.\n\n**Input validation.** Treat every input as hostile: user input, filenames, log fields, network data, API responses. Validate type, length, format and range before use. For paths, resolve and confirm the result stays inside the intended directory. For commands, never build a shell string from input — use argument lists with `subprocess.run([...])` — because shell injection turns a helper script into an attacker's tool. For SQL, use parameterised queries.\n\n**Least privilege and containment.** Run scripts with the minimum rights needed, on test data first, and with clear logging. Destructive operations should require confirmation or a dry-run mode. Keep credentials out of code and version control.\n\n**Responsible disclosure.** If you find a vulnerability, report it privately to the owner, allow reasonable time to fix it, and do not publish exploit details or access data beyond what proves the issue. Unauthorised access, even without damage, is an offence under Nigerian cybercrime law and similar statutes elsewhere.\n\n**Professionalism.** Document what a script does, keep an audit trail, and get written authorisation before any test that touches another system. The same skill that finds a weakness can be used to fix it; the difference is authorisation and intent.\n\n**Common mistakes to avoid.** Hard-coded passwords, catching all exceptions silently, ignoring return codes, deleting files without backup, and scanning public addresses \"to see what happens\". Each has ended careers.",
+   "workedExample": "Problem: a script builds `os.system(\"ping \" + host)` where host comes from user input. Identify the flaw and fix it.\n\nStep 1: recognise the flaw — if host is `8.8.8.8; rm -rf /`, the shell runs both commands. This is **command injection**.\nStep 2: avoid the shell entirely: `subprocess.run([\"ping\", \"-c\", \"1\", host])` passes host as a single argument.\nStep 3: additionally validate host against a strict pattern (digits and dots only) and reject anything else.\n\nAnswer: argument-list execution plus validation removes the injection path while keeping the intended function.",
+   "keyTerms": [
+    {
+     "term": "Input validation",
+     "definition": "Checking that data matches expected type, length and format before it is used."
+    },
+    {
+     "term": "Command injection",
+     "definition": "An attack that inserts shell commands through unvalidated input passed to a shell."
+    },
+    {
+     "term": "Least privilege",
+     "definition": "Running code with only the permissions it genuinely needs."
+    },
+    {
+     "term": "Responsible disclosure",
+     "definition": "Reporting a vulnerability privately and allowing time to fix it before public detail."
+    },
+    {
+     "term": "Dry run",
+     "definition": "A mode that reports what a script would do without making changes."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which Python construct automatically closes a file even if an error occurs while reading it?",
+   "q": "Which Python data type is best for counting how many times each IP address appears in a log?",
    "options": [
-    "A for loop over the file object",
-    "A try/except block without finally",
-    "A while loop with a counter",
-    "A with block"
+    "A list of strings",
+    "A tuple of counts",
+    "A boolean flag",
+    "A dictionary mapping IP to count"
    ],
    "answer": 3,
-   "why": "The with statement uses a context manager that closes the file when the block exits, including on error."
+   "why": "A dictionary stores a count per key, so each IP maps directly to its tally."
   },
   {
-   "q": "What does the re.findall() function return?",
+   "q": "What does the expression `re.findall(r\"\\d+\", \"port 22 and 443\")` return?",
    "options": [
-    "The position of the first match only",
-    "A boolean showing whether a match exists",
-    "A list of all non-overlapping matches",
-    "A modified copy of the original string"
-   ],
-   "answer": 2,
-   "why": "findall scans the whole string and returns a list of every match it finds."
-  },
-  {
-   "q": "In Python's socket module, which call prevents a connection attempt from hanging indefinitely on an unresponsive host?",
-   "options": [
-    "s.bind()",
-    "s.listen()",
-    "s.accept()",
-    "s.settimeout(2)"
-   ],
-   "answer": 3,
-   "why": "settimeout sets a limit in seconds after which blocking socket operations raise an error instead of waiting forever."
-  },
-  {
-   "q": "Why is a salt added to a password before hashing it?",
-   "options": [
-    "To encrypt the password so it can be reversed later",
-    "To make each stored hash unique so precomputed tables are useless",
-    "To make the hash shorter to store",
-    "To speed up the hashing so logins are faster"
-   ],
-   "answer": 1,
-   "why": "A random salt per password means identical passwords produce different hashes, defeating precomputed rainbow tables."
-  },
-  {
-   "q": "Which function should be used to compare two password hashes without leaking timing information?",
-   "options": [
-    "hashlib.sha256(a) == hashlib.sha256(b)",
-    "hashlib.compare_digest(a, b)",
-    "a == b",
-    "hmac.compare_digest(a, b)"
-   ],
-   "answer": 3,
-   "why": "hmac.compare_digest (also available as secrets.compare_digest) compares in constant time; hashlib has no such function and == can leak timing."
-  },
-  {
-   "q": "A script reads a web server log and must count failed logins per client IP. Which data structure is most natural for keeping the running counts?",
-   "options": [
-    "A dict mapping each IP to its count",
-    "A set containing every status code",
-    "A single integer counter for the whole file",
-    "A tuple of all log lines"
+    "['22', '443']",
+    "'22 and 443'",
+    "[22, 443]",
+    "['port', 'and']"
    ],
    "answer": 0,
-   "why": "A dictionary lets you look up and increment a separate count for each IP key as you process the lines."
+   "why": "\\d+ matches runs of digits and findall returns them as strings in a list."
+  },
+  {
+   "q": "Why is a salt added before hashing a password?",
+   "options": [
+    "To make the hash shorter",
+    "To ensure identical passwords produce different stored hashes",
+    "To speed up the hashing",
+    "To encrypt the password reversibly"
+   ],
+   "answer": 1,
+   "why": "A random per-user salt means the same password yields a different digest, defeating precomputed tables."
+  },
+  {
+   "q": "In a TCP connect scan, a return value of 0 from `connect_ex` most likely means the port is:",
+   "options": [
+    "Open",
+    "Closed",
+    "Filtered",
+    "Encrypted"
+   ],
+   "answer": 0,
+   "why": "A successful connection (return 0) indicates a service is listening on that port."
+  },
+  {
+   "q": "Which statement about the `with open(path) as f:` pattern is correct?",
+   "options": [
+    "It only works for binary files",
+    "It keeps the file open until the program exits",
+    "It prevents any read errors",
+    "It closes the file automatically when the block ends"
+   ],
+   "answer": 3,
+   "why": "The context manager closes the file on exit from the block, even if an exception occurs."
+  },
+  {
+   "q": "A script does `os.system(\"nslookup \" + name)` with user-supplied name. The main risk is:",
+   "options": [
+    "Command injection through the shell",
+    "Excessive memory use",
+    "A syntax error in Python",
+    "Slow DNS resolution"
+   ],
+   "answer": 0,
+   "why": "Unvalidated input concatenated into a shell string lets an attacker append extra commands."
+  },
+  {
+   "q": "Which hashing use is appropriate for storing user passwords?",
+   "options": [
+    "MD5 without a salt",
+    "bcrypt with a random per-user salt",
+    "Base64 encoding",
+    "SHA-1 with a fixed salt"
+   ],
+   "answer": 1,
+   "why": "bcrypt is deliberately slow and a random salt per user defeats precomputation and brute force."
+  },
+  {
+   "q": "What is the purpose of `settimeout()` on a socket used for scanning?",
+   "options": [
+    "To stop waiting forever on filtered ports",
+    "To encrypt the connection",
+    "To resolve hostnames",
+    "To increase bandwidth"
+   ],
+   "answer": 0,
+   "why": "A timeout makes each probe fail quickly so the scan finishes in reasonable time."
+  },
+  {
+   "q": "A file-integrity script compares current SHA-256 digests with a stored baseline. A file whose digest differs should be reported as:",
+   "options": [
+    "Deleted",
+    "Encrypted",
+    "Changed",
+    "Unchanged"
+   ],
+   "answer": 2,
+   "why": "Same filename with a different digest means the content was modified since the baseline."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why regular expressions are often preferred to string splitting when parsing web server logs.",
+   "modelAnswer": "Log lines contain variable-width fields and quoted sections, so splitting on spaces can break a request path that contains spaces and cannot reliably isolate an IP or status code. A regex describes the structure of the line and captures the fields you need regardless of spacing, and it can be reused across similar lines. Splitting is simpler and faster for strictly fixed formats, so the choice depends on how regular the data is.",
+   "why": "A marker looks for a comparison of the two techniques, a concrete reason (variable fields, quoted strings, capture groups) and awareness that splitting is still fine for simple fixed formats."
+  },
+  {
+   "q": "Describe the steps a script would take to check a list of candidate passwords against stored salted hashes, and state the ethical condition for doing so.",
+   "modelAnswer": "For each user, read the stored salt and digest; for each candidate password, compute the hash of salt plus password using the same algorithm; compare the result with the stored digest and record a match. The check must only be run on systems you own or have written authorisation to test, because unauthorised access to accounts is unlawful.",
+   "why": "A marker wants the salt-plus-password hashing step, the comparison, and an explicit statement that authorisation is required."
+  },
+  {
+   "q": "Give two coding practices that reduce the harm a security script can cause, and explain each briefly.",
+   "modelAnswer": "First, validate all input and avoid passing it to a shell, using argument lists instead, which prevents command injection. Second, run with least privilege and offer a dry-run mode so destructive actions are previewed before they change anything. Both limit the damage from bugs or malicious input.",
+   "why": "A marker looks for two distinct, correctly explained practices tied to harm reduction, not generic advice like 'test your code'."
+  }
+ ],
+ "examTips": [
+  "Memorise the small set of standard-library modules and what each is for (re, socket, hashlib, json, csv, os) — questions often ask you to choose the right module for a task.",
+  "Be able to write short code by hand: a loop that counts items in a dictionary, a regex that extracts IPs, and a socket connect loop. Practise without an interpreter.",
+  "When a question asks for output, trace the code line by line on paper and track variable values; most lost marks come from guessing rather than tracing.",
+  "For ethics or law questions, always state the authorisation requirement explicitly — answers that describe the technique but omit consent lose marks.",
+  "Distinguish clearly between hashing (one-way, for integrity and passwords) and encryption (reversible, with a key); examiners test this confusion deliberately."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

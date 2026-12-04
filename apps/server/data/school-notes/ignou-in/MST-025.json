@@ -2,99 +2,290 @@
  "code": "MST-025",
  "school": "ignou-in",
  "title": "Categorical and Survival Analysis",
- "summary": "This course builds practical skills in analysing categorical data and time-to-event data. It covers tests for contingency tables, measures of agreement and diagnostic accuracy, ROC curves, odds ratios and relative risk, then moves to survival analysis: censoring, Kaplan-Meier estimation, log-rank and Mantel-Haenszel tests, and the Cox proportional hazards model. These methods are essential for medical, epidemiological and social research, where outcomes are often binary or time-based.",
- "keyTopics": [
+ "summary": "This course equips you to analyse categorical data and time-to-event data, two staples of medical, public-health and social research. You will learn how to test associations in contingency tables, quantify agreement, evaluate diagnostic tests, estimate risk, and model survival with Kaplan-Meier curves and the Cox proportional hazards model. These tools are essential for interpreting clinical trials, surveys and epidemiological studies common in Nigeria and across Africa.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Contingency Tables, Agreement and Diagnostic Accuracy",
-   "notes": "A **contingency table** cross-tabulates two categorical variables. For a 2x2 table with cells a, b, c, d, the **chi-square test** compares observed counts with expected counts under independence: expected count = (row total x column total) / grand total, and chi-square = sum of (O - E)^2 / E. For small expected counts, **Fisher's exact test** is used. For r x c tables, the chi-square test extends similarly, with degrees of freedom (r-1)(c-1).\n\n**Measures of agreement** quantify how often two raters or methods agree beyond chance. **Cohen's kappa** = (Po - Pe) / (1 - Pe), where Po is observed agreement and Pe is chance agreement. Kappa near 1 means strong agreement, near 0 means chance-level agreement.\n\n**Diagnostic accuracy** measures compare a test with a gold standard. **Sensitivity** = TP / (TP + FN), the ability to detect true cases. **Specificity** = TN / (TN + FP), the ability to rule out non-cases. **PPV** = TP / (TP + FP) and **NPV** = TN / (TN + FN) depend on prevalence. Example: in a Nigerian malaria rapid test study, if 90 of 100 infected patients test positive, sensitivity is 0.90."
+   "title": "Contingency Table Tests",
+   "explanation": "A **contingency table** cross-tabulates two categorical variables, showing counts of individuals in each combination of categories. The simplest is a 2x2 table (two rows, two columns); larger tables are r x c. For example, a Nigerian clinic might classify patients by sex (male/female) and by whether they test positive for hypertension (yes/no), producing a 2x2 table of counts.\n\nThe **chi-square test of independence** asks whether the row and column variables are associated. It compares each observed count O to an expected count E, where E = (row total x column total) / grand total. The test statistic is the sum over all cells of (O - E)^2 / E. Under the null hypothesis of no association, this statistic follows a chi-square distribution with (r-1)(c-1) degrees of freedom. A large statistic (small p-value) suggests association.\n\nFor 2x2 tables, **Yates' continuity correction** subtracts 0.5 from the absolute difference between O and E before squaring, reducing the statistic slightly. When any expected count is small (commonly less than 5), **Fisher's exact test** is preferred because the chi-square approximation is poor. For matched or paired data, **McNemar's test** is used instead.\n\nStep 1: State the null and alternative hypotheses. Step 2: Compute expected counts. Step 3: Check assumptions (expected counts). Step 4: Calculate the test statistic and degrees of freedom. Step 5: Compare to the chi-square critical value or find the p-value. Step 6: Interpret in context, remembering that association does not prove causation.\n\nExample: In a study of 200 patients, 100 received a health education intervention and 100 did not; 30 of the intervention group and 50 of the control group reported good medication adherence. The chi-square test would assess whether the difference in adherence proportions is statistically significant.",
+   "workedExample": "A 2x2 table from a Lagos clinic: 60 males, 40 females. Of 60 males, 20 have hypertension; of 40 females, 10 have hypertension. Row totals: 60 and 40; column totals: 30 (hypertension) and 70 (no hypertension); grand total 100. Expected for male/hypertension = (60 x 30)/100 = 18. Expected for male/no = 42; female/hypertension = 12; female/no = 28. Chi-square = (20-18)^2/18 + (40-42)^2/42 + (10-12)^2/12 + (30-28)^2/28 = 0.222 + 0.095 + 0.333 + 0.143 = 0.793. Degrees of freedom = (2-1)(2-1) = 1. The critical value at 5% is 3.84; 0.793 < 3.84, so we fail to reject the null hypothesis. There is no significant association between sex and hypertension in this sample.",
+   "keyTerms": [
+    {
+     "term": "Contingency table",
+     "definition": "A cross-tabulation of counts for two or more categorical variables."
+    },
+    {
+     "term": "Expected count",
+     "definition": "The count expected in a cell if the null hypothesis of independence were true, calculated as (row total x column total) / grand total."
+    },
+    {
+     "term": "Chi-square test of independence",
+     "definition": "A test that compares observed and expected counts to assess whether two categorical variables are associated."
+    },
+    {
+     "term": "Yates' continuity correction",
+     "definition": "A small adjustment to the chi-square statistic for 2x2 tables that reduces the risk of overstating significance."
+    },
+    {
+     "term": "Fisher's exact test",
+     "definition": "An exact test of association for 2x2 tables, used when expected counts are small."
+    }
+   ]
   },
   {
-   "title": "ROC Curves, Likelihood Ratios, Odds Ratio and Relative Risk",
-   "notes": "An **ROC curve** plots sensitivity (true positive rate) against 1 - specificity (false positive rate) across all cut-offs of a continuous test. The **area under the curve (AUC)** summarises discrimination: 0.5 is chance, 1.0 is perfect. A test with a higher AUC generally separates cases from non-cases better.\n\n**Likelihood ratios** combine sensitivity and specificity. **Positive LR** = sensitivity / (1 - specificity); **negative LR** = (1 - sensitivity) / specificity. A positive LR above 10 strongly supports disease; a negative LR below 0.1 strongly rules it out. The **likelihood-ratio test** also compares nested statistical models via -2 log(likelihood ratio).\n\nFor 2x2 tables, **odds ratio (OR)** = (a x d) / (b x c) and **relative risk (RR)** = [a/(a+b)] / [c/(c+d)]. OR approximates RR when the outcome is rare. Example: if 20 of 100 exposed and 10 of 100 unexposed develop a disease, RR = 0.20/0.10 = 2.0, meaning exposed people have twice the risk. OR = (20 x 90)/(80 x 10) = 2.25."
+   "title": "Agreement and Disagreement Measures",
+   "explanation": "When two raters classify the same subjects into categories, we often want to measure how much they **agree** beyond what would be expected by chance. Simple percentage agreement ignores chance, so **Cohen's kappa** is widely used. Kappa = (Po - Pe) / (1 - Pe), where Po is the observed proportion of agreement and Pe is the proportion expected by chance. Kappa ranges from -1 to 1; values above 0.6 are often taken as substantial agreement, though benchmarks vary.\n\nFor example, two Nigerian community health workers independently classify 100 children as malnourished or not. If they agree on 80 children, Po = 0.80. If the marginal totals imply chance agreement Pe = 0.50, then kappa = (0.80 - 0.50)/(1 - 0.50) = 0.60, indicating moderate to substantial agreement.\n\nWhen more than two raters are involved, **Fleiss' kappa** generalises Cohen's kappa. For ordinal categories, **weighted kappa** gives partial credit for near misses. **Kendall's tau** and **Spearman's rank correlation** measure agreement between rankings rather than categories.\n\n**Disagreement** can be summarised by the proportion of discordant pairs or by **McNemar's test** for paired binary data, which tests whether the two raters tend to disagree in a particular direction. **Gwet's AC1** is an alternative to kappa that is more stable when prevalence is extreme.\n\nKey points: always report the type of kappa used, the number of categories, and the confidence interval. Kappa can be low even when percentage agreement is high if the categories are very unbalanced. In African survey research, kappa is commonly used to validate screening tools across languages and interviewers.",
+   "workedExample": "Two clinicians independently screen 120 patients for suspected tuberculosis, classifying each as 'refer' or 'do not refer'. They agree on 90 patients (75%). The marginal totals give expected chance agreement Pe = 0.55. Cohen's kappa = (0.75 - 0.55)/(1 - 0.55) = 0.20/0.45 = 0.44. This indicates only fair agreement beyond chance, so the screening protocol may need review or further training for the clinicians.",
+   "keyTerms": [
+    {
+     "term": "Cohen's kappa",
+     "definition": "A chance-corrected measure of agreement between two raters for categorical classifications."
+    },
+    {
+     "term": "Observed agreement (Po)",
+     "definition": "The proportion of subjects on which two raters give the same classification."
+    },
+    {
+     "term": "Expected agreement (Pe)",
+     "definition": "The proportion of agreement expected if each rater classified independently according to their marginal probabilities."
+    },
+    {
+     "term": "Weighted kappa",
+     "definition": "A version of kappa for ordinal categories that gives partial credit for disagreements of small magnitude."
+    },
+    {
+     "term": "Fleiss' kappa",
+     "definition": "An extension of Cohen's kappa for measuring agreement among more than two raters."
+    }
+   ]
   },
   {
-   "title": "Survival Data and Censoring",
-   "notes": "**Survival analysis** studies the time until an event occurs, such as death, relapse or equipment failure. The **survival function S(t)** gives the probability of surviving beyond time t; the **hazard function h(t)** gives the instantaneous risk of the event at time t among those still at risk.\n\n**Censoring** occurs when the exact event time is unknown. **Right censoring** is most common: a patient is still alive at the end of follow-up, or lost to follow-up, so we know only that survival exceeds the observed time. Censoring is assumed **non-informative**, meaning the censoring time is independent of the event process. Ignoring censored observations or treating them as events biases results.\n\nExample: in a study of time to default on HIV treatment in a Nigerian clinic, a patient who transferred out after 8 months without defaulting is right-censored at 8 months. Descriptive tools include the **life table** and plots of S(t). The **Mantel-Haenszel test** compares survival across groups while stratifying, and the **log-rank test** compares entire survival curves between groups."
+   "title": "Diagnostic Test Accuracy Measures",
+   "explanation": "Diagnostic tests are judged by how well they separate diseased from non-diseased individuals. The gold standard determines true disease status. A 2x2 table of test result (positive/negative) against true status gives four counts: **true positives (TP)**, **false positives (FP)**, **true negatives (TN)** and **false negatives (FN)**.\n\n**Sensitivity** = TP / (TP + FN): the proportion of diseased people correctly identified. **Specificity** = TN / (TN + FP): the proportion of non-diseased people correctly identified. These are properties of the test and do not depend on prevalence.\n\n**Positive predictive value (PPV)** = TP / (TP + FP): the probability that a person with a positive result truly has the disease. **Negative predictive value (NPV)** = TN / (TN + FN): the probability that a person with a negative result is truly disease-free. PPV and NPV depend strongly on **prevalence**; a test with high sensitivity and specificity can still have low PPV when the disease is rare.\n\nExample: In a Nigerian malaria study, a rapid diagnostic test is compared with microscopy. If 90 of 100 infected patients test positive (sensitivity 90%) and 180 of 200 uninfected patients test negative (specificity 90%), then with a prevalence of 33% (100/300), PPV = 90/(90+20) = 81.8% and NPV = 180/(180+10) = 94.7%.\n\n**Likelihood ratios** combine sensitivity and specificity: positive likelihood ratio (LR+) = sensitivity / (1 - specificity); negative likelihood ratio (LR-) = (1 - sensitivity) / specificity. LR+ above 10 and LR- below 0.1 are generally considered strong evidence. These measures help update the probability of disease after a test result.",
+   "workedExample": "A new rapid test for HIV is evaluated in 500 patients: 100 are truly positive by ELISA/western blot, 400 truly negative. The rapid test gives 95 positives among the truly positive (TP=95, FN=5) and 40 positives among the truly negative (FP=40, TN=360). Sensitivity = 95/100 = 95%. Specificity = 360/400 = 90%. PPV = 95/(95+40) = 70.4%. NPV = 360/(360+5) = 98.6%. LR+ = 0.95/(1-0.90) = 9.5; LR- = (1-0.95)/0.90 = 0.056. The test is good at ruling out disease when negative but a positive result needs confirmation.",
+   "keyTerms": [
+    {
+     "term": "Sensitivity",
+     "definition": "The proportion of truly diseased individuals who test positive."
+    },
+    {
+     "term": "Specificity",
+     "definition": "The proportion of truly non-diseased individuals who test negative."
+    },
+    {
+     "term": "Positive predictive value (PPV)",
+     "definition": "The probability that an individual with a positive test result actually has the disease."
+    },
+    {
+     "term": "Negative predictive value (NPV)",
+     "definition": "The probability that an individual with a negative test result is actually disease-free."
+    },
+    {
+     "term": "Prevalence",
+     "definition": "The proportion of the population that has the disease at a given time; it affects PPV and NPV."
+    }
+   ]
   },
   {
-   "title": "Kaplan-Meier Survival Estimation",
-   "notes": "The **Kaplan-Meier estimator** is a non-parametric method for estimating S(t) from censored data. At each event time t_i, it multiplies the proportion surviving that time step:\n\nS(t) = product over t_i <= t of (1 - d_i / n_i)\n\nwhere d_i is the number of events at t_i and n_i is the number at risk just before t_i. Censored observations are removed from the risk set at their censoring time without counting as events. The resulting **step function** drops at each event time and stays flat between events.\n\nA **Kaplan-Meier curve** plots S(t) against time, often with confidence bands. The **log-rank test** compares two or more curves by summing observed minus expected events across time; a large chi-square statistic indicates different survival. Example: comparing time to recovery under two malaria treatments in Uganda, KM curves that separate widely and a significant log-rank test suggest the treatments differ. Median survival is read where S(t) crosses 0.5."
+   "title": "ROC Curves and Likelihood Ratios",
+   "explanation": "A **receiver operating characteristic (ROC) curve** plots sensitivity (true positive rate) against 1 - specificity (false positive rate) for all possible cut-offs of a continuous diagnostic marker. Each point on the curve represents a particular threshold. The **area under the curve (AUC)** summarises overall discrimination: AUC = 0.5 means no better than chance, 1.0 means perfect separation. AUC values of 0.7-0.8 are acceptable, 0.8-0.9 excellent, and above 0.9 outstanding in many applied settings.\n\nThe ROC curve helps choose an optimal cut-off depending on the relative costs of false positives and false negatives. For example, in screening for cervical cancer in Nigeria, a test with high sensitivity may be preferred even at the cost of more false positives, because missing a case is costly. The **Youden index** (sensitivity + specificity - 1) is one way to select a cut-off that maximises overall correct classification.\n\n**Likelihood ratios** are closely related. LR+ = sensitivity/(1 - specificity) tells how much a positive result increases the odds of disease. LR- = (1 - sensitivity)/specificity tells how much a negative result decreases the odds. On the ROC curve, the slope at a point equals the likelihood ratio at that threshold. LRs are useful because they can be combined with pre-test odds to give post-test odds via Bayes' theorem.\n\nIn practice, you should report the AUC with a confidence interval, state the cut-off used, and interpret the curve in the clinical context. ROC analysis is standard in validating rapid diagnostic tests and screening questionnaires across African settings.",
+   "workedExample": "A study evaluates a symptom score for detecting pulmonary tuberculosis. At cut-off A, sensitivity = 0.80 and specificity = 0.70, giving LR+ = 0.80/0.30 = 2.67. At cut-off B, sensitivity = 0.60 and specificity = 0.90, giving LR+ = 0.60/0.10 = 6.00. The ROC curve shows that cut-off B has a better likelihood ratio for a positive result but misses more cases. If the programme prioritises ruling in disease for confirmatory testing, cut-off B is preferable; if it prioritises not missing cases, cut-off A is better.",
+   "keyTerms": [
+    {
+     "term": "ROC curve",
+     "definition": "A plot of sensitivity against 1 - specificity across all possible cut-offs of a diagnostic test."
+    },
+    {
+     "term": "Area under the curve (AUC)",
+     "definition": "A summary measure of a test's overall ability to discriminate diseased from non-diseased individuals."
+    },
+    {
+     "term": "Likelihood ratio positive (LR+)",
+     "definition": "The ratio of the probability of a positive test in diseased individuals to that in non-diseased individuals."
+    },
+    {
+     "term": "Likelihood ratio negative (LR-)",
+     "definition": "The ratio of the probability of a negative test in diseased individuals to that in non-diseased individuals."
+    },
+    {
+     "term": "Youden index",
+     "definition": "Sensitivity + specificity - 1, used to identify an optimal cut-off on the ROC curve."
+    }
+   ]
   },
   {
-   "title": "Cox Proportional Hazards Model",
-   "notes": "The **Cox proportional hazards model** relates covariates to the hazard without assuming a shape for the baseline hazard:\n\nh(t | X) = h0(t) x exp(b1 X1 + b2 X2 + ... + bp Xp)\n\nwhere h0(t) is the unspecified **baseline hazard** and the b's are coefficients estimated by **partial likelihood**. Exponentiating a coefficient gives a **hazard ratio (HR)**: HR = exp(b). An HR above 1 means higher hazard (shorter survival); below 1 means lower hazard. A 95% confidence interval for HR that excludes 1 indicates a significant effect.\n\nThe key assumption is **proportional hazards**: the ratio of hazards between any two individuals is constant over time. This is checked with log-minus-log plots or Schoenfeld residuals. Example: in a study of time to death among tuberculosis patients in Kenya, an HR of 1.8 for HIV co-infection means co-infected patients have 1.8 times the hazard of death at any time, assuming proportionality holds. The model handles censoring and multiple covariates, making it central to medical and epidemiological research."
+   "title": "Odds Ratio and Relative Risk",
+   "explanation": "**Relative risk (RR)**, also called risk ratio, compares the risk of an outcome in an exposed group to that in an unexposed group: RR = (a/(a+b)) / (c/(c+d)) for a 2x2 table with exposed cases a, exposed non-cases b, unexposed cases c, unexposed non-cases d. RR = 1 means no association; RR > 1 means increased risk with exposure; RR < 1 means protective effect.\n\nThe **odds ratio (OR)** compares the odds of exposure in cases to the odds of exposure in controls, or equivalently the odds of outcome in exposed versus unexposed: OR = (a/b) / (c/d) = ad / bc. OR is the natural measure in **case-control studies** because incidence cannot be estimated directly. For rare outcomes, OR approximates RR.\n\nExample: In a Nigerian case-control study of 100 lung cancer cases and 200 controls, 60 cases and 40 controls are smokers. OR = (60 x 160) / (40 x 40) = 9600/1600 = 6.0, suggesting smokers have six times the odds of lung cancer. Because lung cancer is rare, this OR is a reasonable estimate of RR.\n\nBoth measures should be reported with **confidence intervals**. A 95% CI that excludes 1 indicates statistical significance at the 5% level. **Attributable risk** and **population attributable fraction** extend these ideas to public-health impact. Always check study design: RR is appropriate for cohort studies, OR for case-control studies, and both can be derived from cross-sectional data but interpretation differs.",
+   "workedExample": "A cohort study follows 500 exposed and 500 unexposed workers in a Nigerian textile factory for one year. 50 exposed and 20 unexposed develop respiratory illness. Risk exposed = 50/500 = 0.10; risk unexposed = 20/500 = 0.04. RR = 0.10/0.04 = 2.5. OR = (50 x 480)/(450 x 20) = 24000/9000 = 2.67. The exposed group has 2.5 times the risk of respiratory illness. The 95% CI for RR (calculated from log RR) would indicate whether this is statistically significant.",
+   "keyTerms": [
+    {
+     "term": "Relative risk (RR)",
+     "definition": "The ratio of the risk of an outcome in an exposed group to the risk in an unexposed group."
+    },
+    {
+     "term": "Odds ratio (OR)",
+     "definition": "The ratio of the odds of an outcome in an exposed group to the odds in an unexposed group; also used in case-control studies."
+    },
+    {
+     "term": "Case-control study",
+     "definition": "A study design that compares individuals with a disease (cases) to those without (controls) with respect to past exposure."
+    },
+    {
+     "term": "Confidence interval",
+     "definition": "A range of values that is likely to contain the true population parameter with a specified probability."
+    },
+    {
+     "term": "Attributable risk",
+     "definition": "The difference in risk between exposed and unexposed groups, representing the excess risk due to exposure."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a 2x2 contingency table, which test is most appropriate when some expected cell counts are below 5?",
+   "q": "In a 2x2 contingency table, the chi-square test of independence has how many degrees of freedom?",
    "options": [
-    "Cox proportional hazards test",
-    "Fisher's exact test",
-    "Kaplan-Meier test",
-    "Pearson chi-square test"
-   ],
-   "answer": 1,
-   "why": "Fisher's exact test is designed for small samples where the chi-square approximation is unreliable; the other methods address different kinds of data."
-  },
-  {
-   "q": "A diagnostic test has sensitivity 0.80 and specificity 0.90. What is its positive likelihood ratio?",
-   "options": [
-    "9.0",
-    "0.89",
-    "0.22",
-    "8.0"
+    "4",
+    "2",
+    "3",
+    "1"
    ],
    "answer": 3,
-   "why": "Positive LR = sensitivity / (1 - specificity) = 0.80 / 0.10 = 8.0. The other values misapply the formula."
+   "why": "For a 2x2 table, degrees of freedom = (2-1)(2-1) = 1."
   },
   {
-   "q": "In a cohort study, 30 of 150 exposed and 15 of 150 unexposed develop a disease. What is the relative risk?",
+   "q": "A diagnostic test has sensitivity 90% and specificity 80%. What is the positive likelihood ratio?",
    "options": [
-    "1.00",
-    "0.50",
-    "3.00",
-    "2.00"
-   ],
-   "answer": 3,
-   "why": "Risk in exposed = 30/150 = 0.20; risk in unexposed = 15/150 = 0.10; RR = 0.20/0.10 = 2.0. The other values come from incorrect ratios."
-  },
-  {
-   "q": "A patient enrolled in a survival study is still alive when follow-up ends after 18 months. How is this observation handled?",
-   "options": [
-    "Treated as an event at 18 months",
-    "Treated as missing at random",
-    "Right-censored at 18 months",
-    "Excluded from the analysis entirely"
+    "0.72",
+    "0.125",
+    "4.5",
+    "1.125"
    ],
    "answer": 2,
-   "why": "The event has not occurred by the end of observation, so the time is right-censored at 18 months; excluding it or counting it as an event would bias the estimate."
+   "why": "LR+ = sensitivity / (1 - specificity) = 0.90 / 0.20 = 4.5."
   },
   {
-   "q": "In the Kaplan-Meier estimator, what happens at a censoring time?",
+   "q": "Which measure of agreement corrects for chance agreement between two raters?",
    "options": [
-    "The censored subject leaves the risk set without counting as an event",
-    "The survival probability drops by the number of censored cases",
-    "The survival curve is reset to 1.0",
-    "The censoring time is treated as an event time"
+    "Percentage agreement",
+    "Cohen's kappa",
+    "Chi-square statistic",
+    "McNemar's test"
    ],
-   "answer": 0,
-   "why": "Censored subjects are removed from the risk set at their censoring time but do not reduce the survival estimate, since no event occurred."
+   "answer": 1,
+   "why": "Cohen's kappa subtracts expected chance agreement from observed agreement."
   },
   {
-   "q": "In a Cox model, a covariate has coefficient b = 0.693. What is the hazard ratio, and how is it interpreted?",
+   "q": "In a case-control study, which measure of association is most appropriate?",
    "options": [
-    "HR = 2.0, twice the hazard of the reference group",
-    "HR = 0.693, a 69.3% lower hazard",
-    "HR = 1.693, a 69.3% higher hazard",
-    "HR = 0.50, half the hazard of the reference group"
+    "Odds ratio",
+    "Incidence rate",
+    "Attributable risk",
+    "Relative risk"
    ],
    "answer": 0,
-   "why": "HR = exp(0.693) is approximately 2.0, meaning the covariate doubles the hazard relative to the reference level under proportional hazards."
+   "why": "Case-control studies cannot estimate incidence directly, so the odds ratio is used."
+  },
+  {
+   "q": "What does an area under the ROC curve of 0.5 indicate?",
+   "options": [
+    "The test is perfect",
+    "The test performs no better than chance",
+    "The test has high specificity",
+    "The test has high sensitivity"
+   ],
+   "answer": 1,
+   "why": "AUC = 0.5 corresponds to the diagonal line, meaning no discrimination."
+  },
+  {
+   "q": "In survival analysis, right censoring occurs when:",
+   "options": [
+    "A patient experiences the event before the study starts",
+    "A patient has not experienced the event by the end of follow-up",
+    "A patient is excluded from the study at baseline",
+    "A patient's event time is recorded exactly"
+   ],
+   "answer": 1,
+   "why": "Right censoring means the event time is unknown because the event has not occurred by the last observation."
+  },
+  {
+   "q": "The Kaplan-Meier estimator is used to:",
+   "options": [
+    "Measure agreement between raters",
+    "Calculate the odds ratio",
+    "Estimate the survival function from censored data",
+    "Test the proportional hazards assumption"
+   ],
+   "answer": 2,
+   "why": "Kaplan-Meier is a non-parametric estimator of the survival function that accounts for censoring."
+  },
+  {
+   "q": "In the Cox proportional hazards model, exp(b) represents:",
+   "options": [
+    "The survival probability at time t",
+    "The baseline hazard",
+    "The median survival time",
+    "The hazard ratio for a one-unit change in the covariate"
+   ],
+   "answer": 3,
+   "why": "The coefficient b on the log hazard scale gives a hazard ratio of exp(b) per unit increase in the covariate."
+  },
+  {
+   "q": "A relative risk of 1.0 means:",
+   "options": [
+    "The exposure doubles the risk",
+    "The exposure halves the risk",
+    "The exposure is protective",
+    "There is no association between exposure and outcome"
+   ],
+   "answer": 3,
+   "why": "RR = 1 indicates equal risk in exposed and unexposed groups, i.e., no association."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why PPV and NPV depend on prevalence, while sensitivity and specificity do not.",
+   "modelAnswer": "Sensitivity and specificity are calculated within diseased and non-diseased groups respectively, so they do not involve the proportion diseased in the population. PPV and NPV are calculated within test-positive and test-negative groups, whose composition depends on how common the disease is. When prevalence is low, even a specific test produces many false positives relative to true positives, lowering PPV.",
+   "why": "A good answer distinguishes the conditional probabilities and explains the effect of prevalence on the composition of test-positive groups."
+  },
+  {
+   "q": "Describe the difference between the log-rank test and the Cox proportional hazards model in survival analysis.",
+   "modelAnswer": "The log-rank test is a non-parametric test comparing survival curves between groups without adjusting for covariates. The Cox model is a semi-parametric regression model that estimates hazard ratios for multiple covariates while leaving the baseline hazard unspecified. The log-rank test is a special case of the Cox model with a single binary covariate.",
+   "why": "The marker looks for the distinction between a hypothesis test and a regression model, and awareness that log-rank is a special case."
+  },
+  {
+   "q": "A researcher reports Cohen's kappa = 0.85 for agreement between two raters. Interpret this value and state one limitation of kappa.",
+   "modelAnswer": "A kappa of 0.85 indicates strong agreement beyond chance between the two raters. One limitation is that kappa can be low even when percentage agreement is high if the categories are very unbalanced (high prevalence of one category), and it can be affected by the number of categories.",
+   "why": "The answer should interpret the magnitude correctly and mention a recognised limitation such as prevalence sensitivity or category number."
+  }
+ ],
+ "examTips": [
+  "Always set out the 2x2 table clearly with margins before computing any statistic; most marks are lost through mislabelled cells.",
+  "Memorise the formulas for sensitivity, specificity, PPV, NPV, LR+, LR-, RR and OR, and practise rearranging them from a table.",
+  "For survival questions, state the censoring pattern explicitly and show each step of the Kaplan-Meier calculation at event times.",
+  "When interpreting the Cox model, always state the proportional hazards assumption and report hazard ratios with confidence intervals.",
+  "Distinguish carefully between study designs: use RR for cohort studies and OR for case-control studies, and explain why."
+ ],
+ "readings": [
+  {
+   "title": "Statistics: Introduction: Statistics Subjects",
+   "url": "https://en.wikibooks.org/wiki/Statistics/Introduction/Statistics_Subjects",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Statistics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Statistics",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

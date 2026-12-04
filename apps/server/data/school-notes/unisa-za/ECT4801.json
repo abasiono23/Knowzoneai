@@ -1,0 +1,303 @@
+{
+ "code": "ECT4801",
+ "school": "unisa-za",
+ "title": "Digital Control Technology",
+ "summary": "ECT4801: Digital Control Technology covers the analysis and design of control systems in which the controller is a digital computer or microprocessor, from sampling and z-transforms through discrete-time models, stability, digital controller design, state-space methods and implementation issues. It matters because almost every modern industrial, power, automotive and consumer control loop in Africa and worldwide is closed by software, so engineers must bridge continuous plant behaviour and discrete computation.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Sampling, Quantisation and the Sampling Theorem",
+   "explanation": "A digital control loop differs from an analogue one because the controller sees the plant only at discrete instants. The **sampler** converts a continuous signal x(t) into a sequence x(kT), where T is the **sampling period** and fs = 1/T the sampling frequency. The **zero-order hold (ZOH)** reconstructs a piecewise-constant signal between samples, holding each value until the next one arrives. Quantisation and the analogue-to-digital converter then round each sample to a finite number of levels, introducing **quantisation error** bounded by half a least significant bit.\n\nThe **Nyquist–Shannon sampling theorem** states that a signal band-limited to fm Hz can be reconstructed exactly only if fs > 2fm. If this is violated, high-frequency content folds down into the baseband as **aliasing**, permanently corrupting the signal. Practical designs therefore sample well above twice the highest significant frequency, often 10 to 20 times the closed-loop bandwidth, and place an anti-aliasing analogue low-pass filter before the sampler.\n\nSampling also adds delay. A ZOH behaves approximately like a pure delay of T/2, which erodes **phase margin**. This is why a loop that is stable in continuous time can become oscillatory or unstable when the sampling period is made too long.\n\nExample: a Nigerian bottling plant monitors a flow signal with content up to 40 Hz. Sampling at 100 Hz satisfies Nyquist (needs above 80 Hz) but leaves little margin; sampling at 500 Hz gives a comfortable factor and keeps hold delay small.\n\nKey steps in choosing T:\n- Identify the plant's dominant bandwidth or settling time.\n- Apply fs > 2fm, then multiply by a safety factor of 5 to 20.\n- Check the phase lag contributed by the hold and computation delay.\n- Add an anti-aliasing filter with cutoff below fs/2.",
+   "workedExample": "A temperature loop has a plant whose fastest significant dynamics correspond to 2 Hz. (a) What is the minimum sampling rate by Nyquist? (b) Suggest a practical rate and the hold delay.\n\nStep 1: Nyquist requires fs > 2 x 2 = 4 Hz.\nStep 2: A practical rule is 10 to 20 samples per cycle of the fastest dynamics, so choose fs = 20 to 40 Hz; take fs = 25 Hz.\nStep 3: T = 1/25 = 0.04 s. The ZOH delay is about T/2 = 0.02 s.\nStep 4: Check this delay against the phase margin at the crossover frequency; if the loss is too large, raise fs.\nAnswer: minimum 4 Hz; practical 25 Hz with about 0.02 s hold delay.",
+   "keyTerms": [
+    {
+     "term": "Sampling period T",
+     "definition": "The fixed time interval between successive instants at which the continuous signal is read."
+    },
+    {
+     "term": "Zero-order hold",
+     "definition": "A reconstruction device that holds each sample value constant until the next sample arrives."
+    },
+    {
+     "term": "Aliasing",
+     "definition": "The folding of frequencies above half the sampling rate into lower frequencies, corrupting the sampled signal."
+    },
+    {
+     "term": "Quantisation error",
+     "definition": "The rounding difference between the true analogue value and its nearest digital level, bounded by half an LSB."
+    },
+    {
+     "term": "Anti-aliasing filter",
+     "definition": "An analogue low-pass filter placed before the sampler to remove content above the Nyquist frequency."
+    }
+   ]
+  },
+  {
+   "title": "The z-Transform and Discrete-Time Models",
+   "explanation": "The **z-transform** is the discrete counterpart of the Laplace transform. For a sequence x(k), it is defined as X(z) = sum from k = 0 to infinity of x(k) z^-k. It converts difference equations into algebraic equations, exactly as Laplace converts differential equations. Standard pairs must be memorised: the unit impulse gives 1; the unit step gives z/(z - 1); and a^k gives z/(z - a), with region of convergence |z| > |a|.\n\nKey properties mirror Laplace: linearity, delay by n samples multiplying by z^-n, and the **final value theorem**, which states that the steady value of x(k) as k tends to infinity equals the limit as z tends to 1 of (z - 1)X(z)/z, provided the system is stable. The delay property is what makes z^-1 the natural symbol for a unit delay in a block diagram.\n\nTo obtain a discrete model of a continuous plant G(s) driven through a ZOH, the standard result is G(z) = (1 - z^-1) times the z-transform of G(s)/s. This is called the **pulse transfer function**. It captures both the plant and the hold, and it is the model used for all subsequent digital design.\n\nDifference equations are the time-domain face of the same model. For example, y(k) = 0.8 y(k-1) + 0.2 u(k-1) describes a first-order lag. Taking z-transforms gives the transfer function Y(z)/U(z) = 0.2 z^-1/(1 - 0.8 z^-1), which can be rearranged into positive powers of z for pole analysis.\n\nExample: a Lagos-based embedded engineer modelling a motor speed loop writes the plant in s, adds the hold, and converts to G(z) so that the control law can be coded as a difference equation in C.",
+   "workedExample": "Find the pulse transfer function of G(s) = 1/(s + 2) with sampling period T = 0.5 s.\n\nStep 1: Form G(s)/s = 1/[s(s + 2)].\nStep 2: Partial fractions: 1/[s(s + 2)] = 0.5/s - 0.5/(s + 2).\nStep 3: Take z-transforms using standard pairs: 0.5 z/(z - 1) - 0.5 z/(z - e^-1). With T = 0.5, e^(-2 x 0.5) = e^-1 = 0.368.\nStep 4: Multiply by (1 - z^-1) = (z - 1)/z.\nStep 5: G(z) = 0.5(1 - 0.368)/[z - 0.368] = 0.316/(z - 0.368).\nAnswer: G(z) = 0.316/(z - 0.368), a first-order discrete lag with pole at 0.368.",
+   "keyTerms": [
+    {
+     "term": "z-transform",
+     "definition": "The sum of a sequence multiplied by powers of z^-k, used to analyse discrete-time systems algebraically."
+    },
+    {
+     "term": "Pulse transfer function",
+     "definition": "The z-domain ratio of output to input for a continuous plant driven through a zero-order hold."
+    },
+    {
+     "term": "Unit delay",
+     "definition": "A delay of one sampling period, represented by multiplication by z^-1."
+    },
+    {
+     "term": "Final value theorem",
+     "definition": "A result giving the steady-state value of a stable sequence from the limit of (z - 1)X(z)/z as z tends to 1."
+    },
+    {
+     "term": "Difference equation",
+     "definition": "A recurrence relating present and past samples of input and output, the time-domain form of a discrete model."
+    }
+   ]
+  },
+  {
+   "title": "Stability of Discrete-Time Systems",
+   "explanation": "A discrete-time system is **stable** (bounded-input bounded-output) if every pole of its closed-loop transfer function lies strictly inside the unit circle in the z-plane, that is |z| < 1. A pole on the circle gives marginal behaviour, and a pole outside gives a growing response. This is the single most important fact in the subject, and it differs from continuous time, where the boundary is the imaginary axis.\n\nThe mapping z = e^(sT) explains the difference: the left half of the s-plane maps inside the unit circle, the imaginary axis maps onto the circle, and the right half maps outside. Stability margins in the z-plane are therefore measured by distance from the circle, not from an axis.\n\nThree standard tests are used:\n- **Jury stability test**: a tabular arithmetic test on the coefficients of the characteristic polynomial in z, analogous to the Routh–Hurwitz test.\n- **Bilinear transformation** z = (1 + w)/(1 - w), which maps the unit circle onto the imaginary axis so that Routh–Hurwitz can be applied in w.\n- **Root locus in the z-plane**, sketching pole paths as gain varies.\n\nFor a second-order characteristic polynomial z^2 + a1 z + a0, the Jury conditions reduce to three simple inequalities: |a0| < 1, 1 + a1 + a0 > 0, and 1 - a1 + a0 > 0. These are quick to check and worth memorising.\n\nExample: a Ghanaian steel mill's digital tension loop has characteristic polynomial z^2 - 1.2 z + 0.5. Here |a0| = 0.5 < 1, 1 - 1.2 + 0.5 = 0.3 > 0, and 1 + 1.2 + 0.5 = 2.7 > 0, so the loop is stable.",
+   "workedExample": "Test the stability of the closed-loop system with characteristic polynomial z^2 - 1.5 z + 0.8 = 0.\n\nStep 1: Identify a1 = -1.5 and a0 = 0.8.\nStep 2: Check |a0| < 1: 0.8 < 1, satisfied.\nStep 3: Check 1 + a1 + a0 > 0: 1 - 1.5 + 0.8 = 0.3 > 0, satisfied.\nStep 4: Check 1 - a1 + a0 > 0: 1 + 1.5 + 0.8 = 3.3 > 0, satisfied.\nStep 5: All Jury conditions hold, so both roots lie inside the unit circle.\nAnswer: the system is stable. (The roots are approximately 0.75 +/- j 0.48, with magnitude about 0.89.)",
+   "keyTerms": [
+    {
+     "term": "Unit circle",
+     "definition": "The boundary |z| = 1 in the z-plane that separates stable from unstable pole locations."
+    },
+    {
+     "term": "Jury test",
+     "definition": "An algebraic tabular procedure that determines whether all roots of a polynomial lie inside the unit circle."
+    },
+    {
+     "term": "Bilinear transformation",
+     "definition": "The substitution z = (1 + w)/(1 - w) that maps the unit circle to the imaginary axis for Routh analysis."
+    },
+    {
+     "term": "Marginal stability",
+     "definition": "The condition where poles lie on the unit circle, giving sustained oscillation rather than decay or growth."
+    },
+    {
+     "term": "Characteristic polynomial",
+     "definition": "The denominator polynomial of the closed-loop transfer function, whose roots are the closed-loop poles."
+    }
+   ]
+  },
+  {
+   "title": "Discrete Equivalents of Continuous Controllers",
+   "explanation": "Most digital controllers begin life as a continuous design in the s-domain, which is then converted to a discrete algorithm. The three standard **emulation methods** are forward difference (s replaced by (z - 1)/T), backward difference (s replaced by (z - 1)/(zT)), and the **bilinear (Tustin) transform**, s replaced by (2/T)(z - 1)/(z + 1).\n\nThe bilinear transform is preferred because it maps the entire left half-plane into the unit circle, so a stable continuous design always yields a stable discrete one. Its drawback is **frequency warping**: the mapping compresses high frequencies, so a pre-warping factor is applied when a specific critical frequency must be preserved exactly. Backward difference is also unconditionally stable but distorts the frequency response more at high frequencies; forward difference can even destabilise a stable design.\n\nA **PID controller** in discrete form is the workhorse of industry. The positional algorithm is u(k) = Kp e(k) + Ki T times the sum of past errors + (Kd/T)[e(k) - e(k-1)]. The **velocity algorithm** computes the change in output, delta u(k), which avoids integral windup and bumpless transfer problems. Practical additions include anti-windup clamping of the integral term, derivative filtering, and derivative-on-measurement to avoid derivative kick.\n\nExample: a Kenyan tea-processing plant replaces an analogue PID temperature controller with a microcontroller. The engineer designs in s, applies Tustin at T = 0.1 s, and codes the resulting difference equation, adding integral clamping so the heater does not overshoot after start-up.",
+   "workedExample": "Convert the continuous controller G(s) = 10/(s + 5) to discrete form using the bilinear transform with T = 0.2 s.\n\nStep 1: Substitute s = (2/T)(z - 1)/(z + 1) = 10(z - 1)/(z + 1).\nStep 2: G(z) = 10/[10(z - 1)/(z + 1) + 5].\nStep 3: Multiply numerator and denominator by (z + 1): G(z) = 10(z + 1)/[10(z - 1) + 5(z + 1)].\nStep 4: Expand the denominator: 10z - 10 + 5z + 5 = 15z - 5.\nStep 5: G(z) = 10(z + 1)/(15z - 5) = 0.667(z + 1)/(z - 0.333).\nAnswer: G(z) = 0.667(z + 1)/(z - 0.333), with a pole at 0.333 inside the unit circle, so the discrete controller is stable.",
+   "keyTerms": [
+    {
+     "term": "Bilinear (Tustin) transform",
+     "definition": "The substitution s = (2/T)(z - 1)/(z + 1) that maps stable continuous designs to stable discrete ones."
+    },
+    {
+     "term": "Frequency warping",
+     "definition": "The nonlinear compression of frequency by the bilinear transform, corrected by pre-warping."
+    },
+    {
+     "term": "Positional PID",
+     "definition": "The direct digital PID form that computes the absolute control output from proportional, integral and derivative terms."
+    },
+    {
+     "term": "Velocity algorithm",
+     "definition": "A PID form that computes the change in control output, giving bumpless transfer and simpler windup handling."
+    },
+    {
+     "term": "Integral windup",
+     "definition": "The growth of the integral term while the actuator is saturated, causing large overshoot on recovery."
+    }
+   ]
+  },
+  {
+   "title": "State-Space Models and Digital Observer Design",
+   "explanation": "The **state-space** approach describes a system by first-order equations: x(k+1) = A x(k) + B u(k) and y(k) = C x(k) + D u(k). The vector x holds the **state variables**, the minimum set of variables whose present values plus future inputs determine all future behaviour. This form handles multi-input multi-output systems naturally, unlike transfer functions.\n\nControllability and observability are the key structural properties. The **controllability matrix** [B, AB, A^2B, ...] must have full rank for all states to be driven to the origin; the **observability matrix** formed from C, CA, CA^2 and so on must have full rank for all states to be inferred from output measurements.\n\n**Pole placement** designs a feedback u(k) = -K x(k) so that the eigenvalues of A - BK sit at chosen locations inside the unit circle. If the states cannot all be measured, an **observer** (state estimator) is built: xhat(k+1) = A xhat(k) + B u(k) + L(y(k) - C xhat(k)). The observer error dynamics have eigenvalues of A - LC, and the **separation principle** lets the controller gain K and observer gain L be designed independently.\n\nExample: an Abuja-based drone company estimates attitude from noisy gyroscope readings. The observer gain L is tuned so estimation error decays quickly without amplifying sensor noise, while K is tuned for a fast but non-oscillatory attitude response.",
+   "workedExample": "A system has A = [[0, 1], [0, -2]], B = [[0], [1]], C = [1, 0]. Check controllability and observability.\n\nStep 1: Compute AB = [[0, 1], [0, -2]] times [[0], [1]] = [[1], [-2]].\nStep 2: Form the controllability matrix [B AB] = [[0, 1], [1, -2]]. Its determinant is 0 x (-2) - 1 x 1 = -1, nonzero, so rank is 2.\nStep 3: Compute CA = [1, 0] times [[0, 1], [0, -2]] = [0, 1].\nStep 4: Form the observability matrix [C; CA] = [[1, 0], [0, 1]], determinant 1, nonzero, rank 2.\nAnswer: the system is both controllable and observable, so full pole placement and a full-order observer are possible.",
+   "keyTerms": [
+    {
+     "term": "State vector",
+     "definition": "The set of variables that, with future inputs, completely determines the future response of the system."
+    },
+    {
+     "term": "Controllability",
+     "definition": "The property that inputs can drive every state to any desired value in finite time."
+    },
+    {
+     "term": "Observability",
+     "definition": "The property that every state can be reconstructed from knowledge of outputs and inputs."
+    },
+    {
+     "term": "Pole placement",
+     "definition": "Designing a feedback gain K so that the eigenvalues of A - BK take chosen stable locations."
+    },
+    {
+     "term": "Observer",
+     "definition": "An estimator that reconstructs unmeasured states using the model and the measured output error."
+    }
+   ]
+  },
+  {
+   "title": "Implementation: Quantisation, Word Length and Real-Time Code",
+   "explanation": "Turning a discrete design into working firmware raises issues that pure theory hides. The first is **finite word length**: coefficients and signals are stored in a fixed number of bits, so rounding and truncation occur. A pole that theory places at 0.999 may be pushed onto or outside the unit circle by coefficient rounding, making a nominally stable filter oscillate. This is why designers check **coefficient sensitivity** and prefer structures such as cascaded second-order sections over high-order direct forms.\n\nThe second issue is **computational delay**. The controller takes time to sample, compute and output, so the effective delay is larger than T/2. This extra lag reduces phase margin and must be budgeted. Interrupt-driven real-time code, with the control law inside a timer interrupt, keeps the sampling period regular; irregular sampling invalidates the z-domain model.\n\nA third issue is **saturation and windup**. Actuators have limits, and the integral term must be clamped or back-calculated when the output saturates. The velocity algorithm helps here, as does conditional integration.\n\nFinally, the design must be tested. Engineers use simulation, then hardware-in-the-loop testing, then commissioning with step and frequency-response tests. In an African context, where plant conditions can be harsh, robust tuning and conservative sampling choices pay off.\n\nExample: a South African mine pump controller implemented on a 16-bit microcontroller must keep the sampling period at 10 ms; the engineer measures worst-case computation time and confirms it is well under the period, then adds a watchdog and integral clamp.",
+   "workedExample": "A first-order digital filter has coefficient a = 0.999 stored in a format with resolution 0.001. Analyse the risk.\n\nStep 1: The true pole is at 0.999, just inside the unit circle, giving a very slow decay.\nStep 2: Rounding to the nearest representable value could give 0.999 or 1.000.\nStep 3: A pole at 1.000 lies on the unit circle, so the filter becomes marginally stable and any disturbance produces a sustained offset or oscillation.\nStep 4: Mitigation: use more bits for coefficients, or restructure the filter into a form less sensitive to rounding, or redesign for a faster pole.\nAnswer: coefficient rounding can move the pole onto the stability boundary, so the implementation must be checked at the chosen word length.",
+   "keyTerms": [
+    {
+     "term": "Finite word length",
+     "definition": "The fixed number of bits used to represent signals and coefficients in a digital implementation."
+    },
+    {
+     "term": "Coefficient sensitivity",
+     "definition": "How much the actual pole locations shift when coefficients are rounded to finite precision."
+    },
+    {
+     "term": "Computational delay",
+     "definition": "The time taken to sample, compute and output, which adds phase lag to the loop."
+    },
+    {
+     "term": "Saturation",
+     "definition": "The limit on actuator output beyond which further control effort has no effect."
+    },
+    {
+     "term": "Hardware-in-the-loop testing",
+     "definition": "Testing real controller code against a simulated plant in real time before commissioning."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "According to the sampling theorem, a signal with content up to 50 Hz must be sampled at a rate:",
+   "options": [
+    "Greater than 100 Hz",
+    "Exactly 50 Hz",
+    "Less than 25 Hz",
+    "Equal to 25 Hz"
+   ],
+   "answer": 0,
+   "why": "Nyquist requires the sampling frequency to exceed twice the highest signal frequency, so above 100 Hz."
+  },
+  {
+   "q": "A discrete-time system is stable when all its closed-loop poles lie:",
+   "options": [
+    "Outside the unit circle in the z-plane",
+    "Strictly inside the unit circle in the z-plane",
+    "On the imaginary axis",
+    "In the right half of the s-plane"
+   ],
+   "answer": 1,
+   "why": "The stability boundary in the z-plane is the unit circle, and poles must be strictly inside it."
+  },
+  {
+   "q": "The main advantage of the bilinear (Tustin) transform over forward difference is that it:",
+   "options": [
+    "Maps every stable continuous design to a stable discrete design",
+    "Removes the need for a sampling period",
+    "Eliminates all frequency distortion",
+    "Works only for first-order systems"
+   ],
+   "answer": 0,
+   "why": "The bilinear transform maps the left half-plane into the unit circle, preserving stability, though it introduces frequency warping."
+  },
+  {
+   "q": "In the pulse transfer function G(z) = (1 - z^-1) times the z-transform of G(s)/s, the factor (1 - z^-1) represents:",
+   "options": [
+    "The anti-aliasing filter",
+    "The sampler",
+    "The quantiser",
+    "The zero-order hold"
+   ],
+   "answer": 3,
+   "why": "The (1 - z^-1) factor is the z-domain model of the zero-order hold."
+  },
+  {
+   "q": "For the characteristic polynomial z^2 - 1.2 z + 0.5, which Jury condition fails, if any?",
+   "options": [
+    "1 - a1 + a0 > 0 fails",
+    "1 + a1 + a0 > 0 fails",
+    "|a0| < 1 fails",
+    "All conditions are satisfied"
+   ],
+   "answer": 3,
+   "why": "With a1 = -1.2 and a0 = 0.5, all three second-order Jury inequalities hold, so the system is stable."
+  },
+  {
+   "q": "Aliasing occurs when:",
+   "options": [
+    "Signal content above half the sampling rate folds into lower frequencies",
+    "The quantiser has too many bits",
+    "The controller gain is too low",
+    "The sampling rate is too high"
+   ],
+   "answer": 0,
+   "why": "Frequencies above the Nyquist frequency are folded down into the baseband, corrupting the sampled signal."
+  },
+  {
+   "q": "A discrete PID velocity algorithm is preferred in practice mainly because it:",
+   "options": [
+    "Always produces zero steady-state error without integral action",
+    "Requires no sampling period",
+    "Gives bumpless transfer and simpler windup handling",
+    "Needs no proportional term"
+   ],
+   "answer": 2,
+   "why": "Computing the change in output avoids sudden jumps on mode changes and makes integral clamping easier."
+  },
+  {
+   "q": "A system is controllable if:",
+   "options": [
+    "The controllability matrix has full rank",
+    "All poles are on the unit circle",
+    "The observability matrix has full rank",
+    "The output equals the state"
+   ],
+   "answer": 0,
+   "why": "Full rank of the controllability matrix means inputs can drive every state to any desired value."
+  },
+  {
+   "q": "Coefficient rounding in a digital filter with a pole near 0.999 is dangerous because it can:",
+   "options": [
+    "Move the pole onto or outside the unit circle",
+    "Reduce the quantisation error to zero",
+    "Remove the need for an anti-aliasing filter",
+    "Increase the sampling rate"
+   ],
+   "answer": 0,
+   "why": "Rounding can shift the pole to 1.000 or beyond, turning a stable filter into a marginally stable or unstable one."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why a zero-order hold introduces an effective delay and why this matters for stability.",
+   "modelAnswer": "The zero-order hold keeps each sample constant until the next one arrives, so on average the reconstructed signal lags the true continuous signal by about half a sampling period, T/2. This extra phase lag adds to the loop phase and reduces phase margin at the crossover frequency. If the sampling period is too long, the lag can push a stable continuous design into oscillation or instability, which is why sampling must be fast relative to the plant dynamics.",
+   "why": "A marker looks for the T/2 approximation, the link to phase margin, and the consequence for stability."
+  },
+  {
+   "q": "State the three second-order Jury stability conditions and apply them to z^2 - 0.6 z + 0.1.",
+   "modelAnswer": "The conditions are |a0| < 1, 1 + a1 + a0 > 0, and 1 - a1 + a0 > 0. Here a1 = -0.6 and a0 = 0.1, so |0.1| < 1 holds, 1 - 0.6 + 0.1 = 0.5 > 0 holds, and 1 + 0.6 + 0.1 = 1.7 > 0 holds. All conditions are satisfied, so the system is stable.",
+   "why": "A marker checks the correct three inequalities, correct substitution, and a clear stability conclusion."
+  },
+  {
+   "q": "Describe how an observer is used in digital state feedback and what the separation principle allows.",
+   "modelAnswer": "When not all states are measured, an observer estimates them using the model plus a correction proportional to the output error, with gain L chosen so the eigenvalues of A - LC are stable and fast. The estimated states then feed the control law u = -K xhat. The separation principle states that K and L can be designed independently, so the controller and observer designs do not interfere.",
+   "why": "A marker looks for the observer equation structure, the role of L, and a correct statement of the separation principle."
+  }
+ ],
+ "examTips": [
+  "Memorise the stability boundary: poles strictly inside the unit circle in z, left half-plane in s. Many marks are lost by applying Routh directly in z without the bilinear transformation or Jury test.",
+  "Learn the standard z-transform pairs and the pulse transfer function formula G(z) = (1 - z^-1) Z{G(s)/s}; most conversion questions reduce to these.",
+  "When converting controllers, state the method and show the substitution explicitly. For Tustin, remember pre-warping if a critical frequency must be preserved.",
+  "In state-space questions, always compute both the controllability and observability matrices and state their ranks before designing gains.",
+  "For implementation questions, mention finite word length, computational delay, saturation and anti-windup; these applied points distinguish strong answers."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

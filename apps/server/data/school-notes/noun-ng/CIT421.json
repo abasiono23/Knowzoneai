@@ -2,99 +2,273 @@
  "code": "CIT421",
  "school": "noun-ng",
  "title": "Net-Centric Computing",
- "summary": "CIT421 examines how modern computing is organised around networks: distributed and client/server systems, parallel and message-passing programming, service-oriented and cloud architectures, and the wireless and security technologies that connect them. It matters because most software today runs across many machines and devices, so graduates must understand both the programming models and the infrastructure that make networked applications reliable and secure.",
- "keyTopics": [
+ "summary": "This course explores the architectural foundations of modern networked systems, moving from basic client-server models to complex distributed and cloud-based environments. It equips students with the theoretical knowledge and practical frameworks needed to design secure, scalable, and parallel computing solutions. Mastery of these concepts is essential for building robust software systems that operate across diverse hardware and network conditions.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Distributed Computing and Distributed Systems",
-   "notes": "A **distributed system** is a collection of independent computers that appears to its users as a single coherent system. The machines communicate only by passing messages over a network, so there is no shared memory and no global clock. Key characteristics are **concurrency** of components, **no global clock** (ordering events is hard), and **independent failures** (some parts fail while others keep running).\n\nCommon **system models** include client/server, where a client requests and a server provides; peer-to-peer, where nodes act as both; and multi-tier architectures. **Distributed objects** extend object-oriented programming across machines: a client holds a reference to a remote object and calls its methods. **Remote method invocation (RMI)** makes this call look local by using a **stub** on the client that marshals arguments, sends them to a **skeleton** on the server, invokes the method, and returns the result. Challenges include latency, partial failure, and consistency.\n\nExample: a Nigerian bank's mobile app queries account balances from a central server while branch systems and ATMs also update the same records; the system must coordinate these concurrent accesses."
+   "title": "Distributed Systems Fundamentals",
+   "explanation": "Distributed computing involves multiple independent computers that appear to users as a single coherent system. The core challenge is **transparency**, where the system hides the distribution of resources from the user. Key characteristics include concurrency, lack of global clock, and independent failure of components. Unlike centralized systems, distributed systems rely on **message passing** for communication, which introduces latency and potential network partitions.\n\nTo understand distributed systems, one must grasp the **system models**. These models define how processes interact, how time is measured, and how failures are handled. For instance, in an asynchronous model, there is no bound on message delivery time, making synchronization difficult. In contrast, synchronous models assume bounded delays, simplifying algorithm design but reducing realism. A critical concept is **consistency**, ensuring that data remains accurate across nodes despite concurrent updates.\n\n**Distributed objects** and **Remote Method Invocation (RMI)** are pivotal in this domain. RMI allows a program to invoke methods on an object located in a different address space, potentially on a different machine or operating system. This abstraction simplifies coding by making remote calls look like local ones, though it hides the complexity of network serialization and marshalling. For example, a banking application in Lagos might use RMI to query a central ledger server in Abuja, treating the remote call as a standard function call.\n\nKey components include:\n*   **Middleware**: Software that acts as a bridge between applications and the network.\n*   **Fault Tolerance**: Mechanisms to ensure system operation despite component failures.\n*   **Scalability**: The ability to handle growing workloads by adding more nodes.\n\nUnderstanding these fundamentals is crucial because modern applications, from mobile banking to e-commerce, rely on distributed backends. Failure to account for network latency or partial failures can lead to data inconsistency and system downtime. Therefore, designing for distribution requires careful consideration of communication protocols, error handling, and state management.",
+   "workedExample": "Problem: A distributed system has three nodes (A, B, C). Node A sends a request to Node B, which forwards it to Node C. Node C processes the request and sends a response back to B, which then responds to A. If the network is asynchronous with variable latency, explain why Node A cannot assume the request failed if no response is received within 100ms.\n\nSolution: Step 1: In an asynchronous model, there is no upper bound on message delivery time. Step 2: A delay could be due to network congestion, node processing time, or packet loss/retransmission. Step 3: Assuming failure based on a fixed timeout (100ms) is unsafe because the response might arrive at 150ms. Step 4: Correct approach: Use heartbeat mechanisms or acknowledgment protocols rather than simple timeouts to determine node status. Answer: Node A cannot assume failure because asynchronous systems lack guaranteed delivery times, making fixed timeouts unreliable for failure detection.",
+   "keyTerms": [
+    {
+     "term": "Distributed System",
+     "definition": "A collection of independent computers that appears to its users as a single coherent system."
+    },
+    {
+     "term": "Remote Method Invocation (RMI)",
+     "definition": "A mechanism that allows an object in one address space to invoke methods on an object in another address space, often across different machines or platforms."
+    },
+    {
+     "term": "Middleware",
+     "definition": "Software that provides services to applications beyond those available from the operating system, facilitating communication between distributed components."
+    },
+    {
+     "term": "Transparency",
+     "definition": "The property that hides the distribution of resources from the user, making the system appear as a single entity."
+    }
+   ]
   },
   {
-   "title": "Client/Server Web Computing and Service-Oriented Architectures",
-   "notes": "**Client/server computing** divides work between a client that requests services and a server that provides them. On the web, the browser is the client and a web server hosts resources; application servers add business logic and database servers store data, forming **three-tier architecture**. Building web applications involves HTTP request/response, stateless servers, sessions, and separation of presentation, logic, and data.\n\nA **service-oriented architecture (SOA)** structures software as loosely coupled, interoperable **services** with well-defined interfaces, discoverable and reusable, communicating via standard protocols such as SOAP or REST over HTTP. Services are autonomous and platform-independent, so a payment service written in one language can be called by an app in another.\n\n**Component-based development** builds systems from replaceable software components with explicit interfaces; **UML** component diagrams model provided and required interfaces and dependencies. **Distributed transactions** span multiple servers and must satisfy ACID properties; **flat transactions** are simple all-or-nothing units, while **nested transactions** allow sub-transactions that can abort independently. Concurrency control uses locking or timestamps to keep data consistent.\n\nExample: an e-commerce site composes catalogue, cart, and payment services, each owned by a different team."
+   "title": "Parallel Programming and Optimization",
+   "explanation": "Parallel programming aims to execute computations simultaneously on multiple processors to reduce execution time. This is distinct from distributed computing, as parallel systems often share memory or operate on tightly coupled hardware. The primary models include **data parallelism**, where the same operation is applied to different data elements, and **task parallelism**, where different tasks are executed concurrently. Understanding these models is vital for optimizing performance in scientific computing and big data processing.\n\n**Message Passing Interface (MPI)** is a standard for parallel programming in distributed memory systems. It requires explicit communication between processes, using functions like `MPI_Send` and `MPI_Recv`. This explicitness gives programmers control but increases complexity. In contrast, **OpenMP** is used for shared-memory systems, allowing parallelism through compiler directives. For example, adding `#pragma omp parallel for` before a loop instructs the compiler to distribute iterations across available threads. This simplifies coding but is limited to single-node multi-core systems.\n\n**Dependence Analysis** is critical when converting serial code to parallel code. If two operations depend on each other (e.g., one writes data that the other reads), they cannot be executed in parallel without synchronization. Analyzing these dependencies ensures correctness. For instance, in a matrix multiplication algorithm, inner loops may be parallelizable, but outer loops might have dependencies that prevent concurrent execution.\n\nOptimization techniques include:\n*   **Load Balancing**: Ensuring all processors have equal work to avoid idle time.\n*   **Data Locality**: Minimizing data movement between memory and processors.\n*   **Granularity**: Determining the optimal size of parallel tasks; too fine-grained increases overhead, too coarse reduces parallelism.\n\nIn Nigeria, parallel computing is increasingly used in telecommunications for signal processing and in financial modeling. For example, a fintech startup might use OpenMP on a multi-core server to process thousands of transaction records simultaneously, significantly reducing report generation time. However, incorrect parallelization can lead to race conditions, where the output depends on the timing of thread execution, causing unpredictable results.",
+   "workedExample": "Problem: Consider a loop: `for (i=1; i<10; i++) { a[i] = a[i-1] + 1; }`. Can this loop be parallelized using OpenMP? Explain why or why not.\n\nSolution: Step 1: Analyze data dependencies. The value of `a[i]` depends on `a[i-1]`. Step 2: In parallel execution, thread 2 might calculate `a[2]` before thread 1 calculates `a[1]`. Step 3: This creates a race condition where `a[1]` might not be updated yet when `a[2]` is computed. Step 4: This is a loop-carried dependence. Answer: No, this loop cannot be safely parallelized without restructuring because of the loop-carried dependence between iterations.",
+   "keyTerms": [
+    {
+     "term": "Data Parallelism",
+     "definition": "A parallel programming model where the same operation is performed on different data elements simultaneously."
+    },
+    {
+     "term": "OpenMP",
+     "definition": "An API for multi-platform shared-memory parallel programming in C, C++, and Fortran, using compiler directives."
+    },
+    {
+     "term": "Message Passing Interface (MPI)",
+     "definition": "A standardized and portable message-passing system designed to function on a wide variety of parallel computing architectures."
+    },
+    {
+     "term": "Race Condition",
+     "definition": "A flaw in a system where the output depends on the sequence or timing of uncontrollable events, such as thread execution order."
+    }
+   ]
   },
   {
-   "title": "Parallel Programming: Models, Message Passing and OpenMP",
-   "notes": "**Parallel systems** use multiple processors to solve a problem faster. **Parallel programming models** describe how programmers express parallelism: shared memory (threads access common memory), message passing (processes exchange explicit messages), and data parallel (the same operation applied to many data items).\n\nIn **message passing**, processes have private memory and communicate by sending and receiving messages; MPI is the standard. A typical pattern is a master process that distributes work and collects results. This suits clusters where memory is not shared.\n\n**OpenMP** is an API for shared-memory parallel programming, mainly in C, C++ and Fortran. The programmer adds **compiler directives** (pragmas) to mark parallel regions; a team of threads is forked and joined. For example, `#pragma omp parallel for` distributes loop iterations across threads. **Dependence analysis** checks whether loop iterations read and write the same data; a true dependence (one iteration writes what another reads) prevents safe parallelisation unless handled with synchronisation such as critical sections or reductions.\n\nPerformance is evaluated with **speedup** S = T1 / Tp and **efficiency** E = S / p. **Scalar optimisation** techniques include loop unrolling and improving cache locality. Example: summing a large array in parallel with a reduction avoids a race condition."
+   "title": "Network Security and Cryptography",
+   "explanation": "Network security protects the integrity, confidentiality, and availability of data as it travels across networks. As digital transactions grow in Africa, securing data against interception and tampering is paramount. The core principles are encapsulated in the **CIA Triad**: Confidentiality (preventing unauthorized access), Integrity (ensuring data is not altered), and Availability (ensuring systems are accessible).\n\n**Cryptography** is the primary tool for achieving security. **Symmetric encryption** uses the same key for encryption and decryption (e.g., AES), which is fast but requires secure key distribution. **Asymmetric encryption** uses a public-private key pair (e.g., RSA), solving the key distribution problem but at a higher computational cost. Hybrid systems often use asymmetric encryption to exchange a symmetric key, which then encrypts the bulk data.\n\n**Authentication** ensures that the parties communicating are who they claim to be. This is often achieved through digital certificates and **Public Key Infrastructure (PKI)**. A trusted Certificate Authority (CA) verifies identities and issues certificates. For example, when a user in Nairobi accesses a secure government portal, the browser checks the server's certificate against a list of trusted CAs to prevent man-in-the-middle attacks.\n\nCommon threats include:\n*   **Man-in-the-Middle (MitM)**: An attacker intercepts communication between two parties.\n*   **Denial of Service (DoS)**: Overwhelming a system with traffic to make it unavailable.\n*   **Phishing**: Tricking users into revealing sensitive information.\n\nSecurity protocols like **SSL/TLS** secure web traffic. Implementing these protocols involves a handshake process where keys are exchanged and cipher suites are negotiated. In the Nigerian context, mobile money platforms must rigorously apply these standards to protect user funds. Failure to implement proper security measures can lead to financial loss and loss of user trust, highlighting the importance of secure coding practices and regular security audits.",
+   "workedExample": "Problem: Alice wants to send a confidential message to Bob using asymmetric encryption. Bob has a public key (Pub_B) and a private key (Priv_B). Describe the steps Alice takes to send the message and Bob to read it.\n\nSolution: Step 1: Alice obtains Bob's public key (Pub_B) from a trusted source. Step 2: Alice encrypts her message using Pub_B, creating ciphertext. Step 3: Alice sends the ciphertext to Bob over the network. Step 4: Bob receives the ciphertext and decrypts it using his private key (Priv_B). Step 5: Only Bob can decrypt the message because only he possesses Priv_B. Answer: Alice encrypts with Bob's public key; Bob decrypts with his private key.",
+   "keyTerms": [
+    {
+     "term": "Symmetric Encryption",
+     "definition": "A type of encryption where the same key is used for both encryption and decryption."
+    },
+    {
+     "term": "Public Key Infrastructure (PKI)",
+     "definition": "A set of roles, policies, and procedures needed to create, manage, distribute, use, store, and revoke digital certificates."
+    },
+    {
+     "term": "Man-in-the-Middle Attack",
+     "definition": "A cyberattack where the attacker secretly relays and possibly alters the communications between two parties who believe they are directly communicating with each other."
+    },
+    {
+     "term": "SSL/TLS",
+     "definition": "Protocols designed to provide communications security over a computer network, widely used for web browsing."
+    }
+   ]
+  },
+  {
+   "title": "Client-Server and Web Computing",
+   "explanation": "Client-server computing is a distributed application structure that partitions tasks between the providers of a resource or service (servers) and service requesters (clients). In web computing, the client is typically a browser, and the server hosts web applications. This model relies on the **HTTP** protocol for request-response communication. Understanding the flow from client request to server response is fundamental for building web applications.\n\n**Statelessness** is a key feature of HTTP, meaning each request from the client to the server must contain all the information needed to understand the request. To maintain state (like user login sessions), mechanisms like **cookies** and **sessions** are used. Cookies are small pieces of data stored on the client side, while sessions store data on the server side, with a session ID stored in the cookie. This distinction is crucial for security and scalability.\n\nBuilding web applications involves several layers:\n*   **Presentation Layer**: HTML, CSS, and JavaScript for the user interface.\n*   **Application Layer**: Server-side logic (e.g., using PHP, Python, or Node.js).\n*   **Data Layer**: Databases for storing persistent information.\n\nFor example, a Nigerian e-commerce site uses a client-server model where the customer's phone (client) sends a request to view a product. The server processes the request, queries the database, and sends back the product details. If the server is overloaded, load balancers can distribute traffic across multiple servers, enhancing availability.\n\nSecurity in web computing is critical. **Cross-Site Scripting (XSS)** and **SQL Injection** are common vulnerabilities. Developers must validate input and use parameterized queries to prevent these attacks. Additionally, **HTTPS** ensures that data transmitted between client and server is encrypted. As mobile web usage grows in Africa, responsive design and efficient data usage become important considerations for client-side performance.",
+   "workedExample": "Problem: A user logs into a web application. Explain how the server maintains the user's session state across multiple HTTP requests.\n\nSolution: Step 1: User submits credentials via HTTP POST. Step 2: Server validates credentials and creates a session object in memory or database, generating a unique Session ID. Step 3: Server sends the Session ID to the client in a Set-Cookie header. Step 4: Browser stores the cookie and sends it with every subsequent request. Step 5: Server reads the Session ID from the request, retrieves the session data, and processes the request as authenticated. Answer: The server uses a session ID stored in a client-side cookie to identify the user's session on subsequent requests.",
+   "keyTerms": [
+    {
+     "term": "Client-Server Model",
+     "definition": "A distributed application structure that partitions tasks between service providers (servers) and service requesters (clients)."
+    },
+    {
+     "term": "HTTP",
+     "definition": "The foundation of data communication for the World Wide Web, a stateless request-response protocol."
+    },
+    {
+     "term": "Session",
+     "definition": "A persistent set of transactions over a network, allowing the server to maintain state across multiple requests."
+    },
+    {
+     "term": "SQL Injection",
+     "definition": "A code injection technique used to attack data-driven applications by inserting malicious SQL statements into entry fields."
+    }
+   ]
+  },
+  {
+   "title": "Service-Oriented Architectures and Cloud Computing",
+   "explanation": "Service-Oriented Architecture (SOA) is a design pattern where services are provided to other components via a communication protocol over a network. These services are self-contained, loosely coupled, and reusable. **Web Services** (SOAP, REST) are common implementations of SOA. In a SOA, a service consumer requests a service from a service provider, often mediated by a service registry. This promotes flexibility and integration of diverse systems.\n\n**Cloud Computing** delivers computing services over the internet, offering resources on demand. It is categorized into three service models:\n*   **IaaS (Infrastructure as a Service)**: Provides virtualized computing resources (e.g., AWS EC2).\n*   **PaaS (Platform as a Service)**: Provides a platform allowing customers to develop, run, and manage applications (e.g., Heroku).\n*   **SaaS (Software as a Service)**: Delivers software applications over the internet (e.g., Gmail).\n\nDeployment models include public, private, community, and hybrid clouds. Public clouds are owned by third-party providers, while private clouds are dedicated to a single organization. Hybrid clouds combine both, offering flexibility.\n\nTechnologies like **Hadoop** and **Spark** are used for big data processing in cloud environments. Hadoop uses the MapReduce paradigm to process large datasets across clusters, while Spark offers in-memory processing for faster analytics. For instance, a Nigerian telecom company might use Hadoop on a cloud platform to analyze call detail records for network optimization.\n\nSOA and cloud computing enable scalability and cost efficiency. Organizations can scale resources up or down based on demand, avoiding upfront capital expenditure. However, challenges include data security, vendor lock-in, and latency issues. Understanding these architectures is essential for designing modern, scalable IT solutions.",
+   "workedExample": "Problem: A startup needs to deploy a web application but does not want to manage servers. Which cloud service model is most appropriate, and why?\n\nSolution: Step 1: Identify the requirement: No server management. Step 2: Compare models: IaaS requires managing OS and servers; SaaS provides finished software; PaaS provides a platform for development and deployment without infrastructure management. Step 3: PaaS allows developers to focus on code while the provider handles runtime, middleware, and OS. Answer: PaaS is most appropriate because it abstracts infrastructure management, allowing the startup to focus on application development.",
+   "keyTerms": [
+    {
+     "term": "Service-Oriented Architecture (SOA)",
+     "definition": "An architectural style that supports service-orientation, where services are loosely coupled, reusable, and self-contained."
+    },
+    {
+     "term": "Cloud Computing",
+     "definition": "The delivery of different services through the Internet, including tools and applications like data storage, servers, databases, networking, and software."
+    },
+    {
+     "term": "PaaS",
+     "definition": "Platform as a Service, a cloud computing model that provides a platform allowing customers to develop, run, and manage applications without the complexity of building and maintaining the infrastructure."
+    },
+    {
+     "term": "Hadoop",
+     "definition": "An open-source framework used to store and process big data in a distributed environment across clusters of computers using simple programming models."
+    }
+   ]
   },
   {
    "title": "Mobile and Wireless Computing",
-   "notes": "**Wireless communication** transfers data without cables using radio waves. **Wireless cellular systems** divide geographic areas into cells with base stations, reuse frequencies, and hand off calls as users move; successive generations increased data rates from voice to broadband.\n\n**Wireless LANs** follow the **IEEE 802.11** family (Wi-Fi), using access points and CSMA/CA to share a channel. **Personal area networks** such as **Bluetooth** connect devices over short ranges. High-speed wireless includes technologies like HiperLAN. **Mobile IP** lets a device keep its home IP address while roaming by forwarding packets through a home agent to a care-of address. **WAP** was designed for small screens and limited bandwidth, and **SMS** sends short text messages over the signalling channel.\n\n**Mobile application frameworks** include Ionic and React Native (cross-platform, JavaScript-based), Xamarin (C#), Adobe PhoneGap (HTML/CSS/JS wrapped as an app), and J2ME (older Java platform for feature phones).\n\nExample: a farmer in Kano uses a phone on a cellular network to check market prices through a React Native app, with Bluetooth linking a soil sensor."
-  },
-  {
-   "title": "Cloud Computing and Network Security",
-   "notes": "**Cloud computing** delivers computing resources (servers, storage, software) over a network on demand, with elasticity and pay-per-use. Its **service models** are **SaaS** (software delivered to users, e.g. webmail), **PaaS** (a platform for deploying applications without managing servers), and **IaaS** (virtual machines and storage). **Deployment models** are **public** (shared, open to all), **private** (dedicated to one organisation), **community** (shared by organisations with common needs), and **hybrid** (a mix).\n\nInfrastructure relies on large data centres with virtualisation, so many virtual machines share physical hardware. Hadoop and Spark are frameworks for distributed data processing: Hadoop uses the MapReduce model with HDFS storage, while Spark performs in-memory computation for faster iterative jobs.\n\n**Network security** protects data in transit and at rest. Core goals are **confidentiality**, **integrity**, and **availability**. **Encryption** (symmetric and public-key) hides content; **hashing** and message authentication codes detect tampering; **digital signatures** provide authenticity and non-repudiation. **Firewalls** filter traffic, and **authentication** verifies identity. Wireless networks need extra care because radio signals are easy to intercept, so protocols such as WPA2 protect Wi-Fi.\n\nExample: a Lagos startup deploys its app on public cloud IaaS and secures user logins with TLS encryption."
+   "explanation": "Mobile and wireless computing enables connectivity without physical cables, using radio waves. This domain includes **Wireless LANs (WLANs)**, **Cellular Networks**, and **Personal Area Networks (PANs)**. Key standards include **IEEE 802.11** for Wi-Fi and **Bluetooth** for short-range communication. Understanding these technologies is vital for developing mobile applications that function in diverse network conditions.\n\n**Wireless Cellular Systems** divide geographic areas into cells, each served by a base station. Generations of cellular technology (2G, 3G, 4G, 5G) offer increasing data speeds and lower latency. In Nigeria, 4G LTE is widely used for mobile data, enabling services like mobile banking and video streaming. **Mobile IP** allows devices to move between networks while maintaining their IP address, ensuring seamless connectivity.\n\n**Wireless Application Protocols** include **WAP** (Wireless Application Protocol), which optimized web content for mobile devices, and **SMS** (Short Message Service) for text messaging. While WAP is largely obsolete, SMS remains crucial for two-factor authentication and notifications in regions with limited data access.\n\nDeveloping mobile applications involves frameworks like **Ionic**, **React Native**, **Xamarin**, and **Adobe PhoneGap**. These frameworks allow cross-platform development, enabling a single codebase to run on both Android and iOS. For example, a developer in Lagos might use React Native to build a ride-hailing app that works on both platforms, reducing development time and cost.\n\nChallenges in mobile computing include:\n*   **Bandwidth Limitations**: Variable network speeds affect performance.\n*   **Battery Life**: Efficient coding is needed to minimize power consumption.\n*   **Security**: Mobile devices are prone to theft and malware.\n\nDevelopers must design apps that are responsive, offline-capable, and secure. Testing on real devices is essential to account for hardware variations and network conditions.",
+   "workedExample": "Problem: A mobile app needs to send data to a server. The user moves from a Wi-Fi network to a 4G cellular network. How does the app maintain connectivity? Explain the role of Mobile IP.\n\nSolution: Step 1: The device detects the loss of Wi-Fi and connects to 4G. Step 2: The device obtains a new IP address from the cellular network. Step 3: Without Mobile IP, existing connections would break because the IP changed. Step 4: Mobile IP allows the device to keep its original 'home' IP address by routing packets through a 'home agent' server. Step 5: The home agent forwards packets to the device's current 'care-of' address. Answer: Mobile IP maintains connectivity by routing data to the device's new location while preserving its original IP address.",
+   "keyTerms": [
+    {
+     "term": "IEEE 802.11",
+     "definition": "A set of standards for implementing wireless local area network (WLAN) computer communication."
+    },
+    {
+     "term": "Mobile IP",
+     "definition": "A communications protocol that allows mobile device users to move across networks while maintaining their permanent IP address."
+    },
+    {
+     "term": "React Native",
+     "definition": "An open-source mobile application development framework created by Facebook, used to build native mobile apps using JavaScript."
+    },
+    {
+     "term": "Bluetooth",
+     "definition": "A wireless technology standard used for exchanging data over short distances using short-wavelength UHF radio waves."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which property is a defining characteristic of a distributed system?",
+   "q": "Which of the following best describes the primary advantage of using Remote Method Invocation (RMI) in distributed systems?",
    "options": [
-    "Failures always bring down the entire system at once",
-    "Components communicate only by message passing and there is no global clock",
-    "All processors share one physical memory",
-    "A single processor executes all instructions sequentially"
+    "It encrypts all data automatically without configuration.",
+    "It allows objects in different address spaces to interact as if they were local.",
+    "It eliminates the need for network protocols.",
+    "It guarantees zero latency in communication."
    ],
    "answer": 1,
-   "why": "Distributed systems consist of independent computers linked by a network, so they communicate by messages and lack a shared clock or memory."
+   "why": "RMI abstracts the complexity of network communication, allowing developers to invoke methods on remote objects as if they were local, though it does not eliminate network protocols or guarantee performance."
   },
   {
-   "q": "In remote method invocation, what is the role of the client-side stub?",
+   "q": "In the context of parallel programming, what is a 'loop-carried dependence'?",
    "options": [
-    "It marshals arguments and sends the call to the remote object",
-    "It replaces the operating system on the server",
-    "It compiles the server program at runtime",
-    "It stores the server's database records"
+    "A situation where an iteration of a loop depends on the result of a previous iteration.",
+    "A dependency that only exists in distributed memory systems.",
+    "An error caused by incorrect compiler directives.",
+    "A dependency where one loop depends on the output of another completely separate loop."
    ],
    "answer": 0,
-   "why": "The stub acts as a local proxy that packages arguments, transmits the request, and returns the result as if the method were local."
+   "why": "Loop-carried dependence occurs when the execution of one iteration relies on the completion of a previous iteration, preventing safe parallel execution of that loop."
   },
   {
-   "q": "Which OpenMP directive distributes the iterations of a loop across a team of threads?",
+   "q": "Which cloud service model provides the most control over the underlying infrastructure?",
    "options": [
-    "#pragma omp barrier",
-    "#pragma omp single",
-    "#pragma omp parallel for",
-    "#pragma omp critical"
+    "Infrastructure as a Service (IaaS)",
+    "Function as a Service (FaaS)",
+    "Software as a Service (SaaS)",
+    "Platform as a Service (PaaS)"
+   ],
+   "answer": 0,
+   "why": "IaaS provides virtualized computing resources, allowing users to manage operating systems and applications, whereas PaaS and SaaS abstract more layers of control."
+  },
+  {
+   "q": "What is the primary purpose of a digital certificate in Public Key Infrastructure (PKI)?",
+   "options": [
+    "To verify the identity of the certificate holder and bind their public key to their identity.",
+    "To speed up the encryption process.",
+    "To encrypt the user's password.",
+    "To store the user's private key securely."
+   ],
+   "answer": 0,
+   "why": "Digital certificates are issued by a Certificate Authority to verify identity and bind a public key to that identity, ensuring trust in public key exchanges."
+  },
+  {
+   "q": "Which protocol is primarily used for secure communication over the internet?",
+   "options": [
+    "FTP",
+    "HTTPS",
+    "HTTP",
+    "SMTP"
+   ],
+   "answer": 1,
+   "why": "HTTPS uses SSL/TLS to encrypt data between the client and server, ensuring confidentiality and integrity, unlike HTTP which transmits data in plain text."
+  },
+  {
+   "q": "In a Service-Oriented Architecture (SOA), what does 'loose coupling' refer to?",
+   "options": [
+    "Services are tightly integrated and cannot function independently.",
+    "Services have minimal dependencies on each other, allowing independent development and deployment.",
+    "Services are always hosted on the same server.",
+    "All services must use the same programming language."
+   ],
+   "answer": 1,
+   "why": "Loose coupling means services interact through well-defined interfaces with minimal knowledge of each other's implementation, enhancing flexibility and maintainability."
+  },
+  {
+   "q": "Which mobile development framework allows building native apps for iOS and Android using JavaScript?",
+   "options": [
+    "Xamarin",
+    "Swift",
+    "React Native",
+    "J2ME"
    ],
    "answer": 2,
-   "why": "The parallel for construct splits loop iterations among threads; critical, barrier and single control synchronisation or execution rather than distributing iterations."
+   "why": "React Native is a JavaScript framework that renders native UI components, allowing cross-platform development for iOS and Android."
   },
   {
-   "q": "A loop has a true dependence where iteration i writes a value that iteration i+1 reads. What does this imply for parallelisation?",
+   "q": "What is the main characteristic of an asynchronous distributed system model?",
    "options": [
-    "The iterations cannot safely run in parallel unless synchronisation or restructuring is used",
-    "The loop must be converted to message passing",
-    "The loop can always be run in parallel without changes",
-    "The dependence improves speedup automatically"
+    "There is no upper bound on message delivery time or process speed.",
+    "All processes share a global clock.",
+    "Failures never occur.",
+    "Messages are guaranteed to be delivered within a fixed time."
    ],
    "answer": 0,
-   "why": "A loop-carried dependence means parallel execution could change results, so it must be handled with synchronisation or removed by restructuring."
+   "why": "In an asynchronous model, there are no guarantees on timing, making it more realistic for networks but harder to design algorithms for compared to synchronous models."
   },
   {
-   "q": "Which cloud service model provides virtual machines and storage that the customer configures and manages?",
+   "q": "Which standard governs Wireless Local Area Networks (WLANs)?",
    "options": [
-    "Platform as a Service (PaaS)",
-    "Infrastructure as a Service (IaaS)",
-    "Software as a Service (SaaS)",
-    "Community cloud"
+    "IEEE 802.15",
+    "IEEE 802.3",
+    "IEEE 802.16",
+    "IEEE 802.11"
    ],
-   "answer": 1,
-   "why": "IaaS supplies raw computing infrastructure such as virtual machines and storage; SaaS delivers applications and PaaS supplies a deployment platform."
-  },
-  {
-   "q": "What does Mobile IP allow a roaming device to do?",
-   "options": [
-    "Keep its home IP address while packets are forwarded to its current location",
-    "Encrypt all Bluetooth traffic automatically",
-    "Assign a new permanent address at every network it visits",
-    "Replace IEEE 802.11 with a cellular standard"
-   ],
-   "answer": 0,
-   "why": "Mobile IP maintains the home address and uses a home agent to forward traffic to a care-of address, preserving connections during roaming."
+   "answer": 3,
+   "why": "IEEE 802.11 is the set of standards for implementing WLANs, commonly known as Wi-Fi."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between symmetric and asymmetric encryption, and give one use case for each.",
+   "modelAnswer": "Symmetric encryption uses the same key for encryption and decryption, making it fast but requiring secure key distribution. It is often used for bulk data encryption, such as encrypting files on a hard drive. Asymmetric encryption uses a public-private key pair, solving key distribution issues but being slower. It is commonly used for secure key exchange and digital signatures, such as in SSL/TLS handshakes.",
+   "why": "The answer must clearly distinguish the key usage and performance characteristics, and provide relevant, distinct use cases for each type."
+  },
+  {
+   "q": "Describe the role of a load balancer in a client-server web architecture.",
+   "modelAnswer": "A load balancer distributes incoming network traffic across multiple servers to ensure no single server becomes overwhelmed. This improves application responsiveness, availability, and scalability. If one server fails, the load balancer can redirect traffic to healthy servers, enhancing fault tolerance.",
+   "why": "The answer should mention traffic distribution, scalability, and fault tolerance as key functions of a load balancer."
+  }
+ ],
+ "examTips": [
+  "When defining RMI, avoid restricting it to Java Virtual Machines; emphasize that it operates across different address spaces and platforms.",
+  "For parallel programming questions, always check for data dependencies before claiming a loop can be parallelized; mention race conditions if dependencies exist.",
+  "In security questions, clearly distinguish between symmetric (fast, key distribution challenge) and asymmetric (slow, solves key distribution) encryption, and link them to specific protocols like SSL/TLS.",
+  "When discussing cloud models, remember the hierarchy of control: IaaS offers the most control over infrastructure, while SaaS offers the least.",
+  "For mobile computing, link specific frameworks (like React Native) to their underlying languages (JavaScript) and benefits (cross-platform development)."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

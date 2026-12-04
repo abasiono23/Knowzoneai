@@ -2,99 +2,309 @@
  "code": "MMT-002",
  "school": "ignou-in",
  "title": "Linear Algebra",
- "summary": "This course introduces the structural theory of matrices and linear operators: when two matrices represent the same operator, how to put an operator into Jordan canonical form, how to build orthonormal bases, and how the spectral theorem and matrix decompositions (LU, QR, SVD, eigen-decomposition) reveal a matrix's geometry. These tools matter because they turn hard problems—solving linear systems, least squares, data compression, stability analysis—into simple computations with triangular or diagonal factors, and they underlie numerical methods used across science and engineering.",
- "keyTopics": [
+ "summary": "MMT-002 is a short, application-oriented linear algebra course for master's students in mathematics with computer science applications. It develops the theory of matrix similarity and Jordan canonical form, orthonormal bases and the spectral theorem for normal operators, and the main matrix decompositions, with attention to how these tools are used in computation and applied problems. The material matters because diagonalisation, orthogonal reduction and factorisations underpin numerical algorithms, data analysis, computer graphics and systems modelling.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Matrix Similarity and Jordan Canonical Form",
-   "notes": "Two square matrices A and B are **similar** if B = P^-1 A P for some invertible P. Similar matrices represent the same linear operator in different bases, so they share determinant, trace, rank, characteristic polynomial and eigenvalues (with algebraic multiplicities). Similarity is an equivalence relation, and the central question is: what is the simplest matrix in each similarity class?\n\nOver the complex numbers the answer is the **Jordan canonical form** (JCF). Every complex matrix is similar to a block-diagonal matrix whose blocks are Jordan blocks J(k, lambda): a k x k matrix with lambda on the diagonal and 1 on the superdiagonal. The number and sizes of blocks for each eigenvalue are fixed by the matrix, so the JCF is unique up to ordering of blocks.\n\nKey facts:\n- A matrix is **diagonalisable** exactly when every Jordan block has size 1, i.e. geometric multiplicity equals algebraic multiplicity for each eigenvalue.\n- The size of the largest Jordan block for lambda equals the multiplicity of lambda as a root of the minimal polynomial.\n- The number of Jordan blocks for lambda equals the geometric multiplicity, dim of the eigenspace.\n\nExample: A = [[2,1],[0,2]] is already a single 2x2 Jordan block with lambda = 2. It is not diagonalisable, because the eigenspace for lambda = 2 is only one-dimensional: (A - 2I)v = 0 forces the second coordinate of v to be zero. Yet A satisfies (A - 2I)^2 = 0, which is why a size-2 block is needed. This 'defective' behaviour is exactly what the JCF captures."
+   "title": "Eigenvalues, Eigenvectors and Matrix Similarity",
+   "explanation": "The course begins with the idea that a linear operator looks different in different bases, but some properties do not change. If A and B are square matrices of the same size, they are **similar** when there is an invertible matrix P with B = P^(-1)AP. Similar matrices represent the same linear operator in two bases, so they share the **characteristic polynomial**, hence the same eigenvalues with the same algebraic multiplicities, the same determinant and the same trace. Similarity is an equivalence relation: reflexive, symmetric and transitive.\n\nThe practical goal of similarity is to find a basis in which the matrix is as simple as possible. The simplest case is **diagonalisability**: A is similar to a diagonal matrix D exactly when there are enough linearly independent eigenvectors to form a basis. A matrix of size n with n distinct eigenvalues is always diagonalisable; repeated eigenvalues may or may not give enough eigenvectors. The number of independent eigenvectors for an eigenvalue is its **geometric multiplicity**, and diagonalisability requires geometric multiplicity to equal algebraic multiplicity for every eigenvalue.\n\nA concrete example from a Nigerian setting: a small telecommunications firm models monthly traffic between three Lagos zones by a 3x3 matrix. If the matrix has three distinct eigenvalues, the firm can switch to the eigenvector basis and read long-run growth rates directly off the diagonal, instead of multiplying matrices month after month.\n\nKey steps when testing similarity or diagonalisability:\n- Compute the characteristic polynomial det(A - lambda I) and its roots.\n- For each eigenvalue, solve (A - lambda I)x = 0 to find the eigenspace.\n- Compare dimensions of eigenspaces with algebraic multiplicities.\n- If they match, build P from eigenvectors; then P^(-1)AP = D.\n\nRemember that similarity preserves eigenvalues but not eigenvectors: eigenvectors transform by the change-of-basis matrix.",
+   "workedExample": "Let A = [[2, 1], [0, 3]]. The characteristic polynomial is (2 - lambda)(3 - lambda), so eigenvalues are 2 and 3, distinct, hence A is diagonalisable. For lambda = 2, solve (A - 2I)x = 0: rows give 0x + y = 0 and y = 0, so an eigenvector is (1, 0). For lambda = 3, solve (A - 3I)x = 0: -x + y = 0, so an eigenvector is (1, 1). Take P = [[1, 1], [0, 1]]. Then P^(-1)AP = [[2, 0], [0, 3]], a diagonal matrix with the eigenvalues on the diagonal.",
+   "keyTerms": [
+    {
+     "term": "Similar matrices",
+     "definition": "Square matrices A and B for which B = P^(-1)AP for some invertible P; they represent the same operator in different bases."
+    },
+    {
+     "term": "Characteristic polynomial",
+     "definition": "The polynomial det(A - lambda I), whose roots are the eigenvalues of A."
+    },
+    {
+     "term": "Algebraic multiplicity",
+     "definition": "The number of times an eigenvalue appears as a root of the characteristic polynomial."
+    },
+    {
+     "term": "Geometric multiplicity",
+     "definition": "The dimension of the eigenspace for an eigenvalue, i.e. the number of independent eigenvectors it supplies."
+    },
+    {
+     "term": "Diagonalisable matrix",
+     "definition": "A matrix similar to a diagonal matrix, equivalently one whose eigenvectors form a basis."
+    }
+   ]
   },
   {
-   "title": "Orthonormal Bases and the Gram–Schmidt Process",
-   "notes": "An **inner product** on a real vector space assigns to vectors u, v a real number <u, v> that is symmetric, linear in each slot, and positive definite (<v, v> > 0 for v not 0). The standard example is the dot product. The **norm** is ||v|| = sqrt(<v, v>), and u, v are **orthogonal** when <u, v> = 0.\n\nA set of nonzero mutually orthogonal vectors is linearly independent. A basis that is both orthogonal and made of unit vectors is an **orthonormal basis** (ONB). In an ONB, coordinates are easy: if e1, ..., en is an ONB, then v = sum over i of <v, ei> ei, and <u, v> = sum of products of coordinates. This is why ONBs are preferred in computation and in the spectral theorem.\n\n**Gram–Schmidt** turns any basis v1, ..., vn into an ONB:\n- Set u1 = v1 and e1 = u1 / ||u1||.\n- For k = 2, ..., n, subtract the projections on earlier vectors: uk = vk - sum over i < k of <vk, ei> ei, then normalise ek = uk / ||uk||.\n\nThe process preserves the span of the first k vectors at every stage and is numerically the standard way to orthogonalise, though in practice modified Gram–Schmidt or Householder reflections are used for stability.\n\nExample: in R^2 with v1 = (3, 0) and v2 = (1, 2), Gram–Schmidt gives e1 = (1, 0) and u2 = v2 - <v2, e1> e1 = (0, 2), so e2 = (0, 1). A less trivial case: v1 = (1, 1), v2 = (1, 0) gives e1 = (1, 1)/sqrt(2) and u2 = (1, 0) - (1/2)(1, 1) = (1/2, -1/2), so e2 = (1, -1)/sqrt(2)."
+   "title": "Jordan Canonical Form",
+   "explanation": "When a matrix is not diagonalisable, similarity can still simplify it almost completely. The **Jordan canonical form** is a block diagonal matrix J = diag(J1, J2, ..., Jk) where each **Jordan block** has one eigenvalue on the diagonal and ones on the superdiagonal, for example J2(lambda) = [[lambda, 1], [0, lambda]]. Every square matrix over the complex numbers is similar to a Jordan form, and that form is unique up to reordering the blocks. Over the reals, real Jordan forms use 2x2 rotation-scaling blocks for complex eigenvalue pairs.\n\nThe structure of the Jordan form encodes deep information. The number of Jordan blocks for an eigenvalue equals its geometric multiplicity, while the sum of the block sizes equals its algebraic multiplicity. The largest block size is the **index** of the eigenvalue, the smallest power m for which the null space of (A - lambda I)^m stabilises. A matrix is diagonalisable exactly when every Jordan block is 1x1.\n\nWhy does this matter for applications? Powers of a Jordan block show polynomial-times-exponential growth, so Jordan form explains the behaviour of difference equations and linear dynamical systems with repeated eigenvalues. It also gives a clean way to compute matrix functions such as exponentials.\n\nA worked procedure:\n- Find all eigenvalues and their algebraic multiplicities.\n- For each eigenvalue, compute the ranks of (A - lambda I)^m to count blocks of each size.\n- Write down the blocks and assemble J.\n- Find generalised eigenvectors to build the similarity matrix P with AP = PJ.\n\nIn African engineering contexts, such as modelling a multi-stage chemical process in a Port Harcourt refinery, repeated eigenvalues often appear, and the Jordan form tells engineers whether the system has a hidden polynomial growth term that a diagonal model would miss.",
+   "workedExample": "Let A = [[3, 1], [0, 3]]. The only eigenvalue is 3 with algebraic multiplicity 2. The matrix A - 3I = [[0, 1], [0, 0]] has rank 1, so the eigenspace has dimension 1: only one independent eigenvector, e.g. (1, 0). Hence A is not diagonalisable. Since (A - 3I)^2 = 0, the null space stabilises at power 2, so there is a single Jordan block of size 2. Thus the Jordan form is J = [[3, 1], [0, 3]], already equal to A. A generalised eigenvector v with (A - 3I)v = (1, 0) is v = (0, 1), and P = [[1, 0], [0, 1]] confirms A = PJP^(-1).",
+   "keyTerms": [
+    {
+     "term": "Jordan block",
+     "definition": "A square block with a single eigenvalue on the diagonal and ones on the superdiagonal."
+    },
+    {
+     "term": "Jordan canonical form",
+     "definition": "A block diagonal matrix similar to A, with Jordan blocks, unique up to ordering of blocks."
+    },
+    {
+     "term": "Generalised eigenvector",
+     "definition": "A vector v with (A - lambda I)^m v = 0 for some positive integer m, used to build Jordan chains."
+    },
+    {
+     "term": "Index of an eigenvalue",
+     "definition": "The size of the largest Jordan block for that eigenvalue."
+    }
+   ]
+  },
+  {
+   "title": "Inner Products and Orthonormal Bases",
+   "explanation": "The course now adds geometry to algebra. An **inner product** on a real vector space assigns to each pair of vectors u, v a real number (u, v) that is symmetric, linear in each slot and positive definite: (v, v) > 0 for v not zero. The standard example is the dot product on R^n. The inner product defines a **norm** ||v|| = sqrt((v, v)) and a notion of orthogonality: u and v are orthogonal when (u, v) = 0. Over the complex numbers the inner product is conjugate-linear in one slot, and the norm is always real and non-negative.\n\nA set of vectors is **orthonormal** when each has norm 1 and any two distinct vectors are orthogonal. An orthonormal basis makes coordinates trivial: if e1, ..., en is orthonormal, then any v equals the sum of (v, ei) ei, and the norm satisfies Parseval's identity ||v||^2 = sum |(v, ei)|^2. Orthonormal bases also make projections and least-squares problems simple and numerically stable.\n\nGiven any basis, the **Gram-Schmidt process** produces an orthonormal basis spanning the same subspaces. Step 1: normalise the first vector. Step 2: subtract from the next vector its projections onto all previously built vectors, then normalise. Step 3: repeat for each remaining vector. The result depends on the order of the original basis but always spans the same flag of subspaces.\n\nA natural African illustration: in satellite-based mapping of farmland in the Rift Valley or the Niger Delta, coordinate directions are rarely perpendicular in raw measurements, and Gram-Schmidt converts them into an orthonormal frame so that distances and areas are computed cleanly.",
+   "workedExample": "Orthonormalise the basis v1 = (1, 1, 0), v2 = (1, 0, 1) in R^3. Step 1: ||v1|| = sqrt(2), so e1 = (1/sqrt(2), 1/sqrt(2), 0). Step 2: (v2, e1) = 1/sqrt(2), so w2 = v2 - (1/sqrt(2))e1 = (1, 0, 1) - (1/2, 1/2, 0) = (1/2, -1/2, 1). Its norm is sqrt(1/4 + 1/4 + 1) = sqrt(3/2). Thus e2 = (1/2, -1/2, 1)/sqrt(3/2) = (1/sqrt(6), -1/sqrt(6), sqrt(2/3)). The pair e1, e2 is orthonormal and spans the same plane as v1, v2.",
+   "keyTerms": [
+    {
+     "term": "Inner product",
+     "definition": "A symmetric (or conjugate-symmetric) positive definite bilinear form assigning a scalar to each pair of vectors."
+    },
+    {
+     "term": "Orthonormal set",
+     "definition": "A set of unit vectors that are pairwise orthogonal."
+    },
+    {
+     "term": "Gram-Schmidt process",
+     "definition": "An algorithm that converts a basis into an orthonormal basis spanning the same subspaces."
+    },
+    {
+     "term": "Parseval's identity",
+     "definition": "The statement that the squared norm of a vector equals the sum of squares of its coordinates in an orthonormal basis."
+    }
+   ]
   },
   {
    "title": "The Spectral Theorem for Normal Operators",
-   "notes": "The **adjoint** A* of a matrix (relative to an inner product) is the unique matrix with <Au, v> = <u, A* v> for all u, v; for the standard inner product on C^n, A* is the conjugate transpose. A is **normal** if A* A = A A*. Hermitian (A* = A), skew-Hermitian (A* = -A), unitary (A* A = I) and real symmetric matrices are all normal.\n\nThe **spectral theorem** states: a matrix is unitarily diagonalisable, i.e. A = U D U* with U unitary and D diagonal, if and only if A is normal. For real matrices the real version says A is orthogonally diagonalisable (A = Q D Q^T with Q orthogonal) if and only if A is symmetric. In both cases the columns of U (or Q) form an **orthonormal basis of eigenvectors**, and the diagonal entries are the eigenvalues.\n\nWhy it matters:\n- Symmetric matrices have real eigenvalues and orthogonal eigenspaces for distinct eigenvalues.\n- Normal matrices can be analysed entirely through their eigenvalues and an ONB, so powers, exponentials and functions of the matrix are easy: f(A) = U f(D) U*.\n- The theorem is the foundation of principal component analysis, vibration analysis and quantum mechanics.\n\nExample: A = [[2, 1], [1, 2]] is real symmetric. Its eigenvalues are 3 and 1, with eigenvectors (1, 1)/sqrt(2) and (1, -1)/sqrt(2), which are orthonormal. Hence A = Q diag(3, 1) Q^T. A non-normal example: [[0, 1], [0, 0]] has A* A not equal to A A*, and it is not diagonalisable at all."
+   "explanation": "The **adjoint** of a matrix A is its conjugate transpose A*. A matrix is **normal** when AA* = A*A, **Hermitian** when A = A*, **unitary** when A*A = I, and **orthogonal** when A is real and A^T A = I. These classes are nested: Hermitian and unitary matrices are normal, and real symmetric matrices are Hermitian.\n\nThe **spectral theorem** states that a matrix is unitarily diagonalisable, that is A = U D U* with U unitary and D diagonal, exactly when A is normal. For Hermitian matrices the eigenvalues in D are real; for unitary matrices they have modulus 1; for real symmetric matrices U can be taken orthogonal. The theorem is the deepest structural result in the course and the engine behind many decompositions.\n\nWhy is it true, in outline? For a normal operator, eigenvectors for distinct eigenvalues are orthogonal, and each eigenspace reduces the operator: the orthogonal complement of an invariant subspace is again invariant. Applying this repeatedly splits the space into orthogonal eigenspaces, which yields the unitary diagonalisation. The proof is usually done by induction on dimension.\n\nThe consequences are practical. Symmetric matrices arising from covariance or distance data have real eigenvalues and orthogonal eigenvectors, so principal directions are uncorrelated. In a Nigerian agricultural survey, a covariance matrix of rainfall, temperature and yield measurements is symmetric; the spectral theorem guarantees an orthogonal rotation of variables that removes correlation, which is exactly what principal component analysis does.",
+   "workedExample": "Let A = [[2, 1], [1, 2]], real symmetric and hence normal. The characteristic polynomial is (2 - lambda)^2 - 1 = lambda^2 - 4lambda + 3, with roots 1 and 3. For lambda = 1, solve (A - I)x = 0: x + y = 0, giving eigenvector (1, -1)/sqrt(2). For lambda = 3, solve (A - 3I)x = 0: -x + y = 0, giving (1, 1)/sqrt(2). The two eigenvectors are orthogonal unit vectors, so U = [[1/sqrt(2), 1/sqrt(2)], [-1/sqrt(2), 1/sqrt(2)]] is orthogonal and U^T A U = diag(1, 3).",
+   "keyTerms": [
+    {
+     "term": "Adjoint",
+     "definition": "The conjugate transpose A* of a matrix A."
+    },
+    {
+     "term": "Normal matrix",
+     "definition": "A matrix satisfying AA* = A*A."
+    },
+    {
+     "term": "Hermitian matrix",
+     "definition": "A matrix equal to its own adjoint, A = A*."
+    },
+    {
+     "term": "Unitary matrix",
+     "definition": "A matrix satisfying U*U = I, preserving inner products and norms."
+    },
+    {
+     "term": "Spectral theorem",
+     "definition": "The result that a matrix is unitarily diagonalisable if and only if it is normal."
+    }
+   ]
   },
   {
-   "title": "Matrix Decompositions: LU, QR and Cholesky",
-   "notes": "A **matrix decomposition** writes A as a product of simpler matrices so that computations become cheaper and more stable.\n\n**LU decomposition**: A = L U with L unit lower triangular and U upper triangular, obtained by Gaussian elimination without row swaps. It solves A x = b in two triangular solves. When pivoting is needed, P A = L U with P a permutation. A square matrix has an LU decomposition without pivoting exactly when all leading principal minors are nonzero. Cost is about (2/3) n^3 flops, and once L and U are known, many right-hand sides are cheap.\n\n**QR decomposition**: A = Q R with Q having orthonormal columns and R upper triangular. It comes from Gram–Schmidt (or Householder reflections) applied to the columns of A, and it is the standard tool for **least squares**: minimise ||A x - b|| by solving R x = Q^T b. Unlike the normal equations, QR avoids squaring the condition number.\n\n**Cholesky decomposition**: for a symmetric positive definite A, A = L L^T with L lower triangular with positive diagonal. It is twice as fast as LU and is used to test positive definiteness and to sample correlated random vectors.\n\nExample: A = [[4, 12], [12, 37]] is symmetric positive definite. Cholesky gives L = [[2, 0], [6, 1]], since L L^T = [[4, 12], [12, 36 + 1]] = A. In engineering and statistics in Nigeria and elsewhere, such factorisations are used to solve large structural and econometric models efficiently."
+   "title": "Matrix Decompositions",
+   "explanation": "A **matrix decomposition** writes a matrix as a product of simpler matrices, each revealing structure useful for computation. The course surveys the main factorisations and their properties.\n\nThe **LU decomposition** writes A = LU with L unit lower triangular and U upper triangular, obtained by Gaussian elimination without row swaps; with partial pivoting it becomes PA = LU. It is the standard way to solve many systems with the same coefficient matrix cheaply.\n\nThe **QR decomposition** writes A = QR with Q having orthonormal columns and R upper triangular, produced by Gram-Schmidt or Householder reflections. It is the basis of stable least-squares solutions and of the QR algorithm for eigenvalues.\n\nThe **singular value decomposition** (SVD) writes any matrix A, even rectangular, as A = U Sigma V*, with U and V unitary and Sigma diagonal with non-negative **singular values**. The singular values are the square roots of the eigenvalues of A*A. The SVD gives the best low-rank approximation of a matrix, which is why it drives image compression and latent semantic analysis.\n\nThe **spectral decomposition** of a normal matrix, A = U D U*, is the special case guaranteed by the spectral theorem. The **Schur decomposition** writes any square matrix as A = Q T Q* with Q unitary and T upper triangular, always available even when diagonalisation fails.\n\nA practical African example: a mobile-money provider storing a large matrix of customer-by-transaction counts can compress it with a truncated SVD, keeping only the largest singular values and cutting storage while preserving most of the pattern.",
+   "workedExample": "Find the LU decomposition of A = [[2, 1], [4, 5]]. Step 1: eliminate the entry 4 using multiplier 4/2 = 2, so L has entry 2 below the diagonal. Step 2: row 2 becomes (4, 5) - 2(2, 1) = (0, 3). Thus U = [[2, 1], [0, 3]] and L = [[1, 0], [2, 1]]. Check: LU = [[1, 0], [2, 1]] [[2, 1], [0, 3]] = [[2, 1], [4, 5]] = A. To solve Ax = b with b = (3, 13), first solve Ly = b: y1 = 3, 2y1 + y2 = 13 gives y2 = 7. Then solve Ux = y: 3x2 = 7 gives x2 = 7/3, and 2x1 + x2 = 3 gives x1 = 1/3.",
+   "keyTerms": [
+    {
+     "term": "LU decomposition",
+     "definition": "A factorisation A = LU into a unit lower triangular and an upper triangular matrix, from Gaussian elimination."
+    },
+    {
+     "term": "QR decomposition",
+     "definition": "A factorisation A = QR with Q having orthonormal columns and R upper triangular."
+    },
+    {
+     "term": "Singular value decomposition",
+     "definition": "A factorisation A = U Sigma V* with unitary U, V and diagonal Sigma of non-negative singular values."
+    },
+    {
+     "term": "Singular values",
+     "definition": "The non-negative square roots of the eigenvalues of A*A, appearing on the diagonal of Sigma."
+    },
+    {
+     "term": "Schur decomposition",
+     "definition": "A factorisation A = Q T Q* with Q unitary and T upper triangular."
+    }
+   ]
   },
   {
-   "title": "Singular Value Decomposition and Applications",
-   "notes": "The **singular value decomposition** (SVD) applies to every matrix, square or rectangular, real or complex: A = U S V*, where U and V are unitary (orthogonal in the real case) and S is diagonal with nonnegative entries sigma1 >= sigma2 >= ... >= 0, the **singular values**. The columns of U are left singular vectors, the columns of V are right singular vectors, and A v_i = sigma_i u_i.\n\nThe singular values are the square roots of the eigenvalues of A* A (equivalently of A A*), and the rank of A equals the number of nonzero singular values. The SVD is the natural generalisation of the spectral theorem to non-square and non-normal matrices.\n\nApplications:\n- **Low-rank approximation**: truncating to the k largest singular values gives the best rank-k approximation in both the spectral and Frobenius norms (Eckart–Young theorem).\n- **Image compression**: storing only k singular values and vectors instead of all pixels. A greyscale image of a few hundred pixels per side can often be stored with a small fraction of the numbers at acceptable quality.\n- **Pseudoinverse and least squares**: A^+ = V S^+ U*, giving minimum-norm solutions of inconsistent systems.\n- **Principal component analysis**: the top right singular vectors of a centred data matrix are the principal directions.\n- **Noise reduction and recommender systems**: keeping dominant singular values suppresses noise and reveals latent structure.\n\nExample: if A = [[3, 0], [0, -2]], then A^T A = diag(9, 4), so the singular values are 3 and 2, while the eigenvalues are 3 and -2. This shows that singular values, unlike eigenvalues, are always nonnegative and are defined even for rectangular matrices."
+   "title": "Applications of Decompositions",
+   "explanation": "The final topic ties the theory to computation and modelling, which is the stated aim of the course. Each decomposition answers a recurring applied question.\n\n**Solving linear systems and inverting matrices.** LU with pivoting solves Ax = b in two triangular solves, and the same factors serve many right-hand sides. QR solves least-squares problems min ||Ax - b|| stably, which is how regression lines are fitted to noisy field data.\n\n**Eigenvalue computation.** The QR algorithm repeatedly factors a matrix and multiplies the factors in reverse order; the iterates converge to a triangular or diagonal form revealing eigenvalues. The spectral theorem guarantees that symmetric matrices converge to diagonal form with orthogonal transformations.\n\n**Data analysis and compression.** The SVD provides principal component analysis: projecting data onto the top singular directions reduces dimension while retaining most variance. Truncated SVD compresses images and text matrices. In African contexts this supports crop-yield prediction from many correlated measurements and storage reduction for mobile services.\n\n**Dynamical systems and Markov chains.** Diagonalisation or Jordan form turns powers of a transition matrix into powers of scalars, so long-run behaviour of population or traffic models can be read off. Repeated eigenvalues handled by Jordan blocks warn of polynomial growth.\n\n**Geometry and graphics.** Orthonormal bases and QR keep transformations stable in computer graphics and robotics, where rotation matrices are orthogonal and preserve lengths.\n\nWhen choosing a method, ask: is the matrix square and symmetric (use spectral decomposition), rectangular (use SVD or QR), or general square (use LU, Schur or Jordan for theory)? Numerical stability, not just existence, decides the practical choice.",
+   "workedExample": "A least-squares fit is wanted for points (0, 1), (1, 2), (2, 2) with model y = a + bx. The design matrix is A = [[1, 0], [1, 1], [1, 2]] and b = (1, 2, 2). The normal equations A^T A = [[3, 3], [3, 5]] and A^T b = (5, 6) give 3a + 3b = 5 and 3a + 5b = 6, so 2b = 1, b = 1/2 and a = 7/6. The fitted line is y = 7/6 + x/2. In practice the same answer is obtained more stably by solving the triangular system from a QR decomposition of A rather than forming A^T A.",
+   "keyTerms": [
+    {
+     "term": "Least-squares problem",
+     "definition": "The problem of minimising ||Ax - b|| over x, solved stably via QR or the normal equations."
+    },
+    {
+     "term": "QR algorithm",
+     "definition": "An iterative method using repeated QR factorisations to compute eigenvalues."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "Dimension reduction by projecting data onto leading singular directions of a centred data matrix."
+    },
+    {
+     "term": "Truncated SVD",
+     "definition": "Keeping only the largest singular values and vectors to approximate a matrix at lower rank."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Two matrices A and B are similar. Which quantity is NOT necessarily preserved?",
+   "q": "Two square matrices are similar. Which quantity must they always share?",
    "options": [
-    "The trace",
-    "The set of eigenvalues",
-    "The determinant",
-    "The set of singular values"
-   ],
-   "answer": 3,
-   "why": "Similar matrices share determinant, trace and eigenvalues because they represent the same operator, but singular values depend on the inner product and change under general similarity transformations."
-  },
-  {
-   "q": "A 3x3 complex matrix has characteristic polynomial (x - 2)^3 and its eigenspace for lambda = 2 is one-dimensional. What does this imply about its Jordan form?",
-   "options": [
-    "It has no Jordan form because it is not diagonalisable",
-    "It has one Jordan block of size 3 for lambda = 2",
-    "It has three Jordan blocks of size 1",
-    "It is diagonalisable with three 1x1 blocks"
-   ],
-   "answer": 1,
-   "why": "The number of Jordan blocks for an eigenvalue equals the geometric multiplicity, which is 1, and the block sizes must add to the algebraic multiplicity 3, so there is a single size-3 block."
-  },
-  {
-   "q": "Applying Gram–Schmidt to v1 = (1, 1) and v2 = (1, 0) in R^2, what is the second orthonormal vector e2?",
-   "options": [
-    "(1, -1)/sqrt(2)",
-    "(1, 0)",
-    "(1, 1)/sqrt(2)",
-    "(0, 1)"
+    "Their characteristic polynomial",
+    "Their entries in the first row",
+    "Their eigenvectors",
+    "Their Jordan block ordering"
    ],
    "answer": 0,
-   "why": "Subtracting the projection of v2 on e1 = (1, 1)/sqrt(2) gives (1/2, -1/2), which normalises to (1, -1)/sqrt(2)."
+   "why": "Similar matrices represent the same operator in different bases, so they have the same characteristic polynomial, eigenvalues, determinant and trace, but eigenvectors generally change."
   },
   {
-   "q": "Which statement is exactly what the spectral theorem guarantees?",
+   "q": "A 4x4 matrix has eigenvalue 2 with algebraic multiplicity 3 and geometric multiplicity 2. What follows?",
    "options": [
-    "Every invertible matrix has an orthonormal basis of eigenvectors",
-    "A matrix is unitarily diagonalisable if and only if it is normal",
-    "Every square matrix is unitarily diagonalisable",
-    "Every matrix with real entries is orthogonally diagonalisable"
+    "The matrix is orthogonal",
+    "The matrix is not diagonalisable",
+    "The matrix has four distinct eigenvalues",
+    "The matrix is diagonalisable"
    ],
    "answer": 1,
-   "why": "The theorem characterises unitarily diagonalisable matrices precisely as the normal ones; real orthogonal diagonalisability is the special case of symmetric matrices."
+   "why": "Diagonalisability requires geometric multiplicity to equal algebraic multiplicity for every eigenvalue; here 2 is less than 3, so a Jordan block larger than 1x1 must occur."
   },
   {
-   "q": "For a symmetric positive definite matrix A, which decomposition writes A = L L^T with L lower triangular?",
+   "q": "In a Jordan block of size 3 with eigenvalue lambda, what is the superdiagonal pattern?",
    "options": [
-    "QR decomposition",
-    "Singular value decomposition",
-    "LU decomposition with pivoting",
-    "Cholesky decomposition"
+    "Zeros everywhere above the diagonal",
+    "Ones on the superdiagonal and zeros elsewhere off the diagonal",
+    "Alternating ones and zeros",
+    "The eigenvalue repeated on the superdiagonal"
+   ],
+   "answer": 1,
+   "why": "A Jordan block has lambda on the diagonal and ones on the superdiagonal, with zeros elsewhere."
+  },
+  {
+   "q": "What does the Gram-Schmidt process produce from a basis?",
+   "options": [
+    "A singular value decomposition",
+    "An orthonormal basis spanning the same subspaces",
+    "A diagonal matrix",
+    "A Jordan form"
+   ],
+   "answer": 1,
+   "why": "Gram-Schmidt orthogonalises and normalises successive vectors, giving an orthonormal basis for the same flag of subspaces."
+  },
+  {
+   "q": "Which class of matrices is unitarily diagonalisable by the spectral theorem?",
+   "options": [
+    "Exactly the normal matrices",
+    "Exactly the triangular matrices",
+    "All square matrices",
+    "Exactly the invertible matrices"
+   ],
+   "answer": 0,
+   "why": "The spectral theorem characterises unitary diagonalisability precisely by the condition AA* = A*A."
+  },
+  {
+   "q": "For a real symmetric matrix, what can be said about its eigenvalues and eigenvectors?",
+   "options": [
+    "Eigenvalues are real and eigenvectors for distinct eigenvalues are orthogonal",
+    "Eigenvalues are purely imaginary",
+    "Eigenvectors are always repeated",
+    "It has no Jordan form"
+   ],
+   "answer": 0,
+   "why": "Real symmetric matrices are Hermitian, so eigenvalues are real and the spectral theorem gives an orthogonal eigenbasis."
+  },
+  {
+   "q": "Which decomposition applies to any rectangular matrix?",
+   "options": [
+    "Spectral decomposition",
+    "Jordan canonical form",
+    "LU decomposition",
+    "Singular value decomposition"
    ],
    "answer": 3,
-   "why": "The Cholesky factorisation exists exactly for symmetric positive definite matrices and produces a lower triangular factor whose transpose is its upper counterpart."
+   "why": "The SVD exists for every matrix, square or rectangular, while LU, Jordan and spectral forms require square matrices and extra conditions."
   },
   {
-   "q": "A matrix A has singular values 5, 3, 0.5 and 0.1. What is the best rank-2 approximation in the Frobenius norm?",
+   "q": "In the factorisation A = QR, what property does Q have?",
    "options": [
-    "The sum of the two smallest singular value terms",
-    "The term with singular value 5 only",
-    "The part of the SVD keeping singular values 5 and 3",
-    "No rank-2 approximation exists because A is not square"
+    "Q is diagonal",
+    "Q has orthonormal columns",
+    "Q is upper triangular",
+    "Q equals A transpose"
    ],
-   "answer": 2,
-   "why": "By the Eckart–Young theorem the best rank-k approximation keeps the k largest singular values together with their singular vectors, so k = 2 keeps 5 and 3."
+   "answer": 1,
+   "why": "The QR decomposition takes Q with orthonormal columns and R upper triangular, which is why it is used for stable least-squares computations."
+  },
+  {
+   "q": "The singular values of a matrix A are the square roots of which quantities?",
+   "options": [
+    "The eigenvalues of A*A",
+    "The diagonal entries of A",
+    "The trace of A",
+    "The eigenvalues of A"
+   ],
+   "answer": 0,
+   "why": "Singular values are defined as the non-negative square roots of the eigenvalues of A*A, equivalently of AA*."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why similar matrices have the same characteristic polynomial, and state two other invariants of similarity.",
+   "modelAnswer": "If B = P^(-1)AP, then det(B - lambda I) = det(P^(-1)AP - lambda P^(-1)P) = det(P^(-1)(A - lambda I)P) = det(P^(-1)) det(A - lambda I) det(P) = det(A - lambda I), since the determinants of P and its inverse cancel. Hence the characteristic polynomials agree, so eigenvalues and their algebraic multiplicities agree. Similar matrices also share the determinant and the trace, because both are read off the characteristic polynomial.",
+   "why": "The marker wants the determinant manipulation with P^(-1) and P cancelling, and two correct invariants such as determinant and trace."
+  },
+  {
+   "q": "State the spectral theorem for normal matrices and explain one practical consequence for symmetric covariance matrices.",
+   "modelAnswer": "A square matrix A is unitarily diagonalisable, A = U D U* with U unitary and D diagonal, if and only if A is normal, that is AA* = A*A. For a real symmetric covariance matrix, the theorem gives real eigenvalues and an orthogonal eigenbasis. Consequently the data can be rotated to principal axes where the transformed variables are uncorrelated, which is the basis of principal component analysis.",
+   "why": "The marker looks for the exact if-and-only-if statement, the normality condition, and a correct consequence about orthogonal eigenvectors and decorrelation."
+  },
+  {
+   "q": "Describe the steps of the Gram-Schmidt process and say why orthonormal bases are useful in computation.",
+   "modelAnswer": "Start with a basis v1, ..., vn. Normalise v1 to get e1. For each later vector vk, subtract its inner products with e1, ..., e(k-1) times those vectors, then normalise the result to get ek. The vectors e1, ..., en form an orthonormal basis for the same space. Coordinates in such a basis are simple inner products, projections are easy, and algorithms such as QR and least squares become numerically stable.",
+   "why": "The marker wants the projection-and-normalise procedure stated correctly and a genuine computational reason such as simple coordinates or numerical stability."
+  }
+ ],
+ "examTips": [
+  "Distinguish carefully between algebraic and geometric multiplicity; many marks are lost by claiming diagonalisability when the eigenspace dimension is too small.",
+  "For Jordan form questions, compute ranks of powers of (A - lambda I) to count blocks, and always state that the form is unique up to reordering blocks.",
+  "When asked to orthonormalise, show the projection subtractions explicitly and normalise at each stage; a final answer without working often loses method marks.",
+  "Memorise the exact hypotheses of the spectral theorem: normal, not merely square, and unitary (or orthogonal in the real symmetric case) diagonalisation.",
+  "For decomposition questions, match the factorisation to the matrix type: SVD for rectangular, spectral for normal, LU or Schur for general square, and justify the choice by the application."
+ ],
+ "readings": [
+  {
+   "title": "Matrix multiplication as composition | Chapter 4, Essence of linear algebra",
+   "url": "https://www.youtube.com/watch?v=XkY2DOUCWMU",
+   "kind": "video",
+   "by": "3Blue1Brown"
+  },
+  {
+   "title": "Nonsquare matrices as transformations between dimensions | Chapter 8, Essence of linear algebra",
+   "url": "https://www.youtube.com/watch?v=v8VSDg_WQlA",
+   "kind": "video",
+   "by": "3Blue1Brown"
+  },
+  {
+   "title": "Abstract vector spaces | Chapter 16, Essence of linear algebra",
+   "url": "https://www.youtube.com/watch?v=TgKwz5Ikpc8",
+   "kind": "video",
+   "by": "3Blue1Brown"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -1,0 +1,271 @@
+{
+ "code": "DSC4824",
+ "school": "unisa-za",
+ "title": "Introduction to Heuristics",
+ "summary": "DSC4824 introduces the core ideas of heuristic search that underpin operations research and artificial intelligence: how problems are represented as graphs and state spaces, how uninformed strategies such as depth-first search explore them, and how heuristic evaluation functions guide best-first search towards good solutions. The course matters because real planning, routing, scheduling and resource-allocation problems in Africa's growing logistics, health and telecoms sectors are too large for brute force, so practitioners must understand both the mechanics and the limits of heuristic methods.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Problems, Algorithms and State-Space Graphs",
+   "explanation": "A **problem** in heuristic search is defined by an initial state, a set of allowed moves or operators, a goal test, and a cost or score for solutions. The search space is the set of all states reachable from the start, and it is almost always drawn as a **graph**: nodes are states, and edges are moves between them. A tree is a special graph with no cycles and one root, and many search algorithms are described on trees first because the logic is easier to see.\n\nAn **algorithm** is a finite, unambiguous procedure that turns inputs into a solution. The term comes from the mathematician al-Khwarizmi, and the key property is that the procedure must work for inputs of any size, organising them into basic steps that a program can store and execute. A **heuristic** is different: it is a problem-solving rule or set of rules that does not guarantee the best solution, or even any solution, but acts as a useful guide. This distinction between guaranteed procedures and guided rules is the central theme of the course.\n\nSearch algorithms are judged on four standard criteria: **completeness** (does it find a solution if one exists?), **optimality** (is the solution of least cost?), **time complexity** (how many nodes are generated?) and **space complexity** (how much memory is held?). A method can be complete but slow, or fast but memory-hungry, and choosing between them is an engineering decision.\n\nA concrete example: a Lagos dispatch company wants to route a van between 20 delivery points. The states are subsets of points already visited, the operators are the possible next stops, and the goal test is \"all points visited\". The graph has billions of nodes, which is why heuristics rather than exhaustive enumeration are needed.\n\n- State: a full description of the situation at one moment.\n- Operator: a legal move from one state to another.\n- Goal test: a check that a state satisfies the requirement.\n- Path cost: the accumulated expense of the moves taken.",
+   "workedExample": "A campus shuttle must travel from the main gate (G) to the library (L). Possible states are G, A, B, C and L. Edges with costs: G-A = 2, G-B = 5, A-C = 1, B-C = 1, C-L = 3. List the state space and find the cheapest route by enumerating all paths.\n\nStep 1: Enumerate simple paths from G to L. Path 1: G-A-C-L, cost 2 + 1 + 3 = 6. Path 2: G-B-C-L, cost 5 + 1 + 3 = 9.\n\nStep 2: Compare. The cheapest complete path is G-A-C-L at cost 6.\n\nStep 3: Note that the graph has five nodes and six directed edges, so a systematic search would expand G, then A and B, then C, then L. The answer is the route G-A-C-L with total cost 6.",
+   "keyTerms": [
+    {
+     "term": "State space",
+     "definition": "The set of all states reachable from the initial state by applying legal operators, usually drawn as a graph."
+    },
+    {
+     "term": "Heuristic",
+     "definition": "A problem-solving rule or set of rules that guides the search without guaranteeing the best or any solution."
+    },
+    {
+     "term": "Algorithm",
+     "definition": "A finite, unambiguous procedure or formula that transforms inputs into a solution in basic executable steps."
+    },
+    {
+     "term": "Completeness",
+     "definition": "The property that a search algorithm returns a solution whenever one exists."
+    },
+    {
+     "term": "Path cost",
+     "definition": "The total cost accumulated along the sequence of moves from the start state to a given state."
+    }
+   ]
+  },
+  {
+   "title": "Applications and Limitations of Depth-First Search",
+   "explanation": "DFS is not just a traversal exercise; it is the engine behind several important graph procedures. One practical application is an **algorithm to determine whether a graph is planar**, meaning whether it can be drawn in a plane without edges crossing. DFS supports this by ordering the graph through post-order traversal of the tree structure, which lets the analyst decide the order in which back edges are embedded from the first node to each following node. If a group of nodes appears to connect to nodes not yet represented on the drawing, that segment must be kept on the external face of the planar graph. Planarity matters in circuit layout and in map drawing, where crossing lines are costly or misleading.\n\nOther standard uses follow from the same machinery. Because a back edge to a grey node reveals a cycle, DFS detects cycles in directed and undirected graphs. Because finish times order nodes so that every edge points from a later-finished to an earlier-finished node, DFS produces a **topological sort** of a directed acyclic graph, which is exactly what is needed to sequence tasks in a project. DFS also underlies the decomposition of a graph into strongly connected components and the solution of maze and puzzle problems.\n\nThe main **problem** is memory. Each node has two times associated with it, the discovery time and the finish time, and if the search parameter is large, the storage required for all of these times becomes quickly unmanageable. On a very deep graph the recursion stack can also overflow. DFS is moreover not guaranteed to find a shortest path, because it commits to the first route it meets and may reach the goal by a long detour while a shorter route lies unexplored in another branch. It can also get trapped exploring an infinite branch if the graph is infinite and no depth limit is imposed.\n\n- Strength: low memory on wide graphs, since only the current path is held.\n- Weakness: deep or infinite branches, and no optimality guarantee.\n- Fix: impose a depth limit, giving depth-limited search, or iterate the limit, giving iterative deepening.",
+   "workedExample": "A South African municipal water team models pipe junctions as a graph and wants to know whether the network can be laid out on a flat plan with no pipe crossing another. The graph has junctions A, B, C, D with edges A-B, B-C, C-A (a triangle) and C-D.\n\nStep 1: Run DFS from A. Visit A (grey), then B, then C. From C the edge back to A meets a grey node, so a back edge is recorded. Then visit D, which has no further edges.\n\nStep 2: Finish D, then C, then B, then A, giving finish order D, C, B, A.\n\nStep 3: Embed the DFS tree A-B-C-D and place the back edge C-A so that it does not cross any tree edge; the triangle A-B-C occupies an inner face and D hangs outside it.\n\nStep 4: Since every back edge can be embedded without crossing, the network is planar and can be drawn on a flat plan.",
+   "keyTerms": [
+    {
+     "term": "Planar graph",
+     "definition": "A graph that can be drawn in a plane so that no two edges cross each other."
+    },
+    {
+     "term": "Back edge",
+     "definition": "An edge from a node to an ancestor still coloured grey in the DFS tree, revealing a cycle."
+    },
+    {
+     "term": "Post-order traversal",
+     "definition": "The ordering of nodes by finish time, produced as DFS completes each subtree."
+    },
+    {
+     "term": "Topological sort",
+     "definition": "A linear ordering of the nodes of a directed acyclic graph such that every edge points from earlier to later."
+    },
+    {
+     "term": "Depth limit",
+     "definition": "A cap on how deep DFS may go, used to prevent infinite descent and to bound memory."
+    }
+   ]
+  },
+  {
+   "title": "Best-First Search: Evaluation Functions and the OPEN/CLOSED Lists",
+   "explanation": "**Best-first search** is a simple heuristic search algorithm in its most general form. It is graph-based, meaning the search space is represented as nodes connected by edges, and it uses an **evaluation function** f to assign a score to each candidate node. The name refers to the method of exploring the node with the best score first, so the quality of the heuristic completely determines the quality of the search.\n\nThe algorithm maintains two lists. **OPEN** holds candidates that have been generated but not yet explored. **CLOSED** holds nodes that have already been visited and expanded. Because all unvisited successors of every visited node are placed in OPEN, the algorithm is not restricted to exploring only the successors of the most recently visited node. It always chooses the best of all unvisited nodes that have been graphed, rather than a small subset such as immediate neighbours. Depth-first and breadth-first search do carry that restriction, which is the key structural difference.\n\nThe advantage of this freedom is robustness: if the search reaches a dead-end node, it simply continues by trying other nodes in OPEN, because the alternatives were never discarded. The disadvantage is memory, since OPEN can grow very large, and the possibility of re-expanding nodes unless a check against OPEN and CLOSED is made.\n\nThe evaluation function is where domain knowledge enters. A common form is f(n) = g(n) + h(n), where g(n) is the cost of the path so far and h(n) is the estimated remaining cost. When h is zero the method degenerates to uniform-cost search; when h is an admissible estimate, the A* variant guarantees optimality. A* is a popular variant of best-first search that uses a more sophisticated evaluation function, and the general form described here is the foundation for it.\n\n- OPEN: frontier of generated but unexplored candidates.\n- CLOSED: nodes already expanded.\n- f(n): score deciding which node is expanded next.",
+   "workedExample": "A Durban courier must reach a depot. Three candidate nodes are in OPEN with scores f: X = 7, Y = 4, Z = 9. Expanding Y produces successors M with f = 6 and N with f = 10; neither has been seen before.\n\nStep 1: Choose the best-scoring node in OPEN, which is Y at 4, and move it to CLOSED.\n\nStep 2: Expand Y, generating M and N. Apply f to each: f(M) = 6, f(N) = 10.\n\nStep 3: Check each successor against OPEN and CLOSED. Neither M nor N has appeared, so both are added to OPEN.\n\nStep 4: OPEN now contains X (7), Z (9), M (6) and N (10). The next node expanded is M, with the minimum score of 6.\n\nThe answer: the expansion order begins Y, then M, and the algorithm continues until a goal is generated or OPEN is empty.",
+   "keyTerms": [
+    {
+     "term": "Best-first search",
+     "definition": "A heuristic graph search that always expands the candidate node with the best evaluation score."
+    },
+    {
+     "term": "Evaluation function",
+     "definition": "A function f that assigns a numeric score to a node so that candidates can be ranked for expansion."
+    },
+    {
+     "term": "OPEN list",
+     "definition": "The list of generated nodes that have not yet been expanded, from which the next node is chosen."
+    },
+    {
+     "term": "CLOSED list",
+     "definition": "The list of nodes that have already been visited and expanded."
+    },
+    {
+     "term": "Expansion",
+     "definition": "The process of identifying the successor nodes of a node so that they can be scored and added to OPEN."
+    }
+   ]
+  },
+  {
+   "title": "Comparing Search Strategies and Choosing Heuristics",
+   "explanation": "The examinable skill in this course is comparison. Four strategies are standard: depth-first, breadth-first, uniform-cost and best-first search. They differ in which node they expand next, and that single choice explains all their other properties.\n\n**Depth-first search** expands the most recently generated node, so it dives to the bottom of one branch before trying siblings. It is memory-light because only the current path and its siblings need to be stored, but it is not optimal and can be trapped by deep or infinite branches. **Breadth-first search** expands the shallowest node, so it finds a shortest path in an unweighted graph but stores every node at a level, which is memory-heavy. **Uniform-cost search** expands the node with the lowest path cost g, which makes it optimal for weighted graphs. **Best-first search** expands the node with the best f, which lets domain knowledge steer the search and is the most flexible, at the price of depending on heuristic quality.\n\nA useful way to remember the relationships is that each strategy is a special case of best-first search with a particular evaluation function. Set f = depth and you get depth-first; set f = depth with a queue discipline and you get breadth-first; set f = g and you get uniform-cost; set f = g + h and you get A*. This unification is the conceptual payoff of the course.\n\nHeuristic design is the applied side. A good heuristic is cheap to compute, admissible if optimality is required, and informative enough to prune the search. Common sources are relaxed problems, where constraints are dropped to get an optimistic estimate, and landmark distances. In an African context, a delivery heuristic might estimate remaining travel time from straight-line distance divided by average speed, which is optimistic and therefore admissible.\n\n- DFS: low memory, no optimality.\n- BFS: optimal on unweighted graphs, high memory.\n- Uniform-cost: optimal on weighted graphs, expands many nodes.\n- Best-first: flexible, quality depends on f.",
+   "workedExample": "A Ghanaian health team must move vaccines from a depot S to a clinic G through towns A and B. Edges and costs: S-A = 4, S-B = 1, A-G = 1, B-G = 8. Compare depth-first and best-first with h(S) = 5, h(A) = 1, h(B) = 7, h(G) = 0, using f = g + h.\n\nStep 1: Depth-first from S explores A first (assuming alphabetical order), then A-G, reaching the goal at cost 4 + 1 = 5.\n\nStep 2: Best-first: OPEN = {S} with f = 5. Expand S, generating A with f = 4 + 1 = 5 and B with f = 1 + 7 = 8. Expand A, generating G with cost 5. Return S-A-G at cost 5.\n\nStep 3: Both find cost 5 here, but DFS found it by luck of ordering. If the edge S-B had been explored first, DFS would have returned cost 9.\n\nThe answer shows that DFS has no optimality guarantee while a well-designed heuristic can steer best-first reliably.",
+   "keyTerms": [
+    {
+     "term": "Breadth-first search",
+     "definition": "A traversal that expands the shallowest unexpanded node first, finding shortest paths in unweighted graphs."
+    },
+    {
+     "term": "Uniform-cost search",
+     "definition": "A search that expands the node with the lowest path cost g, optimal for graphs with non-negative edge costs."
+    },
+    {
+     "term": "Heuristic quality",
+     "definition": "How accurately and cheaply an evaluation function estimates the cost to the goal, determining search efficiency."
+    },
+    {
+     "term": "Relaxed problem",
+     "definition": "A simplified version of a problem with constraints removed, whose solution cost provides an admissible heuristic."
+    },
+    {
+     "term": "Search strategy",
+     "definition": "The rule that determines which node on the frontier is expanded next."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the standard depth-first search pseudocode, what does colouring a node grey signify?",
+   "options": [
+    "The node is the goal state of the search",
+    "The node has not yet been generated by the search",
+    "The node has been fully explored and will never be visited again",
+    "The node has been discovered but its descendants are not yet fully explored"
+   ],
+   "answer": 3,
+   "why": "Grey marks a node that has been visited and is still on the recursion stack, so its subtree is unfinished; black marks a finished node and white an unvisited one."
+  },
+  {
+   "q": "Which statement best describes the OPEN list in best-first search?",
+   "options": [
+    "It holds nodes that have been generated but not yet expanded",
+    "It holds only the immediate neighbours of the start node",
+    "It holds nodes that have already been expanded and closed",
+    "It holds the final solution path from start to goal"
+   ],
+   "answer": 0,
+   "why": "OPEN is the frontier of candidates awaiting expansion, while CLOSED holds nodes already expanded and the solution path is recovered from parent pointers."
+  },
+  {
+   "q": "Why does depth-first search use colouring or a visited set?",
+   "options": [
+    "To compute the shortest path between every pair of nodes",
+    "To reduce the number of edges in the graph",
+    "To avoid revisiting nodes and looping forever on graphs with cycles",
+    "To sort the nodes into alphabetical order before expansion"
+   ],
+   "answer": 2,
+   "why": "Without a record of visited nodes, DFS can cycle endlessly around a loop; the colour scheme prevents this and also supports cycle detection."
+  },
+  {
+   "q": "A best-first search uses f(n) = g(n) + h(n) with h never overestimating the true remaining cost. What property does this give the A* variant?",
+   "options": [
+    "It is guaranteed to expand every node in the graph",
+    "It is guaranteed to use less memory than depth-first search",
+    "It is guaranteed to terminate without a CLOSED list",
+    "It is guaranteed to find an optimal solution"
+   ],
+   "answer": 3,
+   "why": "An admissible heuristic, one that never overestimates, makes A* optimal; it says nothing about memory use or about expanding every node."
+  },
+  {
+   "q": "Which is a stated practical application of depth-first search?",
+   "options": [
+    "Computing the average edge weight of a graph",
+    "Determining whether a graph is planar by post-order traversal",
+    "Sorting the nodes of a graph by their labels",
+    "Finding the minimum spanning tree of a weighted graph"
+   ],
+   "answer": 1,
+   "why": "DFS supports planarity testing by ordering the graph through post-order traversal and deciding how back edges are embedded."
+  },
+  {
+   "q": "What is the main storage problem of depth-first search when the search parameter is large?",
+   "options": [
+    "The evaluation function must be recomputed for every edge",
+    "The OPEN list grows exponentially at each level",
+    "The discovery and finish times recorded for every node become unmanageable",
+    "The CLOSED list must store every possible path"
+   ],
+   "answer": 2,
+   "why": "Each node carries two timestamps, and with very many nodes the storage required for all of these times becomes quickly unmanageable."
+  },
+  {
+   "q": "How does best-first search differ structurally from depth-first and breadth-first search?",
+   "options": [
+    "It may expand any unvisited node already generated, not only successors of the most recent node",
+    "It never uses a CLOSED list",
+    "It always expands the deepest node in the graph",
+    "It cannot be applied to weighted graphs"
+   ],
+   "answer": 0,
+   "why": "Best-first chooses the best of all generated candidates in OPEN, whereas DFS and BFS are restricted to a small subset such as immediate neighbours."
+  },
+  {
+   "q": "In the best-first algorithm, what happens immediately after the node with the best score is removed from OPEN?",
+   "options": [
+    "It is moved to CLOSED and then expanded to identify its successors",
+    "It is deleted permanently and its successors are ignored",
+    "The algorithm returns failure because OPEN has changed",
+    "It is placed back in OPEN with a new score"
+   ],
+   "answer": 0,
+   "why": "Step 3 moves the chosen node to CLOSED, and Step 4 expands it to identify successor nodes for scoring."
+  },
+  {
+   "q": "A courier graph has start S with h(S) = 6, and successors A with g = 3, h = 1 and B with g = 2, h = 6. Using f = g + h, which successor is preferred?",
+   "options": [
+    "B, with f = 2",
+    "A, with f = 3",
+    "A, with f = 4",
+    "B, with f = 8"
+   ],
+   "answer": 2,
+   "why": "f(A) = 3 + 1 = 4 and f(B) = 2 + 6 = 8, so the lower score of 4 makes A the preferred successor."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why depth-first search is described as a vertical traversal and state one consequence of this behaviour for finding solutions.",
+   "modelAnswer": "DFS begins at the root and follows one child chain downwards, exploring each node's descendants fully before moving to the next sibling, so it moves horizontally only after a segment is complete. A consequence is that it may reach a goal deep in the first branch while a shallower or cheaper solution exists elsewhere, so it offers no optimality guarantee and can be trapped by very deep or infinite branches.",
+   "why": "The marker looks for the vertical-then-horizontal order, the role of backtracking, and a correct consequence such as non-optimality or deep-branch trapping."
+  },
+  {
+   "q": "Outline the steps of the general best-first search algorithm and explain the role of the OPEN and CLOSED lists.",
+   "modelAnswer": "OPEN starts with the start node; if OPEN is empty the search fails; otherwise the best-scoring node is removed from OPEN, moved to CLOSED and expanded. Each successor is scored with f, checked against both lists, and added to OPEN if new; if a successor is the goal, success and the path are returned. OPEN therefore holds the frontier of candidates and CLOSED records what has already been expanded, preventing wasted re-expansion.",
+   "why": "The marker wants the ordered steps, the failure and success conditions, and a clear statement of what each list contains and why it is needed."
+  },
+  {
+   "q": "Give one practical application of depth-first search and explain how the algorithm supports it.",
+   "modelAnswer": "DFS can determine whether a graph is planar, that is, whether it can be drawn in a plane without edges crossing. It orders the graph by post-order traversal of the DFS tree, which lets the analyst decide the order in which back edges are embedded from the first node to each following node, and any segment with connections to nodes not yet represented must be kept on the external face.",
+   "why": "The marker looks for a genuine application, the post-order traversal idea, and the link between back-edge embedding and the external face."
+  }
+ ],
+ "examTips": [
+  "Memorise the DFS pseudocode line by line, including the colour changes and the two timestamps, because questions often ask you to trace discovery and finish times on a small graph.",
+  "Learn the seven steps of best-first search as an ordered procedure and be ready to state the failure condition at Step 2 and the success condition at Step 5; marks are usually allocated per step.",
+  "When comparing strategies, always organise the answer around which node is expanded next, then derive completeness, optimality, time and space from that single choice rather than listing facts randomly.",
+  "Do not claim that depth-first search finds shortest paths; it does not guarantee optimality, and a common lost mark is confusing its low memory use with solution quality.",
+  "For heuristic questions, state whether the estimate is admissible and what that implies for A*, and support it with a small numeric example using f = g + h rather than a purely verbal answer."
+ ],
+ "readings": [
+  {
+   "title": "Artificial Intelligence: Search: Heuristic search: Depth-first search",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence/Search/Heuristic_search/Depth-first_search",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Artificial Intelligence: Search: Heuristic search: Best-first search",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence/Search/Heuristic_search/Best-first_search",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Artificial Intelligence (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

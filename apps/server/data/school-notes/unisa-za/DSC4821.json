@@ -1,0 +1,292 @@
+{
+ "code": "DSC4821",
+ "school": "unisa-za",
+ "title": "Stochastic Modelling",
+ "summary": "DSC4821 introduces the mathematical modelling of random systems over time, with emphasis on Markov chains, Poisson processes, queueing systems, renewal theory and reliability, and on simulation as a modelling tool. It matters because financial modellers and operations researchers must reason about uncertainty in markets, service systems and project networks, and must know when a tractable stochastic model can replace an intractable real system.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Probability review and stochastic processes",
+   "explanation": "A **stochastic process** is a family of random variables {X(t) : t in T} indexed by time, where T may be discrete (n = 0, 1, 2, ...) or continuous (t >= 0). The **state space** is the set of values each X(t) can take. The central idea of the course is that dependence between successive values, not independence, is what makes these models useful: tomorrow's value depends on today's through a probability law.\n\nYou need a firm grip on conditional probability and expectation. Recall P(A|B) = P(A and B)/P(B), the law of total probability P(A) = sum over i of P(A|Bi)P(Bi) for a partition {Bi}, and the **law of total expectation** E[X] = E[E[X|Y]]. Bayes' rule follows from the definition of conditional probability. Independence means P(A and B) = P(A)P(B); do not confuse it with conditional independence given a third event.\n\nA process has **stationary increments** if the distribution of X(t+s) - X(t) depends only on s, and **independent increments** if increments over disjoint time intervals are independent. These two properties, plus a distributional assumption, define the Poisson process and Brownian motion.\n\n**Markov property**: given the present state, the future is independent of the past. Formally P(X(n+1) = j | X(n) = i, X(n-1) = i(n-1), ...) = P(X(n+1) = j | X(n) = i). This is the modelling assumption that buys tractability.\n\nExample: a mobile-money agent in Kano classifies each day's demand as low, medium or high. If tomorrow's level depends only on today's level, the daily demand series is a Markov chain on three states, and the transition probabilities can be estimated from historical records.",
+   "workedExample": "Suppose 60% of days are low demand, 30% medium, 10% high. Given a low day, tomorrow is low with probability 0.7 and medium with 0.3. Given a medium day, tomorrow is low 0.4, medium 0.4, high 0.2. Given a high day, tomorrow is medium 0.5 and high 0.5.\n\nFind the probability that a low day is followed by a high day two days later.\n\nStep 1: From low, day 1 is low (0.7) or medium (0.3).\nStep 2: Low to high in one step is 0; medium to high is 0.2.\nStep 3: P = 0.7(0) + 0.3(0.2) = 0.06.\n\nAnswer: 0.06, or 6%.",
+   "keyTerms": [
+    {
+     "term": "Stochastic process",
+     "definition": "A collection of random variables indexed by time, representing the evolution of a random system."
+    },
+    {
+     "term": "State space",
+     "definition": "The set of all values the process can take at any time."
+    },
+    {
+     "term": "Markov property",
+     "definition": "The condition that the future depends on the past only through the present state."
+    },
+    {
+     "term": "Independent increments",
+     "definition": "The property that changes over disjoint time intervals are independent random variables."
+    },
+    {
+     "term": "Stationary increments",
+     "definition": "The property that the distribution of a change depends only on the length of the interval, not its starting point."
+    }
+   ]
+  },
+  {
+   "title": "Markov chains: transition matrices and classification",
+   "explanation": "A **discrete-time Markov chain** (DTMC) is a Markov process with countable state space and discrete time. It is fully described by the **one-step transition matrix** P = (p_ij), where p_ij = P(X(n+1) = j | X(n) = i). Every row sums to 1 and all entries are non-negative; such a matrix is called **stochastic**. The **initial distribution** is a row vector a with a_i = P(X(0) = i).\n\nThe **Chapman-Kolmogorov equations** say the n-step transition probabilities are the entries of P^n: P(X(n) = j | X(0) = i) = (P^n)_ij. So computing multi-step behaviour is matrix multiplication. The distribution at time n is a P^n.\n\nStates are classified by their long-run behaviour. State j is **accessible** from i if some n has (P^n)_ij > 0. States i and j **communicate** if each is accessible from the other; communication is an equivalence relation, so the chain splits into **communicating classes**. A class is **closed** if no transition leaves it. A state is **recurrent** if return is certain, **transient** if there is positive probability of never returning. A recurrent state is **positive recurrent** if its mean return time is finite, **null recurrent** otherwise. State i has **period** d = gcd of return times; if d = 1 it is **aperiodic**. An **irreducible** chain is one with a single communicating class.\n\nThe **stationary distribution** pi satisfies pi P = pi with sum of pi_i equal to 1. For an irreducible, aperiodic, positive recurrent chain, the n-step probabilities converge to pi regardless of the starting state, and pi_i equals the long-run fraction of time spent in state i.\n\nExample: a Lagos ride-hailing driver works in one of two zones, Island (I) and Mainland (M). P = [[0.8, 0.2], [0.5, 0.5]]. Solve pi: pi_I = 0.8 pi_I + 0.5 pi_M and pi_I + pi_M = 1, giving pi_I = 5/7, pi_M = 2/7. In the long run the driver spends about 71% of days on the Island.",
+   "workedExample": "For P = [[0.8, 0.2], [0.5, 0.5]], find the two-step transition matrix and the probability of being in state I two steps after starting in M.\n\nStep 1: Square the matrix. Row 1: (0.8)(0.8) + (0.2)(0.5) = 0.74; (0.8)(0.2) + (0.2)(0.5) = 0.26.\nStep 2: Row 2: (0.5)(0.8) + (0.5)(0.5) = 0.65; (0.5)(0.2) + (0.5)(0.5) = 0.35.\nStep 3: P^2 = [[0.74, 0.26], [0.65, 0.35]]. The (M, I) entry is 0.65.\n\nAnswer: 0.65.",
+   "keyTerms": [
+    {
+     "term": "Transition matrix",
+     "definition": "A square matrix whose (i, j) entry is the probability of moving from state i to state j in one step."
+    },
+    {
+     "term": "Chapman-Kolmogorov equations",
+     "definition": "The relations stating that n-step transition probabilities are entries of the n-th power of the transition matrix."
+    },
+    {
+     "term": "Irreducible chain",
+     "definition": "A chain in which every state communicates with every other state."
+    },
+    {
+     "term": "Stationary distribution",
+     "definition": "A probability vector pi satisfying pi P = pi, giving long-run occupancy proportions."
+    },
+    {
+     "term": "Period",
+     "definition": "The greatest common divisor of the numbers of steps in which a return to a state is possible."
+    }
+   ]
+  },
+  {
+   "title": "Poisson processes and exponential times",
+   "explanation": "The **Poisson process** with rate lambda > 0 is a counting process N(t) with N(0) = 0, independent increments, stationary increments, and P(N(t) = k) = exp(-lambda t)(lambda t)^k / k!. It models events occurring randomly in continuous time: arrivals at a till, claims at an insurer, breakdowns of a machine.\n\nThree equivalent characterisations are worth memorising. First, the counting definition above. Second, **interarrival times** are independent and **exponentially distributed** with mean 1/lambda. Third, in any interval of length h, the probability of exactly one event is lambda h + o(h), of two or more is o(h), and of none is 1 - lambda h + o(h).\n\nThe **exponential distribution** has density f(t) = lambda exp(-lambda t) for t >= 0, mean 1/lambda and variance 1/lambda^2. Its defining property is the **memoryless property**: P(T > s + t | T > s) = P(T > t). This is what makes the Poisson process Markovian, and it is the only continuous distribution with this property. The **minimum** of independent exponentials with rates lambda_1, ..., lambda_n is exponential with rate the sum of the rates, and the index of the minimum is chosen with probability proportional to its rate.\n\n**Thinning**: if each event of a Poisson process with rate lambda is independently kept with probability p, the kept events form a Poisson process with rate p lambda. **Superposition**: the union of independent Poisson processes with rates lambda_1 and lambda_2 is Poisson with rate lambda_1 + lambda_2.\n\nExample: calls to a Nairobi microfinance call centre arrive as a Poisson process at 12 per hour. The probability that no call arrives in the next 10 minutes is exp(-12 x 1/6) = exp(-2), about 0.135. Given that no call has arrived for 10 minutes, the expected further wait is still 5 minutes, by memorylessness.",
+   "workedExample": "Customers arrive at a Kigali bank branch as a Poisson process with rate 6 per hour. Find the probability that exactly 3 customers arrive in a 30-minute period, and the expected time until the next arrival.\n\nStep 1: lambda t = 6 x 0.5 = 3.\nStep 2: P(N = 3) = exp(-3) x 3^3 / 3! = 0.0498 x 27 / 6 = 0.224.\nStep 3: The interarrival time is exponential with mean 1/lambda = 1/6 hour = 10 minutes.\n\nAnswer: about 0.224, and 10 minutes to the next arrival on average.",
+   "keyTerms": [
+    {
+     "term": "Poisson process",
+     "definition": "A counting process with independent, stationary increments in which the number of events in an interval is Poisson distributed."
+    },
+    {
+     "term": "Memoryless property",
+     "definition": "The property that the remaining time until an event does not depend on how long one has already waited."
+    },
+    {
+     "term": "Interarrival time",
+     "definition": "The time between two consecutive events of a counting process."
+    },
+    {
+     "term": "Thinning",
+     "definition": "The operation of independently retaining each event of a Poisson process with a fixed probability, which yields another Poisson process."
+    },
+    {
+     "term": "Superposition",
+     "definition": "The merging of independent Poisson processes, which produces a Poisson process whose rate is the sum of the component rates."
+    }
+   ]
+  },
+  {
+   "title": "Queueing models",
+   "explanation": "A **queueing system** is described by Kendall notation A/B/c/K, where A is the interarrival time distribution, B the service time distribution, c the number of servers, and K the system capacity (often omitted when infinite). M means Markovian (Poisson arrivals or exponential service), G means general, D deterministic.\n\nThe standard M/M/1 model has Poisson arrivals at rate lambda, exponential service at rate mu, one server, infinite capacity, first-come-first-served. Define **traffic intensity** rho = lambda/mu. The system is **stable** only if rho < 1; otherwise the queue grows without bound. For rho < 1, the number in system N has a geometric distribution: P(N = n) = (1 - rho) rho^n. Hence:\n\n- L = expected number in system = rho/(1 - rho)\n- Lq = expected number waiting = rho^2/(1 - rho)\n- W = expected time in system = 1/(mu - lambda)\n- Wq = expected waiting time = rho/(mu - lambda)\n\n**Little's law**, L = lambda W and Lq = lambda Wq, holds for very general systems and is the most useful single result in the topic: it links counts to times without distributional assumptions.\n\nFor M/M/c with c servers, stability requires lambda < c mu, and the Erlang C formula gives the probability that an arrival must wait. For M/M/1/K with finite capacity K, the state space is finite so a stationary distribution exists for any rho; the blocking probability is the probability the system is full.\n\nExample: a Lagos clinic has one triage nurse. Patients arrive at 8 per hour and are seen at 10 per hour on average. rho = 0.8, so L = 4 patients in the system, Lq = 3.2 waiting, W = 1/(10 - 8) = 0.5 hour, Wq = 0.4 hour. Adding a second nurse would cut waiting sharply because rho falls to 0.4.",
+   "workedExample": "An M/M/1 queue has arrivals at lambda = 5 per hour and service at mu = 6 per hour. Find rho, the expected number in the system, the expected number in the queue, and the expected time in the system.\n\nStep 1: rho = 5/6 = 0.8333.\nStep 2: L = rho/(1 - rho) = 0.8333/0.1667 = 5.\nStep 3: Lq = rho^2/(1 - rho) = 0.6944/0.1667 = 4.1667.\nStep 4: W = 1/(mu - lambda) = 1/1 = 1 hour.\n\nAnswer: rho = 0.833, L = 5, Lq = 4.167, W = 1 hour. Check with Little's law: L = lambda W = 5 x 1 = 5.",
+   "keyTerms": [
+    {
+     "term": "Traffic intensity",
+     "definition": "The ratio rho = lambda/mu of arrival rate to service rate, measuring how heavily a server is loaded."
+    },
+    {
+     "term": "Little's law",
+     "definition": "The relation L = lambda W linking expected number in system, arrival rate and expected time in system."
+    },
+    {
+     "term": "Kendall notation",
+     "definition": "The A/B/c/K shorthand describing interarrival distribution, service distribution, number of servers and capacity."
+    },
+    {
+     "term": "M/M/1 queue",
+     "definition": "A single-server queue with Poisson arrivals, exponential service and unlimited capacity."
+    },
+    {
+     "term": "Blocking probability",
+     "definition": "The probability that an arrival finds a finite-capacity system full and cannot enter."
+    }
+   ]
+  },
+  {
+   "title": "Renewal theory and reliability",
+   "explanation": "A **renewal process** is a counting process whose interarrival times are independent and identically distributed with an arbitrary distribution F, not necessarily exponential. It generalises the Poisson process, which is the special case where F is exponential. Let S_n be the time of the n-th renewal, N(t) the number of renewals by time t, and m(t) = E[N(t)] the **renewal function**.\n\nThe **elementary renewal theorem** states that m(t)/t tends to 1/mu as t grows, where mu is the mean interarrival time. The **renewal reward theorem** is the workhorse: if each renewal earns a reward R_n, independent and identically distributed with mean E[R], then the long-run reward rate is E[R]/mu. This single result answers most practical questions about long-run averages.\n\nThe **residual life** is the time from an arbitrary instant until the next renewal. In the long run its mean tends to E[X^2]/(2 mu), which exceeds mu/2 unless the distribution is exponential. This is the **inspection paradox**: you are more likely to observe a long interval than a short one, because long intervals occupy more time. It explains why waiting for a bus often feels longer than the timetable average.\n\nIn **reliability**, a component's lifetime T has **survival function** R(t) = P(T > t) and **hazard rate** h(t) = f(t)/R(t), the instantaneous failure rate given survival so far. A constant hazard means exponential lifetimes and memorylessness. The **bathtub curve** describes high early failure, a stable middle period and wear-out. For a system of independent components, a **series** system works only if all components work, so its reliability is the product of component reliabilities; a **parallel** (redundant) system fails only if all fail, so its reliability is 1 minus the product of failure probabilities.\n\nExample: a generator part is replaced on failure; each replacement costs on average 40,000 naira and lasts on average 2 years. The long-run replacement cost rate is 40,000/2 = 20,000 naira per year, by the renewal reward theorem.",
+   "workedExample": "A machine component has independent lifetimes that are uniform on [0, 4] years. Replacements are immediate. Find the long-run replacement rate and the long-run mean residual life.\n\nStep 1: mu = (0 + 4)/2 = 2 years, so the renewal rate is 1/2 per year.\nStep 2: E[X^2] for uniform on [0, b] is b^2/3 = 16/3.\nStep 3: Mean residual life = E[X^2]/(2 mu) = (16/3)/(4) = 4/3 years.\n\nAnswer: 0.5 replacements per year, and a mean residual life of about 1.33 years, which exceeds mu/2 = 1, illustrating the inspection paradox.",
+   "keyTerms": [
+    {
+     "term": "Renewal process",
+     "definition": "A counting process whose interarrival times are independent and identically distributed with an arbitrary distribution."
+    },
+    {
+     "term": "Renewal reward theorem",
+     "definition": "The result that the long-run reward rate equals expected reward per cycle divided by expected cycle length."
+    },
+    {
+     "term": "Residual life",
+     "definition": "The time from an arbitrary observation instant until the next renewal event."
+    },
+    {
+     "term": "Hazard rate",
+     "definition": "The instantaneous failure rate conditional on survival up to the current time."
+    },
+    {
+     "term": "Inspection paradox",
+     "definition": "The tendency for an observer arriving at a random time to find a longer-than-average interval in progress."
+    }
+   ]
+  },
+  {
+   "title": "Simulation and Monte Carlo methods",
+   "explanation": "**Discrete-event simulation** models a system by advancing a clock from event to event rather than in fixed steps. The state changes only at event times, so the simulation is efficient. The main loop is: maintain an event list ordered by time, remove the earliest event, advance the clock to its time, update the state, and schedule new events.\n\n**Random number generation** starts from uniform variates on (0, 1). The **inverse transform method** sets X = F^{-1}(U): for the exponential distribution, X = -ln(U)/lambda. For discrete distributions, cumulate probabilities and find the first cumulative probability exceeding U. The **acceptance-rejection method** samples from a proposal distribution and accepts with a probability chosen so the accepted values follow the target. **Box-Muller** converts two uniforms into two standard normal variates.\n\nSimulation output is random, so every estimate needs a **standard error**. For n independent replications with sample mean x-bar and sample standard deviation s, the standard error is s/sqrt(n), and a 95% confidence interval is x-bar plus or minus 1.96 s/sqrt(n). To halve the width of an interval you need four times as many replications.\n\n**Variance reduction** techniques improve precision without more runs. **Common random numbers** use the same random streams across alternative designs so that differences between designs are estimated precisely. **Antithetic variates** pair U with 1 - U. **Control variates** exploit a correlated quantity with known mean.\n\nAlways validate: check that simulated means match analytical results for a special case, and beware of **warm-up bias** when starting from an empty system.\n\nExample: to estimate expected waiting time at a Nairobi supermarket till, simulate 1,000 replications of a day's arrivals and services, discard the first hour as warm-up, and report the mean waiting time with a 95% confidence interval so the manager knows the precision of the estimate.",
+   "workedExample": "A simulation of daily profit over 100 replications gives a mean of 250,000 naira and a sample standard deviation of 40,000 naira. Construct a 95% confidence interval and state how many replications are needed to halve its width.\n\nStep 1: Standard error = 40,000/sqrt(100) = 4,000.\nStep 2: Half-width = 1.96 x 4,000 = 7,840.\nStep 3: Interval is 250,000 plus or minus 7,840, that is (242,160, 257,840).\nStep 4: Halving the width requires quadrupling n, so 400 replications.\n\nAnswer: (242,160, 257,840) naira; 400 replications.",
+   "keyTerms": [
+    {
+     "term": "Discrete-event simulation",
+     "definition": "A simulation that advances time from one scheduled event to the next, updating the system state at each event."
+    },
+    {
+     "term": "Inverse transform method",
+     "definition": "Generating a variate by applying the inverse distribution function to a uniform random number."
+    },
+    {
+     "term": "Standard error",
+     "definition": "The standard deviation of an estimator, measuring the precision of a simulation estimate."
+    },
+    {
+     "term": "Antithetic variates",
+     "definition": "A variance reduction technique that pairs each uniform variate with its complement."
+    },
+    {
+     "term": "Warm-up period",
+     "definition": "Initial simulated time discarded to remove the effect of artificial starting conditions."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A Markov chain has transition matrix P. The probability of moving from state i to state j in exactly three steps is which entry?",
+   "options": [
+    "The (i, j) entry of P divided by 3",
+    "The (i, j) entry of 3P",
+    "The sum of the (i, j) entries of P and P squared",
+    "The (i, j) entry of P cubed"
+   ],
+   "answer": 3,
+   "why": "The Chapman-Kolmogorov equations show that n-step transition probabilities are entries of the n-th power of P."
+  },
+  {
+   "q": "Which property is unique to the exponential distribution among continuous distributions?",
+   "options": [
+    "It is symmetric about its mean",
+    "It has a finite mean",
+    "It is memoryless",
+    "It has a decreasing density"
+   ],
+   "answer": 2,
+   "why": "The exponential is the only continuous distribution with the memoryless property, which underlies the Markovian analysis of queues."
+  },
+  {
+   "q": "In a Poisson process with rate lambda, the interarrival times are:",
+   "options": [
+    "Poisson distributed with mean lambda",
+    "Uniformly distributed on (0, lambda)",
+    "Independent and exponentially distributed with mean 1/lambda",
+    "Deterministic and equal to 1/lambda"
+   ],
+   "answer": 2,
+   "why": "A defining characterisation of the Poisson process is that interarrival times are independent exponentials with mean 1/lambda."
+  },
+  {
+   "q": "A stationary distribution pi of an irreducible, aperiodic, positive recurrent Markov chain satisfies:",
+   "options": [
+    "P pi = 0 and the entries of pi sum to 1",
+    "pi P = pi and the entries of pi sum to 1",
+    "pi P = 0 and the entries of pi sum to lambda",
+    "pi equals the first row of P"
+   ],
+   "answer": 1,
+   "why": "Stationarity means the distribution is unchanged by one transition, pi P = pi, together with the requirement that it be a probability vector."
+  },
+  {
+   "q": "The renewal reward theorem states that the long-run reward rate equals:",
+   "options": [
+    "The variance of the reward divided by the mean cycle length",
+    "The mean reward multiplied by the mean interarrival time",
+    "The mean interarrival time divided by the mean reward",
+    "The mean reward per cycle divided by the mean cycle length"
+   ],
+   "answer": 3,
+   "why": "The theorem gives the ratio of expected reward per cycle to expected cycle length as the long-run rate."
+  },
+  {
+   "q": "The inspection paradox explains why:",
+   "options": [
+    "Renewals always occur at the scheduled time",
+    "The hazard rate of a component is constant",
+    "Poisson arrivals are memoryless",
+    "An observer arriving at a random time tends to find a longer-than-average interval in progress"
+   ],
+   "answer": 3,
+   "why": "Long intervals occupy more of the time axis, so a random arrival is more likely to fall inside a long interval, raising the mean residual life above half the mean interval."
+  },
+  {
+   "q": "To generate an exponential variate with rate lambda from a uniform U on (0, 1), you compute:",
+   "options": [
+    "minus ln(U) divided by lambda",
+    "lambda times U",
+    "U divided by lambda",
+    "exp(-lambda U)"
+   ],
+   "answer": 0,
+   "why": "The inverse transform method gives X = -ln(U)/lambda, since the exponential distribution function inverts to that expression."
+  },
+  {
+   "q": "For a series system of independent components, the system reliability is:",
+   "options": [
+    "One minus the product of the component reliabilities",
+    "The product of the component reliabilities",
+    "The sum of the component reliabilities",
+    "The minimum component reliability"
+   ],
+   "answer": 1,
+   "why": "A series system works only if every component works, and independence makes the joint probability the product of the individual reliabilities."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain what the Markov property assumes and why it is a strong modelling assumption in practice.",
+   "modelAnswer": "The Markov property states that, conditional on the present state, the future evolution of the process is independent of its past. Formally, the conditional distribution of the next state given all previous states equals the distribution given only the current state. It is strong because real systems often carry hidden memory, such as a patient's full history or a firm's accumulated backlog, so the state must be defined richly enough to capture what matters. If that is done well, the assumption buys tractability, since the whole process is then described by a transition matrix.",
+   "why": "The marker wants a precise statement of the conditional independence, a recognition that the state definition must be chosen carefully, and a comment on the modelling trade-off."
+  },
+  {
+   "q": "State Little's law and explain why it is useful in queueing analysis.",
+   "modelAnswer": "Little's law states that L = lambda W, where L is the expected number in the system, lambda the arrival rate and W the expected time in the system; the queueing version is Lq = lambda Wq. It is useful because it holds under very general conditions, requiring no assumption about arrival or service distributions, so once two of the three quantities are known the third follows immediately. It also lets analysts convert between counts, which are easy to observe, and times, which are what customers care about.",
+   "why": "The marker looks for the correct relation, the point that no distributional assumption is needed, and a sensible reason for its practical value."
+  },
+  {
+   "q": "Describe the inverse transform method and apply it to the exponential distribution.",
+   "modelAnswer": "The inverse transform method takes a uniform variate U on (0, 1) and sets X = F inverse of U, where F is the target distribution function. Because F is non-decreasing, the resulting X has distribution F. For the exponential distribution with rate lambda, F(x) = 1 - exp(-lambda x), so solving U = 1 - exp(-lambda x) gives x = -ln(1 - U)/lambda. Since 1 - U is also uniform on (0, 1), it is usual to write X = -ln(U)/lambda.",
+   "why": "The marker wants the general principle, the correct algebra for the exponential case, and awareness that 1 - U can replace U."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard M/M/1 formulas (L, Lq, W, Wq in terms of rho) and always check stability with rho < 1 before using them; a common error is applying them when lambda exceeds mu.",
+  "When asked to classify states of a Markov chain, draw the transition diagram first and identify communicating classes, closed classes and periodicity from the diagram before doing any matrix algebra.",
+  "For Poisson process questions, decide early whether the question is about counts in an interval (use the Poisson probability) or about waiting times (use the exponential distribution and memorylessness); mixing the two is the most frequent mistake.",
+  "In renewal and reliability questions, identify the cycle, its expected length and the expected reward or cost per cycle, then apply the renewal reward theorem; state the theorem by name to secure the method marks.",
+  "For simulation questions, always report a standard error or confidence interval alongside any estimate, and mention warm-up and the number of replications, since an estimate without a precision statement is incomplete."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

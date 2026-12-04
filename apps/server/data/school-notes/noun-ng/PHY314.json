@@ -2,99 +2,294 @@
  "code": "PHY314",
  "school": "noun-ng",
  "title": "Nurimal Computations",
- "summary": "PHY314: Numerical Computations introduces the numerical methods used to solve mathematical problems that arise in physics and engineering when exact analytical solutions are impractical. It covers error analysis, root finding, interpolation, numerical differentiation and integration, and the solution of linear systems and ordinary differential equations. The course matters because real physical models — from circuit behaviour to heat flow — usually require approximate computation, and students must understand both how the methods work and how reliable their answers are.",
- "keyTopics": [
+ "summary": "PHY314 Numerical Computations introduces the numerical methods that physicists use to solve problems that cannot be handled analytically: error analysis, curve fitting, systems of linear equations, numerical integration, ordinary differential equations, finite differences, and the C++ programming needed to implement these methods. The course matters because real physics data from laboratories and field measurements in Nigeria and across Africa are noisy and finite, so a physicist must know how to fit models, estimate integrals, propagate errors, and write code that produces trustworthy numbers.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Errors, Number Representation and Stability",
-   "notes": "Numerical work is never exact. Two error sources dominate: **round-off error**, from representing real numbers in a finite number of digits, and **truncation error**, from replacing an exact mathematical process (like an infinite series) with a finite approximation.\n\nA floating-point number is stored as sign, mantissa and exponent, so it has limited **significant figures**. Subtracting two nearly equal numbers causes **loss of significance** (catastrophic cancellation): for example, computing 1.000001 - 1.000000 in a system keeping only six digits gives 0.000001 with almost no correct digits.\n\nKey measures:\n- **Absolute error** = |true value - approximate value|\n- **Relative error** = absolute error / |true value|\n\n**Convergence** means successive approximations approach the true answer; **stability** means small input errors produce small output errors. An algorithm can converge but be unstable, or be stable but converge slowly. Always report results with sensible significant figures rather than every digit a computer prints. Example: measuring g as 9.81 m/s^2 against an accepted 9.79 m/s^2 gives absolute error 0.02 and relative error about 0.2%."
+   "title": "Numerical Errors and Their Analysis",
+   "explanation": "**Numerical error** is the difference between an exact mathematical value and the value produced by a numerical method. In physics we never compute with perfect numbers, so understanding error is the foundation of every other topic in this course. Errors are usually grouped into **truncation error**, caused by replacing an exact process (like an infinite series or a derivative) with a finite approximation, and **round-off error**, caused by storing numbers in a computer with a fixed number of digits. A third source is **data error**, where the input measurements themselves are uncertain.\n\n**Absolute error** is |true value - approximate value|, while **relative error** is absolute error divided by the true value, often expressed as a percentage. Relative error is more useful when comparing methods because it tells you how large the mistake is compared with the size of the quantity. **Significant figures** and **decimal places** are the practical language of precision: a result should not be quoted with more digits than the inputs justify.\n\nError propagation matters when a computed quantity depends on several measured quantities. If a quantity Q depends on x and y, the uncertainty in Q is found by combining the uncertainties in x and y, using partial derivatives for independent random errors. For a sum or difference, absolute uncertainties add; for a product or quotient, relative uncertainties add. This is why a small error in a denominator can blow up a result.\n\nA concrete example from an African laboratory: a student measures the length of a pendulum as 1.00 m with a ruler marked in centimetres, so the uncertainty is about 0.005 m, giving a relative error of 0.5 percent. If the student then squares the length, the relative error doubles to about 1 percent. Recognising this prevents false precision in the final report.\n\nKey steps for error analysis: identify each source of error, decide whether it is truncation, round-off or data error, compute absolute and relative error, and propagate uncertainties through the formula. Always state the precision of your final answer.",
+   "workedExample": "A resistor is measured as R = 50.0 ohm with an uncertainty of 1.0 ohm, and a current is measured as I = 2.00 A with an uncertainty of 0.05 A. Find the power P = I^2 R and its relative uncertainty.\n\nStep 1: Compute P = (2.00)^2 x 50.0 = 4.00 x 50.0 = 200 W.\nStep 2: Relative uncertainty in I is 0.05/2.00 = 0.025, so in I^2 it is 2 x 0.025 = 0.050.\nStep 3: Relative uncertainty in R is 1.0/50.0 = 0.020.\nStep 4: For a product, relative uncertainties add: total relative uncertainty = 0.050 + 0.020 = 0.070, or 7 percent.\nStep 5: Absolute uncertainty = 0.070 x 200 = 14 W.\nAnswer: P = 200 W plus or minus 14 W, i.e. about 7 percent relative error.",
+   "keyTerms": [
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced when an exact mathematical procedure is replaced by a finite approximation, such as cutting off an infinite series."
+    },
+    {
+     "term": "Round-off error",
+     "definition": "The error caused by representing numbers with a limited number of digits in a computer or calculator."
+    },
+    {
+     "term": "Relative error",
+     "definition": "The absolute error divided by the true value, usually expressed as a fraction or percentage."
+    },
+    {
+     "term": "Significant figures",
+     "definition": "The digits in a number that carry meaningful information about its precision."
+    },
+    {
+     "term": "Error propagation",
+     "definition": "The process of determining how uncertainties in input quantities combine to give the uncertainty in a computed result."
+    }
+   ]
   },
   {
-   "title": "Solution of Nonlinear Equations",
-   "notes": "Many physics problems reduce to finding x such that f(x) = 0, where no algebraic formula exists. Numerical **root-finding** methods generate a sequence approaching the root.\n\n**Bisection method**: if f is continuous and f(a) and f(b) have opposite signs, a root lies in [a, b]. Evaluate the midpoint, keep the half-interval containing the sign change, and repeat. It always converges but slowly (halving the interval each step).\n\n**Newton-Raphson method**: use the tangent line, x(n+1) = x(n) - f(x(n)) / f'(x(n)). It converges quadratically near a simple root but needs the derivative and can fail if f'(x) is near zero or the starting guess is poor.\n\n**Secant method** replaces the derivative with a finite difference, avoiding calculus at the cost of slightly slower convergence.\n\nExample: to find the root of f(x) = x^2 - 2 (that is, sqrt(2)), start with x0 = 1. Newton-Raphson gives x1 = 1 - (-1)/2 = 1.5, then x2 = 1.5 - 0.25/3 = 1.4167, rapidly approaching 1.41421. Stopping criteria are usually |f(x)| below a tolerance or |x(n+1) - x(n)| below a tolerance."
+   "title": "Curve Fitting and Least Squares",
+   "explanation": "**Curve fitting** is the process of finding a mathematical curve that best represents a set of data points. In physics experiments we often have pairs of measurements, such as voltage against current or period against length, and we want a formula that summarises the relationship and allows prediction. The most common method is **least squares**, which chooses the curve that minimises the sum of the squares of the vertical distances (residuals) between the data points and the curve.\n\nFor a straight line y = mx + c, the least-squares formulas give the slope m and intercept c directly from the sums of x, y, xy and x squared. The method is popular because squaring makes all residuals positive and penalises large deviations strongly. The **correlation coefficient** r measures how well the line fits: r close to plus or minus 1 means a strong linear relationship, while r near 0 means little linear relationship. The square of r, called the coefficient of determination, tells the fraction of variation explained by the fit.\n\nMany physical relationships are not linear, but they can be **linearised**. For example, if T = 2 pi times the square root of L/g for a pendulum, plotting T squared against L gives a straight line whose slope is 4 pi squared divided by g. This trick lets you use linear least squares on curved data. In Nigeria, students often fit the cooling curve of a cup of hot water, plotting the logarithm of temperature difference against time to obtain a straight line and extract a cooling constant.\n\nSteps for curve fitting: plot the data, choose a model based on physical theory, linearise if necessary, compute the least-squares parameters, calculate residuals and the correlation coefficient, and check whether the fit is physically sensible. Never fit a curve blindly without asking whether the parameters have meaning.",
+   "workedExample": "Fit a straight line y = mx + c to the three points (1, 2), (2, 3) and (3, 5).\n\nStep 1: Sums: n = 3, sum x = 6, sum y = 10, sum xy = 1x2 + 2x3 + 3x5 = 2 + 6 + 15 = 23, sum x^2 = 1 + 4 + 9 = 14.\nStep 2: Slope m = (n sum xy - sum x sum y) / (n sum x^2 - (sum x)^2) = (3x23 - 6x10) / (3x14 - 36) = (69 - 60) / (42 - 36) = 9/6 = 1.5.\nStep 3: Intercept c = (sum y - m sum x)/n = (10 - 1.5x6)/3 = (10 - 9)/3 = 0.333.\nAnswer: y = 1.5x + 0.333. Check: at x = 2 the line gives 3.333, close to the data value 3.",
+   "keyTerms": [
+    {
+     "term": "Least squares",
+     "definition": "A fitting method that minimises the sum of the squared differences between observed and fitted values."
+    },
+    {
+     "term": "Residual",
+     "definition": "The vertical difference between a data point and the fitted curve at the same x value."
+    },
+    {
+     "term": "Linearisation",
+     "definition": "Transforming a nonlinear relationship into a straight-line form so that linear least squares can be applied."
+    },
+    {
+     "term": "Correlation coefficient",
+     "definition": "A number between minus one and plus one that measures the strength and direction of a linear relationship."
+    }
+   ]
   },
   {
-   "title": "Interpolation and Curve Fitting",
-   "notes": "Given a set of data points, **interpolation** constructs a function passing exactly through them; **curve fitting** finds a simpler function that passes close to them.\n\n**Lagrange interpolation** writes the polynomial through n+1 points as a sum of basis polynomials, each equal to 1 at one node and 0 at the others. **Newton's divided-difference** form is algebraically equivalent but easier to extend with new points.\n\n**Linear interpolation** between two neighbouring points is the simplest and most common practical tool: y = y1 + (x - x1)(y2 - y1)/(x2 - x1).\n\nWarnings:\n- High-degree polynomial interpolation can oscillate wildly between points (**Runge's phenomenon**).\n- Extrapolating beyond the data range is unreliable.\n\nFor noisy experimental data, **least squares** fitting minimises the sum of squared residuals. A straight-line fit y = mx + c has slope m = [n*sum(xy) - sum(x)*sum(y)] / [n*sum(x^2) - (sum(x))^2].\n\nExample: calibrating a thermometer with readings at 0, 20 and 40 degrees Celsius, linear interpolation estimates the value at 30 degrees as the average of the 20 and 40 degree readings."
+   "title": "Systems of Linear Equations",
+   "explanation": "A **system of linear equations** is a set of equations in several unknowns, such as three equations in three unknowns. Physics problems produce these constantly: balancing forces in a truss, solving Kirchhoff's laws in a circuit, or fitting several parameters at once. The general form is a matrix equation A x = b, where A is the coefficient matrix, x is the vector of unknowns and b is the vector of known values.\n\nTwo classical direct methods are **Gaussian elimination** and **Gauss-Jordan elimination**. In Gaussian elimination you use row operations to reduce the matrix to upper triangular form, then solve by back substitution. Gauss-Jordan elimination continues until the matrix is reduced to the identity, giving the solution directly. **Partial pivoting**, swapping rows so that the largest available element is used as the pivot, reduces round-off error and avoids division by zero.\n\nIterative methods such as **Jacobi** and **Gauss-Seidel** start with a guess and improve it repeatedly. They are useful for large sparse systems, which appear when modelling heat flow or electric potential on a grid. Gauss-Seidel usually converges faster because it uses updated values immediately. A system is **diagonally dominant** if the diagonal element in each row is larger in magnitude than the sum of the other elements in that row; this condition guarantees convergence for these iterative methods.\n\nA Nigerian example: three towns share a water pipeline, and the flows satisfy three linear equations from conservation of mass at junctions. Solving the system tells engineers the flow in each branch. If the coefficient matrix is singular, the system has no unique solution, which physically means the equations are not independent.\n\nSteps: write the equations in standard form, form the augmented matrix, apply elimination with pivoting, and check the answer by substitution. Always verify that the determinant is not zero before claiming a unique solution.",
+   "workedExample": "Solve the system x + y = 5 and 2x - y = 1 by Gaussian elimination.\n\nStep 1: Write the augmented matrix: row 1 is [1, 1 | 5], row 2 is [2, -1 | 1].\nStep 2: Eliminate x from row 2. Multiply row 1 by 2 and subtract from row 2: new row 2 = [0, -3 | -9].\nStep 3: The matrix is now upper triangular. Back substitute: -3y = -9, so y = 3.\nStep 4: From row 1, x + 3 = 5, so x = 2.\nAnswer: x = 2, y = 3. Check in the second equation: 2(2) - 3 = 1, correct.",
+   "keyTerms": [
+    {
+     "term": "Augmented matrix",
+     "definition": "The coefficient matrix of a linear system with the constant vector appended as an extra column."
+    },
+    {
+     "term": "Gaussian elimination",
+     "definition": "A direct method that uses row operations to reduce a system to upper triangular form before back substitution."
+    },
+    {
+     "term": "Pivoting",
+     "definition": "Swapping rows so that the largest available coefficient is used as the pivot, improving numerical stability."
+    },
+    {
+     "term": "Diagonally dominant",
+     "definition": "A property of a matrix where each diagonal element is larger in magnitude than the sum of the other elements in its row."
+    },
+    {
+     "term": "Iterative method",
+     "definition": "A method that starts from an initial guess and repeatedly refines it until the solution is sufficiently accurate."
+    }
+   ]
   },
   {
-   "title": "Numerical Differentiation and Integration",
-   "notes": "Derivatives and integrals are approximated from discrete values or by evaluating a function at chosen points.\n\n**Differentiation** uses finite differences:\n- Forward: f'(x) approx [f(x+h) - f(x)] / h\n- Central: f'(x) approx [f(x+h) - f(x-h)] / (2h)\n\nThe central difference is more accurate because its truncation error is of order h^2 rather than h. However, making h too small amplifies round-off error, so there is an optimum step size.\n\n**Integration** (quadrature) methods:\n- **Trapezoidal rule**: approximate the area by trapezia; for one interval, integral approx (h/2)[f(a) + f(b)]. Error is of order h^2 per interval.\n- **Simpson's 1/3 rule**: fits a parabola through three points; integral approx (h/3)[f(a) + 4f(mid) + f(b)]. It is exact for cubics and much more accurate than the trapezoidal rule for smooth functions.\n\nExample: estimating the integral of f(x) = x^2 from 0 to 2 with h = 1. Simpson's rule gives (1/3)[0 + 4(1) + 4] = 8/3 = 2.667, close to the exact 8/3, while the single trapezium gives (1/2)[0 + 4] = 2, which is noticeably low."
+   "title": "Numerical Integration",
+   "explanation": "**Numerical integration** (also called quadrature) estimates the value of a definite integral when an antiderivative is difficult or impossible to find, or when the integrand is known only as a table of data. In physics this happens often: the work done by a variable force, the total charge from a measured current, or the area under a spectral peak.\n\nThe simplest rule is the **trapezoidal rule**, which approximates the area under the curve by a series of trapeziums. For equally spaced points with step h, the integral is approximately h/2 times the sum of the first and last ordinates plus twice the sum of the interior ordinates. **Simpson's rule** fits a parabola through pairs of intervals and is generally more accurate for smooth functions. Simpson's 1/3 rule requires an even number of intervals and gives the integral as h/3 times the sum of the end ordinates, four times the odd-indexed ordinates, and twice the even-indexed interior ordinates.\n\nThe **error** in the trapezoidal rule is proportional to h squared times the second derivative of the integrand, while Simpson's rule error is proportional to h to the fourth power. This means Simpson's rule converges much faster for smooth functions, but it can be misleading for functions with sharp features. **Romberg integration** combines trapezoidal estimates with different step sizes to cancel error terms and obtain high accuracy.\n\nA practical African example: a student measures the current drawn by a solar panel at one-minute intervals over an hour and uses the trapezoidal rule to estimate the total charge delivered. The data are discrete, so numerical integration is the only option.\n\nSteps: tabulate the function values at equal intervals, choose the rule based on the number of intervals and the smoothness of the data, apply the formula carefully, and estimate the error. Always check that the step size is small enough that halving it changes the answer only slightly.",
+   "workedExample": "Estimate the integral of f(x) = x^2 from 0 to 2 using the trapezoidal rule with four intervals.\n\nStep 1: h = (2 - 0)/4 = 0.5. The ordinates are f(0) = 0, f(0.5) = 0.25, f(1) = 1, f(1.5) = 2.25, f(2) = 4.\nStep 2: Trapezoidal formula: integral = h/2 [f0 + 2(f1 + f2 + f3) + f4].\nStep 3: Interior sum = 0.25 + 1 + 2.25 = 3.5, so 2 x 3.5 = 7.\nStep 4: Integral = 0.5/2 [0 + 7 + 4] = 0.25 x 11 = 2.75.\nAnswer: approximately 2.75. The exact value is 8/3 = 2.667, so the trapezoidal rule overestimates by about 3 percent, as expected for a convex curve.",
+   "keyTerms": [
+    {
+     "term": "Trapezoidal rule",
+     "definition": "A numerical integration method that approximates the area under a curve by a series of trapeziums."
+    },
+    {
+     "term": "Simpson's rule",
+     "definition": "A numerical integration method that fits parabolas through pairs of intervals, giving higher accuracy for smooth functions."
+    },
+    {
+     "term": "Step size",
+     "definition": "The spacing h between successive points at which the integrand is evaluated."
+    },
+    {
+     "term": "Quadrature",
+     "definition": "Another name for numerical integration, the process of estimating a definite integral."
+    }
+   ]
   },
   {
-   "title": "Linear Systems and Ordinary Differential Equations",
-   "notes": "Physical problems often produce systems of linear equations Ax = b, solved numerically.\n\n**Direct methods**: **Gaussian elimination** with partial pivoting reduces A to upper triangular form, then back-substitution gives x. **LU decomposition** factors A = LU once so many right-hand sides can be solved cheaply.\n\n**Iterative methods**: **Jacobi** and **Gauss-Seidel** update each variable from the others repeatedly. They suit large sparse systems and converge when the matrix is **diagonally dominant** (each diagonal entry exceeds the sum of the other entries in its row).\n\nFor **ordinary differential equations** dy/dx = f(x, y), **Euler's method** steps y(n+1) = y(n) + h*f(x(n), y(n)). It is simple but first-order accurate. The **modified Euler (midpoint)** and **Runge-Kutta** methods take extra evaluations per step for much better accuracy.\n\nExample: for dy/dx = y with y(0) = 1 and h = 0.1, Euler gives y(0.1) = 1 + 0.1(1) = 1.1, whereas the exact value is about 1.105; halving h roughly halves the error, showing first-order convergence."
+   "title": "Ordinary Differential Equations and Finite Differences",
+   "explanation": "An **ordinary differential equation** (ODE) relates a function to its derivatives. Many physical laws are ODEs: Newton's second law, radioactive decay, and the discharge of a capacitor. When an ODE cannot be solved analytically, we use **numerical methods** to approximate the solution step by step.\n\nThe **Euler method** is the simplest: starting from a known initial value, advance by a small step h using the derivative at the current point. It is easy to program but accumulates error quickly. The **modified Euler** (or midpoint) method and the **Runge-Kutta** methods use several evaluations of the derivative within each step to achieve much better accuracy. The fourth-order Runge-Kutta method is the standard workhorse because it balances accuracy and computational cost.\n\n**Finite differences** replace derivatives with differences on a grid. The forward difference approximates the first derivative as (f(x+h) - f(x))/h, the backward difference uses the previous point, and the **central difference** uses (f(x+h) - f(x-h))/(2h), which is more accurate. Second derivatives are approximated by (f(x+h) - 2f(x) + f(x-h))/h squared. These approximations turn a differential equation into a system of algebraic equations that can be solved on a computer.\n\nA boundary-value problem, such as the steady temperature along a metal rod with fixed end temperatures, is solved by dividing the rod into nodes and writing a finite-difference equation at each interior node. The result is a linear system, which links this topic back to linear equation systems. In Nigeria, this approach is used to model heat flow in solar dryers and groundwater movement.\n\nSteps: choose the method and step size, set initial or boundary conditions, march or solve the resulting equations, and check convergence by reducing h. A smaller step usually improves accuracy but increases computation.",
+   "workedExample": "Use one step of the Euler method with h = 0.1 to estimate y(0.1) for dy/dx = x + y with y(0) = 1.\n\nStep 1: At x = 0, y = 1, the derivative is f(0, 1) = 0 + 1 = 1.\nStep 2: Euler update: y(new) = y + h f(x, y) = 1 + 0.1 x 1 = 1.1.\nStep 3: The new x is 0.1, so the estimate is y(0.1) approximately 1.1.\nStep 4: Check with a smaller step or a Runge-Kutta method to see the error. The exact solution involves an exponential, and the Euler estimate is slightly low, which is typical for this method.\nAnswer: y(0.1) is approximately 1.1 after one Euler step.",
+   "keyTerms": [
+    {
+     "term": "Euler method",
+     "definition": "A simple step-by-step numerical method for ODEs that uses the derivative at the current point to advance the solution."
+    },
+    {
+     "term": "Runge-Kutta method",
+     "definition": "A family of ODE solvers that evaluate the derivative several times per step to achieve high accuracy."
+    },
+    {
+     "term": "Finite difference",
+     "definition": "An approximation of a derivative using differences of function values at nearby grid points."
+    },
+    {
+     "term": "Boundary-value problem",
+     "definition": "A differential equation problem where conditions are specified at two or more points rather than only at the start."
+    },
+    {
+     "term": "Step size",
+     "definition": "The increment h used to advance the independent variable in a numerical ODE solver."
+    }
+   ]
+  },
+  {
+   "title": "C++ Programming for Numerical Computation",
+   "explanation": "**C++** is a compiled, statically typed programming language widely used in scientific computing because it is fast and gives fine control over memory. For numerical work you need a small core of features: variables of type double for real numbers, arrays or vectors to store data, loops to repeat calculations, functions to organise code, and input/output streams to read data and print results.\n\nA typical numerical program follows a pattern: declare variables, read or set the input data, perform the computation using loops and functions, and print the result with controlled precision. The **double** type gives about fifteen significant digits, which is adequate for most undergraduate computations, while **float** gives fewer and should be avoided when accuracy matters. **Arrays** store a list of numbers, and **vectors** from the standard library are safer because they know their own size.\n\n**Functions** break a program into reusable pieces. For example, a function that computes the trapezoidal rule takes the step size and an array of ordinates and returns the integral. **Loops** are essential for iterative methods: a for loop runs a fixed number of steps, while a while loop continues until a convergence condition is met. **Precision control** with output formatting ensures that printed results show a sensible number of decimal places rather than a long string of digits.\n\nA Nigerian context: a student writing a program to analyse harmattan temperature data can store daily readings in a vector, compute the mean and standard deviation with a loop, and fit a trend line. The same program can be reused for different datasets, which is the real power of programming.\n\nSteps for writing a numerical program: plan the algorithm on paper, identify inputs and outputs, write and test small functions separately, check results against a hand calculation, and only then scale up. Debugging is easier when each function is tested in isolation.",
+   "workedExample": "Write the logic of a C++ program that uses the trapezoidal rule to integrate a function tabulated in an array.\n\nStep 1: Declare an array ordinates of size n+1 and a double h.\nStep 2: Read n, h and the ordinates from input.\nStep 3: Set sum = ordinates[0] + ordinates[n].\nStep 4: Use a for loop from i = 1 to n-1 to add 2 times ordinates[i] to sum.\nStep 5: Compute integral = (h/2) times sum and print it with fixed precision of four decimal places.\nStep 6: Test with the hand example f(x) = x squared from 0 to 2 with h = 0.5; the program should print 2.7500, matching the manual calculation.",
+   "keyTerms": [
+    {
+     "term": "Double",
+     "definition": "A C++ data type for double-precision floating-point numbers, giving about fifteen significant digits."
+    },
+    {
+     "term": "Vector",
+     "definition": "A standard-library container that stores a sequence of elements and knows its own size."
+    },
+    {
+     "term": "Function",
+     "definition": "A named block of code that performs a task and can be called repeatedly with different inputs."
+    },
+    {
+     "term": "Loop",
+     "definition": "A programming construct that repeats a block of statements, either a fixed number of times or until a condition is met."
+    },
+    {
+     "term": "Compilation",
+     "definition": "The process of translating C++ source code into machine code before the program runs."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A quantity is measured as 9.81 while the accepted value is 9.79. What is the relative error?",
+   "q": "Which type of error arises when an infinite series is replaced by a finite number of terms?",
    "options": [
-    "About 20%",
-    "About 2%",
-    "About 0.02%",
-    "About 0.2%"
+    "Systematic error",
+    "Truncation error",
+    "Data error",
+    "Round-off error"
    ],
-   "answer": 3,
-   "why": "Absolute error is 0.02, and dividing by 9.79 gives roughly 0.002, which is about 0.2%."
+   "answer": 1,
+   "why": "Cutting off a series is an approximation of an exact process, which is the definition of truncation error."
   },
   {
-   "q": "Which property must hold for the bisection method to be guaranteed to find a root in an interval [a, b]?",
+   "q": "A quantity is measured as 20.0 with an uncertainty of 0.5. What is the relative uncertainty?",
    "options": [
-    "The interval must be smaller than one unit",
-    "The function must be a polynomial of degree two",
-    "The function must be continuous with opposite signs at a and b",
-    "The derivative must be known at every point"
-   ],
-   "answer": 2,
-   "why": "Bisection relies on the intermediate value theorem: a continuous function changing sign across the interval must cross zero somewhere inside."
-  },
-  {
-   "q": "Using Newton-Raphson on f(x) = x^2 - 2 with x0 = 1, what is x1?",
-   "options": [
-    "1.0",
-    "1.25",
-    "2.0",
-    "1.5"
-   ],
-   "answer": 3,
-   "why": "The formula gives x1 = 1 - (1 - 2)/(2) = 1 + 0.5 = 1.5."
-  },
-  {
-   "q": "Why is the central difference usually preferred to the forward difference for estimating a derivative?",
-   "options": [
-    "It never suffers from round-off error",
-    "It requires no function evaluations",
-    "Its truncation error is of order h squared rather than h",
-    "It works only for linear functions"
+    "0.05",
+    "2.5",
+    "0.025",
+    "0.5"
    ],
    "answer": 2,
-   "why": "The symmetric stencil cancels the first-order error term, leaving an error proportional to h^2, so it is more accurate for the same step size."
+   "why": "Relative uncertainty is absolute uncertainty divided by the value: 0.5/20.0 = 0.025."
   },
   {
-   "q": "Simpson's 1/3 rule applied to f(x) = x^2 on [0, 2] with h = 1 gives which value?",
+   "q": "In least-squares fitting of a straight line, what is minimised?",
    "options": [
-    "2",
-    "16/3",
-    "4",
-    "8/3"
+    "The largest residual",
+    "The sum of the absolute residuals",
+    "The sum of the squared residuals",
+    "The sum of the residuals"
+   ],
+   "answer": 2,
+   "why": "Least squares minimises the sum of squared vertical deviations, which penalises large errors and avoids cancellation."
+  },
+  {
+   "q": "Why is partial pivoting used in Gaussian elimination?",
+   "options": [
+    "To increase the number of equations",
+    "To reduce round-off error and avoid division by zero",
+    "To make the matrix symmetric",
+    "To convert the system into an iterative method"
+   ],
+   "answer": 1,
+   "why": "Swapping rows to use the largest pivot improves numerical stability and prevents division by a zero or tiny element."
+  },
+  {
+   "q": "Simpson's 1/3 rule requires which condition on the number of intervals?",
+   "options": [
+    "An odd number",
+    "A multiple of three",
+    "An even number",
+    "Any positive number"
+   ],
+   "answer": 2,
+   "why": "Simpson's 1/3 rule fits parabolas through pairs of intervals, so the number of intervals must be even."
+  },
+  {
+   "q": "The trapezoidal rule estimates the integral of x squared from 0 to 2 with h = 0.5 as 2.75. The exact value is about 2.667. What does this show?",
+   "options": [
+    "The rule is exact for all polynomials",
+    "The rule underestimates a convex function",
+    "The rule overestimates a convex function",
+    "The step size is too small"
+   ],
+   "answer": 2,
+   "why": "Trapeziums lie above a convex curve, so the trapezoidal rule overestimates the integral of x squared."
+  },
+  {
+   "q": "In the Euler method for dy/dx = f(x, y), how is the next value computed?",
+   "options": [
+    "y(new) = h f(x, y)",
+    "y(new) = y + f(x, y)/h",
+    "y(new) = y + h f(x, y)",
+    "y(new) = y - h f(x, y)"
+   ],
+   "answer": 2,
+   "why": "Euler's method advances the solution by adding the step size times the derivative at the current point."
+  },
+  {
+   "q": "Which finite-difference formula gives the most accurate approximation of the first derivative?",
+   "options": [
+    "Backward difference",
+    "Forward difference",
+    "Second difference",
+    "Central difference"
    ],
    "answer": 3,
-   "why": "The rule gives (1/3)[f(0) + 4f(1) + f(2)] = (1/3)[0 + 4 + 4] = 8/3, matching the exact integral."
+   "why": "The central difference uses points on both sides and has an error of order h squared, better than the one-sided differences."
   },
   {
-   "q": "For which type of matrix are Jacobi and Gauss-Seidel iterations guaranteed to converge?",
+   "q": "Why is the double type preferred over float for numerical computation in C++?",
    "options": [
-    "A diagonally dominant matrix",
-    "Any singular matrix",
-    "A matrix with a zero diagonal",
-    "A matrix with all entries equal"
+    "It gives more significant digits and better accuracy",
+    "It uses less memory",
+    "It runs faster on all computers",
+    "It can store text as well as numbers"
    ],
    "answer": 0,
-   "why": "Diagonal dominance ensures the iteration contracts the error toward the solution; a zero diagonal also breaks the update formulas themselves."
+   "why": "Double precision provides about fifteen significant digits compared with about seven for float, reducing round-off error."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between truncation error and round-off error, giving one example of each.",
+   "modelAnswer": "Truncation error comes from replacing an exact mathematical process with a finite approximation, such as using only the first few terms of an infinite series or using the trapezoidal rule instead of the exact integral. Round-off error comes from representing numbers with a limited number of digits in a computer, such as storing one third as 0.333333. Both reduce accuracy, but truncation error can be reduced by using a finer approximation while round-off error is limited by the machine's precision.",
+   "why": "The marker looks for a clear distinction between approximation error and machine representation error, plus a correct concrete example of each."
+  },
+  {
+   "q": "Describe the steps you would follow to fit a straight line to experimental data using least squares, including how you would check the quality of the fit.",
+   "modelAnswer": "First plot the data and decide whether a straight-line model is physically reasonable, linearising the variables if necessary. Then compute the sums of x, y, xy and x squared, and use the least-squares formulas to find the slope and intercept. Next calculate the residuals and the correlation coefficient to judge the fit, and check that the parameters are physically sensible. Finally, quote the fitted equation with appropriate significant figures.",
+   "why": "The marker looks for the correct sequence, the least-squares formulas or their use, and a check on fit quality such as residuals or correlation."
+  },
+  {
+   "q": "Why must the number of intervals be even when using Simpson's 1/3 rule, and what would you do if your data had an odd number of intervals?",
+   "modelAnswer": "Simpson's 1/3 rule fits a parabola through each pair of adjacent intervals, so the intervals must be grouped in pairs, which requires an even total number. If the data have an odd number of intervals, one can apply the trapezoidal rule to the last interval and Simpson's rule to the rest, or use Simpson's 3/8 rule for the remaining three intervals.",
+   "why": "The marker looks for the pairing argument behind the even-interval requirement and a sensible practical remedy."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard formulas for the trapezoidal rule, Simpson's 1/3 rule, least-squares slope and intercept, and the Euler update, because they are used directly in calculations and are easy marks.",
+  "Always state units and significant figures in numerical answers; a correct number with false precision or missing units loses marks.",
+  "When a question asks you to compare methods, mention both accuracy (order of error) and cost or stability, not just which is 'better'.",
+  "Show the intermediate steps in elimination and integration problems; markers award method marks even when the final arithmetic slips.",
+  "For programming questions, write clear pseudocode or structured C++ with meaningful variable names, and test the logic against a small hand calculation."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

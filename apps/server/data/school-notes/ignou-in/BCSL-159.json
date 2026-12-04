@@ -2,99 +2,298 @@
  "code": "BCSL-159",
  "school": "ignou-in",
  "title": "Introduction to Algorithm Design Lab",
- "summary": "This lab course turns algorithm theory into working code. You implement classic algorithms — searching, sorting, recursion, greedy methods and graph traversal — and test them on real inputs, learning to reason about correctness and running time as you build. It matters because employers and higher-level courses assume you can move from an idea on paper to a program that actually runs correctly and efficiently.",
- "keyTopics": [
+ "summary": "This lab course turns the algorithms you meet in BCS-042 into working programs. You implement searching, sorting, recursion, greedy methods, divide-and-conquer and graph algorithms, then test them on real inputs and compare their behaviour. The skills matter because employers and higher-level courses expect you to move from pseudocode on paper to correct, efficient, debugged code.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "From pseudocode to running code",
-   "notes": "Algorithm design starts with a precise description of steps, usually written as **pseudocode** or a numbered procedure. The lab work is translating that description into a real language (C, C++, Java or Python) without changing its logic.\n\nA reliable routine:\n\n- Write the algorithm's **input**, **output** and **precondition** (what must be true before it runs).\n- Trace it by hand on a tiny input (three or four elements) to confirm the steps.\n- Code it, keeping variable names close to the pseudocode.\n- Test with empty, single-element, sorted, reverse-sorted and duplicate-heavy inputs.\n\nExample: a procedure to find the largest value in a list sets a variable best to the first element, then compares each remaining element and updates best when a larger one appears. In Python, `best = a[0]` followed by a loop with `if x > best: best = x` is a direct transcription. Hand-tracing on the list [7, 3, 9] shows best going 7, 7, 9, so you trust the code before running it.\n\n**Edge cases** are where most lab bugs appear: empty lists, one element, all elements equal. Checking them is part of the design, not an afterthought."
+   "title": "From pseudocode to working code",
+   "explanation": "An **algorithm** is a finite, unambiguous sequence of steps that takes some input and produces the required output. In BCS-042 you wrote algorithms in pseudocode; in this lab you translate that pseudocode into a real language such as C, C++ or Python. The translation is not mechanical. You must decide how to store the data (an array, a list, a dictionary), how to pass it to a function, and how to return the result.\n\nA reliable routine for any lab exercise:\n\nStep 1: Read the problem and write down the input format and the expected output format.\nStep 2: Write the algorithm in pseudocode, including the loop bounds and the base case.\nStep 3: Hand-trace it on a tiny input (three or four elements) before typing any code.\nStep 4: Code it, keeping variable names close to the pseudocode.\nStep 5: Test on the tiny input, then on edge cases: empty input, one element, already sorted data, duplicate values.\n\n**Hand-tracing** is the single most useful lab habit. Take linear search on the list [4, 9, 2, 7] looking for 2. Compare 4 (no), 9 (no), 2 (yes) — found at index 2. Tracing catches off-by-one errors before the compiler or interpreter does.\n\nA concrete example from campus life: a Lagos records office stores student matriculation numbers in an unsorted list and wants to find whether a given number is registered. The pseudocode is a single loop with a comparison; the code is a function returning the index or -1. Testing with a number that is present, one that is absent, and an empty list proves the function behaves correctly in all three cases.",
+   "workedExample": "Problem: hand-trace and then code a function that finds the largest value in the list [12, 5, 27, 8].\n\nStep 1: Pseudocode — set max to the first element; for each remaining element, if it is greater than max, replace max.\nStep 2: Trace — max = 12; compare 5 (no change); compare 27 (max = 27); compare 8 (no change).\nStep 3: Code — a loop from index 1 to the end, with one comparison inside.\nStep 4: Test — the list [12, 5, 27, 8] returns 27; a one-element list [6] returns 6; a list of equal values [3, 3, 3] returns 3.\n\nAnswer: the function returns 27, and the edge-case tests confirm it handles short and duplicate-heavy inputs.",
+   "keyTerms": [
+    {
+     "term": "Algorithm",
+     "definition": "A finite, unambiguous sequence of steps that transforms an input into the required output."
+    },
+    {
+     "term": "Pseudocode",
+     "definition": "A language-independent description of an algorithm using structured English and indentation."
+    },
+    {
+     "term": "Hand-tracing",
+     "definition": "Manually following an algorithm step by step on a small input to check its logic."
+    },
+    {
+     "term": "Edge case",
+     "definition": "An input at the boundary of what a program should handle, such as an empty list or a single element."
+    },
+    {
+     "term": "Function",
+     "definition": "A named block of code that takes arguments, performs a task and returns a result."
+    }
+   ]
   },
   {
-   "title": "Searching: linear and binary search",
-   "notes": "**Linear search** checks each element in turn until it finds the target or reaches the end. It works on any list, sorted or not, and takes time proportional to n, written as O(n).\n\n**Binary search** requires a **sorted** array. It compares the target with the middle element and discards the half that cannot contain it, halving the range each time. Its running time is O(log n).\n\nBinary search in plain steps:\n\n- Set low = 0 and high = n - 1.\n- While low <= high, compute mid = (low + high) / 2 (integer division).\n- If a[mid] equals the target, return mid; if a[mid] < target, set low = mid + 1; otherwise set high = mid - 1.\n- If the loop ends, the target is absent.\n\nExample: searching for 23 in the sorted list [2, 5, 11, 23, 29, 40, 51] checks index 3 first and finds it immediately. Searching for 5 checks 23, then 5, so two comparisons instead of seven.\n\nA common lab mistake is applying binary search to an unsorted list; the halving logic silently gives wrong answers. Another is an off-by-one error in updating low or high, which can cause an infinite loop."
+   "title": "Searching algorithms in practice",
+   "explanation": "**Linear search** scans a list from the start, comparing each element with the target, and stops when it finds a match or reaches the end. It works on unsorted data and costs up to n comparisons for n elements. **Binary search** works only on sorted data: it compares the target with the middle element, then discards the half that cannot contain it. Each comparison halves the search space, so it needs at most about log2(n) comparisons — for 1,000,000 elements, roughly 20 instead of up to a million.\n\nThe lab point is to feel the difference. Implement both, then count comparisons on the same sorted list of, say, 1,000 numbers. Linear search averages about 500 comparisons; binary search needs about 10. That measured gap is what **time complexity** means in practice.\n\nBinary search is easy to get wrong. The classic bugs are:\n\n- Computing the middle as (low + high) / 2 in a way that can overflow for very large indices; use low + (high - low) / 2.\n- Forgetting to move low to mid + 1 or high to mid - 1, which causes an infinite loop.\n- Using the wrong loop condition (low <= high, not low < high).\n\nA natural African example: a Kano market trader keeps a price list sorted by item name and wants to check a price quickly. Binary search on the sorted list finds the item in a handful of comparisons, while a linear scan of a long list is slow. The lab lesson: sorting once pays off if you search many times.",
+   "workedExample": "Problem: search for 23 in the sorted list [2, 5, 8, 12, 16, 23, 38, 56, 72, 91] using binary search, counting comparisons.\n\nStep 1: low = 0, high = 9, mid = 4, value 16. 23 > 16, so low = 5.\nStep 2: low = 5, high = 9, mid = 7, value 56. 23 < 56, so high = 6.\nStep 3: low = 5, high = 6, mid = 5, value 23. Match found at index 5.\n\nAnswer: three comparisons. Linear search would have taken six comparisons to reach the same element, and the gap grows quickly with list size.",
+   "keyTerms": [
+    {
+     "term": "Linear search",
+     "definition": "A search that checks elements one by one from the start until the target is found or the list ends."
+    },
+    {
+     "term": "Binary search",
+     "definition": "A search on sorted data that repeatedly halves the search interval by comparing with the middle element."
+    },
+    {
+     "term": "Time complexity",
+     "definition": "A measure of how the number of basic operations grows as the input size grows."
+    },
+    {
+     "term": "Sorted array",
+     "definition": "An array whose elements are arranged in a fixed order, which binary search requires."
+    }
+   ]
   },
   {
-   "title": "Sorting algorithms and their trade-offs",
-   "notes": "Sorting is a core lab exercise because different algorithms expose different ideas: comparison, swapping, dividing and merging.\n\n- **Bubble sort** repeatedly swaps adjacent out-of-order pairs. Simple, O(n squared), fine only for tiny inputs.\n- **Selection sort** finds the minimum of the unsorted part and swaps it into place. Also O(n squared), but makes at most n - 1 swaps.\n- **Insertion sort** grows a sorted prefix, inserting each new element into position. O(n squared) worst case but fast on nearly sorted data.\n- **Merge sort** splits the list in half, sorts each half recursively, then merges. O(n log n) time but needs extra memory.\n- **Quick sort** partitions around a pivot, then sorts the parts. Average O(n log n); worst case O(n squared) with poor pivots.\n\nExample: sorting exam scores [54, 31, 78, 31] with insertion sort gives [31, 31, 54, 78]; note that equal values keep their relative order, which is **stability**. In the lab, count comparisons and swaps for each algorithm on the same input to see the trade-offs concretely rather than only on paper."
+   "title": "Sorting algorithms and comparison",
+   "explanation": "Sorting arranges data in order so that searching, merging and reporting become easy. The lab covers the classic family: **bubble sort**, **selection sort**, **insertion sort**, **merge sort** and **quick sort**. You implement each and compare their behaviour on random, sorted and reverse-sorted inputs.\n\n**Bubble sort** repeatedly swaps adjacent out-of-order pairs; after each pass the largest remaining element is in place. **Selection sort** finds the minimum of the unsorted part and swaps it to the front. **Insertion sort** builds a sorted prefix, inserting each new element into its correct place — it is fast on nearly sorted data. All three are simple but cost about n squared comparisons on n elements.\n\n**Merge sort** splits the list in half, sorts each half recursively, then merges the two sorted halves. It always costs about n log n comparisons but needs extra memory for the merge. **Quick sort** picks a pivot, partitions the list into smaller and larger elements, and recurses; it is fast on average but degrades to n squared when the pivot is always the smallest or largest element, for example on already sorted input with a bad pivot choice.\n\nThe lab skill is not memorising code but predicting behaviour. Before running, ask: how many comparisons on 8 random numbers? What happens on already sorted input? A useful African example: a school in Accra sorts examination scores before ranking students. Insertion sort is fine for a class of 40, but a national database of a million records needs merge sort or a library sort function.",
+   "workedExample": "Problem: sort [5, 2, 9, 1] with insertion sort, showing the list after each insertion.\n\nStep 1: Start with the sorted prefix [5]. Insert 2: [2, 5].\nStep 2: Insert 9: it is larger than 5, so the list stays [2, 5, 9].\nStep 3: Insert 1: shift 9, 5 and 2 right, giving [1, 2, 5, 9].\n\nAnswer: [1, 2, 5, 9], using 1 + 1 + 3 = 5 comparisons. On already sorted input insertion sort would use only 3 comparisons, which shows why its best case is much better than bubble sort's.",
+   "keyTerms": [
+    {
+     "term": "Bubble sort",
+     "definition": "A sorting algorithm that repeatedly swaps adjacent out-of-order pairs until the list is sorted."
+    },
+    {
+     "term": "Insertion sort",
+     "definition": "A sorting algorithm that builds a sorted prefix by inserting each new element into its correct position."
+    },
+    {
+     "term": "Merge sort",
+     "definition": "A divide-and-conquer sort that splits the list, sorts the halves and merges them."
+    },
+    {
+     "term": "Pivot",
+     "definition": "The element chosen in quick sort to partition the list into smaller and larger parts."
+    },
+    {
+     "term": "Stable sort",
+     "definition": "A sort that keeps equal elements in their original relative order."
+    }
+   ]
   },
   {
-   "title": "Recursion and divide-and-conquer",
-   "notes": "A **recursive** function calls itself on a smaller version of the problem and must have a **base case** that stops the recursion. Every recursive call consumes stack space, so a missing base case causes a stack overflow.\n\n**Divide-and-conquer** is a design pattern with three stages: divide the input, solve the parts recursively, combine the results. Merge sort and binary search are examples.\n\nClassic lab exercises:\n\n- **Factorial**: fact(n) = n * fact(n - 1), with fact(0) = 1.\n- **Fibonacci**: fib(n) = fib(n - 1) + fib(n - 2), with fib(0) = 0 and fib(1) = 1. The naive version is exponential; a loop or memoisation makes it linear.\n- **Tower of Hanoi**: move n discs using three pegs, which takes 2 to the power n minus 1 moves.\n\nExample: computing fib(5) by naive recursion repeats fib(2) three times, showing why **memoisation** (storing results in a table) matters. In the lab, print the call tree for small n to see the repetition, then add a cache and compare the number of calls."
+   "title": "Recursion and divide-and-conquer labs",
+   "explanation": "**Recursion** is a function calling itself on a smaller version of the same problem. Every recursive function needs a **base case** that stops the recursion and a **recursive case** that moves towards it. Factorial, Fibonacci, binary search, merge sort and the Towers of Hanoi are the standard lab exercises.\n\nA recursion that never reaches its base case causes a **stack overflow**: each call uses memory on the call stack, and the stack is finite. In the lab, deliberately write a Fibonacci function without a base case and observe the crash — it makes the rule memorable.\n\n**Divide-and-conquer** is the design pattern behind recursion in algorithms: divide the problem into smaller subproblems, solve them recursively, then combine the results. Merge sort divides the list and combines by merging; binary search divides the search space and needs no combination step; the maximum-subarray problem divides the array and combines by comparing three candidates.\n\nRecursion and iteration are interchangeable in principle. Any recursive function can be rewritten with an explicit loop and a stack, and simple recursions such as factorial are usually clearer as loops. The lab asks you to write both versions and compare readability and memory use.\n\nA concrete example: a Nairobi family tree program that counts all descendants of a person. Each person's descendant count is 1 plus the counts of each child's descendants, with a base case of a person who has no children. The recursion mirrors the tree structure exactly, which is why recursion is natural for trees and lists.",
+   "workedExample": "Problem: write a recursive function to compute the sum of the list [3, 7, 2, 8].\n\nStep 1: Base case — an empty list has sum 0.\nStep 2: Recursive case — the sum is the first element plus the sum of the rest.\nStep 3: Trace — sum([3,7,2,8]) = 3 + sum([7,2,8]) = 3 + 7 + sum([2,8]) = 3 + 7 + 2 + sum([8]) = 3 + 7 + 2 + 8 + sum([]) = 3 + 7 + 2 + 8 + 0.\n\nAnswer: 20. The trace shows four recursive calls plus the base case, which is why the recursion depth equals the list length.",
+   "keyTerms": [
+    {
+     "term": "Recursion",
+     "definition": "A technique where a function calls itself on a smaller instance of the same problem."
+    },
+    {
+     "term": "Base case",
+     "definition": "The condition that stops a recursive function and returns a value directly."
+    },
+    {
+     "term": "Stack overflow",
+     "definition": "An error caused when recursion goes too deep and exhausts the call stack memory."
+    },
+    {
+     "term": "Divide-and-conquer",
+     "definition": "A design strategy that splits a problem into subproblems, solves them recursively and combines the results."
+    },
+    {
+     "term": "Recursive case",
+     "definition": "The part of a recursive function that calls itself on a smaller input."
+    }
+   ]
   },
   {
-   "title": "Greedy methods and graph traversal",
-   "notes": "A **greedy algorithm** builds a solution step by step, always taking the locally best choice. It is fast and simple but correct only when the problem has the right structure.\n\n- **Coin change**: repeatedly take the largest coin that fits. This works for the Indian or Nigerian coin and note system in ordinary cases, but fails for some arbitrary coin sets, so it must be justified, not assumed.\n- **Activity selection**: sort activities by finishing time and pick each one that starts after the last chosen finish.\n\n**Graph traversal** explores vertices and edges:\n\n- **Breadth-first search (BFS)** uses a queue and visits vertices in order of distance from the start, finding shortest paths in unweighted graphs.\n- **Depth-first search (DFS)** uses a stack or recursion and goes as deep as possible before backtracking.\n\nBoth run in O(V + E) time for V vertices and E edges.\n\nExample: modelling Nigerian cities as vertices and roads as edges, BFS from Lagos gives the fewest-road route to each reachable city. In the lab, implement BFS with a queue and a visited array, and test on a small graph you draw yourself."
+   "title": "Greedy algorithms and dynamic programming labs",
+   "explanation": "A **greedy algorithm** builds a solution step by step, always choosing the option that looks best right now, and never reconsiders. It is fast and simple but correct only when the problem has the **greedy-choice property** — a locally best choice can be extended to a globally best solution.\n\nThe classic lab example is **coin change**: to make an amount with the fewest coins from a currency system, repeatedly take the largest coin that fits. This works for the Indian and most decimal systems, but fails for some coin sets, which is exactly the lesson: greedy is not always optimal. Another standard exercise is the **activity-selection problem**: given talks with start and finish times, choose the maximum number that do not overlap. Sorting by earliest finish time and greedily taking compatible talks is provably optimal.\n\n**Dynamic programming (DP)** is the alternative when greedy fails or when subproblems repeat. DP stores the results of subproblems in a table so each is solved once. The lab covers the Fibonacci sequence with memoisation, the 0/1 knapsack problem and longest common subsequence. The key steps are: define the state, write the recurrence, set the base cases, and fill the table in the right order.\n\nA practical African example: a delivery rider in Ibadan with a fixed fuel budget choosing parcels to carry is a knapsack problem — each parcel has a value and a weight (fuel cost), and the rider wants maximum value within the budget. Greedy by value-per-weight can fail; the DP table gives the true optimum.",
+   "workedExample": "Problem: make 63 using the fewest coins from {1, 5, 10, 25} with a greedy algorithm.\n\nStep 1: Largest coin not exceeding 63 is 25; take two 25s, remainder 13.\nStep 2: Largest coin not exceeding 13 is 10; take one, remainder 3.\nStep 3: Largest coin not exceeding 3 is 1; take three 1s.\n\nAnswer: 25 + 25 + 10 + 1 + 1 + 1 = 63, using six coins. For this coin system the greedy result is optimal, but the lab exercise of trying the coin set {1, 3, 4} for amount 6 shows greedy taking 4 + 1 + 1 (three coins) while the optimum is 3 + 3 (two coins).",
+   "keyTerms": [
+    {
+     "term": "Greedy algorithm",
+     "definition": "An algorithm that makes the locally best choice at each step without reconsidering earlier choices."
+    },
+    {
+     "term": "Greedy-choice property",
+     "definition": "The condition that a locally optimal choice can lead to a globally optimal solution."
+    },
+    {
+     "term": "Dynamic programming",
+     "definition": "A technique that solves overlapping subproblems once and stores the results in a table."
+    },
+    {
+     "term": "Memoisation",
+     "definition": "Caching the results of recursive calls so repeated subproblems are computed only once."
+    },
+    {
+     "term": "Knapsack problem",
+     "definition": "A problem of choosing items with weights and values to maximise value within a weight limit."
+    }
+   ]
+  },
+  {
+   "title": "Graph algorithms and testing your implementations",
+   "explanation": "Graphs model relationships: roads between cities, friendships, prerequisites between courses. In the lab you represent a graph as an **adjacency matrix** (a 2D array where entry [i][j] is 1 if an edge exists) or an **adjacency list** (an array of lists of neighbours). The matrix is simple but wastes memory on sparse graphs; the list is compact and is the usual choice.\n\nThe core lab algorithms are **breadth-first search (BFS)**, **depth-first search (DFS)**, **Dijkstra's shortest path** and **topological sorting**. BFS uses a queue and explores level by level, finding shortest paths in unweighted graphs. DFS uses a stack or recursion and goes as deep as possible before backtracking. Dijkstra repeatedly settles the unvisited vertex with the smallest known distance and relaxes its edges; it requires non-negative edge weights.\n\nTesting is part of the lab, not an afterthought. For each implementation, prepare a test plan:\n\n- A tiny hand-checkable graph (three or four vertices) whose answer you know.\n- A disconnected graph, to check the algorithm handles unreachable vertices.\n- A graph with a cycle, to check DFS does not loop forever.\n- A larger random graph, to check performance and compare with a library implementation.\n\nA concrete example: a Lagos transport app models bus stops as vertices and routes as weighted edges. Dijkstra finds the fastest route between two stops, and BFS finds the route with the fewest stops when all edges count equally. Testing on a small hand-drawn map first catches most bugs before real data is used.",
+   "workedExample": "Problem: run BFS from vertex A on the graph with edges A-B, A-C, B-D, C-D, and list the visit order.\n\nStep 1: Queue = [A]; mark A visited.\nStep 2: Remove A, enqueue unvisited neighbours B and C. Queue = [B, C].\nStep 3: Remove B, enqueue unvisited neighbour D. Queue = [C, D].\nStep 4: Remove C; D is already queued. Queue = [D].\nStep 5: Remove D; no new neighbours.\n\nAnswer: visit order A, B, C, D. Note that D is reached at distance 2 through either B or C, which is the shortest-path property of BFS on unweighted graphs.",
+   "keyTerms": [
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing each vertex's neighbours in a list, efficient for sparse graphs."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A graph traversal using a queue that visits all vertices at distance k before distance k+1."
+    },
+    {
+     "term": "Depth-first search",
+     "definition": "A graph traversal that follows one path as deep as possible before backtracking."
+    },
+    {
+     "term": "Dijkstra's algorithm",
+     "definition": "A shortest-path algorithm that repeatedly settles the nearest unvisited vertex and relaxes its edges."
+    },
+    {
+     "term": "Relaxation",
+     "definition": "Updating a vertex's known distance when a shorter path to it is discovered."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Why does binary search require the array to be sorted?",
+   "q": "What is the main purpose of hand-tracing an algorithm before coding it?",
    "options": [
-    "Binary search compares every element, so order does not matter",
-    "The halving step is only valid if order tells you which half can contain the target",
-    "Sorted arrays use less memory",
-    "Sorting makes the array shorter"
-   ],
-   "answer": 1,
-   "why": "Binary search discards a half based on comparing the target with the middle element, which is only reliable when the data is ordered."
-  },
-  {
-   "q": "What is the average-case running time of merge sort?",
-   "options": [
-    "O(n squared)",
-    "O(n log n)",
-    "O(log n)",
-    "O(n)"
-   ],
-   "answer": 1,
-   "why": "Merge sort divides the list in halves (log n levels) and merges O(n) work per level, giving O(n log n)."
-  },
-  {
-   "q": "A recursive function has no base case. What is the likely result?",
-   "options": [
-    "It recurses until the stack overflows",
-    "It runs faster",
-    "It converts itself into a loop",
-    "It returns 0 automatically"
-   ],
-   "answer": 0,
-   "why": "Without a stopping condition the calls never end, and each call consumes stack space until the program crashes."
-  },
-  {
-   "q": "Which algorithm is greedy?",
-   "options": [
-    "Merge sort",
-    "Binary search",
-    "Activity selection by earliest finishing time",
-    "Breadth-first search"
-   ],
-   "answer": 2,
-   "why": "Activity selection makes a locally best choice at each step (earliest finish) and never revisits it, which is the defining feature of a greedy method."
-  },
-  {
-   "q": "BFS on an unweighted graph is preferred over DFS when you want to:",
-   "options": [
-    "Find the shortest path in terms of number of edges",
-    "Use the least memory possible",
-    "Sort the vertices by label",
-    "Detect cycles only"
-   ],
-   "answer": 0,
-   "why": "BFS visits vertices in order of distance from the source, so the first time it reaches a vertex it has found a path with the fewest edges."
-  },
-  {
-   "q": "Insertion sort on the list [4, 2, 9, 1] after two insertions gives:",
-   "options": [
-    "[2, 4, 1, 9]",
-    "[4, 2, 1, 9]",
-    "[1, 2, 4, 9]",
-    "[2, 4, 9, 1]"
+    "To convert pseudocode into machine code automatically",
+    "To measure the running time on the target machine",
+    "To generate the final documentation for the program",
+    "To check the logic on a small input and catch errors early"
    ],
    "answer": 3,
-   "why": "Insertion sort keeps a sorted prefix: after inserting 4 then 2 the prefix is [2, 4], and 9 and 1 are still untouched, giving [2, 4, 9, 1]."
+   "why": "Hand-tracing follows the steps manually on a tiny input, which exposes logic and off-by-one errors before any code is written."
+  },
+  {
+   "q": "Binary search requires which property of the input data?",
+   "options": [
+    "The data must fit in memory twice",
+    "The data must contain no duplicates",
+    "The data must be numeric",
+    "The data must be sorted"
+   ],
+   "answer": 3,
+   "why": "Binary search discards half the search space based on order, so the list must be sorted; duplicates and data type are not requirements."
+  },
+  {
+   "q": "On a sorted list of 1,000,000 elements, about how many comparisons does binary search need in the worst case?",
+   "options": [
+    "About 500,000",
+    "About 1,000",
+    "About 1,000,000",
+    "About 20"
+   ],
+   "answer": 3,
+   "why": "Each comparison halves the search space, and 2 to the power 20 is about one million, so roughly 20 comparisons suffice."
+  },
+  {
+   "q": "Which sorting algorithm is generally fastest on data that is already nearly sorted?",
+   "options": [
+    "Insertion sort",
+    "Selection sort",
+    "Bubble sort",
+    "Quick sort with a fixed first-element pivot"
+   ],
+   "answer": 0,
+   "why": "Insertion sort does very few shifts on nearly sorted data, giving close to n comparisons, while the others do not benefit as much."
+  },
+  {
+   "q": "What happens if a recursive function has no base case?",
+   "options": [
+    "It keeps calling itself until the call stack overflows",
+    "It returns zero automatically",
+    "It is converted into a loop by the compiler",
+    "It runs in constant time"
+   ],
+   "answer": 0,
+   "why": "Without a stopping condition the recursion never terminates, and each call consumes stack memory until the stack is exhausted."
+  },
+  {
+   "q": "In merge sort, what is the role of the merge step?",
+   "options": [
+    "To count the number of inversions",
+    "To choose a pivot element",
+    "To split the list into halves",
+    "To combine two sorted halves into one sorted list"
+   ],
+   "answer": 3,
+   "why": "Merge sort sorts each half recursively and then merges the two sorted halves by repeatedly taking the smaller front element."
+  },
+  {
+   "q": "For the coin set {1, 3, 4}, what does the greedy algorithm produce for amount 6, and is it optimal?",
+   "options": [
+    "3 + 3, which is optimal",
+    "4 + 3, which is optimal",
+    "4 + 1 + 1, which is not optimal because 3 + 3 uses fewer coins",
+    "1 + 1 + 1 + 1 + 1 + 1, which is optimal"
+   ],
+   "answer": 2,
+   "why": "Greedy takes the largest coin first, giving three coins, while the true optimum 3 + 3 uses only two, showing greedy can fail."
+  },
+  {
+   "q": "Which data structure does breadth-first search use to decide the next vertex to visit?",
+   "options": [
+    "A hash table",
+    "A priority queue ordered by edge weight",
+    "A stack",
+    "A queue"
+   ],
+   "answer": 3,
+   "why": "BFS processes vertices in first-in-first-out order, which is exactly queue behaviour and produces level-by-level traversal."
+  },
+  {
+   "q": "Why does Dijkstra's algorithm require non-negative edge weights?",
+   "options": [
+    "Negative weights cannot be stored in an adjacency list",
+    "Negative weights force the use of recursion",
+    "Negative weights make the graph disconnected",
+    "A negative edge could later shorten an already settled vertex's distance, breaking the algorithm's guarantee"
+   ],
+   "answer": 3,
+   "why": "Dijkstra settles a vertex assuming no shorter path can appear later; a negative edge could create exactly such a shorter path."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why binary search is faster than linear search, and state one condition for using it.",
+   "modelAnswer": "Binary search halves the remaining search space with each comparison, so it needs about log2(n) comparisons instead of up to n. Linear search must check elements one by one until it finds the target or reaches the end. Binary search can only be used when the data is sorted, because the order is what allows half the data to be discarded.",
+   "why": "A good answer states the halving argument, contrasts the comparison counts, and names sorted order as the precondition."
+  },
+  {
+   "q": "Describe the steps of merge sort and explain why its running time is about n log n.",
+   "modelAnswer": "Merge sort divides the list into two halves, sorts each half recursively, and then merges the two sorted halves by repeatedly taking the smaller front element. The recursion has about log2(n) levels because the list is halved each time, and each level does about n work in total for dividing and merging. Multiplying the levels by the work per level gives about n log n comparisons.",
+   "why": "The marker looks for the divide, recurse and merge steps, plus the argument that log n levels each cost about n."
+  },
+  {
+   "q": "Give an example where a greedy algorithm fails, and explain how dynamic programming would solve the same problem correctly.",
+   "modelAnswer": "With coins {1, 3, 4} and amount 6, greedy takes 4 + 1 + 1, three coins, while the optimal answer is 3 + 3, two coins. Dynamic programming would compute the minimum number of coins for every amount from 0 up to 6, using the recurrence that the best for amount a is one plus the best for a minus each available coin. Filling the table in increasing order gives the true optimum of two coins.",
+   "why": "The answer must give a concrete failing coin set with amounts, then describe the DP table and recurrence rather than just naming dynamic programming."
+  }
+ ],
+ "examTips": [
+  "Practise hand-tracing every algorithm on a list of four or five elements; lab questions often ask for the state after each pass or each recursive call, and full traces earn marks.",
+  "Memorise the comparison counts and complexity classes (n squared for bubble, selection and insertion sort; n log n for merge sort; log n for binary search) and be ready to justify them in one sentence.",
+  "When asked to compare algorithms, structure the answer as best case, worst case, memory use and suitability for the data (sorted, nearly sorted, random) rather than listing code.",
+  "Write edge cases into your test plans: empty input, one element, duplicates, already sorted data and disconnected graphs. Questions often award marks for spotting these.",
+  "For greedy versus dynamic programming questions, always give a small counterexample where greedy fails before describing the DP recurrence; the counterexample is usually worth more than the definition."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

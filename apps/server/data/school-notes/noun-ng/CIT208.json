@@ -2,99 +2,330 @@
  "code": "CIT208",
  "school": "noun-ng",
  "title": "Information Systems",
- "summary": "CIT208 introduces the core ideas of database and information systems work: writing SQL, designing schemas, connecting programs to databases, and handling data in XML and web-service settings. It matters because almost every modern application — banking, e-commerce, school records, government systems — depends on well-designed databases and reliable transactions.",
- "keyTopics": [
+ "summary": "CIT208 introduces the core ideas and practical skills of information systems built on databases: writing SQL from simple queries to advanced joins and subqueries, designing schemas with conceptual models, programming databases through JDBC, using regular expressions, applying functional dependencies and relational algebra, and working with XML, XQuery, web services and transactions. These skills matter because almost every Nigerian bank, school, hospital and government office now runs on stored, shared data, and graduates who can design, query and protect that data are the ones who build reliable systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "SQL Basics and Advanced Queries",
-   "notes": "**SQL (Structured Query Language)** is the standard language for creating, reading, updating and deleting data in a relational database. The basic statements are SELECT (read), INSERT (add), UPDATE (change) and DELETE (remove), with CREATE/ALTER/DROP for tables.\n\nA simple query looks like:\n\nSELECT name, balance FROM accounts WHERE balance > 5000 ORDER BY name;\n\n**Advanced SQL** adds power for real analysis:\n- **Joins** combine rows from two tables, e.g. joining customers to their orders on customer_id.\n- **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) with GROUP BY summarise data, e.g. total sales per state.\n- **HAVING** filters groups after aggregation, while WHERE filters rows before it.\n- **Subqueries** place one query inside another, e.g. finding customers whose balance is above the average.\n- **Views** are saved queries that behave like virtual tables.\n\nExample: a Lagos supermarket could run SELECT branch, SUM(amount) FROM sales GROUP BY branch HAVING SUM(amount) > 1000000; to list only branches with over one million naira in sales. Good SQL lets organisations answer business questions directly from stored data."
+   "title": "SQL Basics and Your First Database Project",
+   "explanation": "A **database** is a collection of related data stored so that it can be retrieved when needed; in a relational database it is a collection of related tables. A **database management system (DBMS)** is the software that creates, maintains and protects that data. The DBMS controls **redundancy** by keeping information in one place, enforces **data integrity** through constraints, restricts access for **data security**, shares data among applications, and supports backup and recovery. A **table** is a collection of related records, a **row** is one record, a **column** (or **field**) is one category of data, and an **attribute** is a characteristic of an entity such as a student's matriculation number.\n\n**SQL (Structured Query Language)** is the standard language for retrieving information from relational databases. The basic statements you must know are SELECT (choose columns), FROM (choose tables), WHERE (filter rows), ORDER BY (sort), INSERT (add rows), UPDATE (change rows) and DELETE (remove rows). A query such as SELECT name, phone FROM students WHERE level = 200 ORDER BY name; returns only second-year students, sorted alphabetically.\n\nA **project** in this course means building a small working database from start to finish. The sensible steps are: Step 1: decide the purpose and list the entities (for example Students, Courses, Enrolments). Step 2: define each table's columns and data types, and mark a **primary key** (a column that uniquely identifies each row). Step 3: create the tables with CREATE TABLE, adding constraints such as NOT NULL and UNIQUE. Step 4: insert sample data. Step 5: write queries that answer real questions, such as which students registered for a course. Step 6: test with bad data to confirm the constraints reject it.\n\nA concrete Nigerian example: a small business in Kano selling phone accessories needs a Customers table (customer_id, name, phone, city) and an Orders table (order_id, customer_id, order_date, amount). The primary key of Customers is customer_id, and in Orders customer_id is a **foreign key** pointing back to Customers, which prevents an order being recorded for a customer who does not exist. This single design decision is what keeps the shop's records trustworthy.",
+   "workedExample": "Problem: write SQL to create a Students table and list all 200-level students in Lagos, newest name first.\n\nStep 1: define the table with a primary key and a required name:\nCREATE TABLE Students (matric_no VARCHAR(15) PRIMARY KEY, name VARCHAR(60) NOT NULL, level INT, city VARCHAR(30));\nStep 2: insert one row to test:\nINSERT INTO Students VALUES ('NOU2024001', 'Adaeze Okafor', 200, 'Lagos');\nStep 3: query with a filter and a sort:\nSELECT name, matric_no FROM Students WHERE level = 200 AND city = 'Lagos' ORDER BY name DESC;\nAnswer: the CREATE TABLE statement enforces the key and the NOT NULL rule, and the SELECT returns only matching rows, sorted from Z to A by name.",
+   "keyTerms": [
+    {
+     "term": "Database",
+     "definition": "A collection of related data stored so that it can be retrieved as needed."
+    },
+    {
+     "term": "DBMS",
+     "definition": "Software that creates, maintains, protects and provides access to a database."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A column or set of columns that uniquely identifies each row in a table."
+    },
+    {
+     "term": "SQL",
+     "definition": "The standard query language for retrieving and changing data in relational databases."
+    },
+    {
+     "term": "Data integrity",
+     "definition": "The accuracy and consistency of the data stored in a database."
+    }
+   ]
+  },
+  {
+   "title": "Advanced SQL Queries",
+   "explanation": "Basic SQL works on one table; **advanced SQL** combines tables and nests queries. The most important tool is the **join**, which matches rows from two tables using a common column. An **inner join** returns only rows that match in both tables; a **left outer join** keeps every row of the left table and fills NULL where there is no match. For example, to list every customer with their orders, including customers who have never ordered, you use a left join from Customers to Orders.\n\n**Aggregate functions** summarise many rows into one value: COUNT counts rows, SUM adds a numeric column, AVG gives the mean, MIN and MAX give extremes. They are almost always paired with **GROUP BY**, which forms one group per distinct value, and **HAVING**, which filters groups after aggregation (WHERE filters rows before aggregation). A typical question is: which courses have more than 30 enrolled students? You group enrolments by course and use HAVING COUNT(*) > 30.\n\nA **subquery** is a query inside another query. It can appear in the WHERE clause (for example, students whose score is above the class average), in the FROM clause as a derived table, or in the SELECT list. **Correlated subqueries** refer to the outer query's row and run once per outer row, which is powerful but slower. **Set operators** UNION (removes duplicates), UNION ALL (keeps them), INTERSECT and EXCEPT combine whole result sets and require matching column counts and types.\n\n**Views** are saved queries that behave like virtual tables; they simplify complex joins and can hide sensitive columns, which supports data privacy. **Indexes** are small structures holding a key and the location of its record, and they speed up lookups on large tables at the cost of extra storage and slower inserts.\n\nNigerian example: a university wants a list of each department with the number of students and the average score, showing only departments averaging above 60. That needs a join from Students to Departments, GROUP BY department, AVG(score), and HAVING AVG(score) > 60 — three advanced features in one query.",
+   "workedExample": "Problem: tables Enrolments(student_id, course_code, score) and Courses(code, title). Find each course title with its number of students, showing only courses with more than 2 students, highest count first.\n\nStep 1: join the tables on the course code:\nFROM Enrolments e JOIN Courses c ON e.course_code = c.code\nStep 2: group by the course and count rows:\nSELECT c.title, COUNT(*) AS students FROM Enrolments e JOIN Courses c ON e.course_code = c.code GROUP BY c.code, c.title\nStep 3: filter the groups and sort:\nHAVING COUNT(*) > 2 ORDER BY students DESC;\nAnswer: the query returns one row per course that has more than two enrolments, with the largest class listed first.",
+   "keyTerms": [
+    {
+     "term": "Join",
+     "definition": "An operation that combines rows from two or more tables using a related column."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM or AVG that reduces many rows to a single summary value."
+    },
+    {
+     "term": "Subquery",
+     "definition": "A query written inside another query and used as part of its condition or data source."
+    },
+    {
+     "term": "View",
+     "definition": "A saved query that behaves like a virtual table and can restrict which columns users see."
+    },
+    {
+     "term": "Index",
+     "definition": "A small table holding a key and the storage location of its record, used to speed up searches."
+    }
+   ]
   },
   {
    "title": "Conceptual Modelling and Schema Design",
-   "notes": "Before writing tables, designers build a **conceptual model** — a high-level picture of the data and its relationships, usually as an **ER (Entity-Relationship) diagram**. An **entity** is a thing we store data about (Student, Course, Order); an **attribute** describes it (matric number, title, price); a **relationship** links entities (a Student enrols in a Course).\n\nKey design ideas:\n- **Cardinality** says how many: one-to-one, one-to-many (one department has many lecturers), or many-to-many (students take many courses, courses have many students).\n- A many-to-many relationship becomes a **junction table** in the physical schema.\n- **Primary keys** uniquely identify each row; **foreign keys** point to a primary key in another table and enforce referential integrity.\n- **Normalisation** (1NF, 2NF, 3NF) removes redundancy and update anomalies by organising attributes into well-formed tables.\n\nExample: a Nigerian university records system needs Student, Course and Enrolment tables; Enrolment holds student_id and course_id as foreign keys, capturing the many-to-many link. A sound schema prevents duplicated data and keeps records consistent."
+   "explanation": "Before writing any SQL, you must model the data. A **conceptual model** describes what the business needs in plain terms, independent of any DBMS. The main building blocks are **entities** (things of importance such as Student, Course, Customer), **attributes** (characteristics of an entity, such as name or phone), and **relationships** (links between entities, such as a student enrolling in a course). The most common notation is the **entity-relationship (ER) diagram**, where rectangles are entities, ovals are attributes, diamonds are relationships, and lines show **cardinality**: one-to-one, one-to-many, or many-to-many.\n\nA **schema** is the logical description of the tables, columns, keys and constraints that will actually be created in the database. The standard method for turning a conceptual model into a good schema is **normalisation**, which minimises redundancy and prevents update anomalies. In **first normal form (1NF)** every cell holds a single value (no repeating groups). In **second normal form (2NF)** the table is in 1NF and every non-key column depends on the whole primary key, not part of it. In **third normal form (3NF)** there are no transitive dependencies: non-key columns depend only on the key. A useful rule is that each fact should be stored in exactly one place.\n\nA many-to-many relationship cannot be stored directly in relational tables; it must be broken into two one-to-many links through a **junction table** whose primary key combines the two foreign keys. For example, Students and Courses are many-to-many, so you create Enrolments(student_id, course_code, score).\n\nNigerian example: a Lagos clinic records visits on paper with patient name, address, doctor and several drugs in one row. That violates 1NF because the drugs repeat. Splitting into Patients, Doctors, Visits and Prescriptions removes the repetition and stops the same patient's address being typed differently at each visit.",
+   "workedExample": "Problem: normalise the table Visit(patient_name, patient_address, doctor_name, doctor_phone, drug1, drug2) to 3NF.\n\nStep 1 (1NF): remove the repeating drug columns by creating a separate Prescription table linked to the visit, so each cell holds one value.\nStep 2 (2NF): the visit key is a visit number; doctor_phone depends on doctor_name, not on the whole visit, so move doctor details into a Doctors table keyed by doctor_id.\nStep 3 (3NF): patient_address depends on patient_name, not on the visit, so create a Patients table keyed by patient_id and keep only patient_id in Visit.\nAnswer: four tables — Patients, Doctors, Visits (linking patient and doctor) and Prescriptions — with no repeating groups and no non-key column depending on another non-key column.",
+   "keyTerms": [
+    {
+     "term": "Entity",
+     "definition": "Something such as a person, object or event that is important to the business and usually becomes a table."
+    },
+    {
+     "term": "Relationship",
+     "definition": "An association between two entities, with a cardinality of one-to-one, one-to-many or many-to-many."
+    },
+    {
+     "term": "Schema",
+     "definition": "The logical description of the tables, columns, keys and constraints of a database."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "The step-by-step process of organising tables to reduce redundancy and avoid update anomalies."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column that refers to the primary key of another table, enforcing referential integrity."
+    }
+   ]
   },
   {
    "title": "Database Programming with JDBC and Regular Expressions",
-   "notes": "**JDBC (Java Database Connectivity)** is a Java API that lets a program connect to a database, send SQL, and read results. The typical steps are: load the driver, open a **Connection** with a URL such as jdbc:mysql://localhost/school, create a **Statement** or **PreparedStatement**, execute the SQL, process the **ResultSet**, then close resources.\n\n**PreparedStatement** is preferred because it uses placeholders (?) and prevents **SQL injection**, where malicious input alters a query. Example: a school portal written in Java uses JDBC to look up a student's results by matric number.\n\n**Regular expressions (regex)** are patterns for matching text, and databases support them in SQL (for example with LIKE wildcards or REGEXP operators). They are useful for validating and searching data: a pattern like ^[0-9]{10}$ matches a ten-digit phone number, and [A-Za-z]+@[A-Za-z]+\\.[a-z]{2,} roughly matches an email address. Regex helps clean messy data — such as checking that customer phone numbers in a database follow a consistent format — before it is used in reports."
+   "explanation": "Applications rarely let users type SQL directly; instead a program talks to the database. **JDBC (Java Database Connectivity)** is the standard Java API for this. The steps are consistent: Step 1: load or register the **driver** for your DBMS (modern JDBC loads it automatically). Step 2: obtain a **Connection** using a URL such as jdbc:mysql://localhost:3306/school plus a username and password. Step 3: create a **Statement** or, better, a **PreparedStatement** with placeholders (?). Step 4: bind values to the placeholders and execute the query, receiving a **ResultSet**. Step 5: loop through the ResultSet row by row with next(), reading columns by name or position. Step 6: close the ResultSet, statement and connection, preferably in a finally block or try-with-resources.\n\n**PreparedStatement** matters for two reasons: it is faster when the same query runs many times, and it prevents **SQL injection**, where a malicious user types something like ' OR '1'='1 into a login form and bypasses authentication. Binding the user's text as a value rather than pasting it into the SQL string defeats this attack.\n\n**Regular expressions** are patterns for matching text, and databases support them in SQL. In MySQL the REGEXP operator tests a string against a pattern: ^ anchors the start, $ the end, [0-9] matches a digit, + means one or more, and . matches any character. A query such as SELECT * FROM customers WHERE phone REGEXP '^0[0-9]{10}$' returns only rows whose phone is a Nigerian-style number starting with 0 and having eleven digits. Regular expressions are ideal for **data validation** — checking that emails, phone numbers or matriculation numbers follow the required format before they are trusted.\n\nNigerian example: a bank's Java teller application uses a PreparedStatement to insert each deposit, and a REGEXP check to reject account numbers that are not exactly ten digits, so bad data never reaches the ledger.",
+   "workedExample": "Problem: write the JDBC steps to list all students in level 200 from a MySQL database, safely.\n\nStep 1: open the connection:\nConnection con = DriverManager.getConnection(\"jdbc:mysql://localhost:3306/school\", \"user\", \"pass\");\nStep 2: prepare the statement with a placeholder:\nPreparedStatement ps = con.prepareStatement(\"SELECT name FROM Students WHERE level = ?\");\nStep 3: bind the value: ps.setInt(1, 200);\nStep 4: execute and read: ResultSet rs = ps.executeQuery(); while (rs.next()) { System.out.println(rs.getString(\"name\")); }\nStep 5: close rs, ps and con.\nAnswer: the placeholder means the level is passed as data, not as SQL text, so the query is both fast and injection-safe.",
+   "keyTerms": [
+    {
+     "term": "JDBC",
+     "definition": "The standard Java API that lets a program connect to a database, run queries and read results."
+    },
+    {
+     "term": "ResultSet",
+     "definition": "The object holding the rows returned by a JDBC query, read one row at a time with next()."
+    },
+    {
+     "term": "PreparedStatement",
+     "definition": "A precompiled SQL statement with placeholders that is fast to reuse and resistant to SQL injection."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack in which malicious SQL text is inserted through user input to alter a query's meaning."
+    },
+    {
+     "term": "Regular expression",
+     "definition": "A pattern of characters used to match, extract or validate text in a database."
+    }
+   ]
   },
   {
-   "title": "Functional Dependencies, Relational Algebra, XML and XQuery",
-   "notes": "A **functional dependency (FD)** X -> Y means that whenever two rows agree on X they must agree on Y; for example, student_id -> student_name. FDs describe constraints that guide **normalisation**: a table is in 3NF when every non-key attribute depends on the key, the whole key, and nothing but the key. **Armstrong's axioms** (reflexivity, augmentation, transitivity) let us derive new FDs.\n\n**Relational algebra** is the formal foundation of SQL, with operators such as selection (sigma), projection (pi), union, difference, Cartesian product and join. A query is a sequence of these operations on relations.\n\n**XML** is a text format for structured, hierarchical data using tags, e.g. <student><name>Ada</name></student>. It is self-describing and useful for exchanging data between systems.\n\n**XQuery** is a language for querying XML, similar in spirit to SQL: for $s in doc(\"students.xml\")//student where $s/marks > 70 return $s/name. Together these topics explain how data is formally modelled, queried and exchanged across different systems."
+   "title": "Functional Dependencies and Relational Algebra",
+   "explanation": "A **functional dependency (FD)** is a statement that one set of attributes determines another: written X -> Y, it means that whenever two rows agree on X they must agree on Y. For example, matric_no -> name means a matriculation number determines exactly one student name. FDs are the theory behind normalisation: they tell you which columns belong together and which must be moved to another table.\n\nAn **Armstrong's axiom** set lets you derive new FDs from given ones: **reflexivity** (if Y is part of X then X -> Y), **augmentation** (if X -> Y then XZ -> YZ), and **transitivity** (if X -> Y and Y -> Z then X -> Z). From these follow union, decomposition and pseudotransitivity. A **candidate key** is a minimal set of attributes that determines all the others; a **primary key** is the chosen candidate key. To find a candidate key, compute the **closure** of an attribute set: start with the set, repeatedly add every attribute determined by what you already have, and stop when nothing new appears. If the closure contains every attribute, the set is a superkey; if it is also minimal, it is a candidate key.\n\n**Relational algebra** is the formal language of operations on relations, and SQL is built on it. The core operations are **selection** (sigma, filters rows, like WHERE), **projection** (pi, chooses columns), **union**, **set difference**, **Cartesian product**, and **join** (often a selection over a product). Renaming (rho) changes attribute names. A query such as \"names of students enrolled in CIT208\" is written as a projection of student names over a selection on course code, joined between Students and Enrolments. Understanding relational algebra lets you reason about whether two SQL queries mean the same thing and helps the DBMS optimise them.",
+   "workedExample": "Problem: with R(A, B, C, D) and FDs A -> B, B -> C, find the closure of A and decide whether A is a candidate key.\n\nStep 1: start with {A}.\nStep 2: A -> B, so add B: {A, B}.\nStep 3: B -> C, so add C: {A, B, C}.\nStep 4: no FD determines D from these, so stop.\nClosure of A = {A, B, C}, which does not contain D, so A alone is not a key. Adding D gives {A, D} with closure {A, B, C, D}, so AD is a candidate key.\nAnswer: A is not a candidate key; AD is the candidate key of R.",
+   "keyTerms": [
+    {
+     "term": "Functional dependency",
+     "definition": "A rule that one set of attributes determines another, written X -> Y."
+    },
+    {
+     "term": "Candidate key",
+     "definition": "A minimal set of attributes whose closure contains every attribute of the relation."
+    },
+    {
+     "term": "Closure",
+     "definition": "The set of all attributes that can be determined from a given set of attributes using the FDs."
+    },
+    {
+     "term": "Selection",
+     "definition": "The relational algebra operation that returns only the rows satisfying a condition."
+    },
+    {
+     "term": "Projection",
+     "definition": "The relational algebra operation that returns only chosen columns, removing the rest."
+    }
+   ]
   },
   {
-   "title": "Web Services, Transactions and Recovery",
-   "notes": "A **web service** lets software systems exchange data over a network using standard protocols (usually HTTP), often with XML or JSON messages. **SOAP** is a formal XML-based protocol, while **REST** uses simple HTTP methods (GET, POST, PUT, DELETE) on resources. Example: a bank's mobile app calls a web service to check an account balance.\n\nA **transaction** is a group of database operations treated as one unit. It must satisfy **ACID**: Atomicity (all or nothing), Consistency (valid states only), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive crashes). A transfer of money between two accounts must debit and credit together, or neither.\n\n**Recovery** restores the database after failure using a **log** of changes; techniques include undo/redo and checkpoints. **Concurrency control** (e.g. locking) prevents problems such as lost updates.\n\n**Database heterogeneity** means different systems use different models and formats; middleware and standards like XML and web services help integrate them, which is common where legacy government or bank systems must talk to newer applications."
+   "title": "XML, XQuery, Web Services and Transactions",
+   "explanation": "**XML (eXtensible Markup Language)** is a text format for structured data using tags you define yourself, such as <student><name>Adaeze</name><level>200</level></student>. Unlike a relational table, XML is **hierarchical** and can nest elements to any depth, which suits documents, configuration files and data exchanged between organisations. A document is **well-formed** if tags nest and close correctly, and **valid** if it also obeys a schema such as a DTD or XML Schema. Some database systems are **hybrid XML/relational**, storing both kinds of data, and **middleware** connects such systems to applications.\n\n**XQuery** is the query language for XML, and it is path-based. The expression /students/student[name='Adaeze']/level navigates from the root down to the level element of the matching student. FLWOR expressions (for, let, where, order by, return) are the XQuery equivalent of SQL's SELECT: for $s in /students/student where $s/level = 200 order by $s/name return $s/name lists second-year names in order. XPath is the addressing subset used inside XQuery.\n\nA **web service** exposes a program's functionality over a network so other programs can call it, usually using HTTP and XML or JSON messages. This lets a bank's core system, a mobile app and a partner's website all use the same account-lookup logic without sharing a database directly.\n\nA **transaction** is a group of operations that must succeed or fail as one unit, and it must satisfy **ACID**: Atomicity (all or nothing), Consistency (the database moves between valid states), Isolation (concurrent transactions do not interfere) and Durability (committed changes survive a crash). The classic example is transferring money: debit one account and credit another must both happen. **COMMIT** makes changes permanent and **ROLLBACK** undoes them. **Recovery** uses a log to restore the database after failure, undoing uncommitted work and redoing committed work, and **database heterogeneity** means different DBMSs and formats must be made to work together.",
+   "workedExample": "Problem: transfer 5,000 naira from account A to account B and show why a transaction is needed.\n\nStep 1: BEGIN TRANSACTION.\nStep 2: UPDATE Accounts SET balance = balance - 5000 WHERE id = 'A';\nStep 3: UPDATE Accounts SET balance = balance + 5000 WHERE id = 'B';\nStep 4: if both succeed, COMMIT; if either fails (for example B does not exist), ROLLBACK.\nWithout the transaction, a crash between Step 2 and Step 3 would destroy 5,000 naira: A is debited but B is never credited. Atomicity guarantees the pair of updates is treated as one indivisible action, so the total money in the bank is unchanged.",
+   "keyTerms": [
+    {
+     "term": "XML",
+     "definition": "A hierarchical, tag-based text format for structured data that you can define yourself."
+    },
+    {
+     "term": "XQuery",
+     "definition": "A path-based query language for selecting and transforming data in XML documents."
+    },
+    {
+     "term": "Web service",
+     "definition": "A program interface exposed over a network so other programs can call it using standard protocols."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A group of database operations that must succeed or fail together as a single unit."
+    },
+    {
+     "term": "ACID",
+     "definition": "The four transaction properties: Atomicity, Consistency, Isolation and Durability."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which SQL clause filters groups after aggregation?",
+   "q": "Which property of a DBMS keeps the same fact from being stored in several places?",
    "options": [
-    "HAVING",
-    "ORDER BY",
-    "GROUP BY",
-    "WHERE"
-   ],
-   "answer": 0,
-   "why": "HAVING applies conditions to aggregated groups, whereas WHERE filters individual rows before grouping."
-  },
-  {
-   "q": "In an ER model, a many-to-many relationship between Student and Course is usually implemented in tables by:",
-   "options": [
-    "adding a foreign key to Course",
-    "merging both tables into one",
-    "creating a junction table holding both keys",
-    "adding a foreign key to Student"
-   ],
-   "answer": 2,
-   "why": "A junction table stores pairs of keys and resolves the many-to-many link cleanly."
-  },
-  {
-   "q": "Why is PreparedStatement preferred over plain Statement in JDBC?",
-   "options": [
-    "It runs faster only on XML data",
-    "It automatically normalises tables",
-    "It removes the need for a database connection",
-    "It prevents SQL injection by using placeholders"
+    "Data privacy",
+    "Hashing",
+    "Indexing",
+    "Data redundancy control"
    ],
    "answer": 3,
-   "why": "Placeholders separate SQL code from user input, blocking injection attacks."
+   "why": "A DBMS controls redundancy by compiling information in one place rather than duplicating it across files."
   },
   {
-   "q": "The functional dependency student_id -> student_name means:",
+   "q": "A query needs every customer, including those with no orders. Which join is correct?",
    "options": [
-    "each name maps to many ids",
-    "two rows with the same id must have the same name",
-    "names and ids are unrelated",
-    "the name is always the primary key"
-   ],
-   "answer": 1,
-   "why": "An FD X -> Y requires that equal X values imply equal Y values."
-  },
-  {
-   "q": "Which property of ACID guarantees that a committed bank transfer survives a power failure?",
-   "options": [
-    "Durability",
-    "Consistency",
-    "Atomicity",
-    "Isolation"
+    "Left outer join from Customers",
+    "Self join",
+    "Cartesian product",
+    "Inner join"
    ],
    "answer": 0,
-   "why": "Durability ensures committed changes are permanently stored despite crashes."
+   "why": "A left outer join keeps all rows of the left table and fills NULL where no matching order exists."
   },
   {
-   "q": "A web service that uses HTTP methods GET, POST, PUT and DELETE on resources is best described as:",
+   "q": "Which clause filters groups after aggregation?",
    "options": [
-    "XQuery",
-    "SOAP",
-    "REST",
-    "JDBC"
+    "WHERE",
+    "FROM",
+    "HAVING",
+    "ORDER BY"
    ],
    "answer": 2,
-   "why": "REST is an architectural style built on standard HTTP methods and resource URLs."
+   "why": "WHERE filters rows before grouping, while HAVING filters the groups produced by GROUP BY."
+  },
+  {
+   "q": "A table stores drug1, drug2 and drug3 as separate columns. Which normal form does it violate?",
+   "options": [
+    "First normal form",
+    "Second normal form",
+    "Third normal form",
+    "Boyce-Codd normal form"
+   ],
+   "answer": 0,
+   "why": "Repeating groups of similar columns break 1NF, which requires a single value per cell."
+  },
+  {
+   "q": "Why is a PreparedStatement safer than building SQL by string concatenation?",
+   "options": [
+    "It automatically normalises the tables",
+    "It binds user input as data, preventing SQL injection",
+    "It runs without a connection",
+    "It removes the need for a ResultSet"
+   ],
+   "answer": 1,
+   "why": "Placeholders send user text as values rather than SQL code, so malicious input cannot change the query's meaning."
+  },
+  {
+   "q": "With FDs A -> B and B -> C, what is the closure of A?",
+   "options": [
+    "{A, B, C}",
+    "{A}",
+    "{A, B}",
+    "{A, C}"
+   ],
+   "answer": 0,
+   "why": "A determines B, and B determines C, so by transitivity the closure of A includes A, B and C."
+  },
+  {
+   "q": "Which relational algebra operation chooses columns rather than rows?",
+   "options": [
+    "Join",
+    "Selection",
+    "Projection",
+    "Union"
+   ],
+   "answer": 2,
+   "why": "Projection returns only chosen attributes, while selection filters rows by a condition."
+  },
+  {
+   "q": "In a money transfer, a crash after the debit but before the credit is prevented by which ACID property?",
+   "options": [
+    "Durability",
+    "Atomicity",
+    "Consistency",
+    "Isolation"
+   ],
+   "answer": 1,
+   "why": "Atomicity treats the two updates as one unit, so either both happen or neither does."
+  },
+  {
+   "q": "Which XQuery expression returns the names of all level 200 students?",
+   "options": [
+    "CREATE TABLE students (name, level)",
+    "SELECT name FROM students WHERE level = 200",
+    "UPDATE students SET level = 200",
+    "for $s in /students/student where $s/level = 200 return $s/name"
+   ],
+   "answer": 3,
+   "why": "XQuery uses FLWOR expressions over XML paths, not SQL statements."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain two advantages and one disadvantage of end-user computing in an organisation.",
+   "modelAnswer": "End-user computing brings application development closer to the people who use it and lets departments create software quickly when the IT department is backlogged. However, it can produce several similar applications that give different results, causing duplication and confusion, and untrained developers may create faulty software that IT must later fix.",
+   "why": "A marker looks for two genuine advantages, one real disadvantage, and clear links to how organisations actually work."
+  },
+  {
+   "q": "Describe the steps for turning a conceptual model into a normalised relational schema.",
+   "modelAnswer": "Identify entities, attributes and relationships and draw an ER diagram with cardinalities. Convert each entity to a table with a primary key, break many-to-many relationships with junction tables, and add foreign keys. Then apply 1NF to remove repeating groups, 2NF to remove partial dependencies, and 3NF to remove transitive dependencies.",
+   "why": "A marker checks the correct order of steps, the use of keys and junction tables, and accurate definitions of 1NF, 2NF and 3NF."
+  },
+  {
+   "q": "Why must a transaction satisfy ACID properties? Use a transfer between two bank accounts as your example.",
+   "modelAnswer": "A transaction groups operations that must succeed or fail together. Atomicity ensures the debit and credit both happen or neither does; consistency keeps total balances valid; isolation stops concurrent transfers interfering; durability means a committed transfer survives a crash. Without these, money could vanish or be duplicated.",
+   "why": "A marker looks for all four properties named and correctly applied to the debit-credit example, not just listed."
+  }
+ ],
+ "examTips": [
+  "Memorise the definitions of database, DBMS, entity, attribute, primary key, foreign key and the ACID properties word for word; these short definitions earn easy marks.",
+  "In SQL questions, always write the clauses in the fixed order SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, and remember that HAVING follows GROUP BY.",
+  "For normalisation questions, state the rule being broken (repeating group, partial dependency, transitive dependency) before showing the decomposed tables; markers award the reasoning, not just the answer.",
+  "When computing a closure or candidate key, show each FD application as a separate line so the examiner can follow your derivation and award partial credit.",
+  "For transaction and JDBC questions, describe the steps in order (connect, prepare, execute, read, close; or begin, update, commit/rollback) because sequence is part of the answer."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Information Systems: Database",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Database",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Foundations of Information Systems",
+   "url": "https://openstax.org/books/foundations-information-systems/pages/1-introduction",
+   "kind": "book",
+   "by": "OpenStax",
+   "licence": "CC BY-NC-SA 4.0"
+  },
+  {
+   "title": "Introduction to Python Programming",
+   "url": "https://www.youtube.com/watch?v=4EaYeZyzIB0",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

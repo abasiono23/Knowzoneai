@@ -2,99 +2,328 @@
  "code": "CIT333",
  "school": "noun-ng",
  "title": "Software Engineering",
- "summary": "This course introduces the principles and practical techniques used to build reliable software: top-down design, modularity, common technical and managerial problems in software development, and the representations designers use to communicate a solution before coding. It matters because most software failures come from poor design and poor communication rather than from weak programming, so a student who can decompose a problem, document the design clearly and use supporting tools is far more employable and effective.",
- "keyTopics": [
+ "summary": "CIT333 introduces the engineering approach to building software: how to decompose a system top-down into modules, how to represent a design before coding it, and what tools and environments support the process. It matters because most large software failures are design and management failures rather than coding failures, and Nigerian graduates joining banks, fintechs, government IT units or building their own products need disciplined methods, not just a programming language.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Top-Down Design",
-   "notes": "**Top-down design** (also called stepwise refinement) starts with the overall problem and repeatedly breaks it into smaller, simpler sub-problems until each piece is small enough to be solved or coded directly. The result is a hierarchy: the main program at the top, major functions below it, and detailed steps at the bottom.\n\nHow it is done:\n- State the overall task in one sentence.\n- Split it into 3-7 major sub-tasks that together do the whole job.\n- Repeat the split on each sub-task until the pieces are simple enough to implement.\n- Check that the pieces fit together: no task is missing, none is duplicated.\n\nWhy it helps: you understand the whole problem before writing code, you can test pieces separately, and you can assign different pieces to different team members.\n\nExample: a Nigerian school fees system. Level 1: collect fees. Level 2: identify student, check amount owed, accept payment, issue receipt. Level 3 under \"accept payment\": validate amount, record transaction, update balance. Each leaf is now small enough to write as a single function.\n\nLimitation: top-down design can hide problems in the lowest levels until late, so it is often combined with some bottom-up checking of reusable parts."
+   "title": "Top-Down Design and Stepwise Refinement",
+   "explanation": "**Top-down design** is a way of tackling a large, complex problem by starting with the overall goal and repeatedly breaking it into smaller sub-problems until each piece is simple enough to solve directly. Each level of the breakdown is a **refinement** of the level above it, so the design is produced as a hierarchy of levels of abstraction. The approach grew out of **structured programming**, which was advanced in the 1970s by IBM researcher Harlan Mills together with Niklaus Wirth; structured programming also banned undisciplined jumps such as the goto statement, because a program built from a small set of nested control structures is easier to read and to reason about.\n\nThe method works in steps. Step 1: state the problem as a single high-level function, for example \"process student course registration\". Step 2: split that function into the major sub-functions it obviously needs, such as validate student record, check prerequisites, check fee status, allocate courses, and print confirmation. Step 3: take each sub-function and split it again until you reach steps you can write as a few lines of code. Step 4: record the hierarchy, usually as a structure chart or a HIPO diagram, so the decomposition is documented and reviewable.\n\nThe main benefits are that each module can be designed, coded and tested by a different person, that errors are easier to trace to a small unit, and that the same sub-function can be reused. The weakness is that top-down design can produce a poor overall structure if the top-level decomposition is wrong, and it can delay the discovery of problems in low-level details. In practice designers often combine it with **bottom-up** work, building and testing the lowest-level modules first and then assembling them upward.\n\nA concrete Nigerian example: a university portal that handles admission, registration and results can be decomposed top-down into an admissions subsystem, a registration subsystem, a results subsystem and a payments subsystem, each of which is decomposed further.",
+   "workedExample": "Problem: decompose a campus hostel allocation system top-down to three levels.\n\nLevel 0 (whole system): Allocate hostels to students.\n\nLevel 1: split into (a) verify student eligibility, (b) assign room, (c) record allocation, (d) notify student.\n\nLevel 2: expand each. Verify eligibility becomes: check admission status, check fee payment, check gender/hostel type rule. Assign room becomes: list free rooms of the right type, pick the first free room, mark it occupied. Record allocation becomes: write student ID, room number and date to the allocation file. Notify becomes: generate allocation slip and send SMS or email.\n\nLevel 3: each of these is now small enough to write as a short routine.\n\nAnswer: the design is a four-branch hierarchy, each branch refined twice, with every leaf a single simple task that can be coded and tested on its own.",
+   "keyTerms": [
+    {
+     "term": "Top-down design",
+     "definition": "A design strategy that starts from the overall system goal and repeatedly decomposes it into smaller sub-problems until each is simple enough to implement."
+    },
+    {
+     "term": "Stepwise refinement",
+     "definition": "The process of adding detail to a design one level at a time, so each level is a more concrete version of the one above."
+    },
+    {
+     "term": "Structured programming",
+     "definition": "A programming style that builds programs from a limited set of nested control structures and forbids undisciplined jumps such as goto."
+    },
+    {
+     "term": "Level of abstraction",
+     "definition": "A view of a system that hides lower-level detail so the designer can reason about one aspect at a time."
+    }
+   ]
   },
   {
    "title": "Modularity in Software",
-   "notes": "**Modularity** is the practice of building software from separate, self-contained units called **modules** (functions, procedures, classes or files), each with one clear job. A good module hides its internal details behind a simple **interface** and communicates with the rest only through that interface — this is **information hiding** or encapsulation.\n\nTwo qualities are measured:\n- **Cohesion**: how strongly the parts inside one module belong together. High cohesion (a module does one thing) is good.\n- **Coupling**: how much one module depends on another. Low coupling (few shared details) is good.\n\nA useful rule of thumb: aim for **high cohesion and low coupling**. A module that reads a file, calculates tax and prints a report has low cohesion; a module that reaches into another module's internal variables has high coupling.\n\nBenefits: modules can be written and tested independently, reused in other projects, and replaced without breaking the rest of the system.\n\nExample: in a hospital records system, a single `calculateAge(dateOfBirth)` module used by the ward, billing and laboratory screens is reused three times; if the age rule changes, only that one module is edited."
+   "explanation": "**Modularity** is the property of a system that has been divided into separate, self-contained units called **modules**, each with a clear job and a defined interface to the rest of the system. A module hides its internal workings behind that interface, a principle called **information hiding**. Good modularity means a change inside one module should not force changes in others, and a fault in one module should be locatable without reading the whole program.\n\nTwo measures are used to judge a decomposition. **Cohesion** is how strongly the parts inside one module belong together; it should be high. A module that does one clearly defined task, such as computing a student's grade point average from a list of grades, is highly cohesive. **Coupling** is how much one module depends on the internals of another; it should be low. Modules that pass simple parameters are loosely coupled; modules that share global variables or reach into each other's data are tightly coupled and fragile.\n\nThe practical rules follow from this. Step 1: give each module one responsibility and a name that states it. Step 2: define the interface precisely, listing what goes in and what comes out. Step 3: keep data shared between modules to a minimum and pass it explicitly. Step 4: test each module separately before combining them. Step 5: document the module so another programmer can use it without reading its code.\n\nModularity pays off in maintenance, which is where most of the lifetime cost of software lies. A well-modularised payroll system for a Nigerian company can have its tax calculation module replaced when tax rules change, without touching the salary, deduction or payslip modules. Modules also make teamwork possible, since different developers can own different modules, and they make reuse possible across projects.",
+   "workedExample": "Problem: judge the modularity of a design in which one module reads the staff file, computes salaries, computes tax, prints payslips and updates the bank transfer file, while another module reads a global variable set by the first to get the tax rate.\n\nSolution: the first module has very low cohesion, because it performs five unrelated jobs; it should be split into separate salary, tax, payslip and transfer modules. The second module is tightly coupled to the first, because it depends on a global variable rather than a passed parameter; the tax rate should be passed explicitly or read from a configuration module.\n\nAnswer: the design is poorly modularised on both counts. Splitting the large module raises cohesion, and replacing the global variable with a defined interface lowers coupling.",
+   "keyTerms": [
+    {
+     "term": "Module",
+     "definition": "A self-contained unit of software with a defined interface that performs one clearly identified task."
+    },
+    {
+     "term": "Cohesion",
+     "definition": "The degree to which the internal parts of a module belong together in performing a single task; high cohesion is desirable."
+    },
+    {
+     "term": "Coupling",
+     "definition": "The degree of dependence between modules; low coupling is desirable because it makes change and testing easier."
+    },
+    {
+     "term": "Information hiding",
+     "definition": "The principle that a module should conceal its internal details and expose only what other modules need."
+    },
+    {
+     "term": "Interface",
+     "definition": "The agreed set of inputs, outputs and behaviour through which one module is used by another."
+    }
+   ]
   },
   {
-   "title": "Software Development Problems",
-   "notes": "Software projects fail for two broad classes of reasons, and a software engineer must recognise both.\n\n**Technical problems** concern the product itself:\n- Unclear or changing requirements, so the team builds the wrong thing.\n- Underestimated complexity and size of the task.\n- Poor design: tightly coupled code that is hard to change or test.\n- Low quality: many defects found late, when fixes are expensive.\n- Weak testing and no version control, so changes overwrite each other.\n\n**Managerial problems** concern people, time and money:\n- Unrealistic schedules and budgets set without proper estimation.\n- Poor communication between developers, users and management.\n- Inadequate staffing or skills, high staff turnover.\n- No proper planning, monitoring or documentation.\n- Scope creep: small extra requests accumulate until the project is late.\n\nExample: a state ministry orders a payroll system with a fixed three-month deadline and a vague one-page description. Midway, extra reports are demanded (scope creep), the design is patched rather than revised (technical), and no one tracks progress (managerial) — the system arrives late and wrong.\n\nThe lesson: good engineering practice (clear requirements, modular design, testing, planning) attacks both classes of problem."
+   "title": "Software Development Problems: Technical and Managerial",
+   "explanation": "Software projects fail for two families of reasons, and a software engineer must recognise both. **Technical problems** concern the product itself: unclear or changing requirements, poor design, underestimated complexity, inadequate testing, and poor documentation. **Managerial problems** concern the organisation of the work: unrealistic schedules, weak cost estimation, insufficient or unskilled staff, poor communication between developers and users, and no proper control of change.\n\nRequirements are the most common root of trouble. Users often cannot state what they want precisely, and in a large organisation different departments want different things. If requirements are gathered casually and never written down and agreed, the team builds the wrong system well. Design problems follow: a design that is not modular, or that is never reviewed, produces code that cannot be maintained. Testing problems follow design problems, because defects found late cost far more to fix than defects found early.\n\nManagerial problems are equally damaging. A schedule set by guesswork rather than by estimating the size of each task will slip. A project without a change control procedure will drift as new requests are accepted informally. A project where the client is never shown anything until the end will produce a system the client rejects.\n\nThe remedies are standard. Step 1: gather and document requirements and get them signed off. Step 2: produce a design and review it before coding. Step 3: estimate effort per task and build a schedule from the estimates. Step 4: test at every stage, not only at the end. Step 5: control changes formally. Step 6: hold regular progress reviews with the client.\n\nA common Nigerian setting illustrates this: a state ministry commissions a revenue collection system, the commissioner changes the reporting requirements twice, the contractor accepts each change without re-planning, testing is compressed to meet a handover date, and the system goes live with untested tax rules. The failure is both managerial (no change control, no re-estimation) and technical (no testing, weak design).",
+   "workedExample": "Problem: a six-month student records project is behind schedule after four months. The team has built the login and data entry screens but no reports, and the client now asks for an additional SMS notification feature. Classify the problems and state the response.\n\nSolution: the technical problems are that the design was never reviewed, no module testing was done, and the remaining work was not decomposed, so the team cannot say what is left. The managerial problems are that the schedule was not built from task estimates, there is no change control, and the client was not shown progress early.\n\nAnswer: the response is to re-estimate the remaining work task by task, bring the SMS request into a formal change request with its cost and schedule effect, agree priorities with the client, and begin module testing immediately rather than waiting for the end.",
+   "keyTerms": [
+    {
+     "term": "Requirement",
+     "definition": "A statement of what the software must do or of a constraint it must satisfy, agreed with the client."
+    },
+    {
+     "term": "Change control",
+     "definition": "A formal procedure for recording, assessing and approving changes to requirements or design after they are baselined."
+    },
+    {
+     "term": "Cost estimation",
+     "definition": "The process of predicting the effort, time and resources a development task will require."
+    },
+    {
+     "term": "Maintainability",
+     "definition": "The ease with which software can be understood, corrected and modified after delivery."
+    }
+   ]
   },
   {
-   "title": "Design Representations: Pseudocode and HIPO Diagrams",
-   "notes": "A **design representation** is any notation used to describe a solution before it is coded, so that others can review it. Two common ones are pseudocode and HIPO diagrams.\n\n**Pseudocode** is structured English that follows programming logic without the strict syntax of a real language. It uses keywords such as SET, INPUT, IF...THEN...ELSE, WHILE, FOR and ENDIF, with indentation to show nesting.\n\nExample:\n```\nINPUT amountOwed\nINPUT amountPaid\nIF amountPaid >= amountOwed THEN\n    balance = amountPaid - amountOwed\n    PRINT \"Receipt: change \", balance\nELSE\n    PRINT \"Part payment recorded\"\nENDIF\n```\n\n**HIPO** means Hierarchy plus Input-Process-Output. It has two parts:\n- A **hierarchy chart** (visual table of contents) showing modules in levels, like the top-down design tree.\n- **IPO diagrams** for each module, listing the inputs it receives, the processing it performs and the outputs it produces.\n\nWhy they matter: pseudocode is easy for non-programmers to check and translates directly into code; HIPO documents the module structure and each module's job, which helps maintenance and team handover. Both catch logic errors before any code is written."
+   "title": "Design Representations, Pseudocode and HIPO Diagrams",
+   "explanation": "A **design representation** is any notation that records a design so that it can be checked, discussed and later implemented by someone else. Design must be represented because a design that exists only in the designer's head cannot be reviewed, and unreviewed design is where most expensive defects enter. Representations range from informal text to formal diagrams, and different ones suit different views of the system.\n\n**Pseudocode** is structured English that uses the control structures of programming (sequence, selection, iteration) without the syntax of any particular language. It is written with keywords such as IF, THEN, ELSE, WHILE, ENDWHILE, READ and PRINT, and it is indented to show nesting. Its advantage is that it is precise enough to check logic and to translate into any language, yet readable by a non-programmer. Its disadvantage is that it is weak at showing the overall structure of a large system.\n\n**HIPO** stands for Hierarchy plus Input-Process-Output. A HIPO package has two parts. The **hierarchy chart** (also called a structure chart or visual table of contents) shows the modules of the system as boxes in a tree, with the top module at the root and sub-modules below, so the whole decomposition is visible at a glance. For each module in the hierarchy there is an **IPO diagram**, a small table or boxed layout listing the inputs the module receives, the processing it performs, and the outputs it produces. HIPO therefore documents both the structure and the function of each part.\n\nOther common representations include data flow diagrams, which show processes and the data flowing between them, entity-relationship diagrams for data, and flowcharts for detailed logic. A good design document uses several, because each answers a different question.",
+   "workedExample": "Problem: write pseudocode and an IPO summary for a module that computes a student's GPA from course grades.\n\nPseudocode:\nREAD number of courses, N\nSET total points = 0, total units = 0\nSET counter = 1\nWHILE counter <= N\n  READ grade, unit\n  SET point = grade value of grade\n  SET total points = total points + (point x unit)\n  SET total units = total units + unit\n  SET counter = counter + 1\nENDWHILE\nIF total units > 0 THEN\n  SET GPA = total points / total units\n  PRINT GPA\nELSE\n  PRINT \"no courses registered\"\nENDIF\n\nIPO summary: Inputs are the number of courses, and each course's grade and unit value. Processing multiplies each grade point by its unit, sums the products and the units, and divides. Output is the GPA, or an error message.\n\nAnswer: the module is fully specified by the pseudocode plus the IPO summary, and it can be coded in any language.",
+   "keyTerms": [
+    {
+     "term": "Pseudocode",
+     "definition": "A structured-English notation using programming control structures but no specific language syntax, used to express algorithm logic."
+    },
+    {
+     "term": "HIPO diagram",
+     "definition": "A documentation package consisting of a hierarchy chart of modules plus an input-process-output description for each module."
+    },
+    {
+     "term": "Hierarchy chart",
+     "definition": "A tree diagram showing the modules of a system and which module calls which."
+    },
+    {
+     "term": "IPO diagram",
+     "definition": "A description of a single module listing its inputs, the processing it performs and its outputs."
+    },
+    {
+     "term": "Data flow diagram",
+     "definition": "A diagram showing processes, data stores, external entities and the data flows between them."
+    }
+   ]
   },
   {
-   "title": "CASE Tools and Programming Environments",
-   "notes": "**CASE** stands for Computer-Aided Software Engineering: software tools that support some part of the development process.\n\nTypes of CASE tools:\n- **Upper CASE** (front-end): support analysis and design — drawing data-flow and hierarchy diagrams, storing requirements, generating pseudocode skeletons.\n- **Lower CASE** (back-end): support coding, testing and maintenance — code generators, debuggers, test harnesses, documentation generators.\n- **Integrated CASE (I-CASE)**: one environment covering the whole life cycle, often sharing a central repository so a design change flows through to code and documentation.\n\nA **programming environment** is the set of tools a developer works in: editor, compiler or interpreter, debugger, build tool and version control. A simple environment is a text editor plus a command-line compiler; an **IDE** (Integrated Development Environment) bundles these with graphical debugging and project management.\n\nExample: a small Abuja software firm uses a free IDE with an integrated debugger and Git for version control (programming environment), plus a diagramming CASE tool that generates class skeletons from a design (upper CASE).\n\nBenefits: less repetitive work, fewer transcription errors, consistent documentation. Limitation: tools do not replace good design thinking; a CASE diagram of a bad design is still a bad design."
+   "title": "CASE Tools",
+   "explanation": "**Computer-aided software engineering (CASE)** is the application of a set of automated tools and methods to software development so as to produce high-quality, defect-free and maintainable products. CASE tools automate the analysis, design, documentation and code production stages of the development process. The two key ideas behind CASE are that computer assistance should be brought into development and maintenance, and that development should follow an engineering approach.\n\nCASE tools are grouped by the phase they support. **Upper-CASE** tools support the early phases: they let the analyst build and document graphical models of data requirements and business process flows, using standard notations, and the resulting model becomes the blueprint for implementation. **Lower-CASE** tools support the later phase: they generate executable applications or advanced prototypes, typically through an application generator, and they tend to be independent of any particular database management system. **Integrated CASE (I-CASE)** combines both in one package.\n\nMost CASE environments are built around an electronic **project dictionary** (repository), and typically include graphical tools for drawing data flow diagrams, entity-relationship diagrams and structure charts; fourth-generation languages or application generators for prototyping; data dictionary facilities recording data about data and processes; quality control facilities that check specifications and code; code generators; spreadsheet models for cost-benefit analysis; and project management tools to plan, monitor and control the development cycle.\n\nWhen CASE emerged in the mid-1980s, managers hoped it would be a \"silver bullet\" delivering better quality, shorter development time, enforced standards and improved documentation. In practice it has not had that impact: CASE environments are complex, the cost is high both for the software and for analyst training, and many organisations turned instead to packages and object orientation. The lesson is that tools support a good method but cannot replace it.",
+   "workedExample": "Problem: a small software house in Lagos is choosing tools for a new school management system. It wants to draw data flow diagrams and entity-relationship diagrams, keep a central record of data definitions, check that the design is consistent, and generate skeleton code. Which categories of CASE tool does it need, and what should it be warned about?\n\nSolution: diagramming and modelling tools for the analysis and design phase are upper-CASE. The central record of data definitions is a project dictionary or data dictionary facility. The consistency checking is a quality control facility. Code generation is lower-CASE. If all these come in one package, it is integrated CASE.\n\nAnswer: the firm needs upper-CASE modelling tools, a repository, quality control and a code generator, ideally as I-CASE. It should be warned that CASE is expensive to buy and to train staff on, and that it enforces a method rather than substituting for one.",
+   "keyTerms": [
+    {
+     "term": "CASE",
+     "definition": "Computer-aided software engineering: the use of automated tools and methods to support analysis, design, documentation and code generation in software development."
+    },
+    {
+     "term": "Upper-CASE",
+     "definition": "CASE tools that support the analysis and design phases by building and documenting graphical models of the system."
+    },
+    {
+     "term": "Lower-CASE",
+     "definition": "CASE tools that support implementation by generating executable applications, prototypes or code."
+    },
+    {
+     "term": "I-CASE",
+     "definition": "Integrated CASE: a single package combining upper-CASE and lower-CASE tools."
+    },
+    {
+     "term": "Project dictionary",
+     "definition": "A central repository in a CASE environment holding definitions of data, processes and other system details."
+    }
+   ]
+  },
+  {
+   "title": "Programming Environments and Paradigms",
+   "explanation": "A **programming environment** is the collection of software tools in which programs are written, tested and maintained: editor, compiler or interpreter, debugger, build tools, version control, libraries and, often, an integrated development environment that ties them together. A **software framework** is a reusable design for a system or subsystem, and may include support programs, code libraries, a scripting language or other software that helps developers build and glue components together. A framework differs from a plain library in that it calls your code, rather than only being called by it.\n\nA **programming paradigm** is a fundamental style of programming, not dictated by the project management methodology used. Paradigms differ in the concepts used to represent the elements of a program, such as objects, functions, variables and constraints, and in the steps that make up a computation. In **object-oriented** programming a program is a collection of interacting objects; in **functional** programming it is a sequence of stateless function evaluations; in **process-oriented** programming, used for systems with many processors, an application is a set of concurrent processes acting on logically shared data.\n\nA language may support several paradigms: C++ and Object Pascal can be purely procedural, purely object-oriented, or a mixture, and Python, C#, Ruby and Common Lisp are also multi-paradigm, while Smalltalk is designed for object orientation and Haskell for functional programming. Paradigms are known as much for what they forbid as for what they allow: pure functional programming forbids side effects, and structured programming forbids goto. Avoiding such methods can make it easier to prove a program correct or simply to understand its behaviour.\n\nChoosing an environment and paradigm is a design decision. A team building a banking back office may choose an object-oriented language with a framework that supplies database access and security, while a team writing a small data-processing script may stay procedural.",
+   "workedExample": "Problem: a team must build a system that manages patient records in a hospital, with many interacting entities (patients, doctors, appointments, bills) and a need for later extension. Recommend a paradigm and justify it, and say what the programming environment must provide.\n\nSolution: the entities and their relationships map naturally onto objects with data and behaviour, so object-oriented programming gives a closer model of the problem and makes extension by adding or subclassing objects easier. Functional style could be used for the reporting computations, so a multi-paradigm language is suitable.\n\nAnswer: recommend object-oriented design in a multi-paradigm language, with an environment providing an editor, compiler, debugger, version control and a framework for database access and user interface, so the team reuses proven components instead of writing them.",
+   "keyTerms": [
+    {
+     "term": "Programming environment",
+     "definition": "The set of tools, such as editor, compiler, debugger, build tools and libraries, in which software is written and tested."
+    },
+    {
+     "term": "Programming paradigm",
+     "definition": "A fundamental style of programming defined by the concepts and abstractions used to represent program elements and computation steps."
+    },
+    {
+     "term": "Software framework",
+     "definition": "A reusable design for a system or subsystem, often supplied as libraries, support programs or a scripting language that developers build upon."
+    },
+    {
+     "term": "Object-oriented programming",
+     "definition": "A paradigm in which a program is organised as a collection of interacting objects that combine data and behaviour."
+    },
+    {
+     "term": "Functional programming",
+     "definition": "A paradigm in which a program is a sequence of stateless function evaluations, forbidding side effects in its pure form."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In top-down design, what happens to the overall problem?",
+   "q": "In top-down design, what happens at each successive level?",
    "options": [
-    "It is repeatedly divided into smaller sub-problems until each is simple enough to implement",
-    "It is converted directly into machine code",
-    "It is handed to the user to decompose",
-    "It is coded first, then broken into functions later"
+    "A sub-problem is refined into smaller, more detailed sub-problems",
+    "The design is converted directly into machine code",
+    "Lowest-level modules are coded first and assembled upward",
+    "The whole system is rewritten from scratch"
    ],
    "answer": 0,
-   "why": "Top-down design, or stepwise refinement, starts from the whole task and refines it into smaller pieces until each can be solved directly."
+   "why": "Top-down design starts from the overall goal and repeatedly decomposes it, adding detail at each level until the pieces are simple enough to implement."
   },
   {
-   "q": "A module that reads a file, calculates tax and prints a report is best described as having:",
+   "q": "A module that computes a student's GPA from a list of grades and does nothing else is best described as having:",
    "options": [
-    "Low cohesion",
-    "Low coupling",
-    "High coupling",
-    "High cohesion"
+    "High cohesion and high coupling",
+    "High cohesion and low coupling",
+    "Low cohesion and low coupling",
+    "Low cohesion and high coupling"
+   ],
+   "answer": 1,
+   "why": "It performs one clearly defined task, which is high cohesion, and it depends on other modules only through passed data, which is low coupling."
+  },
+  {
+   "q": "Which pair correctly matches a CASE category to the phase it supports?",
+   "options": [
+    "Upper-CASE supports analysis and design modelling; lower-CASE supports application generation",
+    "Lower-CASE supports data flow diagrams; upper-CASE supports prototyping",
+    "I-CASE supports only project management; upper-CASE supports only testing",
+    "Upper-CASE supports code generation; lower-CASE supports analysis"
    ],
    "answer": 0,
-   "why": "Cohesion measures how strongly the parts of one module belong together; bundling three unrelated jobs into one module gives low cohesion."
+   "why": "Upper-CASE tools build and document analysis and design models, while lower-CASE tools generate executable applications or prototypes, and I-CASE combines both."
   },
   {
    "q": "Which of these is a managerial rather than a technical software development problem?",
    "options": [
-    "Unrealistic schedules set without proper estimation",
-    "Many defects found late in testing",
-    "Tightly coupled code that is hard to test",
-    "Unclear requirements"
+    "Requirements were never documented and signed off",
+    "The design is not modular",
+    "There is no formal change control procedure for new requests",
+    "Testing was skipped before release"
    ],
-   "answer": 0,
-   "why": "Schedules, budgets, staffing and planning concern people and resources, which are managerial issues; the others concern the product itself."
+   "answer": 2,
+   "why": "Change control is a matter of organising and controlling the work, which is managerial; the others concern the product and its engineering."
   },
   {
-   "q": "What does the IPO part of a HIPO diagram record for a module?",
+   "q": "What does the IPO part of a HIPO diagram record for a single module?",
    "options": [
-    "Its cost, schedule and staffing",
     "Its inputs, the processing it performs and its outputs",
-    "Its compiler, linker and debugger",
-    "Its author, version and date"
-   ],
-   "answer": 1,
-   "why": "HIPO stands for Hierarchy plus Input-Process-Output, and each IPO diagram lists a module's inputs, processing and outputs."
-  },
-  {
-   "q": "A team writes structured English with IF...THEN...ELSE and indentation to describe logic before coding. This representation is:",
-   "options": [
-    "Machine code",
-    "Pseudocode",
-    "An IPO diagram",
-    "A hierarchy chart"
-   ],
-   "answer": 1,
-   "why": "Pseudocode uses programming-like keywords and indentation in plain structured English, without the strict syntax of a real language."
-  },
-  {
-   "q": "A tool that draws design diagrams and generates code skeletons from them is best classified as:",
-   "options": [
-    "An upper CASE tool",
-    "A lower CASE tool",
-    "A debugger",
-    "A compiler"
+    "Its hierarchy level and the name of its programmer",
+    "Its test cases and defect count",
+    "Its source code listing and compiled size"
    ],
    "answer": 0,
-   "why": "Upper CASE tools support analysis and design, including diagramming and generating design or code skeletons; lower CASE tools support coding, testing and maintenance."
+   "why": "HIPO combines a hierarchy chart with an input-process-output description of each module."
+  },
+  {
+   "q": "Which statement about pseudocode is correct?",
+   "options": [
+    "It can only represent sequence, never selection or iteration",
+    "It must follow the syntax of one specific programming language",
+    "It replaces the need for any design documentation",
+    "It uses programming control structures but no specific language syntax"
+   ],
+   "answer": 3,
+   "why": "Pseudocode borrows control structures such as IF and WHILE but stays independent of any language's exact syntax, so it can be translated into any language."
+  },
+  {
+   "q": "A CASE environment's central repository of data definitions and process details is called a:",
+   "options": [
+    "Code generator",
+    "Structure chart",
+    "Fourth-generation language",
+    "Project dictionary"
+   ],
+   "answer": 3,
+   "why": "The project or data dictionary is the repository that records data about data, processes and other system details."
+  },
+  {
+   "q": "A language in which a program can be written purely procedurally or with objects, or a mixture, is said to be:",
+   "options": [
+    "Strictly functional",
+    "Multi-paradigm",
+    "Paradigm-free",
+    "Single-paradigm"
+   ],
+   "answer": 1,
+   "why": "Languages such as C++, Object Pascal, Python and C# support more than one paradigm, so designers choose which elements to use."
+  },
+  {
+   "q": "Why did CASE tools fail to become the expected \"silver bullet\"?",
+   "options": [
+    "They forced every project to use object orientation",
+    "They could not draw any diagrams",
+    "They were complex and expensive to implement and train staff on",
+    "They made documentation worse than manual methods"
+   ],
+   "answer": 2,
+   "why": "CASE environments proved complex and costly in both software and analyst training, and many organisations turned to packages and object orientation instead."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between cohesion and coupling, and state the goal for each in a good modular design.",
+   "modelAnswer": "Cohesion is the degree to which the internal parts of a module belong together in performing one task, and it should be high, so each module does one clearly defined job. Coupling is the degree of dependence between modules, and it should be low, so a change in one module does not force changes in others. A good design therefore aims for high cohesion and low coupling, passing data through defined interfaces rather than sharing global variables.",
+   "why": "The marker looks for both definitions, the direction of each goal (high cohesion, low coupling), and a brief statement of why it matters for maintenance and testing."
+  },
+  {
+   "q": "Describe what an upper-CASE tool does and how it differs from a lower-CASE tool.",
+   "modelAnswer": "An upper-CASE tool supports the analysis and design phases, giving the analyst computerised tools to document requirements and build graphical models of data requirements and business process flows, which then act as a blueprint for implementation. A lower-CASE tool supports the implementation phase, generating executable applications or advanced prototypes, typically through an application generator. Integrated CASE combines both in one package.",
+   "why": "The marker wants the phase each category supports, the kind of output each produces, and the correct use of the term integrated CASE."
+  }
+ ],
+ "examTips": [
+  "Learn the vocabulary precisely: cohesion, coupling, upper-CASE, lower-CASE, I-CASE, HIPO, IPO, paradigm. Many marks are lost to loose use of these terms, so be ready to define each in one sentence.",
+  "When asked to compare or classify, use a two-column structure in your answer: state the criterion first, then apply it to each item. For example, for cohesion versus coupling, state what each measures before giving the goal for each.",
+  "For design questions, always produce the artefact rather than describing it: draw the hierarchy chart, write the pseudocode with indentation and END keywords, or lay out the IPO inputs, processing and outputs. A described diagram rarely earns full marks.",
+  "Separate technical from managerial problems explicitly in any question about software development problems, and pair every problem you list with a concrete remedy; unpaired problem lists lose marks.",
+  "Remember the limits of tools: CASE supports a method but does not replace it, and note the reasons it fell short of expectations (complexity, cost of software and training). Questions on tools often test judgement, not just definitions."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen): 6: Ethics and Software Development",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)/06%3A_Ethics_and_Software_Development",
+   "kind": "chapter",
+   "by": "LibreTexts",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Introduction to Software Engineering: Process: Methodology",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Process/Methodology",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Software Engineering: Crash Course Computer Science #16",
+   "url": "https://www.youtube.com/watch?v=O753uuutqH8",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "Model Driven Software Engineering - Computerphile",
+   "url": "https://www.youtube.com/watch?v=3aoLV5i1feo",
+   "kind": "video",
+   "by": "Computerphile"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen) (LibreTexts)",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Introduction to Software Engineering (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

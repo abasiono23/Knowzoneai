@@ -2,99 +2,328 @@
  "code": "DAM461",
  "school": "noun-ng",
  "title": "Statistical Database System",
- "summary": "This course introduces the design, architecture and use of statistical database systems, which store and analyse numerical data for summarisation, inference and decision-making. It covers database fundamentals, entity-relationship modelling, statistical analysis, data mining with decision trees, and security concerns, with applications such as airport statistical data management. The course matters because organisations in Nigeria and across Africa increasingly rely on structured statistical data to plan services, detect patterns and support evidence-based decisions.",
- "keyTopics": [
+ "summary": "DAM461 introduces the design, architecture and use of statistical database systems: how data is modelled, stored, queried and protected, and how statistical analysis, data mining and decision trees turn stored data into information for decision-making. It matters because organisations such as airports, census offices and research bodies depend on well-designed databases to hold large volumes of data securely while still allowing statistical summaries and predictions to be produced.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database Fundamentals and Architecture",
-   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is software that lets users define, store, retrieve and control that data. A **database system** combines the database, the DBMS and the application programs. Users include **naive users** (end users running predefined queries), **application programmers**, **database administrators (DBAs)** who manage schema, security and backups, and **sophisticated users** who write complex queries.\n\nThe **three-schema architecture** separates the **internal schema** (physical storage), the **conceptual schema** (logical structure of the whole database) and the **external schemas** (views for particular user groups). **Logical data independence** means changing the conceptual schema without changing external views; **physical data independence** means changing storage without changing the conceptual schema.\n\nExample: a Nigerian airport authority could keep one conceptual schema for flight records while customs officers see only passenger views and operations staff see only runway-scheduling views. This separation protects data and simplifies change."
+   "title": "Database Fundamentals and Users",
+   "explanation": "A **database** is a collection of related data stored in a manner that allows it to be retrieved as needed; in a relational database it is a collection of related tables. Data by itself is raw and contextless, but once it is organised, processed and given context it becomes **information**, and organised information applied to decisions approaches knowledge. A **database management system (DBMS)** is the software used to create, maintain and access databases, and it is the DBMS that makes a database more than a mere file.\n\nThe main advantages of using a DBMS are: control of **redundancy** (the same fact is stored once, not in many files), maintenance of **data integrity** (constraints keep stored data accurate), restriction of access, sharing of data across many applications, and backup and recovery after failure. A **data dictionary** holds the data definitions, and **data validation** ensures that what is entered matches those definitions.\n\nDatabase users fall into recognisable groups. **End users** are the people who use the data to do their work; **application programmers** write the programs that access it; the **database administrator (DBA)** designs, tunes, secures and backs up the database; and **system analysts** translate organisational needs into data requirements. Databases may be **single-user** (on one computer, one person at a time) or **multiuser** (accessed over a network, with locking so that concurrent changes do not conflict). They may also be **centralized** (all data on one computer), **distributed** (data on several networked computers) or **client-server** (database on a server, accessed by client devices).\n\nA concrete example: a Nigerian university registry keeps student records in one database shared by the exams office, the bursary and the departments. Because the record is stored once, a change of address entered by one office is seen by all, redundancy is controlled and integrity rules (for example, a matriculation number must be unique) protect accuracy.",
+   "workedExample": "A registry currently keeps three separate files: one for student bio-data, one for course registration and one for results. A student's name is typed into all three, and the files disagree for 40 students after a name change.\n\nStep 1: Identify the redundancy — the student name is stored three times.\nStep 2: Apply the DBMS principle of storing each fact once: create one student table keyed by matriculation number, and let the registration and result tables refer to that key.\nStep 3: Add an integrity constraint making the matriculation number unique and requiring every result row to reference an existing student.\nStep 4: Give the bursary read-only access to bio-data but no rights to change results.\n\nAnswer: the name is now stored once, so the disagreement disappears, integrity is enforced by the DBMS and access is restricted by user role.",
+   "keyTerms": [
+    {
+     "term": "Database",
+     "definition": "A collection of related data stored so that information can be retrieved as needed, typically as a set of related tables."
+    },
+    {
+     "term": "DBMS",
+     "definition": "Software used to create, maintain and access a database, controlling redundancy, integrity, access, sharing and recovery."
+    },
+    {
+     "term": "Data dictionary",
+     "definition": "The repository of all data definitions in a database, i.e. metadata about the data."
+    },
+    {
+     "term": "Data integrity",
+     "definition": "The accuracy and consistency of the data stored in a database, usually enforced by constraints."
+    },
+    {
+     "term": "Database administrator",
+     "definition": "The user responsible for designing, securing, tuning and backing up the database."
+    }
+   ]
+  },
+  {
+   "title": "Database System Architecture",
+   "explanation": "Database system architecture describes how the parts of a database environment are arranged and how users see the data. The classical description is the **three-level architecture**. The **internal (physical) level** describes how data is actually stored — files, pages, indexes and storage addresses. The **conceptual level** describes the whole logical structure of the database: which entities, attributes and relationships exist, independent of any program. The **external level** consists of the many user views, each showing only the part of the database a particular group needs. The value of the three levels is **data independence**: changing the physical storage should not force changes to programs, and changing one user's view should not disturb others.\n\nStorage organisation matters at the internal level. **Direct organisation** uses a hashing algorithm — a mathematical formula that computes the exact storage location of a record from its key. **Indexed organisation** keeps a small **index** table containing a primary key and the location of the record belonging to that key, so the record can be found without scanning the whole file. A **collision** occurs when two or more records are assigned the same storage address, and hashing schemes must resolve it.\n\nArchitecturally, systems may be **centralized** (all data on a single computer), **distributed** (data spread over several networked computers, which improves local access but complicates consistency) or **client-server** (a database server serves many client devices). **Middleware** is software that connects two otherwise separate systems, for example linking a client application to a database server. Modern variants include **in-memory databases**, which keep all data in memory instead of on a hard drive for speed, and **hybrid XML/relational databases**, which store both relational and XML data.\n\nExample: a Nigerian bank with branches in Lagos, Kano and Enugu may keep a central customer database on a server (client-server), with local branch systems caching frequently used records. The conceptual schema is shared; each branch sees its own external view; the physical placement of records is hidden from the teller's application.",
+   "workedExample": "A file uses a hashing algorithm on a 3-digit key with 10 storage addresses: address = key mod 10. Records with keys 245, 318 and 255 must be stored.\n\nStep 1: Compute 245 mod 10 = 5, so record 245 goes to address 5.\nStep 2: Compute 318 mod 10 = 8, so record 318 goes to address 8.\nStep 3: Compute 255 mod 10 = 5, but address 5 is already occupied by 245.\nStep 4: A collision has occurred; a resolution method such as placing the record in the next free address (6) must be applied.\n\nAnswer: records 245 and 318 store directly at addresses 5 and 8; record 255 collides at address 5 and must be placed elsewhere by the collision-resolution rule.",
+   "keyTerms": [
+    {
+     "term": "Three-level architecture",
+     "definition": "The division of a database description into internal (storage), conceptual (whole logical structure) and external (user view) levels."
+    },
+    {
+     "term": "Data independence",
+     "definition": "The property that changes at one level of the architecture do not require changes at another, especially physical changes not affecting programs."
+    },
+    {
+     "term": "Hashing",
+     "definition": "A method of direct organisation in which a mathematical formula computes the storage address of a record from its key."
+    },
+    {
+     "term": "Index",
+     "definition": "A small table containing a primary key and the location of the record belonging to that key, used to locate records quickly."
+    },
+    {
+     "term": "Collision",
+     "definition": "An incident in which two or more records are assigned the same storage address."
+    },
+    {
+     "term": "Middleware",
+     "definition": "Software used to connect two systems, such as a client application and a database server."
+    }
+   ]
   },
   {
    "title": "Entity-Relationship Data Modelling",
-   "notes": "The **entity-relationship (ER) model** describes data as **entities** (things with independent existence, such as Passenger or Flight), **attributes** (properties such as surname or departure time) and **relationships** (associations such as a Passenger boarding a Flight). Each entity type has a **key** attribute that uniquely identifies instances. Relationships have **cardinality** (one-to-one, one-to-many, many-to-many) and **participation** (total or partial).\n\nIn an ER diagram, rectangles are entity types, ellipses are attributes, diamonds are relationships, and lines connect them. **Weak entities** depend on an owner entity and use a partial key plus the owner's key. **Generalisation** groups similar entity types into a superclass; **specialisation** splits a superclass into subclasses.\n\nExample: in a SMART airport statistical system, Airport and Runway form a one-to-many relationship, while Passenger and Flight form a many-to-many relationship resolved later into a boarding table. A well-drawn ER model reduces redundancy before tables are created."
+   "explanation": "The **entity-relationship (ER) model** is a way of describing the data requirements of an organisation before any tables are built. An **entity** is something — a person, object or event — that is important to the business and typically becomes a table. An **attribute** is a characteristic of an entity, such as a student's name or date of birth, and becomes a column (field) in the table. A **relationship** is an association between entities, for example a student registers for a course.\n\nRelationships have **cardinality**: one-to-one (one staff member heads one department), one-to-many (one department has many staff), and many-to-many (many students take many courses). A many-to-many relationship cannot be stored directly in relational tables; it is resolved by introducing a linking table, such as an enrolment table holding the student key and the course key together. Relationships also have **participation**: an entity may be fully or partially involved.\n\nDrawing the model: Step 1: list the entities from the requirements. Step 2: list the attributes of each entity and choose a **primary key** that uniquely identifies each instance. Step 3: draw the relationships and mark their cardinality. Step 4: resolve many-to-many relationships with linking tables. Step 5: check the model against the requirements and remove redundancy, so that each fact is stored once. The ER diagram is then converted to relational tables: each entity becomes a table, each attribute a column, and each one-to-many relationship is represented by placing the key of the \"one\" side as a foreign key in the \"many\" side.\n\nExample: for a Nigerian airport statistical system, entities might be Flight, Aircraft, Route and Passenger. Flight has attributes flight number (primary key), date and departure time. Route has route code and destination. The relationship \"Flight uses Route\" is many-to-one, so route code becomes a foreign key in the Flight table, allowing statistics such as flights per route to be computed later.",
+   "workedExample": "A clinic in Ibadan records patients, doctors and appointments. A patient may see many doctors over time, and a doctor sees many patients; each appointment involves exactly one patient and one doctor and has a date and time.\n\nStep 1: Entities are Patient, Doctor and Appointment.\nStep 2: Patient key = patient ID; Doctor key = doctor ID; Appointment key = appointment number.\nStep 3: Patient–Appointment is one-to-many (one patient, many appointments); Doctor–Appointment is one-to-many.\nStep 4: The many-to-many Patient–Doctor association is resolved through the Appointment linking table, which carries patient ID and doctor ID as foreign keys plus date and time.\n\nAnswer: three tables — Patient, Doctor and Appointment — with the appointment table linking the other two and holding the date and time attributes.",
+   "keyTerms": [
+    {
+     "term": "Entity",
+     "definition": "Something such as a person, object or event that is important to a business and typically becomes a table."
+    },
+    {
+     "term": "Attribute",
+     "definition": "A characteristic of an entity, becoming a column or field in the resulting table."
+    },
+    {
+     "term": "Primary key",
+     "definition": "An attribute or set of attributes that uniquely identifies each instance of an entity."
+    },
+    {
+     "term": "Cardinality",
+     "definition": "The number of instances of one entity that can be associated with instances of another, e.g. one-to-many."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute in one table that refers to the primary key of another table, representing a relationship."
+    }
+   ]
   },
   {
-   "title": "Statistical Database Concepts and Analysis",
-   "notes": "A **statistical database** is a database designed to answer statistical queries such as counts, sums, averages and variances over groups of records, while protecting individual records. **Microdata** are individual records; **macrodata** or summary tables are aggregates. **Metadata** describe the data, for example units, definitions and collection methods.\n\nCore analysis measures include the **mean** (sum of values divided by count), the **median** (middle value when ordered), the **mode** (most frequent value), **variance** and **standard deviation**. A **frequency distribution** counts how often values occur, and **cross-tabulation** compares two categorical variables. **Sampling** selects a subset to estimate population characteristics; a **simple random sample** gives every unit an equal chance.\n\nExample: an airport authority may store monthly passenger counts per route as microdata, then publish average daily passengers per route as a summary table. Analysts use the mean and standard deviation to compare routes and flag unusual months."
+   "title": "Statistical Database Concepts and Statistical Data Analysis",
+   "explanation": "A **statistical database** is a database whose main purpose is to support statistical queries — counts, sums, averages, percentages and other summaries — over large populations of records, rather than to retrieve individual records. The distinction matters because statistical queries are usually about aggregates, and the answers must be produced without revealing the private details of any individual record.\n\nData comes in two broad kinds. **Quantitative data** is numeric, the result of a measurement, count or mathematical calculation, such as the number of passengers passing through an airport in a month. **Qualitative data** consists of words, descriptions and narratives, such as the category of an aircraft or a passenger's stated purpose of travel; a number used merely as a label (a flight number, for instance) is qualitative because it is descriptive, not measured. Each kind has advantages and disadvantages: qualitative data gives a nuanced, rich understanding but may come from small populations and its analysis can be subjective; quantitative data is clear, accurate if properly analysed and easy to present in graphs, but collection may involve complex sampling and some statistical expertise.\n\n**Statistical data analysis** is the process of turning raw records into information. It typically involves: Step 1: cleaning and validating the data (checking it matches the data definitions). Step 2: describing it with summary measures — totals, means, medians, percentages and frequency distributions. Step 3: examining trends and patterns over time or across groups. Step 4: drawing inferences or testing hypotheses where the data are a sample. Step 5: presenting the results in tables and charts so that decision-makers can act.\n\nExample: an airport authority holds a statistical database of every flight movement. A statistical query might ask for the average daily passenger count per route in December. The answer is an aggregate over thousands of records; the system should not disclose any single passenger's record while answering it.",
+   "workedExample": "An airport records daily passenger counts for one route over five days: 120, 150, 130, 160, 140.\n\nStep 1: Total = 120 + 150 + 130 + 160 + 140 = 700.\nStep 2: Mean = 700 / 5 = 140 passengers per day.\nStep 3: Arrange in order (120, 130, 140, 150, 160); the median is the middle value, 140.\nStep 4: The range is 160 − 120 = 40, showing the spread between the quietest and busiest days.\n\nAnswer: mean 140, median 140, range 40. The mean and median agree, suggesting a fairly balanced pattern with no extreme day distorting the average, so the authority can plan capacity around about 140 passengers daily with a margin of 40.",
+   "keyTerms": [
+    {
+     "term": "Statistical database",
+     "definition": "A database designed mainly to answer aggregate statistical queries over large populations of records rather than to retrieve individual records."
+    },
+    {
+     "term": "Quantitative data",
+     "definition": "Numeric data that is the result of a measurement, count or mathematical calculation."
+    },
+    {
+     "term": "Qualitative data",
+     "definition": "Data consisting of words, descriptions and narratives, including numbers used as descriptive labels."
+    },
+    {
+     "term": "Aggregate query",
+     "definition": "A query that returns a summary such as a count, sum, mean or percentage over many records."
+    },
+    {
+     "term": "Data validation",
+     "definition": "The process of ensuring that data entered into a database matches its data definition."
+    }
+   ]
   },
   {
    "title": "Data Mining and Decision Trees",
-   "notes": "**Data mining** is the process of discovering patterns in large data sets using methods from statistics and machine learning. Common tasks are **classification** (predicting a category), **regression** (predicting a number), **clustering** (grouping similar records) and **association rule mining** (finding co-occurring items).\n\nA **decision tree** is a classifier built by repeatedly splitting data on the attribute that best separates the classes. Each internal node tests an attribute, each branch is an outcome, and each leaf gives a class label. Splitting criteria include **information gain** (reduction in entropy) and the **Gini index**. **Entropy** measures impurity: for a two-class set with proportion p, entropy = -p log2(p) - (1-p) log2(1-p). A tree that is too deep **overfits**; **pruning** removes unreliable branches.\n\nExample: an airport could build a decision tree predicting whether a flight will be delayed using attributes such as departure hour, route and season. The tree's rules, such as high departure hour leading to delay, are easy for managers to read."
+   "explanation": "**Data mining** is the process of searching large stored datasets for previously unknown patterns, associations and rules that can support decisions. It goes beyond ordinary statistical reporting: reporting tells you what happened (last month's average delay), while mining tries to find structure that predicts or explains (which combinations of conditions are associated with long delays). Typical mining tasks include classification (assigning records to known classes), clustering (grouping similar records), association rule discovery (finding items that occur together) and prediction.\n\nA **decision tree** is one of the most widely used classification methods because it is easy to read. It is a tree structure in which each internal node tests an attribute, each branch represents an outcome of that test, and each leaf assigns a class or a predicted value. To build one: Step 1: choose the attribute that best separates the classes in the training data. Step 2: split the data on that attribute. Step 3: repeat on each resulting subset until the subsets are pure enough or a stopping rule applies. Step 4: prune branches that add little predictive value to avoid over-fitting. To use the tree, you take a new record and follow the tests from the root down to a leaf.\n\nThe quality of a decision tree depends on the training data: if the data are biased or incomplete, the tree will encode those weaknesses. This is why data cleaning and validation come before mining, and why a tree should be tested on data it was not built from.\n\nExample: an airport statistical system might mine records of flight movements to build a tree predicting whether a flight will be delayed by more than 30 minutes. The root test might be on weather category, the next on time of day, and the leaves might say \"expect delay\" or \"expect on time\". Operations staff can then use the tree as a simple rule of thumb when scheduling.",
+   "workedExample": "A small training set of six flights records two attributes — weather (Clear/Rainy) and time (Morning/Evening) — and whether the flight was Delayed or On time. Clear mornings: On time, On time. Clear evenings: On time. Rainy mornings: Delayed, Delayed. Rainy evenings: Delayed.\n\nStep 1: Test weather first. Clear gives 3 On time and 0 Delayed; Rainy gives 0 On time and 3 Delayed. This split is perfectly pure.\nStep 2: Because each branch is already pure, no further tests are needed and the tree stops.\nStep 3: Read the tree: if weather is Clear, predict On time; if Rainy, predict Delayed.\n\nAnswer: a one-level decision tree on weather classifies all six training flights correctly. A new rainy flight is predicted Delayed; a new clear flight is predicted On time.",
+   "keyTerms": [
+    {
+     "term": "Data mining",
+     "definition": "The search of large stored datasets for previously unknown patterns, associations and rules that support decisions."
+    },
+    {
+     "term": "Decision tree",
+     "definition": "A tree-structured classifier in which internal nodes test attributes, branches are test outcomes and leaves give classes or predictions."
+    },
+    {
+     "term": "Classification",
+     "definition": "A data mining task that assigns records to one of a set of known classes."
+    },
+    {
+     "term": "Over-fitting",
+     "definition": "When a model captures noise specific to the training data and so predicts new data poorly; pruning helps avoid it."
+    },
+    {
+     "term": "Training data",
+     "definition": "The set of records used to build a model such as a decision tree."
+    }
+   ]
   },
   {
-   "title": "Security and Applications of Statistical Databases",
-   "notes": "Statistical databases must release aggregates without revealing individual records. **Inference** is the danger that a user deduces confidential microdata from published statistics. **Small-count suppression** hides cells with very few records, and **cell suppression** hides secondary cells that could be used to reconstruct a hidden one. **Query restriction** limits the size or overlap of query sets, and **noise addition** perturbs results slightly.\n\nGeneral database security includes **authentication** (verifying identity), **authorisation** (granting privileges), **access control**, **views** that hide sensitive columns, and **encryption** of stored or transmitted data. **Audit trails** record who accessed what.\n\nApplications include national statistics offices, health reporting and transport management. A **SMART airport statistical data management system** collects operational data such as passenger traffic, aircraft movements and cargo tonnage, then produces summary reports for planning. Example: an airport authority can publish monthly passenger totals per terminal while suppressing cells with fewer than a set number of passengers so that no individual flight can be identified."
+   "title": "Computer Security in Statistical Databases and Applications",
+   "explanation": "**Data security** means protecting the data in a database against destruction and misuse; **data privacy** means protecting the privacy of the individuals whose data are held. In a statistical database these two concerns meet: the system must release accurate aggregates while preventing anyone from deducing the details of a single record. If a user can query a total for a group of one, or subtract two overlapping totals, the individual's value is exposed. This is the **inference problem**, and it is the central security issue of statistical databases.\n\nStandard defences include: setting a minimum query-set size so that no aggregate is released for fewer than a stated number of records; suppressing or rounding small cells in published tables; restricting the number of overlapping queries a user may run; and controlling access by user role so that only authorised analysts can query sensitive tables. Ordinary database security measures still apply alongside these: authentication of users, authorisation by role, encryption of stored and transmitted data, audit trails of who queried what, and regular backups so that data can be recovered after loss.\n\n**Applications** of statistical database systems are widespread. Government statistical offices hold census and survey data; health ministries hold aggregated hospital records; universities hold enrolment and results statistics; and transport bodies hold movement data. The outline's example is the **SMART Airport Statistical Data Management System (SMART STAT)**, a system for managing airport statistical data — flight movements, passenger and cargo volumes — so that aggregates can be produced for planning and reporting. SPEA SMART refers to statistical processing and evaluation applications of this kind.\n\nExample: an airport statistical system allows queries such as \"total passengers on route X in December\". If a user asks for the total on a route flown once with one passenger, releasing it would reveal that passenger's record. A minimum query-set size rule blocks the answer, protecting privacy while leaving genuine statistical queries unaffected.",
+   "workedExample": "A statistical database holds salaries and permits totals for groups of at least five employees. A user knows the total salary of a department of six employees is 1,800,000 naira, and learns that one employee in it earns 400,000 naira.\n\nStep 1: The user subtracts: 1,800,000 − 400,000 = 1,400,000 for the remaining five.\nStep 2: The remaining group has exactly five members, so the minimum-size rule permits the total to be released.\nStep 3: The user has therefore deduced an aggregate for a permitted group, but combined with outside knowledge could narrow further.\nStep 4: The defence is to track overlapping queries and refuse a second query whose result, combined with earlier answers, isolates an individual.\n\nAnswer: the minimum-size rule alone is insufficient; query auditing or suppression is needed to stop inference by subtraction.",
+   "keyTerms": [
+    {
+     "term": "Data security",
+     "definition": "Protecting the data in a database against destruction and misuse."
+    },
+    {
+     "term": "Data privacy",
+     "definition": "Protecting the privacy of the individuals whose data are stored in a database."
+    },
+    {
+     "term": "Inference problem",
+     "definition": "The risk that a user deduces individual values by combining released statistical results."
+    },
+    {
+     "term": "Minimum query-set size",
+     "definition": "A rule that refuses to release an aggregate computed over fewer than a stated number of records."
+    },
+    {
+     "term": "SMART STAT",
+     "definition": "A statistical data management system for airport statistical data, covering movements, passengers and cargo for planning and reporting."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which schema level describes the logical structure of the entire database?",
+   "q": "Which of the following is the best definition of a database?",
    "options": [
-    "Internal schema",
-    "Conceptual schema",
-    "Physical schema",
-    "External schema"
-   ],
-   "answer": 1,
-   "why": "The conceptual schema defines the overall logical structure, while internal and physical levels concern storage and external schemas are user views."
-  },
-  {
-   "q": "In an ER model, a many-to-many relationship between Passenger and Flight is best resolved at the table level by:",
-   "options": [
-    "Merging both entities into one table",
-    "Creating a separate associative table",
-    "Adding a foreign key to Passenger only",
-    "Adding a foreign key to Flight only"
-   ],
-   "answer": 1,
-   "why": "A many-to-many relationship needs a linking table holding keys from both entities, since neither single table can store multiple matches without redundancy."
-  },
-  {
-   "q": "A statistical database publishes average waiting time per queue. Which measure of spread should accompany the mean to show variability?",
-   "options": [
-    "Mode",
-    "Median",
-    "Frequency count",
-    "Standard deviation"
-   ],
-   "answer": 3,
-   "why": "Standard deviation quantifies how spread out values are around the mean, whereas mode, median and frequency count do not measure dispersion in that way."
-  },
-  {
-   "q": "In a decision tree, information gain is used to:",
-   "options": [
-    "Choose the attribute that best splits the data",
-    "Prune leaves after training",
-    "Encrypt the training records",
-    "Count the number of leaves"
+    "A collection of related data stored so that information can be retrieved as needed",
+    "A program that draws charts from numbers",
+    "A network of computers sharing a printer",
+    "A single file of unorganised text"
    ],
    "answer": 0,
-   "why": "Information gain measures the reduction in entropy from a split, so the attribute with the highest gain is selected for the node."
+   "why": "A database is defined by being an organised collection of related data that supports retrieval, not by the software that draws charts or by hardware."
   },
   {
-   "q": "Suppressing a published table cell that contains only two records is mainly intended to:",
+   "q": "A DBMS controls redundancy mainly by:",
    "options": [
-    "Improve data compression",
-    "Reduce storage cost",
-    "Prevent inference of individual records",
-    "Speed up query processing"
+    "Preventing users from querying the data",
+    "Deleting all backup copies",
+    "Storing the same fact in several files for safety",
+    "Compiling information in one place so each fact is stored once"
    ],
-   "answer": 2,
-   "why": "Very small counts can let a user deduce details about specific individuals, so suppression protects confidentiality rather than performance or storage."
+   "answer": 3,
+   "why": "Redundancy is reduced when related facts are held together in one place rather than duplicated across separate files."
   },
   {
-   "q": "A SMART airport system stores daily passenger counts per flight and publishes monthly terminal totals. The daily per-flight counts are an example of:",
+   "q": "In the three-level architecture, the level that describes how data is physically stored is the:",
    "options": [
-    "Metadata",
-    "Encrypted data",
-    "Microdata",
-    "Macrodata"
+    "External level",
+    "Conceptual level",
+    "Presentation level",
+    "Internal level"
+   ],
+   "answer": 3,
+   "why": "The internal or physical level describes storage structures such as files, pages and indexes; the conceptual and external levels are logical."
+  },
+  {
+   "q": "A record keyed 347 is hashed with address = key mod 10. Its storage address is:",
+   "options": [
+    "4",
+    "3",
+    "7",
+    "10"
    ],
    "answer": 2,
-   "why": "Microdata are individual-level records, while the published monthly terminal totals are aggregates; metadata would describe the data rather than contain the counts."
+   "why": "347 divided by 10 leaves a remainder of 7, and the hashing formula uses that remainder as the address."
+  },
+  {
+   "q": "In an ER model, a many-to-many relationship between students and courses is best resolved by:",
+   "options": [
+    "Storing both keys in a single column of one table",
+    "Ignoring one of the entities",
+    "Adding a linking table holding both keys",
+    "Making one key a leaf of a decision tree"
+   ],
+   "answer": 2,
+   "why": "Relational tables cannot hold many-to-many links directly, so an intermediate table carrying both keys represents each pairing."
+  },
+  {
+   "q": "Which statement about qualitative data is correct?",
+   "options": [
+    "It can never be presented in any chart",
+    "It cannot be collected from small populations",
+    "It can give a nuanced understanding but its analysis may be subjective",
+    "It is always the result of a measurement"
+   ],
+   "answer": 2,
+   "why": "Qualitative data is descriptive and rich, but analysis can be time-consuming and subject to evaluator bias."
+  },
+  {
+   "q": "In a decision tree, the leaf nodes represent:",
+   "options": [
+    "Branches of the tree",
+    "Attribute tests",
+    "The training data",
+    "Class assignments or predictions"
+   ],
+   "answer": 3,
+   "why": "Internal nodes test attributes and branches are outcomes; leaves give the final class or predicted value."
+  },
+  {
+   "q": "An airport statistical system reports average daily passenger counts per route. This is best described as:",
+   "options": [
+    "A data definition",
+    "An aggregate statistical query",
+    "A record-retrieval query for one passenger",
+    "A decision tree"
+   ],
+   "answer": 1,
+   "why": "The result summarises many records into a statistic, which is the defining purpose of a statistical database query."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain two advantages of using a DBMS rather than separate files for an organisation's records.",
+   "modelAnswer": "A DBMS controls redundancy by holding related facts in one place, so the same name or number is not typed into several files that can drift out of agreement. It also maintains data integrity through constraints, for example requiring a unique matriculation number, so invalid data is rejected at entry. It can additionally restrict access by user role and support backup and recovery.",
+   "why": "The marker looks for named advantages with a brief explanation of how each works, ideally with a small example, not just a list of words."
+  },
+  {
+   "q": "Distinguish between quantitative and qualitative data, giving one example of each from an airport setting.",
+   "modelAnswer": "Quantitative data is numeric and results from a measurement, count or calculation, such as the number of passengers passing through an airport in a month. Qualitative data consists of words, descriptions or labels, such as the stated purpose of a passenger's travel or an aircraft category name. A number used only as a label, like a flight number, is qualitative because it describes rather than measures.",
+   "why": "The marker wants a clear definition of each kind, correct examples, and awareness that a number can be qualitative when it is only a label."
+  },
+  {
+   "q": "Describe how a decision tree is built and used, and state one risk in relying on it.",
+   "modelAnswer": "The builder chooses the attribute that best separates the classes in the training data, splits the data on it, and repeats on each subset until the groups are pure enough or a stopping rule applies, pruning weak branches. To use the tree, a new record is passed down the tests from the root to a leaf, which gives the predicted class. The risk is over-fitting or encoding bias present in the training data, so the tree should be tested on data it was not built from.",
+   "why": "The marker looks for the build steps, the prediction procedure and a genuine limitation, showing understanding rather than a memorised definition."
+  }
+ ],
+ "examTips": [
+  "Learn the standard definitions precisely — database, DBMS, entity, attribute, primary key, data integrity, data security, data privacy — because short-answer marks are often awarded for exact meaning.",
+  "When asked to draw or describe an ER model, always state cardinality and show how a many-to-many relationship becomes a linking table; this is the step most often missed.",
+  "For hashing questions, show the formula and the arithmetic (key mod number of addresses) and explicitly say \"collision\" when two keys land on the same address.",
+  "In questions on statistical database security, name the inference problem and at least two controls (minimum query-set size, cell suppression, query restriction, access control), and explain what each prevents.",
+  "For data mining or decision tree questions, structure the answer as build steps then use steps then a limitation, and mention that data must be cleaned and validated before mining."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Information Systems: Database",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Database",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Information Systems for Business: 4: Data and Databases",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business/01%3A_What_Is_an_Information_System/04%3A_Data_and_Databases",
+   "kind": "chapter",
+   "by": "LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Information Systems for Business (LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

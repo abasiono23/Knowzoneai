@@ -2,99 +2,346 @@
  "code": "CS4403",
  "school": "uopeople-us",
  "title": "Software Engineering 2",
- "summary": "CS4403 extends the software engineering foundation into the planning and design decisions that determine whether a system can be built on time and maintained afterwards. It covers project planning, data-oriented and object-oriented design, testing and quality assurance, and computer-aided software engineering tools. These skills matter because most software failures trace back to poor planning, poor design, or weak verification rather than to coding ability alone.",
- "keyTopics": [
+ "summary": "This course covers advanced software engineering practice: how projects are planned and scheduled, how systems are designed using data-oriented and object-oriented approaches, how software is tested and quality assured, and how computer-aided software engineering (CASE) tools support the whole lifecycle. It matters because large software systems fail through poor planning, poor design, and weak testing, and because tooling and process discipline are what let teams deliver maintainable software on time.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Project Planning",
-   "notes": "**Project planning** is the process of deciding what work must be done, in what order, by whom, and with what resources, before serious development begins. Its core outputs are a work breakdown structure (WBS), a schedule, an effort estimate, a risk list, and a quality plan.\n\nKey activities:\n- **Scope definition**: state deliverables and explicitly list what is out of scope to prevent *scope creep*.\n- **Work breakdown structure**: decompose the project into tasks small enough to estimate (typically a few person-days each).\n- **Effort estimation**: use expert judgement, analogy with past projects, or algorithmic models such as COCOMO, which estimates effort as a function of estimated size (in thousands of delivered source instructions, KLOC) and cost drivers.\n- **Scheduling**: sequence tasks, identify dependencies, and find the **critical path** — the longest chain of dependent tasks, which sets the minimum project duration. Gantt charts show timing; network diagrams show dependencies.\n- **Risk management**: identify risks, rate them by probability x impact, and plan mitigations.\n\nExample: a Nigerian fintech building a payment API for merchants would break work into authentication, ledger, settlement, and reporting tasks, estimate each, mark settlement as dependent on the ledger, and treat regulatory approval as a high-impact risk with a mitigation plan."
+   "title": "Project Planning and Scheduling",
+   "explanation": "**Project planning** is the activity of deciding, before and during development, what will be built, who will build it, how long it will take, what it will cost, and what could go wrong. In software engineering it produces a set of linked artefacts: a work breakdown structure (WBS) that decomposes the product into tasks, effort and cost estimates for each task, a schedule with dependencies and milestones, a staffing plan, and a risk register.\n\nEstimation usually proceeds top-down or bottom-up. **Bottom-up estimation** sizes each WBS task and sums the results; **top-down estimation** uses analogy with past projects or parametric models such as function points or COCOMO-style effort equations. Because early estimates are uncertain, planners use ranges and re-estimate at each milestone. **Scheduling** then places tasks on a timeline, respecting dependencies; the critical path is the longest chain of dependent tasks and sets the minimum project duration. Slack (float) is the spare time a non-critical task has before it delays the project.\n\n**Risk management** is part of planning: identify risks, rate them by probability and impact, and plan a response (avoid, mitigate, transfer, accept). A common Nigerian example is a university portal project where power outages and unstable internet are known risks; a mitigation is offline-capable data entry with later synchronisation, plus a schedule buffer.\n\nPlanning is iterative, not a one-off document. As requirements change, the plan is revised, and progress is tracked against it using earned value or simple milestone completion. Good plans state assumptions explicitly, because most schedule failures trace back to unstated assumptions about team availability, third-party APIs, or client responsiveness.\n\nKey steps: Step 1: define scope and deliverables. Step 2: build the WBS. Step 3: estimate effort and duration per task. Step 4: identify dependencies and compute the critical path. Step 5: allocate people and budget. Step 6: record risks with responses. Step 7: baseline the plan and track against it.",
+   "workedExample": "A team must deliver a records system with four tasks: requirements (5 days), database design (4 days, after requirements), implementation (10 days, after design), and testing (6 days, after implementation). A separate user-training task (3 days) can start only after implementation and runs in parallel with testing.\n\nStep 1: chain the dependencies. Requirements -> design -> implementation -> testing gives 5 + 4 + 10 + 6 = 25 days.\nStep 2: check the parallel branch. Training starts after implementation, at day 19, and ends at day 22, which is earlier than testing's finish at day 25.\nStep 3: the critical path is therefore requirements, design, implementation, testing, and the project duration is 25 days. Training has 3 days of float.\nAnswer: 25 days, with training non-critical.",
+   "keyTerms": [
+    {
+     "term": "Work breakdown structure (WBS)",
+     "definition": "A hierarchical decomposition of the project's deliverables into manageable tasks that can be estimated and assigned."
+    },
+    {
+     "term": "Critical path",
+     "definition": "The longest chain of dependent tasks in a schedule, which determines the shortest possible project duration."
+    },
+    {
+     "term": "Float (slack)",
+     "definition": "The amount of time a task can slip without delaying the project's finish date."
+    },
+    {
+     "term": "Risk register",
+     "definition": "A maintained list of identified risks with their probability, impact, and planned response."
+    },
+    {
+     "term": "Effort estimation",
+     "definition": "The process of predicting the person-hours or cost needed to complete each planned task."
+    }
+   ]
   },
   {
    "title": "Data-Oriented Design",
-   "notes": "**Data-oriented design** treats the data model as the primary design artefact and derives processing logic from it. The reasoning is that data structures outlive code: get the data right and the functions become simpler.\n\nMain ideas:\n- **Entity-relationship modelling**: identify entities (things about which data is stored), their attributes, and relationships with cardinality (one-to-one, one-to-many, many-to-many). Many-to-many relationships are resolved with associative tables.\n- **Normalisation**: organise tables to reduce redundancy and update anomalies. First normal form removes repeating groups; second removes partial dependencies on part of a composite key; third removes transitive dependencies on non-key attributes.\n- **Denormalisation** is a deliberate reversal for read performance, at the cost of redundancy.\n- **Data flow diagrams** show how data moves through processes, stores, and external entities.\n- **Integrity constraints**: primary keys, foreign keys, and domain constraints protect correctness at the database level.\n\nExample: a Nigerian university registry system has Student, Course, and Enrolment entities; Enrolment is the associative entity resolving the many-to-many relationship between Student and Course, and normalising it to third normal form prevents a student's department being stored redundantly on every enrolment row."
+   "explanation": "**Data-oriented design** organises a system around its data rather than around its behaviour. The starting point is a data model: the entities the system must remember, their attributes, the relationships between them, and the rules (constraints) that must always hold. Designers often express this first as an entity-relationship (ER) model, then normalise it to remove redundancy, then map it to tables, files, or objects.\n\nThe argument for data-oriented design is that data outlives code. Programs are rewritten, but the underlying data — customer records, transactions, patient histories — persists and must stay consistent. If the data model is right, behaviour can be added and changed more cheaply; if it is wrong, every later feature fights the schema. Normalisation (removing repeating groups, then partial and transitive dependencies) reduces update anomalies where the same fact is stored in several places and drifts out of agreement.\n\nA practical method: Step 1: identify entities and their identifiers. Step 2: list attributes and choose types and domains. Step 3: record relationships with cardinality (one-to-one, one-to-many, many-to-many) and resolve many-to-many with junction structures. Step 4: state integrity constraints. Step 5: normalise. Step 6: decide access paths and indexes based on expected queries, deliberately denormalising only where performance demands it and the redundancy is controlled.\n\nExample: a Nigerian microfinance bank storing loans. Entities are Customer, Loan, Repayment and Branch. A many-to-many between Customer and Branch (a customer may belong to a group served by several branches) needs a membership entity. Storing the customer's phone number on every repayment row would be a redundancy that breaks normalisation and causes anomalies when a number changes.\n\nData-oriented design also covers data quality: validation at entry, referential integrity, and migration planning. It pairs naturally with CASE data-modelling tools that generate schemas from diagrams.",
+   "workedExample": "A clinic records visits. Each visit has a date, one patient, one doctor, and possibly several prescribed drugs with dosage. A draft design puts patient name, patient phone, doctor name, and a repeating list of drugs into one Visit table.\n\nStep 1: identify entities. Patient, Doctor, Visit, Drug, and Prescription (the link between Visit and Drug, carrying dosage).\nStep 2: fix cardinalities. Patient to Visit is one-to-many; Doctor to Visit is one-to-many; Visit to Drug is many-to-many, resolved by Prescription.\nStep 3: remove redundancy. Patient name and phone belong only in Patient; doctor name only in Doctor. Repeating drug lists violate first normal form.\nStep 4: state constraints. A visit must reference an existing patient and doctor; dosage is mandatory on each prescription.\nAnswer: five entities with Prescription resolving the many-to-many, and no patient or doctor details duplicated per visit.",
+   "keyTerms": [
+    {
+     "term": "Entity-relationship model",
+     "definition": "A diagrammatic model of entities, their attributes, and the relationships and cardinalities between them."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "The stepwise restructuring of data to remove redundancy and update anomalies, through successive normal forms."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "A constraint ensuring that a reference to a record always points to an existing record."
+    },
+    {
+     "term": "Cardinality",
+     "definition": "The number of instances of one entity that may be associated with one instance of another, such as one-to-many."
+    },
+    {
+     "term": "Denormalisation",
+     "definition": "Deliberately introducing controlled redundancy, usually to improve read performance."
+    }
+   ]
   },
   {
    "title": "Object-Oriented Design",
-   "notes": "**Object-oriented design (OOD)** structures a system as interacting objects that combine state (attributes) and behaviour (methods). It supports encapsulation, inheritance, polymorphism, and abstraction.\n\nCore activities:\n- **Identify classes** from requirements using noun analysis, then discard candidates that are attributes or synonyms.\n- **Assign responsibilities** using patterns such as the GRASP principles: information expert, creator, controller, low coupling, high cohesion.\n- **Model relationships**: association, aggregation (weak whole-part), composition (strong whole-part), and generalisation (inheritance).\n- **Define interfaces** so that clients depend on abstractions, not concrete classes — the basis of the dependency inversion principle.\n- **UML diagrams** communicate the design: class diagrams for structure, sequence diagrams for interaction over time, state diagrams for object lifecycles.\n\nGood OOD aims for **high cohesion** (each class does one job) and **low coupling** (classes depend on few others), which makes change cheaper. **Design patterns** such as Observer, Strategy, and Factory are reusable solutions to recurring design problems.\n\nExample: in a mobile money app, a Payment interface with implementations for bank transfer, card, and USSD lets the checkout class depend only on the interface, so adding a new channel requires no change to checkout logic."
+   "explanation": "**Object-oriented design (OOD)** organises a system as a set of interacting objects, each combining state (attributes) and behaviour (operations), grouped into classes. Its four supporting ideas are **encapsulation** (hiding internal state behind an interface), **abstraction** (modelling only what matters for the problem), **inheritance** (sharing common structure and behaviour in a hierarchy), and **polymorphism** (one interface, several implementations chosen at run time).\n\nOOD proceeds from analysis to design. Candidate objects come from nouns in the requirements; responsibilities are assigned to them, and their collaborations are drawn as interaction diagrams. Designers then apply principles that keep the structure changeable: high cohesion within a class, low coupling between classes, programming to interfaces rather than implementations, and the open-closed idea that modules should be open to extension but closed to modification. Common design patterns — such as Observer for notification, Strategy for swappable algorithms, and Factory for object creation — give names to recurring solutions and make designs easier to discuss.\n\nA concrete case: a Lagos ride-hailing app. A FareCalculator interface might have implementations for standard, pooled, and surge pricing; the trip object holds a reference to a FareCalculator and calls calculate(), so adding a new pricing scheme means adding a class, not editing the trip logic. This is polymorphism and the Strategy pattern working together.\n\nOOD must be documented. UML class diagrams show classes, attributes, operations, and relationships (association, aggregation, composition, generalisation); sequence diagrams show message order for a scenario. Design reviews check that every requirement maps to collaborating objects and that no class has become a god class absorbing unrelated duties.\n\nOOD and data-oriented design are complementary: objects encapsulate behaviour, while the persistent data model still needs normalisation and integrity constraints.",
+   "workedExample": "Design the core of a library lending system. Requirements: members borrow copies of books; each copy has a unique barcode; loans have due dates; fines accrue for late return.\n\nStep 1: candidate classes from nouns: Member, Book (title-level), Copy (physical item), Loan, FinePolicy.\nStep 2: assign responsibilities. Copy knows its barcode and availability. Loan knows member, copy, borrow date and due date, and can compute days overdue. FinePolicy computes the charge for a given number of overdue days.\nStep 3: apply principles. Loan should not hard-code the fine rate; it holds a FinePolicy reference and calls it, so a change of rate or a waiver scheme is a new policy class (Strategy pattern, low coupling).\nStep 4: relationships. Member to Loan is one-to-many; Loan to Copy is one-to-one for an active loan; Book to Copy is one-to-many.\nAnswer: five collaborating classes with fines delegated to a replaceable policy object.",
+   "keyTerms": [
+    {
+     "term": "Encapsulation",
+     "definition": "Bundling state with the operations that act on it and hiding internal details behind a public interface."
+    },
+    {
+     "term": "Polymorphism",
+     "definition": "The ability to treat objects of different classes through a common interface, with behaviour selected at run time."
+    },
+    {
+     "term": "Cohesion",
+     "definition": "The degree to which the responsibilities inside a single module or class belong together."
+    },
+    {
+     "term": "Coupling",
+     "definition": "The degree of dependency between modules; low coupling is preferred because it limits the ripple of change."
+    },
+    {
+     "term": "Design pattern",
+     "definition": "A named, reusable solution to a recurring design problem in a given context."
+    }
+   ]
   },
   {
    "title": "Testing and Quality Assurance",
-   "notes": "**Quality assurance (QA)** is process-oriented: it builds quality into how software is produced. **Testing** is product-oriented: it detects defects in the produced software. Both serve **verification** (are we building the product right?) and **validation** (are we building the right product?).\n\nLevels of testing:\n- **Unit testing**: individual functions or classes in isolation, often automated.\n- **Integration testing**: interfaces between components; strategies include top-down, bottom-up, and sandwich.\n- **System testing**: the whole system against requirements.\n- **Acceptance testing**: by the customer against business needs.\n\nTechniques:\n- **Black-box**: partition inputs into equivalence classes and test boundaries; derive tests from the specification.\n- **White-box**: use knowledge of code structure; statement and branch coverage measure how much logic is exercised.\n- **Regression testing**: rerun tests after changes to catch reintroduced defects.\n\nDefect cost rises steeply the later a defect is found, which is why reviews and early testing pay off. Metrics such as defect density (defects per KLOC) and test coverage help judge quality."
+   "explanation": "**Testing** is the activity of executing software to find defects; **quality assurance (QA)** is the broader process discipline that prevents defects and gives confidence in the product. QA includes standards, reviews, inspections, configuration management, and measurement, of which testing is one part. The distinction matters in exams: testing detects, QA prevents.\n\nTesting is organised by level. **Unit testing** checks individual functions or classes in isolation, often with stubs and drivers. **Integration testing** checks that combined units interact correctly, using strategies such as top-down, bottom-up, or sandwich. **System testing** checks the whole product against requirements, and **acceptance testing** checks fitness for the customer's use. **Regression testing** re-runs earlier tests after a change to catch reintroduced defects.\n\nTwo design techniques generate test cases. **Black-box** testing derives cases from the specification without seeing code: equivalence partitioning divides inputs into classes treated alike, boundary value analysis tests the edges of those classes, and decision tables cover rule combinations. **White-box** testing derives cases from code structure: statement coverage executes every statement, branch coverage every decision outcome, and path testing aims at independent paths. Coverage measures tell you what has not been exercised, not that the software is correct.\n\nVerification asks whether we built the product right; validation asks whether we built the right product. A Nigerian payment-integration example: unit tests check the fee calculation; integration tests check the gateway handshake; boundary tests check amounts of 0, the minimum, the maximum, and one above the maximum; acceptance tests check that a market trader can complete a transfer unaided.\n\nDefects found are logged, triaged by severity, fixed, and retested. Quality metrics such as defect density and defect removal efficiency guide where to invest review effort.",
+   "workedExample": "A function accepts a transfer amount in naira and is specified to allow 100 to 50000 inclusive, rejecting anything outside.\n\nStep 1: equivalence partitioning gives three classes: below 100 (invalid), 100 to 50000 (valid), above 50000 (invalid). One representative from each class is a minimum set.\nStep 2: boundary value analysis adds the edges: 99, 100, 50000, 50001, plus a mid value such as 25000.\nStep 3: combine into cases: 99 rejected, 100 accepted, 25000 accepted, 50000 accepted, 50001 rejected.\nStep 4: note that a test at 25000 alone would miss an off-by-one error at the upper bound, which is why boundaries are tested explicitly.\nAnswer: five boundary-focused cases plus representative values cover the specified behaviour far better than random amounts.",
+   "keyTerms": [
+    {
+     "term": "Verification",
+     "definition": "Checking that the product conforms to its specification, that is, that it was built right."
+    },
+    {
+     "term": "Validation",
+     "definition": "Checking that the product meets the user's actual needs, that is, that the right product was built."
+    },
+    {
+     "term": "Equivalence partitioning",
+     "definition": "Dividing inputs into classes handled identically and testing one representative from each class."
+    },
+    {
+     "term": "Boundary value analysis",
+     "definition": "Testing at and just around the edges of input ranges, where defects cluster."
+    },
+    {
+     "term": "Regression testing",
+     "definition": "Re-running existing tests after a change to confirm nothing previously working has broken."
+    },
+    {
+     "term": "Coverage",
+     "definition": "A measure of how much of the code or specification a test suite exercises, such as statement or branch coverage."
+    }
+   ]
   },
   {
-   "title": "Computer-Aided Software Engineering",
-   "notes": "**Computer-aided software engineering (CASE)** is the use of software tools to support and automate activities across the software lifecycle. CASE tools range from single-purpose editors to integrated environments that share a common repository.\n\nCategories:\n- **Upper CASE**: supports analysis and design — requirements tools, modelling tools that draw UML and ER diagrams, and design consistency checkers.\n- **Lower CASE**: supports implementation and later stages — code generators, debuggers, test management, and configuration management tools.\n- **Integrated CASE (I-CASE)**: combines both around a shared **repository** so that a change in a design model can propagate to code and tests.\n\nBenefits include consistency checking, automatic document and code generation, traceability from requirement to test, and version control. Limits include tool cost, learning curve, and the risk of forcing a process to fit the tool.\n\nExample: a team building a health records system in Kenya can model entities in an ER tool, generate the database schema, keep requirements linked to test cases, and use configuration management to track releases — reducing manual transcription errors between design and code."
+   "title": "Computer-Aided Software Engineering (CASE)",
+   "explanation": "**Computer-aided software engineering (CASE)** is the scientific application of a set of tools and methods to software so as to produce high-quality, defect-free, and maintainable products. It also refers to methods for developing information systems together with automated tools used in the development process. Two key ideas underlie it: fostering computer assistance in development and maintenance, and taking an engineering approach to that work.\n\nCASE tools automate analysis, design, and programming activities: designing, documenting, and producing structured code in a desired language. Typical tools exist for configuration management, data modelling, model transformation, refactoring, source code generation, and UML modelling. Tools are often classified by where they sit in the lifecycle — upper CASE supports analysis and design (diagram editors, repository-based modelling), lower CASE supports coding and testing (code generators, debuggers, test harnesses) — and by whether they cover a single stage or, as integrated CASE, share a common repository across stages.\n\nThe value of CASE is consistency and traceability. A shared repository means a change in a design model can propagate to generated code and documentation, and requirements can be traced to design elements and tests. The risks are tool lock-in, the cost of training, and the temptation to generate code faster than the team can review it.\n\nCASE is closely tied to **rapid application development (RAD)**, an iterative methodology aimed at fast delivery of a high-quality system at relatively low investment cost. RAD breaks projects into smaller segments, uses iterative prototyping, requires active user involvement (often through joint application design workshops), and controls delivery with timeboxes: if the project slips, requirements are reduced to fit the timebox rather than the deadline extended. RAD relies on computerised tools including GUI builders, CASE tools, database management systems, fourth-generation languages, code generators, and object-oriented techniques.\n\nA Nigerian example: a state tax authority using a CASE modelling tool with a shared repository to generate both its database schema and its reporting forms, keeping them consistent as rules change.",
+   "workedExample": "A small team must deliver a school fees portal in a fixed eight-week timebox, with a modelling tool that generates the database schema and CRUD screens from a UML model.\n\nStep 1: model the core entities (Student, FeeItem, Payment, Term) in the CASE tool's repository.\nStep 2: generate the schema and base screens, then hand-finish the payment and receipt logic.\nStep 3: run a joint application design workshop with the bursary staff in week two to confirm fields and rules.\nStep 4: at week five the team is behind. Under RAD timebox rules they cut the optional SMS-reminder feature rather than extend the deadline, keeping the core payment flow.\nAnswer: the tool accelerates the routine 60 percent, the workshop secures user buy-in, and scope is reduced to protect the date.",
+   "keyTerms": [
+    {
+     "term": "CASE tool",
+     "definition": "Software that automates part of the software process, such as modelling, documentation, code generation, or configuration management."
+    },
+    {
+     "term": "Repository",
+     "definition": "A shared store of project information that CASE tools use to keep models, code, and documentation consistent."
+    },
+    {
+     "term": "Rapid application development (RAD)",
+     "definition": "An iterative methodology emphasising fast delivery through prototyping, user involvement, and computerised tools."
+    },
+    {
+     "term": "Timebox",
+     "definition": "A fixed delivery period within which scope is adjusted rather than the deadline extended."
+    },
+    {
+     "term": "Joint application design (JAD)",
+     "definition": "Structured workshops in which users and developers agree system design by consensus."
+    }
+   ]
+  },
+  {
+   "title": "Reverse Engineering and Software Reengineering",
+   "explanation": "**Reverse engineering** is the process of analysing an existing system to recover information about its structure and behaviour, producing a higher-level representation from a lower-level one. In hardware it means measuring a physical part and reconstructing it as a 3D model; in software it means recovering design or source-level understanding from binaries or from existing code.\n\nSoftware reverse engineering has three main groups of technique. First, analysis through observation of information exchange, most prevalent in protocol reverse engineering, using bus analysers and packet sniffers to reveal traffic so that a stand-alone implementation can mimic the behaviour; this is especially useful for device drivers. Second, disassembly using a disassembler, reading raw machine language with the aid of mnemonics; it works on any program but can take a long time. Third, decompilation using a decompiler, which tries with varying results to recreate high-level source from machine code or bytecode. A number of UML tools also call the importing and analysis of source code to generate diagrams reverse engineering.\n\nFamous cases show why it matters: the first non-IBM implementation of the PC BIOS launched the IBM PC compatible industry; Samba reverse-engineered unpublished information about Windows file sharing so non-Windows systems could share files; Wine does the same for the Windows API; OpenOffice.org for Microsoft Office file formats; and ReactOS aims at binary compatibility with Windows NT. Reverse engineering of software is protected in the US by the fair use exception in copyright law.\n\n**Reengineering** is the broader activity of restructuring an existing system to improve it, usually combining reverse engineering (to understand it) with forward engineering (to rebuild parts). Related is **value engineering**, which deconstructs and analyses products to find cost opportunities. For African institutions running long-lived legacy systems, reverse engineering is often the only way to recover undocumented business rules before migration.",
+   "workedExample": "A hospital runs a 15-year-old billing system written in an unsupported language. No documentation exists and the original developer has left.\n\nStep 1: recover behaviour by observation — log the inputs and outputs of the nightly billing run over several weeks to infer the fee rules.\nStep 2: use a decompiler or disassembler on the compiled modules to recover control flow and identify where rates are applied.\nStep 3: import the recovered source into a UML tool to regenerate class and data diagrams, giving a design view.\nStep 4: compare recovered rules with what the finance office says should happen; discrepancies are undocumented exceptions.\nStep 5: forward-engineer a replacement module for the fee calculation, keeping the rest running.\nAnswer: observation plus decompilation plus diagram recovery produced a documented rule set that could be reimplemented safely.",
+   "keyTerms": [
+    {
+     "term": "Reverse engineering",
+     "definition": "Analysing an existing system to recover higher-level design or behavioural information from it."
+    },
+    {
+     "term": "Decompiler",
+     "definition": "A tool that attempts to recreate high-level source code from machine code or bytecode."
+    },
+    {
+     "term": "Disassembler",
+     "definition": "A tool that translates machine code into assembly mnemonics for human reading."
+    },
+    {
+     "term": "Reengineering",
+     "definition": "Restructuring an existing system, combining reverse engineering with forward engineering, to improve it."
+    },
+    {
+     "term": "Protocol reverse engineering",
+     "definition": "Inferring an undocumented communication protocol by capturing and analysing network or bus traffic."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which scheduling concept sets the minimum possible duration of a project?",
+   "q": "Which activity is part of quality assurance but is not itself testing?",
    "options": [
-    "The work breakdown structure",
-    "The critical path",
-    "The risk register",
-    "The Gantt chart"
-   ],
-   "answer": 1,
-   "why": "The critical path is the longest chain of dependent tasks, so no schedule can be shorter than it; the other items organise or display work but do not determine minimum duration."
-  },
-  {
-   "q": "A registry table stores a student's department on every enrolment row, so changing a department requires editing many rows. Which design fix addresses this?",
-   "options": [
-    "Add a surrogate primary key to Enrolment",
-    "Denormalise the table for faster reads",
-    "Normalise so department depends only on the student key",
-    "Replace the foreign key with a text field"
+    "Running regression tests after a fix",
+    "Executing unit tests on a class",
+    "Conducting design inspections and reviews",
+    "Performing boundary value analysis"
    ],
    "answer": 2,
-   "why": "The redundancy is a transitive dependency, removed by normalising so department is stored once with the student; denormalising would worsen it and the other changes do not remove the duplication."
+   "why": "QA is the broader process discipline that prevents defects, and reviews and inspections are preventive QA activities, whereas the other options are all forms of test execution or test design."
   },
   {
-   "q": "In object-oriented design, what does low coupling between classes mean?",
+   "q": "A task has 4 days of float on a schedule. What does this mean?",
    "options": [
-    "All attributes are public",
-    "Classes depend on few other classes",
-    "Each class performs many unrelated jobs",
-    "Every class inherits from a common base class"
+    "It lies on the critical path",
+    "It can slip up to 4 days without delaying the project finish",
+    "It must be finished 4 days before the project ends",
+    "It requires 4 extra staff to complete"
    ],
    "answer": 1,
-   "why": "Coupling measures dependencies between classes, so low coupling means few dependencies and easier change; many unrelated jobs describes low cohesion, not coupling."
+   "why": "Float, or slack, is the spare time a non-critical task can absorb before it starts delaying the project; tasks on the critical path have zero float."
   },
   {
-   "q": "A tester ignores the code and derives test cases from the specification, grouping inputs into equivalence classes and probing boundaries. Which technique is this?",
+   "q": "A function accepts ages from 18 to 65 inclusive. Which set best applies boundary value analysis?",
    "options": [
-    "Regression testing",
-    "Unit testing",
-    "Black-box testing",
-    "White-box testing"
+    "0, 100",
+    "17, 18, 65, 66",
+    "20, 30, 40, 50",
+    "18, 65"
    ],
-   "answer": 2,
-   "why": "Deriving tests from the specification without knowledge of code structure is black-box testing; white-box uses code structure, and the other two describe testing scope rather than this input-selection approach."
+   "answer": 1,
+   "why": "Boundary value analysis tests just below, at, and just above each boundary, so 17, 18, 65 and 66 cover both edges; the other sets miss the edges or test only the extremes."
   },
   {
-   "q": "Which statement correctly distinguishes quality assurance from testing?",
+   "q": "In a data model, a many-to-many relationship between Student and Course is normally resolved by:",
    "options": [
-    "QA is process-oriented; testing is product-oriented",
-    "QA detects defects in the product; testing builds quality into the process",
-    "QA and testing are identical activities with different names",
-    "QA is only performed after release; testing is only performed before release"
+    "Introducing an association entity such as Enrolment",
+    "Making Course an attribute of Student",
+    "Deleting one of the entities",
+    "Adding the course name to the Student table"
    ],
    "answer": 0,
-   "why": "QA focuses on improving the process that produces software, while testing examines the produced software for defects; the remaining statements reverse or misstate this relationship."
+   "why": "A junction or association entity holds one row per pairing and can carry its own attributes such as grade or semester, which is the standard resolution."
   },
   {
-   "q": "A team uses a modelling tool to draw UML diagrams and an integrated environment that shares a repository so design changes propagate to code and tests. What is this called?",
+   "q": "Which pair of principles is most associated with good object-oriented design?",
    "options": [
-    "A debugger",
-    "Integrated CASE",
+    "High cohesion and low coupling",
+    "High coupling and low cohesion",
+    "Duplicated logic in every class",
+    "Maximum inheritance depth and global state"
+   ],
+   "answer": 0,
+   "why": "Designers aim for classes whose responsibilities belong together (high cohesion) and that depend little on each other (low coupling), which limits the ripple of change."
+  },
+  {
+   "q": "A team uses a CASE tool whose shared repository generates the database schema from the design model. The main benefit is:",
+   "options": [
+    "It keeps models, code and documentation consistent and traceable",
+    "It removes the need for any testing",
+    "It guarantees the requirements are correct",
+    "It eliminates the need for user involvement"
+   ],
+   "answer": 0,
+   "why": "A shared repository lets a change in the model propagate to generated artefacts, giving consistency and traceability; it cannot validate requirements or replace testing."
+  },
+  {
+   "q": "Under rapid application development, if a project starts to slip, the preferred response is to:",
+   "options": [
+    "Abandon prototyping and freeze the design",
+    "Remove active user involvement to save time",
+    "Reduce requirements to fit the timebox",
+    "Extend the deadline to keep all requirements"
+   ],
+   "answer": 2,
+   "why": "RAD protects the delivery date by adjusting scope within the timebox, and it depends on prototyping and active user involvement rather than removing them."
+  },
+  {
+   "q": "Recovering high-level source code from a compiled binary is called:",
+   "options": [
+    "Decompilation",
     "Configuration management",
-    "Black-box testing"
+    "Refactoring",
+    "Disassembly"
+   ],
+   "answer": 0,
+   "why": "Decompilation attempts to recreate high-level source from machine code or bytecode, while disassembly only produces assembly mnemonics and refactoring restructures existing source."
+  },
+  {
+   "q": "Verification and validation differ in that verification asks:",
+   "options": [
+    "Whether the team has enough developers",
+    "Whether the product conforms to its specification",
+    "Whether the project is within budget",
+    "Whether the product meets users' real needs"
    ],
    "answer": 1,
-   "why": "Integrated CASE combines upper and lower CASE tools around a shared repository enabling propagation; a debugger and configuration management are narrower tools, and black-box testing is a test technique."
+   "why": "Verification checks conformance to the specification (building the product right); validation checks fitness for the user's actual needs (building the right product)."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between verification and validation, and give one testing activity that primarily supports each.",
+   "modelAnswer": "Verification checks that the product conforms to its specification, that is, that it was built right; unit and integration testing against documented requirements mainly support it. Validation checks that the product meets the user's real needs, that is, that the right product was built; acceptance testing with real users mainly supports it. Both are needed because a system can be perfectly built to a wrong specification.",
+   "why": "A marker looks for the two definitions stated distinctly, correct attribution of at least one activity to each, and the insight that specification conformance does not guarantee user fitness."
+  },
+  {
+   "q": "Describe how a shared repository in a CASE environment improves traceability, and name one risk of relying on CASE tools.",
+   "modelAnswer": "A shared repository stores requirements, design models, generated code and documentation in one place, so a change in a model can propagate to the generated artefacts and each requirement can be traced to design elements and tests. The main risks are tool lock-in and the cost of training, plus the danger of generating code faster than the team can review it.",
+   "why": "A marker looks for the mechanism (single store, propagation, links from requirement to design to test) and at least one genuine risk rather than a vague claim that tools are expensive."
+  },
+  {
+   "q": "A schedule has tasks A (3 days), B (5 days, after A), C (2 days, after A), and D (4 days, after B and C). Identify the critical path and the float on C.",
+   "modelAnswer": "Path A-B-D takes 3 + 5 + 4 = 12 days; path A-C-D takes 3 + 2 + 4 = 9 days. The critical path is A-B-D at 12 days. C can start at day 3 and must finish before D starts at day 8, so C has 3 days of float.",
+   "why": "A marker looks for both path lengths computed, the longer path named as critical, and float derived as the difference between when C could finish and when D must start."
+  }
+ ],
+ "examTips": [
+  "Learn the testing vocabulary precisely: verification versus validation, the test levels (unit, integration, system, acceptance, regression), and black-box versus white-box techniques. Definitions are frequently the whole mark.",
+  "For scheduling questions, always draw the dependency network and compute every path length before naming the critical path; then derive float as the gap between a task's earliest finish and the latest start its successor allows.",
+  "When asked to design a data model, state entities, identifiers, cardinalities and constraints explicitly, and resolve many-to-many relationships with a named association entity; markers award these structural points separately.",
+  "In object-oriented design answers, name the principle or pattern you are applying (encapsulation, low coupling, Strategy, Observer) and say what change it makes cheap; an unnamed diagram earns fewer marks than a justified one.",
+  "For CASE and RAD questions, distinguish what the tool automates from what the process requires: tools support modelling, generation and configuration management, but user involvement, timeboxing and scope reduction are process decisions."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Software Engineering: Process: Methodology",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Process/Methodology",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Software Engineering: Reengineering: Reverse Engineering",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Reengineering/Reverse_Engineering",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Software Engineering: Crash Course Computer Science #16",
+   "url": "https://www.youtube.com/watch?v=O753uuutqH8",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "Model Driven Software Engineering - Computerphile",
+   "url": "https://www.youtube.com/watch?v=3aoLV5i1feo",
+   "kind": "video",
+   "by": "Computerphile"
+  },
+  {
+   "title": "Cypress End-to-End Testing",
+   "url": "https://www.youtube.com/watch?v=7N63cMKosIE",
+   "kind": "video",
+   "by": "Fireship"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Software Engineering (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

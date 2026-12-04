@@ -1,0 +1,303 @@
+{
+ "code": "IFT371",
+ "school": "noun-ng",
+ "title": "Introduction to Computer Graphics & Animations",
+ "summary": "This course introduces the principles and practical techniques behind computer-generated images and motion, from how a screen turns numbers into pixels to how 3D scenes are modelled, transformed, lit, rendered and animated. It matters because graphics and animation now underpin film, games, advertising, simulation, medical imaging and mobile apps, and Nigerian IT graduates increasingly meet these tools in media, education technology and product design. The course balances the mathematics (coordinates, transforms, colour, curves) with the production pipeline and simple hands-on work.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Graphics hardware, displays and the raster model",
+   "explanation": "Computer graphics is the creation, storage and manipulation of pictures by computer. The course starts with the **display pipeline**: a **frame buffer** in memory holds a colour value for every pixel on screen, and a **graphics card (GPU)** fills that buffer fast enough to refresh the screen many times per second. The two great families of display are **raster** (a grid of pixels, as on LCD monitors and phones) and **vector** (mathematically described lines and shapes, as in plotters and SVG files). Most screens are raster, so a central problem is **rasterisation**: deciding which pixels to light to approximate a line or shape.\n\nColour on screen is produced by mixing **additive primaries** (red, green, blue): equal full intensities give white, and zero gives black. Each pixel stores a number of **bits per pixel**, which sets how many colours are possible; 8 bits per channel gives 24-bit colour, about 16.7 million shades. Resolution (width x height in pixels) and colour depth together determine how much memory a frame needs.\n\nA simple line-drawing algorithm makes the raster idea concrete. **DDA (Digital Differential Analyser)** steps along the longer axis one pixel at a time and computes the matching coordinate on the shorter axis by adding a fixed increment, rounding to the nearest pixel. **Bresenham's algorithm** avoids floating point by tracking an integer error term, which is why it became the classic fast line routine in hardware and firmware.\n\nIn Nigeria the raster model is visible in everyday technology: phone screens, LED billboards along Lagos roads, and digital signage in banks all refresh a pixel grid. Understanding bits per pixel explains why a low-end phone shows banded gradients while a better panel shows smooth ones.\n\nKey ideas to hold: pixel grid, frame buffer, refresh rate, RGB additive colour, resolution, colour depth, and the difference between raster and vector representation.",
+   "workedExample": "A monitor has a resolution of 1024 x 768 pixels and uses 24-bit colour. How much memory does one frame buffer need, in bytes and in megabytes?\n\nStep 1: Count the pixels. 1024 x 768 = 786,432 pixels.\nStep 2: Bytes per pixel. 24 bits = 24 / 8 = 3 bytes.\nStep 3: Total bytes. 786,432 x 3 = 2,359,296 bytes.\nStep 4: Convert to megabytes. 2,359,296 / (1024 x 1024) = 2.25 MB.\n\nAnswer: one frame needs 2,359,296 bytes, which is 2.25 MB. If the card double-buffers (draws the next frame while showing the current one), it needs twice this, 4.5 MB.",
+   "keyTerms": [
+    {
+     "term": "Pixel",
+     "definition": "The smallest individually addressable picture element on a raster display, holding one colour value."
+    },
+    {
+     "term": "Frame buffer",
+     "definition": "The area of memory that stores the colour of every pixel for the image currently being displayed."
+    },
+    {
+     "term": "Raster graphics",
+     "definition": "Images represented as a rectangular grid of pixels, as on ordinary monitors and phone screens."
+    },
+    {
+     "term": "Colour depth",
+     "definition": "The number of bits used to store the colour of each pixel, which fixes how many distinct colours can be shown."
+    },
+    {
+     "term": "Rasterisation",
+     "definition": "The process of converting a geometric description such as a line or triangle into the set of pixels that approximate it."
+    }
+   ]
+  },
+  {
+   "title": "2D primitives, coordinate systems and transformations",
+   "explanation": "Graphics primitives are the basic shapes from which pictures are built: points, **line segments**, polygons (especially triangles), circles and curves. A **coordinate system** gives every point a position; the **world coordinate system** describes the scene as the designer thinks of it, while **screen (device) coordinates** are pixel positions. A **window-to-viewport mapping** scales and shifts world coordinates into the rectangle on screen where the picture should appear.\n\n**Transformations** move and reshape objects. **Translation** shifts by (tx, ty). **Scaling** multiplies coordinates by factors (sx, sy), enlarging or shrinking about the origin. **Rotation** turns a point by angle theta about the origin. The elegant trick is **homogeneous coordinates**: add a third coordinate (usually 1) so that translation also becomes a matrix multiplication. Then any sequence of transforms can be combined into a single **composite matrix** by multiplying the matrices together, and applied to every vertex cheaply.\n\nOrder matters. Matrix multiplication is not commutative, so scaling then translating gives a different result from translating then scaling. A common pattern is: translate the object to the origin, rotate or scale it there, then translate it to its final position.\n\n**Clipping** removes parts of primitives outside the viewing area before drawing, saving work and preventing drawing outside the window. **Filling** a polygon means deciding which interior pixels belong to it, often by the **scan-line** method: for each horizontal row, find where the polygon edges cross it and fill between pairs of crossings.\n\nA concrete African example: a Lagos-based animator drawing a moving danfo bus on a 2D background would model the bus once, then apply a translation each frame to slide it across the viewport, while a rotation transform tilts it on a bend.",
+   "workedExample": "A triangle has vertices A(1,1), B(3,1), C(2,3). Scale it by factor 2 in both x and y about the origin, then translate by (4,0). Find the final vertices.\n\nStep 1: Scale. Multiply each coordinate by 2: A(2,2), B(6,2), C(4,6).\nStep 2: Translate. Add (4,0) to each: A(6,2), B(10,2), C(8,6).\nStep 3: Check order. If we had translated first, A would be (5,1) and scaling would give (10,2), a different answer, confirming that order matters.\n\nAnswer: A(6,2), B(10,2), C(8,6). In matrix form this is the composite of the scaling matrix then the translation matrix, multiplied in that order.",
+   "keyTerms": [
+    {
+     "term": "Primitive",
+     "definition": "A basic geometric shape such as a point, line or triangle from which more complex pictures are composed."
+    },
+    {
+     "term": "Homogeneous coordinates",
+     "definition": "A representation that adds an extra coordinate so that translation, scaling and rotation can all be expressed as matrix multiplications."
+    },
+    {
+     "term": "Composite transformation",
+     "definition": "A single matrix formed by multiplying several transformation matrices, applied to a point to perform all the transforms at once."
+    },
+    {
+     "term": "Viewport",
+     "definition": "The rectangular area of the screen, in device coordinates, into which the world-coordinate window is mapped."
+    },
+    {
+     "term": "Clipping",
+     "definition": "Removing the portions of primitives that lie outside the visible window before drawing them."
+    }
+   ]
+  },
+  {
+   "title": "3D modelling and viewing",
+   "explanation": "Three-dimensional graphics adds depth. A **3D model** is a set of vertices in space, joined into faces (usually triangles) and often carrying surface attributes. Models are built by **polygon mesh** construction, by **procedural** methods (rules that generate geometry), or by **modelling primitives** such as cubes, spheres and cylinders that are combined and deformed. A mesh's **topology** describes how vertices connect; a **wireframe** shows only edges, while a **solid** model shows filled surfaces.\n\nTo display a 3D scene on a 2D screen we need a **camera (viewing) model**: an eye position, a look-at direction and an up vector define what is seen. The scene is transformed into **view coordinates**, then projected. **Parallel (orthographic) projection** keeps parallel lines parallel and preserves relative sizes, which suits engineering drawings. **Perspective projection** makes distant objects smaller, matching human vision, and is defined by a **field of view** and the distance to the **projection plane**.\n\nThe viewing pipeline is a chain: model coordinates, then world coordinates via the **model matrix**, then view coordinates via the **view matrix**, then clip coordinates via the **projection matrix**, then screen pixels via the viewport transform. Each stage is a matrix multiply, so the whole chain collapses into one matrix per object.\n\n**Hidden-surface removal** decides which surfaces the viewer can actually see. **Back-face culling** discards polygons facing away; the **depth buffer (z-buffer)** stores the nearest depth at each pixel so that farther fragments are overwritten. **Level of detail** swaps detailed meshes for simpler ones at distance to save processing.\n\nIn African contexts, 3D modelling is used in architectural visualisation of estates in Abuja, in Nollywood visual effects, and in virtual campus tours for distance-learning universities.",
+   "workedExample": "A cube of side 2 sits with one corner at the origin and extends along positive x, y and z. The camera looks along the negative z axis from a point far away on the positive z axis, using orthographic projection. Which faces are visible?\n\nStep 1: Identify face normals. The six faces face +x, -x, +y, -y, +z and -z.\nStep 2: Apply back-face culling. A face is visible if its outward normal points toward the camera. The camera is on the +z side, so the +z face (the top in this orientation) faces the camera.\nStep 3: Consider side faces. The +x and +y faces point away from the viewing direction along z, so they are edge-on and culled; the -x and -y faces point away from the camera and are culled; the -z face is hidden behind the cube.\n\nAnswer: only the +z face is visible head-on under this view; in a slightly angled camera position the +x or +y face would also become visible.",
+   "keyTerms": [
+    {
+     "term": "Polygon mesh",
+     "definition": "A 3D object represented as a collection of vertices joined by flat polygonal faces, usually triangles."
+    },
+    {
+     "term": "Perspective projection",
+     "definition": "A projection in which objects farther from the viewer appear smaller, because projection lines converge at the eye."
+    },
+    {
+     "term": "Orthographic projection",
+     "definition": "A parallel projection that preserves the true size of objects regardless of distance from the viewer."
+    },
+    {
+     "term": "Z-buffer",
+     "definition": "A depth buffer storing, for each pixel, the depth of the nearest surface drawn so far, used to hide surfaces behind others."
+    },
+    {
+     "term": "Back-face culling",
+     "definition": "Discarding polygons whose outward-facing side points away from the camera, since they cannot be seen."
+    }
+   ]
+  },
+  {
+   "title": "Colour models, shading and lighting",
+   "explanation": "Colour models give numbers to colour. **RGB** is additive and used for displays. **CMY(K)** is subtractive and used for printing, because ink removes light; black (K) is added because mixing cyan, magenta and yellow in practice gives a muddy dark brown rather than true black. **HSV/HSB** describes colour as hue, saturation and value, which is closer to how people think and is convenient for colour pickers. **Grayscale** uses one intensity value per pixel.\n\n**Lighting models** decide the brightness of a surface point. **Ambient light** is a constant base illumination. **Diffuse (Lambertian) reflection** depends on the angle between the surface normal and the light direction: brightness is proportional to the cosine of that angle, so a surface facing the light is bright and one turned away is dark. **Specular reflection** produces highlights and depends on the angle between the reflected light and the viewer. The classic combination is the **Phong illumination model**, which sums ambient, diffuse and specular terms.\n\n**Shading methods** apply the lighting model at different granularities. **Flat shading** computes one colour per face, giving a faceted look. **Gouraud shading** computes colour at vertices and interpolates across the face, giving smooth but sometimes banded results. **Phong shading** interpolates normals and computes lighting per pixel, giving the best highlights at higher cost.\n\n**Texture mapping** pastes an image onto a surface using texture coordinates, adding detail without extra geometry. **Transparency and blending** combine a new fragment's colour with what is already in the buffer using an alpha value.\n\nA practical African example: a game set in a market scene uses texture maps for fabric patterns on stalls and Gouraud shading on low-end phones to keep frame rates up, switching to Phong shading on better devices.",
+   "workedExample": "A flat surface has normal pointing straight up. A light shines straight down onto it, so the angle between the normal and the light direction is 0 degrees. Ambient intensity is 0.2 and the diffuse coefficient is 0.8. Using only ambient and diffuse terms, what is the surface brightness?\n\nStep 1: Recall the diffuse term. Diffuse = coefficient x cos(angle).\nStep 2: Compute cosine. cos(0 degrees) = 1, so the surface faces the light fully.\nStep 3: Compute diffuse. 0.8 x 1 = 0.8.\nStep 4: Add ambient. Total = 0.2 + 0.8 = 1.0.\n\nAnswer: brightness is 1.0, the maximum. If the surface were tilted so the angle became 60 degrees, cos(60) = 0.5, diffuse would be 0.4 and total brightness 0.6, showing how orientation controls shading.",
+   "keyTerms": [
+    {
+     "term": "RGB model",
+     "definition": "An additive colour model in which red, green and blue light intensities combine to produce all displayed colours."
+    },
+    {
+     "term": "Diffuse reflection",
+     "definition": "Reflection of light scattered equally in all directions from a matte surface, with brightness proportional to the cosine of the angle between the normal and the light."
+    },
+    {
+     "term": "Phong illumination model",
+     "definition": "A lighting model that sums ambient, diffuse and specular contributions to compute the colour at a surface point."
+    },
+    {
+     "term": "Gouraud shading",
+     "definition": "A shading method that computes lighting at vertices and linearly interpolates the resulting colours across each face."
+    },
+    {
+     "term": "Texture mapping",
+     "definition": "Applying a two-dimensional image to a surface, using texture coordinates, to add visual detail without extra geometry."
+    }
+   ]
+  },
+  {
+   "title": "Animation principles and techniques",
+   "explanation": "**Animation** is the illusion of motion created by displaying a sequence of slightly different images, or **frames**, fast enough that the eye blends them. The threshold is usually taken as about 24 frames per second for film, with higher rates for games and interfaces. Each frame differs a little from the last; the difference between successive frames is the **frame-to-frame delta** that the animator controls.\n\nThe classical **principles of animation**, developed in studio practice, guide believable motion. **Squash and stretch** gives weight and elasticity. **Anticipation** prepares the viewer for an action. **Staging** presents the action clearly. **Follow-through and overlapping action** let parts of a body continue after the main motion stops. **Ease in and ease out** (slow-in, slow-out) means motion starts and ends gradually rather than at constant speed. **Timing** sets how many frames an action takes, and **exaggeration** makes actions read clearly.\n\nProduction methods differ. **Frame-by-frame (traditional) animation** draws every frame. **Keyframing** sets important poses and lets the system **interpolate** the in-between frames, using linear interpolation or smooth curves. **Motion capture** records a performer's movements and maps them onto a character. **Procedural animation** uses rules or physics simulation, such as gravity and collision, to generate motion.\n\nIn 3D, a **rig** is a skeleton of bones bound to the mesh; rotating bones deforms the surface, a technique called **skinning**. **Morphing** blends between two shapes.\n\nNigerian examples are easy to find: 2D explainer animations for health campaigns, Nollywood title sequences, and student projects animating a bouncing football using squash and stretch and ease in/ease out.",
+   "workedExample": "An animator wants a ball to fall and bounce over 24 frames at 24 frames per second, with the fall taking 12 frames and the rise taking 12 frames, easing out at the top. Describe the keyframe plan and the timing.\n\nStep 1: Set key poses. Frame 1: ball high, at rest. Frame 12: ball at ground contact, squashed. Frame 24: ball back at the top, at rest.\nStep 2: Apply easing. Near frame 1 and frame 24 the ball moves slowly (ease out and ease in), and it moves fastest around frame 12, just before and after impact.\nStep 3: Add squash and stretch. Just before impact the ball stretches vertically; at contact it squashes; on rebound it stretches again.\nStep 4: Interpolate. The system fills frames between the keys, spacing them far apart near the top and close together near the ground.\n\nAnswer: three key poses with non-uniform spacing produce a believable bounce in one second of animation.",
+   "keyTerms": [
+    {
+     "term": "Frame rate",
+     "definition": "The number of images displayed per second in an animation, which determines how smooth the motion appears."
+    },
+    {
+     "term": "Keyframe",
+     "definition": "A frame that defines an important pose or state, between which the system interpolates the in-between frames."
+    },
+    {
+     "term": "Interpolation",
+     "definition": "Computing intermediate values between two known key values, used to generate in-between animation frames."
+    },
+    {
+     "term": "Squash and stretch",
+     "definition": "An animation principle in which objects deform on impact and elongate in fast motion to convey weight and elasticity."
+    },
+    {
+     "term": "Rigging",
+     "definition": "Building a skeleton of bones and binding it to a 3D mesh so that moving the bones deforms the character."
+    }
+   ]
+  },
+  {
+   "title": "The rendering pipeline and graphics production workflow",
+   "explanation": "**Rendering** is the process of turning a scene description into a final image. The **real-time graphics pipeline** is a fixed sequence of stages. **Vertex processing** transforms each vertex by the model, view and projection matrices. **Primitive assembly** groups vertices into triangles. **Clipping** removes parts outside the view volume. **Rasterisation** converts triangles to fragments (candidate pixels). **Fragment processing** runs the shader to compute colour, applying lighting and textures. Finally **output merging** blends fragments into the frame buffer, using the depth test and alpha blending.\n\n**Shaders** are small programs run on the GPU. A **vertex shader** runs once per vertex; a **fragment (pixel) shader** runs once per fragment. This programmability is what allows modern effects such as realistic water, skin and fire.\n\nRendering approaches differ. **Rasterisation** is fast and dominates games and interactive apps. **Ray tracing** follows rays from the eye through pixels into the scene, computing accurate reflections and shadows at high cost; it is used in film and increasingly in hybrid real-time systems. **Radiosity** computes global illumination by simulating light exchange between surfaces.\n\nThe **production workflow** for animation ties the course together: concept and storyboard, modelling, texturing, rigging, animation, lighting, rendering and compositing, then output. Each stage has its own tools and checks, and errors caught late are expensive.\n\nIn Nigeria, small studios often render overnight on workstations because ray tracing is slow, and they use rasterised game engines for interactive training simulations, such as safety training for oil and gas workers.",
+   "workedExample": "A scene has 50,000 triangles, and each triangle covers on average 20 fragments. The fragment shader costs 100 operations per fragment and the vertex shader costs 50 operations per vertex, with 3 vertices per triangle. Estimate the shader workload per frame.\n\nStep 1: Vertex work. 50,000 x 3 = 150,000 vertices; x 50 operations = 7,500,000 operations.\nStep 2: Fragment count. 50,000 x 20 = 1,000,000 fragments.\nStep 3: Fragment work. 1,000,000 x 100 = 100,000,000 operations.\nStep 4: Total. 7,500,000 + 100,000,000 = 107,500,000 operations per frame.\n\nAnswer: about 107.5 million shader operations per frame, dominated by fragment processing. This explains why reducing overdraw and simplifying pixel shaders matters more than cutting a few triangles.",
+   "keyTerms": [
+    {
+     "term": "Rendering pipeline",
+     "definition": "The ordered sequence of stages, from vertex processing through rasterisation to output merging, that turns scene data into pixels."
+    },
+    {
+     "term": "Shader",
+     "definition": "A small program executed on the GPU that controls vertex positions or fragment colours during rendering."
+    },
+    {
+     "term": "Fragment",
+     "definition": "A candidate pixel produced by rasterisation, carrying interpolated data that the fragment shader turns into a colour."
+    },
+    {
+     "term": "Ray tracing",
+     "definition": "A rendering method that traces rays from the viewer into the scene to compute visibility, reflections and shadows."
+    },
+    {
+     "term": "Compositing",
+     "definition": "Combining rendered layers and effects into the final image or video during post-production."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a raster display, what does the frame buffer store?",
+   "options": [
+    "The list of vector drawing commands for the next frame",
+    "The colour value of every pixel in the image being displayed",
+    "The refresh rate of the monitor",
+    "The depth of every vertex in the 3D scene"
+   ],
+   "answer": 1,
+   "why": "The frame buffer is memory holding one colour value per pixel, which the display reads to show the image."
+  },
+  {
+   "q": "A screen is 800 x 600 pixels with 8-bit colour. How many bytes does one frame buffer need?",
+   "options": [
+    "1,440,000 bytes",
+    "480,000 bytes",
+    "3,840,000 bytes",
+    "960,000 bytes"
+   ],
+   "answer": 1,
+   "why": "800 x 600 = 480,000 pixels, and 8 bits is 1 byte per pixel, giving 480,000 bytes."
+  },
+  {
+   "q": "Why are homogeneous coordinates used in 2D and 3D graphics?",
+   "options": [
+    "They make perspective projection impossible",
+    "They remove the need for clipping",
+    "They reduce the number of vertices needed to model an object",
+    "They allow translation to be expressed as a matrix multiplication"
+   ],
+   "answer": 3,
+   "why": "Adding an extra coordinate lets translation join scaling and rotation as a matrix multiply, so transforms can be composed."
+  },
+  {
+   "q": "Which projection makes distant objects appear smaller, as human vision does?",
+   "options": [
+    "Isometric projection",
+    "Perspective projection",
+    "Parallel projection",
+    "Orthographic projection"
+   ],
+   "answer": 1,
+   "why": "Perspective projection converges projection lines at the eye, so farther objects subtend a smaller image."
+  },
+  {
+   "q": "What is the purpose of the z-buffer?",
+   "options": [
+    "To hold the animation keyframes",
+    "To store texture coordinates for each polygon",
+    "To convert RGB colours to CMYK",
+    "To record the nearest depth at each pixel so hidden surfaces are not drawn"
+   ],
+   "answer": 3,
+   "why": "The depth buffer keeps the closest depth per pixel, so fragments behind already-drawn surfaces are rejected."
+  },
+  {
+   "q": "A surface faces a light directly (angle 0 degrees) with diffuse coefficient 0.6 and ambient 0.3. Using ambient plus diffuse only, what is the brightness?",
+   "options": [
+    "1.2",
+    "0.6",
+    "0.9",
+    "0.3"
+   ],
+   "answer": 2,
+   "why": "Diffuse is 0.6 x cos(0) = 0.6, and adding ambient 0.3 gives 0.9."
+  },
+  {
+   "q": "Which shading method interpolates vertex colours across a face?",
+   "options": [
+    "Phong shading",
+    "Ray-traced shading",
+    "Gouraud shading",
+    "Flat shading"
+   ],
+   "answer": 2,
+   "why": "Gouraud shading computes lighting at vertices and interpolates the colours, unlike flat shading (one colour per face) or Phong shading (interpolated normals)."
+  },
+  {
+   "q": "An animation runs at 24 frames per second. How long does a 36-frame sequence last?",
+   "options": [
+    "1.5 seconds",
+    "2.4 seconds",
+    "0.75 seconds",
+    "3.6 seconds"
+   ],
+   "answer": 0,
+   "why": "36 frames divided by 24 frames per second equals 1.5 seconds."
+  },
+  {
+   "q": "Which stage of the real-time pipeline converts triangles into candidate pixels?",
+   "options": [
+    "Output merging",
+    "Primitive assembly",
+    "Rasterisation",
+    "Vertex processing"
+   ],
+   "answer": 2,
+   "why": "Rasterisation determines which pixels a triangle covers and produces fragments for the fragment shader."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between raster and vector graphics, and give one situation where each is preferred.",
+   "modelAnswer": "Raster graphics represent an image as a grid of pixels, so quality depends on resolution and enlarging shows pixelation; photographs and phone screens are raster. Vector graphics describe shapes mathematically as lines and curves, so they scale without loss of quality; logos, fonts and engineering drawings are vector. Raster is preferred for photographic images, vector for designs that must resize cleanly.",
+   "why": "The marker looks for a clear definition of both, the resolution/scaling consequence, and a sensible example for each."
+  },
+  {
+   "q": "Describe the stages of the real-time rendering pipeline in order.",
+   "modelAnswer": "Vertices are transformed by the model, view and projection matrices in vertex processing; primitives are assembled into triangles; clipping removes parts outside the view volume; rasterisation converts triangles to fragments; the fragment shader computes colour using lighting and textures; output merging applies the depth test and blending into the frame buffer.",
+   "why": "The marker checks the correct order and a one-line purpose for each stage, especially rasterisation and fragment processing."
+  },
+  {
+   "q": "State three principles of animation and explain how each improves believability.",
+   "modelAnswer": "Squash and stretch deforms objects on impact and in fast motion, conveying weight and elasticity. Anticipation shows a small preparatory movement before an action, so the viewer expects it. Ease in and ease out makes motion start and end gradually, matching how real objects accelerate and decelerate rather than moving at constant speed.",
+   "why": "The marker wants three named principles, each with a correct explanation of the effect on perceived realism."
+  }
+ ],
+ "examTips": [
+  "Memorise the transform order and practise composing matrices: many marks are lost by translating before scaling or rotating about the wrong point.",
+  "Be ready to compute frame buffer size, frame duration and simple lighting sums; write the formula, substitute, then state units.",
+  "Learn the pipeline stages in order and be able to say what each does in one sentence; questions often ask for the sequence or for the purpose of one stage.",
+  "Distinguish clearly between pairs that are commonly confused: raster versus vector, orthographic versus perspective, Gouraud versus Phong, ambient versus diffuse.",
+  "For animation questions, name the principle and then explain the visible effect on the motion; a name alone rarely earns full marks."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

@@ -1,0 +1,303 @@
+{
+ "code": "CIT469",
+ "school": "noun-ng",
+ "title": "Protocols Design and Programming",
+ "summary": "CIT469 examines how network protocols are conceived, specified, implemented, tested and maintained over their lifetime, from requirements analysis through standardisation and versioning to operation in mobile and emerging computing environments. It matters because every networked system a communication technologist builds or operates — from a campus LAN to a mobile money platform — depends on protocols that are correct, robust, efficient and interoperable, and these qualities are designed in, not added afterwards.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Stages in Protocol Design",
+   "explanation": "Protocol design is not a single act of coding; it is a **life cycle of stages** in which each stage produces an artefact that feeds the next. A widely used ordering is: requirements and service definition, design of the protocol logic and message formats, specification (formal or semi-formal), implementation, verification and testing, deployment, and maintenance with eventual retirement. Skipping a stage does not save time; it moves the cost to a later stage where it is much harder to fix.\n\nThe first stage fixes **what service the protocol provides** to the layer above, independent of how it is provided. For example, a reliable transfer protocol promises in-order, error-free delivery; it does not promise a particular window size or timer value. This separation of **service** from **protocol** lets the implementation change without breaking users.\n\nThe second stage designs the **protocol machine**: the states each side can be in, the events (message arrivals, timeouts) that trigger transitions, and the format of each message field. Designers usually sketch a finite state machine and a message sequence chart before writing any code, because errors found on paper cost nothing to fix.\n\nStep 1: write the service specification and the assumptions about the underlying network (loss, delay, reordering, bandwidth).\nStep 2: define message types and field layouts, deciding which fields are mandatory and which optional.\nStep 3: draw the state machine and the normal and error message sequences.\nStep 4: specify timers, retry limits and default parameters.\nStep 5: review against the requirements, then implement and test.\n\nA concrete example is the design of a campus payment-terminal protocol at a Nigerian university: the service is \"transfer a student's meal credit to the vendor's account exactly once\"; the design must therefore include a transaction identifier and an idempotent acknowledgement, because the campus Wi-Fi drops connections mid-transaction.\n\nA recurring theme is that **design decisions trade off** simplicity, efficiency, robustness and evolvability. A simple fixed-length header is easy to parse but hard to extend; a self-describing header is flexible but costs bytes and parsing time. Good designers make these trade-offs explicitly and record them.",
+   "workedExample": "Problem: A team is designing a protocol for a campus vending machine that must report each sale to a central server over an unreliable link. List the design stages and the key decision at each.\n\nStep 1 (service): the service is \"report each sale at least once, with duplicates detectable\".\nStep 2 (assumptions): the link may lose messages and may duplicate them; delays can reach several seconds.\nStep 3 (messages): a SALE message carrying a machine ID, a monotonically increasing sale number, item code and amount; an ACK carrying the sale number.\nStep 4 (state machine): the machine has states IDLE, SENDING and WAITING; a timeout in WAITING resends the same sale number.\nStep 5 (parameters): timeout of 5 seconds, maximum 5 retries, then store locally for later upload.\nStep 6 (review): check that a duplicate SALE with the same sale number is ignored by the server, so the service is exactly-once at the application level.\n\nAnswer: the design is complete when every stage has a recorded decision, and the duplicate-suppression rule is what makes retransmission safe.",
+   "keyTerms": [
+    {
+     "term": "Service specification",
+     "definition": "A statement of what a protocol offers to its user layer, independent of how it is implemented."
+    },
+    {
+     "term": "Protocol machine",
+     "definition": "The set of states, events and transitions that define how a protocol entity behaves."
+    },
+    {
+     "term": "Message sequence chart",
+     "definition": "A diagram showing the order of messages exchanged between protocol entities over time."
+    },
+    {
+     "term": "Finite state machine",
+     "definition": "A model of behaviour as a finite set of states with transitions triggered by events."
+    },
+    {
+     "term": "Trade-off",
+     "definition": "A design choice in which improving one quality (such as efficiency) costs another (such as simplicity)."
+    }
+   ]
+  },
+  {
+   "title": "Requirements Analysis and Implementation",
+   "explanation": "**Requirements analysis** turns a vague need into testable statements the protocol must satisfy. Requirements come in functional form (what the protocol must do) and non-functional form (how well: throughput, latency, memory, energy, security, cost). Each requirement should be **measurable**, because an unmeasurable requirement cannot be verified. \"The protocol should be fast\" is not a requirement; \"the protocol must deliver a 1 kB message within 200 ms on a 2G link\" is.\n\nA useful classification separates **mandatory** requirements (must), **desirable** requirements (should) and **optional** ones (may). This matters in African deployments where bandwidth and device memory are often constrained: a mandatory requirement that the protocol run in under 64 kB of RAM may eliminate an otherwise attractive design.\n\nImplementation then translates the specification into code. The central discipline is that the **implementation must match the specification**, including behaviour in error cases. Common implementation techniques include a table-driven parser, a state machine driven by an event loop, and explicit timer management. Buffers must be bounds-checked, because most real protocol vulnerabilities come from malformed input.\n\nStep 1: gather requirements from users, operators and regulators.\nStep 2: classify each as functional or non-functional, mandatory or optional.\nStep 3: make each requirement measurable and traceable to a test.\nStep 4: implement the state machine and message codec, with error handling first.\nStep 5: test against each requirement, including malformed and out-of-order input.\n\nExample: a Nigerian mobile-money operator specifying a protocol for agents' point-of-sale devices must state a maximum transaction confirmation time, a maximum memory footprint for low-cost Android devices, and a requirement that a transaction be recoverable after a power failure — all measurable and all testable.",
+   "workedExample": "Problem: Rewrite these three vague requirements as measurable ones and classify them: (a) the protocol should be reliable; (b) it should work on slow links; (c) it should be secure.\n\nStep 1: reliability becomes \"no message accepted by the receiver is lost after three retransmissions; duplicates are detected by sequence number\" — functional, mandatory.\nStep 2: slow-link operation becomes \"a 512-byte request completes within 3 seconds on a link with 100 kbit/s bandwidth and 500 ms round-trip time\" — non-functional, mandatory.\nStep 3: security becomes \"every message is authenticated with a keyed message authentication code; replayed messages are rejected\" — functional, mandatory.\nStep 4: attach a test to each: a loss-injection test, a link-emulator test, and a replay test.\n\nAnswer: each requirement is now measurable, classified and traceable to a test, which is what a reviewer needs before implementation begins.",
+   "keyTerms": [
+    {
+     "term": "Functional requirement",
+     "definition": "A statement of what the protocol must do, such as deliver messages in order."
+    },
+    {
+     "term": "Non-functional requirement",
+     "definition": "A statement of how well the protocol must perform, such as latency, memory or energy limits."
+    },
+    {
+     "term": "Traceability",
+     "definition": "The ability to link each requirement to the design element and test that satisfy it."
+    },
+    {
+     "term": "Bounds checking",
+     "definition": "Verifying that data written to or read from a buffer stays within its allocated size."
+    },
+    {
+     "term": "Event loop",
+     "definition": "A control structure that repeatedly waits for events and dispatches them to handlers."
+    }
+   ]
+  },
+  {
+   "title": "Design Tools, Overhead and Efficiency",
+   "explanation": "Protocol designers use a family of **tools** to describe and check their work before and after coding. Informal tools include message sequence charts and state transition diagrams. Semi-formal tools include **SDL** (Specification and Description Language) and **ASN.1** for describing message data types. Formal tools include finite-state models and model checkers, which can exhaustively explore states to find deadlocks or unreachable states. Simulation tools (such as discrete-event network simulators) estimate performance before deployment.\n\n**Overhead** is everything a protocol adds beyond the user data: headers, trailers, acknowledgements, retransmissions, timers and control messages. It is usually expressed as a ratio. If a payload of P bytes travels inside a frame of H header bytes, the **header overhead ratio** is H / (H + P). If a protocol sends A acknowledgement bytes for every P payload bytes, the total overhead ratio is (H + A) / (H + P + A).\n\nEfficiency is the complement: **goodput** is the rate of useful payload delivered, as opposed to raw throughput. Retransmissions caused by loss reduce goodput even when the link is fully utilised. On congested or lossy links — common on mobile networks in Nigeria — a protocol with large headers and chatty acknowledgements can waste a large fraction of the available capacity.\n\nStep 1: count the bytes of every field the protocol adds per message.\nStep 2: count control messages per unit of payload.\nStep 3: compute the overhead ratio and the goodput under the expected loss rate.\nStep 4: compare alternatives, such as piggybacking acknowledgements on data or compressing headers.\n\nExample: a sensor network monitoring water levels in a river basin might send 20-byte readings in frames with 40 bytes of header; the header overhead ratio is 40/60, about 67 percent, which motivates header compression or aggregating several readings per frame.",
+   "workedExample": "Problem: A protocol sends 100-byte payloads in frames with a 30-byte header and a 10-byte trailer. It also sends one 20-byte acknowledgement for every two data frames. Compute the header-plus-trailer overhead ratio per data frame and the overall overhead ratio including acknowledgements.\n\nStep 1: per-frame framing overhead is 30 + 10 = 40 bytes on 100 bytes of payload, so the framing ratio is 40 / (40 + 100) = 40/140 = 0.286, about 28.6 percent.\nStep 2: for two data frames the payload is 200 bytes, framing overhead is 80 bytes, and one acknowledgement adds 20 bytes, so total overhead is 100 bytes.\nStep 3: the overall ratio is 100 / (100 + 200) = 100/300 = 0.333, about 33.3 percent.\n\nAnswer: framing overhead is about 28.6 percent; including acknowledgements the protocol spends about 33.3 percent of its transmitted bytes on overhead, so goodput is about two-thirds of raw throughput.",
+   "keyTerms": [
+    {
+     "term": "Overhead",
+     "definition": "All bytes and control activity a protocol adds beyond the user payload."
+    },
+    {
+     "term": "Header overhead ratio",
+     "definition": "The fraction of transmitted bytes that are header rather than payload, H / (H + P)."
+    },
+    {
+     "term": "Goodput",
+     "definition": "The rate at which useful payload data is delivered to the application."
+    },
+    {
+     "term": "SDL",
+     "definition": "A standard language for specifying and describing the behaviour of communicating systems."
+    },
+    {
+     "term": "Model checking",
+     "definition": "Exhaustively exploring a formal model's states to verify properties such as absence of deadlock."
+    }
+   ]
+  },
+  {
+   "title": "Protocol Life Cycle, Versioning and Parameter Setting",
+   "explanation": "A protocol has a **life cycle**: design, standardisation, deployment, growth, maintenance, and eventually decline and retirement. During its life it will be extended and corrected, which raises the problem of **versioning**. Two approaches exist: **version negotiation**, where endpoints exchange supported versions and agree on one, and **backward-compatible extension**, where new fields are optional and old implementations ignore them. The second is cheaper but constrains design, because every future change must fit the original format.\n\nA common versioning rule is that a receiver must ignore unknown optional fields and must reject messages whose major version it does not support. **Major versions** may be incompatible; **minor versions** add compatible features. Deployments are slow — old devices remain in the field for years — so a protocol must often support several versions at once, and designers plan for a long tail of legacy nodes.\n\n**Parameter setting** decides values such as timer intervals, retry limits, window sizes and maximum message sizes. Parameters may be fixed by the standard, negotiated at connection setup, or **auto-configured** from the environment. Auto-configuration is essential in large or mobile networks: a device joining a network must obtain an address, a default gateway, and protocol parameters without manual intervention. Mechanisms include broadcast discovery, a configuration server, and stateless address generation from a network prefix.\n\nStep 1: identify which parameters can safely be fixed and which must vary.\nStep 2: define defaults and the negotiation or discovery procedure for the rest.\nStep 3: define behaviour when negotiation fails, such as falling back to defaults.\nStep 4: define how parameters can be changed later without breaking running sessions.\n\nExample: a campus network adding a new building can use auto-configuration so that hundreds of access points obtain addresses and parameters from a central server rather than being configured by hand, which removes a large source of human error.",
+   "workedExample": "Problem: A protocol has a retransmission timer T set to 2 seconds and a maximum of 4 retries. On a link with round-trip time R = 600 ms and a loss probability of 0.1 per transmission, estimate the probability that a message fails entirely and comment on the timer choice.\n\nStep 1: the message is sent once and retried up to 4 times, so there are 5 transmission attempts in total.\nStep 2: the probability all 5 attempts are lost is 0.1 to the power 5 = 0.00001, that is 0.001 percent.\nStep 3: compare the timer with the round trip: T = 2000 ms is more than three times R = 600 ms, so premature timeouts are unlikely.\nStep 4: if the timer were set to 500 ms, it would fire before a reply could arrive, causing needless retransmissions and wasted capacity.\n\nAnswer: the failure probability is about 0.001 percent, and the 2-second timer is safely above the 600 ms round trip; the parameter choice is sound for this link.",
+   "keyTerms": [
+    {
+     "term": "Version negotiation",
+     "definition": "A procedure in which endpoints exchange supported protocol versions and agree on one to use."
+    },
+    {
+     "term": "Backward compatibility",
+     "definition": "The property that a new version can interoperate with, or at least be understood by, older implementations."
+    },
+    {
+     "term": "Auto-configuration",
+     "definition": "Automatic assignment of addresses and protocol parameters to a device joining a network."
+    },
+    {
+     "term": "Retry limit",
+     "definition": "The maximum number of times a message is retransmitted before the attempt is declared failed."
+    },
+    {
+     "term": "Legacy node",
+     "definition": "An older device still in operation that supports only earlier versions of a protocol."
+    }
+   ]
+  },
+  {
+   "title": "Robustness and Self-Stabilization",
+   "explanation": "**Robustness** is the ability of a protocol to keep providing its service, or to fail safely, when faced with faults: lost or corrupted messages, crashed nodes, malicious input, or partial network partitions. Robust protocols are designed defensively. They validate every field, bound every loop and buffer, use timeouts rather than waiting forever, and authenticate control messages so that an attacker cannot redirect traffic.\n\nA stronger property is **self-stabilization**: starting from any arbitrary state, including a corrupted one, the protocol converges to a correct state within a bounded number of steps without external intervention. This is valuable in networks that run unattended, such as sensor networks or rural base stations where a technician cannot visit quickly. The classic illustration is a ring of nodes each holding a value; a simple rule that each node adopts its neighbour's value if that value is larger causes the maximum value to spread around the ring and every node to agree, regardless of the starting values.\n\nDesigning for robustness involves several habits:\n- **Idempotent operations**, so a repeated message does no harm.\n- **Sequence numbers and nonces**, to detect duplicates and replays.\n- **Heartbeats and liveness checks**, to detect failed peers.\n- **Graceful degradation**, so the service continues in reduced form rather than stopping.\n\nStep 1: list the faults the protocol must tolerate.\nStep 2: for each fault, state the detection mechanism and the recovery action.\nStep 3: prove or argue that recovery terminates and returns to a correct state.\nStep 4: test by injecting faults deliberately.\n\nExample: a Nigerian university's result-checking service can be made robust by making each query idempotent, caching results, and having the client retry with a request identifier so that a retry after a timeout does not create a duplicate record.",
+   "workedExample": "Problem: A ring of four nodes holds values 3, 7, 5, 7. Each node repeatedly adopts its clockwise neighbour's value if that value is strictly larger than its own. Show the states until stabilization.\n\nStep 1: initial state is (3, 7, 5, 7) for nodes 1 to 4.\nStep 2: node 1 sees node 2's value 7 > 3, so it becomes 7; node 3 sees node 4's value 7 > 5, so it becomes 7. New state: (7, 7, 7, 7).\nStep 3: no node now sees a strictly larger neighbour value, so no further changes occur.\nStep 4: the state is stable and all nodes agree on the maximum value 7.\n\nAnswer: the protocol converges in one round from this arbitrary starting state, which illustrates self-stabilization: agreement is reached without any node knowing the global state.",
+   "keyTerms": [
+    {
+     "term": "Robustness",
+     "definition": "The ability of a protocol to keep working, or fail safely, in the presence of faults."
+    },
+    {
+     "term": "Self-stabilization",
+     "definition": "The property that a system returns to a correct state from any starting state without external help."
+    },
+    {
+     "term": "Idempotent operation",
+     "definition": "An operation that produces the same result whether performed once or repeated."
+    },
+    {
+     "term": "Nonce",
+     "definition": "A value used once, included in a message to detect replay or guarantee freshness."
+    },
+    {
+     "term": "Graceful degradation",
+     "definition": "Continuing to provide a reduced service rather than failing completely when resources or peers are lost."
+    }
+   ]
+  },
+  {
+   "title": "Documentation, Standardization, Mobility and Emerging Computing",
+   "explanation": "**Documentation** is part of the protocol, not an afterthought. A complete specification states the service, the message formats, the state machine, the parameter defaults, the error behaviour, and the security considerations. Without this, independent implementations will not interoperate, which defeats the purpose of a protocol. **Standardization** is the process by which a specification becomes a shared, stable reference, usually through a standards body and a public review process. Standards make interoperability and competition possible: any vendor can build to the same document.\n\nProtocols must also cope with **mobility**. A mobile node changes its point of attachment, so its address may change while sessions are running. Mobility support therefore needs a way to maintain a stable identity separate from the current address, and a way to redirect traffic to the node's new location. Related challenges are handover latency, which interrupts sessions, and the need to re-authenticate quickly.\n\n**Ubiquitous computing** means many small networked devices embedded in everyday life, and **nano-computing** pushes this to extremely constrained devices with tiny memory, low energy and very low data rates. Protocols for these environments must minimise header size, message count and energy per bit, and must tolerate very high loss and long sleeps. This is directly relevant to African deployments in agriculture, health monitoring and environmental sensing, where devices may be battery-powered and far from mains electricity.\n\nStep 1: write the specification with all sections, including security and error behaviour.\nStep 2: submit it for review and resolve comments.\nStep 3: publish and track implementations for interoperability.\nStep 4: plan for mobility and constrained devices if the deployment requires them.\n\nExample: a soil-moisture sensor network on a farm in Kaduna state illustrates all three concerns: the protocol must be documented so several vendors' sensors interoperate, standardised so the farmer is not locked to one supplier, and designed for nodes that sleep, move with equipment, and run on small batteries.",
+   "workedExample": "Problem: A team proposes a new protocol for agricultural sensors and asks what must be in the specification before it can be standardised.\n\nStep 1: the service definition — what the protocol delivers to the application, such as periodic readings with timestamps.\nStep 2: the message formats — field names, sizes, byte order and which fields are optional.\nStep 3: the state machine — states, transitions, timers and retry limits.\nStep 4: parameter defaults and the auto-configuration procedure for joining a network.\nStep 5: error and security behaviour — what happens on malformed input, and how messages are authenticated.\nStep 6: considerations for constrained nodes — maximum message size and energy-saving sleep behaviour.\n\nAnswer: a specification missing any of these sections cannot be implemented independently, so interoperability testing and standardisation must wait until all six are written and reviewed.",
+   "keyTerms": [
+    {
+     "term": "Specification",
+     "definition": "A complete document defining a protocol's service, formats, behaviour, parameters and error handling."
+    },
+    {
+     "term": "Standardization",
+     "definition": "The process of agreeing and publishing a specification through a recognised standards body."
+    },
+    {
+     "term": "Interoperability",
+     "definition": "The ability of independent implementations of a protocol to work together correctly."
+    },
+    {
+     "term": "Handover",
+     "definition": "The process by which a mobile node changes its network attachment point while communicating."
+    },
+    {
+     "term": "Ubiquitous computing",
+     "definition": "A model in which many small networked devices are embedded throughout everyday environments."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which stage of protocol design fixes what the protocol offers to the layer above, independent of how it is implemented?",
+   "options": [
+    "Timer calibration",
+    "Service specification",
+    "Deployment planning",
+    "Message encoding"
+   ],
+   "answer": 1,
+   "why": "The service specification states the promise made to the user layer, separate from the internal mechanism that delivers it."
+  },
+  {
+   "q": "A protocol sends 60-byte payloads with a 20-byte header and no trailer. What is the header overhead ratio?",
+   "options": [
+    "0.20",
+    "0.50",
+    "0.25",
+    "0.33"
+   ],
+   "answer": 2,
+   "why": "The ratio is H / (H + P) = 20 / (20 + 60) = 0.25."
+  },
+  {
+   "q": "Why is an idempotent operation valuable in a robust protocol?",
+   "options": [
+    "It allows a repeated message to do no additional harm",
+    "It compresses headers to save bandwidth",
+    "It removes the need for any acknowledgement",
+    "It guarantees zero packet loss on the link"
+   ],
+   "answer": 0,
+   "why": "Idempotency means a duplicate caused by retransmission produces the same result as a single execution."
+  },
+  {
+   "q": "A protocol is said to be self-stabilizing when it:",
+   "options": [
+    "Uses the smallest possible header",
+    "Never loses a message under any fault",
+    "Requires a central server to assign addresses",
+    "Converges to a correct state from any starting state without external help"
+   ],
+   "answer": 3,
+   "why": "Self-stabilization is about recovery from arbitrary states, not about preventing all faults."
+  },
+  {
+   "q": "Which is the best example of a measurable non-functional requirement?",
+   "options": [
+    "The protocol should be easy to use",
+    "The protocol should be reliable",
+    "The protocol should be modern",
+    "A 512-byte request completes within 3 seconds on a 100 kbit/s link"
+   ],
+   "answer": 3,
+   "why": "It states a quantity, a condition and a limit, so it can be tested; the others cannot be verified objectively."
+  },
+  {
+   "q": "What is the main purpose of version negotiation?",
+   "options": [
+    "To detect duplicate sequence numbers",
+    "To compress messages before transmission",
+    "To assign addresses automatically",
+    "To let endpoints agree on a version both can use"
+   ],
+   "answer": 3,
+   "why": "Negotiation allows endpoints with different supported versions to find a common one before communicating."
+  },
+  {
+   "q": "A retransmission timer is set to 500 ms on a link with a 600 ms round-trip time. What is the likely consequence?",
+   "options": [
+    "Premature timeouts causing needless retransmissions",
+    "Header compression failure",
+    "Permanent loss of all messages",
+    "Automatic version downgrade"
+   ],
+   "answer": 0,
+   "why": "The timer fires before a reply can arrive, so the sender retransmits unnecessarily and wastes capacity."
+  },
+  {
+   "q": "Which practice best protects a protocol parser against malicious input?",
+   "options": [
+    "Increasing the retry limit",
+    "Sending acknowledgements more frequently",
+    "Removing all optional fields",
+    "Bounds-checking every buffer and validating every field"
+   ],
+   "answer": 3,
+   "why": "Most parser vulnerabilities come from unchecked lengths and unvalidated fields, so bounds checking and validation are the defence."
+  },
+  {
+   "q": "Why do protocols for nano-computing devices minimise header size and message count?",
+   "options": [
+    "Because mobility requires short messages",
+    "Because standards bodies require small headers",
+    "Because large headers cannot be encrypted",
+    "Because such devices have very limited memory, energy and data rates"
+   ],
+   "answer": 3,
+   "why": "Constrained devices cannot afford large headers or many messages in memory, energy or airtime."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between a protocol's service specification and its protocol machine, and why the distinction matters.",
+   "modelAnswer": "The service specification states what the protocol offers to the layer above — for example, in-order, error-free delivery — without saying how it is achieved. The protocol machine is the internal design: the states, events, transitions and message formats that implement that service. The distinction matters because it allows the implementation to be redesigned or optimised without changing the promise made to users, and it lets the service be tested independently of any particular implementation.",
+   "why": "A marker looks for a clear definition of both terms, an example of a service, and the reason the separation aids redesign and testing."
+  },
+  {
+   "q": "Describe how a protocol can detect and suppress duplicate messages caused by retransmission.",
+   "modelAnswer": "The sender attaches a sequence number or transaction identifier to each message and repeats the same identifier on every retransmission. The receiver records identifiers it has already processed and ignores any message whose identifier it has seen, while still acknowledging it so the sender stops retrying. This makes retransmission safe and gives the application exactly-once semantics even though the network may deliver duplicates.",
+   "why": "A marker looks for the identifier on retransmission, receiver-side record keeping, re-acknowledgement, and the resulting exactly-once effect."
+  },
+  {
+   "q": "Give two reasons why auto-configuration is important in large or mobile networks, with an example.",
+   "modelAnswer": "First, manual configuration of hundreds of devices is slow and error-prone, so automatic assignment of addresses and parameters removes a major source of misconfiguration. Second, mobile devices join and leave networks frequently, and a device cannot be configured by hand each time it attaches. For example, access points in a newly built campus block can obtain addresses and protocol parameters from a central server automatically, so the network works without an engineer visiting each device.",
+   "why": "A marker looks for two distinct reasons (scale and mobility) and a concrete example showing the benefit."
+  }
+ ],
+ "examTips": [
+  "Learn the design stages as an ordered sequence and be ready to place a given activity, such as drawing a state machine or choosing a timer value, into its correct stage.",
+  "Practise overhead and goodput calculations until the formulas H / (H + P) and the inclusion of acknowledgement bytes are automatic; show each step of the arithmetic.",
+  "Distinguish clearly between robustness (tolerating faults) and self-stabilization (converging from any state); exam questions often test whether you know the difference.",
+  "When asked to evaluate a design, structure the answer as requirement, decision, trade-off and consequence, rather than listing features.",
+  "For versioning and standardisation questions, mention both version negotiation and backward-compatible extension, and explain the cost of each."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
+}

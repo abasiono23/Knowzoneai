@@ -2,99 +2,374 @@
  "code": "CS1103",
  "school": "uopeople-us",
  "title": "Programming 2",
- "summary": "CS1103 Programming 2 builds on introductory Java by developing the advanced building blocks of real software: recursion, linked data structures, and the Java Collections Framework. Students also learn to design complex, robust and efficient programs and to work in a professional IDE (Eclipse). These skills matter because most practical software depends on choosing the right data structure, breaking problems into self-similar subproblems, and writing code that is correct, readable and efficient.",
- "keyTopics": [
+ "summary": "CS1103: Programming 2 continues from introductory Java into the building blocks of serious software: recursion, linked data structures, the Java Collections Framework, and the design of complex, robust, efficient programs, practised inside the Eclipse IDE. These are the skills that separate a student who can write a fifty-line exercise from one who can build and debug a real application, and they carry directly into later data structures, algorithms and software engineering courses.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Recursion Techniques",
-   "notes": "**Recursion** is a technique where a method solves a problem by calling itself on a smaller version of the same problem. Every recursive method needs two parts:\n\n- A **base case**: a condition small enough to answer directly, which stops the recursion.\n- A **recursive case**: a call to the same method with input closer to the base case.\n\nWithout a base case, or if the input never shrinks toward it, you get **infinite recursion**, which ends in a **StackOverflowError** because each pending call occupies a frame on the call stack.\n\nExample: factorial. factorial(n) = n * factorial(n - 1) with factorial(0) = 1. For n = 4 the calls unwind as 4 * 3 * 2 * 1 = 24.\n\nRecursion is natural for self-similar structures: computing Fibonacci numbers (naively very slow, since subproblems repeat), traversing a tree, or the **Towers of Hanoi** puzzle, whose solution for n disks is 2^n - 1 moves. A useful check: a recursive solution can usually be rewritten iteratively with a loop and an explicit stack.\n\nPractical points: recursion often gives shorter, clearer code but uses more memory per call than a loop; deep recursion on large inputs can overflow the stack, so iterative versions may be safer."
+   "title": "Recursion: Base Cases and Recursive Calls",
+   "explanation": "**Recursion** is a technique for solving a problem by dividing it into successively smaller instances of the same problem until a **stopping condition**, called the **base case**, is reached. The solutions to the smaller instances are then combined into the answer for the original problem. Every recursive method therefore has two parts: one or more base cases that return a value without calling the method again, and one or more **recursive cases** that call the method on a smaller input.\n\nThe mechanism behind recursion is the **call stack**. Each call to a method gets its own **stack frame** holding its parameters and local variables. When a method calls itself, a new frame is pushed on top; when a call returns, its frame is popped and control goes back to the caller. This is why recursion can express problems that loops cannot easily describe: problems whose size is **unbounded**, such as finding every web page reachable from a given page, where the number of links from any page has no fixed limit.\n\nA recursive method must make **progress** towards the base case on every call, or it will recurse forever until the stack overflows (java.lang.StackOverflowError). A useful design habit is to write the base case first, then ask: what smaller version of this same problem can I delegate to the method itself?\n\nMany problems that are naturally recursive, such as computing a factorial or summing an array, can also be written with iteration, and iteration is often faster because it avoids call overhead. Recursion earns its place when the data itself is recursive (a tree, a nested folder structure) or when the loop version would need an explicit stack anyway.\n\nExample: a Nigerian mobile-money app might compute the total value of a referral chain, where each customer can refer any number of others. A recursive method totals one customer's own deposits plus the totals of everyone they referred, stopping at customers who referred nobody.\n\nKey steps for any recursive solution:\n- Identify the smallest case(s) and return directly.\n- Define the recursive case in terms of a strictly smaller input.\n- Trust the recursive call to be correct (the recursive leap of faith).\n- Check termination and stack depth for large inputs.",
+   "workedExample": "**Problem:** Write a recursive method `sum(int[] a, int n)` that returns the sum of the first n elements of array a.\n\nStep 1: Base case. If n is 0 there is nothing to add, so return 0.\n\nStep 2: Recursive case. The sum of the first n elements equals the sum of the first n-1 elements plus the element at index n-1: `return a[n-1] + sum(a, n-1);`\n\nStep 3: Trace for a = {4, 7, 2} and n = 3. sum(a,3) calls sum(a,2), which calls sum(a,1), which calls sum(a,0). sum(a,0) returns 0; sum(a,1) returns 4 + 0 = 4; sum(a,2) returns 7 + 4 = 11; sum(a,3) returns 2 + 11 = 13.\n\nStep 4: Check progress. Each call reduces n by 1, so the base case is always reached after n calls.\n\n**Answer:** the method returns 13, and the deepest stack holds n+1 frames.",
+   "keyTerms": [
+    {
+     "term": "Recursion",
+     "definition": "A problem-solving mechanism that divides a problem into successively smaller instances of the same problem until a stopping condition is reached, then combines the results."
+    },
+    {
+     "term": "Base case",
+     "definition": "The stopping condition of a recursive method, which returns a result without making another recursive call."
+    },
+    {
+     "term": "Recursive case",
+     "definition": "The branch of a recursive method that calls the method again on a strictly smaller or simpler input."
+    },
+    {
+     "term": "Call stack",
+     "definition": "The runtime structure of stacked method frames that records which calls are active and where each should return to."
+    },
+    {
+     "term": "StackOverflowError",
+     "definition": "The error thrown when recursion goes too deep and the call stack runs out of space, usually because the base case is never reached."
+    }
+   ]
   },
   {
-   "title": "Linked Data Structures",
-   "notes": "A **linked list** stores elements in **nodes**, where each node holds a value and a **reference** (link) to the next node; the list keeps a reference to the **head** (and often the **tail**). Unlike an array, nodes need not be contiguous in memory, so the list can grow and shrink easily, but you cannot jump to the k-th element directly — you must walk from the head, which costs O(n) time.\n\nCommon operations:\n\n- **Insert at head**: create a node, point it to the old head, update head — O(1).\n- **Insert/remove at tail** with a tail reference — O(1); without one you must traverse — O(n).\n- **Search**: walk the chain comparing values — O(n).\n\nVariants include the **doubly linked list** (each node also links backward, enabling easy removal given a node) and the **circular list** (tail links back to head).\n\nExample: a mobile-money agent in Lagos recording pending transfers could keep them in a linked list: new transfers are added at the head in constant time and processed from the front, with no need to know the total count in advance. A **stack** (last-in, first-out) and a **queue** (first-in, first-out) are naturally built on linked nodes. A classic pitfall is losing the rest of the list by overwriting a link before saving it; always update references in a safe order."
+   "title": "Linked Data Structures: Nodes, Lists and References",
+   "explanation": "A **linked data structure** stores its elements in separately allocated objects called **nodes**, each holding a value plus one or more **references** (links) to other nodes. Unlike an array, the elements are not stored in one contiguous block, so the structure can grow and shrink one element at a time without copying everything.\n\nThe simplest example is a **singly linked list**. Each node has a data field and a `next` reference. The list object keeps a reference to the **head** node; the last node's `next` is `null`, marking the end. A **doubly linked list** adds a `prev` reference so you can walk backwards. A **stack** (last in, first out) and a **queue** (first in, first out) are easily built on a linked list by inserting and removing at the ends.\n\nOperations have characteristic costs. Inserting at the head is O(1): create a node, point its `next` at the old head, and move the head reference. Removing the head is also O(1). Finding an element by position or value is O(n) because you must follow links one by one; there is no index arithmetic as with arrays. Inserting in the middle is O(1) once you hold a reference to the node before the insertion point, but reaching that node is O(n).\n\nA classic pitfall is losing the rest of the list: when inserting, always set the new node's `next` before overwriting the head (or the previous node's `next`). When deleting, save the node to remove, relink its predecessor to its successor, then let the removed node become garbage. Java's automatic garbage collection frees unreachable nodes, so there is no manual `free` as in C.\n\nLinked structures underpin trees and graphs too: a binary tree node has `left` and `right` references, and recursive traversal of such a structure is the natural pairing of the two big ideas of this course.\n\nExample: a Lagos ride-hailing dispatch queue can be a linked queue, where each new trip request is added at the tail and the next driver assignment removes from the head, both in constant time.",
+   "workedExample": "**Problem:** Insert the value 25 at position 2 (0-based) in the singly linked list 10 -> 20 -> 30 -> null, then delete the value 20.\n\nStep 1: Walk from the head to the node at position 1 (value 20); this is the predecessor. Cost O(n).\n\nStep 2: Create node N with data 25. Set N.next = predecessor.next (the node holding 30). Now the list reads 10 -> 20 -> 25 -> 30.\n\nStep 3: Set predecessor.next = N. The insertion is complete; the order of Steps 2 and 3 matters, or the tail is lost.\n\nStep 4: To delete 20, walk to its predecessor (10). Set 10.next = 20.next (the node holding 25). The node 20 is now unreachable and will be garbage collected.\n\n**Answer:** the list is 10 -> 25 -> 30 -> null, and both edits took constant time after the O(n) walk.",
+   "keyTerms": [
+    {
+     "term": "Node",
+     "definition": "An object in a linked structure that stores one data value together with references to neighbouring nodes."
+    },
+    {
+     "term": "Head",
+     "definition": "The reference to the first node of a linked list, the entry point for all traversal."
+    },
+    {
+     "term": "Singly linked list",
+     "definition": "A list whose nodes each hold one next reference, allowing traversal in one direction only."
+    },
+    {
+     "term": "Doubly linked list",
+     "definition": "A list whose nodes hold both next and prev references, allowing traversal in both directions."
+    },
+    {
+     "term": "null",
+     "definition": "The Java value meaning a reference points to no object, used to mark the end of a linked chain."
+    }
+   ]
   },
   {
-   "title": "Java Collections Framework",
-   "notes": "The **Java Collections Framework** is a set of interfaces and classes for storing groups of objects. Core interfaces:\n\n- **List**: ordered, allows duplicates and index access (ArrayList, LinkedList).\n- **Set**: no duplicates (HashSet, TreeSet).\n- **Map**: keys mapped to values, keys unique (HashMap, TreeMap).\n- **Queue/Deque**: ordered processing, e.g. first-in-first-out (ArrayDeque, LinkedList).\n\nChoose by behaviour and cost. **ArrayList** gives O(1) index access but O(n) insertion in the middle; **LinkedList** gives O(1) insert/remove at the ends but O(n) index access. **HashSet** and **HashMap** give average O(1) lookup using hashing; **TreeSet** and **TreeMap** keep keys sorted with O(log n) operations. Iterate with the **enhanced for loop** or an **Iterator**; removing during iteration must be done through the iterator's remove method, otherwise a ConcurrentModificationException can occur.\n\nExample: a university portal in Nigeria storing student records by matriculation number would use a HashMap<String, Student> so a lookup by number is fast, while a TreeMap would keep the numbers in sorted order for printing a register. Collections store objects, so primitive types are wrapped (int becomes Integer)."
+   "title": "The Java Collections Framework",
+   "explanation": "The **Java Collections Framework** is a set of interfaces and classes in `java.util` for storing and manipulating groups of objects. Learning the framework means learning which interface promises which behaviour, then choosing an implementation with the right performance.\n\nThe core interfaces are **Collection**, with subinterfaces **List**, **Set** and **Queue**, plus **Map**, which is not a Collection but stores key-value pairs. A **List** is an ordered sequence that allows duplicates and positional access; `ArrayList` is backed by an array (fast random access, O(1); slow middle insertion, O(n)), while `LinkedList` is node-based (fast insertion at the ends, O(n) positional access). A **Set** holds no duplicates; `HashSet` gives near-constant-time membership tests, while `TreeSet` keeps elements sorted at O(log n) per operation. A **Queue** orders elements for processing; `ArrayDeque` is the usual choice for stacks and queues. A **Map** maps unique keys to values; `HashMap` is the general-purpose choice and `TreeMap` keeps keys sorted.\n\nTwo rules make the framework work smoothly. First, **generics**: declare `List<String> names = new ArrayList<>();` so the compiler checks types and no casts are needed. Second, **the equals/hashCode contract**: if you store your own class in a HashSet or use it as a HashMap key, you must override both `equals` and `hashCode` consistently, or lookups will silently fail.\n\nChoosing well matters. Use an ArrayList for a list you mostly read by index; use a HashSet to remove duplicates from a large dataset; use a HashMap for fast lookup by a unique identifier; use a TreeMap when you need keys in sorted order. The framework also supplies the **Iterator** for safe traversal and removal, and the enhanced for loop for simple reading.\n\nExample: a Nairobi clinic can keep patient records in a `HashMap<String, Patient>` keyed by national ID, so finding a patient by ID is O(1) rather than scanning a list.",
+   "workedExample": "**Problem:** A university store in Accra receives 10,000 student ID numbers, many repeated, and must print each distinct ID once in ascending order. Choose collections and outline the code.\n\nStep 1: Read the IDs into a `TreeSet<String>`. A Set rejects duplicates automatically, and TreeSet keeps the elements sorted, so both requirements are handled by one structure.\n\nStep 2: For each ID from the input, call `set.add(id)`. Duplicates are ignored; insertion costs O(log n).\n\nStep 3: Iterate with an enhanced for loop and print each element; iteration comes out in ascending order.\n\nStep 4: Compare alternatives. A `HashSet` would also remove duplicates faster (near O(1) per insert) but would not sort, so you would need a separate sort step. An `ArrayList` would keep duplicates and require manual checking plus sorting.\n\n**Answer:** `TreeSet<String>` is the simplest correct choice; total cost is about 10,000 x log(10,000) comparisons, far cheaper than checking each new ID against a growing list.",
+   "keyTerms": [
+    {
+     "term": "Collections Framework",
+     "definition": "Java's library of interfaces and classes in java.util for storing and processing groups of objects."
+    },
+    {
+     "term": "List",
+     "definition": "An ordered collection that allows duplicate elements and access by integer index."
+    },
+    {
+     "term": "Set",
+     "definition": "A collection that contains no duplicate elements."
+    },
+    {
+     "term": "Map",
+     "definition": "An object that stores key-value pairs with unique keys, such as HashMap or TreeMap."
+    },
+    {
+     "term": "Generics",
+     "definition": "Java's mechanism for parameterising a type, such as ArrayList<String>, so the compiler enforces element types."
+    },
+    {
+     "term": "hashCode contract",
+     "definition": "The rule that equal objects must return equal hash codes, which HashMap and HashSet rely on for correct lookup."
+    }
+   ]
   },
   {
-   "title": "Complex Program Design and Robust, Efficient Coding",
-   "notes": "Designing a **complex program** means breaking it into small, cohesive parts before writing code. Useful ideas:\n\n- **Decomposition**: split the problem into classes and methods with single, clear responsibilities.\n- **Encapsulation**: keep fields private and expose behaviour through methods, so internal changes do not break other code.\n- **Interfaces and polymorphism**: program to an interface (e.g. List) so implementations can be swapped.\n\n**Robust** code handles bad input and unexpected states instead of crashing. Techniques include validating arguments, throwing and catching **exceptions** (try/catch, finally), and using checked exceptions where recovery is expected. **Efficient** code chooses appropriate algorithms and data structures: knowing that a linear search over n items is O(n) while a hash lookup is average O(1) guides the choice.\n\nExample: a campus results program should validate that a score is between 0 and 100 and throw an IllegalArgumentException otherwise, rather than silently storing nonsense. Test edge cases: empty input, one element, very large input, and duplicate values. Readable names, small methods and consistent formatting make code easier to debug and maintain, which is part of being professional."
+   "title": "Designing Complex Programs: Classes, Interfaces and Decomposition",
+   "explanation": "**Complex program design** is the discipline of breaking a large requirement into small, understandable, testable pieces before writing code. In Java the main tools are **classes** (which bundle state and behaviour), **interfaces** (which name a capability without fixing an implementation), and **packages** (which group related classes).\n\nA sound design starts from **responsibilities**. For each noun in the problem statement, ask what data it owns and what operations it must offer; that becomes a class. For each verb that several classes must support, consider an interface. For example, a school fees system might define a `Payable` interface with a `amountDue()` method, implemented by `TuitionFee`, `HostelFee` and `LibraryFine`, so the bursar's code can total any mix of them without knowing their concrete types. This is **polymorphism**: one interface, many implementations, chosen at runtime.\n\n**Encapsulation** keeps a class's fields `private` and exposes only the methods that clients need, so internal changes cannot break other code. **Composition** (a class holding objects of other classes) is usually preferred to inheritance for reuse, because it keeps coupling loose. Constructor validation, meaningful exceptions and small methods all make a design easier to reason about.\n\nDecomposition should be tested as you go. A common professional rhythm is: write a small class, write a test or a `main` that exercises it, run it, then move on. If a method grows past roughly a screen, it probably hides two responsibilities and should be split. Naming matters too: a method named `calculateTotal()` should not also print and save.\n\nExample: a Kano logistics company needs to compute delivery charges. Design a `Delivery` class holding distance and weight, a `PricingRule` interface with implementations `PerKmRule` and `FlatRateRule`, and a `ChargesCalculator` that sums a list of rules. New pricing policies can then be added without editing the calculator.",
+   "workedExample": "**Problem:** Design classes for a campus library that lends books to students and must report overdue fines, where the fine rule may change.\n\nStep 1: Identify responsibilities. `Book` holds title, ISBN and availability. `Student` holds name and ID. `Loan` holds a book, a student, a due date and a return date. `FinePolicy` is an interface with `fine(Loan loan)`.\n\nStep 2: Define the interface so the rule is swappable: `interface FinePolicy { double fine(Loan loan); }` with an implementation `DailyRatePolicy` charging a fixed amount per overdue day.\n\nStep 3: Give `Loan` a method `daysOverdue()` and let a `Library` class hold a `List<Loan>` and a `FinePolicy`, computing total fines by looping over loans.\n\nStep 4: Check the design. Adding a new rule (for example, a grace period) means writing a new FinePolicy class, not editing Library. Fields are private; each class has one job.\n\n**Answer:** four small classes plus one interface replace one large, tangled program, and the fine rule can change without touching loan or book code.",
+   "keyTerms": [
+    {
+     "term": "Interface",
+     "definition": "A Java type that declares method signatures without implementations, defining a capability that classes can implement."
+    },
+    {
+     "term": "Polymorphism",
+     "definition": "The ability to treat objects of different classes through a common type and have the correct method run at runtime."
+    },
+    {
+     "term": "Encapsulation",
+     "definition": "Hiding a class's internal state behind private fields and public methods so clients depend only on behaviour."
+    },
+    {
+     "term": "Composition",
+     "definition": "Building a class by holding references to other objects rather than inheriting from them."
+    },
+    {
+     "term": "Decomposition",
+     "definition": "Breaking a complex requirement into smaller, independently testable classes and methods."
+    }
+   ]
   },
   {
-   "title": "Eclipse IDE Use",
-   "notes": "An **Integrated Development Environment (IDE)** combines an editor, compiler, debugger and project manager in one tool. **Eclipse** is a widely used, free Java IDE.\n\nKey features and workflow:\n\n- **Workspace and projects**: a workspace holds projects; each Java project holds source folders and packages.\n- **Editor aids**: syntax highlighting, code completion (content assist), automatic imports, and quick fixes for errors.\n- **Compiler feedback**: problems are marked in the editor and listed in the Problems view before you run anything.\n- **Debugger**: set **breakpoints**, run in debug mode, then **step over**, **step into** and inspect variables to find logic errors that compile fine but give wrong results.\n- **Run configurations**: run a class with a main method and view output in the Console.\n\nExample: a student writing a recursive factorial can place a breakpoint on the recursive call and watch the parameter shrink each time, which makes the base case and unwinding visible. Good habits: keep packages organised, use meaningful class names matching file names (a public class must be in a file of the same name), and read compiler messages carefully — they usually point to the exact line and cause."
+   "title": "Robust and Efficient Coding: Exceptions, Validation and Performance",
+   "explanation": "**Robust** code behaves sensibly when something goes wrong; **efficient** code does not waste time or memory. Both are design habits, not afterthoughts.\n\nRobustness begins with **input validation**. A program that reads command-line arguments, as the classic Distance example does, must check that enough arguments were supplied and that they are numbers. If it does not, Java throws `ArrayIndexOutOfBoundsException` when an argument is missing and `NumberFormatException` when `Integer.parseInt` receives non-numeric text. Rather than letting these crash the program, you catch them and print a helpful message, or check first with a condition.\n\n**Exceptions** are Java's mechanism for signalling failure. A `try` block holds the risky code, `catch` blocks handle specific exception types, and `finally` runs cleanup. Catch the most specific type you can handle, never swallow an exception silently, and throw `IllegalArgumentException` from constructors when a parameter is invalid. **Defensive copying** and immutable fields prevent one part of a program from corrupting another's data.\n\nEfficiency means knowing the cost of what you write. Choosing a `HashSet` over a `List` for membership tests can turn an O(n^2) program into O(n). Avoid creating objects inside tight loops when one reusable object will do; use `StringBuilder` for repeated string concatenation; close files and streams with try-with-resources. Readability is also efficiency: clear names and small methods save the next programmer hours.\n\nExample: a Lagos exam-results portal that parses thousands of score strings should validate each with a try-catch around `Integer.parseInt`, skip bad rows with a logged warning, and store valid scores in an `ArrayList<Integer>` for later sorting, rather than letting one malformed row crash the whole import.",
+   "workedExample": "**Problem:** The program is run as `java Distance 0 3 4` (only three arguments). Explain what happens and make it robust.\n\nStep 1: `main` receives `args = {\"0\", \"3\", \"4\"}`, length 3. The code reads `args[3]`, which does not exist.\n\nStep 2: Java throws `ArrayIndexOutOfBoundsException` at that line, and since nothing catches it, the program terminates with a stack trace.\n\nStep 3: Add a guard before parsing: `if (args.length < 4) { System.out.println(\"Usage: java Distance x0 y0 x1 y1\"); return; }`\n\nStep 4: Wrap parsing in try-catch: `try { x0 = Integer.parseInt(args[0]); ... } catch (NumberFormatException e) { System.out.println(\"Coordinates must be integers\"); return; }`\n\n**Answer:** the crash becomes a clear usage message, and a non-numeric argument such as `java Distance a 3 4 0` now produces an explanation instead of a stack trace.",
+   "keyTerms": [
+    {
+     "term": "Exception",
+     "definition": "A Java object representing an abnormal condition, thrown to signal failure and handled by try-catch."
+    },
+    {
+     "term": "NumberFormatException",
+     "definition": "The runtime exception thrown when parsing text that is not a valid number, such as Integer.parseInt(\"abc\")."
+    },
+    {
+     "term": "ArrayIndexOutOfBoundsException",
+     "definition": "The runtime exception thrown when code accesses an array index outside 0 to length-1."
+    },
+    {
+     "term": "Input validation",
+     "definition": "Checking that data supplied to a program is present, of the right type and within acceptable limits before using it."
+    },
+    {
+     "term": "try-with-resources",
+     "definition": "A Java construct that automatically closes resources such as files when the try block finishes."
+    }
+   ]
+  },
+  {
+   "title": "Working in the Eclipse IDE",
+   "explanation": "**Eclipse** is a free and open source **Integrated Development Environment** for Java, originally developed with IBM backing and built as an extensible framework: its standard look and feel can be extended through **plugins**, and that extensibility is what distinguishes it from other IDEs. Its stated goals are to give a standard IDE for developing code and to provide a common starting point and look and feel for more sophisticated tools built on it; IBM's WSAD and later the IBM Rational Software Development Platform were built on Eclipse.\n\nEclipse organises work into a **workspace** containing **projects**. A Java project has a source folder holding packages and .java files; saving a file triggers **automatic build**, so the code is compiled as you type and errors appear immediately in the editor margin and Problems view. The window layout is managed through **perspectives** (for example the Java perspective) and **views** (Package Explorer, Outline, Console, Problems), which you can rearrange and reset.\n\nSeveral features speed development considerably. **Content assist** (type a dot or press Ctrl+Space) shows available members and documentation as you type. **Source code generation** creates getters, setters, constructors and `toString` from a menu. **Refactoring** renames a variable or method and updates every reference globally. **Search** finds implementations and references across the workspace. A built-in **GUI debugger** lets you set breakpoints, step through code line by line, and inspect variables. Error checking as you type is reported to speed coding substantially by catching mistakes before compilation.\n\nA sensible first session: create a Java project, add a class with a `main` method, run it with the Run button, introduce a deliberate error to see the red marker, then use the debugger to step through a small loop. Other IDEs exist (NetBeans, JCreator, Processing), but the workflow of project, editor, build, run and debug is common to all.",
+   "workedExample": "**Problem:** A student's Eclipse project shows a red error marker on a line calling `point0.distance(point1)` and the program will not run. Walk through the fix using Eclipse tools.\n\nStep 1: Read the Problems view. It reports a type mismatch: the method expects a Point but the argument is a String.\n\nStep 2: Hover over the underlined code; the editor shows the expected signature. Use Ctrl+Space after typing `point0.` to list available methods and confirm which overloads exist.\n\nStep 3: Fix the argument, for example by parsing the string with `Integer.parseInt` or by passing the correct Point variable. Save the file; automatic build recompiles and the red marker disappears.\n\nStep 4: Run the program. If it still misbehaves, set a breakpoint on the line, start the debugger, and inspect the values of point0 and point1 in the Variables view.\n\n**Answer:** the Problems view and content assist locate the type error, and the debugger confirms the runtime values, so the fix is verified rather than guessed.",
+   "keyTerms": [
+    {
+     "term": "IDE",
+     "definition": "An Integrated Development Environment: one application combining editor, compiler, debugger and project management."
+    },
+    {
+     "term": "Perspective",
+     "definition": "A named arrangement of views in Eclipse suited to a task, such as editing Java or debugging."
+    },
+    {
+     "term": "Plugin",
+     "definition": "An add-on module that extends Eclipse's functionality, the basis of its extensible architecture."
+    },
+    {
+     "term": "Content assist",
+     "definition": "Eclipse's as-you-type completion, invoked with Ctrl+Space or a dot, that lists available members and help."
+    },
+    {
+     "term": "Refactoring",
+     "definition": "Restructuring code, such as renaming a method, while Eclipse updates every reference automatically."
+    },
+    {
+     "term": "Breakpoint",
+     "definition": "A marker that pauses execution in the debugger so variables can be inspected at that line."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which pair correctly describes the two required parts of a recursive method?",
+   "q": "What is the role of a base case in a recursive method?",
    "options": [
-    "A base case and a recursive case",
-    "A loop and a counter",
-    "A constructor and a destructor",
-    "An interface and an implementation"
-   ],
-   "answer": 0,
-   "why": "Recursion needs a stopping condition (base case) and a self-call on a smaller input (recursive case); the other pairs are unrelated to recursion structure."
-  },
-  {
-   "q": "What typically happens when a recursive method has no base case?",
-   "options": [
-    "It returns zero automatically",
-    "The compiler refuses to compile it",
-    "It converts itself into a loop",
-    "It runs forever until a StackOverflowError occurs"
-   ],
-   "answer": 3,
-   "why": "Each call adds a stack frame, so endless recursion exhausts the call stack and throws StackOverflowError; the compiler does not detect this logic error."
-  },
-  {
-   "q": "Adding an element at the head of a singly linked list with a head reference takes which time?",
-   "options": [
-    "O(n)",
-    "O(1)",
-    "O(n squared)",
-    "O(log n)"
+    "It makes the recursive call on a smaller input",
+    "It stops the recursion by returning without another call",
+    "It stores the results of all previous calls",
+    "It converts the recursion into a loop"
    ],
    "answer": 1,
-   "why": "You create a node, point it to the current head and update the head reference, a constant number of steps regardless of list size."
+   "why": "The base case is the stopping condition that ends the chain of recursive calls; without it the method recurses until the stack overflows."
   },
   {
-   "q": "A program must look up student records quickly by matriculation number, with no duplicate keys. Which collection is most suitable?",
+   "q": "A singly linked list stores 1,000 elements. Which operation is O(1)?",
+   "options": [
+    "Finding the element at position 500",
+    "Deleting the last node when only the head reference is kept",
+    "Searching for a given value",
+    "Inserting a new node at the head"
+   ],
+   "answer": 3,
+   "why": "Head insertion only creates a node and moves the head reference, while positional access, tail deletion and search all require walking the links."
+  },
+  {
+   "q": "Which collection should you use to store student IDs so duplicates are automatically rejected and lookup is fast?",
    "options": [
     "ArrayList",
-    "ArrayDeque",
-    "HashMap",
+    "HashSet",
+    "TreeMap",
     "LinkedList"
    ],
+   "answer": 1,
+   "why": "A Set by definition holds no duplicates, and HashSet gives near-constant-time membership tests; a List allows duplicates and a Map stores key-value pairs."
+  },
+  {
+   "q": "In the Distance program, running java Distance 0 3 4 causes which exception?",
+   "options": [
+    "NumberFormatException",
+    "StackOverflowError",
+    "ArrayIndexOutOfBoundsException",
+    "NullPointerException"
+   ],
    "answer": 2,
-   "why": "A Map stores unique keys mapped to values and HashMap gives average constant-time lookup by key; the list and deque types are not keyed collections."
+   "why": "Only three arguments are supplied, so accessing args[3] is outside the array's valid indices of 0 to 2."
   },
   {
-   "q": "Which statement about ArrayList versus LinkedList is correct?",
+   "q": "Which statement about Eclipse is supported by its design goals?",
    "options": [
-    "Both have identical performance for all operations",
-    "LinkedList gives faster index access than ArrayList",
-    "ArrayList cannot store objects",
-    "ArrayList gives O(1) index access but slower middle insertion than LinkedList"
+    "It provides a standard IDE whose look and feel can be extended via plugins",
+    "It is a proprietary tool owned by Microsoft",
+    "It only runs on Windows platforms",
+    "It cannot be extended beyond its built-in features"
    ],
-   "answer": 3,
-   "why": "ArrayList is array-backed so indexing is constant time, while inserting in the middle shifts elements; LinkedList must walk nodes to reach an index."
+   "answer": 0,
+   "why": "Eclipse is free and open source, plugin-extensible, and was built to give a standard Java IDE that other tools can build on."
   },
   {
-   "q": "In Eclipse, what is the purpose of a breakpoint in the debugger?",
+   "q": "What does the equals/hashCode contract require?",
    "options": [
-    "To delete unused classes automatically",
-    "To compile the project faster",
-    "To format the source code",
-    "To pause execution at a chosen line so variables can be inspected"
+    "hashCode must change whenever a field changes",
+    "Every object must have a unique hash code",
+    "equals must compare object identity only",
+    "Objects that are equal must return the same hash code"
    ],
    "answer": 3,
-   "why": "A breakpoint suspends the running program at that line, letting you step through code and examine variable values to locate logic errors."
+   "why": "HashMap and HashSet locate entries by hash code, so equal objects returning different hash codes would make lookups fail."
+  },
+  {
+   "q": "A recursive method sums an array by calling itself with n-1 each time. For an array of 50,000 elements, what is the main risk?",
+   "options": [
+    "A StackOverflowError from deep recursion",
+    "The array being modified unexpectedly",
+    "A compile-time error about return types",
+    "A NumberFormatException"
+   ],
+   "answer": 0,
+   "why": "Each call adds a stack frame, and tens of thousands of nested frames can exhaust the call stack; an iterative loop avoids this."
+  },
+  {
+   "q": "Why is an interface such as FinePolicy useful in a complex design?",
+   "options": [
+    "It lets the fine rule be replaced without editing the classes that use it",
+    "It makes all fields public for easier access",
+    "It removes the need for any classes",
+    "It stores the fine amounts as constants"
+   ],
+   "answer": 0,
+   "why": "Programming to an interface means new implementations can be swapped in, which is polymorphism, while the calling code stays unchanged."
+  },
+  {
+   "q": "Which Eclipse feature updates every reference when you rename a method?",
+   "options": [
+    "Automatic build",
+    "Content assist",
+    "The Problems view",
+    "Refactoring"
+   ],
+   "answer": 3,
+   "why": "Refactoring performs global reference updates; content assist completes names, the Problems view lists errors, and automatic build compiles changes."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why every recursive method needs a base case, and what happens in Java if it is missing.",
+   "modelAnswer": "A recursive method solves a problem by calling itself on smaller inputs, so something must eventually stop the chain. The base case is that stopping condition: it returns a result directly without another call. If it is missing or never reached, each call pushes a new frame on the call stack until the stack is exhausted, and Java throws a StackOverflowError.",
+   "why": "The marker looks for the definition of the base case, the idea of progress towards it, and the specific consequence of its absence, the StackOverflowError."
+  },
+  {
+   "q": "Compare ArrayList and LinkedList for a program that mostly reads elements by index and rarely inserts in the middle. Which do you choose and why?",
+   "modelAnswer": "ArrayList stores elements in a backing array, so reading by index is O(1), while inserting in the middle requires shifting elements, O(n). LinkedList stores nodes with links, so index access must walk from the head, O(n), though insertion is O(1) once the position is reached. Since the program mostly reads by index and rarely inserts in the middle, ArrayList is the better choice.",
+   "why": "The marker wants the cost of index access and middle insertion for each structure and a choice justified by the stated usage pattern, not a memorised preference."
+  },
+  {
+   "q": "Describe two Eclipse features that help you find and fix errors, and how each is used.",
+   "modelAnswer": "Error checking as you type marks problems immediately in the editor and lists them in the Problems view, and automatic build recompiles saved files so type errors surface at once. Content assist, invoked with Ctrl+Space or a dot, shows the members available on an object so wrong method names or argument types are caught while writing. For runtime faults, the built-in debugger lets you set a breakpoint and inspect variables line by line.",
+   "why": "The marker looks for named Eclipse features with a concrete description of how each is invoked or used, ideally linking one to compile-time errors and one to runtime debugging."
+  }
+ ],
+ "examTips": [
+  "For recursion questions, always state the base case and the recursive case separately, then trace a small input by hand showing the stack frames; markers award the trace, not just the final number.",
+  "When asked to choose a collection, justify it with the operation costs (for example O(1) HashSet lookup versus O(n) list search) and the requirement (duplicates, ordering, key lookup), not with preference.",
+  "In linked-list code, write pointer updates in the safe order and say why: set the new node's next before relinking, or you lose the tail; mention that Java garbage-collects unreachable nodes.",
+  "For robustness questions, name the exact exception (ArrayIndexOutOfBoundsException, NumberFormatException) and show the guard or try-catch that prevents it; vague answers like 'handle errors' earn little.",
+  "Memorise Eclipse's core vocabulary, perspective, view, plugin, content assist, refactoring, automatic build, and be ready to describe a short workflow from creating a project to debugging a breakpoint."
+ ],
+ "readings": [
+  {
+   "title": "Java Programming: Java IDEs",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming/Java_IDEs",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction To MIPS Assembly Language Programming: 8: Reentrant Subprograms",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_To_MIPS_Assembly_Language_Programming_(Kann)/08%3A_Reentrant_Subprograms",
+   "kind": "chapter",
+   "by": "LibreTexts (Charles W. Kann III)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Java Programming: Understanding a Java Program",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming/Understanding_a_Java_Program",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Python Programming 2. Variables",
+   "url": "https://www.youtube.com/watch?v=1ESDyWVGZcA",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Python Programming 4. Arithmetic",
+   "url": "https://www.youtube.com/watch?v=Wd2ncaovbmI",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Python Lecture 22: Reading and Saving Data Files",
+   "url": "https://www.youtube.com/watch?v=SMXV3gAhD8M",
+   "kind": "video",
+   "by": "LearnChemE"
+  },
+  {
+   "title": "Python Programming 6. Relational Operators",
+   "url": "https://www.youtube.com/watch?v=A9GbS1ZL_OE",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Python Programming 7. Nested If Statements",
+   "url": "https://www.youtube.com/watch?v=VGsuGhBPD4s",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Java Programming (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction To MIPS Assembly Language Programming (LibreTexts (Charles W. Kann III))",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_To_MIPS_Assembly_Language_Programming_(Kann)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

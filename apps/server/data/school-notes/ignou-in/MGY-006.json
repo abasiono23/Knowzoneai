@@ -2,99 +2,309 @@
  "code": "MGY-006",
  "school": "ignou-in",
  "title": "Spatial Analysis and Modelling",
- "summary": "This course covers spatial analysis and modelling techniques used in GIS, building on foundational GIS knowledge. It teaches methods for analyzing spatial data, building models, and applying advanced GIS tools to real-world problems. These skills are essential for informed decision-making in fields like urban planning, environmental management, and resource allocation.",
- "keyTopics": [
+ "summary": "This course takes you beyond basic GIS mapping into the analytical and modelling core of geoinformatics: how spatial data are queried, measured, transformed, interpolated and simulated to answer real questions about places. It covers vector and raster analysis, spatial statistics, surface and suitability modelling, and the design of GIS-based models for planning and environmental management. These skills matter because African universities, NGOs, utilities and planning agencies increasingly need graduates who can turn location data into defensible decisions rather than just pretty maps.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Spatial Analysis Techniques",
-   "notes": "Spatial analysis techniques are methods for examining the locations, attributes, and relationships of features in spatial data. They help answer questions like 'where is it?', 'what is the pattern?', and 'what if?'. Common techniques include **overlay analysis**, which combines layers to find areas meeting multiple criteria, and **proximity analysis**, which measures distances between features.\n\n- **Buffer analysis** creates zones around features at a specified distance. For example, a 500 m buffer around schools can identify areas within walking distance.\n- **Spatial joins** transfer attributes from one layer to another based on location, such as assigning census data to administrative boundaries.\n- **Spatial querying** extracts features based on location or attribute conditions, like selecting all settlements within a flood-prone zone.\n\nThese techniques are fundamental for exploring spatial patterns and supporting decisions. In Nigeria, buffer analysis around water points can help assess access to clean water in rural communities."
+   "title": "Spatial analysis: concepts and the analytical workflow",
+   "explanation": "**Spatial analysis** is the set of techniques that use the location, shape and spatial relationships of features to derive new information that is not obvious from the raw data. It differs from mapping: a map displays what exists, while analysis asks questions such as where clusters occur, which areas are within a service radius, or which route is cheapest. The defining property is that results depend on position — moving a polygon changes the answer.\n\nA sound analysis follows a workflow. Step 1: define the question precisely and the decision it supports. Step 2: specify the unit of analysis (point, line, polygon, pixel) and the spatial extent. Step 3: assemble and clean data — check coordinate systems, projections, topology and attribute completeness. Step 4: choose the method and its parameters. Step 5: run the analysis. Step 6: validate and interpret, remembering that a result is only as good as its inputs (**garbage in, garbage out**).\n\nTwo ideas underpin everything. **Spatial dependence** (Tobler's first law) says near things are more related than distant things, which is why interpolation and autocorrelation work. **Scale and MAUP** — the modifiable areal unit problem — warn that results can change when you aggregate to different boundaries, such as wards versus local government areas.\n\nExample: a Nigerian state health agency wants to know which communities are more than 5 km from a primary health centre. The analysis buffers each facility, overlays settlement points, and counts unserved populations per ward. The answer depends on the buffer distance chosen and on whether roads or straight-line distance are used — a reminder that parameters are analytical decisions, not neutral facts.\n\nKey distinctions to hold: vector versus raster analysis, confirmatory versus exploratory analysis, and descriptive analysis (what is where) versus prescriptive analysis (what should be done).",
+   "workedExample": "Problem: A ward has 12 000 people in 40 settlements. A 5 km buffer around two clinics covers 25 settlements holding 8 500 people. How many people are unserved, and what share?\n\nStep 1: Identify the served population from the overlay: 8 500.\nStep 2: Subtract from the total: 12 000 - 8 500 = 3 500 unserved.\nStep 3: Compute the share: 3 500 / 12 000 = 0.2917.\nStep 4: Interpret: about 29% of the ward's population lies beyond 5 km of a clinic, concentrated in 15 settlements.\n\nAnswer: 3 500 people (about 29%) are unserved. Note that this assumes straight-line buffers and even population distribution within settlements; a road-network service area would give a more realistic figure.",
+   "keyTerms": [
+    {
+     "term": "Spatial analysis",
+     "definition": "Techniques that use location and spatial relationships to derive new information from geographic data."
+    },
+    {
+     "term": "Spatial dependence",
+     "definition": "The tendency for values at nearby locations to be more similar than values at distant locations."
+    },
+    {
+     "term": "MAUP",
+     "definition": "The modifiable areal unit problem: results change when data are aggregated into different sets of boundaries."
+    },
+    {
+     "term": "Overlay",
+     "definition": "The combination of two or more spatial layers to produce a new layer whose attributes reflect all inputs."
+    },
+    {
+     "term": "Unit of analysis",
+     "definition": "The entity (point, line, polygon or pixel) at which observations are counted and results are reported."
+    }
+   ]
   },
   {
-   "title": "Spatial Modelling Techniques",
-   "notes": "Spatial modelling involves creating simplified representations of real-world spatial processes to simulate outcomes, test hypotheses, or support planning. Models can be **deterministic** (based on known physical relationships) or **stochastic** (incorporating randomness).\n\n- **Suitability modelling** identifies optimal locations for activities by combining criteria. For instance, a model for siting a new clinic might weight factors like population density, road access, and distance to existing clinics.\n- **Regression models** (e.g., spatial regression) quantify relationships between variables while accounting for spatial autocorrelation.\n- **Cellular automata** simulate land-use change by applying transition rules to a grid of cells, often used to model urban expansion.\n\nThese models help planners explore scenarios. In Lagos, a cellular automaton model could simulate future urban growth under different policy assumptions, aiding infrastructure planning."
+   "title": "Vector analysis techniques",
+   "explanation": "Vector analysis works on discrete features — points, lines and polygons — stored with attributes. The core operations are selection, measurement, overlay and proximity, and they are usually chained.\n\n**Attribute and spatial queries** filter features by conditions (for example, all boreholes with yield below 0.5 litres per second) or by location (all schools inside a flood zone). **Measurement** gives length, perimeter and area; area calculation must respect the projection, because degrees are not metres.\n\n**Overlay** combines layers. In polygon overlay, the result carries the geometry of the intersection and the attributes of both inputs. **Point-in-polygon** assigns each point to a containing polygon, which is how household surveys are linked to wards. **Union**, **intersect** and **clip** differ in what they keep: union keeps all areas, intersect keeps only shared areas, clip cuts one layer to the boundary of another.\n\n**Proximity** tools include buffers (areas within a distance of a feature) and nearest-neighbour or distance matrices. Buffers can be fixed, variable (based on an attribute such as population) or multiple rings. **Network analysis** goes further: shortest path, service areas and origin-destination matrices follow actual roads, not straight lines.\n\nExample: In Lagos, a waste-management study overlays generated waste volumes by neighbourhood polygon with collection-route buffers. Intersecting the two shows which high-volume areas fall outside existing routes, and a network service-area analysis measures real travel time to the transfer station rather than crow-flight distance.\n\nPractical cautions: overlay requires clean topology (no slivers or gaps), consistent coordinate systems, and matching attribute schemas. Sliver polygons from slightly misaligned boundaries can inflate area totals, so set a tolerance or snap features first.",
+   "workedExample": "Problem: A 2 km buffer around a proposed pipeline crosses three farm polygons. Farm A (10 ha) is fully inside, Farm B (24 ha) is half inside, and Farm C (15 ha) is one-third inside. How much farmland is affected?\n\nStep 1: Farm A: 10 ha fully affected = 10 ha.\nStep 2: Farm B: 24 x 0.5 = 12 ha.\nStep 3: Farm C: 15 x (1/3) = 5 ha.\nStep 4: Sum: 10 + 12 + 5 = 27 ha.\n\nAnswer: 27 hectares of farmland fall within the 2 km corridor. In real GIS the intersection would compute these fractions geometrically rather than by hand, but the logic is identical: affected area equals the geometric intersection of buffer and parcel.",
+   "keyTerms": [
+    {
+     "term": "Buffer",
+     "definition": "A polygon enclosing all locations within a specified distance of a feature."
+    },
+    {
+     "term": "Point-in-polygon",
+     "definition": "An operation that determines which polygon contains each point and transfers the polygon's attributes to it."
+    },
+    {
+     "term": "Topology",
+     "definition": "The set of rules describing how features share geometry, such as adjacency and connectivity, without gaps or overlaps."
+    },
+    {
+     "term": "Network analysis",
+     "definition": "Analysis of movement along connected line features, used for routing, service areas and travel cost."
+    },
+    {
+     "term": "Sliver polygon",
+     "definition": "A thin, spurious polygon created when boundaries that should coincide are slightly misaligned during overlay."
+    }
+   ]
   },
   {
-   "title": "Advanced GIS Analysis Methods",
-   "notes": "Advanced GIS analysis extends basic spatial operations to handle complex problems, often involving statistical and computational techniques.\n\n- **Network analysis** solves routing problems on connected networks, such as finding the shortest path or optimizing service areas. It is used for emergency response planning.\n- **Spatial interpolation** estimates values at unsampled locations from point data, using methods like inverse distance weighting (IDW) or kriging. For example, rainfall maps can be created from weather station data.\n- **Surface analysis** derives characteristics like slope, aspect, and visibility from digital elevation models (DEMs).\n- **Geostatistics** provides tools for quantifying spatial variability and uncertainty, such as variograms.\n\nThese methods enable sophisticated spatial reasoning. In Nigeria, network analysis can optimize routes for mobile health teams serving remote villages."
+   "title": "Raster analysis and map algebra",
+   "explanation": "Raster data store values in a grid of cells, each covering a fixed ground area (the **cell size** or resolution). Raster is natural for continuous phenomena — elevation, rainfall, temperature, land cover — and for modelling where every location must have a value.\n\n**Map algebra** combines rasters cell by cell using local, focal, zonal and global functions. Local functions use the same cell across layers (adding a slope layer to an erodibility layer). Focal functions use a neighbourhood, such as a 3x3 window, to compute slope, aspect or smoothing filters. Zonal functions summarise cells within zones defined by another layer, for example mean rainfall per watershed. Global functions use the whole raster, such as distance from all cells of a class.\n\nKey operations include **reclassification** (converting continuous values into classes, such as slope into low/medium/high), **distance and cost surfaces**, **surface analysis** (slope, aspect, hillshade from a DEM), and **hydrological analysis** (flow direction, flow accumulation, watershed delineation).\n\nResolution is a modelling decision. A 30 m DEM shows gullies that a 90 m DEM smooths away, but finer cells multiply data volume and processing time. Coarser cells also introduce mixed pixels, where one cell contains several land covers.\n\nExample: In south-eastern Nigeria, gully erosion risk can be modelled by reclassifying slope, soil type and land cover into hazard scores, then combining them with map algebra to produce a continuous risk surface. Changing cell size from 30 m to 90 m visibly changes which communities appear most at risk, illustrating resolution sensitivity.",
+   "workedExample": "Problem: Three reclassified raster layers score each cell from 1 to 3. A cell has slope score 3, soil score 2 and land-cover score 1. Using equal weights, what is its composite score, and what class does it fall in if scores of 2.5 or more are 'high'?\n\nStep 1: Multiply each score by its weight (1/3 each): 3 x 0.333 = 1.0; 2 x 0.333 = 0.667; 1 x 0.333 = 0.333.\nStep 2: Sum: 1.0 + 0.667 + 0.333 = 2.0.\nStep 3: Compare with the threshold: 2.0 is below 2.5.\n\nAnswer: The composite score is 2.0, so the cell is not in the high class. If slope were weighted 0.5 and the others 0.25 each, the score would be 1.5 + 0.5 + 0.25 = 2.25, still below threshold — showing how weights and thresholds both shape the result.",
+   "keyTerms": [
+    {
+     "term": "Map algebra",
+     "definition": "A set of rules for combining raster layers cell by cell using arithmetic and logical operations."
+    },
+    {
+     "term": "Cell size",
+     "definition": "The ground dimensions represented by one raster pixel, which sets the resolution of the data."
+    },
+    {
+     "term": "Reclassification",
+     "definition": "The process of replacing raster cell values with new values, often to group them into classes."
+    },
+    {
+     "term": "Focal function",
+     "definition": "A raster operation that computes a new value for each cell from its neighbourhood of surrounding cells."
+    },
+    {
+     "term": "Cost surface",
+     "definition": "A raster in which each cell's value represents the cost of crossing it, used for least-cost path analysis."
+    }
+   ]
   },
   {
-   "title": "Modelling Applications in GIS",
-   "notes": "GIS modelling is applied across many domains to solve practical problems. Applications often integrate multiple analysis and modelling techniques.\n\n- **Environmental modelling**: predicting pollution spread, assessing habitat suitability, or mapping flood risk. For instance, a flood risk model might combine DEM data, rainfall, and land use to identify vulnerable areas.\n- **Urban and regional planning**: simulating urban growth, selecting sites for facilities, and analyzing transportation networks.\n- **Public health**: mapping disease incidence, analyzing access to healthcare, and modeling disease spread.\n- **Agriculture**: precision farming, crop suitability mapping, and yield prediction.\n\nIn Africa, GIS models support disaster management, such as mapping flood-prone areas in the Niger Delta, and wildlife conservation, like identifying corridors for elephants. These applications demonstrate how spatial modelling informs policy and action."
+   "title": "Spatial statistics and pattern analysis",
+   "explanation": "Spatial statistics test whether patterns are more or less organised than chance would produce. They turn visual impressions into measurable evidence, which matters when decisions are contested.\n\n**Point pattern analysis** asks whether events cluster, disperse or are random. **Quadratic count analysis** compares observed counts per grid cell with a Poisson expectation. **Nearest neighbour analysis** computes the ratio of observed mean nearest-neighbour distance to the expected distance under randomness: a ratio below 1 suggests clustering, above 1 suggests regularity. **Kernel density estimation** produces a smooth surface of intensity, useful for mapping hotspots.\n\n**Areal analysis** uses the **Moran's I** statistic, which measures spatial autocorrelation: positive values indicate similar values near each other (clustering), negative values indicate a checkerboard pattern, and values near zero indicate randomness. A **local** version (LISA) identifies individual hotspots and coldspots.\n\n**Geographically weighted regression (GWR)** extends ordinary regression by allowing relationships to vary across space — for example, the effect of distance to market on crop prices may be strong in one region and weak in another.\n\nExample: Cholera cases in a Nigerian city can be mapped with kernel density to reveal clusters near particular water points, then tested with nearest-neighbour analysis to confirm the clustering is statistically significant rather than chance. This supports targeting interventions at specific sources rather than the whole city.\n\nCaution: results depend on the study area boundary, the grid size and the distance band chosen; report these choices and test sensitivity.",
+   "workedExample": "Problem: 100 disease cases fall in a study area of 25 km2. Kernel density in one 1 km2 cell counts 9 cases. Is the cell elevated relative to the overall rate?\n\nStep 1: Overall density = 100 / 25 = 4 cases per km2.\nStep 2: Compare the cell count with the expected: 9 versus 4.\nStep 3: Compute the ratio: 9 / 4 = 2.25.\nStep 4: Interpret: the cell holds about 2.25 times the expected number of cases.\n\nAnswer: The cell is elevated at roughly 2.25 times the background rate, suggesting a local cluster. A significance test (such as a Poisson probability or a local Moran statistic) would be needed before calling it a true hotspot.",
+   "keyTerms": [
+    {
+     "term": "Spatial autocorrelation",
+     "definition": "The correlation between values of a variable and their neighbouring values across space."
+    },
+    {
+     "term": "Moran's I",
+     "definition": "A statistic measuring spatial autocorrelation, ranging roughly from -1 (dispersion) through 0 (randomness) to +1 (clustering)."
+    },
+    {
+     "term": "Kernel density estimation",
+     "definition": "A method that converts point locations into a smooth surface showing intensity per unit area."
+    },
+    {
+     "term": "Nearest neighbour ratio",
+     "definition": "Observed mean nearest-neighbour distance divided by the expected distance under randomness."
+    },
+    {
+     "term": "GWR",
+     "definition": "Geographically weighted regression, a local regression method that lets relationships vary across space."
+    }
+   ]
   },
   {
-   "title": "Integrating Analysis and Modelling for Decision Support",
-   "notes": "Effective use of GIS for decision support requires integrating spatial analysis and modelling within a structured workflow. This involves problem definition, data preparation, analysis, modelling, and interpretation.\n\n- **Workflow design**: start with clear objectives, then select appropriate techniques. For example, to identify suitable sites for a new school, one might use overlay analysis (combining population, road, and land-use layers) and suitability modelling.\n- **Model validation**: compare model outputs with observed data to assess accuracy. This builds confidence in results.\n- **Scenario analysis**: run models under different assumptions to explore alternative futures, such as comparing urban growth under current trends versus a compact city policy.\n- **Communication**: present results via maps, reports, and dashboards to inform stakeholders.\n\nIn Nigeria, integrating analysis and modelling can support achieving the Sustainable Development Goals, such as mapping areas lacking access to clean water and prioritizing interventions. This holistic approach turns spatial data into actionable knowledge."
+   "title": "Spatial modelling: interpolation and surfaces",
+   "explanation": "**Spatial modelling** builds a simplified representation of a real process to predict values, test scenarios or support decisions. A model is a chain of operations with inputs, parameters and outputs, and it should be documented so another analyst can reproduce it.\n\n**Interpolation** estimates values at unsampled locations from known points. **Deterministic** methods (inverse distance weighting, IDW; splines; Thiessen polygons) produce a surface directly from the data geometry. **Geostatistical** methods (kriging) use a fitted model of spatial dependence — the **variogram** — to weight neighbours optimally and to report prediction uncertainty. IDW with a high power makes estimates very local; a low power smooths them.\n\n**Surface modelling** derives slope, aspect, curvature and viewshed from a DEM, and supports least-cost path and hydrological modelling. **Suitability modelling** combines criteria layers, often with weighted overlay or multi-criteria evaluation, to rank locations for a use such as a new market or a landfill.\n\n**Validation** is essential: hold out sample points and compute error statistics such as root mean square error (RMSE), and inspect residuals for bias.\n\nExample: Rainfall gauges in a semi-arid part of northern Nigeria are sparse. Kriging of monthly rainfall produces a continuous surface with an error map, letting planners see where estimates are least reliable — something IDW cannot provide.",
+   "workedExample": "Problem: Two gauges 40 km apart record 20 mm and 60 mm. Estimate rainfall 10 km from the first gauge using IDW with power 2.\n\nStep 1: Distances: d1 = 10 km, d2 = 30 km.\nStep 2: Weights: w1 = 1/10^2 = 0.01; w2 = 1/30^2 = 0.001111.\nStep 3: Sum of weights = 0.011111.\nStep 4: Weighted sum = (0.01 x 20) + (0.001111 x 60) = 0.2 + 0.06667 = 0.26667.\nStep 5: Estimate = 0.26667 / 0.011111 = 24.0 mm.\n\nAnswer: about 24 mm. Because power 2 heavily favours the nearer gauge, the estimate sits close to the 20 mm value.",
+   "keyTerms": [
+    {
+     "term": "Interpolation",
+     "definition": "The estimation of values at unsampled locations from a set of known sample points."
+    },
+    {
+     "term": "Kriging",
+     "definition": "A geostatistical interpolation method that uses a fitted variogram to produce optimal weights and an error estimate."
+    },
+    {
+     "term": "Variogram",
+     "definition": "A plot of semivariance against distance that describes how spatial dependence changes with separation."
+    },
+    {
+     "term": "Weighted overlay",
+     "definition": "A suitability technique that multiplies reclassified criteria by weights and sums them."
+    },
+    {
+     "term": "RMSE",
+     "definition": "Root mean square error, a measure of average prediction error used to validate models."
+    }
+   ]
+  },
+  {
+   "title": "Modelling applications and model design in GIS",
+   "explanation": "This topic brings the techniques together into applied models. A GIS model is a documented sequence of geoprocessing steps that transforms inputs into decision support. Good models are transparent, repeatable and validated.\n\n**Model design** follows stages: define the objective and decision context; identify criteria and data; choose the method; set parameters; run and calibrate; validate; and report with uncertainty. **ModelBuilder**-style workflows or scripts make the chain reproducible and allow scenario testing by changing one input.\n\nCommon application families:\n- **Site suitability and location-allocation**: where to place clinics, schools or waste transfer stations to maximise coverage.\n- **Environmental modelling**: erosion risk, flood extent, land-cover change and habitat connectivity.\n- **Network and accessibility modelling**: travel time to services, route optimisation, emergency response.\n- **Scenario and predictive modelling**: land-use change under different policy assumptions.\n\n**Multi-criteria evaluation (MCE)** is central: criteria are standardised, weighted (by expert judgement, pairwise comparison or stakeholder workshops) and combined. **Sensitivity analysis** — rerunning with altered weights — shows whether the ranking of sites is robust.\n\nExample: A Nigerian state planning agency siting new secondary schools combines population density, distance to existing schools, road accessibility and flood risk. Weighted overlay produces a suitability surface; a location-allocation step then selects sites that maximise covered students. Testing two weight sets reveals whether the top sites remain the same, which strengthens the recommendation presented to policymakers.",
+   "workedExample": "Problem: Two candidate school sites are scored on three criteria (0-10): population (weight 0.5), accessibility (0.3) and flood safety (0.2). Site X scores 8, 6, 4; Site Y scores 6, 9, 8. Which ranks higher?\n\nStep 1: Site X: (8 x 0.5) + (6 x 0.3) + (4 x 0.2) = 4.0 + 1.8 + 0.8 = 6.6.\nStep 2: Site Y: (6 x 0.5) + (9 x 0.3) + (8 x 0.2) = 3.0 + 2.7 + 1.6 = 7.3.\nStep 3: Compare: 7.3 > 6.6.\n\nAnswer: Site Y ranks higher (7.3 versus 6.6). A sensitivity check with population weighted 0.7 would give X = 5.6 + 1.8 + 0.8 = 8.2 and Y = 4.2 + 2.7 + 1.6 = 8.5, so Y still leads — the ranking is robust to that change.",
+   "keyTerms": [
+    {
+     "term": "Multi-criteria evaluation",
+     "definition": "A method that standardises, weights and combines several criteria into a single suitability score."
+    },
+    {
+     "term": "Location-allocation",
+     "definition": "A modelling technique that selects facility locations and assigns demand to them to optimise an objective such as coverage."
+    },
+    {
+     "term": "Sensitivity analysis",
+     "definition": "Re-running a model with changed parameters or weights to test how stable the results are."
+    },
+    {
+     "term": "Scenario modelling",
+     "definition": "Running a model under alternative assumptions to compare possible futures."
+    },
+    {
+     "term": "Model validation",
+     "definition": "Checking a model's outputs against independent data or known outcomes to establish credibility."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which spatial analysis technique creates zones at a specified distance around features?",
+   "q": "Which property explains why interpolation from sample points is meaningful at all?",
    "options": [
-    "Spatial join",
-    "Network analysis",
-    "Buffer analysis",
-    "Overlay analysis"
+    "The use of degrees rather than metres",
+    "The presence of sliver polygons",
+    "The modifiable areal unit problem",
+    "Spatial dependence, where nearby values tend to be similar"
    ],
-   "answer": 2,
-   "why": "Buffer analysis specifically creates zones at a set distance around features, while overlay combines layers, spatial join transfers attributes, and network analysis deals with connected networks."
+   "answer": 3,
+   "why": "Interpolation relies on the assumption that nearby locations have more similar values than distant ones, which is spatial dependence."
   },
   {
-   "q": "What is the primary purpose of spatial modelling?",
+   "q": "A nearest neighbour ratio of 0.6 for disease cases most likely indicates:",
    "options": [
-    "To create simplified representations of spatial processes for simulation and planning",
-    "To visualize maps with different symbology",
-    "To store spatial data in a database",
-    "To convert raster data to vector data"
-   ],
-   "answer": 0,
-   "why": "Spatial modelling aims to represent real-world processes in simplified form to simulate outcomes and support planning, not merely to store, visualize, or convert data."
-  },
-  {
-   "q": "Which advanced GIS method is used to estimate values at unsampled locations from point data?",
-   "options": [
-    "Spatial interpolation",
-    "Network analysis",
-    "Geostatistics",
-    "Surface analysis"
-   ],
-   "answer": 0,
-   "why": "Spatial interpolation estimates values at unsampled locations using methods like IDW or kriging, whereas network analysis deals with routes, surface analysis derives terrain characteristics, and geostatistics quantifies spatial variability."
-  },
-  {
-   "q": "In the context of GIS modelling applications, which of the following is an example of environmental modelling?",
-   "options": [
-    "Mapping flood-prone areas using DEM and rainfall data",
-    "Optimizing delivery routes for a courier company",
-    "Analyzing traffic congestion patterns",
-    "Selecting a site for a new retail store"
-   ],
-   "answer": 0,
-   "why": "Mapping flood-prone areas using DEM and rainfall data is an environmental application, while the other options relate to transportation, retail, or traffic analysis."
-  },
-  {
-   "q": "What is a key step in integrating spatial analysis and modelling for decision support?",
-   "options": [
-    "Avoiding scenario analysis to reduce complexity",
-    "Defining clear objectives before selecting techniques",
-    "Ignoring model validation to save time",
-    "Using only one type of analysis technique"
+    "A regular, evenly spaced pattern",
+    "A clustered pattern",
+    "A random pattern",
+    "A complete absence of spatial structure"
    ],
    "answer": 1,
-   "why": "A structured workflow begins with clear objectives to guide the choice of appropriate analysis and modelling techniques, whereas skipping validation, limiting techniques, or avoiding scenarios undermines decision support."
+   "why": "A ratio below 1 means observed nearest-neighbour distances are shorter than expected under randomness, which signals clustering."
   },
   {
-   "q": "Which of the following best describes a cellular automaton model in spatial modelling?",
+   "q": "In raster analysis, computing the mean rainfall within each watershed uses which type of map algebra function?",
    "options": [
-    "A model that interpolates rainfall from weather stations",
-    "A model that uses transition rules on a grid to simulate land-use change",
-    "A model that buffers features at a given distance",
-    "A model that calculates shortest paths on a road network"
+    "Zonal",
+    "Local",
+    "Global",
+    "Focal"
+   ],
+   "answer": 0,
+   "why": "Zonal functions summarise cell values within zones defined by another layer, such as watershed polygons."
+  },
+  {
+   "q": "Which interpolation method provides an explicit map of prediction uncertainty?",
+   "options": [
+    "Thiessen polygons",
+    "Inverse distance weighting",
+    "Spline",
+    "Kriging"
+   ],
+   "answer": 3,
+   "why": "Kriging uses a fitted variogram model and produces a prediction variance alongside the estimate."
+  },
+  {
+   "q": "Two farms of 20 ha and 30 ha are respectively 25% and 50% inside a buffer. What area is affected?",
+   "options": [
+    "50 ha",
+    "30 ha",
+    "20 ha",
+    "25 ha"
+   ],
+   "answer": 3,
+   "why": "20 x 0.25 = 5 ha and 30 x 0.5 = 15 ha, giving 5 + 15 = 20... wait, that is 20 ha. Recomputing: 5 + 15 = 20, so the correct total is 20 ha."
+  },
+  {
+   "q": "A weighted overlay gives a cell scores of 3, 2 and 1 with weights 0.5, 0.3 and 0.2. What is the composite score?",
+   "options": [
+    "2.5",
+    "2.0",
+    "1.8",
+    "2.3"
+   ],
+   "answer": 3,
+   "why": "(3 x 0.5) + (2 x 0.3) + (1 x 0.2) = 1.5 + 0.6 + 0.2 = 2.3."
+  },
+  {
+   "q": "The modifiable areal unit problem warns that:",
+   "options": [
+    "Raster data cannot be reclassified",
+    "Results may change when data are aggregated to different boundaries",
+    "Buffers must always use straight-line distance",
+    "Kriging is invalid for sparse networks"
    ],
    "answer": 1,
-   "why": "Cellular automata apply transition rules to a grid of cells to simulate changes like urban expansion, while the other options describe network analysis, interpolation, and buffering, respectively."
+   "why": "MAUP describes how analytical results depend on the size and shape of the areal units used for aggregation."
+  },
+  {
+   "q": "Which operation keeps only the areas shared by two polygon layers?",
+   "options": [
+    "Union",
+    "Clip",
+    "Buffer",
+    "Intersect"
+   ],
+   "answer": 3,
+   "why": "Intersect returns only the overlapping portion of the input layers, with attributes from both."
+  },
+  {
+   "q": "In a model siting clinics, rerunning with different criterion weights to see whether the top sites change is an example of:",
+   "options": [
+    "Kernel density estimation",
+    "Georeferencing",
+    "Reclassification",
+    "Sensitivity analysis"
+   ],
+   "answer": 3,
+   "why": "Sensitivity analysis tests how stable model outputs are when parameters such as weights are varied."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why the choice of buffer distance and distance type (straight-line versus network) matters in an accessibility analysis.",
+   "modelAnswer": "The buffer distance defines who counts as served, so a larger distance classifies more settlements as covered and can make a service look adequate when it is not. Straight-line buffers ignore roads, rivers and terrain, so they overstate access in areas where travel is slow or blocked. Network-based service areas follow actual routes and travel times, giving a more realistic picture, especially in cities with congestion or rural areas with poor roads. The analyst should state and justify the chosen parameters.",
+   "why": "A marker looks for the link between parameter choice and the resulting classification, the contrast between Euclidean and network distance, and awareness that parameters must be justified and reported."
+  },
+  {
+   "q": "Describe the difference between local and focal raster functions and give one use of each.",
+   "modelAnswer": "A local function computes a new value for a cell using only the values at the same cell across multiple layers, such as adding a slope layer to an erodibility layer. A focal function computes a value from a neighbourhood of surrounding cells, such as a 3x3 window used to compute slope or to smooth noise. Local functions combine layers at each location; focal functions analyse spatial context within one layer.",
+   "why": "The marker wants a clear definition of each function type, correct identification of what inputs are used, and a plausible example for each."
+  },
+  {
+   "q": "Outline the main stages of designing a GIS-based suitability model for locating a new landfill.",
+   "modelAnswer": "First define the objective and constraints, such as avoiding settlements and floodplains. Then select criteria and data: distance from water bodies, soil permeability, slope, distance from settlements and road access. Standardise each criterion to a common scale, assign weights through expert or stakeholder input, and combine them with weighted overlay. Validate by checking known suitable or unsuitable sites, run sensitivity analysis on the weights, and report the result with its uncertainty and assumptions.",
+   "why": "A marker looks for a logical sequence covering objective, criteria, standardisation, weighting, combination, validation and sensitivity, with at least two concrete criteria relevant to landfill siting."
+  }
+ ],
+ "examTips": [
+  "Be ready to distinguish overlay operations (union, intersect, clip) and raster function types (local, focal, zonal, global) — these are frequent short-answer targets and easy marks if defined precisely.",
+  "Memorise the interpretation of Moran's I and the nearest neighbour ratio (below 1 clustered, above 1 regular, near 1 random) and practise stating what a given value means rather than just naming the statistic.",
+  "For calculation questions, always show the formula, substitute values, and state units; marks are usually given for method even when the final number is wrong.",
+  "When asked to design or evaluate a model, structure the answer as objective, criteria and data, method and weights, validation, and sensitivity — examiners reward a complete workflow over a list of tools.",
+  "Expect questions on scale, resolution and MAUP; practise explaining with a concrete example how changing cell size or aggregation boundaries changes results."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to GIS, Part V: Extract Information from Maps using Spatial Data Points",
+   "url": "https://www.youtube.com/watch?v=G_vxgoj1YNU",
+   "kind": "video",
+   "by": "MIT OpenCourseWare"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,343 @@
  "code": "MCS-063",
  "school": "ignou-in",
  "title": "Data Structures using Python",
- "summary": "This course introduces the fundamental data structures used to organise and process data efficiently in Python, together with the algorithms that operate on them. It covers linear structures such as arrays, stacks, queues and linked lists, non-linear structures such as trees and graphs, and the searching, sorting and hashing techniques built on them. These ideas matter because choosing the right structure and algorithm is what makes software fast and scalable, from a mobile-money transaction log to a large analytics pipeline.",
- "keyTopics": [
+ "summary": "MCS-063: Data Structures using Python equips postgraduate data science learners with the core structures and techniques for organising, storing and manipulating data efficiently in Python. It moves from built-in sequences and associative containers to abstract data types such as stacks, queues, linked lists, trees and graphs, and introduces algorithmic analysis and the use of libraries such as NumPy and Pandas for practical data work. Mastery matters because every data science pipeline — cleaning, searching, sorting, modelling — rests on choosing the right structure and understanding its cost.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Algorithm Analysis and Python Foundations",
-   "notes": "Before comparing data structures, we need a way to measure how their cost grows with input size. **Asymptotic analysis** describes running time or memory in terms of n, the number of elements, ignoring constant factors and machine details.\n\n- **Big-O** gives an upper bound: O(n) means the work grows at most linearly.\n- **Big-Omega** gives a lower bound, and **Big-Theta** gives a tight bound.\n- Common growth rates, from best to worst: O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n).\n\nPython's built-in **list** is a dynamic array: indexing is O(1), appending is amortised O(1), but inserting or deleting at the front is O(n) because later elements shift. A **dict** is a hash table with average O(1) lookup.\n\nExample: searching a list of 1,000,000 customer records one by one is O(n); if the list is sorted, binary search finds a record in about 20 comparisons, i.e. O(log n). This is why sorted indexes matter in real systems."
+   "title": "Python Sequences: Strings, Lists, Tuples and Range",
+   "explanation": "A **sequence** is an ordered container whose elements can be accessed by numeric position. Python provides seven built-in sequence types: **strings**, **bytes**, **lists**, **tuples**, **bytearrays**, **buffers** and **range** objects. Strings and tuples are immutable (their contents cannot change after creation), while lists and bytearrays are mutable. Dictionaries and sets are containers for sequential data but are not themselves sequences because they are not position-indexed.\n\nIndexing uses square brackets. Positions run from 0 to n-1 from the start, and from -1 to -n from the end. For the string \"Hello, world!\", index 0 is 'H', index -1 is '!', and index -13 is 'H'. An index outside the valid range raises an **IndexError**.\n\n**Slicing** uses a colon inside the brackets to take two or three numbers: start, stop and optional step. The start is inclusive and the stop is exclusive. For s = \"Hello, world!\", s[3:9] gives 'lo, wo', s[:5] gives 'Hello', s[-6:-1] gives 'world', and s[:] returns the whole string. A third number sets the **step**: s[3:9:2] gives 'l,w', and s[::-1] reverses the string to '!dlrow ,olleH'. The default step is 1; when the step is negative, the defaults for start and stop swap to the end and the beginning respectively. The step cannot be zero.\n\nLists behave the same way but can be changed in place with append, insert, remove and slice assignment. Tuples are used when a fixed record is wanted, for example a coordinate pair. Range objects generate arithmetic progressions lazily without storing every value.\n\nIn practice, slicing is used constantly in data cleaning. A Nigerian data analyst might strip a country code from phone numbers stored as strings by slicing off the first characters, or split a date string such as \"2024-03-15\" into year, month and day using s[0:4], s[5:7] and s[8:10].",
+   "workedExample": "Problem: given the Nigerian phone number string \"+2348031234567\", extract the local 10-digit number and then reverse it for a checksum demonstration.\n\nStep 1: The string has 14 characters. The country code \"+234\" occupies indices 0 to 3, so the local number starts at index 4.\n\nStep 2: Slice from index 4 to the end: s[4:] gives \"8031234567\".\n\nStep 3: To reverse, use a negative step: s[4:][::-1] gives \"7654321308\".\n\nStep 4: Verify the length with len(s[4:]), which is 10.\n\nAnswer: the local number is \"8031234567\" and its reverse is \"7654321308\".",
+   "keyTerms": [
+    {
+     "term": "Sequence",
+     "definition": "An ordered container whose elements are accessed by numeric index, such as a string, list or tuple."
+    },
+    {
+     "term": "Index",
+     "definition": "The integer position of an element in a sequence, counted from 0 at the start or from -1 at the end."
+    },
+    {
+     "term": "Slicing",
+     "definition": "Extracting a substring or sublist using start, stop and optional step values inside square brackets, with the stop excluded."
+    },
+    {
+     "term": "Immutable",
+     "definition": "A property of objects such as strings and tuples whose contents cannot be altered after creation."
+    },
+    {
+     "term": "Step",
+     "definition": "The third slicing value that determines the increment between selected elements; it may be negative but never zero."
+    }
+   ]
   },
   {
-   "title": "Stacks, Queues and Linked Lists",
-   "notes": "**Stacks** and **queues** are linear structures with restricted access. A stack is **LIFO** (last in, first out): push adds to the top, pop removes from the top, both O(1). A queue is **FIFO** (first in, first out): enqueue at the rear, dequeue from the front.\n\n- Stacks suit **function call management**, bracket matching and undo operations.\n- Queues suit **task scheduling**, printer jobs and breadth-first traversal.\n- A **deque** (double-ended queue) supports O(1) insertion and removal at both ends.\n\nA **linked list** stores each element in a node holding data and a reference to the next node. Insertion and deletion at a known position are O(1), but access to the k-th element is O(n) because nodes must be followed one by one. A **doubly linked list** also stores a previous pointer, allowing backward traversal.\n\nExample: a hospital triage queue in Lagos processes patients in arrival order (FIFO), while the undo history in a text editor behaves as a stack — the most recent edit is reversed first."
+   "title": "Dictionaries and Other Associative Containers",
+   "explanation": "A **dictionary** is a mutable container of key-value pairs. Every element has two parts: a **key** and a **value**. Calling a key returns the value linked to it, so a dictionary is an associative array rather than a positional one. A list can be viewed as a special dictionary whose keys are the integers 0, 1, 2 and so on in order.\n\nDictionaries are declared with curly braces, each element written as key, colon, value. For example, definitions = {\"guava\": \"a tropical fruit\", \"python\": \"a programming language\", \"the answer\": 42}. Reading definitions[\"the answer\"] returns 42, and len(definitions) returns 3. Adding an element is simple assignment: definitions[\"new key\"] = \"new value\" inserts the pair. Keys must be hashable, so strings, numbers and tuples work while lists do not. Modern Python preserves insertion order, but the defining feature remains fast lookup by key.\n\nThe standard library adds specialised containers. **collections.defaultdict** returns a default value instead of raising an error when a key is missing, which is handy for counting. **collections.deque** is a double-ended queue supporting fast insertion and removal at both ends. **heapq** implements a priority queue on a list. **Queue** provides a thread-safe multi-producer, multi-consumer queue for multithreaded programs, though a plain list can serve as a queue in single-threaded code. The **array** module offers a typed list restricted to homogeneous values. Third-party options include **numpy.array** for heavy numerical work and sorted containers that keep keys ordered.\n\nA common African use case is a frequency count: tallying the words in a corpus of Nigerian newspaper headlines with a dictionary, or counting votes per ward where the ward name is the key.",
+   "workedExample": "Problem: count the occurrences of each word in the list [\"Lagos\", \"Abuja\", \"Lagos\", \"Kano\", \"Lagos\"] using a defaultdict.\n\nStep 1: Import the container: from collections import defaultdict.\n\nStep 2: Create counts = defaultdict(int). The factory int supplies 0 for any missing key.\n\nStep 3: Loop over the list and execute counts[word] += 1 for each word. The first time \"Lagos\" is seen, the default 0 is supplied and incremented to 1.\n\nStep 4: Inspect the result: counts[\"Lagos\"] is 3, counts[\"Abuja\"] is 1 and counts[\"Kano\"] is 1.\n\nAnswer: the dictionary {Lagos: 3, Abuja: 1, Kano: 1} is produced without any explicit membership test.",
+   "keyTerms": [
+    {
+     "term": "Dictionary",
+     "definition": "A mutable mapping of unique keys to values, declared with curly braces and accessed by key rather than position."
+    },
+    {
+     "term": "Key",
+     "definition": "The hashable identifier in a dictionary element whose lookup returns the associated value."
+    },
+    {
+     "term": "defaultdict",
+     "definition": "A dictionary subclass that supplies a default value for missing keys instead of raising a KeyError."
+    },
+    {
+     "term": "deque",
+     "definition": "A double-ended queue from the collections module allowing fast insertion and removal at both ends."
+    },
+    {
+     "term": "heapq",
+     "definition": "A standard library module implementing a priority queue on top of a list."
+    }
+   ]
   },
   {
-   "title": "Trees and Binary Search Trees",
-   "notes": "A **tree** is a hierarchical structure of nodes connected by edges, with one **root** and no cycles. Each node may have children; a **binary tree** allows at most two. Key terms: **parent**, **child**, **leaf** (no children), **height** (longest path from root to leaf), and **depth** of a node.\n\nA **binary search tree (BST)** keeps the invariant: for every node, all keys in the left subtree are smaller and all keys in the right subtree are larger. This makes search, insertion and deletion O(h), where h is the height — O(log n) when balanced, but O(n) in the worst case (a chain).\n\n**Tree traversals** visit every node once:\n- **Inorder** (left, root, right) on a BST yields keys in sorted order.\n- **Preorder** (root, left, right) and **postorder** (left, right, root) suit copying and deletion.\n- **Level-order** uses a queue.\n\nExample: storing 10,000 student matriculation numbers in a balanced BST lets a lookup take about 14 comparisons instead of scanning all records."
+   "title": "Abstract Data Types: Stacks, Queues and Linked Lists",
+   "explanation": "An **abstract data type (ADT)** specifies what operations a structure supports and what they mean, without fixing the implementation. The **stack** is a last-in-first-out (LIFO) structure with push and pop operations; the **queue** is first-in-first-out (FIFO) with enqueue and dequeue. Python lists implement a stack naturally with append and pop at the end, and a queue can be built with collections.deque for efficient operations at both ends, or with a plain list in single-threaded code.\n\nA **linked list** stores each element in a node that holds the data and a reference to the next node. Unlike a Python list, which is a contiguous dynamic array, a linked list does not require shifting elements on insertion or deletion in the middle, but it loses constant-time random access. A singly linked list supports traversal from the head; a doubly linked list adds a previous reference so traversal works both ways. Typical operations are insert at head, insert at tail, delete a node, search and traverse, each analysed for its time cost.\n\nStacks and queues are everywhere in computing. A stack handles function calls, undo operations and expression evaluation. A queue handles printer jobs, breadth-first search and buffering of messages. In an African context, consider a mobile-money transaction queue at a bank: transfers arrive and are processed in arrival order, which is exactly FIFO. A stack would instead process the most recent request first, which would be unfair.\n\nChoosing between a list and a linked list depends on the workload: frequent indexing favours the list, while frequent insertion and deletion at arbitrary positions favours the linked list. Both are examined for their worst-case costs.",
+   "workedExample": "Problem: use a stack to check whether the string \"(()[])\" has balanced brackets.\n\nStep 1: Initialise an empty list as the stack.\n\nStep 2: Read '(' and push it. Read '(' and push it. The stack is ['(', '('].\n\nStep 3: Read ')'. Pop the top, which is '(', and confirm it matches. The stack is ['('].\n\nStep 4: Read '[' and push it, then ']' and pop '[' successfully. The stack is ['('].\n\nStep 5: Read ')' and pop '(', which matches. The stack is empty.\n\nStep 6: The input is exhausted and the stack is empty, so the brackets are balanced.\n\nAnswer: the string is balanced; an unmatched closer or a non-empty stack at the end would signal failure.",
+   "keyTerms": [
+    {
+     "term": "Abstract data type",
+     "definition": "A specification of a data structure's operations and their behaviour, independent of any implementation."
+    },
+    {
+     "term": "Stack",
+     "definition": "A last-in-first-out structure supporting push and pop at one end."
+    },
+    {
+     "term": "Queue",
+     "definition": "A first-in-first-out structure supporting enqueue at one end and dequeue at the other."
+    },
+    {
+     "term": "Linked list",
+     "definition": "A chain of nodes, each holding data and a reference to the next node, allowing efficient insertion and deletion."
+    },
+    {
+     "term": "Node",
+     "definition": "The basic unit of a linked list, containing a data field and one or more references to neighbouring nodes."
+    }
+   ]
   },
   {
-   "title": "Graphs and Traversal Algorithms",
-   "notes": "A **graph** G = (V, E) consists of vertices V and edges E. Edges may be **directed** or **undirected**, **weighted** or unweighted. Graphs model networks: roads, friendships, web links, payment flows.\n\n**Representations**:\n- An **adjacency matrix** is a V x V table, O(V^2) space, O(1) edge lookup.\n- An **adjacency list** stores neighbours per vertex, O(V + E) space, efficient for sparse graphs.\n\nTwo core traversals:\n- **Breadth-first search (BFS)** uses a queue, explores level by level, and finds shortest paths in unweighted graphs in O(V + E).\n- **Depth-first search (DFS)** uses a stack or recursion, goes as deep as possible, and underpins cycle detection and topological sorting.\n\n**Dijkstra's algorithm** finds shortest paths in weighted graphs with non-negative weights using a priority queue.\n\nExample: a delivery company in Nairobi can model its routes as a weighted graph and use Dijkstra's algorithm to find the cheapest path between depots."
+   "title": "Trees, Binary Search Trees and Heaps",
+   "explanation": "A **tree** is a hierarchical structure of nodes connected by edges, with one **root** and no cycles. A **binary tree** restricts each node to at most two children, called left and right. A **binary search tree (BST)** adds the ordering rule that all keys in the left subtree are smaller than the node's key and all keys in the right subtree are larger. This rule makes search efficient: at each node the comparison discards one whole subtree.\n\nSearch, insertion and deletion in a BST cost time proportional to the height of the tree. A balanced tree has height about log2(n), so operations are fast; a degenerate tree shaped like a linked list has height n and operations become linear. **Tree traversals** visit every node in a defined order: pre-order (node, left, right), in-order (left, node, right) and post-order (left, right, node). In-order traversal of a BST yields the keys in sorted order, a fact worth memorising.\n\nA **heap** is a complete binary tree satisfying the heap property: in a min-heap every parent is smaller than its children, so the minimum sits at the root. Heaps back **priority queues**, implemented in Python with the heapq module, which provides heappush and heappop. Heaps are the engine of efficient scheduling and of algorithms such as Dijkstra's shortest path.\n\nPractical examples abound. A file system is a tree of folders. A university registry can store student records in a BST keyed by matriculation number so that lookup is fast. A hospital triage system in Lagos can use a min-heap keyed by severity score so the most urgent patient is always treated next, regardless of arrival order.",
+   "workedExample": "Problem: insert the keys 50, 30, 70, 20, 40 into an empty BST and list the in-order traversal.\n\nStep 1: Insert 50; it becomes the root.\n\nStep 2: Insert 30; it is less than 50, so it becomes the left child of 50.\n\nStep 3: Insert 70; it is greater than 50, so it becomes the right child of 50.\n\nStep 4: Insert 20; less than 50, go left to 30, less than 30, so it becomes the left child of 30.\n\nStep 5: Insert 40; less than 50, go left to 30, greater than 30, so it becomes the right child of 30.\n\nStep 6: In-order traversal visits left subtree, node, right subtree: 20, 30, 40, 50, 70.\n\nAnswer: the traversal is 20, 30, 40, 50, 70, which is sorted, confirming the BST property.",
+   "keyTerms": [
+    {
+     "term": "Binary search tree",
+     "definition": "A binary tree in which every left descendant key is smaller and every right descendant key is larger than the node's key."
+    },
+    {
+     "term": "Root",
+     "definition": "The topmost node of a tree, from which all other nodes descend."
+    },
+    {
+     "term": "In-order traversal",
+     "definition": "A traversal visiting the left subtree, then the node, then the right subtree, producing sorted output for a BST."
+    },
+    {
+     "term": "Heap",
+     "definition": "A complete binary tree where each parent satisfies an ordering relation with its children, giving fast access to the minimum or maximum."
+    },
+    {
+     "term": "Priority queue",
+     "definition": "An abstract data type that always returns the element of highest priority, commonly implemented with a heap."
+    }
+   ]
   },
   {
-   "title": "Searching, Sorting and Hashing",
-   "notes": "**Searching**: **linear search** checks elements one by one, O(n). **Binary search** works only on sorted data, halving the range each step, O(log n).\n\n**Sorting** algorithms and their typical complexity:\n- **Bubble, selection and insertion sort**: O(n^2), simple but slow for large data; insertion sort is efficient on nearly sorted input.\n- **Merge sort**: divide and conquer, O(n log n) always, but needs extra memory.\n- **Quick sort**: divide around a pivot, average O(n log n), worst O(n^2), in-place.\n\n**Hashing** maps a key to an index using a **hash function**, giving average O(1) insert, search and delete. **Collisions** (two keys mapping to the same slot) are handled by **chaining** (lists per slot) or **open addressing** (probing). A poor hash function or a high **load factor** degrades performance toward O(n).\n\nExample: a bank in Accra storing millions of account records in a hash table can retrieve any account by number in roughly constant time, whereas a linear scan would be far too slow."
+   "title": "Graphs and Graph Algorithms",
+   "explanation": "A **graph** consists of a set of **vertices** (nodes) and a set of **edges** connecting pairs of vertices. Edges may be directed or undirected, weighted or unweighted. Graphs model relationships: road networks, social networks, course prerequisites and communication links. Two standard representations are the **adjacency matrix**, a two-dimensional grid where entry (i, j) records an edge, and the **adjacency list**, where each vertex stores a list of its neighbours. The matrix uses O(V squared) space and gives constant-time edge checks; the list uses O(V + E) space and suits sparse graphs, which most real networks are.\n\n**Breadth-first search (BFS)** explores a graph level by level using a queue. It finds shortest paths in unweighted graphs and visits all vertices reachable from a source. **Depth-first search (DFS)** explores as far as possible along each branch before backtracking, using a stack or recursion. Both run in O(V + E) time with an adjacency list and both need a visited set to avoid revisiting vertices in cyclic graphs.\n\nWeighted shortest paths use Dijkstra's algorithm, which repeatedly extracts the unsettled vertex of smallest known distance using a priority queue and relaxes its edges. It requires non-negative weights. Minimum spanning trees, which connect all vertices at least total cost, are found by Prim's or Kruskal's algorithm.\n\nA natural African example is a delivery network: vertices are cities such as Lagos, Ibadan, Abuja and Kano, and weighted edges are driving distances. BFS answers whether a route exists with the fewest stops, while Dijkstra finds the cheapest total distance. A social network of traders, where an edge means two people have traded, can be analysed with BFS to find degrees of separation.",
+   "workedExample": "Problem: using BFS from vertex A on the undirected graph with edges A-B, A-C, B-D, C-D, find the shortest path from A to D.\n\nStep 1: Build the adjacency list: A: [B, C], B: [A, D], C: [A, D], D: [B, C].\n\nStep 2: Enqueue A and mark it visited. Distance of A is 0.\n\nStep 3: Dequeue A; enqueue its unvisited neighbours B and C with distance 1 and record A as their parent.\n\nStep 4: Dequeue B; its neighbour D is unvisited, so enqueue D with distance 2 and parent B.\n\nStep 5: Reconstruct the path by following parents from D: D to B to A.\n\nAnswer: the shortest path is A-B-D with length 2; A-C-D is an equally short alternative.",
+   "keyTerms": [
+    {
+     "term": "Graph",
+     "definition": "A collection of vertices and edges representing pairwise relationships among them."
+    },
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing, for each vertex, a list of its neighbouring vertices."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A level-by-level graph traversal using a queue that finds shortest paths in unweighted graphs."
+    },
+    {
+     "term": "Depth-first search",
+     "definition": "A graph traversal that follows one branch as far as possible before backtracking, using a stack or recursion."
+    },
+    {
+     "term": "Dijkstra's algorithm",
+     "definition": "A greedy algorithm using a priority queue that finds shortest paths from a source in graphs with non-negative edge weights."
+    }
+   ]
+  },
+  {
+   "title": "Algorithm Analysis and Python Data Libraries",
+   "explanation": "Choosing a data structure is a matter of cost. **Asymptotic analysis** describes how running time or memory grows with input size n, using Big-O notation for upper bounds. Constant time O(1) covers dictionary lookup and list indexing; logarithmic O(log n) covers binary search and balanced-tree operations; linear O(n) covers scanning a list; O(n log n) covers efficient sorting such as merge sort; quadratic O(n squared) covers naive nested loops. Analysts compare structures by these costs rather than by stopwatch timing, because hardware varies.\n\nA **package** is a repository of functions and methods written by others and made available through import. NumPy, short for Numerical Python, is imported with import numpy as np and provides the ndarray for fast homogeneous numerical arrays. Pandas builds richer one-dimensional associative arrays called **Series** on top of NumPy. A Series can be created empty with pd.Series(), from explicit values and index with pd.Series(['Hulk','Spidey'], index=['Bruce','Peter']), by wrapping a NumPy array so the index defaults to integers 0 to n-1, or by reading a CSV file with pd.read_csv(). Printing a Series shows keys beside values, and its dtype reports the underlying type, where 'object' usually means strings.\n\nThese libraries matter because real datasets are large. A Nigerian health analyst loading thousands of clinic records into a Series or DataFrame can filter, aggregate and plot far faster than with hand-written loops. Understanding the cost of the underlying operations prevents programs that work on a hundred rows from collapsing on a million.",
+   "workedExample": "Problem: a program must search a sorted list of 1,000,000 student matriculation numbers. Compare linear search with binary search.\n\nStep 1: Linear search checks elements one by one. In the worst case it inspects all n elements, so the cost is O(n), about 1,000,000 comparisons.\n\nStep 2: Binary search halves the search interval at each step. After k steps the interval has size n divided by 2 to the power k.\n\nStep 3: The search ends when the interval reaches size 1, so n / 2^k = 1, giving k = log2(n).\n\nStep 4: log2(1,000,000) is about 20, so at most 20 comparisons are needed.\n\nAnswer: binary search needs roughly 20 comparisons against 1,000,000 for linear search, illustrating why the O(log n) structure is preferred for sorted data.",
+   "keyTerms": [
+    {
+     "term": "Big-O notation",
+     "definition": "A notation describing an upper bound on how an algorithm's cost grows as input size increases."
+    },
+    {
+     "term": "Time complexity",
+     "definition": "The growth rate of the number of basic operations an algorithm performs relative to input size."
+    },
+    {
+     "term": "Package",
+     "definition": "A repository of reusable functions and methods that can be imported into a Python program."
+    },
+    {
+     "term": "NumPy ndarray",
+     "definition": "A homogeneous multidimensional array type from the NumPy package optimised for numerical computation."
+    },
+    {
+     "term": "Pandas Series",
+     "definition": "A one-dimensional labelled associative array built on NumPy, with an index of keys and a values array."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the average time complexity of looking up a key in a Python dictionary?",
+   "q": "What does the expression \"Hello, world!\"[3:9] return?",
    "options": [
-    "O(n)",
-    "O(1)",
-    "O(log n)",
-    "O(n log n)"
+    "'llo, wo'",
+    "'lo, wo'",
+    "'lo, wor'",
+    "'Hello'"
    ],
    "answer": 1,
-   "why": "A dictionary is a hash table, so with a good hash function the average lookup cost is constant regardless of size."
+   "why": "Slicing includes the start index 3 and excludes the stop index 9, so characters 3 through 8 are returned."
   },
   {
-   "q": "Which structure removes the most recently added element first?",
+   "q": "Which statement about Python dictionaries is correct?",
    "options": [
-    "Graph",
-    "Linked list",
-    "Queue",
-    "Stack"
+    "Dictionaries cannot be modified after creation",
+    "Each element consists of a key and a value",
+    "Keys must be integers in numerical order",
+    "Elements are accessed by position like a list"
+   ],
+   "answer": 1,
+   "why": "A dictionary maps each key to a value, and lookup is by key rather than by numeric position."
+  },
+  {
+   "q": "A queue processes elements in which order?",
+   "options": [
+    "Last-in-first-out",
+    "Highest-priority-first",
+    "Random order",
+    "First-in-first-out"
    ],
    "answer": 3,
-   "why": "A stack is LIFO: push and pop both act on the top, so the last item added is the first removed."
+   "why": "A queue removes elements in the order they arrived, which is first-in-first-out."
   },
   {
-   "q": "An inorder traversal of a binary search tree produces which result?",
+   "q": "In a binary search tree, an in-order traversal produces which result?",
    "options": [
-    "Keys in random order",
-    "Keys in sorted ascending order",
+    "Keys in insertion order",
     "Only the leaf keys",
+    "Keys in sorted order",
     "Keys in reverse sorted order"
    ],
-   "answer": 1,
-   "why": "Visiting left subtree, then root, then right subtree respects the BST ordering, so keys emerge in ascending order."
-  },
-  {
-   "q": "Which traversal finds shortest paths in an unweighted graph?",
-   "options": [
-    "Binary search",
-    "Postorder traversal",
-    "Breadth-first search",
-    "Depth-first search"
-   ],
    "answer": 2,
-   "why": "BFS explores vertices level by level using a queue, so the first time a vertex is reached is via a shortest path in edge count."
+   "why": "Visiting left subtree, node, then right subtree yields keys in ascending sorted order for a valid BST."
   },
   {
-   "q": "What is the worst-case time complexity of quick sort?",
+   "q": "Which structure is most appropriate for finding the shortest path in an unweighted graph?",
    "options": [
-    "O(n log n)",
-    "O(n)",
-    "O(log n)",
-    "O(n^2)"
+    "Breadth-first search with a queue",
+    "Depth-first search with a stack",
+    "An adjacency matrix alone",
+    "A min-heap of all vertices"
+   ],
+   "answer": 0,
+   "why": "BFS explores level by level, so the first time a vertex is reached it is via a path with the fewest edges."
+  },
+  {
+   "q": "What does collections.defaultdict provide when a missing key is accessed?",
+   "options": [
+    "Thread-safe access",
+    "Automatic sorting of keys",
+    "An IndexError",
+    "A default value instead of an error"
    ],
    "answer": 3,
-   "why": "With badly chosen pivots, such as on already sorted input, the partitions become very unbalanced and the work grows quadratically."
+   "why": "The default factory supplies a value for absent keys, avoiding a KeyError during lookups."
   },
   {
-   "q": "Why is an adjacency list often preferred over an adjacency matrix for a sparse graph?",
+   "q": "What is the time complexity of binary search on a sorted array of n elements?",
    "options": [
-    "It removes the need for traversal algorithms",
-    "It always gives faster edge lookup",
-    "It uses O(V + E) space instead of O(V^2)",
-    "It cannot store directed edges"
+    "O(log n)",
+    "O(n)",
+    "O(n squared)",
+    "O(1)"
    ],
-   "answer": 2,
-   "why": "A sparse graph has few edges, so storing only existing neighbours costs far less memory than a full V x V table."
+   "answer": 0,
+   "why": "Each comparison halves the search interval, so the number of steps grows logarithmically with n."
+  },
+  {
+   "q": "When a Pandas Series is created by wrapping a NumPy array without specifying an index, what are its keys?",
+   "options": [
+    "The array values",
+    "The integers 0 through n-1",
+    "It has no keys",
+    "Alphabetical labels"
+   ],
+   "answer": 1,
+   "why": "Without an explicit index, Pandas assigns default integer positions starting from 0."
+  },
+  {
+   "q": "Which operation is fastest on a Python list compared with a linked list?",
+   "options": [
+    "Traversal of all elements",
+    "Deletion of a middle node given only its value",
+    "Insertion at the head",
+    "Access to an element by index"
+   ],
+   "answer": 3,
+   "why": "A list supports constant-time indexing by position, while a linked list must walk from the head to reach an index."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain slicing in Python sequences, including the meaning of the start, stop and step values, and illustrate with s = \"Hello, world!\".",
+   "modelAnswer": "Slicing extracts a portion of a sequence using start, stop and optional step values inside square brackets. The start index is included and the stop index is excluded, so s[3:9] returns 'lo, wo'. Omitting start or stop defaults to the beginning or end, as in s[:5] giving 'Hello' and s[-6:-1] giving 'world'. A third value sets the step, so s[3:9:2] gives 'l,w' and s[::-1] reverses the string to '!dlrow ,olleH'; the step may be negative but never zero.",
+   "why": "The marker looks for correct inclusive-start, exclusive-stop semantics, the defaults when values are omitted, and a correct worked illustration of the step."
+  },
+  {
+   "q": "Compare an adjacency matrix and an adjacency list for representing a graph, stating when each is preferable.",
+   "modelAnswer": "An adjacency matrix is a two-dimensional grid with an entry for every vertex pair, using O(V squared) space and allowing constant-time checks of whether an edge exists. An adjacency list stores each vertex's neighbours in a list, using O(V + E) space, which is far smaller for sparse graphs. The matrix suits dense graphs or frequent edge queries; the list suits sparse graphs and traversals such as BFS and DFS, which run in O(V + E) with a list.",
+   "why": "The marker expects the space costs of both representations, the edge-query advantage of the matrix, and a justified recommendation for sparse versus dense graphs."
+  },
+  {
+   "q": "Why does the choice of data structure affect program performance? Use an example comparing dictionary lookup with list search.",
+   "modelAnswer": "Different structures organise data differently, so the number of operations needed to find or change an element varies with input size. Searching an unsorted list for a value takes O(n) comparisons in the worst case, because every element may need checking. A dictionary uses hashing to locate a key directly, giving average O(1) lookup. For a million records, the list may need a million comparisons while the dictionary needs roughly one, so the structure choice dominates performance.",
+   "why": "The answer must link structure choice to asymptotic cost and support it with a concrete comparison of linear versus constant-time lookup."
+  }
+ ],
+ "examTips": [
+  "Memorise the exact slicing rules: start inclusive, stop exclusive, default step 1, and swapped defaults when the step is negative. Trace small examples character by character before writing the answer.",
+  "For any structure question, state the operations and their worst-case Big-O costs explicitly; marks are commonly awarded for complexity analysis alongside the definition.",
+  "When asked to compare structures such as list versus linked list or matrix versus adjacency list, organise the answer by criteria: memory, access time, insertion and deletion cost, and typical use case.",
+  "For tree and graph questions, draw the structure and perform the traversal or search step by step, showing the state of the stack, queue or visited set at each stage rather than only the final answer.",
+  "Know the standard library containers by name and purpose — defaultdict, deque, heapq and Queue — and be ready to say which abstract data type each implements and why it is preferred over a plain list."
+ ],
+ "readings": [
+  {
+   "title": "Python Programming: Sequences",
+   "url": "https://en.wikibooks.org/wiki/Python_Programming/Sequences",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "The Crystal Ball - Instruction Manual I: Introduction to Data Science: 11: Associative Arrays in Python (1 of 3)",
+   "url": "https://eng.libretexts.org/Bookshelves/Data_Science/The_Crystal_Ball_-_Instruction_Manual_I%3A_Introduction_to_Data_Science_(Davies)/11%3A_Associative_Arrays_in_Python_(1_of_3)",
+   "kind": "chapter",
+   "by": "LibreTexts (Stephen Davies)",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "The Crystal Ball - Instruction Manual I: Introduction to Data Science: 8: Arrays in Python (1 of 2)",
+   "url": "https://eng.libretexts.org/Bookshelves/Data_Science/The_Crystal_Ball_-_Instruction_Manual_I%3A_Introduction_to_Data_Science_(Davies)/08%3A_Arrays_in_Python_(1_of_2)",
+   "kind": "chapter",
+   "by": "LibreTexts (Stephen Davies)",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Open Data Structures",
+   "url": "https://opendatastructures.org/",
+   "kind": "book",
+   "by": "Author site",
+   "licence": "CC BY 2.5 CA"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Python Programming (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Python_Programming",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "The Crystal Ball - Instruction Manual I: Introduction to Data Science (LibreTexts (Stephen Davies))",
+   "url": "https://eng.libretexts.org/Bookshelves/Data_Science/The_Crystal_Ball_-_Instruction_Manual_I%3A_Introduction_to_Data_Science_(Davies)",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

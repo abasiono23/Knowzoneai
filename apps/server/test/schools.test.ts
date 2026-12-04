@@ -279,6 +279,50 @@ describe('Finding a school, a programme and a course code', () => {
     await http().get('/schools/ou-gb/courses/CIT101').expect(404);
   });
 
+  it('gives a full study guide with its topics, written questions, tips, readings and sources, and still the first shape', async () => {
+    onTestFinished(() => useSchools([NOUN, OU], [NOTES]));
+    const guide = {
+      code: 'CIT801',
+      school: 'noun-ng',
+      title: 'Operating Zylosystems',
+      summary: 'How an operating system shares the processor, memory and files between programs.',
+      topics: [
+        { title: 'Processes', explanation: 'A **process** is a program that is running.', workedExample: 'Step 1: list the ready queue.', keyTerms: [{ term: 'Process', definition: 'A running program.' }] },
+        { title: 'Memory', explanation: 'Paging splits memory into frames.', keyTerms: [] },
+      ],
+      practice: [{ q: 'What is a process?', options: ['A running program', 'A file', 'A disk'], answer: 0, why: 'It is a program in execution.' }],
+      written: [{ q: 'Why does an operating system page memory?', modelAnswer: 'To give each process its own space.', why: 'Names isolation.' }],
+      examTips: ['Draw the process state diagram.'],
+      readings: [
+        { title: 'Open Systems: Processes', url: 'https://example.org/os/processes', kind: 'chapter', by: 'Open Press', licence: 'CC BY 4.0' },
+        { title: 'Already on the page', url: 'https://example.com/read', kind: 'book' },
+      ],
+      sources: [{ title: 'Open Systems (Open Press)', url: 'https://example.org/os', licence: 'CC BY-SA 4.0' }],
+      licence: 'CC BY-SA 4.0',
+      generated: '2026-12-03',
+      model: 'a-model',
+      checked: true,
+      basis: 'outline+open',
+    } as unknown as SchoolNotes;
+    useSchools([NOUN, OU], [NOTES, guide]);
+    const { notes } = (await http().get('/schools/noun-ng/courses/CIT801').expect(200)).body;
+    expect(notes).toMatchObject({ format: 'guide', basis: 'outline+open', licence: 'CC BY-SA 4.0', checked: true, language: 'en' });
+    expect(notes.topics).toHaveLength(2);
+    expect(notes.topics[0]).toMatchObject({ title: 'Processes', workedExample: 'Step 1: list the ready queue.', keyTerms: [{ term: 'Process', definition: 'A running program.' }] });
+    expect(notes.topics[1].workedExample).toBeNull();
+    // An app from before the guides still finds its topics, with the worked example in the text.
+    expect(notes.keyTopics.map((t: { title: string }) => t.title)).toEqual(['Processes', 'Memory']);
+    expect(notes.keyTopics[0].notes).toContain('Worked example');
+    expect(notes.written[0].modelAnswer).toContain('own space');
+    expect(notes.examTips).toEqual(['Draw the process state diagram.']);
+    expect(notes.readings.some((r: { url: string }) => r.url === 'https://example.org/os/processes')).toBe(true);
+    expect(notes.sources).toEqual([{ title: 'Open Systems (Open Press)', url: 'https://example.org/os', licence: 'CC BY-SA 4.0' }]);
+    expect(notes.model).toBeUndefined();
+    // The first notes say which format they are, with the new lists empty.
+    const first = (await http().get('/schools/noun-ng/courses/CIT101').expect(200)).body.notes;
+    expect(first).toMatchObject({ format: 'notes', topics: [], written: [], examTips: [], readings: [], sources: [], licence: null });
+  });
+
   it('matches free textbooks and videos to the course, and shows only good matches', async () => {
     const eco = (await http().get('/schools/noun-ng/courses/ECO121').set('X-Language', 'fr').expect(200)).body;
     // The paid book and the macroeconomics one are left out.

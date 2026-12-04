@@ -1,0 +1,295 @@
+{
+ "code": "STA4814",
+ "school": "unisa-za",
+ "title": "Multivariate Statistical Techniques",
+ "summary": "STA4814 covers the main techniques for analysing several variables measured on the same units: the multivariate normal distribution, inference on mean vectors and covariance matrices, dimension reduction by principal components and factor analysis, grouping by cluster and discriminant analysis, and canonical correlation. These methods matter because real data in health, economics, agriculture and industry are almost always multivariate, and analysing variables one at a time misses the dependence structure that carries much of the information.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "The Multivariate Normal Distribution",
+   "explanation": "Many multivariate methods assume that the data vector **x = (x1, x2, ..., xp)** follows the **multivariate normal distribution** N(mu, Sigma), where **mu** is the p-dimensional mean vector and **Sigma** is the p x p covariance matrix. The density is f(x) = (2 pi)^(-p/2) |Sigma|^(-1/2) exp[-1/2 (x - mu)' Sigma^(-1) (x - mu)]. The quadratic form (x - mu)' Sigma^(-1) (x - mu) is the **Mahalanobis distance** squared; it measures how far an observation is from the centre after accounting for the variances and correlations of the variables.\n\nThe distribution arises naturally from linear transformations of independent normal variables: if z has independent standard normal components and x = mu + A z, then x is multivariate normal with covariance Sigma = A A'. This property makes the distribution closed under linear transformation, which is why linear methods such as principal components and discriminant functions work so neatly. Its contours are ellipsoids centred at mu, with axes given by the eigenvectors of Sigma and lengths proportional to the square roots of the eigenvalues.\n\nFor inference we need **Sigma to be positive definite** and, in practice, a sample size larger than p. The sample mean vector x-bar and sample covariance matrix S estimate mu and Sigma. A useful fact is that (n - 1) S follows a **Wishart distribution**, the multivariate analogue of the chi-square, and this underpins tests on covariance structure.\n\nExample: a South African health survey records systolic blood pressure and body mass index for adults in a province. If the two variables are positively correlated, the elliptical contours of the fitted bivariate normal tilt upward, and a person with high blood pressure but low BMI may still be a typical observation once the correlation is taken into account.\n\nKey points to remember:\n- Marginals of a multivariate normal are normal, and so are all linear combinations.\n- Zero covariance implies independence only in the normal case.\n- Standardising to correlation form gives the multivariate normal with correlation matrix R.",
+   "workedExample": "Suppose x = (x1, x2) is bivariate normal with mu = (10, 20), variances 4 and 9, and correlation 0.5. Find the Mahalanobis distance squared for the point (12, 23).\n\nStep 1: Deviations are (2, 3).\nStep 2: Covariance is 0.5 x 2 x 3 = 3, so Sigma = [[4, 3], [3, 9]] and |Sigma| = 36 - 9 = 27.\nStep 3: Sigma inverse = (1/27)[[9, -3], [-3, 4]].\nStep 4: Compute (2, 3) Sigma inverse (2, 3)' = (1/27)[2(18 - 9) + 3(-6 + 12)] = (1/27)(18 + 18) = 36/27 = 1.333.\n\nAnswer: the squared Mahalanobis distance is about 1.33, so the point is close to the centre once correlation is allowed for.",
+   "keyTerms": [
+    {
+     "term": "Mean vector",
+     "definition": "The p-dimensional vector of population or sample means of the variables."
+    },
+    {
+     "term": "Covariance matrix",
+     "definition": "The symmetric p x p matrix whose diagonal holds variances and off-diagonals hold covariances."
+    },
+    {
+     "term": "Mahalanobis distance",
+     "definition": "A distance from an observation to the mean that accounts for variances and correlations through Sigma inverse."
+    },
+    {
+     "term": "Wishart distribution",
+     "definition": "The sampling distribution of the sample covariance matrix (up to a scalar) for normal data."
+    }
+   ]
+  },
+  {
+   "title": "Inference on Mean Vectors and Covariance Matrices",
+   "explanation": "With p variables, testing whether a mean vector equals a hypothesised value mu0 requires a multivariate test rather than p separate t-tests, because separate tests ignore correlation and inflate the overall Type I error rate. The standard tool is **Hotelling's T-squared**: T^2 = n (x-bar - mu0)' S^(-1) (x-bar - mu0). For large n, T^2 is approximately chi-square with p degrees of freedom; for smaller samples it converts to an F statistic via F = (n - p) T^2 / (p (n - 1)), with p and n - p degrees of freedom.\n\nThe logic mirrors the univariate t-test: the squared standardised distance of the sample mean from the hypothesised mean, standardised by the estimated covariance. Large T^2 means the sample mean vector is far from mu0 relative to sampling variability.\n\nComparing two groups uses the two-sample T^2, based on the difference of group means and the pooled covariance matrix. This is the multivariate version of the two-sample t-test and is the foundation of **MANOVA**, which partitions total variation into between-group and within-group matrices and tests with **Wilks' lambda**, Pillai's trace, or related statistics.\n\nTesting covariance structure uses the **Wishart distribution** and the **Box M test** for equality of covariance matrices across groups, a check that matters because MANOVA and discriminant analysis assume homogeneous covariance.\n\nExample: a Nigerian agricultural institute compares maize yields and plant heights under two fertiliser regimes. Running two separate t-tests risks a false positive; a two-sample T^2 or MANOVA tests the joint hypothesis that both means are equal, using the correlation between yield and height.\n\nPractical cautions: with small n relative to p, S may be singular and T^2 undefined; normality matters more for small samples; and outliers can dominate S inverse, so screening is essential.",
+   "workedExample": "A sample of n = 25 students has mean vector x-bar = (60, 70) on two tests, with S = [[100, 50], [50, 100]]. Test H0: mu = (55, 65) at about the 5% level.\n\nStep 1: Difference d = (5, 5).\nStep 2: |S| = 10000 - 2500 = 7500; S inverse = (1/7500)[[100, -50], [-50, 100]].\nStep 3: d' S inverse d = (1/7500)[5(500 - 250) + 5(-250 + 500)] = (1/7500)(1250 + 1250) = 2500/7500 = 0.3333.\nStep 4: T^2 = 25 x 0.3333 = 8.33. Convert: F = (25 - 2)(8.33)/(2 x 24) = 191.6/48 = 3.99 with 2 and 23 df, which exceeds the 5% critical value of about 3.42.\n\nAnswer: reject H0; the mean vector differs from (55, 65).",
+   "keyTerms": [
+    {
+     "term": "Hotelling's T-squared",
+     "definition": "The multivariate analogue of the t statistic, measuring standardised distance of a sample mean vector from a hypothesised vector."
+    },
+    {
+     "term": "MANOVA",
+     "definition": "Multivariate analysis of variance, testing equality of mean vectors across groups."
+    },
+    {
+     "term": "Wilks' lambda",
+     "definition": "A likelihood-ratio test statistic for group mean differences, equal to the ratio of within-group to total generalised variance."
+    },
+    {
+     "term": "Box M test",
+     "definition": "A test of equality of covariance matrices across groups."
+    }
+   ]
+  },
+  {
+   "title": "Principal Component Analysis",
+   "explanation": "**Principal component analysis (PCA)** reduces p correlated variables to a smaller number k of uncorrelated linear combinations that retain most of the total variance. The first principal component is the linear combination a1'x with maximum variance subject to a1'a1 = 1; the second maximises variance subject to being uncorrelated with the first, and so on.\n\nThe solution comes from the **eigen decomposition of the covariance matrix S** (or the correlation matrix R when variables are on different scales). The coefficient vectors are the eigenvectors, and the variances of the components are the eigenvalues lambda1 >= lambda2 >= ... >= lambda p. The proportion of variance explained by component j is lambda j divided by the sum of all eigenvalues.\n\nStep 1: Standardise variables if units differ.\nStep 2: Compute S or R.\nStep 3: Find eigenvalues and eigenvectors.\nStep 4: Retain components by the **Kaiser rule** (eigenvalue above 1 for R), a scree plot elbow, or a cumulative variance threshold such as 80%.\nStep 5: Interpret components from the loadings, the correlations between variables and components.\n\nPCA is exploratory: it makes no distributional assumption and does not test hypotheses. It is used for dimension reduction before regression or clustering, for detecting outliers, and for visualising multivariate data in two dimensions.\n\nExample: a South African retail chain measures monthly sales, staff numbers, floor area and stock value across branches. The first component often loads positively on all four, an overall 'branch size' factor, while the second contrasts sales per staff member against floor area, capturing efficiency.",
+   "workedExample": "For three standardised variables the correlation matrix has eigenvalues 1.8, 0.7 and 0.5. Decide how many components to retain and interpret.\n\nStep 1: Total variance = 1.8 + 0.7 + 0.5 = 3.0.\nStep 2: First component explains 1.8/3.0 = 60%; the second 0.7/3.0 = 23.3%; the third 0.5/3.0 = 16.7%.\nStep 3: Kaiser rule retains only eigenvalues above 1, so retain one component.\nStep 4: Cumulative variance for two components is 83.3%, so a researcher wanting at least 80% would retain two.\n\nAnswer: retain one component by Kaiser (60% of variance) or two components if an 80% threshold is required (83.3%).",
+   "keyTerms": [
+    {
+     "term": "Eigenvalue",
+     "definition": "The variance of a principal component, obtained from the covariance or correlation matrix."
+    },
+    {
+     "term": "Loading",
+     "definition": "The correlation between an original variable and a principal component, used to interpret the component."
+    },
+    {
+     "term": "Scree plot",
+     "definition": "A plot of eigenvalues against component number, used to choose how many components to retain."
+    },
+    {
+     "term": "Kaiser rule",
+     "definition": "Retaining components whose eigenvalues exceed 1 when the correlation matrix is analysed."
+    }
+   ]
+  },
+  {
+   "title": "Factor Analysis",
+   "explanation": "**Factor analysis** models each observed variable as a linear combination of a few unobserved **common factors** plus a **unique factor**: xj = lambda j1 F1 + ... + lambda jm Fm + ej. The loadings lambda measure how strongly each variable depends on each factor, and the uniqueness psi j is the variance specific to variable j plus measurement error.\n\nUnlike PCA, factor analysis is a model with assumptions: factors are usually uncorrelated after rotation, common and unique factors are independent, and the observed covariance decomposes as Sigma = Lambda Lambda' + Psi. The number of factors m must be chosen, often by the Kaiser rule on the reduced correlation matrix, scree plots, or the proportion of common variance explained.\n\nEstimation is by **principal factor** or **maximum likelihood**. Because the initial factors are hard to interpret, an **orthogonal rotation** such as varimax is applied to spread loadings so each variable loads highly on few factors; oblique rotations allow correlated factors.\n\nThe key distinction from PCA: PCA is a variance-maximising transformation of the observed variables with no error model, while factor analysis seeks latent constructs that explain the correlations. PCA components are unique and ordered; factor solutions are not unique and depend on rotation.\n\nExample: a Nigerian university surveys students on 12 items about study habits. Factor analysis might reveal two latent factors, 'time management' and 'note-taking quality', each measured by several items, with uniqueness terms capturing item-specific noise. Researchers then compute factor scores for further analysis.",
+   "workedExample": "A two-factor solution for four items gives loadings: item 1 (0.8, 0.1), item 2 (0.7, 0.2), item 3 (0.1, 0.9), item 4 (0.2, 0.8). Compute the communality of item 1 and interpret the factors.\n\nStep 1: Communality of item 1 = 0.8^2 + 0.1^2 = 0.64 + 0.01 = 0.65.\nStep 2: Uniqueness = 1 - 0.65 = 0.35.\nStep 3: Items 1 and 2 load on factor 1; items 3 and 4 on factor 2.\n\nAnswer: 65% of item 1's variance is explained by the common factors; factor 1 is defined by items 1 and 2 and factor 2 by items 3 and 4.",
+   "keyTerms": [
+    {
+     "term": "Common factor",
+     "definition": "A latent variable that contributes to the variance of two or more observed variables."
+    },
+    {
+     "term": "Communality",
+     "definition": "The proportion of a variable's variance explained by the common factors, the sum of squared loadings."
+    },
+    {
+     "term": "Varimax rotation",
+     "definition": "An orthogonal rotation that maximises the variance of squared loadings to aid interpretation."
+    },
+    {
+     "term": "Uniqueness",
+     "definition": "The variance of a variable not explained by common factors, including error."
+    }
+   ]
+  },
+  {
+   "title": "Cluster Analysis and Discriminant Analysis",
+   "explanation": "**Cluster analysis** groups observations so that members of a group are similar to each other and different from other groups, without using a known group label. **Discriminant analysis** does the opposite: given observations with known group membership, it finds linear combinations of variables that best separate the groups and then classifies new observations.\n\nFor clustering, the main choices are the **distance measure** (Euclidean, Mahalanobis) and the **algorithm**: hierarchical methods such as single, complete and average linkage, or Ward's method, produce a dendrogram; k-means partitions into a chosen number of groups by iteratively reassigning points to the nearest centroid. Standardising variables is essential when units differ. The number of clusters is chosen from the dendrogram, scree-like plots of fusion coefficients, or interpretability.\n\nDiscriminant analysis assumes multivariate normal groups with equal covariance matrices. The **linear discriminant function** is derived from the ratio of between-group to within-group variation, equivalent to the eigen problem for W inverse B. Classification uses **Fisher's linear discriminant** or Bayes' rule with prior probabilities. **Cross-validation** or a hold-out sample estimates the error rate.\n\nExample: a South African bank classifies loan applicants as low, medium or high credit risk using income, debt ratio and repayment history. Discriminant analysis estimates the functions from past applicants with known outcomes, then scores new applicants; clustering could instead discover natural risk segments without labels.",
+   "workedExample": "Two groups have means (2, 2) and (6, 6) on two variables, with pooled covariance equal to the identity matrix. Classify the point (4, 5) using equal priors.\n\nStep 1: The linear discriminant direction is W inverse (mean1 - mean2) = (2 - 6, 2 - 6) = (-4, -4), so the boundary is perpendicular to the line joining the means.\nStep 2: The midpoint of the means is (4, 4).\nStep 3: The boundary is the set of points equidistant from the means: (x - 4) + (y - 4) = 0, i.e. x + y = 8.\nStep 4: For (4, 5), x + y = 9 > 8, so it lies on the side of group 2.\n\nAnswer: classify the point into group 2.",
+   "keyTerms": [
+    {
+     "term": "Dendrogram",
+     "definition": "A tree diagram showing the sequence of merges in hierarchical clustering."
+    },
+    {
+     "term": "k-means",
+     "definition": "A partitioning algorithm that assigns points to the nearest of k centroids and updates centroids iteratively."
+    },
+    {
+     "term": "Linear discriminant function",
+     "definition": "A linear combination of variables that maximises separation between known groups."
+    },
+    {
+     "term": "Classification error rate",
+     "definition": "The proportion of observations assigned to the wrong group, ideally estimated on held-out data."
+    }
+   ]
+  },
+  {
+   "title": "Canonical Correlation Analysis",
+   "explanation": "**Canonical correlation analysis (CCA)** measures and explains the relationship between two sets of variables measured on the same units, for example a set of health outcomes and a set of lifestyle variables. It finds weights a and b such that the linear composites U = a1y1 + ... + apyp and V = b1x1 + ... + bqxq have maximum correlation. Both metric and non-metric (dummy-coded) variables can enter.\n\nThe solution comes from the eigen decomposition of matrices built from the four blocks of the joint covariance matrix: Syy, Sxx, Syx and Sxy. The squared **canonical correlations** are the eigenvalues of Syy inverse Syx Sxx inverse Sxy (or the symmetric equivalent). The first pair of canonical variates maximises correlation; subsequent pairs are uncorrelated with earlier pairs and explain successively less. The number of pairs equals the smaller of p and q.\n\nStep 1: Partition the covariance matrix into the four blocks.\nStep 2: Compute the canonical correlations and weight vectors.\nStep 3: Test each canonical correlation for significance, typically with Wilks' lambda: for the first pair lambda = 1 - r1^2; for the first two pairs lambda = (1 - r1^2)(1 - r2^2); and so on, with a chi-square approximation.\nStep 4: Interpret the weights and the **canonical loadings**, the correlations of each original variable with its canonical variate.\n\nExample: in a study of South African households, one set contains food expenditure and housing expenditure, the other contains income and household size. The first canonical correlation may be high, with the expenditure composite dominated by food and the predictor composite dominated by income, showing that income drives overall spending.",
+   "workedExample": "Canonical correlations for two pairs are r1 = 0.8 and r2 = 0.5. Test the first pair alone and then the first two pairs using Wilks' lambda.\n\nStep 1: For the first pair, lambda = 1 - r1^2 = 1 - 0.64 = 0.36.\nStep 2: For the first two pairs, lambda = (1 - 0.64)(1 - 0.25) = 0.36 x 0.75 = 0.27.\nStep 3: The second pair alone is assessed by comparing the two lambdas: 0.27/0.36 = 0.75, corresponding to 1 - 0.25, so the second pair adds little.\n\nAnswer: the first canonical correlation accounts for 64% of shared variance (lambda 0.36); adding the second pair reduces lambda only to 0.27, so the first pair carries most of the relationship.",
+   "keyTerms": [
+    {
+     "term": "Canonical correlation",
+     "definition": "The correlation between the best-weighted linear composites of two sets of variables."
+    },
+    {
+     "term": "Canonical variate",
+     "definition": "A linear composite of one set of variables formed with canonical weights."
+    },
+    {
+     "term": "Canonical loading",
+     "definition": "The correlation between an original variable and its canonical variate, used for interpretation."
+    },
+    {
+     "term": "Wilks' lambda",
+     "definition": "Here, the product of (1 - r squared) over the canonical pairs tested, used to test significance."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a multivariate normal distribution, the contours of constant density are:",
+   "options": [
+    "Circles centred at the origin",
+    "Rectangles aligned with the variable axes",
+    "Straight lines through the mean",
+    "Ellipsoids centred at the mean vector"
+   ],
+   "answer": 3,
+   "why": "The quadratic form in the exponent defines ellipsoids whose axes come from the eigenvectors of the covariance matrix."
+  },
+  {
+   "q": "Hotelling's T-squared is used to:",
+   "options": [
+    "Test equality of two variances",
+    "Test a hypothesised mean vector",
+    "Estimate factor loadings",
+    "Cluster observations"
+   ],
+   "answer": 1,
+   "why": "T-squared measures the standardised distance of the sample mean vector from a hypothesised vector."
+  },
+  {
+   "q": "The eigenvalues of a correlation matrix in PCA represent:",
+   "options": [
+    "The variances of the principal components",
+    "The correlations between components",
+    "The number of observations",
+    "The means of the components"
+   ],
+   "answer": 0,
+   "why": "Each eigenvalue is the variance of the corresponding principal component, and they sum to the number of standardised variables."
+  },
+  {
+   "q": "A key difference between PCA and factor analysis is that factor analysis:",
+   "options": [
+    "Cannot be rotated",
+    "Always retains all components",
+    "Models latent common factors plus unique error terms",
+    "Requires no distributional assumptions at all"
+   ],
+   "answer": 2,
+   "why": "Factor analysis is a model with common and unique factors, whereas PCA is a variance-maximising transformation."
+  },
+  {
+   "q": "In hierarchical clustering, a dendrogram shows:",
+   "options": [
+    "The canonical correlations",
+    "The correlation between variables",
+    "The order and height of cluster merges",
+    "The classification error rate"
+   ],
+   "answer": 2,
+   "why": "The dendrogram displays the sequence of merges and the distance at which each occurs."
+  },
+  {
+   "q": "Linear discriminant analysis assumes that the groups have:",
+   "options": [
+    "Different covariance matrices in every case",
+    "More variables than observations",
+    "No relationship between variables",
+    "Equal covariance matrices and multivariate normality"
+   ],
+   "answer": 3,
+   "why": "The linear discriminant function derives from a pooled within-group covariance under multivariate normality."
+  },
+  {
+   "q": "The Mahalanobis distance differs from Euclidean distance because it:",
+   "options": [
+    "Accounts for variances and covariances",
+    "Ignores the mean",
+    "Requires categorical data",
+    "Uses only ranks"
+   ],
+   "answer": 0,
+   "why": "It standardises by the inverse covariance matrix, so correlated and differently scaled variables are handled."
+  },
+  {
+   "q": "Retaining principal components with eigenvalues above 1 applies when analysing:",
+   "options": [
+    "A contingency table",
+    "The covariance matrix of unstandardised data",
+    "The correlation matrix of standardised data",
+    "A distance matrix"
+   ],
+   "answer": 2,
+   "why": "With standardised variables each contributes variance 1, so an eigenvalue above 1 means the component explains more than one variable's worth."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why separate univariate t-tests are inappropriate when testing hypotheses about a mean vector, and state the alternative.",
+   "modelAnswer": "Separate t-tests ignore the correlations among the variables and each carries its own Type I error, so the overall chance of at least one false rejection becomes much larger than the nominal level. They also fail to detect differences that appear only in a combination of variables. The correct approach is a single multivariate test such as Hotelling's T-squared, which uses the covariance matrix to assess the joint hypothesis.",
+   "why": "A marker looks for the inflated family-wise error, the role of correlation, and the naming of a multivariate test such as T-squared or MANOVA."
+  },
+  {
+   "q": "Distinguish principal component analysis from factor analysis in terms of model and purpose.",
+   "modelAnswer": "PCA is a transformation that produces uncorrelated linear combinations ordered by variance, with no error model and no assumption of latent variables; its purpose is dimension reduction and summarising variance. Factor analysis is a model in which observed variables depend on a few latent common factors plus unique error terms; its purpose is to explain the correlation structure and identify underlying constructs. Factor solutions are not unique and are usually rotated for interpretation.",
+   "why": "A marker looks for the presence or absence of a latent-variable model, the treatment of unique variance, and the different purposes of the two methods."
+  },
+  {
+   "q": "Describe how canonical correlation analysis is used and how the first canonical correlation is tested.",
+   "modelAnswer": "CCA finds weights for two sets of variables so that the linear composite of one set correlates maximally with the composite of the other; further pairs are uncorrelated with earlier pairs. The first canonical correlation r1 is tested through Wilks' lambda equal to 1 - r1 squared, converted to a chi-square statistic; for several pairs the lambda is the product of (1 - r squared) over the pairs tested.",
+   "why": "A marker looks for the idea of maximising correlation between weighted composites and the correct lambda formula for the first pair and for multiple pairs."
+  }
+ ],
+ "examTips": [
+  "Memorise the key formulas and what each symbol means: T-squared, Wilks' lambda for one and several canonical pairs, the proportion of variance explained by a component, and communality as the sum of squared loadings.",
+  "When a question gives eigenvalues or canonical correlations, show the arithmetic step by step, including intermediate values such as the sum of eigenvalues or the product of (1 - r squared) terms, because method marks are awarded for the working.",
+  "Be ready to compare methods in a table-like paragraph: PCA versus factor analysis, clustering versus discriminant analysis, and the assumptions each requires. Examiners reward clear statements of when each method is appropriate.",
+  "State assumptions explicitly before applying a method, especially multivariate normality, equal covariance matrices for discriminant analysis and MANOVA, and standardisation before PCA or clustering when units differ.",
+  "For interpretation questions, link loadings, weights or cluster profiles back to the substantive context given in the scenario rather than merely listing numbers."
+ ],
+ "readings": [
+  {
+   "title": "Statistics: Multivariate Data Analysis: Canonical Correlation Analysis",
+   "url": "https://en.wikibooks.org/wiki/Statistics/Multivariate_Data_Analysis/Canonical_Correlation_Analysis",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes: 5.7: The Multivariate Normal Distribution",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/05%3A_Special_Distributions/5.07%3A_The_Multivariate_Normal_Distribution",
+   "kind": "chapter",
+   "by": "LibreTexts (Kyle Siegrist)",
+   "licence": "CC BY 2.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Statistics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Statistics",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes (LibreTexts (Kyle Siegrist))",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)",
+   "licence": "CC BY 2.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

@@ -1,0 +1,340 @@
+{
+ "code": "COS4807",
+ "school": "unisa-za",
+ "title": "Formal Logic",
+ "summary": "COS4807: Formal Logic introduces the language and methods of formal logic as used in computing, covering propositional and predicate logic, truth tables, natural deduction, semantic validity, and common formal and informal fallacies. The course matters because it gives computing students precise tools for specifying, reasoning about, and verifying systems and arguments, and it builds the analytical rigour needed for further work in logic, verification, and artificial intelligence.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Propositions, Connectives and Formal Notation",
+   "explanation": "Formal logic begins with **propositions**: declarative statements that are either true or false, such as 'Lagos is in Nigeria' or '2 + 2 = 5'. Propositions are combined with **logical connectives** to form compound formulas. The main connectives are **negation** (NOT, written ¬), **conjunction** (AND, written ∧), **disjunction** (OR, written ∨), **conditional** (IF...THEN, written →) and **biconditional** (IF AND ONLY IF, written ↔).\n\nDifferent traditions use different symbols. Engineering and digital-circuit texts often write AND as a dot (A · B) and OR as a plus (A + B), while logic and discrete-mathematics texts use ∧ and ∨. You must be able to read both notations, because a formula copied from one textbook may look unfamiliar in another. The meaning, however, is the same.\n\nThe **syntax** of propositional logic specifies which strings are well-formed formulas: every propositional letter is a formula; if A is a formula then ¬A is a formula; and if A and B are formulas then (A ∧ B), (A ∨ B), (A → B) and (A ↔ B) are formulas. Brackets remove ambiguity, just as in arithmetic.\n\nA **valuation** (or truth assignment) gives each propositional letter a truth value, T or F. The connectives are then defined by truth tables: ¬A is true exactly when A is false; A ∧ B is true only when both are true; A ∨ B is true when at least one is true; A → B is false only when A is true and B is false; and A ↔ B is true when A and B have the same value.\n\nExample: let P mean 'The server is online' and Q mean 'The database is reachable'. The formula P ∧ ¬Q says the server is online and the database is not reachable — a useful way to state a fault condition precisely. In Nigerian university computing contexts, such formulas are the basis for specifying system requirements without the vagueness of ordinary English.",
+   "workedExample": "Translate into formal notation: 'If the network is up and the password is correct, then the user logs in.' Let N = network is up, P = password is correct, L = user logs in. The English 'and' joins the two conditions, and 'if ... then' is the conditional. So the formula is (N ∧ P) → L. Check with a valuation: N true, P true, L false makes the antecedent true and the consequent false, so the formula is false — exactly the situation of a failed login despite good conditions, which the formula correctly flags as a violation.",
+   "keyTerms": [
+    {
+     "term": "Proposition",
+     "definition": "A declarative statement that is either true or false."
+    },
+    {
+     "term": "Conjunction",
+     "definition": "The connective ∧ (or ·) joining two formulas; true only when both conjuncts are true."
+    },
+    {
+     "term": "Disjunction",
+     "definition": "The connective ∨ (or +) joining two formulas; true when at least one disjunct is true."
+    },
+    {
+     "term": "Conditional",
+     "definition": "The connective →; A → B is false only when A is true and B is false."
+    },
+    {
+     "term": "Valuation",
+     "definition": "An assignment of truth values to propositional letters from which the value of any formula is computed."
+    }
+   ]
+  },
+  {
+   "title": "Truth Tables and Semantic Validity",
+   "explanation": "A **truth table** lists every possible combination of truth values for the propositional letters in a formula and computes the value of the whole formula under each combination. With n letters there are 2^n rows, so two letters give four rows and three letters give eight. Truth tables are the standard decision procedure for propositional logic: they let you test whether a formula is a **tautology** (true in every row), a **contradiction** (false in every row), or **contingent** (true in some rows and false in others).\n\nTruth tables also define **semantic validity**. An argument is valid when there is no row in which all the premises are true and the conclusion is false. To test an argument, build one table containing every premise and the conclusion, then scan the rows. If any row has all premises true and the conclusion false, the argument is invalid and that row is a **counterexample**. If no such row exists, the argument is valid.\n\nThis connects to the idea of validity in virtue of form. The inference from 'A and B' to 'A' is valid because any argument of that shape is valid, whatever the statements are. The truth table confirms it: in every row where A ∧ B is true, A is also true. The content of the statements does not matter; only the form does.\n\nA useful shortcut is the **short truth table method**: to show invalidity, try to make the premises true and the conclusion false; if you succeed consistently, the argument is invalid. To show validity, argue that no such assignment is possible.\n\nExample: from 'Chidi studies logic and Chidi plays football', infer 'Chidi studies logic'. Formalised as (S ∧ F) therefore S, the table has four rows and in every row where S ∧ F is true, S is true. The argument is valid. This is the same form illustrated by the Kant example, where 'Kant was a deontologist and a Pietist' entails 'Kant was a deontologist'.",
+   "workedExample": "Test whether (P → Q) ∧ P therefore Q is valid. Build rows for P and Q. Row 1: P T, Q T gives P → Q true, so both premises true and conclusion Q true. Row 2: P T, Q F gives P → Q false, so a premise fails. Row 3: P F, Q T gives P → Q true but P false, so a premise fails. Row 4: P F, Q F gives P → Q true but P false, so a premise fails. The only row with all premises true is row 1, and there Q is true. No counterexample exists, so the argument is valid; this form is modus ponens.",
+   "keyTerms": [
+    {
+     "term": "Tautology",
+     "definition": "A formula that is true under every valuation."
+    },
+    {
+     "term": "Contradiction",
+     "definition": "A formula that is false under every valuation."
+    },
+    {
+     "term": "Counterexample",
+     "definition": "A valuation making all premises true and the conclusion false, showing invalidity."
+    },
+    {
+     "term": "Semantic validity",
+     "definition": "The property that no valuation makes all premises true and the conclusion false."
+    }
+   ]
+  },
+  {
+   "title": "Natural Deduction: Rules of Inference and Proof",
+   "explanation": "**Natural deduction** is a proof system that derives conclusions from premises by applying small, obviously valid rules. Each connective has an **introduction rule** (how to prove a formula with that connective) and an **elimination rule** (what follows from such a formula).\n\nCore rules include:\n\n- **Conjunction introduction** (∧I): from A and from B, infer A ∧ B.\n- **Conjunction elimination** (∧E): from A ∧ B, infer A, and infer B.\n- **Conditional elimination** (→E, modus ponens): from A → B and A, infer B.\n- **Conditional introduction** (→I): assume A, derive B, then discharge the assumption and infer A → B.\n- **Disjunction introduction** (∨I): from A, infer A ∨ B.\n- **Disjunction elimination** (∨E): from A ∨ B, and sub-proofs from A to C and from B to C, infer C.\n- **Negation rules**: from A and ¬A infer a contradiction; from a contradiction infer anything (explosion); and **reductio ad absurdum** proves ¬A by assuming A and deriving a contradiction.\n\nA proof is a sequence of formulas, each justified by a rule and earlier lines. Assumptions are flagged and later **discharged**. The discipline of citing the rule and line numbers is part of the answer: markers check that every step is licensed.\n\nExample: prove that from P → Q and ¬Q we can derive ¬P. Assume P; by →E with P → Q we get Q; but we have ¬Q, a contradiction; so by reductio we discharge the assumption and conclude ¬P. This is **modus tollens**, and it is a common pattern in debugging: if the program should print output when the flag is set, and it did not print, then the flag was not set.",
+   "workedExample": "Prove (A ∧ B) → C, A therefore B → C. Step 1: assume B (for →I). Step 2: we have A as a premise and B as an assumption, so by ∧I infer A ∧ B. Step 3: by →E with (A ∧ B) → C and line 2, infer C. Step 4: discharge the assumption B and by →I conclude B → C. Every line is justified, and the assumption is discharged exactly once, so the proof is complete.",
+   "keyTerms": [
+    {
+     "term": "Modus ponens",
+     "definition": "The rule that from A → B and A one infers B."
+    },
+    {
+     "term": "Modus tollens",
+     "definition": "The derived rule that from A → B and ¬B one infers ¬A."
+    },
+    {
+     "term": "Assumption",
+     "definition": "A formula temporarily supposed true in order to derive a conditional or a negation."
+    },
+    {
+     "term": "Discharge",
+     "definition": "Closing an assumption once the rule that introduced it has been applied."
+    },
+    {
+     "term": "Reductio ad absurdum",
+     "definition": "Proving ¬A by assuming A and deriving a contradiction."
+    }
+   ]
+  },
+  {
+   "title": "Predicate Logic: Quantifiers, Terms and Translation",
+   "explanation": "Propositional logic cannot express the internal structure of statements like 'every student passes' or 'some server is down'. **Predicate logic** adds **predicates**, **terms**, **variables** and **quantifiers**.\n\nA **predicate** is a property or relation, written P(x), R(x, y). A **term** is a constant (a named object, such as a) or a variable (x, y). The **universal quantifier** ∀x means 'for all x', and the **existential quantifier** ∃x means 'there exists an x'. A formula ∀x P(x) is true when P holds of every object in the domain; ∃x P(x) is true when at least one object satisfies P.\n\nTranslation is the key skill. 'All students work hard' becomes ∀x (Student(x) → WorksHard(x)); the conditional is essential, because writing ∀x (Student(x) ∧ WorksHard(x)) would say everything is a student and works hard. 'Some student works hard' becomes ∃x (Student(x) ∧ WorksHard(x)); here conjunction is correct, because we assert that something is both a student and hard-working. 'No student cheats' becomes ¬∃x (Student(x) ∧ Cheats(x)), equivalently ∀x (Student(x) → ¬Cheats(x)).\n\n**Quantifier scope** and **binding** matter: in ∀x (P(x) → ∃y R(x, y)), the x in P(x) is bound by ∀x and the y by ∃y. A variable not bound by any quantifier is **free**, and a formula with free variables is not a sentence. **Quantifier negation** laws are useful: ¬∀x P(x) is equivalent to ∃x ¬P(x), and ¬∃x P(x) is equivalent to ∀x ¬P(x).\n\nExample: 'Every registered voter in Kenya has a national ID' translates as ∀x (RegisteredVoter(x) → HasID(x)). Its negation, 'some registered voter lacks a national ID', is ∃x (RegisteredVoter(x) ∧ ¬HasID(x)).",
+   "workedExample": "Translate 'No lecturer marks every script' and then negate it. Let L(x) mean x is a lecturer, S(y) mean y is a script, and M(x, y) mean x marks y. The sentence is ¬∃x (L(x) ∧ ∀y (S(y) → M(x, y))). Applying quantifier negation, this is equivalent to ∀x (L(x) → ¬∀y (S(y) → M(x, y))), and again to ∀x (L(x) → ∃y (S(y) ∧ ¬M(x, y))). The negation of the original is ∃x (L(x) ∧ ∀y (S(y) → M(x, y))): some lecturer marks every script.",
+   "keyTerms": [
+    {
+     "term": "Universal quantifier",
+     "definition": "The symbol ∀x, read 'for all x', asserting a predicate holds of every object in the domain."
+    },
+    {
+     "term": "Existential quantifier",
+     "definition": "The symbol ∃x, read 'there exists an x', asserting at least one object satisfies the predicate."
+    },
+    {
+     "term": "Predicate",
+     "definition": "A property or relation applied to terms, such as P(x) or R(x, y)."
+    },
+    {
+     "term": "Free variable",
+     "definition": "A variable occurrence not bound by any quantifier."
+    },
+    {
+     "term": "Quantifier negation",
+     "definition": "The equivalence of ¬∀x P(x) with ∃x ¬P(x), and of ¬∃x P(x) with ∀x ¬P(x)."
+    }
+   ]
+  },
+  {
+   "title": "Formal vs Informal Fallacies and Equivocation",
+   "explanation": "A **fallacy** is a defect in reasoning that makes an argument appear persuasive when it is not. **Formal fallacies** are detectable from logical form alone, such as affirming the consequent (from A → B and B infer A) or denying the antecedent (from A → B and ¬A infer ¬B). **Informal fallacies** depend on content, language or context and cannot be spotted by form alone.\n\n**Equivocation** is the informal fallacy in which the same word is used in two different senses within one argument. The classic example: 'Children are a headache. Aspirin will make headaches go away. Therefore, aspirin will make children go away.' The word 'headache' is figurative in the first premise and literal in the second, so the argument trades on an ambiguity. Another example: 'Taking a logic class helps you learn how to argue. But there is too much hostility in the world, and the fewer arguments the better. Therefore you should not take a logic class.' Here 'argue' shifts from reasoned debate to quarrel.\n\nA subtler case: 'The existence of laws depends on intelligent beings who create them. Some laws existed before humans, such as laws of physics. Therefore a non-human intelligent being created the laws of nature.' The word 'law' shifts between societal law, enforced by people, and natural law, which cannot be broken. Spotting this requires understanding meanings and the world, not just form.\n\nTo analyse a suspected equivocation: identify the repeated word, state the two senses, show that the argument only works if the senses are the same, and conclude that the inference fails. This is why informal fallacies require semantic and contextual judgement, unlike formal fallacies which a truth table can expose.",
+   "workedExample": "Analyse: 'A feather is light. What is light cannot be dark. Therefore a feather cannot be dark.' The repeated word is 'light'. In the first premise it means low in weight; in the second it means bright or pale in colour. The argument is only valid if 'light' keeps one meaning, but it does not. So the inference is an instance of equivocation and the conclusion does not follow. The repair is to rewrite with distinct terms: 'A feather has low weight; what has low weight need not be dark' — which no longer supports the conclusion.",
+   "keyTerms": [
+    {
+     "term": "Formal fallacy",
+     "definition": "A reasoning error detectable from the argument's logical form alone."
+    },
+    {
+     "term": "Informal fallacy",
+     "definition": "A reasoning error that depends on content, language or context rather than form."
+    },
+    {
+     "term": "Equivocation",
+     "definition": "Using the same word in two different senses within one argument."
+    },
+    {
+     "term": "Affirming the consequent",
+     "definition": "The invalid inference from A → B and B to A."
+    },
+    {
+     "term": "Denying the antecedent",
+     "definition": "The invalid inference from A → B and ¬A to ¬B."
+    }
+   ]
+  },
+  {
+   "title": "Boolean Algebra and Simplification of Formulas",
+   "explanation": "**Boolean algebra** is the algebraic counterpart of propositional logic. Formulas built with ∧, ∨ and ¬ obey laws that let us transform them while preserving truth value, which is exactly what is needed to simplify digital circuits or logical specifications.\n\nKey laws include:\n\n- **Identity**: A ∧ 1 = A and A ∨ 0 = A.\n- **Domination**: A ∧ 0 = 0 and A ∨ 1 = 1.\n- **Idempotence**: A ∧ A = A and A ∨ A = A.\n- **Complement**: A ∧ ¬A = 0 and A ∨ ¬A = 1.\n- **Double negation**: ¬¬A = A.\n- **Commutativity and associativity** for ∧ and ∨.\n- **Distributivity**: A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C), and A ∨ (B ∧ C) = (A ∨ B) ∧ (A ∨ C).\n- **De Morgan's laws**: ¬(A ∧ B) = ¬A ∨ ¬B and ¬(A ∨ B) = ¬A ∧ ¬B.\n- **Absorption**: A ∨ (A ∧ B) = A and A ∧ (A ∨ B) = A.\n\nSimplification is done by repeated application of these laws, sometimes backwards, to reach a minimal form. Connectives such as NAND, NOR, XOR and XNOR must first be expanded into AND, OR and NOT before the laws apply. **Karnaugh maps** give a guaranteed minimal form for small functions, but hand simplification with the laws is the basic skill.\n\nExample: simplify A ∧ ¬B ∨ A ∧ B. By distributivity, factor out A: A ∧ (¬B ∨ B). By complement, ¬B ∨ B = 1. By identity, A ∧ 1 = A. So the expression reduces to A, removing a whole gate from the circuit.",
+   "workedExample": "Simplify B ∧ A ∧ ¬A. Step 1: by complement, A ∧ ¬A = 0. Step 2: substitute to get B ∧ 0. Step 3: by domination, B ∧ 0 = 0. So the expression simplifies to 0, meaning the circuit output is always false regardless of B. As a second check, simplify A ∧ ¬B ∨ A ∧ B: factor A to get A ∧ (¬B ∨ B), apply complement to get A ∧ 1, and apply identity to get A. Both simplifications use only the standard laws, and each step preserves truth value.",
+   "keyTerms": [
+    {
+     "term": "Boolean algebra",
+     "definition": "The algebra of truth values with operations AND, OR and NOT obeying algebraic laws."
+    },
+    {
+     "term": "Distributivity",
+     "definition": "The law A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C) and its dual."
+    },
+    {
+     "term": "De Morgan's laws",
+     "definition": "The equivalences ¬(A ∧ B) = ¬A ∨ ¬B and ¬(A ∨ B) = ¬A ∧ ¬B."
+    },
+    {
+     "term": "Absorption",
+     "definition": "The law A ∨ (A ∧ B) = A and its dual A ∧ (A ∨ B) = A."
+    },
+    {
+     "term": "Karnaugh map",
+     "definition": "A diagram method for obtaining a guaranteed minimal Boolean expression for small functions."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which formula is true exactly when A is false?",
+   "options": [
+    "A ∧ B",
+    "A ∨ B",
+    "A → B",
+    "¬A"
+   ],
+   "answer": 3,
+   "why": "Negation flips the truth value, so ¬A is true precisely when A is false."
+  },
+  {
+   "q": "How many rows does a truth table for a formula with three propositional letters need?",
+   "options": [
+    "6",
+    "3",
+    "8",
+    "9"
+   ],
+   "answer": 2,
+   "why": "Each letter doubles the rows, so three letters give 2^3 = 8 rows."
+  },
+  {
+   "q": "An argument is semantically valid when:",
+   "options": [
+    "all its premises are true",
+    "no valuation makes all premises true and the conclusion false",
+    "it has more premises than conclusions",
+    "its conclusion is true in the actual world"
+   ],
+   "answer": 1,
+   "why": "Validity is about the impossibility of true premises with a false conclusion, not about actual truth."
+  },
+  {
+   "q": "From A → B and ¬B, which conclusion follows by modus tollens?",
+   "options": [
+    "¬A",
+    "A",
+    "B",
+    "¬B → A"
+   ],
+   "answer": 0,
+   "why": "Modus tollens derives the negation of the antecedent from the conditional and the negated consequent."
+  },
+  {
+   "q": "Which formula correctly translates 'Some student works hard'?",
+   "options": [
+    "∃x (Student(x) ∧ WorksHard(x))",
+    "∀x (Student(x) → WorksHard(x))",
+    "∀x (Student(x) ∧ WorksHard(x))",
+    "∃x (Student(x) → WorksHard(x))"
+   ],
+   "answer": 0,
+   "why": "The existential asserts that at least one object is both a student and hard-working, so conjunction is required."
+  },
+  {
+   "q": "The argument 'Children are a headache; aspirin cures headaches; so aspirin cures children' is best classified as:",
+   "options": [
+    "affirming the consequent",
+    "denying the antecedent",
+    "equivocation",
+    "a valid argument"
+   ],
+   "answer": 2,
+   "why": "The word 'headache' shifts between a figurative and a literal sense, which is the fallacy of equivocation."
+  },
+  {
+   "q": "By De Morgan's laws, ¬(A ∨ B) is equivalent to:",
+   "options": [
+    "¬A ∧ ¬B",
+    "A → B",
+    "¬A ∨ ¬B",
+    "A ∧ B"
+   ],
+   "answer": 0,
+   "why": "Negating a disjunction yields the conjunction of the negations."
+  },
+  {
+   "q": "Simplifying A ∧ (¬B ∨ B) using the Boolean laws gives:",
+   "options": [
+    "B",
+    "0",
+    "A",
+    "1"
+   ],
+   "answer": 2,
+   "why": "¬B ∨ B equals 1 by complement, and A ∧ 1 equals A by identity."
+  },
+  {
+   "q": "Which inference is a formal fallacy?",
+   "options": [
+    "From A → B and B infer A",
+    "From A → B and A infer B",
+    "From A infer A ∨ B",
+    "From A ∧ B infer A"
+   ],
+   "answer": 0,
+   "why": "Affirming the consequent is invalid and is detectable from form alone, unlike informal fallacies."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the inference from 'A and B' to 'A' is valid in virtue of its form, using an example.",
+   "modelAnswer": "The inference has the general form A ∧ B therefore A, and in every valuation where A ∧ B is true, A is also true, so no counterexample exists. For example, from 'Kant was a deontologist and a Pietist' we may infer 'Kant was a deontologist' without knowing what the terms mean, because the validity depends on the connective and not on the content.",
+   "why": "The marker looks for the general form, the truth-table justification (no row with true premise and false conclusion), and an example showing content-independence."
+  },
+  {
+   "q": "Translate 'No student cheats' into predicate logic and give its equivalent using a universal quantifier.",
+   "modelAnswer": "With Student(x) and Cheats(x), the sentence is ¬∃x (Student(x) ∧ Cheats(x)). By quantifier negation this is equivalent to ∀x (Student(x) → ¬Cheats(x)), which says every student is a non-cheater.",
+   "why": "The marker checks the correct use of the existential with conjunction, the negation, and the correct universal conditional equivalent."
+  },
+  {
+   "q": "State the fallacy of equivocation and illustrate it with one example, explaining the two senses of the ambiguous word.",
+   "modelAnswer": "Equivocation occurs when one word is used in two different senses in an argument, so the inference only seems to work. In 'Children are a headache; aspirin makes headaches go away; so aspirin makes children go away', 'headache' is figurative in the first premise and literal in the second, so the premises do not connect.",
+   "why": "The marker wants a definition naming two senses of the same word, a clear example, and an explanation of why the inference fails."
+  }
+ ],
+ "examTips": [
+  "Memorise the truth tables for all five connectives and the quantifier negation laws; many marks are lost on small slips in the conditional row where A → B is false only when A is true and B is false.",
+  "In natural deduction, cite the rule and the line numbers for every step, and make sure each assumption is discharged exactly once; unsupported lines lose marks even if the conclusion is right.",
+  "When translating to predicate logic, decide first whether the sentence is universal (use →) or existential (use ∧); mixing these up is the most common translation error.",
+  "For simplification questions, show each law you apply by name at each step; a bare answer with no justification earns little credit even if the final expression is minimal.",
+  "For fallacy questions, distinguish formal from informal before naming the fallacy, and for equivocation always state the two senses of the ambiguous word explicitly."
+ ],
+ "readings": [
+  {
+   "title": "Digital Circuits: Logic Operations",
+   "url": "https://en.wikibooks.org/wiki/Digital_Circuits/Logic_Operations",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Logic and Critical Thinking: 2.1: What is a Formal Method of Evaluation and Why Do We Need Them?",
+   "url": "https://human.libretexts.org/Bookshelves/Philosophy/Logic_and_Reasoning/Introduction_to_Logic_and_Critical_Thinking_2e_(van_Cleave)/02%3A_Formal_Methods_of_Evaluating_Arguments/2.01%3A_What_is_a_Formal_Method_of_Evaluation_and_Why_Do_We_Need_Them",
+   "kind": "chapter",
+   "by": "LibreTexts (Matthew Van Cleave)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introduction to Logic and Critical Thinking: 4: Informal Fallacies",
+   "url": "https://human.libretexts.org/Bookshelves/Philosophy/Logic_and_Reasoning/Introduction_to_Logic_and_Critical_Thinking_2e_(van_Cleave)/04%3A_Informal_Fallacies",
+   "kind": "chapter",
+   "by": "LibreTexts (Matthew Van Cleave)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "forall x: Calgary. An Introduction to Formal Logic",
+   "url": "https://forallx.openlogicproject.org/html/",
+   "kind": "book",
+   "by": "Author site (Open Logic Project)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Digital Circuits (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Digital_Circuits",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Logic and Critical Thinking (LibreTexts (Matthew Van Cleave))",
+   "url": "https://human.libretexts.org/Bookshelves/Philosophy/Logic_and_Reasoning/Introduction_to_Logic_and_Critical_Thinking_2e_(van_Cleave)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

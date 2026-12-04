@@ -2,99 +2,334 @@
  "code": "MST-003",
  "school": "ignou-in",
  "title": "Probability Theory",
- "summary": "MST-003 introduces probability theory from first principles, building from discrete probability and random variables through the standard discrete and continuous distributions, then applying these ideas in statistical modelling via logistic regression, generalised linear models and survival analysis. It matters because these tools underpin modern data analysis in medicine, public health, finance and social research, and they let you model binary outcomes and time-to-event data that ordinary linear regression cannot handle.",
- "keyTopics": [
+ "summary": "MST-003 introduces the foundations of probability and statistical modelling, from basic probability rules and random variables through the standard discrete and continuous distributions, and on to logistic regression, generalised linear models and survival analysis. It matters because these tools underpin applied statistics in health, agriculture, insurance and social research, letting you model binary outcomes and time-to-event data rather than just averages.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Discrete probability and random variables",
-   "notes": "Probability assigns a number between 0 and 1 to an event, with P(sample space) = 1 and P(A or B) = P(A) + P(B) - P(A and B). For equally likely outcomes, P(A) = number of favourable outcomes / total outcomes. **Conditional probability** is P(A|B) = P(A and B) / P(B), and events are **independent** when P(A and B) = P(A)P(B).\n\nA **random variable** maps each outcome to a number. A **discrete** random variable takes countable values and is described by a probability mass function p(x), with sum of p(x) = 1. Its **expectation** is E(X) = sum of x p(x) and **variance** is Var(X) = E(X squared) - [E(X)] squared. A **continuous** random variable takes values in an interval and is described by a density f(x), where probability equals area under the curve and total area is 1.\n\nExample: a Lagos market trader records daily sales of a product as 0, 1, 2 or 3 units with probabilities 0.1, 0.3, 0.4 and 0.2. These sum to 1, and E(X) = 0(0.1) + 1(0.3) + 2(0.4) + 3(0.2) = 1.7 units per day."
+   "title": "Discrete probability and basic rules",
+   "explanation": "Probability starts with an **experiment**, an activity with an observable result. The set of all possible results is the **sample space**, and an **event** is any subset of that sample space. For a six-sided die the sample space is {1,2,3,4,5,6}; the event \"even number\" is {2,4,6}. The probability of an event is a number between 0 and 1: 0 means impossible, 1 means certain. A **probability model** lists every outcome with its probability, and those probabilities must sum to 1 (or 100%).\n\nWhen outcomes are equally likely, you build the model by counting: identify every outcome, count the total number of outcomes, then divide. So the probability of rolling a 4 is 1/6. Probabilities can be written as fractions, decimals or percentages, but always lie between 0 and 1 inclusive.\n\nTwo rules do most of the work. The **Complement Rule** says P(E') = 1 - P(E), where E' is the event that E does not happen. If a horse wins with probability 1/9, it loses with probability 1 - 1/9 = 8/9. The **Union Rule** (addition rule) says P(E union F) = P(E) + P(F) - P(E intersection F). The subtraction removes the double-counted overlap. On a spinner with 6 equal sectors, 3 orange and 2 marked b with one sector both orange and b: P(orange or b) = 3/6 + 2/6 - 1/6 = 4/6 = 2/3.\n\nIn African applied settings these rules appear constantly. A clinic in Kano might record that 30% of patients return for follow-up; the complement rule immediately gives 70% who do not. A market survey in Lagos with 200 traders gives equally likely selection probabilities of 1/200 per trader, and union rules handle overlapping categories such as \"sells food or sells clothing\".\n\n- Complement: P(E') = 1 - P(E)\n- Union: P(E union F) = P(E) + P(F) - P(E intersection F)\n- Probabilities in a model sum to 1",
+   "workedExample": "A spinner has 8 equal sectors: 4 red, 3 blue, and 1 sector that is red and blue striped. Find the probability of landing on red or blue.\n\nStep 1: P(red) = 4/8 = 1/2.\nStep 2: P(blue) = 3/8.\nStep 3: The striped sector is counted in both, so P(red and blue) = 1/8.\nStep 4: Apply the union rule: P(red or blue) = 1/2 + 3/8 - 1/8 = 4/8 + 3/8 - 1/8 = 6/8 = 3/4.\n\nAnswer: the probability is 3/4, or 0.75. Check with the complement: the only sector not red or blue is the remaining 2 of 8, giving 1 - 2/8 = 3/4, which agrees.",
+   "keyTerms": [
+    {
+     "term": "Sample space",
+     "definition": "The set of all possible outcomes of an experiment."
+    },
+    {
+     "term": "Event",
+     "definition": "Any subset of the sample space whose probability we may want to compute."
+    },
+    {
+     "term": "Complement",
+     "definition": "The event E' consisting of all outcomes in the sample space not in E, with P(E') = 1 - P(E)."
+    },
+    {
+     "term": "Union of two events",
+     "definition": "The event E union F that occurs if either or both events occur, with P(E union F) = P(E) + P(F) - P(E intersection F)."
+    },
+    {
+     "term": "Probability model",
+     "definition": "A mathematical description listing all possible outcomes and their associated probabilities, which sum to 1."
+    }
+   ]
+  },
+  {
+   "title": "Random variables: discrete and continuous",
+   "explanation": "A **random variable** is a numerical value assigned to each outcome of an experiment. Instead of talking about \"heads\" or \"tails\", we let X = 1 for heads and X = 0 for tails. This converts outcomes into numbers we can add, average and model. Random variables come in two types.\n\nA **discrete random variable** takes a countable set of values, usually whole numbers: the number of children in a household, the number of defective items in a batch of 50, the number of patients arriving at a clinic before noon. Its behaviour is described by a **probability mass function** (pmf), written P(X = x), which gives the probability of each value. The pmf must satisfy two conditions: every P(X = x) is between 0 and 1, and the probabilities over all possible values sum to 1. The **cumulative distribution function** F(x) = P(X <= x) accumulates these probabilities.\n\nA **continuous random variable** can take any value in an interval: weight in kilograms, waiting time in minutes, blood pressure. Because there are infinitely many possible values, the probability of any single exact value is zero. Instead we use a **probability density function** (pdf), f(x), where probability is area under the curve: P(a <= X <= b) is the area between a and b. The total area under the pdf equals 1, and f(x) itself may exceed 1 because it is a density, not a probability.\n\nFor both types we summarise with the **expected value** E(X) (the long-run mean) and the **variance** Var(X), which measures spread. For a discrete variable, E(X) = sum of x times P(X = x), and Var(X) = E(X^2) - [E(X)]^2.\n\nIn African research contexts, a survey in Nairobi might record household size as a discrete variable and monthly expenditure as continuous. Choosing the correct type determines which distribution and methods you use later.",
+   "workedExample": "A small lottery in Accra sells tickets where X is the payout in cedis: X = 0 with probability 0.7, X = 5 with probability 0.2, and X = 20 with probability 0.1. Find E(X) and Var(X).\n\nStep 1: E(X) = 0(0.7) + 5(0.2) + 20(0.1) = 0 + 1 + 2 = 3.\nStep 2: E(X^2) = 0(0.7) + 25(0.2) + 400(0.1) = 0 + 5 + 40 = 45.\nStep 3: Var(X) = E(X^2) - [E(X)]^2 = 45 - 9 = 36.\n\nAnswer: the expected payout is 3 cedis with variance 36 (standard deviation 6 cedis).",
+   "keyTerms": [
+    {
+     "term": "Random variable",
+     "definition": "A numerical value assigned to each outcome of an experiment."
+    },
+    {
+     "term": "Probability mass function",
+     "definition": "For a discrete random variable, the function giving P(X = x) for each possible value, with probabilities summing to 1."
+    },
+    {
+     "term": "Probability density function",
+     "definition": "For a continuous random variable, a function whose area over an interval gives the probability of falling in that interval."
+    },
+    {
+     "term": "Expected value",
+     "definition": "The long-run average of a random variable, computed as the sum (or integral) of value times probability."
+    },
+    {
+     "term": "Variance",
+     "definition": "A measure of the spread of a random variable around its mean, equal to E(X^2) - [E(X)]^2."
+    }
+   ]
   },
   {
    "title": "Famous discrete distributions",
-   "notes": "Several standard models describe common counting situations.\n\n- **Bernoulli**: one trial with success probability p; mean p, variance p(1 - p).\n- **Binomial**: number of successes in n independent Bernoulli trials, P(X = k) = C(n,k) p^k (1 - p)^(n-k), mean np, variance np(1 - p).\n- **Poisson**: counts of rare events in a fixed interval, P(X = k) = e^(-lambda) lambda^k / k!, mean and variance both lambda.\n- **Geometric**: number of trials until the first success, P(X = k) = (1 - p)^(k-1) p, mean 1/p.\n- **Negative binomial**: number of trials until r successes; it also models over-dispersed counts where variance exceeds the mean.\n\nExample: if 2% of patients at a clinic test positive for a condition, the number positive among 50 tested is Binomial with n = 50 and p = 0.02, mean 1 and variance 0.98. If a hospital records an average of 3 emergency admissions per hour, the hourly count can be modelled as Poisson with lambda = 3, so P(X = 0) = e^(-3), about 0.05."
+   "explanation": "Several discrete distributions recur so often that they are named. You should know when each applies, its pmf, its mean and its variance.\n\nThe **Bernoulli distribution** models a single trial with two outcomes, success (1) with probability p and failure (0) with probability 1 - p. Mean p, variance p(1 - p).\n\nThe **binomial distribution** counts successes in n independent Bernoulli trials, each with the same success probability p. Its pmf is P(X = k) = C(n,k) p^k (1-p)^(n-k), where C(n,k) is the number of ways to choose k successes from n trials. Mean np, variance np(1-p). Example: in a batch of 20 seedlings where each survives with probability 0.8, the number surviving is binomial with n = 20, p = 0.8.\n\nThe **Poisson distribution** counts events occurring in a fixed interval of time or space when events happen independently at a constant average rate. Its pmf is P(X = k) = e^(-lambda) lambda^k / k!, with mean and variance both equal to lambda. Example: the number of malaria cases arriving at a rural clinic per day, averaging 3 per day, is Poisson with lambda = 3.\n\nThe **geometric distribution** counts the number of trials until the first success, with pmf P(X = k) = (1-p)^(k-1) p, mean 1/p. The **negative binomial** extends this to the number of trials until r successes.\n\nKey modelling checks: binomial requires a fixed number of trials, independence and constant p; Poisson requires a fixed interval, independence and a constant rate. When the variance of count data greatly exceeds the mean (**overdispersion**), the Poisson model is inadequate and the negative binomial is preferred. Recognising which distribution fits a problem is often the main exam skill.",
+   "workedExample": "A mobile-money agent finds that each transaction attempt succeeds with probability 0.9, independently. In a morning she handles 5 attempts. Find the probability that exactly 4 succeed, and the mean and variance of the number of successes.\n\nStep 1: This is binomial with n = 5, p = 0.9, k = 4.\nStep 2: C(5,4) = 5.\nStep 3: P(X = 4) = 5 x (0.9)^4 x (0.1)^1 = 5 x 0.6561 x 0.1 = 0.32805.\nStep 4: Mean = np = 5 x 0.9 = 4.5; variance = np(1-p) = 5 x 0.9 x 0.1 = 0.45.\n\nAnswer: probability approximately 0.328, mean 4.5 successes, variance 0.45.",
+   "keyTerms": [
+    {
+     "term": "Binomial distribution",
+     "definition": "The distribution of the number of successes in n independent trials with constant success probability p."
+    },
+    {
+     "term": "Poisson distribution",
+     "definition": "The distribution of counts of independent events in a fixed interval when the average rate lambda is constant, with mean and variance both lambda."
+    },
+    {
+     "term": "Bernoulli trial",
+     "definition": "A single experiment with exactly two possible outcomes, success and failure."
+    },
+    {
+     "term": "Geometric distribution",
+     "definition": "The distribution of the number of trials needed to obtain the first success."
+    },
+    {
+     "term": "Overdispersion",
+     "definition": "A situation where observed variance of counts exceeds the mean, making the Poisson model unsuitable."
+    }
+   ]
   },
   {
    "title": "Famous continuous distributions",
-   "notes": "Continuous models describe measurements on a scale.\n\n- **Uniform** on [a, b]: constant density 1/(b - a), mean (a + b)/2, variance (b - a)^2/12.\n- **Exponential**: waiting time between Poisson events, density lambda e^(-lambda x) for x at least 0, mean 1/lambda, variance 1/lambda^2; it has the **memoryless** property.\n- **Normal**: symmetric bell curve with mean mu and variance sigma^2; standardising gives Z = (X - mu)/sigma, and about 68% of values lie within one standard deviation and about 95% within two.\n- **Gamma** and **chi-square**: sums of exponential or squared normal variables, used in waiting-time and goodness-of-fit work.\n\nExample: if rainfall in a region is approximately Normal with mean 120 mm and standard deviation 20 mm, a season with 140 mm has Z = (140 - 120)/20 = 1, so it is one standard deviation above average. If calls arrive at a helpline at rate lambda = 4 per hour, the waiting time to the next call is Exponential with mean 0.25 hour, or 15 minutes."
+   "explanation": "Continuous distributions describe variables measured on a scale. The **normal distribution** is the most important: symmetric, bell-shaped, defined by mean mu and variance sigma^2, written N(mu, sigma^2). About 68% of values lie within one standard deviation of the mean, 95% within two, and 99.7% within three. Probabilities are areas under the curve, found by standardising: Z = (X - mu)/sigma, then using standard normal tables. Many natural measurements, such as adult heights or measurement errors, are approximately normal.\n\nThe **uniform distribution** on [a, b] gives equal density 1/(b-a) across the interval, with mean (a+b)/2. The **exponential distribution** models waiting times between independent events occurring at constant rate lambda; its density is f(x) = lambda e^(-lambda x) for x >= 0, with mean 1/lambda and variance 1/lambda^2. It is the continuous counterpart of the Poisson and has the **memoryless property**: the chance of waiting a further time does not depend on how long you have already waited.\n\nThe **gamma distribution** generalises the exponential to the sum of several waiting times, and the **chi-square distribution** arises from sums of squared standard normals and is central to goodness-of-fit and variance tests. The **t distribution** resembles the normal but has heavier tails and is used when the variance is estimated from small samples.\n\nIn applied work, the exponential and gamma distributions model durations such as time to equipment failure or time between patient arrivals, while the normal underlies much of classical inference. Always check shape, support and whether the variable is a duration or a measurement before choosing a distribution.",
+   "workedExample": "The time between arrivals of customers at a bank in Ibadan is exponential with mean 10 minutes, so lambda = 1/10 = 0.1 per minute. Find the probability that the next customer arrives within 5 minutes, and the probability of waiting more than 15 minutes.\n\nStep 1: For exponential, P(X <= x) = 1 - e^(-lambda x).\nStep 2: P(X <= 5) = 1 - e^(-0.1 x 5) = 1 - e^(-0.5) = 1 - 0.6065 = 0.3935.\nStep 3: P(X > 15) = e^(-0.1 x 15) = e^(-1.5) = 0.2231.\n\nAnswer: about 39.4% chance of arrival within 5 minutes and about 22.3% chance of waiting more than 15 minutes.",
+   "keyTerms": [
+    {
+     "term": "Normal distribution",
+     "definition": "A symmetric bell-shaped continuous distribution defined by mean mu and variance sigma^2."
+    },
+    {
+     "term": "Standard normal",
+     "definition": "The normal distribution with mean 0 and variance 1, obtained by standardising Z = (X - mu)/sigma."
+    },
+    {
+     "term": "Exponential distribution",
+     "definition": "A continuous distribution for waiting times between events at constant rate lambda, with mean 1/lambda and the memoryless property."
+    },
+    {
+     "term": "Memoryless property",
+     "definition": "The property that the remaining waiting time does not depend on how long one has already waited."
+    },
+    {
+     "term": "Gamma distribution",
+     "definition": "A flexible continuous distribution for positive values that generalises the exponential to sums of waiting times."
+    }
+   ]
   },
   {
-   "title": "Logistic regression and generalised linear models",
-   "notes": "**Simple logistic regression** models a binary outcome Y (for example, whether a patient has hypertension) using one predictor: log(p / (1 - p)) = b0 + b1 x, where p = P(Y = 1). The left side is the **log-odds** or logit, which keeps predicted probabilities between 0 and 1. Coefficients are fitted by **maximum likelihood**, and e^(b1) is an **odds ratio**: the multiplicative change in odds per unit increase in x.\n\n**Multiple logistic regression** adds more predictors: logit(p) = b0 + b1 x1 + ... + bk xk. This adjusts each effect for the others, and the model is assessed with likelihood-ratio tests and deviance.\n\nThese are special cases of **generalised linear models**, which combine a distribution from the exponential family, a linear predictor and a link function. Logistic regression uses the binomial distribution with the logit link; Poisson regression uses the Poisson distribution with the log link for count outcomes.\n\nExample: if b1 = 0.7 for a risk factor, the odds ratio is e^0.7, about 2.0, meaning the odds of the outcome roughly double per unit increase in the predictor."
+   "title": "Logistic regression: simple and multiple",
+   "explanation": "**Logistic regression** models a binary outcome Y (1 = success, 0 = failure) as a function of one or more predictors. Ordinary linear regression is unsuitable because it can predict probabilities outside [0,1] and assumes constant variance. Logistic regression instead models the **log-odds** (logit) of success as a linear function: log(p/(1-p)) = b0 + b1 X. Inverting gives p = 1/(1 + e^(-(b0 + b1 X))), an S-shaped curve bounded between 0 and 1.\n\nFitting uses **maximum likelihood**: choose coefficients that make the observed data most probable. Interpretation is in terms of **odds ratios**. For a one-unit increase in X, the odds of success multiply by e^(b1). If b1 = 0.7, e^0.7 is about 2.0, so the odds double. A coefficient of zero means no effect; negative coefficients reduce odds.\n\nThe **simple logistic regression** has one predictor; the **multiple logistic regression** has several: log(p/(1-p)) = b0 + b1 X1 + ... + bk Xk. Each coefficient is interpreted holding the other predictors constant. This lets researchers adjust for confounders, for example examining whether maternal education predicts child vaccination while controlling for household wealth and location.\n\nModel assessment uses the **deviance**, the **likelihood ratio test** comparing nested models, and the **Hosmer-Lemeshow** goodness-of-fit test. Watch for **separation**, where a predictor perfectly predicts the outcome and coefficients become unstable. In African health and social research, logistic regression is standard for outcomes such as whether a household uses insecticide-treated nets, whether a loan is repaid, or whether a student passes.",
+   "workedExample": "A study of 400 traders models whether a trader uses mobile banking (Y = 1) on years of schooling (X). The fitted model is logit(p) = -2.0 + 0.5X. Find the predicted probability for a trader with 6 years of schooling and interpret the coefficient.\n\nStep 1: logit(p) = -2.0 + 0.5(6) = -2.0 + 3.0 = 1.0.\nStep 2: p = 1/(1 + e^(-1.0)) = 1/(1 + 0.3679) = 0.731.\nStep 3: Odds ratio = e^0.5 = 1.649.\n\nAnswer: the predicted probability is about 0.73; each additional year of schooling multiplies the odds of using mobile banking by about 1.65, holding other factors constant.",
+   "keyTerms": [
+    {
+     "term": "Logit",
+     "definition": "The log-odds of success, log(p/(1-p)), which logistic regression models as a linear function of predictors."
+    },
+    {
+     "term": "Odds ratio",
+     "definition": "The multiplicative change in odds associated with a one-unit increase in a predictor, equal to e raised to the coefficient."
+    },
+    {
+     "term": "Maximum likelihood",
+     "definition": "The fitting method that chooses coefficient values making the observed data most probable."
+    },
+    {
+     "term": "Multiple logistic regression",
+     "definition": "A logistic model with two or more predictors, each interpreted holding the others constant."
+    },
+    {
+     "term": "Deviance",
+     "definition": "A measure of model fit based on the log-likelihood, used to compare nested models."
+    }
+   ]
   },
   {
-   "title": "Survival analysis and the Cox model",
-   "notes": "**Survival analysis** studies time until an event such as death, relapse or equipment failure. Data are often **censored**: a patient still alive at the end of follow-up contributes the time observed without an event.\n\nKey functions:\n\n- **Survival function** S(t) = P(T > t), the probability of surviving beyond t; it starts at 1 and decreases.\n- **Hazard function** h(t), the instantaneous event rate among those still at risk.\n\nThe **Kaplan-Meier** estimator gives a non-parametric survival curve from censored data. The **log-rank test** compares survival curves between groups.\n\nThe **Cox proportional hazards model** relates covariates to the hazard: h(t|x) = h0(t) exp(b1 x1 + ... + bk xk). The baseline hazard h0(t) is left unspecified, so the model is **semi-parametric**, and it assumes hazards are proportional across groups. The coefficients give **hazard ratios**: e^(b) is the multiplicative change in hazard per unit increase in x.\n\nExample: if b = 0.4 for a treatment indicator, the hazard ratio is e^0.4, about 1.49, so the hazard is roughly 49% higher in that group."
+   "title": "Generalised linear models and survival analysis",
+   "explanation": "**Generalised linear models** (GLMs) unify regression for non-normal outcomes through three components: a **random component** specifying the distribution of Y (normal, binomial, Poisson, gamma), a **systematic component** that is a linear predictor b0 + b1 X1 + ..., and a **link function** connecting the mean of Y to the linear predictor. Linear regression uses the identity link; logistic regression uses the logit link with a binomial random component; Poisson regression uses the log link with a Poisson random component. Understanding GLMs lets you see logistic regression as one member of a family rather than an isolated technique.\n\n**Survival analysis** studies time until an event: death, equipment failure, loan default, or recovery. Its special feature is **censoring**: some subjects are still event-free when observation ends, so their exact event time is unknown but known to exceed the observed time. The **survival function** S(t) = P(T > t) gives the probability of surviving beyond t, and the **hazard function** h(t) gives the instantaneous risk of the event at t among those still at risk.\n\nThe **Kaplan-Meier** estimator builds a step-function estimate of S(t) from observed and censored times, and the **log-rank test** compares survival curves between groups, such as two treatment arms. The **Cox proportional hazards model** relates predictors to the hazard: h(t) = h0(t) exp(b1 X1 + ... + bk Xk). The baseline hazard h0(t) is left unspecified, which makes the model **semi-parametric**, and the coefficients give **hazard ratios** e^b. The **proportional hazards assumption** requires hazard ratios to be constant over time; it can be checked with residual plots.",
+   "workedExample": "A Cox model of time to loan default among 300 borrowers gives a coefficient of 0.4 for urban location (1 = urban, 0 = rural) and -0.3 for having a savings account (1 = yes). Interpret the hazard ratios.\n\nStep 1: Hazard ratio for urban = e^0.4 = 1.49.\nStep 2: Hazard ratio for savings = e^(-0.3) = 0.74.\nStep 3: Interpretation: urban borrowers have about 1.49 times the hazard of default at any time compared with rural borrowers, holding savings status constant.\nStep 4: Borrowers with a savings account have about 0.74 times the hazard, a 26% reduction, holding location constant.\n\nAnswer: urban location raises the default hazard by about 49%; a savings account lowers it by about 26%.",
+   "keyTerms": [
+    {
+     "term": "Link function",
+     "definition": "The function in a GLM connecting the mean of the response to the linear predictor, such as the logit or log."
+    },
+    {
+     "term": "Censoring",
+     "definition": "A situation where the event time is only partially known because observation ended before the event occurred."
+    },
+    {
+     "term": "Survival function",
+     "definition": "The probability S(t) = P(T > t) that the event has not occurred by time t."
+    },
+    {
+     "term": "Kaplan-Meier estimator",
+     "definition": "A step-function estimate of the survival function that accounts for censored observations."
+    },
+    {
+     "term": "Cox proportional hazards model",
+     "definition": "A semi-parametric survival model relating predictors to the hazard through multiplicative hazard ratios, leaving the baseline hazard unspecified."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A discrete random variable X takes values 1, 2 and 3 with probabilities 0.2, 0.5 and 0.3. What is E(X)?",
+   "q": "A football team wins with probability 1/5. What is the probability it does not win?",
    "options": [
-    "2.1",
-    "2.5",
-    "1.8",
-    "2.0"
+    "1/5",
+    "5/4",
+    "1/4",
+    "4/5"
+   ],
+   "answer": 3,
+   "why": "The complement rule gives P(not win) = 1 - 1/5 = 4/5."
+  },
+  {
+   "q": "For a discrete random variable, the probabilities over all possible values must:",
+   "options": [
+    "All be equal",
+    "Sum to 1",
+    "Average to 1",
+    "Each exceed 1"
+   ],
+   "answer": 1,
+   "why": "A valid probability mass function assigns values between 0 and 1 that together sum to 1."
+  },
+  {
+   "q": "Which distribution best models the number of successes in 30 independent trials with constant success probability 0.4?",
+   "options": [
+    "Poisson",
+    "Exponential",
+    "Normal",
+    "Binomial"
+   ],
+   "answer": 3,
+   "why": "A fixed number of independent trials with constant success probability is the binomial setting."
+  },
+  {
+   "q": "The exponential distribution is memoryless. This means:",
+   "options": [
+    "The remaining waiting time does not depend on time already waited",
+    "The mean equals the variance",
+    "It can take negative values",
+    "Its density is symmetric"
    ],
    "answer": 0,
-   "why": "The expectation is the sum of each value times its probability: 1(0.2) + 2(0.5) + 3(0.3) = 0.2 + 1.0 + 0.9 = 2.1."
+   "why": "Memorylessness means past waiting gives no information about additional waiting time."
   },
   {
-   "q": "A Poisson model has mean lambda = 2. What are its mean and variance?",
+   "q": "In logistic regression, a coefficient of 0.693 for a predictor corresponds to an odds ratio of about:",
    "options": [
-    "Mean 2, variance 1",
-    "Mean 2, variance 2",
-    "Mean 4, variance 2",
-    "Mean 2, variance 4"
+    "2.0",
+    "0.693",
+    "6.93",
+    "1.0"
    ],
-   "answer": 1,
-   "why": "For a Poisson distribution the mean and the variance are both equal to lambda, so both are 2."
-  },
-  {
-   "q": "In simple logistic regression, what does the coefficient b1 represent on the log-odds scale?",
-   "options": [
-    "The change in the probability of the outcome per unit increase in x",
-    "The change in log-odds per unit increase in x, with e^b1 giving the odds ratio",
-    "The correlation between the predictor and the outcome",
-    "The change in the mean of the outcome per unit increase in x"
-   ],
-   "answer": 1,
-   "why": "The model is linear in the log-odds, so b1 is the change in log-odds per unit increase in the predictor, and exponentiating it gives the odds ratio."
+   "answer": 0,
+   "why": "The odds ratio is e^0.693, which is approximately 2."
   },
   {
    "q": "Which link function is used in logistic regression?",
    "options": [
-    "Log link",
-    "Identity link",
-    "Logit link",
-    "Inverse link"
+    "Identity",
+    "Log",
+    "Reciprocal",
+    "Logit"
+   ],
+   "answer": 3,
+   "why": "Logistic regression links the mean to the linear predictor through the logit, the log-odds."
+  },
+  {
+   "q": "A subject still event-free when a survival study ends contributes:",
+   "options": [
+    "A guaranteed event time",
+    "An excluded observation",
+    "A censored observation",
+    "A missing predictor"
    ],
    "answer": 2,
-   "why": "Logistic regression models the log-odds, log(p/(1-p)), so the link function connecting the mean to the linear predictor is the logit."
+   "why": "Such a subject is censored: the event time is known only to exceed the observed time."
   },
   {
-   "q": "What does the Kaplan-Meier estimator do?",
+   "q": "The log-rank test is used to:",
    "options": [
-    "Tests whether two hazard functions are proportional",
-    "Estimates the survival function from censored time-to-event data",
-    "Estimates the baseline hazard in the Cox model",
-    "Fits a linear regression to survival times"
+    "Estimate regression coefficients",
+    "Test normality",
+    "Fit a Poisson model",
+    "Compare survival curves between groups"
    ],
-   "answer": 1,
-   "why": "Kaplan-Meier is a non-parametric method that estimates the survival curve while correctly using censored observations."
+   "answer": 3,
+   "why": "The log-rank test compares survival experience across groups without adjusting for covariates."
   },
   {
-   "q": "In a Cox proportional hazards model, a coefficient b = 0.5 corresponds to a hazard ratio of approximately what value?",
+   "q": "In a GLM, the random component specifies:",
    "options": [
-    "0.5",
-    "1.65",
-    "2.0",
-    "1.5"
+    "The sample size",
+    "The distribution of the response",
+    "The predictor values",
+    "The link function"
    ],
    "answer": 1,
-   "why": "The hazard ratio is e^b = e^0.5, which is about 1.65, meaning the hazard is roughly 65% higher per unit increase in that covariate."
+   "why": "The random component states the probability distribution assumed for the response variable."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a discrete and a continuous random variable, giving one African-context example of each.",
+   "modelAnswer": "A discrete random variable takes a countable set of values, such as the number of children in a household, and is described by a probability mass function giving the probability of each value. A continuous random variable can take any value in an interval, such as household monthly expenditure, and probabilities are areas under a density function. For a continuous variable the probability of any exact single value is zero.",
+   "why": "The marker looks for the countable-versus-interval distinction, the pmf versus pdf idea, and valid examples of each type."
+  },
+  {
+   "q": "State the union rule for two events and explain why the intersection term is subtracted.",
+   "modelAnswer": "The rule is P(E union F) = P(E) + P(F) - P(E intersection F). Adding P(E) and P(F) counts outcomes lying in both events twice, so subtracting the intersection probability corrects the double count and gives the probability that either or both events occur.",
+   "why": "The marker wants the correct formula and the clear double-counting justification, not just the formula alone."
+  },
+  {
+   "q": "What is the proportional hazards assumption in the Cox model, and why does it matter?",
+   "modelAnswer": "It assumes the hazard ratio between any two individuals is constant over time, so predictors multiply an unspecified baseline hazard by a fixed factor. If the assumption fails, the estimated hazard ratios are misleading averages and a model allowing time-varying effects is needed. It can be checked with diagnostic plots of residuals.",
+   "why": "The marker looks for the constant-hazard-ratio statement, the consequence of violation, and a mention of checking the assumption."
+  }
+ ],
+ "examTips": [
+  "Memorise the conditions for each named distribution (fixed trials and constant p for binomial; fixed interval and constant rate for Poisson) because questions often ask you to choose the right model for a scenario.",
+  "When interpreting logistic or Cox coefficients, always convert to odds ratios or hazard ratios with e^b and state the change per unit increase, holding other variables constant.",
+  "Show the complement and union rules explicitly in probability calculations; many marks are lost by forgetting to subtract the intersection.",
+  "For survival questions, distinguish the survival function from the hazard function and remember that censored subjects still contribute information up to their last observation time.",
+  "In GLM questions, name all three components (random component, linear predictor, link function) and match the link to the outcome type rather than describing logistic regression in isolation."
+ ],
+ "readings": [
+  {
+   "title": "Algebra and Trigonometry: 13 Sequences, Probability, and Counting Theory",
+   "url": "https://openstax.org/books/algebra-and-trigonometry/pages/13-introduction-to-sequences-probability-and-counting-theory",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "L02.4 Conditional Probabilities Obey the Same Axioms",
+   "url": "https://www.youtube.com/watch?v=L_pEeYLGaP0",
+   "kind": "video",
+   "by": "MIT OpenCourseWare"
+  },
+  {
+   "title": "The Central Limit Theorem, Clearly Explained!!!",
+   "url": "https://www.youtube.com/watch?v=YAlJCEDH2uY",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  },
+  {
+   "title": "Introduction to probability  // Events, Sample Space, Formula, Independence",
+   "url": "https://www.youtube.com/watch?v=4wV9xGJXFjg",
+   "kind": "video",
+   "by": "Dr. Trefor Bazett"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Algebra and Trigonometry (OpenStax)",
+   "url": "https://openstax.org/details/books/algebra-and-trigonometry",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

@@ -1,0 +1,293 @@
+{
+ "code": "EEP3701",
+ "school": "unisa-za",
+ "title": "Power Electronics",
+ "summary": "This course introduces the operating principles, characteristics and application of power electronic devices and converters: how semiconductor switches chop, shape and control electrical power efficiently rather than dissipating it as heat. It matters because rectifiers, DC-DC converters, inverters and AC controllers underpin renewable energy, motor drives, uninterruptible supplies and industrial processes across Africa's growing power sector.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Semiconductor Switches: Diodes, Thyristors and Transistors",
+   "explanation": "Power electronics works by using semiconductor devices as switches: ideally zero resistance when on and infinite resistance when off, so that little power is dissipated in the device itself. The **power diode** is the simplest uncontrolled switch. It conducts whenever it is forward biased (anode positive with respect to cathode) and blocks in reverse. It is used in rectifiers and as a freewheeling device across inductive loads.\n\nThe **thyristor** (silicon controlled rectifier, SCR) is a latching switch. It blocks forward voltage until a gate pulse is applied, then conducts and stays conducting even after the gate signal is removed, until the current falls below a holding level. It is robust and cheap, widely used in controlled rectifiers and AC controllers, but it cannot be turned off from the gate, which limits its use in high-frequency DC-DC conversion.\n\nThe **power MOSFET** is a voltage-controlled switch that turns on and off quickly and is used in low-to-medium voltage, high-frequency applications such as switch-mode supplies and low-voltage motor drives. Its on-state behaves like a resistance, so conduction loss is I^2 R. Importantly, the on-resistance of a power MOSFET typically has a **positive temperature coefficient**: as the device heats, its resistance rises. This is thermally stabilising and allows devices to be paralleled, because the device carrying more current heats up and its resistance increases, pushing current to its neighbours.\n\nThe **IGBT** (insulated-gate bipolar transistor) combines a MOSFET-like gate with a bipolar output, giving low on-state voltage drop at high voltage and current. It is the workhorse of industrial motor drives and traction. Its on-state is better modelled as a fixed voltage drop plus a small resistance, so conduction loss is approximately V x I. IGBTs are slower than MOSFETs and suffer turn-off tail current, so they are used at moderate switching frequencies.\n\nThe choice of device follows the application: voltage and current ratings, switching frequency, acceptable loss, and thermal behaviour. A designer in a solar inverter in Kano choosing between a MOSFET and an IGBT would weigh bus voltage, switching frequency and the need for parallel devices.",
+   "workedExample": "Two power MOSFETs are paralleled to share a 60 A load. Their on-resistances at 25 degrees Celsius are 8 milliohm and 12 milliohm. Find the current in each device and the conduction loss in each, then explain what happens as they heat.\n\nStep 1: The devices share current inversely with resistance. Total resistance of the parallel pair: R = (8 x 12)/(8 + 12) = 96/20 = 4.8 milliohm.\n\nStep 2: Voltage across the pair: V = 60 x 0.0048 = 0.288 V.\n\nStep 3: Current in the 8 milliohm device: 0.288/0.008 = 36 A. Current in the 12 milliohm device: 0.288/0.012 = 24 A.\n\nStep 4: Losses: 36^2 x 0.008 = 10.4 W and 24^2 x 0.012 = 6.9 W.\n\nBecause on-resistance rises with temperature, the hotter device takes less current, so the sharing self-corrects rather than running away.",
+   "keyTerms": [
+    {
+     "term": "Thyristor",
+     "definition": "A latching semiconductor switch that conducts after a gate pulse and continues until current falls below its holding level."
+    },
+    {
+     "term": "Power MOSFET",
+     "definition": "A fast voltage-controlled switch whose on-state behaves as a resistance, typically with a positive temperature coefficient."
+    },
+    {
+     "term": "IGBT",
+     "definition": "A device combining a MOSFET gate with a bipolar output, giving low on-state drop at high voltage and current."
+    },
+    {
+     "term": "Freewheeling diode",
+     "definition": "A diode connected across an inductive load to carry current when the main switch turns off, protecting the switch."
+    },
+    {
+     "term": "Positive temperature coefficient",
+     "definition": "The property whereby on-state resistance increases with temperature, aiding thermal stability and current sharing."
+    }
+   ]
+  },
+  {
+   "title": "Rectifiers: Converting AC to DC",
+   "explanation": "Rectification converts alternating current into direct current. The simplest circuit is the **half-wave rectifier**, a single diode in series with the load. It conducts for one half of each AC cycle, so the output is a series of pulses at the supply frequency. The average output voltage for a sinusoidal supply of peak value Vm is Vdc = Vm / pi, and the output ripple is severe.\n\nThe **full-wave bridge rectifier** uses four diodes so that both halves of the cycle deliver current to the load in the same direction. The average output is Vdc = 2 Vm / pi, double that of the half-wave circuit, and the ripple frequency is twice the supply frequency. This is the standard front end of most DC power supplies.\n\nThe **controlled rectifier** replaces diodes with thyristors, so the firing angle (the delay after the voltage becomes positive before the gate pulse is applied) sets the average output. For a fully controlled single-phase bridge with firing angle alpha, Vdc = (2 Vm / pi) x cos(alpha). Delaying the firing reduces the output; at alpha = 90 degrees the average output is zero, and beyond that it becomes negative, allowing the converter to feed power back to the supply.\n\nRectifier output is not smooth DC but a pulsating waveform. A **filter capacitor** across the load charges near the peak and discharges through the load between peaks, reducing ripple. Larger capacitance or heavier load current changes the ripple magnitude. In practice a rectifier is specified by its average output, ripple factor, and the peak repetitive current the diodes must survive when the capacitor charges at switch-on.\n\nIn African contexts, rectifiers are central to battery chargers, telecom power systems and the front end of solar inverters, where the DC bus is derived from the grid or from a PV array.",
+   "workedExample": "A single-phase full-wave bridge rectifier is fed from a 230 V RMS, 50 Hz supply and feeds a resistive load. Find the peak voltage, the average DC output, and the ripple frequency.\n\nStep 1: Peak supply voltage: Vm = 230 x square root of 2 = 230 x 1.414 = 325.2 V.\n\nStep 2: Average DC output for a full-wave rectifier: Vdc = 2 Vm / pi = (2 x 325.2)/3.1416 = 650.4/3.1416 = 207.0 V.\n\nStep 3: Ripple frequency is twice the supply frequency: 2 x 50 = 100 Hz.\n\nAnswer: peak 325.2 V, average DC 207.0 V, ripple at 100 Hz. Note the average is below the RMS supply value, which is why rectified supplies are often followed by a filter and regulator.",
+   "keyTerms": [
+    {
+     "term": "Rectifier",
+     "definition": "A circuit that converts alternating current into unidirectional current using diodes or controlled switches."
+    },
+    {
+     "term": "Firing angle",
+     "definition": "The delay, measured in degrees of the supply cycle, before a thyristor is triggered into conduction."
+    },
+    {
+     "term": "Ripple",
+     "definition": "The unwanted periodic variation superimposed on the DC output of a rectifier."
+    },
+    {
+     "term": "Bridge rectifier",
+     "definition": "A four-diode arrangement that rectifies both halves of the AC cycle, giving twice the average output of a half-wave circuit."
+    },
+    {
+     "term": "Filter capacitor",
+     "definition": "A capacitor across the rectifier output that stores charge and smooths the pulsating DC."
+    }
+   ]
+  },
+  {
+   "title": "DC-DC Converters: Chopping and Control",
+   "explanation": "A DC-DC converter changes one DC voltage level to another by switching, storing energy in inductors and capacitors, and averaging the result. The **buck (step-down) converter** applies the input voltage to an inductor for part of each switching cycle through a switch, with a diode providing the path for inductor current when the switch is off. If the switch is on for a fraction D of the switching period (the **duty cycle**), the average output is Vout = D x Vin, ignoring losses. A 48 V input at D = 0.5 gives about 24 V out.\n\nThe **boost (step-up) converter** stores energy in an inductor while the switch is on, then releases it through a diode to the output when the switch is off, giving Vout = Vin / (1 - D). The **buck-boost** converter inverts and can either raise or lower the voltage, with Vout = Vin x D / (1 - D).\n\nSwitching frequency is a central design choice. Higher frequency shrinks the inductor and capacitor needed for a given ripple, saving size and cost, but raises switching loss in the devices and increases core loss. Most converters therefore sit at a compromise frequency, from tens of kilohertz to a few hundred kilohertz for MOSFET-based designs.\n\nConduction loss in the switch and inductor, plus switching loss at each transition, set efficiency. In continuous conduction mode the inductor current never reaches zero; in discontinuous mode it does, changing the voltage transfer ratio. Control is usually by **pulse-width modulation (PWM)**: a feedback loop measures the output and adjusts the duty cycle to hold it constant against load and input changes.\n\nThese converters appear in phone chargers, solar maximum-power-point trackers, battery management systems and DC motor drives, all common in African off-grid and backup power installations.",
+   "workedExample": "A buck converter has an input of 24 V and must supply 9 V to a load at a switching frequency of 100 kHz. Find the duty cycle and the switch on-time. Then find the output if the duty cycle is increased to 0.5.\n\nStep 1: For a buck converter, Vout = D x Vin, so D = Vout / Vin = 9/24 = 0.375.\n\nStep 2: Switching period T = 1/f = 1/100000 = 10 microseconds.\n\nStep 3: On-time = D x T = 0.375 x 10 = 3.75 microseconds.\n\nStep 4: At D = 0.5, Vout = 0.5 x 24 = 12 V.\n\nAnswer: duty cycle 0.375, on-time 3.75 microseconds, and 12 V output at half duty. The linear relationship only holds in continuous conduction mode.",
+   "keyTerms": [
+    {
+     "term": "Duty cycle",
+     "definition": "The fraction of each switching period during which the controlled switch is on, usually denoted D."
+    },
+    {
+     "term": "Buck converter",
+     "definition": "A switching converter that steps the input voltage down, with average output equal to D times the input."
+    },
+    {
+     "term": "Boost converter",
+     "definition": "A switching converter that steps the input voltage up, with output equal to input divided by (1 - D)."
+    },
+    {
+     "term": "Pulse-width modulation",
+     "definition": "A control method that varies the on-time of a switch to regulate output voltage or current."
+    },
+    {
+     "term": "Continuous conduction mode",
+     "definition": "Operation in which the inductor current never falls to zero during a switching cycle."
+    }
+   ]
+  },
+  {
+   "title": "Inverters: Converting DC to AC",
+   "explanation": "An **inverter** converts DC into AC. The basic building block is an H-bridge: four switches arranged so that diagonally opposite pairs conduct alternately, reversing the voltage across the load each half cycle. By switching the pairs at the desired output frequency, a square-wave AC is produced; by switching many times per half cycle with varying pulse widths, a close approximation to a sine wave is produced.\n\n**Square-wave inverters** are simple and cheap but produce a waveform rich in harmonics, which causes extra heating in motors and transformers. **PWM inverters** switch at high frequency and vary the pulse widths sinusoidally, so the fundamental component is a clean sine while the harmonics sit at high frequency and are removed by a small filter. The ratio of switching frequency to output frequency (the frequency modulation index) and the ratio of peak modulating wave to carrier (the amplitude modulation index) control the harmonic content and the output magnitude.\n\nOutput voltage magnitude in a sinusoidal PWM inverter is set by the modulation index, and the fundamental output is proportional to it up to the point where overmodulation begins. Beyond that, the output approaches the square-wave limit and low-order harmonics reappear.\n\nInverters are central to solar home systems, uninterruptible power supplies and variable-speed motor drives. In Nigeria and across Africa, where grid supply is often unreliable, inverters paired with batteries are common in homes and small businesses, and inverter-fed induction motors are used in pumping and milling. Designers must consider harmonic distortion, efficiency, switching loss, dead time between the switches of each leg (to prevent short-circuit), and cooling.",
+   "workedExample": "A single-phase full-bridge inverter feeds a resistive load of 20 ohm from a 48 V DC source using square-wave switching at 50 Hz. Find the RMS value of the fundamental output voltage and the power delivered to the load by the fundamental.\n\nStep 1: A square wave of amplitude Vdc has a fundamental peak of (4/pi) x Vdc = (4/3.1416) x 48 = 61.1 V.\n\nStep 2: Fundamental RMS = 61.1 / square root of 2 = 61.1/1.414 = 43.2 V.\n\nStep 3: Power in the fundamental = Vrms^2 / R = 43.2^2 / 20 = 1866/20 = 93.3 W.\n\nAnswer: fundamental RMS about 43.2 V and fundamental power about 93.3 W. The total load power is higher because the harmonics also deliver power, which is why PWM is preferred for loads sensitive to harmonics.",
+   "keyTerms": [
+    {
+     "term": "Inverter",
+     "definition": "A converter that changes direct current into alternating current, usually by switching an H-bridge."
+    },
+    {
+     "term": "H-bridge",
+     "definition": "A four-switch arrangement that reverses the polarity of the voltage applied to a load, forming the basis of single-phase inverters."
+    },
+    {
+     "term": "Modulation index",
+     "definition": "The ratio of the modulating (reference) wave amplitude to the carrier amplitude, which sets the output voltage in a PWM inverter."
+    },
+    {
+     "term": "Harmonic",
+     "definition": "A sinusoidal component of a waveform at an integer multiple of the fundamental frequency."
+    },
+    {
+     "term": "Dead time",
+     "definition": "A short deliberate delay between turning off one switch and turning on the other in a leg, preventing a short circuit across the DC supply."
+    }
+   ]
+  },
+  {
+   "title": "AC Voltage Control, Thermal Design and Device Protection",
+   "explanation": "**AC voltage controllers** use a pair of thyristors (or a triac) in series with the load, turning on partway through each half cycle. By adjusting the firing angle, the RMS voltage applied to the load is varied without changing frequency. This is the principle of the domestic lamp dimmer and of soft starters for induction motors, which ramp the applied voltage up to limit starting current. For a resistive load with firing angle alpha, the RMS output voltage is reduced as alpha increases, reaching zero at 180 degrees.\n\nEvery watt of loss in a converter appears as heat in the semiconductor junctions, and the junction temperature must stay below its rated maximum, typically 125 to 150 degrees Celsius. Heat flows from junction to case, then to a **heatsink**, then to ambient air. The thermal path is modelled as a series of thermal resistances in degrees Celsius per watt, analogous to electrical resistance. The junction temperature is ambient plus the total loss multiplied by the total thermal resistance from junction to ambient. This calculation decides whether a heatsink is needed and how large it must be.\n\nDevices also need protection. **Snubber** circuits (a resistor-capacitor network across a device) limit the rate of rise of voltage at turn-off and absorb energy from stray inductance. **Freewheeling diodes** carry inductive load current when a switch opens, preventing destructive voltage spikes. Fuses and overcurrent trips protect against faults, and varistors or transient suppressors clamp supply surges, which are common where grid voltage fluctuates.\n\nIn hot climates, ambient temperatures inside enclosures can exceed 40 degrees Celsius, so thermal margins must be generous. Dust and humidity also degrade heatsinks and insulation, so derating and enclosure design are part of the engineering, not an afterthought.",
+   "workedExample": "A power device dissipates 40 W. Its junction-to-case thermal resistance is 1.5 degrees Celsius per watt, the case-to-heatsink resistance is 0.5, and the heatsink-to-ambient resistance is 2.0. Ambient is 40 degrees Celsius. Find the junction temperature and check it against a 125 degrees Celsius limit.\n\nStep 1: Total thermal resistance = 1.5 + 0.5 + 2.0 = 4.0 degrees Celsius per watt.\n\nStep 2: Temperature rise = loss x total resistance = 40 x 4.0 = 160 degrees Celsius.\n\nStep 3: Junction temperature = 40 + 160 = 200 degrees Celsius.\n\nStep 4: This exceeds the 125 degrees Celsius limit by a wide margin, so the design is unacceptable.\n\nAnswer: the junction would reach 200 degrees Celsius. A larger heatsink, lower loss or forced cooling is required; for example, a heatsink of 0.5 degrees Celsius per watt would bring the total to 2.5 and the junction to 140 degrees Celsius, still too high, showing that loss reduction is also needed.",
+   "keyTerms": [
+    {
+     "term": "AC voltage controller",
+     "definition": "A circuit using thyristors or a triac to vary the RMS voltage applied to an AC load by phase control."
+    },
+    {
+     "term": "Thermal resistance",
+     "definition": "A measure, in degrees Celsius per watt, of how much temperature rises for a given heat flow along a thermal path."
+    },
+    {
+     "term": "Snubber",
+     "definition": "A resistor-capacitor network placed across a switching device to limit voltage rise rate and absorb switching energy."
+    },
+    {
+     "term": "Soft starter",
+     "definition": "A controller that raises motor voltage gradually to limit inrush current at starting."
+    },
+    {
+     "term": "Derating",
+     "definition": "Operating a device below its rated limits to keep temperatures and stresses within safe bounds."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A resistor carries 4 A with 20 V across it. What power does it dissipate?",
+   "options": [
+    "80 W",
+    "24 W",
+    "5 W",
+    "320 W"
+   ],
+   "answer": 0,
+   "why": "Power equals voltage times current, so 20 V x 4 A = 80 W."
+  },
+  {
+   "q": "Which device latches on after a gate pulse and cannot be turned off from its gate?",
+   "options": [
+    "IGBT",
+    "Power MOSFET",
+    "Thyristor",
+    "Power diode"
+   ],
+   "answer": 2,
+   "why": "The thyristor continues conducting once triggered until its current falls below the holding level, so the gate cannot turn it off."
+  },
+  {
+   "q": "A full-wave bridge rectifier is fed from a 200 V peak sinusoidal supply. What is its average DC output (ideal)?",
+   "options": [
+    "100 V",
+    "127.3 V",
+    "200 V",
+    "63.7 V"
+   ],
+   "answer": 1,
+   "why": "For a full-wave rectifier the average is 2 Vm / pi, giving 2 x 200 / 3.1416 = 127.3 V."
+  },
+  {
+   "q": "A buck converter runs at a duty cycle of 0.4 from a 50 V input in continuous conduction. What is the average output?",
+   "options": [
+    "50 V",
+    "30 V",
+    "20 V",
+    "125 V"
+   ],
+   "answer": 2,
+   "why": "For a buck converter Vout = D x Vin = 0.4 x 50 = 20 V."
+  },
+  {
+   "q": "Why is the positive temperature coefficient of MOSFET on-resistance useful when devices are paralleled?",
+   "options": [
+    "It makes the devices switch faster",
+    "It allows the hotter device to take more current",
+    "It removes the need for a heatsink",
+    "It makes the hotter device take less current, balancing sharing"
+   ],
+   "answer": 3,
+   "why": "As a device heats its resistance rises, so it carries less current and the cooler device takes more, giving stable sharing."
+  },
+  {
+   "q": "In a sinusoidal PWM inverter, what does increasing the amplitude modulation index do?",
+   "options": [
+    "Eliminates dead time",
+    "Increases the fundamental output voltage",
+    "Reduces the DC bus voltage",
+    "Increases the switching frequency"
+   ],
+   "answer": 1,
+   "why": "The fundamental output magnitude is proportional to the modulation index up to overmodulation."
+  },
+  {
+   "q": "A device dissipates 20 W with a total junction-to-ambient thermal resistance of 3 degrees Celsius per watt at 35 degrees Celsius ambient. What is the junction temperature?",
+   "options": [
+    "60 degrees Celsius",
+    "155 degrees Celsius",
+    "635 degrees Celsius",
+    "95 degrees Celsius"
+   ],
+   "answer": 3,
+   "why": "Temperature rise is 20 x 3 = 60, added to 35 gives 95 degrees Celsius."
+  },
+  {
+   "q": "What is the main purpose of a freewheeling diode across an inductive load?",
+   "options": [
+    "To increase the switching frequency",
+    "To rectify the AC supply",
+    "To reduce the duty cycle",
+    "To provide a path for inductor current when the switch turns off"
+   ],
+   "answer": 3,
+   "why": "The inductor current must continue flowing, and the diode gives it a path, preventing a destructive voltage spike across the switch."
+  },
+  {
+   "q": "An AC voltage controller feeding a resistive load is adjusted so its firing angle increases. What happens to the RMS load voltage?",
+   "options": [
+    "It increases",
+    "It stays the same",
+    "It becomes negative",
+    "It decreases"
+   ],
+   "answer": 3,
+   "why": "A larger firing angle means the thyristor conducts for a smaller part of each half cycle, so the RMS voltage falls."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why a power MOSFET is often preferred over a thyristor in a high-frequency DC-DC converter.",
+   "modelAnswer": "A thyristor latches on when triggered and can only be turned off by reducing its current below the holding level, which usually requires extra commutation circuitry and limits switching speed. A power MOSFET is turned on and off purely by its gate voltage, so it can switch at tens or hundreds of kilohertz. This high switching frequency allows small inductors and capacitors, which is essential in compact DC-DC converters.",
+   "why": "The marker looks for the latching, gate-turn-off limitation of the thyristor and the voltage-controlled, fast switching of the MOSFET, linked to the benefit of high switching frequency."
+  },
+  {
+   "q": "Describe the thermal path from a semiconductor junction to ambient air and explain why each thermal resistance matters in a hot climate.",
+   "modelAnswer": "Heat flows from the junction to the case, from the case to the heatsink, and from the heatsink to ambient air, each step having a thermal resistance in degrees Celsius per watt. The junction temperature equals ambient plus the total loss multiplied by the sum of these resistances. In a hot climate the ambient term is larger, so the permitted temperature rise is smaller and the heatsink or the loss must be improved to keep the junction below its limit.",
+   "why": "The marker looks for the three-stage path, the junction temperature equation, and the consequence of high ambient temperature for heatsink sizing or loss reduction."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard converter gain formulas (buck D, boost 1/(1-D), buck-boost D/(1-D), full-wave rectifier 2Vm/pi, controlled bridge with cos alpha) and always state the assumption of continuous conduction or ideal devices.",
+  "When calculating losses, distinguish conduction loss (I^2 R for MOSFETs, V x I for IGBTs and diodes) from switching loss, and use the average or RMS current appropriate to each; do not mix peak and average values.",
+  "Show units at every step and sanity-check answers: an average rectified voltage cannot exceed the peak supply voltage, and a buck output cannot exceed its input.",
+  "For thermal questions, write the junction temperature equation explicitly as ambient plus loss times the sum of thermal resistances, and comment on whether the result is within the device limit.",
+  "For descriptive questions on device choice or protection, structure the answer as application requirement, device characteristic, and consequence, and mention practical African conditions such as high ambient temperature and voltage surges where relevant."
+ ],
+ "readings": [
+  {
+   "title": "Electronics: Voltage, Current, and Power",
+   "url": "https://en.wikibooks.org/wiki/Electronics/Voltage,_Current,_and_Power",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Electronics: Resistors",
+   "url": "https://en.wikibooks.org/wiki/Electronics/Resistors",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Electronics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Electronics",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

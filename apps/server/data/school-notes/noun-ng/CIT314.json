@@ -2,88 +2,302 @@
  "code": "CIT314",
  "school": "noun-ng",
  "title": "Computer Architecture & Organization II",
- "summary": "CIT314 examines how a computer's memory and control systems are built and how they work together, from storage technologies and the memory hierarchy through virtual memory and control-unit design to the basics of fault-tolerant computing. It matters because memory and control decisions largely determine a system's speed, cost and reliability, and these ideas underpin everything from low-cost devices to the servers that run banking and telecom systems across Africa.",
- "keyTopics": [
+ "summary": "CIT314 continues the study of computer architecture begun in CIT313, focusing on how a computer's memory system is built and managed, how the control unit is implemented in hardware or microcode, and how systems are designed to keep working when components fail. It matters because memory hierarchy and virtual memory largely determine real machine performance, and because control-unit design and fault tolerance decide whether a system is fast, correct and dependable in the field.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Memory Characteristics and Technologies",
-   "notes": "Every memory technology is judged on a few **characteristics**: **capacity** (how many bits it holds), **access time** (how long a read or write takes), **cost per bit**, **volatility** (whether data survives power loss), **persistence** (whether it can be rewritten) and **energy** use. No single technology is best on all counts, which is why real systems combine several.\n\nMain families:\n- **Semiconductor memory**: RAM (SRAM using flip-flops for cache, DRAM using capacitors for main memory) is fast and volatile; ROM, PROM, EPROM and flash are non-volatile and used for firmware and storage.\n- **Magnetic recording**: hard disks store bits as magnetised regions on spinning platters; they are cheap per bit and non-volatile but have mechanical delay.\n- **Coupled devices and magnetic bubble memory**: charge-coupled devices (CCDs) move charge packets along a semiconductor channel, and magnetic bubble memory moved small magnetised domains along a track. Both are serial-access technologies that were largely displaced by semiconductor memory.\n\nExample: a Nigerian bank's core server might use SRAM cache, DRAM main memory, flash for the operating system and hard disks for archived transaction logs, each chosen for its cost, speed and volatility trade-off."
+   "title": "Memory Characteristics and Technology",
+   "explanation": "A memory unit is judged by a small set of **characteristics**. **Capacity** is how many bits or bytes it holds; **access time** is the delay from presenting an address to receiving valid data; **cycle time** is the minimum interval between two successive accesses; **transfer rate** is how many bits per second move in or out; **volatility** says whether contents survive power loss; **permanence** (erasable or not) and **cost per bit** complete the list. No single technology is best on all of them, which is exactly why real machines combine several.\n\n**Semiconductor memory** dominates main memory. **RAM** is volatile and comes as **SRAM** (fast, built from flip-flop-like cells, expensive, used in cache) and **DRAM** (slower, one capacitor per cell, needs periodic refresh, cheap and dense, used as main memory). **ROM** and its variants (PROM, EPROM, EEPROM, flash) are non-volatile and hold firmware such as a machine's boot code.\n\n**Magnetic recording** stores bits as magnetised regions: hard disks (fixed-head and moving-head) give large cheap non-volatile capacity but with mechanical latency, while magnetic tape is used for backup and archival. Historically, **magnetic bubble memory** moved small magnetised domains along a track and **charge-coupled devices (CCDs)** shifted charge packets serially; both were non-volatile or dense alternatives that were largely displaced by semiconductor advances.\n\nExample: a Nigerian bank's core-banking server keeps its database on magnetic disk, its working set in DRAM, and its hottest instructions in SRAM cache, while the ATM terminal firmware sits in flash. Each level is chosen by matching the technology's cost, speed and volatility to the job.\n\nKey trade-off to remember: fast memory costs more per bit, so designers buy speed only where it is used most often.",
+   "workedExample": "A memory has an access time of 60 ns and a cycle time of 100 ns. (a) What is the maximum number of independent accesses it can start per second? (b) If each access transfers 8 bytes, what is the peak transfer rate?\n\nStep 1: The cycle time, not the access time, limits how often a new access can begin. So accesses per second = 1 / (100 x 10^-9 s) = 10,000,000 = 10 million accesses per second.\n\nStep 2: Peak transfer rate = accesses per second x bytes per access = 10,000,000 x 8 bytes = 80,000,000 bytes/s, i.e. about 80 MB/s.\n\nAnswer: 10 million accesses per second and a peak transfer rate of roughly 80 MB/s. Note that using the 60 ns access time would wrongly give about 133 MB/s; the cycle time is the correct basis.",
+   "keyTerms": [
+    {
+     "term": "Access time",
+     "definition": "The time between presenting an address to a memory and the moment valid data is available."
+    },
+    {
+     "term": "Volatility",
+     "definition": "The property of a memory losing its stored contents when power is removed."
+    },
+    {
+     "term": "SRAM",
+     "definition": "Fast semiconductor memory built from flip-flop-like cells that holds data as long as power is applied, used mainly for cache."
+    },
+    {
+     "term": "DRAM",
+     "definition": "Dense, cheap semiconductor memory that stores each bit as charge on a capacitor and must be periodically refreshed."
+    },
+    {
+     "term": "Flash memory",
+     "definition": "A non-volatile, electrically erasable semiconductor memory widely used for firmware and solid-state storage."
+    }
+   ]
   },
   {
-   "title": "Memory Addressing and the Memory Hierarchy",
-   "notes": "**Memory addressing** is how the processor names a location. In **byte-addressable** memory each byte has its own address, so a 32-bit word occupies four consecutive addresses; **word-addressable** memory gives one address per word. **Big-endian** and **little-endian** systems differ in whether the most or least significant byte sits at the lowest address. Address decoding uses the high address bits to select a chip and the low bits to select a location inside it.\n\nThe **memory hierarchy** exploits **locality of reference**: programs tend to reuse recently used data (**temporal locality**) and nearby data (**spatial locality**). Levels from top to bottom are registers, cache (L1, L2, L3), main memory, and secondary storage such as SSD or disk. Going down, capacity and access time increase while cost per bit falls.\n\nKey ideas:\n- **Hit ratio** is the fraction of accesses found in a level; average access time = hit time + miss rate x miss penalty.\n- **Cache mapping**: direct-mapped, fully associative and set-associative.\n- **Write policies**: write-through versus write-back.\n\nExample: a phone running a mobile-money app keeps the active screen's data in cache and main memory while the transaction database lives on flash, so repeated taps are served quickly without touching slow storage."
+   "title": "Memory Addressing and Hierarchy",
+   "explanation": "**Memory addressing** is how the processor names a location. A memory of 2^n addressable units needs n address lines; the **address space** is the set of all addresses the CPU can generate. Addresses may be **byte-addressable** or **word-addressable**, and the mapping from a logical address to a physical location is called **address translation**. Two ideas recur: **big-endian vs little-endian** byte ordering, and **interleaving**, where consecutive addresses are spread across several memory banks so that banks can serve requests in parallel and raise effective bandwidth.\n\nThe **memory hierarchy** exploits **locality of reference**. **Temporal locality** means an item used recently is likely to be used again soon; **spatial locality** means items near a used item are likely to be used soon. Because of locality, a small fast memory close to the CPU can serve most requests. The classic levels are: CPU registers, then **cache** (often L1, L2, L3), then **main memory**, then **secondary storage** (disk, flash), then offline/tertiary storage such as tape. Moving down, capacity and access time increase while cost per bit falls.\n\nThe hierarchy only works if it is transparent: the hardware must move blocks automatically and the programmer should not need to manage it. Performance is summarised by the **hit ratio** h: average access time = h x (fast time) + (1 - h) x (slow time).\n\nExample: a Lagos-based e-learning platform's server keeps the current lesson's video blocks in cache, the whole course catalogue in main memory, and archived recordings on disk; a student replaying a segment hits the cache, while an old course pulls from disk.",
+   "workedExample": "A two-level memory has a cache access time of 10 ns and a main memory access time of 100 ns. The measured hit ratio is 0.90. Find the average access time.\n\nStep 1: Write the formula: average access time = h x Tc + (1 - h) x Tm, where h is the hit ratio, Tc the cache time and Tm the main memory time.\n\nStep 2: Substitute: average = 0.90 x 10 ns + 0.10 x 100 ns.\n\nStep 3: Compute: 9 ns + 10 ns = 19 ns.\n\nAnswer: the average access time is 19 ns, far closer to the cache speed than to main memory. If the hit ratio fell to 0.50 the average would rise to 55 ns, showing how strongly performance depends on locality and cache size.",
+   "keyTerms": [
+    {
+     "term": "Address space",
+     "definition": "The complete range of addresses a processor can generate and reference."
+    },
+    {
+     "term": "Locality of reference",
+     "definition": "The tendency of programs to reuse recently accessed items (temporal) and nearby items (spatial) within a short period."
+    },
+    {
+     "term": "Hit ratio",
+     "definition": "The fraction of memory references that are satisfied by a faster level of the hierarchy."
+    },
+    {
+     "term": "Interleaving",
+     "definition": "Spreading consecutive addresses across several memory banks so that multiple accesses can proceed in parallel."
+    },
+    {
+     "term": "Memory hierarchy",
+     "definition": "The layered arrangement of storage from fast small registers and cache down to large slow disks and tape."
+    }
+   ]
   },
   {
    "title": "Virtual Memory Control",
-   "notes": "**Virtual memory** gives each program its own **logical address space**, which hardware and the operating system translate into **physical addresses**. This lets programs be larger than main memory, isolates processes from one another, and simplifies programming.\n\nMechanism:\n- Addresses are divided into a **page number** and an **offset**; memory is split into **pages** (virtual) and **frames** (physical).\n- A **page table** maps page numbers to frame numbers. A **page-table base register** points to the active table.\n- The **TLB** (translation look-aside buffer) caches recent translations to avoid a page-table lookup on every access.\n- A **page fault** occurs when the page is not resident; the operating system loads it from disk, possibly **evicting** another page using a replacement policy such as LRU or FIFO.\n- **Demand paging** loads pages only when needed; **thrashing** happens when the working set exceeds available frames and the system spends most time swapping.\n\nExample: a student's laptop with 8 GB of RAM can run several large applications because inactive pages are moved to disk while active pages stay in memory, and the TLB keeps translation fast."
+   "explanation": "**Virtual memory** gives each program the illusion of a large, private, contiguous address space even though physical memory is smaller and shared. The program's **virtual (logical) address** is translated by hardware plus the operating system into a **physical address**. The address space is divided into fixed-size **pages**; physical memory into **frames**; a **page table** maps page numbers to frame numbers, and the **MMU** (memory management unit) performs the lookup, with a **TLB** caching recent translations.\n\nWhen a referenced page is not in memory, a **page fault** occurs: the CPU traps, the OS picks a victim frame using a **replacement policy** (FIFO, LRU, or clock), writes the victim back if it is **dirty**, loads the needed page from disk, updates the table and restarts the instruction. **Thrashing** is the collapse in performance when the working set exceeds available frames and pages are swapped constantly.\n\n**Protection and sharing** come free with paging: each page-table entry carries valid, dirty and read/write bits, so one process cannot touch another's pages, and read-only code pages can be shared. **Segmentation** divides the space into variable-length logical segments (code, data, stack) and is often combined with paging.\n\nControl decisions include page size (large pages reduce table size and faults but waste space and raise fault cost), the replacement policy, and how much memory to allocate per process.\n\nExample: a university portal running on a modest server can host many student sessions because each session's virtual space is mapped onto whatever frames are free, and idle sessions are paged out to disk.",
+   "workedExample": "A system has 32-bit virtual addresses, a page size of 4 KB (2^12 bytes), and 16 MB of physical memory. Find the number of virtual pages, the number of frames, and the bits in the page offset and virtual page number.\n\nStep 1: Virtual pages = 2^32 / 2^12 = 2^20 = 1,048,576 pages.\n\nStep 2: Frames = 16 MB / 4 KB = 2^24 / 2^12 = 2^12 = 4096 frames.\n\nStep 3: The offset needs 12 bits (page size 2^12). The virtual page number needs 32 - 12 = 20 bits.\n\nAnswer: 1,048,576 virtual pages, 4096 physical frames, a 12-bit offset and a 20-bit virtual page number. A page table entry must therefore identify one of 4096 frames, needing at least 12 bits for the frame number plus control bits.",
+   "keyTerms": [
+    {
+     "term": "Page fault",
+     "definition": "The trap raised when a program references a page that is not currently resident in physical memory."
+    },
+    {
+     "term": "Page table",
+     "definition": "The data structure that maps each virtual page number of a process to its physical frame number and control bits."
+    },
+    {
+     "term": "TLB",
+     "definition": "A small fast cache inside the MMU holding recent virtual-to-physical address translations."
+    },
+    {
+     "term": "Thrashing",
+     "definition": "A severe performance collapse caused by excessive page swapping when resident pages cannot hold the working set."
+    },
+    {
+     "term": "Replacement policy",
+     "definition": "The rule (such as FIFO, LRU or clock) that chooses which resident page to evict when a frame is needed."
+    }
+   ]
   },
   {
    "title": "Hardware and Microprogrammed Control",
-   "notes": "The **control unit** directs the datapath: it decodes each instruction and issues the control signals that select registers, enable the ALU, and control memory and I/O transfers.\n\nTwo broad designs:\n- **Hardwired control**: combinational logic and a state machine generate signals directly. It is fast and efficient for small, fixed instruction sets but hard to modify.\n- **Microprogrammed control**: each machine instruction is broken into **micro-operations**, and a **control store** holds **microinstructions** that produce the control signals. A **microsequencer** steps through them. This is flexible and easier to design and extend, though generally slower.\n\nKey concepts:\n- **Horizontal microinstructions** have wide fields with little encoding, giving more parallelism; **vertical** ones are narrow and heavily encoded, needing more microinstructions.\n- **Microprogram counter**, **control store address register** and **branch logic** determine sequencing.\n- **RISC** designs favour hardwired control for speed; **CISC** designs often use microprogramming for complex instructions.\n\nExample: a processor implementing a complex string instruction may use a microprogram that repeatedly fetches, compares and stores bytes, while simple arithmetic uses hardwired paths."
+   "explanation": "The **control unit** directs the datapath: it decides which registers load, which ALU operation runs, when memory is read or written, and what the next instruction is. There are two broad implementations. In **hardwired control**, the control signals are produced by fixed combinational logic (gates, decoders, flip-flops) driven by the instruction's opcode, the step counter and condition flags. It is fast but rigid: changing the instruction set means redesigning the circuit.\n\nIn **microprogrammed control**, each machine instruction is executed by a small program of **microinstructions** held in a **control store**. A **microinstruction** specifies the control signals for one step; a **sequencer** determines the next microinstruction address. In **horizontal microprogramming** each microinstruction has many bits, one per control line, giving parallel action but wide words; in **vertical microprogramming** the fields are encoded and must be decoded, giving narrow words but less parallelism. **Nanoprogramming** adds a second level of control store to shrink the main store.\n\nAdvantages of microprogramming: regular design, easy to modify or extend the instruction set (even to emulate another machine), and easier debugging. Advantages of hardwired control: higher speed and no control-store fetch overhead. In practice RISC designs tend toward hardwired control for simple fast instructions, while CISC designs use microcode for complex ones.\n\nExample: a processor that must emulate an older machine can hold the older machine's instruction routines in its control store, so the same hardware runs legacy software without redesign.",
+   "workedExample": "A microprogrammed control unit has a control store of 1024 microinstructions, each 48 bits wide, and executes an average of 5 microinstructions per machine instruction. (a) What is the control store size? (b) How many microinstruction fetches occur per machine instruction?\n\nStep 1: Control store size = 1024 x 48 bits = 49,152 bits = 6,144 bytes (6 KB).\n\nStep 2: The sequencer must address 1024 locations, so the microinstruction address field needs log2(1024) = 10 bits.\n\nStep 3: Each machine instruction runs about 5 microinstructions, so about 5 control-store fetches occur per machine instruction, each adding to the instruction's execution time.\n\nAnswer: a 6 KB control store with 10-bit microinstruction addresses, and roughly 5 microinstruction fetches per machine instruction. This fetch overhead is the price microprogramming pays for flexibility compared with hardwired control.",
+   "keyTerms": [
+    {
+     "term": "Control unit",
+     "definition": "The part of the CPU that generates the signals coordinating the datapath, memory and I/O during instruction execution."
+    },
+    {
+     "term": "Hardwired control",
+     "definition": "Control implemented with fixed combinational logic and flip-flops, giving high speed but no easy modification."
+    },
+    {
+     "term": "Microinstruction",
+     "definition": "A control word held in the control store that specifies the control signals for one micro-step of an instruction."
+    },
+    {
+     "term": "Control store",
+     "definition": "The memory that holds the microprogram in a microprogrammed control unit."
+    },
+    {
+     "term": "Horizontal microprogramming",
+     "definition": "A microinstruction format with one bit per control line, giving wide words and high parallelism."
+    }
+   ]
   },
   {
-   "title": "Asynchronous Control and Fault-Tolerant Computing Basics",
-   "notes": "**Asynchronous control** coordinates operations by **handshaking** rather than by a global clock. A sender asserts a **request** signal; the receiver asserts an **acknowledge** when ready. This avoids the worst-case timing assumptions of synchronous design and lets fast and slow units work together.\n\nKey ideas:\n- **Synchronous** systems use a clock and must allow for the slowest path; **asynchronous** systems proceed as soon as each step completes.\n- **Handshake protocols** (two-phase and four-phase) sequence data transfer safely.\n- **Arbiters** decide which of several devices gets access to a shared bus, using priority or round-robin schemes.\n- **Metastability** can occur when a signal changes near a sampling edge, so synchronisers are used at clock-domain boundaries.\n\n**Fault-tolerant computing** aims to keep a system correct despite failures. Techniques include **redundancy** (extra hardware, information or time), **error-detecting and correcting codes** such as parity and Hamming codes, **triple modular redundancy** with majority voting, **checkpointing** and **failover**.\n\nExample: a telecom switch in Lagos may use duplicated power supplies and error-correcting memory so that a single component failure does not drop calls."
+   "title": "Asynchronous Control",
+   "explanation": "Synchronous control steps the machine from a central **clock**: every operation is assumed to finish within a clock period. That is simple, but the clock must be slow enough for the slowest path, and fast units waste time waiting. **Asynchronous control** instead sequences operations by **handshaking**: a unit signals when it has finished, and the next step starts on that signal rather than on a clock edge.\n\nThe classic handshake uses two control wires, **request** and **acknowledge**. The sender raises request; the receiver does the work and raises acknowledge; the sender drops request; the receiver drops acknowledge, returning to idle. This **four-phase (full) handshake** is robust and easy to reason about. A **two-phase (transition) handshake** toggles each wire once per transaction, which is faster but needs edge-sensitive logic. Handshaking makes the system **speed-independent**: each block runs as fast as it can, and slow and fast devices can interoperate.\n\nAsynchronous control is common in **bus arbitration and device interfacing**, where peripherals run at wildly different speeds, and in globally asynchronous, locally synchronous designs. Its costs are extra control wires, more complex logic to avoid **race conditions** and **hazards**, and the need for careful design so that signals settle before they are used. Metastability, where a signal is sampled while changing, is a real risk when asynchronous signals meet synchronous logic, and is handled with synchroniser circuits.\n\nExample: a card reader at a Nigerian bank branch runs far slower than the CPU. The CPU issues a read request and waits for the reader's acknowledge, so no clock speed has to be negotiated between them.",
+   "workedExample": "A CPU must read a block from a slow peripheral using a four-phase handshake. Describe the sequence and explain why a fixed clock would be a poor choice.\n\nStep 1: The CPU asserts the request line and waits.\n\nStep 2: The peripheral detects request, performs the transfer, and asserts acknowledge.\n\nStep 3: The CPU, seeing acknowledge, latches the data and then de-asserts request.\n\nStep 4: The peripheral sees request drop and de-asserts acknowledge, returning both lines to idle and completing the cycle.\n\nWhy not a clock: the peripheral's response time is unknown and variable, so a fixed clock period would have to be set for the worst case, wasting time on fast transfers and still risking failure if the device is slower than assumed. The handshake lets each transfer take exactly as long as it needs.",
+   "keyTerms": [
+    {
+     "term": "Handshaking",
+     "definition": "A control scheme in which units exchange request and acknowledge signals to coordinate a transfer without a shared clock."
+    },
+    {
+     "term": "Four-phase handshake",
+     "definition": "A full handshake in which request and acknowledge each go high and then low, returning the lines to idle after every transfer."
+    },
+    {
+     "term": "Speed-independent",
+     "definition": "A property of a circuit whose correct operation does not depend on the delays of its components."
+    },
+    {
+     "term": "Race condition",
+     "definition": "A fault in which the outcome depends on the unpredictable order in which two signals or operations complete."
+    },
+    {
+     "term": "Metastability",
+     "definition": "An unstable state a signal may enter when sampled while it is changing, which synchroniser circuits are used to resolve."
+    }
+   ]
+  },
+  {
+   "title": "Fault-Tolerant Computing Basics",
+   "explanation": "**Fault tolerance** is the ability of a system to continue delivering correct service in the presence of **faults**. The vocabulary matters: a **fault** is a defect or cause (a stuck bit, a broken link, a software bug); an **error** is the incorrect state it produces; a **failure** is the observable deviation from correct service. Faults may be **transient** (brief, e.g. a cosmic-ray bit flip), **intermittent**, or **permanent**; they may be **hardware** or **software**. The goal is to prevent faults from becoming failures.\n\nThe two fundamental techniques are **fault avoidance** (design and build so faults are unlikely) and **fault tolerance** (detect and recover when they occur). Tolerance uses **redundancy**: **spatial redundancy** duplicates hardware, **temporal redundancy** repeats an operation in time, and **information redundancy** adds check bits. **Triple Modular Redundancy (TMR)** runs three copies and takes a majority vote, so one faulty copy is outvoted. **Homogeneous redundancy** uses identical copies; **heterogeneous redundancy** uses differently built copies to avoid common-mode failure. A **watchdog timer** detects a hung system, a **sanity check** validates results, and **error-detecting and correcting codes** protect stored and transmitted data.\n\nRecovery has two styles: **backward recovery** rolls the system back to a saved checkpoint, and **forward recovery** moves it to a correct state. **Availability** (uptime) and **reliability** (probability of correct operation over a period) are the measures used to judge the result.\n\nExample: a Nigerian payment switch that must not drop transactions can run TMR on its core matching logic and keep a hot standby site, so a failed component is outvoted or replaced without customers noticing.",
+   "workedExample": "A system uses TMR with three identical units, each with reliability 0.9 over one year. Assuming failures are independent and a majority vote is correct, find the system reliability.\n\nStep 1: The system works if all three units work, or if exactly two work (the majority outvotes the faulty one).\n\nStep 2: Probability all three work = 0.9 x 0.9 x 0.9 = 0.729.\n\nStep 3: Probability exactly two work = 3 x (0.9 x 0.9 x 0.1) = 3 x 0.081 = 0.243.\n\nStep 4: Add: 0.729 + 0.243 = 0.972.\n\nAnswer: system reliability is 0.972, up from 0.9 for a single unit. The gain comes from spatial redundancy plus voting, and it depends on failures being independent, so a common-mode fault affecting all three units would defeat it.",
+   "keyTerms": [
+    {
+     "term": "Fault",
+     "definition": "A defect or abnormal condition that may cause an error, such as a stuck bit or a software bug."
+    },
+    {
+     "term": "Failure",
+     "definition": "The observable event in which a system stops delivering its specified correct service."
+    },
+    {
+     "term": "Triple Modular Redundancy",
+     "definition": "A technique that runs three copies of a unit and uses majority voting so one faulty copy is outvoted."
+    },
+    {
+     "term": "Redundancy",
+     "definition": "The addition of extra hardware, time or check information so that faults can be detected or masked."
+    },
+    {
+     "term": "Watchdog timer",
+     "definition": "A timer that resets or flags a system when expected periodic activity fails to occur."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which pair of properties best distinguishes DRAM from a hard disk?",
+   "q": "Which memory type must be periodically refreshed because each bit is stored as charge on a capacitor?",
    "options": [
-    "DRAM is volatile and fast; a hard disk is non-volatile and slower",
-    "DRAM is non-volatile and slow; a hard disk is volatile and fast",
-    "Both are volatile but DRAM is cheaper per bit",
-    "Both are non-volatile but a hard disk has no moving parts"
+    "SRAM",
+    "DRAM",
+    "Flash memory",
+    "Magnetic tape"
+   ],
+   "answer": 1,
+   "why": "DRAM stores bits as capacitor charge that leaks away, so refresh cycles are required; SRAM holds state in flip-flop-like cells and needs no refresh."
+  },
+  {
+   "q": "A cache has access time 5 ns, main memory 80 ns, and hit ratio 0.95. What is the average access time?",
+   "options": [
+    "5 ns",
+    "8.75 ns",
+    "80 ns",
+    "42.5 ns"
+   ],
+   "answer": 1,
+   "why": "Average = 0.95 x 5 + 0.05 x 80 = 4.75 + 4 = 8.75 ns, dominated by the high hit ratio."
+  },
+  {
+   "q": "The main advantage of microprogrammed control over hardwired control is that it:",
+   "options": [
+    "makes the instruction set easier to modify or extend",
+    "executes every instruction faster",
+    "eliminates the need for a clock",
+    "removes the need for a control unit"
    ],
    "answer": 0,
-   "why": "DRAM loses its contents without power and has short access times, while magnetic disks retain data without power but incur mechanical delay."
+   "why": "Because control is stored as microcode, changing or extending instructions means rewriting the control store rather than redesigning logic; speed is the hardwired advantage."
   },
   {
-   "q": "What is the main purpose of a TLB in a virtual memory system?",
+   "q": "A program references a page not currently in physical memory. What happens?",
    "options": [
-    "To store the entire page table permanently in main memory",
-    "To cache recent page translations so most accesses avoid a page-table lookup",
-    "To replace the need for an operating system",
-    "To hold pages that have been evicted from memory"
+    "A page fault occurs and the operating system loads the page",
+    "The TLB is flushed and the program aborts",
+    "The cache is cleared and the instruction is skipped",
+    "The page table is deleted"
    ],
-   "answer": 1,
-   "why": "The translation look-aside buffer keeps recently used page-number-to-frame mappings so translation is fast on repeated accesses."
+   "answer": 0,
+   "why": "A missing page raises a page fault; the OS selects a victim frame, loads the page and restarts the instruction."
   },
   {
-   "q": "A program accesses a page that is not currently in main memory. What happens?",
+   "q": "In a four-phase handshake, what does the receiver do after the sender drops the request line?",
    "options": [
-    "The program is permanently terminated",
-    "A page fault occurs and the operating system loads the page from secondary storage",
-    "The page is created fresh in the control store",
-    "The TLB is cleared and the access is ignored"
+    "It latches new data immediately",
+    "It resets the clock",
+    "It raises request again",
+    "It drops the acknowledge line"
    ],
-   "answer": 1,
-   "why": "A page fault signals that the required page is not resident, so the operating system brings it into a free or evicted frame."
+   "answer": 3,
+   "why": "The fourth phase completes the cycle: after request falls, the receiver lowers acknowledge, returning both lines to idle."
   },
   {
-   "q": "Which statement correctly contrasts hardwired and microprogrammed control?",
+   "q": "Which statement correctly distinguishes a fault from a failure?",
    "options": [
-    "Microprogrammed control cannot implement complex instructions",
-    "Hardwired control is faster but harder to modify; microprogrammed control is more flexible but generally slower",
-    "Hardwired control requires microinstructions for every operation",
-    "Hardwired control uses a control store; microprogrammed control uses only combinational logic"
-   ],
-   "answer": 1,
-   "why": "Direct logic gives speed but resists change, while a control store of microinstructions is easier to extend at some cost in speed."
-  },
-  {
-   "q": "In an asynchronous handshake between a fast device and a slow device, what does the acknowledge signal indicate?",
-   "options": [
-    "The sender should stop permanently",
-    "The data has been corrupted",
-    "The receiver has completed or is ready for the transfer",
-    "The clock frequency has doubled"
+    "A fault is the observable loss of service; a failure is its cause",
+    "A failure only occurs in software, a fault only in hardware",
+    "A fault is a defect that may cause an error; a failure is the observable loss of correct service",
+    "They are the same thing described at different speeds"
    ],
    "answer": 2,
-   "why": "The acknowledge confirms to the sender that the receiver has accepted the request or data, allowing the transfer to proceed without a global clock."
+   "why": "The chain is fault to error to failure: the fault is the underlying defect, the error the incorrect state, and the failure the visible deviation from correct service."
+  },
+  {
+   "q": "Why does a memory hierarchy improve performance?",
+   "options": [
+    "Because all memory levels have identical speed",
+    "Because it removes the need for virtual memory",
+    "Because programs exhibit locality of reference, so a small fast level serves most requests",
+    "Because it makes every access hit the cache"
+   ],
+   "answer": 2,
+   "why": "Temporal and spatial locality mean recently and nearby used items are reused, so a small fast cache can satisfy most references at low average cost."
+  },
+  {
+   "q": "A 32-bit virtual address with 4 KB pages uses how many bits for the page offset?",
+   "options": [
+    "12 bits",
+    "32 bits",
+    "10 bits",
+    "20 bits"
+   ],
+   "answer": 0,
+   "why": "4 KB = 2^12 bytes, so the offset needs 12 bits and the remaining 20 bits form the virtual page number."
+  },
+  {
+   "q": "Triple Modular Redundancy improves reliability only if:",
+   "options": [
+    "the units use different instruction sets",
+    "failures of the units are independent so a majority can outvote one faulty unit",
+    "the voting circuit is removed",
+    "all three units fail at the same time"
+   ],
+   "answer": 1,
+   "why": "TMR masks a single fault by majority vote; a common-mode fault affecting all copies defeats it, so independence of failures is essential."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between hardwired and microprogrammed control, and state one situation where each is preferred.",
+   "modelAnswer": "Hardwired control generates control signals from fixed combinational logic driven by the opcode, step counter and flags; it is fast but cannot be changed without redesigning the circuit. Microprogrammed control stores control as microinstructions in a control store and sequences through them, so the instruction set can be modified or extended by rewriting microcode, at the cost of control-store fetch overhead. Hardwired control suits simple, speed-critical RISC-style instruction sets, while microprogramming suits complex instruction sets or machines that must emulate another architecture.",
+   "why": "A marker looks for both definitions, the speed-versus-flexibility trade-off, and a sensible preference for each, not just a list of advantages."
+  },
+  {
+   "q": "Describe what happens, step by step, when a page fault occurs during execution.",
+   "modelAnswer": "The MMU finds the page-table entry marked not present, so the CPU traps to the operating system. The OS chooses a victim frame using its replacement policy, writing the victim back to disk if its dirty bit is set, then loads the required page into the freed frame and updates the page table and TLB. Finally it restarts the faulting instruction, which now finds the page resident.",
+   "why": "A marker wants the trap, victim selection, write-back of a dirty page, loading and table update, and the restart of the instruction, in the correct order."
+  },
+  {
+   "q": "Define fault, error and failure, and explain how triple modular redundancy prevents a fault from becoming a failure.",
+   "modelAnswer": "A fault is a defect such as a stuck bit; an error is the incorrect state it produces; a failure is the observable loss of correct service. TMR runs three identical units and takes a majority vote, so if one unit develops a fault its wrong output is outvoted by the two correct ones and no failure is observed. This works only while faults are independent, since a common-mode fault could corrupt all three copies.",
+   "why": "A marker checks the three definitions in the fault-error-failure chain and that the explanation of TMR mentions majority voting and the independence assumption."
+  }
+ ],
+ "examTips": [
+  "Learn the memory characteristic vocabulary (capacity, access time, cycle time, transfer rate, volatility, cost per bit) and be ready to compare SRAM, DRAM, ROM, disk and tape on those axes rather than reciting lists.",
+  "For hierarchy and virtual memory numerical questions, write the formula first (average access time = h x Tc + (1 - h) x Tm; pages = 2^address bits / page size) and show each substitution, since most marks are for method.",
+  "In control-unit questions, always structure the answer as definition, how it works, advantages, disadvantages and one application; the trade-off between speed and flexibility is the point examiners want.",
+  "When describing handshaking, draw or list the four phases in order (request, acknowledge, request drops, acknowledge drops) and name the failure modes (race conditions, metastability) to show depth.",
+  "Keep fault, error and failure distinct in every answer, and pair each fault-tolerance technique with the redundancy type it uses (TMR with spatial, retry with temporal, parity with information)."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

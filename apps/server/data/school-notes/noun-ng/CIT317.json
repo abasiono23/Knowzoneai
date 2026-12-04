@@ -2,99 +2,280 @@
  "code": "CIT317",
  "school": "noun-ng",
  "title": "Computer Architecture and Organization II",
- "summary": "CIT317 covers how a computer is built from logic gates up to complete memory systems: Boolean logic and sum-of-products design, register transfer notation for describing data movement, number bases and fixed/floating-point representation, and the organisation and architecture of memory hierarchies. It matters because these ideas explain why processors behave as they do, how data is stored and moved, and how design choices affect speed, cost and reliability.",
- "keyTopics": [
+ "summary": "CIT317 builds the hardware-level foundations of computing: how logic gates combine into circuits, how data is represented in different number bases and number formats, how information moves between registers, and how memory systems are organised for speed and capacity. It matters because programmers and engineers who understand what happens below the instruction set can write efficient code, debug hardware-related faults, and reason about performance and cost in real systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Logic Building Blocks and Sum-of-Products Forms",
-   "notes": "Digital circuits are built from a few **logic gates**. The basic gates are AND (output 1 only when all inputs are 1), OR (output 1 when at least one input is 1) and NOT (inverter). NAND and NOR are called **universal gates** because either one alone can build every other gate, which is why chip designers favour them.\n\nAny Boolean function can be written in **sum-of-products (SOP)** form: a set of AND terms (products) joined by OR. A **minterm** is a product containing every input variable exactly once, either true or complemented. A **canonical SOP** is the OR of the minterms for which the function outputs 1.\n\nExample: for inputs A and B, the XOR function is 1 when exactly one input is 1, so F = A'B + AB'. This is a canonical SOP with two minterms.\n\n- SOP maps directly onto two-level AND-OR hardware.\n- A **Karnaugh map** groups adjacent 1s to simplify SOP expressions by hand.\n- **De Morgan's laws** let you convert between AND/OR and NAND/NOR forms: (A.B)' = A' + B' and (A + B)' = A'.B'."
+   "title": "Basic Logic Building Blocks",
+   "explanation": "Every digital computer is ultimately a large network of **logic gates**, each of which computes a simple Boolean function of its inputs. The three fundamental gates are **AND** (output 1 only when all inputs are 1), **OR** (output 1 when at least one input is 1), and **NOT** (inverter, output is the complement of the input). From these we derive **NAND**, **NOR**, **XOR** (exclusive-OR, output 1 when inputs differ) and **XNOR**. NAND and NOR are called **universal gates** because any Boolean function can be built using only NAND gates, or only NOR gates, which is why chip manufacturers favour them.\n\nGates are combined into **combinational circuits**, whose outputs depend only on the present inputs. Standard building blocks include the **half adder** (adds two bits, producing a sum and a carry), the **full adder** (adds two bits plus a carry-in), the **multiplexer** (selects one of several inputs under a select signal), the **decoder** (activates one output line for each input code) and the **comparator**. Adders chain into ripple-carry and carry-lookahead adders, which are the arithmetic heart of the ALU.\n\nWhen outputs are fed back to inputs, the circuit becomes **sequential**: it has memory. The basic storage element is the **flip-flop** (for example the SR latch, D flip-flop, JK flip-flop), clocked so that state changes at clock edges. Registers are arrays of flip-flops, and counters and shift registers are built from them. This distinction — combinational versus sequential — is the single most important classification in digital design.\n\nA concrete example: a lecture-hall automatic light controller in a Nigerian university can be designed with an AND gate combining a motion sensor signal and a darkness sensor signal, so the lamp switches on only when the room is occupied and dark. Two sensors, one AND gate, one relay — a complete combinational design.\n\nWhen revising, be able to draw a truth table from a verbal specification, derive the Boolean expression, simplify it with Boolean algebra or a Karnaugh map, and then sketch the gate diagram. That four-step chain is what most logic-design questions test.",
+   "workedExample": "Problem: Design a circuit that outputs 1 when a 2-bit number AB is greater than 1 (i.e. AB = 10 or 11).\n\nStep 1: Write the truth table. For AB = 00 output 0; 01 output 0; 10 output 1; 11 output 1.\n\nStep 2: Read off the minterms where the output is 1: A·B' and A·B.\n\nStep 3: Simplify: A·B' + A·B = A(B' + B) = A.\n\nStep 4: The circuit is simply the wire carrying bit A. No gates are needed at all.\n\nAnswer: Output = A. The example shows why simplification matters: a naive two-AND, one-OR design collapses to a single connection, saving gates and propagation delay.",
+   "keyTerms": [
+    {
+     "term": "Logic gate",
+     "definition": "A physical device that computes a basic Boolean function such as AND, OR or NOT on one or more binary inputs."
+    },
+    {
+     "term": "Universal gate",
+     "definition": "A gate type, such as NAND or NOR, from which any Boolean function can be constructed."
+    },
+    {
+     "term": "Combinational circuit",
+     "definition": "A circuit whose outputs depend only on the current inputs, with no stored state."
+    },
+    {
+     "term": "Flip-flop",
+     "definition": "A clocked bistable storage element that holds one bit and forms the basis of registers and counters."
+    },
+    {
+     "term": "Multiplexer",
+     "definition": "A circuit that selects one of several data inputs and routes it to a single output under the control of select lines."
+    }
+   ]
   },
   {
-   "title": "Register Transfer Notation and Physical Design Considerations",
-   "notes": "**Register transfer notation (RTN)** describes data movement between registers at the register-transfer level, above gates but below instruction sets. A register is written in capitals, for example R1, and its contents as R1. A transfer is written R2 <- R1, meaning the value in R1 is copied into R2.\n\nOperations can be conditional or combined with logic:\n\n- R3 <- R1 + R2 (add the contents of two registers).\n- If (K = 1) then R2 <- R1 (transfer only when control signal K is 1).\n- R1 <- R1 + 1 (increment).\n\nRTN is useful because a single line states what happens in one clock step, so a designer can check data paths before building them.\n\n**Physical design considerations** are the real-world limits on a logical design:\n\n- **Propagation delay**: every gate takes time, so long chains of gates slow the clock.\n- **Fan-out**: one output driving many inputs loads it and increases delay.\n- **Power and heat**: more switching means more power, which limits clock speed.\n- **Cost and area**: fewer gates and pins mean cheaper chips.\n- **Clock skew and wiring delay**: signals arrive at slightly different times across a chip.\n\nA Nigerian example: a campus lab running desktop machines on an unstable mains supply must consider power and cooling, not just logic correctness, when choosing hardware."
+   "title": "Sum of Products and Boolean Simplification",
+   "explanation": "Any Boolean function can be written in **sum of products (SOP)** form: an OR of AND terms, where each AND term (a **product term** or **minterm**) is a combination of variables that makes the function true. For example, F = A'B + AB' is the SOP form of the XOR function. The dual form is **product of sums (POS)**, an AND of OR terms, built from maxterms. SOP maps directly onto hardware: AND gates feeding an OR gate, which is why two-level AND-OR logic is so common.\n\nTo build an SOP expression you write the truth table, take every row where the output is 1, write the product term for that row (variable if the bit is 1, complemented variable if it is 0), and OR all the terms together. This is called the **canonical** or minterm expansion. It is always correct but rarely minimal.\n\nSimplification reduces gate count and cost. **Boolean algebra** provides the rules: A + A = A (idempotence), A + A' = 1 (complement), A + AB = A (absorption), A + A'B = A + B, and De Morgan's laws (AB)' = A' + B' and (A + B)' = A'B'. The **Karnaugh map** is a visual method: plot the 1s on a grid ordered in Gray code so adjacent cells differ in one variable, then group 1s in blocks of 1, 2, 4, 8 and so on, each block eliminating the variables that change within it. Larger groups give simpler terms.\n\nA practical Nigerian example: a generator-changeover circuit that should start the generator when mains power fails AND the battery is charged can be expressed as F = M'·C. Written in canonical SOP with an extra variable it might look longer, but the Karnaugh map collapses it to one product term, saving a gate in a locally assembled control board where component cost matters.\n\nRemember the two-level rule: SOP is AND-OR, POS is OR-AND. Exam questions often ask you to convert between them, or to show that two expressions are equivalent using De Morgan's laws.",
+   "workedExample": "Problem: Simplify F(A,B,C) = Σm(1,3,5,7) and give the SOP expression.\n\nStep 1: Write minterms. m1 = A'B'C, m3 = A'BC, m5 = AB'C, m7 = ABC.\n\nStep 2: Notice every term contains C. Factor: F = C(A'B' + A'B + AB' + AB).\n\nStep 3: The bracket covers all four combinations of A and B, so it equals 1.\n\nStep 4: Therefore F = C.\n\nAnswer: F = C. On a Karnaugh map the four 1s form a single block of four, eliminating both A and B. The result needs no gates beyond the input wire C.",
+   "keyTerms": [
+    {
+     "term": "Minterm",
+     "definition": "A product term in which every variable of the function appears exactly once, either complemented or uncomplemented."
+    },
+    {
+     "term": "Sum of products",
+     "definition": "A Boolean expression written as an OR of AND terms, directly implementable as AND gates feeding an OR gate."
+    },
+    {
+     "term": "Karnaugh map",
+     "definition": "A Gray-code grid used to group adjacent 1s visually and read off a minimal SOP expression."
+    },
+    {
+     "term": "De Morgan's laws",
+     "definition": "The identities (AB)' = A' + B' and (A + B)' = A'B', used to push negation through expressions."
+    },
+    {
+     "term": "Canonical form",
+     "definition": "An expression in which every term contains all the variables, either as minterms or maxterms."
+    }
+   ]
   },
   {
    "title": "Number Bases and Data Representation",
-   "notes": "Computers store everything in **binary** (base 2), using bits grouped into bytes. Other bases are convenient shorthand: **octal** (base 8) and **hexadecimal** (base 16, digits 0-9 and A-F). Each hex digit stands for exactly four bits, so 1011 1110 in binary is BE in hex.\n\nTo convert, use place values. Example: 1101 in base 2 = 1x8 + 1x4 + 0x2 + 1x1 = 13 in decimal. To convert decimal 45 to binary, repeatedly divide by 2 and read remainders upward: 45 = 101101.\n\nSigned integers are usually stored in **two's complement**: invert all bits and add 1 to negate. In 8 bits, +5 is 00000101, so -5 is 11111011. Two's complement gives one representation of zero and makes subtraction the same as addition.\n\nOther representations include **sign-and-magnitude** (leftmost bit is the sign) and **one's complement** (negate by inverting bits), both of which have two zeros.\n\n- **ASCII** and **Unicode** encode characters; Unicode covers many African-language characters.\n- **BCD** stores each decimal digit in four bits.\n- Bit patterns are meaningless until the system knows the type: 01000001 can be the number 65 or the letter A."
+   "explanation": "Computers store everything as binary digits, but humans read and write in several **number bases**. The base (radix) tells you how many distinct digits exist and what each position is worth. **Decimal** is base 10, **binary** base 2, **octal** base 8 and **hexadecimal** base 16, using A–F for ten to fifteen. Positional value means the digit d at position i (counting from 0 on the right) is worth d × base^i.\n\nConversion methods you must be able to perform by hand:\n\n- Binary to decimal: multiply each bit by its power of two and add.\n- Decimal to binary: repeated division by 2, reading remainders upwards.\n- Binary to hex: group bits in fours from the right and replace each group with its hex digit.\n- Hex to binary: expand each hex digit into four bits.\n\nHexadecimal is popular because one hex digit maps exactly to four bits, so a 32-bit address becomes eight hex digits rather than thirty-two bits.\n\n**Data representation** concerns how meaning is assigned to bit patterns. Unsigned integers use all bits for magnitude. **Sign-magnitude** uses the leftmost bit as a sign and the rest as magnitude, which gives two representations of zero. **One's complement** inverts all bits for negatives, also giving two zeros. **Two's complement**, the standard in modern machines, negates by inverting all bits and adding 1; it has a single zero and makes subtraction the same hardware operation as addition. In an 8-bit two's complement system the range is -128 to +127.\n\nCharacters are encoded with schemes such as **ASCII** (7-bit, extended to 8) and **Unicode** (with UTF-8 as a common byte encoding). A Nigerian example: the naira sign and Yoruba or Igbo diacritics cannot be represented in basic ASCII, which is why Unicode matters for local software and banking systems.\n\nCommon exam traps: forgetting that the leftmost bit in two's complement has negative weight, and misaligning bit groups when converting to hex.",
+   "workedExample": "Problem: Represent -45 in 8-bit two's complement, and convert binary 1101 0110 to decimal as an unsigned number and as a two's complement number.\n\nStep 1: +45 in binary is 0010 1101.\n\nStep 2: Invert: 1101 0010. Add 1: 1101 0011. So -45 = 1101 0011.\n\nStep 3: Unsigned value of 1101 0110 = 128 + 64 + 16 + 4 + 2 = 214.\n\nStep 4: As two's complement, the leading 1 means negative. Invert: 0010 1001, add 1: 0010 1010 = 42, so the value is -42.\n\nAnswer: -45 = 1101 0011; the pattern 1101 0110 is 214 unsigned or -42 signed.",
+   "keyTerms": [
+    {
+     "term": "Radix",
+     "definition": "The base of a number system, determining the number of distinct digits and the positional weights."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed binary representation in which negation is performed by inverting all bits and adding one, giving a single zero and a range of -2^(n-1) to 2^(n-1)-1."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "Base-16 notation in which each digit corresponds to exactly four binary bits."
+    },
+    {
+     "term": "ASCII",
+     "definition": "A 7-bit character code covering English letters, digits and control characters, often stored in 8 bits."
+    },
+    {
+     "term": "Sign bit",
+     "definition": "The most significant bit of a signed binary number, indicating whether the value is positive or negative."
+    }
+   ]
   },
   {
    "title": "Fixed-Point and Floating-Point Numbers",
-   "notes": "**Fixed-point** representation keeps the binary point in a fixed place. If 8 bits hold 4 integer and 4 fractional bits, then 0011.1000 means 3.5. Fixed-point arithmetic is fast and exact for a chosen range, but the range and precision are fixed in advance, so it suits values of known size, such as sensor readings.\n\n**Floating-point** represents numbers as sign, exponent and fraction, like scientific notation: value = (-1)^sign x 1.fraction x 2^(exponent - bias). This gives a huge range with roughly constant relative precision.\n\nThe **IEEE 754** standard defines common formats:\n\n- Single precision: 32 bits = 1 sign, 8 exponent, 23 fraction.\n- Double precision: 64 bits = 1 sign, 11 exponent, 52 fraction.\n\nA **normalised** number has a leading 1 before the point, which is not stored (the hidden bit). Special cases include zero, infinity and **NaN** (not a number).\n\nFloating-point has limits: 0.1 cannot be stored exactly in binary, so 0.1 + 0.2 is not exactly 0.3, and subtracting nearly equal numbers causes **loss of significance**. Rounding rules such as round-to-nearest-even reduce error."
+   "explanation": "Real numbers need a representation convention. **Fixed-point** notation assumes an implied binary point at a fixed position: in an 8-bit register with 4 fractional bits, the pattern 0110 1000 means 0110.1000 = 6.5. Fixed-point arithmetic is fast and exact for the chosen scale, which is why it is used in embedded controllers, digital signal processors and low-cost devices. Its weakness is limited range: the same format cannot hold both very large and very small values.\n\n**Floating-point** solves the range problem by storing a number as sign × mantissa × 2^exponent, analogous to scientific notation. The **IEEE 754** standard defines the common formats. Single precision uses 32 bits: 1 sign bit, 8 exponent bits with a bias of 127, and 23 fraction bits with an implicit leading 1. Double precision uses 64 bits: 1 sign, 11 exponent bits with bias 1023, and 52 fraction bits. The stored exponent is the true exponent plus the bias, so small negative exponents can be held as unsigned patterns.\n\nTo convert a decimal such as 6.75 to single precision: write it in binary (110.11), normalise to 1.1011 × 2^2, record sign 0, exponent 2 + 127 = 129 = 1000 0001, and fraction 1011 followed by zeros. The result is 0 10000001 10110000000000000000000.\n\nFloating-point has well-known hazards. Many decimal fractions (0.1, for instance) have no exact binary expansion, so rounding error accumulates. Special values exist: zero, **denormalised** numbers near the underflow limit, infinity, and **NaN** (not a number) for undefined results such as 0/0. Comparing two floating-point results for exact equality is therefore bad practice.\n\nAn African context: mobile-money systems and airtime billing must decide between fixed-point (exact kobo arithmetic, no rounding surprises) and floating-point (wide range, faster on some hardware). Many financial systems choose integer fixed-point in kobo precisely to avoid rounding disputes.",
+   "workedExample": "Problem: Encode -12.5 in IEEE 754 single precision.\n\nStep 1: Magnitude 12.5 in binary = 1100.1.\n\nStep 2: Normalise: 1.1001 × 2^3.\n\nStep 3: Sign bit = 1 (negative). Exponent = 3 + 127 = 130 = 1000 0010.\n\nStep 4: Fraction = 1001 followed by 19 zeros.\n\nAnswer: 1 10000010 10010000000000000000000. Check: the implicit 1 plus fraction gives 1.1001, times 2^3 is 12.5, and the sign makes it -12.5.",
+   "keyTerms": [
+    {
+     "term": "Mantissa",
+     "definition": "The significant-digit part of a floating-point number, stored as a fraction with an implicit leading 1 in normalised IEEE 754 form."
+    },
+    {
+     "term": "Exponent bias",
+     "definition": "A constant added to the true exponent before storage so that negative exponents can be held as unsigned fields (127 for single precision)."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "Adjusting a floating-point value so the mantissa lies in a standard range, typically 1.xxx, by shifting and adjusting the exponent."
+    },
+    {
+     "term": "NaN",
+     "definition": "A special floating-point pattern meaning 'not a number', produced by undefined operations such as zero divided by zero."
+    },
+    {
+     "term": "Fixed-point",
+     "definition": "A representation in which the binary point sits at a fixed position, giving exact but limited-range arithmetic."
+    }
+   ]
+  },
+  {
+   "title": "Register Transfer Notation and Physical Design Considerations",
+   "explanation": "**Register transfer notation (RTN)** is a formal shorthand for describing how data moves and is transformed between registers in a digital system. A register is named in capitals (R1, MAR, PC, IR) and its contents are written in parentheses or brackets: (R1) means the contents of R1. The arrow ← denotes transfer, so R2 ← R1 means copy the contents of R1 into R2. Subscripts select bits: R1(0:7) is the low byte. Operations combine transfers with functions: R3 ← R1 + R2, PC ← PC + 1, MAR ← IR(address).\n\nRTN is powerful because a whole datapath can be specified unambiguously in a few lines. The classic fetch cycle becomes: MAR ← PC; memory read; IR ← M(MAR); PC ← PC + 1. Each statement corresponds to a set of control signals that open the right gates and latch the result at the clock edge. This is the bridge between the abstract instruction set and the physical hardware.\n\n**Physical design considerations** are the practical constraints that shape the final circuit. **Propagation delay** limits clock speed: the clock period must exceed the longest path through combinational logic, so designers balance logic depth against frequency. **Fan-out** limits how many gate inputs one output can drive before the signal degrades. **Power dissipation** and heat removal constrain packing density, especially in Nigerian installations where stable cooling and mains power may be unreliable, making low-power design attractive. **Area and cost** trade against performance. **Noise margins and crosstalk** matter as tracks run closer together. **Clock skew** must be controlled so all registers see the clock edge together.\n\nA useful discipline is to separate the **datapath** (registers, ALU, buses that carry data) from the **control unit** (which asserts the signals in the right sequence). This separation makes both easier to design and test, and mirrors the way real processors are built.\n\nExam questions often ask you to write RTN for a sequence such as a memory read or an addition, or to explain why a faster clock is not simply always better.",
+   "workedExample": "Problem: Write RTN for the instruction 'ADD R1, R2' on a simple machine where the instruction has already been fetched into IR, and state the physical constraint on the clock.\n\nStep 1: Decode is assumed done; the operands are in R1 and R2.\n\nStep 2: Transfer and add: R1 ← R1 + R2.\n\nStep 3: Increment the program counter: PC ← PC + 1.\n\nStep 4: The combinational path through the ALU and its input multiplexers must settle before the clock edge that latches R1. So the clock period must be at least the ALU delay plus multiplexer delay plus register setup time plus clock skew.\n\nAnswer: R1 ← R1 + R2; PC ← PC + 1, with clock period ≥ longest combinational path plus setup and skew margins.",
+   "keyTerms": [
+    {
+     "term": "Register transfer notation",
+     "definition": "A symbolic language using register names, parentheses for contents and arrows for transfers to describe data movement in a digital system."
+    },
+    {
+     "term": "Propagation delay",
+     "definition": "The time a signal takes to travel through a gate or path, which sets the minimum clock period."
+    },
+    {
+     "term": "Fan-out",
+     "definition": "The number of gate inputs a single output can drive while keeping signal levels within specification."
+    },
+    {
+     "term": "Datapath",
+     "definition": "The collection of registers, arithmetic units and buses that carry and process data, controlled by the control unit."
+    },
+    {
+     "term": "Clock skew",
+     "definition": "The difference in arrival time of the clock at different registers, which must be kept small for reliable operation."
+    }
+   ]
   },
   {
    "title": "Memory System Organisation and Architecture",
-   "notes": "No single memory is both fast and cheap, so computers use a **memory hierarchy**: registers, then **cache**, then main memory (RAM), then secondary storage such as hard disks and flash. Moving down the hierarchy, capacity and access time increase while cost per bit falls. The aim is to give the processor the speed of small memory at nearly the cost of large memory.\n\n**Cache** holds recently used blocks of main memory. On a hit the data comes quickly; on a miss the block is fetched. Performance depends on **temporal locality** (recently used data is used again) and **spatial locality** (nearby data is used next).\n\nCache organisation:\n\n- **Direct-mapped**: each block goes to exactly one line; simple but prone to conflict misses.\n- **Fully associative**: a block can go anywhere; flexible but needs parallel comparison.\n- **Set-associative**: a compromise, with a few lines per set.\n\nAddresses are split into tag, set index and block offset. **Write policies** are write-through (write to cache and memory) or write-back (write later on eviction).\n\n**Virtual memory** gives each program a large address space, using page tables and a **TLB** to translate addresses. A Nigerian example: a university server with limited RAM relies on cache and virtual memory so many students can use it at once."
+   "explanation": "No single memory technology is both fast and cheap, so real systems use a **memory hierarchy**. At the top sit **registers**, then **cache** (levels L1, L2, L3), then **main memory** (DRAM), then secondary storage such as solid-state drives and magnetic disks, and finally offline or archival storage. Moving down the hierarchy, capacity and cost per bit improve while access time worsens. The hierarchy works because programs exhibit **locality of reference**: **temporal locality** (a recently used item is likely to be used again soon) and **spatial locality** (items near a used address are likely to be used soon).\n\n**Cache memory** exploits locality. Main memory is divided into **blocks**; a cache line holds a copy of a block plus a tag and valid bit. On a miss, the block is fetched. Mapping schemes differ: **direct mapping** gives each block exactly one cache line; **fully associative** allows any block in any line; **set-associative** groups lines into sets and allows a block anywhere within one set. Replacement policies (LRU, FIFO, random) decide which line to evict. **Write-through** updates main memory on every write; **write-back** delays the update until eviction, using a dirty bit.\n\n**Main memory organisation** covers address decoding, word and byte addressing, and interleaving. **DRAM** stores each bit as charge on a capacitor and needs periodic refresh; **SRAM**, used in cache, holds bits in flip-flops and is faster but larger and costlier. Memory chips are arranged in banks, and addresses are split into row and column parts.\n\n**Memory architecture** also includes the address space seen by the programmer, memory-mapped I/O, and protection. A Nigerian example: a university computer laboratory buying 8 GB machines benefits more from an SSD upgrade than from extra RAM if the workload is dominated by disk reads, because the hierarchy rewards fixing the slowest frequently used level first.\n\nTypical exam calculations involve average memory access time: AMAT = hit time + miss rate × miss penalty.",
+   "workedExample": "Problem: A cache has a hit time of 2 ns, a miss rate of 5 percent, and a miss penalty of 40 ns. Find the average memory access time, and the new AMAT if the miss rate falls to 2 percent.\n\nStep 1: Apply AMAT = hit time + miss rate × miss penalty.\n\nStep 2: AMAT = 2 + 0.05 × 40 = 2 + 2 = 4 ns.\n\nStep 3: With a 2 percent miss rate: AMAT = 2 + 0.02 × 40 = 2 + 0.8 = 2.8 ns.\n\nAnswer: 4 ns originally, improving to 2.8 ns. The example shows that halving the miss rate cuts the miss component by more than half relative to total time, which is why cache design focuses on miss rate.",
+   "keyTerms": [
+    {
+     "term": "Memory hierarchy",
+     "definition": "The layered arrangement of storage from fast, small, expensive registers down to slow, large, cheap secondary storage."
+    },
+    {
+     "term": "Locality of reference",
+     "definition": "The tendency of programs to reuse recently accessed items (temporal) and nearby addresses (spatial)."
+    },
+    {
+     "term": "Cache line",
+     "definition": "The unit of data transferred between main memory and cache, consisting of a block plus tag and status bits."
+    },
+    {
+     "term": "Set-associative mapping",
+     "definition": "A cache organisation in which each block maps to one set but may occupy any line within that set."
+    },
+    {
+     "term": "Miss penalty",
+     "definition": "The extra time required to fetch a block from a lower memory level when a cache miss occurs."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which expression is the canonical sum-of-products form of the XOR function of inputs A and B?",
+   "q": "Which gate type is universal, meaning any Boolean function can be built from it alone?",
    "options": [
-    "A + B",
-    "A'B + AB'",
-    "AB + A'B'",
-    "(A + B)'"
+    "AND",
+    "XOR",
+    "NAND",
+    "Buffer"
+   ],
+   "answer": 2,
+   "why": "NAND (like NOR) can implement NOT, AND and OR, so every function is constructible from it; XOR, AND and buffers cannot do this alone."
+  },
+  {
+   "q": "A circuit's output depends only on its present inputs. The circuit is:",
+   "options": [
+    "Sequential",
+    "Clocked",
+    "Asynchronous",
+    "Combinational"
+   ],
+   "answer": 3,
+   "why": "Combinational circuits have no stored state, so outputs follow inputs directly; sequential circuits feed outputs back and hold state."
+  },
+  {
+   "q": "The 8-bit two's complement representation of -20 is:",
+   "options": [
+    "1110 1100",
+    "1001 0100",
+    "1110 1011",
+    "0001 0100"
+   ],
+   "answer": 0,
+   "why": "+20 is 0001 0100; inverting gives 1110 1011 and adding 1 gives 1110 1100. The last option is the inverted form before adding 1."
+  },
+  {
+   "q": "In IEEE 754 single precision, how many bits are used for the exponent field?",
+   "options": [
+    "7",
+    "11",
+    "23",
+    "8"
+   ],
+   "answer": 3,
+   "why": "Single precision uses 1 sign bit, 8 exponent bits and 23 fraction bits; 11 belongs to double precision and 23 to the fraction."
+  },
+  {
+   "q": "The statement R2 ← R1 + R3 in register transfer notation means:",
+   "options": [
+    "R1 and R3 are copied into R2 without change",
+    "The sum of R1 and R3 is placed in R2",
+    "R2 is added to R1 and stored in R3",
+    "R1 is replaced by R2 plus R3"
    ],
    "answer": 1,
-   "why": "XOR is 1 only when exactly one input is 1, which corresponds to the minterms A'B and AB'. The other expressions give XNOR, OR and NOR behaviour."
+   "why": "The arrow points to the destination, so the computed sum goes into R2 while R1 and R3 keep their values."
   },
   {
-   "q": "In register transfer notation, what does the statement 'If (K = 1) then R2 <- R1' mean?",
+   "q": "Why must a designer keep the clock period above a minimum value?",
    "options": [
-    "R1 is copied into R2 only when control signal K is 1",
-    "R1 and R2 are swapped whenever K changes",
-    "R2 is added to R1 when K is 1",
-    "K is loaded from R1 into R2"
+    "To reduce the number of registers needed",
+    "To increase the fan-out of each gate",
+    "Because the combinational logic must settle before the next clock edge",
+    "Because cache memory requires slower clocks"
+   ],
+   "answer": 2,
+   "why": "Signals need time to propagate through gates and meet setup requirements; a shorter period would latch wrong values. Fan-out and register count are separate concerns."
+  },
+  {
+   "q": "A program repeatedly sums the elements of an array in order. Which property does this best illustrate?",
+   "options": [
+    "Spatial locality",
+    "Fully associative mapping",
+    "Temporal locality only",
+    "Write-back policy"
    ],
    "answer": 0,
-   "why": "The arrow denotes a transfer of the contents of the source register into the destination, and the condition gates when it happens. No arithmetic, loading of K, or swapping is expressed."
-  },
-  {
-   "q": "What is the decimal value of the binary number 1101?",
-   "options": [
-    "11",
-    "13",
-    "9",
-    "14"
-   ],
-   "answer": 1,
-   "why": "Using place values, 1101 = 8 + 4 + 0 + 1 = 13. The other values correspond to different bit patterns."
-  },
-  {
-   "q": "How many fraction bits does IEEE 754 double precision use?",
-   "options": [
-    "52",
-    "11",
-    "64",
-    "23"
-   ],
-   "answer": 0,
-   "why": "Double precision is 64 bits: 1 sign, 11 exponent and 52 fraction bits. Twenty-three is the single-precision fraction width and 11 is the double-precision exponent width."
-  },
-  {
-   "q": "Why can the sum 0.1 + 0.2 fail to equal exactly 0.3 in floating-point arithmetic?",
-   "options": [
-    "Because 0.1 and 0.2 have no exact finite binary representation, so rounding error accumulates",
-    "Because floating-point hardware cannot add numbers below 1",
-    "Because the exponent field overflows when adding decimals",
-    "Because the sign bit is ignored during addition"
-   ],
-   "answer": 0,
-   "why": "Fractions such as 0.1 are repeating in base 2 and must be rounded when stored, so the sum carries small errors. The hardware can add such values, and no exponent overflow or sign-bit loss is involved."
-  },
-  {
-   "q": "A cache in which each main-memory block can be placed in only one specific cache line is called:",
-   "options": [
-    "Direct-mapped",
-    "Set-associative",
-    "Fully associative",
-    "Virtual"
-   ],
-   "answer": 0,
-   "why": "Direct mapping fixes one line per block, which is simple but causes conflict misses. Fully associative and set-associative caches allow a block more than one possible location."
+   "why": "Consecutive array elements sit at nearby addresses, so fetching one block brings in neighbours — spatial locality. Temporal locality concerns reuse of the same item, not neighbours."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between combinational and sequential logic, giving one example of each.",
+   "modelAnswer": "Combinational logic produces outputs that depend only on the current inputs, with no memory of past values; a multiplexer or full adder is an example. Sequential logic feeds outputs back or uses clocked storage elements such as flip-flops, so its output depends on present inputs and stored state; a counter or shift register is an example.",
+   "why": "A marker looks for the presence/absence of stored state as the defining distinction, plus a correct example of each and mention of feedback or clocking."
+  },
+  {
+   "q": "Why is two's complement preferred over sign-magnitude for representing signed integers?",
+   "modelAnswer": "Two's complement has a single representation of zero, whereas sign-magnitude has both +0 and -0. It also lets subtraction be performed by adding the two's complement of the subtrahend, so one adder circuit serves both addition and subtraction, and the representable range is asymmetric but contiguous from -2^(n-1) to 2^(n-1)-1.",
+   "why": "The marker wants the single-zero argument and the hardware simplification (subtraction as addition), not just a definition of the format."
+  },
+  {
+   "q": "State the principle of locality and explain how cache memory exploits it.",
+   "modelAnswer": "Locality of reference is the tendency of programs to reuse recently accessed data (temporal locality) and to access addresses near ones already used (spatial locality). Cache memory keeps recently fetched blocks close to the processor; a hit serves the request quickly, while a miss fetches the whole block, bringing neighbouring words that spatial locality predicts will be needed.",
+   "why": "Both types of locality must be named and linked to cache behaviour — hits and block fetching — rather than merely defining cache."
+  }
+ ],
+ "examTips": [
+  "Practise conversions until they are automatic: decimal-binary-hex, two's complement negation, and decimal to IEEE 754 single precision. These are quick marks that many students lose through careless bit alignment.",
+  "For logic questions, always show the truth table first, then the Boolean expression, then the simplification, then the gate diagram. Markers award method marks at each stage even if the final expression is wrong.",
+  "Memorise the key formulas exactly: AMAT = hit time + miss rate × miss penalty, the two's complement range -2^(n-1) to 2^(n-1)-1, and the IEEE 754 field widths (1/8/23 and 1/11/52).",
+  "When writing RTN, state the destination on the left of the arrow and remember that the source registers are unchanged unless they are also the destination; sequence statements in the order the hardware performs them.",
+  "For physical design or memory architecture essays, structure the answer around named trade-offs — speed versus cost, propagation delay versus clock rate, hit rate versus hit time — and support each with a brief example."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

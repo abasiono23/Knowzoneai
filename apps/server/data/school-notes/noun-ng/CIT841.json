@@ -2,99 +2,275 @@
  "code": "CIT841",
  "school": "noun-ng",
  "title": "Advanced Information Storage and Retrieval",
- "summary": "This course examines how digital information is organised, stored, indexed and retrieved at scale, bridging classical information retrieval models with modern storage architectures. It matters because search quality and storage efficiency underpin every digital library, database and web service, and African institutions increasingly need professionals who can design and evaluate such systems.",
- "keyTopics": [
+ "summary": "This course examines how information is represented, stored, organised and retrieved in large computer-based systems, moving from the physical and logical layers of storage media up to indexing, query processing and evaluation. It matters because every modern application — from a university library catalogue to a mobile money transaction log — depends on being able to find the right record quickly and reliably, and because retrieval quality can be measured, designed and improved.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Foundations of Information Storage and Retrieval",
-   "notes": "**Information retrieval (IR)** is the process of finding material of an unstructured nature (usually text) that satisfies an information need from within large collections. **Information storage** concerns how documents, metadata and indexes are physically and logically organised so retrieval can be efficient.\n\nKey distinctions:\n- **Data retrieval** answers precise queries over structured records (e.g. a bank's customer table) and returns exact matches.\n- **Information retrieval** handles fuzzy, ranked answers over unstructured text; a query rarely has one perfect answer.\n\nThe classic IR pipeline: documents are collected, **parsed** and normalised, **indexed**, then queried; results are **ranked** by estimated relevance and presented to the user, who may **reformulate** the query.\n\nCore concepts include the **document**, the **query**, the **collection (corpus)**, and **relevance** — judged by the user, not inherent in the document. Evaluation uses **precision** (fraction of retrieved items that are relevant) and **recall** (fraction of relevant items that are retrieved).\n\nExample: a Nigerian university library's digital repository stores theses as documents and lets a student search by topic; the system returns a ranked list rather than one exact record, which is information retrieval rather than data retrieval."
+   "title": "Foundations: Data, Information and the Retrieval Problem",
+   "explanation": "**Data** are raw symbols; **information** is data given meaning by context; **knowledge** is information integrated into a body of understanding. An **information storage and retrieval (ISR) system** is the combination of storage structures, indexing mechanisms and search procedures that lets a user find items relevant to a need without scanning everything. The defining feature of an ISR system is that it does not answer questions directly — it returns *references* to items (documents, records, images) that are likely to be relevant.\n\nThe classic model has four components. The **document representation** turns each item into a form the machine can compare (terms, tokens, vectors). The **query representation** does the same for the user's need. The **matching function** scores similarity between query and documents. The **evaluation layer** measures whether the returned list was any good. A failure anywhere in this chain — a bad tokeniser, a missing index, an unmeasured ranking — shows up as a user who cannot find what exists.\n\nTwo broad traditions coexist. **Structured retrieval** (database-style) assumes well-defined fields and exact or range conditions, and answers with certainty. **Unstructured or text retrieval** assumes free text, tolerates imprecision, and answers with a ranked list. Modern systems are hybrids: a library catalogue with a free-text search box, or a bank's transaction store with a fuzzy merchant-name search.\n\n**Example:** a Nigerian university library holds 40,000 theses. Storing scanned PDFs on disk is storage; building an inverted index over titles, authors, abstracts and supervisors, then ranking by relevance to a query like \"groundwater mapping Sokoto\", is retrieval. Without the index, every query is a full scan of 40,000 files.\n\nKey distinctions to hold: storage concerns *durability and access cost*; retrieval concerns *selectivity and ranking quality*. A system can store perfectly and retrieve badly, which is why evaluation is a first-class topic, not an afterthought.",
+   "keyTerms": [
+    {
+     "term": "Information retrieval",
+     "definition": "The process of locating items in a collection that are relevant to a user's expressed information need."
+    },
+    {
+     "term": "Document representation",
+     "definition": "The internal form (terms, tokens, vectors) into which a stored item is converted so it can be matched against queries."
+    },
+    {
+     "term": "Ranked retrieval",
+     "definition": "Returning results ordered by estimated relevance rather than as an unordered set."
+    },
+    {
+     "term": "Structured retrieval",
+     "definition": "Retrieval over well-defined fields using exact, range or Boolean conditions, as in a database query."
+    }
+   ]
   },
   {
-   "title": "Text Processing and Indexing",
-   "notes": "Before indexing, text must be normalised. Standard steps:\n- **Tokenisation**: splitting text into words or terms.\n- **Case folding**: converting to lower case so 'Lagos' and 'lagos' match.\n- **Stop-word removal**: dropping very frequent words like 'the' and 'of' that carry little meaning.\n- **Stemming or lemmatisation**: reducing words to a common root, e.g. 'retrieval', 'retrieve', 'retrieved' become one term.\n\nThe central data structure is the **inverted index**: for each term, a **posting list** of the documents (and often positions) in which it occurs. This makes query processing fast because the system looks up terms directly instead of scanning every document.\n\nA **positional index** stores term positions, enabling **phrase queries** such as \"information storage\". Index construction typically uses an in-memory buffer with sorting and merging to disk, and **compression** (e.g. gap encoding of document IDs) keeps the index small.\n\nExample: indexing 10,000 project reports in a department; the term 'cassava' maps to a posting list of report IDs, so a query for 'cassava processing' is answered by intersecting posting lists rather than reading all 10,000 files."
+   "title": "Storage Hierarchy, Media and File Organisation",
+   "explanation": "Storage is organised as a **hierarchy** traded off along three axes: capacity, access latency and cost per byte. From top to bottom: CPU registers and cache (nanoseconds), main memory (tens to hundreds of nanoseconds), solid-state storage (microseconds), magnetic disk (milliseconds, because of seek and rotational delay), and tertiary or archival storage such as tape and optical media (seconds, but cheapest per terabyte). Data migrates down the hierarchy as it cools and up as it is needed.\n\n**Magnetic disk** performance is dominated by mechanics: total access time = seek time + rotational latency + transfer time. A 7,200 rpm disk completes one rotation in about 8.3 ms, so average rotational latency is roughly half that, about 4.2 ms — far larger than any electronic delay. This is why **block-oriented access** matters: reading one 4 KB block costs almost the same as reading one byte, so systems read in blocks and place related records in the same block.\n\n**File organisation** decides how records are laid out. **Heap (unordered)** files append records cheaply but need a full scan to search. **Sequential (sorted)** files support fast search on the sort key and fast range scans, but insertion requires shifting or overflow areas. **Hash** files compute a bucket address from the key, giving near-constant equality search but no range support. **B-tree and B+-tree** indexes give logarithmic search plus ordered traversal, which is why they dominate database storage engines.\n\n**Example:** a Nigerian bank's core banking platform keeps the hot transaction table on SSD, moves month-old records to disk, and archives year-old statements to tape. A teller querying today's balance hits SSD; an auditor reconstructing a two-year-old statement triggers a tape restore — slow but rare, and far cheaper than keeping everything on SSD.\n\nRemember: **buffering** and **caching** in main memory hide latency, and the buffer manager's replacement policy (LRU and variants) is itself a retrieval-performance decision.",
+   "workedExample": "A disk spins at 7,200 rpm, has an average seek time of 9 ms and transfers at 100 MB/s. Estimate the time to read a 4 KB block, and compare reading 1,000 scattered blocks with reading 1,000 contiguous blocks.\n\nStep 1: Rotation period = 60 / 7,200 s = 8.33 ms; average rotational latency = 8.33 / 2 ≈ 4.17 ms.\nStep 2: Transfer time for 4 KB at 100 MB/s = 4096 / 100,000,000 s ≈ 0.041 ms.\nStep 3: One random block ≈ 9 + 4.17 + 0.04 ≈ 13.2 ms.\nStep 4: 1,000 scattered blocks ≈ 1,000 × 13.2 ms ≈ 13.2 s.\nStep 5: Contiguous blocks need one seek and one rotation, then 4 MB of transfer ≈ 40 ms, so ≈ 9 + 4.17 + 40 ≈ 53 ms.\n\nAnswer: about 13.2 s scattered versus about 0.05 s contiguous — roughly 250 times faster, which is the quantitative case for clustering related records.",
+   "keyTerms": [
+    {
+     "term": "Access latency",
+     "definition": "The delay between requesting data and the first byte being delivered, dominated on disk by seek and rotation."
+    },
+    {
+     "term": "Block-oriented access",
+     "definition": "Reading and writing fixed-size blocks so that one mechanical operation serves many records."
+    },
+    {
+     "term": "Heap file",
+     "definition": "An unordered file in which new records are appended, requiring a full scan for search."
+    },
+    {
+     "term": "B+-tree",
+     "definition": "A balanced, high-fanout index structure supporting logarithmic search and ordered range traversal."
+    },
+    {
+     "term": "Buffer manager",
+     "definition": "The component that caches disk blocks in main memory and decides which to evict."
+    }
+   ]
   },
   {
-   "title": "Retrieval Models and Ranking",
-   "notes": "Retrieval models define how relevance is estimated. Major families:\n\n- **Boolean model**: documents match if they satisfy logical conditions (AND, OR, NOT). Simple and exact, but no ranking.\n- **Vector space model**: documents and queries become term-weight vectors; similarity is measured by **cosine similarity**. **TF-IDF** weights a term by its frequency in a document (**term frequency**) and its rarity in the collection (**inverse document frequency**), so distinctive terms count more.\n- **Probabilistic models**, including **BM25**, rank by the probability that a document is relevant, combining term frequency, document length and collection statistics. BM25 is a strong, widely used baseline.\n- **Language models** rank documents by how likely they are to generate the query.\n\nRanking matters because users read the top results first. Evaluation uses **precision at k**, **mean average precision (MAP)** and **recall**, computed against a judged **test collection**.\n\nExample: a search for 'flood prediction' over Nigerian research papers should rank papers that use the phrase frequently and distinctively above long documents that mention it once; TF-IDF or BM25 achieves this while a Boolean match alone would not order the results."
+   "title": "Indexing and Index Structures",
+   "explanation": "An **index** is an auxiliary structure that maps a search key to the location of records, trading extra storage and update cost for faster search. The core measures are: search cost, insertion cost, deletion cost and space overhead. No single structure wins on all four, so the choice follows the workload.\n\n**Primary (clustered) indexes** are built on the file's sort key and determine the physical order of records; there can be only one per file. **Secondary indexes** are built on other attributes and point into the file; there can be many. A **dense index** has an entry for every search-key value; a **sparse index** has one entry per block and relies on the file being sorted. Sparse indexes are smaller and cheaper to maintain but require sequential order.\n\n**B+-trees** keep all data pointers in leaves, linked left to right, with internal nodes holding only separator keys. This makes range queries a leaf scan after one descent. **Hashing** (static or extendible) maps a key to a bucket, giving O(1) equality lookup but destroying order. **Inverted indexes** are the workhorse of text retrieval: for each term, a **posting list** of document identifiers (often with term frequency and positions) is stored. Query processing then becomes list intersection (AND), union (OR) or difference (NOT).\n\n**Example:** a Nigerian e-commerce platform indexes products by category (clustered), price (secondary B+-tree for range filters) and description (inverted index for keyword search). A query \"wireless earbuds under 20000 naira\" uses the inverted index for the terms, the B+-tree for the price range, and intersects the results.\n\nWatch the maintenance cost: every insert into a clustered file may force block splits and index updates, so write-heavy tables often prefer hash or heap organisation with secondary indexes.",
+   "workedExample": "A table has 1,000,000 records of 200 bytes each, stored in 4 KB blocks, with a 10-byte search key. Compare a dense secondary index with a sparse primary index on the number of index entries.\n\nStep 1: Records per block = floor(4096 / 200) = 20. Blocks needed = 1,000,000 / 20 = 50,000.\nStep 2: Dense index on the key: one entry per record = 1,000,000 entries.\nStep 3: Sparse index on the sort key: one entry per block = 50,000 entries.\nStep 4: Ratio = 1,000,000 / 50,000 = 20, so the sparse index is 20 times smaller.\n\nAnswer: the sparse primary index needs 50,000 entries against 1,000,000 for the dense secondary index, but it only works because the file is physically sorted on that key and it cannot answer queries on any other attribute.",
+   "keyTerms": [
+    {
+     "term": "Clustered index",
+     "definition": "An index whose search key also determines the physical ordering of the records, so only one can exist per file."
+    },
+    {
+     "term": "Posting list",
+     "definition": "The list of document identifiers (and often frequencies or positions) stored for a term in an inverted index."
+    },
+    {
+     "term": "Sparse index",
+     "definition": "An index with one entry per data block rather than per record, usable only on sorted files."
+    },
+    {
+     "term": "Inverted index",
+     "definition": "A term-to-documents mapping that supports fast keyword lookup and Boolean combination."
+    },
+    {
+     "term": "Fanout",
+     "definition": "The number of child pointers per index node, which determines tree height and hence search cost."
+    }
+   ]
   },
   {
-   "title": "Storage Architectures and File Organisation",
-   "notes": "Storage systems must balance capacity, speed, cost and reliability. The **memory hierarchy** runs from CPU cache and main memory (fast, small, volatile) to magnetic disks and tape (slow, large, persistent). Retrieval performance is dominated by **disk I/O**, so designs minimise the number of disk accesses.\n\nKey concepts:\n- **Blocks and pages**: data is transferred in fixed-size units; a **buffer pool** caches pages in memory.\n- **Heap files** store records unordered (fast inserts, slow searches); **sorted files** and **hash files** support faster lookup on a key.\n- **B-trees and B+-trees** are balanced index structures that keep lookups, inserts and deletes efficient (logarithmic) even for large files.\n- **RAID** combines disks for redundancy and speed; **mirroring** duplicates data, **striping** spreads it across disks.\n- **Distributed storage** and cloud object stores spread data across nodes, trading consistency for availability.\n\nExample: a Nigerian bank storing millions of transaction records would use a B+-tree index on account number so a balance enquiry reads a few pages rather than scanning the whole file, and RAID mirroring so a single disk failure does not lose data."
+   "title": "Text Processing, Models and Ranking",
+   "explanation": "Before text can be indexed it must be processed. **Tokenisation** splits text into terms; **normalisation** lower-cases and strips punctuation; **stop-word removal** drops very frequent, low-information words; **stemming** (e.g. Porter) or **lemmatisation** reduces inflections to a common root; **phrase and position information** is retained when proximity matters. Each choice changes recall and precision.\n\nRanking models assign a score to each document for a query. The **Boolean model** gives exact match, no ranking. The **vector space model** represents documents and queries as term vectors and scores by **cosine similarity**: cos(theta) = (d . q) / (|d| |q|). Weighting uses **tf-idf**: term frequency tf(t,d) rewards repeated terms, and inverse document frequency idf(t) = log(N / df(t)) penalises terms found everywhere, so the weight is tf × idf. **BM25** refines this with saturation of term frequency and document-length normalisation, and remains a strong baseline. **Probabilistic and language models** estimate the probability that a document generated the query.\n\n**Relevance feedback** lets a user mark results relevant and the system reformulates the query (Rocchio-style), moving the query vector toward relevant documents. **Query expansion** adds synonyms or related terms.\n\n**Example:** a Nigerian legal database is queried with \"land tenure customary\". After stop-word removal and stemming, the terms become land, tenur, customari. A short judgment mentioning all three outranks a long textbook mentioning \"land\" fifty times, because idf down-weights the common term and length normalisation penalises the long document.\n\nKey insight: the model is a *ranking hypothesis*; evaluation decides whether it is any good on a given collection.",
+   "workedExample": "A collection has N = 1,000 documents. Term \"land\" appears in 200 documents, term \"customary\" in 10. A document d has tf(land) = 5 and tf(customary) = 2, with no length normalisation. Compute the tf-idf weight vector and its magnitude.\n\nStep 1: idf(land) = log(1000 / 200) = log 5 ≈ 1.609.\nStep 2: idf(customary) = log(1000 / 10) = log 100 = 2.0.\nStep 3: weight(land) = 5 × 1.609 ≈ 8.05; weight(customary) = 2 × 2.0 = 4.0.\nStep 4: magnitude |d| = sqrt(8.05² + 4.0²) = sqrt(64.8 + 16.0) = sqrt(80.8) ≈ 8.99.\nStep 5: normalised vector ≈ (0.895, 0.445).\n\nAnswer: the document is weighted far more by \"land\" in raw tf-idf, but after normalisation the rarer term still carries a substantial share, which is why idf protects distinctive terms.",
+   "keyTerms": [
+    {
+     "term": "Tokenisation",
+     "definition": "Splitting a stream of text into indexable units such as words or numbers."
+    },
+    {
+     "term": "tf-idf",
+     "definition": "A weighting scheme multiplying term frequency by inverse document frequency to reward distinctive terms."
+    },
+    {
+     "term": "Cosine similarity",
+     "definition": "The cosine of the angle between two vectors, measuring orientation rather than magnitude."
+    },
+    {
+     "term": "Stop word",
+     "definition": "A very frequent word with little discriminating power that is often removed before indexing."
+    },
+    {
+     "term": "BM25",
+     "definition": "A probabilistic ranking function with term-frequency saturation and document-length normalisation."
+    }
+   ]
   },
   {
-   "title": "Web Search, Digital Libraries and Evaluation",
-   "notes": "Large-scale retrieval differs from single-collection search. **Web search** must **crawl** pages, build a massive index, and rank by signals beyond term matching, notably **link analysis** such as PageRank, which treats a link as a vote and gives more weight to links from important pages. **Anchor text** and click behaviour are also used.\n\n**Digital libraries** organise curated collections with metadata standards (e.g. **Dublin Core**), persistent identifiers and controlled vocabularies, supporting search and long-term preservation.\n\nEvaluation is central. A **test collection** consists of documents, queries and **relevance judgements**. Standard measures:\n- **Precision** = relevant retrieved / retrieved.\n- **Recall** = relevant retrieved / all relevant.\n- **F-measure** = harmonic mean of precision and recall.\n- **MAP** averages precision across recall levels for multiple queries.\n\n**Cranfield-style** evaluation compares systems on the same queries and judgements. Challenges include **relevance judgement** cost, **query ambiguity** and **user-centred** evaluation through studies of real users.\n\nExample: a Nigerian digital library of historical newspapers could be evaluated by having experts judge which articles answer sample queries, then comparing precision and recall of two search configurations."
+   "title": "Query Processing, Evaluation and Relevance",
+   "explanation": "**Query processing** turns a user's expression into an execution plan over the index. For Boolean queries, posting lists are merged: AND takes the intersection (start with the shortest list), OR the union, NOT the difference. For ranked queries, scores are accumulated across posting lists, often with **top-k** pruning so the system need not score every document.\n\nEvaluation is what separates engineering from guesswork. The **relevance judgments** define, for each query, which documents are truly relevant. From these we build the **confusion matrix** of retrieved versus relevant: **precision** = relevant retrieved / retrieved; **recall** = relevant retrieved / all relevant. **F-measure** is the harmonic mean: F = 2PR / (P + R). **Accuracy** is misleading when relevant items are rare, which is the normal case.\n\nRanked evaluation uses **precision at k**, **average precision** (mean of precision at each relevant hit), **mean average precision (MAP)** across queries, and **normalised discounted cumulative gain (nDCG)** when relevance has grades. A **precision-recall curve** shows the trade-off; raising recall by returning more documents usually lowers precision.\n\nThe **Cranfield paradigm** — fixed collection, fixed queries, fixed judgments, comparable measures — is the standard experimental method. Its weakness is that judgments are incomplete and human relevance is variable.\n\n**Example:** a Nigerian health-information portal is tested with 50 queries. For one query there are 20 relevant documents; the system returns 30, of which 12 are relevant. Precision = 12/30 = 0.40; recall = 12/20 = 0.60; F = 2(0.40)(0.60)/(1.00) = 0.48. Reporting only precision would hide that 8 relevant documents were missed.",
+   "workedExample": "A query has 25 relevant documents in the collection. The system returns a ranked list of 10, of which the relevant ones appear at ranks 1, 3, 4, 8 and 10. Compute precision at 10, recall at 10, and average precision.\n\nStep 1: Relevant retrieved in top 10 = 5. Precision@10 = 5/10 = 0.50.\nStep 2: Recall@10 = 5/25 = 0.20.\nStep 3: Precision at each relevant rank: rank 1 → 1/1 = 1.00; rank 3 → 2/3 ≈ 0.667; rank 4 → 3/4 = 0.75; rank 8 → 4/8 = 0.50; rank 10 → 5/10 = 0.50.\nStep 4: Average precision = (1.00 + 0.667 + 0.75 + 0.50 + 0.50) / 5 = 3.417 / 5 ≈ 0.683.\n\nAnswer: precision@10 = 0.50, recall@10 = 0.20, average precision ≈ 0.68 — the ranking is good early but recall is limited because only ten results were returned.",
+   "keyTerms": [
+    {
+     "term": "Precision",
+     "definition": "The fraction of retrieved documents that are relevant."
+    },
+    {
+     "term": "Recall",
+     "definition": "The fraction of all relevant documents that were retrieved."
+    },
+    {
+     "term": "Mean average precision",
+     "definition": "The average of average precision values across a set of queries, a standard single-number ranked-retrieval measure."
+    },
+    {
+     "term": "nDCG",
+     "definition": "A graded-relevance measure that discounts gains by position in the ranked list and normalises by the ideal ranking."
+    },
+    {
+     "term": "Relevance judgment",
+     "definition": "A human assessor's decision on whether a document is relevant to a given query, used as evaluation ground truth."
+    }
+   ]
+  },
+  {
+   "title": "Distributed Storage, Big Data and Modern Retrieval Systems",
+   "explanation": "When a collection outgrows one machine, storage and retrieval are **distributed**. A **distributed file system** splits files into blocks, replicates them across nodes for fault tolerance, and keeps a namespace server mapping blocks to locations. **Replication** (typically three copies) buys availability and read parallelism at the cost of storage; **erasure coding** achieves similar durability with less overhead but more reconstruction work.\n\nThe **CAP theorem** states that a distributed store cannot simultaneously guarantee consistency, availability and partition tolerance; under a network partition one must be sacrificed. Practical systems choose **strong consistency** (bank ledgers) or **eventual consistency** (social feeds, search indexes refreshed periodically).\n\n**Sharding (partitioning)** spreads records across nodes by a key range or hash, enabling horizontal scale; the danger is **hot spots** when one shard receives disproportionate traffic. **MapReduce-style processing** moves computation to the data: a map phase emits key-value pairs, a shuffle groups by key, and a reduce phase aggregates — the same pattern that builds inverted indexes at scale.\n\nModern retrieval stacks combine a fast **inverted index** for keyword matching with **vector embeddings** and approximate nearest-neighbour search for semantic matching, then **rerank** the merged candidates. **Caching** of popular queries and **replication** of index shards keep latency low.\n\n**Example:** a Nigerian mobile-money platform writes millions of transactions daily. Records are sharded by customer identifier so a customer's history sits on one shard, replicated three times across two data centres, while a separate analytics cluster builds daily indexes for fraud-search queries — accepting hours-old data in exchange for not slowing the live ledger.",
+   "workedExample": "A 900 GB collection is stored with 4-way replication across a cluster, and each node has 2 TB usable. How many nodes are needed for the replicas alone, and what changes with erasure coding at a 1.5× overhead?\n\nStep 1: With 4-way replication, raw storage required = 900 GB × 4 = 3,600 GB.\nStep 2: Nodes = 3,600 / 2,000 = 1.8, so 2 nodes at minimum (leaving little headroom for rebuilds).\nStep 3: With erasure coding at 1.5× overhead, raw = 900 × 1.5 = 1,350 GB.\nStep 4: Nodes = 1,350 / 2,000 = 0.675, so 1 node suffices on capacity.\n\nAnswer: replication needs 2 nodes against 1 for erasure coding, but the replicated layout survives a node loss without reconstruction and serves four parallel reads, which is why hot search indexes usually stay replicated.",
+   "keyTerms": [
+    {
+     "term": "Sharding",
+     "definition": "Partitioning a dataset across nodes by key range or hash so that each node holds a subset."
+    },
+    {
+     "term": "CAP theorem",
+     "definition": "The principle that a distributed system cannot guarantee consistency, availability and partition tolerance all at once during a network partition."
+    },
+    {
+     "term": "Replication factor",
+     "definition": "The number of copies of each data block or record kept in a distributed store."
+    },
+    {
+     "term": "MapReduce",
+     "definition": "A processing pattern with a map phase emitting key-value pairs and a reduce phase aggregating by key."
+    },
+    {
+     "term": "Eventual consistency",
+     "definition": "A guarantee that replicas will converge to the same value given no new updates, rather than agreeing immediately."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best distinguishes information retrieval from data retrieval?",
+   "q": "Which statement best distinguishes storage from retrieval in an information system?",
    "options": [
-    "Data retrieval always uses an inverted index, while information retrieval never uses an index",
-    "Information retrieval handles unstructured text and returns ranked results, while data retrieval answers precise queries over structured records",
-    "Information retrieval returns exact matches over structured records, while data retrieval ranks unstructured text",
-    "Information retrieval requires no relevance judgements, while data retrieval depends on user relevance"
-   ],
-   "answer": 1,
-   "why": "Information retrieval deals with fuzzy, ranked answers over unstructured text, whereas data retrieval returns exact matches from structured records."
-  },
-  {
-   "q": "In an inverted index, what does a posting list contain for a given term?",
-   "options": [
-    "The positions of the term in a single document only",
-    "The total number of terms in the collection",
-    "The stop words removed during preprocessing",
-    "The documents (and often positions) in which the term occurs"
-   ],
-   "answer": 3,
-   "why": "A posting list records the documents, and often term positions, where a term appears, enabling fast query processing."
-  },
-  {
-   "q": "Why does TF-IDF give a high weight to a term that occurs often in one document but rarely in the collection?",
-   "options": [
-    "Because document length is ignored entirely",
-    "Because rare terms are always stop words",
-    "Because high term frequency and high inverse document frequency both increase the weight",
-    "Because cosine similarity requires all weights to be equal"
+    "Storage is always faster than retrieval because it avoids the network",
+    "Storage applies only to text, while retrieval applies only to numeric records",
+    "Storage concerns durability and access cost, while retrieval concerns selectivity and ranking quality",
+    "Retrieval is a subset of storage that only concerns deletion"
    ],
    "answer": 2,
-   "why": "TF-IDF multiplies term frequency by inverse document frequency, so a frequent but collection-rare term receives a large weight."
+   "why": "The two are separate concerns: one is about keeping data safely and cheaply accessible, the other about finding the right items and ordering them well."
   },
   {
-   "q": "A search returns 20 documents, of which 12 are relevant, and there are 30 relevant documents in total. What are precision and recall?",
+   "q": "A disk spins at 7,200 rpm. What is its average rotational latency?",
    "options": [
-    "Precision 0.60, recall 0.40",
-    "Precision 0.40, recall 0.40",
-    "Precision 0.60, recall 0.60",
-    "Precision 0.40, recall 0.60"
+    "About 0.83 ms",
+    "About 8.33 ms",
+    "About 16.7 ms",
+    "About 4.17 ms"
    ],
-   "answer": 0,
-   "why": "Precision is 12/20 = 0.60 and recall is 12/30 = 0.40."
+   "answer": 3,
+   "why": "One rotation takes 60/7200 s = 8.33 ms, and the average latency is half a rotation, about 4.17 ms."
   },
   {
-   "q": "Why is a B+-tree preferred over a heap file for lookups on an account number?",
+   "q": "Why can a file have only one clustered index?",
    "options": [
-    "A B+-tree keeps keys ordered and balanced, so lookups read few pages instead of scanning the file",
-    "A heap file keeps records sorted, making lookups faster",
-    "A heap file uses hashing to guarantee logarithmic lookup",
-    "A B+-tree stores all records in main memory permanently"
-   ],
-   "answer": 0,
-   "why": "A B+-tree is a balanced ordered index, so a key lookup touches only a small number of pages rather than scanning an unordered heap file."
-  },
-  {
-   "q": "What is the main purpose of link analysis such as PageRank in web search?",
-   "options": [
-    "To remove stop words from web pages before indexing",
-    "To rank pages using links as votes, giving more weight to links from important pages",
-    "To convert structured records into exact-match answers",
-    "To compress posting lists using gap encoding"
+    "Because secondary indexes are always stored on a different disk",
+    "Because the clustered index key determines the physical order of the records",
+    "Because clustering requires hashing, which permits a single bucket",
+    "Because a clustered index cannot be updated after creation"
    ],
    "answer": 1,
-   "why": "PageRank treats hyperlinks as votes and weights links from important pages more heavily, adding a ranking signal beyond term matching."
+   "why": "Records can be physically sorted on only one key, so only one index can dictate that ordering."
+  },
+  {
+   "q": "A sparse index is appropriate when:",
+   "options": [
+    "The file is sorted on the search key and one entry per block suffices",
+    "The attribute has very high update frequency and no ordering",
+    "Every record must be reachable without scanning a block",
+    "The file is unsorted and records arrive in random order"
+   ],
+   "answer": 0,
+   "why": "Sparse indexes rely on physical ordering so that a block-level entry can anchor a search within the block."
+  },
+  {
+   "q": "In tf-idf, what does the inverse document frequency component do?",
+   "options": [
+    "It reduces the weight of terms that appear in many documents",
+    "It increases the weight of terms that appear in many documents",
+    "It removes stop words from the query automatically",
+    "It normalises document length to a fixed number of terms"
+   ],
+   "answer": 0,
+   "why": "idf = log(N/df), which shrinks as a term becomes more common, so distinctive terms gain relative weight."
+  },
+  {
+   "q": "Under the CAP theorem, what must a distributed store sacrifice during a network partition?",
+   "options": [
+    "Either consistency or availability",
+    "Either durability or indexing",
+    "Either storage capacity or latency",
+    "Either replication or sharding"
+   ],
+   "answer": 0,
+   "why": "Partition tolerance is forced by the network, so the design must choose between consistent and available behaviour."
+  },
+  {
+   "q": "Which structure gives constant-time equality lookup but cannot answer range queries efficiently?",
+   "options": [
+    "Hash index",
+    "B+-tree",
+    "Inverted index",
+    "Sparse primary index"
+   ],
+   "answer": 0,
+   "why": "Hashing scatters keys by bucket address and destroys the ordering that range queries need."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why block-oriented access is central to disk-based retrieval performance.",
+   "modelAnswer": "Disk access time is dominated by mechanical seek and rotational latency, which are paid once per access regardless of how many bytes are transferred. Reading a whole block therefore costs almost the same as reading a single byte from it. Systems exploit this by placing related records in the same block and reading blocks into memory, so one mechanical operation serves many records and amortises the latency.",
+   "why": "A good answer links the mechanical cost structure to the amortisation argument, rather than merely defining a block."
+  },
+  {
+   "q": "A retrieval system reports high precision but low recall. What does this mean and what would you change?",
+   "modelAnswer": "High precision means most returned documents are relevant, while low recall means many relevant documents were never returned. The system is being too conservative, so one would broaden the query — adding synonyms or query expansion, relaxing Boolean AND to OR, lowering the ranking cut-off, or returning more results — accepting some loss of precision to recover missed relevant items.",
+   "why": "The marker looks for correct definitions of both measures and a change that plausibly trades precision for recall."
+  },
+  {
+   "q": "Why is accuracy a poor measure for evaluating retrieval on a large collection?",
+   "modelAnswer": "Relevant documents are usually a tiny fraction of the collection, so a system that returns nothing, or almost nothing, is still correct on the overwhelming majority of non-relevant items and scores very high accuracy. Accuracy therefore hides complete failure to find anything. Precision, recall and ranked measures such as average precision focus only on the retrieved and relevant sets and expose that failure.",
+   "why": "The marker wants the class-imbalance argument plus a named alternative measure that avoids the problem."
+  }
+ ],
+ "examTips": [
+  "Memorise the small set of formulas cold — average rotational latency as half a rotation, precision, recall, F = 2PR/(P+R), cosine similarity, idf = log(N/df) — and show the substitution line before the answer, because method marks are usually separate from the final value.",
+  "When a question says compare index structures, answer along the four axes of search cost, insertion cost, deletion cost and space, and state the workload that favours each; a list of definitions without a workload judgment loses marks.",
+  "Distinguish precision from recall explicitly in every evaluation answer, and never report one without saying what the other is doing; many candidates lose marks by answering an evaluation question with only a definition.",
+  "For storage questions, always separate the mechanical costs (seek, rotation) from electronic transfer, and use the block argument to explain why systems read more than they need.",
+  "In distributed-systems answers, name the trade-off (consistency versus availability, replication versus erasure coding, sharding versus hot spots) rather than describing the technology alone."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

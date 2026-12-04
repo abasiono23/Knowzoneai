@@ -2,99 +2,322 @@
  "code": "CIT310",
  "school": "noun-ng",
  "title": "Algorithms and Complexity Analysis",
- "summary": "This course introduces the design and analysis of algorithms: how to measure running time and memory with asymptotic notation, how to analyse recursive and iterative algorithms, and how to choose among standard strategies for searching, sorting, numerical computation, and graph problems. It matters because a correct algorithm that is too slow or too memory-hungry fails in practice, and Nigerian and African software teams working on large data, mobile networks, or payment systems need to reason about efficiency, not just correctness.",
- "keyTopics": [
+ "summary": "This course introduces the fundamental principles of analyzing algorithm efficiency using asymptotic notation, focusing on time and space complexity. It covers essential data structures like binary search trees and hash tables, alongside core algorithms for searching, sorting, and graph representation, providing the theoretical foundation for writing efficient software.",
+ "generated": "2026-12-04",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Asymptotic Complexity Analysis",
-   "notes": "An algorithm's **complexity** describes how its running time or memory grows as input size n grows. We ignore machine speed and small constants and focus on the growth rate.\n\n**Big-O** gives an upper bound: f(n) = O(g(n)) means f grows no faster than g for large n. **Big-Omega** gives a lower bound, and **Big-Theta** means both bounds match (tight bound). For example, 3n^2 + 5n + 2 = O(n^2) and also Theta(n^2).\n\nCommon growth rates from slow to fast: O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n), O(n!).\n\nWe also distinguish **worst-case**, **average-case** and **best-case** analysis. Average-case needs an assumption about input distribution; worst-case is the safest guarantee.\n\nExample: a linear search through a list of 1,000 student matriculation numbers is O(n). If the list is sorted, binary search is O(log n) — about 10 comparisons instead of up to 1,000. That difference is why sorting data before repeated searching pays off.\n\nRules: drop constants, keep the dominant term, and for sequential code add complexities; for nested loops multiply them."
+   "explanation": "Algorithm analysis is the process of determining the computational complexity of algorithms, specifically the amount of time or storage required to run them. Since algorithms are abstract conceptual solutions rather than concrete executable programs, we cannot measure their performance directly by running them. Instead, we analyze the relationship between the input size, denoted as N, and the number of steps or units of work required. This approach allows us to predict performance trends as the input size grows towards infinity, ignoring constant factors and lower-order terms that become negligible at large scales.\n\nThe primary tool for this analysis is **Big O notation**, which categorizes algorithms based on their growth rates. For instance, an algorithm that loops through every element in a list performs work proportional to the input size, placing it in the **O(N)** or linear time category. In contrast, an algorithm that uses a mathematical formula to compute a result regardless of the input size operates in **O(1)** or constant time. When comparing two algorithms, we focus on the dominant term in the growth function. If one part of an algorithm repeats N times and another runs once, the repeated part dominates the cost as N increases. Therefore, we simplify the function to reflect only the most significant component of the workload.\n\nIt is crucial to understand that efficiency is inversely proportional to complexity. An algorithm with higher complexity consumes more computing resources and is less efficient. We prioritize large input sizes in our analysis because any algorithm can solve a small problem quickly. The goal is to identify the **worst-case scenario**, which provides an upper bound on the running time, ensuring that the algorithm will not exceed a certain limit regardless of the specific data arrangement. This abstraction allows developers to choose the best algorithm for a problem before writing any code, saving time and resources in the long run.\n\nKey concepts include distinguishing between best, average, and worst cases, though worst-case is often the standard for guaranteeing performance. By grouping algorithms into complexity classes, we can rank them and make informed decisions about which solution is suitable for large-scale applications, such as processing millions of records in a database.",
+   "workedExample": "Problem: Determine the time complexity of an algorithm that sums all integers from 1 to N using a loop.\n\nSolution:\nStep 1: Identify the operation count. The loop runs N times, performing one addition per iteration.\nStep 2: Formulate the growth function. The total steps are proportional to N, so f(N) = c * N, where c is a constant cost per addition.\nStep 3: Apply asymptotic analysis. As N approaches infinity, the constant c becomes insignificant. We drop constants and lower-order terms.\nStep 4: Classify the complexity. The remaining term is N, so the algorithm is O(N).\n\nAnswer: The time complexity is O(N).",
+   "keyTerms": [
+    {
+     "term": "Big O Notation",
+     "definition": "A mathematical notation used to describe the upper bound of an algorithm's growth rate relative to its input size."
+    },
+    {
+     "term": "Input Size",
+     "definition": "The number of elements or the magnitude of the data being processed by the algorithm, typically denoted as N."
+    },
+    {
+     "term": "Growth Function",
+     "definition": "A function that describes the relationship between the input size and the number of steps required to complete an algorithm."
+    },
+    {
+     "term": "Worst-Case Analysis",
+     "definition": "An evaluation of the maximum amount of time an algorithm will take for any input of a given size."
+    }
+   ]
   },
   {
-   "title": "Complexity Classes and Time-Space Tradeoffs",
-   "notes": "**Complexity classes** group problems by the resources needed to solve them. **P** contains decision problems solvable in polynomial time. **NP** contains problems whose proposed solutions can be *verified* in polynomial time. **NP-complete** problems are the hardest in NP: if any one of them had a polynomial algorithm, all of NP would. Examples include the travelling salesman decision problem and Boolean satisfiability.\n\nMany practical problems are believed to be outside P, so we use **approximation algorithms**, **heuristics**, or exploit special structure instead of demanding exact optimal solutions.\n\nA **time-space tradeoff** means you can often spend memory to save time, or vice versa. Example: storing a lookup table of precomputed values makes queries O(1) but costs memory. Hashing a large customer database in a Lagos fintech system speeds up lookups at the cost of extra storage.\n\nOther tradeoffs: caching results (**memoisation**) versus recomputing; storing an index versus scanning a file; compressing data to save space at the cost of decompression time.\n\nKey idea: there is rarely one 'best' algorithm — the right choice depends on input size, memory limits, and whether worst-case guarantees are needed."
+   "title": "Complexity Classes and Tradeoffs",
+   "explanation": "Complexity classes categorize algorithms based on their efficiency, allowing us to compare different approaches to the same problem. The most common classes include **O(1)** for constant time, **O(log N)** for logarithmic time, **O(N)** for linear time, **O(N log N)** for linearithmic time, and **O(N^2)** for quadratic time. These classes represent a hierarchy of efficiency, where lower classes perform significantly better as the input size increases. For example, an O(N log N) algorithm will vastly outperform an O(N^2) algorithm when N is large, even if the O(N^2) algorithm has a smaller constant factor.\n\nA critical aspect of algorithm design is the **space-time tradeoff**. Often, we can reduce the time complexity of an algorithm by increasing its space complexity, or vice versa. For instance, using a hash table to store precomputed values can reduce the time complexity of a lookup from O(N) to O(1), but it requires additional memory to store the table. Conversely, an in-place sorting algorithm might use less memory but take longer to execute. Developers must decide which resource—time or space—is more constrained in their specific application. In mobile devices with limited memory, space efficiency might be prioritized, while in server clusters with abundant RAM, time efficiency is often the primary goal.\n\nAnother important consideration is the difference between **average-case** and **worst-case** complexity. While worst-case analysis provides a safety guarantee, average-case analysis reflects typical performance. For example, quicksort has an average-case complexity of O(N log N) but a worst-case of O(N^2). Understanding these distinctions helps in selecting algorithms that are robust against specific data patterns. In practical scenarios, such as sorting student records in a Nigerian university database, knowing the likely distribution of data can help choose an algorithm that performs well on average, even if its worst case is less optimal.\n\nFurthermore, some problems have inherent complexity limits. Certain problems cannot be solved faster than a certain bound, regardless of the algorithm used. Recognizing these limits prevents wasted effort in trying to optimize an algorithm beyond its theoretical potential. By mastering complexity classes, students learn to evaluate algorithms not just by how fast they run on small inputs, but by how they scale, which is essential for building systems that remain responsive as data grows.",
+   "workedExample": "Problem: Compare the efficiency of two algorithms for finding a duplicate in a list of N numbers. Algorithm A uses nested loops to compare every pair. Algorithm B uses a hash set to track seen numbers.\n\nSolution:\nStep 1: Analyze Algorithm A. It compares each element with every other element, resulting in approximately N * N comparisons. This is O(N^2).\nStep 2: Analyze Algorithm B. It iterates through the list once, performing a constant-time hash lookup for each element. This is O(N).\nStep 3: Compare space usage. Algorithm A uses O(1) extra space. Algorithm B uses O(N) space for the hash set.\nStep 4: Conclusion. Algorithm B is faster (O(N) vs O(N^2)) but uses more memory. If memory is limited, Algorithm A might be preferred despite being slower.\n\nAnswer: Algorithm B is more time-efficient but less space-efficient.",
+   "keyTerms": [
+    {
+     "term": "Space-Time Tradeoff",
+     "definition": "The balance between using more memory to achieve faster execution time or using less memory at the cost of slower execution."
+    },
+    {
+     "term": "Logarithmic Time",
+     "definition": "A complexity class where the running time grows proportionally to the logarithm of the input size, typical of divide-and-conquer algorithms."
+    },
+    {
+     "term": "Quadratic Time",
+     "definition": "A complexity class where the running time is proportional to the square of the input size, often resulting from nested loops."
+    },
+    {
+     "term": "Constant Time",
+     "definition": "A complexity class where the execution time remains the same regardless of the input size."
+    }
+   ]
   },
   {
    "title": "Recursive Algorithm Analysis",
-   "notes": "A **recursive algorithm** solves a problem by calling itself on smaller inputs, with a **base case** that stops the recursion. Its cost is captured by a **recurrence relation**.\n\nExample: merge sort splits an array of n elements into two halves, sorts each recursively, then merges in linear time:\nT(n) = 2T(n/2) + O(n), with T(1) = O(1).\n\nSolving recurrences:\n- **Substitution (guess and verify)**: guess T(n) = O(n log n) and prove by induction.\n- **Recursion tree**: draw the cost at each level; merge sort has log n levels each costing O(n), giving O(n log n).\n- **Master Theorem**: for T(n) = aT(n/b) + f(n), compare f(n) with n^(log_b a). If f is smaller, T = Theta(n^(log_b a)); if comparable, multiply by log n; if larger (and regular), T = Theta(f(n)).\n\nFor merge sort, a = 2, b = 2, so n^(log_2 2) = n, matching f(n) = n, giving Theta(n log n).\n\nRecursion also costs **stack space**: depth d uses O(d) memory. A naive recursive Fibonacci is O(2^n) time because it recomputes subproblems; memoisation reduces it to O(n)."
+   "explanation": "Recursion is a technique where a function calls itself to solve smaller instances of the same problem. Analyzing recursive algorithms requires a different approach than iterative ones, often involving **recurrence relations**. These relations express the time complexity T(N) in terms of T(N/b), where b is a factor by which the problem size decreases. For example, in a binary search, the problem size is halved at each step, leading to the recurrence T(N) = T(N/2) + O(1). Solving this recurrence reveals that the complexity is **O(log N)**.\n\nTo analyze recursion, we often use the **recursion tree method** or the **Master Theorem**. The recursion tree visualizes the cost at each level of recursion. For instance, in merge sort, the problem is divided into two halves, solved recursively, and then combined. The combining step takes O(N) time. Since the tree has log N levels and each level costs O(N), the total complexity is O(N log N). This method helps in understanding how work is distributed across recursive calls.\n\nA common pitfall in recursion is **stack overflow**, where too many nested calls exhaust the system's call stack. This is a practical concern in programming, especially in languages without tail-call optimization. Additionally, naive recursion can lead to exponential complexity if subproblems are recomputed multiple times. For example, calculating the Fibonacci sequence recursively without memoization results in O(2^N) complexity because the same values are calculated repeatedly. Using **memoization** or dynamic programming stores these results, reducing the complexity to O(N).\n\nIn the context of Nigerian university projects, recursive algorithms are often used for tree traversals or file system navigation. Understanding the depth of recursion is crucial to ensure that the program does not crash on deep directory structures. By mastering recurrence relations, students can predict the performance of recursive solutions and optimize them by eliminating redundant calculations. This skill is vital for designing efficient algorithms that handle large datasets without excessive memory usage or execution time.",
+   "workedExample": "Problem: Determine the time complexity of the Fibonacci function fib(n) = fib(n-1) + fib(n-2) without memoization.\n\nSolution:\nStep 1: Set up the recurrence. T(N) = T(N-1) + T(N-2) + O(1).\nStep 2: Observe the branching. Each call spawns two more calls, creating a binary tree of calls.\nStep 3: Estimate the number of nodes. The tree depth is N, and the number of nodes grows exponentially, roughly proportional to 2^N.\nStep 4: Conclude complexity. The number of operations is exponential, so the complexity is O(2^N).\n\nAnswer: The time complexity is O(2^N).",
+   "keyTerms": [
+    {
+     "term": "Recurrence Relation",
+     "definition": "An equation that defines a sequence based on a rule that depends on previous terms, used to analyze recursive algorithms."
+    },
+    {
+     "term": "Memoization",
+     "definition": "An optimization technique that stores the results of expensive function calls and returns the cached result when the same inputs occur again."
+    },
+    {
+     "term": "Base Case",
+     "definition": "The condition in a recursive function that stops the recursion, preventing infinite loops."
+    },
+    {
+     "term": "Recursion Tree",
+     "definition": "A visual representation of the recursive calls and their costs, used to solve recurrence relations."
+    }
+   ]
   },
   {
-   "title": "Searching, Sorting, Trees and Hash Tables",
-   "notes": "**Sequential (linear) search** checks items one by one: O(n) time, works on unsorted data. **Binary search** requires sorted data and halves the range each step: O(log n). Example: finding a word in a sorted dictionary, or a phone number in a sorted list of subscribers.\n\n**Sorting algorithms**:\n- **Bubble, insertion, selection sort**: O(n^2), simple, fine for small inputs.\n- **Merge sort**: O(n log n) always, stable, needs O(n) extra space.\n- **Quicksort**: average O(n log n), worst O(n^2), in-place, fast in practice.\n- **Heapsort**: O(n log n) worst case, in-place.\n\nLower bound: comparison sorting needs Omega(n log n) comparisons in the worst case.\n\nA **binary search tree (BST)** keeps keys ordered: left subtree smaller, right larger. Search, insert and delete are O(h) where h is height — O(log n) if balanced, O(n) if degenerate. Balanced trees (AVL, red-black) guarantee O(log n).\n\nA **hash table** maps keys to buckets via a **hash function**, giving average O(1) search and insert. **Collisions** are handled by chaining or open addressing; worst case degrades to O(n)."
+   "title": "Numerical Algorithms",
+   "explanation": "Numerical algorithms are designed to solve mathematical problems using approximate methods, as exact solutions are often impossible or computationally expensive. These algorithms are fundamental in scientific computing, engineering, and data analysis. Key examples include algorithms for finding the **greatest common divisor (GCD)**, computing square roots, and solving linear equations. The **Euclidean algorithm** for GCD is a classic example of an efficient numerical algorithm, with a time complexity of O(log(min(a, b))). It works by repeatedly replacing the larger number with the remainder of dividing the larger number by the smaller one until the remainder is zero.\n\nAnother important class is **iterative approximation algorithms**, such as Newton's method for finding roots. These algorithms start with an initial guess and refine it iteratively until a desired precision is reached. The number of iterations required depends on the initial guess and the desired accuracy, not directly on the input size N in the same way as sorting algorithms. However, the cost per iteration is constant, making the overall complexity dependent on the convergence rate.\n\nIn practical applications, such as financial modeling for Nigerian banks or statistical analysis in public health, numerical stability is crucial. Small errors in early steps can amplify in later iterations, leading to inaccurate results. Therefore, understanding the **floating-point arithmetic** limitations and error propagation is part of analyzing these algorithms. For instance, when summing a large list of numbers, summing small numbers first can reduce rounding errors compared to summing large numbers first.\n\nFurthermore, numerical algorithms often involve matrix operations, which are computationally intensive. The complexity of matrix multiplication is traditionally O(N^3), but advanced algorithms like Strassen's algorithm reduce this to approximately O(N^2.81). Choosing the right numerical algorithm requires balancing accuracy, speed, and numerical stability. For university students, mastering these algorithms provides the tools to solve real-world problems that require precise mathematical computation, such as simulating physical systems or optimizing resource allocation.",
+   "workedExample": "Problem: Use the Euclidean algorithm to find the GCD of 48 and 18.\n\nSolution:\nStep 1: Divide 48 by 18. Remainder is 12. Replace 48 with 18, and 18 with 12.\nStep 2: Divide 18 by 12. Remainder is 6. Replace 18 with 12, and 12 with 6.\nStep 3: Divide 12 by 6. Remainder is 0. Replace 12 with 6, and 6 with 0.\nStep 4: The remainder is 0, so the last non-zero remainder is the GCD.\n\nAnswer: The GCD is 6.",
+   "keyTerms": [
+    {
+     "term": "Euclidean Algorithm",
+     "definition": "An efficient method for computing the greatest common divisor of two numbers by repeated division."
+    },
+    {
+     "term": "Numerical Stability",
+     "definition": "The property of an algorithm that ensures small errors in input or intermediate calculations do not lead to large errors in the final result."
+    },
+    {
+     "term": "Iterative Approximation",
+     "definition": "A method that starts with an initial guess and repeatedly improves it to approach the true solution."
+    },
+    {
+     "term": "Floating-Point Arithmetic",
+     "definition": "A method of representing real numbers in computers that can introduce rounding errors due to limited precision."
+    }
+   ]
   },
   {
-   "title": "Numerical Algorithms and Graphs",
-   "notes": "**Numerical algorithms** compute approximate answers to mathematical problems, balancing accuracy against speed. **Floating-point** representation causes **round-off error**, so stability matters.\n\nKey examples:\n- **Euclid's algorithm** for greatest common divisor: gcd(a, b) = gcd(b, a mod b), running in O(log min(a, b)) steps. Useful in cryptography and simplifying fractions.\n- **Newton-Raphson** for square roots: x_{k+1} = (x_k + a/x_k)/2, converging quadratically near the root.\n- **Bisection** for finding roots of continuous functions: halve an interval where the sign changes, O(log(1/epsilon)) iterations for accuracy epsilon.\n- **Numerical integration** (trapezoidal rule) approximates areas under curves.\n\nA **graph** G = (V, E) has vertices and edges; edges may be directed or weighted. **Representations**: an **adjacency matrix** uses O(V^2) space and answers 'is there an edge?' in O(1); an **adjacency list** uses O(V + E) space and is better for sparse graphs.\n\nCore graph algorithms: **breadth-first search** (O(V + E)) finds shortest paths in unweighted graphs; **depth-first search** explores deeply and detects cycles; **Dijkstra's algorithm** finds shortest paths with non-negative weights. Example: modelling Nigerian cities as vertices and roads as weighted edges to find the cheapest route."
+   "title": "Search and Sorting Algorithms",
+   "explanation": "Searching and sorting are fundamental operations in computer science. **Sequential search** (or linear search) checks each element in a list until a match is found or the list ends, resulting in O(N) complexity. **Binary search**, on the other hand, requires the list to be sorted and repeatedly divides the search interval in half, achieving O(log N) complexity. This dramatic improvement makes binary search the preferred choice for large datasets, such as looking up student IDs in a university database.\n\nSorting algorithms arrange data in a specific order. Common algorithms include **Bubble Sort**, **Insertion Sort**, **Merge Sort**, and **Quick Sort**. Bubble Sort and Insertion Sort have O(N^2) worst-case complexity and are suitable only for small datasets. Merge Sort and Quick Sort use the divide-and-conquer strategy, achieving O(N log N) average complexity. Merge Sort guarantees O(N log N) in all cases but requires O(N) extra space for merging. Quick Sort is often faster in practice due to better cache performance and in-place sorting, but it has an O(N^2) worst-case if the pivot selection is poor.\n\nWhen choosing a sorting algorithm, consider the data characteristics. If the data is nearly sorted, Insertion Sort performs in O(N). If memory is limited, in-place algorithms like Heap Sort or Quick Sort are preferred. In the context of Nigerian e-commerce platforms, efficient sorting is critical for displaying products by price or popularity. Using an O(N log N) algorithm ensures that the website remains responsive even with thousands of products.\n\nAdditionally, **stable sorting** algorithms preserve the relative order of equal elements. This is important when sorting by multiple keys. For example, sorting students by grade and then by name requires a stable sort to maintain the name order within each grade. Understanding these nuances allows developers to select the most appropriate algorithm for specific application requirements, balancing speed, memory usage, and stability.",
+   "workedExample": "Problem: Perform a binary search for the value 15 in the sorted list [2, 5, 8, 12, 15, 20, 25].\n\nSolution:\nStep 1: Identify the middle element. The list has 7 elements, so the middle index is 3 (value 12).\nStep 2: Compare 15 with 12. Since 15 > 12, discard the left half including 12. The new list is [15, 20, 25].\nStep 3: Identify the new middle element. The middle index of the new list is 1 (value 20).\nStep 4: Compare 15 with 20. Since 15 < 20, discard the right half including 20. The new list is [15].\nStep 5: Compare 15 with 15. Match found.\n\nAnswer: The value 15 is found at index 4 of the original list.",
+   "keyTerms": [
+    {
+     "term": "Binary Search",
+     "definition": "An efficient algorithm for finding an item from a sorted list of items by repeatedly dividing the search interval in half."
+    },
+    {
+     "term": "Merge Sort",
+     "definition": "A divide-and-conquer sorting algorithm that divides the input into two halves, sorts them, and then merges the sorted halves."
+    },
+    {
+     "term": "Quick Sort",
+     "definition": "A sorting algorithm that selects a pivot element and partitions the array into elements less than and greater than the pivot."
+    },
+    {
+     "term": "Stable Sort",
+     "definition": "A sorting algorithm that preserves the relative order of records with equal keys."
+    }
+   ]
+  },
+  {
+   "title": "Binary Search Trees and Hash Tables",
+   "explanation": "Binary Search Trees (BSTs) and Hash Tables are two fundamental data structures for storing and retrieving data. A **Binary Search Tree** is a node-based tree where each node has at most two children, and the left child is less than the parent, while the right child is greater. This structure allows for efficient searching, insertion, and deletion operations. In a balanced BST, these operations take **O(log N)** time. However, if the tree becomes skewed (e.g., inserting sorted data), it degenerates into a linked list, resulting in O(N) complexity. Self-balancing trees like AVL or Red-Black trees maintain balance to ensure logarithmic performance.\n\n**Hash Tables**, on the other hand, use a hash function to map keys to indices in an array. This allows for average-case **O(1)** time complexity for search, insert, and delete operations. The efficiency depends on the quality of the hash function and the load factor (the ratio of stored items to the table size). Collisions, where two keys hash to the same index, must be handled using techniques like chaining or open addressing. In a well-designed hash table, collisions are rare, making it extremely fast for lookups.\n\nIn practical applications, such as managing user sessions in a web application, hash tables are preferred for their speed. However, BSTs are useful when ordered traversal is required, such as printing a list of names in alphabetical order. Hash tables do not maintain order, so they cannot be used for range queries or sorted output. Understanding the tradeoffs between these structures is essential. For example, in a Nigerian banking app, a hash table might be used to quickly retrieve account details by ID, while a BST might be used to maintain a sorted list of transactions for reporting.\n\nMemory usage also differs. Hash tables often require more memory to keep the load factor low, ensuring fast access. BSTs use memory for pointers to children, which can be significant for large datasets. Choosing between them depends on the specific requirements: speed vs. order, and memory constraints.",
+   "workedExample": "Problem: Insert the values 10, 5, 20, 3, 7 into an empty Binary Search Tree and determine the height of the resulting tree.\n\nSolution:\nStep 1: Insert 10 as the root.\nStep 2: Insert 5. Since 5 < 10, it becomes the left child of 10.\nStep 3: Insert 20. Since 20 > 10, it becomes the right child of 10.\nStep 4: Insert 3. Since 3 < 10 and 3 < 5, it becomes the left child of 5.\nStep 5: Insert 7. Since 7 < 10 and 7 > 5, it becomes the right child of 5.\nStep 6: Calculate height. The longest path from root to leaf is 10 -> 5 -> 3 (or 7), which has 2 edges. Height is defined as the number of edges on the longest path.\n\nAnswer: The height of the tree is 2.",
+   "keyTerms": [
+    {
+     "term": "Binary Search Tree",
+     "definition": "A tree data structure where each node has at most two children, and the left subtree contains values less than the node, while the right subtree contains values greater."
+    },
+    {
+     "term": "Hash Function",
+     "definition": "A function that converts an input key into a fixed-size string of bytes, typically used to index a hash table."
+    },
+    {
+     "term": "Collision",
+     "definition": "A situation where two different keys produce the same hash value, requiring a resolution strategy."
+    },
+    {
+     "term": "Load Factor",
+     "definition": "The ratio of the number of stored items to the total number of slots in a hash table, affecting performance."
+    }
+   ]
+  },
+  {
+   "title": "Graphs and Representations",
+   "explanation": "Graphs are non-linear data structures consisting of nodes (vertices) and edges that connect pairs of nodes. They are used to model relationships in various domains, such as social networks, road maps, and computer networks. Graphs can be **directed** (edges have direction) or **undirected** (edges are bidirectional). They can also be weighted, where edges have associated costs, such as distance or time.\n\nThere are two primary ways to represent graphs: **Adjacency Matrix** and **Adjacency List**. An adjacency matrix is a 2D array where the entry at row i and column j indicates whether an edge exists between vertex i and vertex j. This representation allows for O(1) edge lookup but requires O(V^2) space, where V is the number of vertices. This is inefficient for sparse graphs, which have few edges relative to the number of vertices.\n\nAn adjacency list uses an array of lists, where each list contains the neighbors of a vertex. This representation uses O(V + E) space, where E is the number of edges, making it more memory-efficient for sparse graphs. However, checking if an edge exists takes O(degree of vertex) time, which can be slower than the matrix's O(1). In the context of a Nigerian transportation network, where cities are vertices and roads are edges, an adjacency list is often preferred because the number of roads is much smaller than the square of the number of cities.\n\nGraph algorithms, such as **Depth-First Search (DFS)** and **Breadth-First Search (BFS)**, traverse graphs to explore connectivity or find paths. DFS uses a stack (or recursion) to explore as far as possible along each branch before backtracking, while BFS uses a queue to explore all neighbor nodes at the present depth prior to moving on to nodes at the next depth level. These algorithms are foundational for solving complex problems like finding the shortest path in a weighted graph using Dijkstra's algorithm. Understanding graph representations is crucial for implementing these algorithms efficiently.",
+   "workedExample": "Problem: Represent a graph with vertices A, B, C and edges (A,B), (B,C) using an adjacency list.\n\nSolution:\nStep 1: Create an array or list for each vertex.\nStep 2: For vertex A, add B to its list since there is an edge A-B.\nStep 3: For vertex B, add A and C to its list since there are edges B-A and B-C.\nStep 4: For vertex C, add B to its list since there is an edge C-B.\nStep 5: The adjacency list is: A: [B], B: [A, C], C: [B].\n\nAnswer: The adjacency list representation is A: [B], B: [A, C], C: [B].",
+   "keyTerms": [
+    {
+     "term": "Adjacency Matrix",
+     "definition": "A square matrix used to represent a finite graph, where elements indicate whether pairs of vertices are adjacent or not."
+    },
+    {
+     "term": "Adjacency List",
+     "definition": "A collection of unordered lists used to represent a finite graph, where each list describes the set of neighbors of a vertex."
+    },
+    {
+     "term": "Depth-First Search",
+     "definition": "An algorithm for traversing or searching tree or graph data structures that starts at the root and explores as far as possible along each branch before backtracking."
+    },
+    {
+     "term": "Breadth-First Search",
+     "definition": "An algorithm for traversing or searching tree or graph data structures that starts at the root and explores all neighbor nodes at the present depth prior to moving on to nodes at the next depth level."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes Big-O notation?",
+   "q": "What is the time complexity of binary search on a sorted array of size N?",
    "options": [
-    "It gives a lower bound on the running time",
-    "It gives an exact count of machine instructions executed",
-    "It measures memory usage only",
-    "It gives an asymptotic upper bound on growth rate"
+    "O(N log N)",
+    "O(N)",
+    "O(1)",
+    "O(log N)"
    ],
    "answer": 3,
-   "why": "Big-O describes how a function grows no faster than another for large inputs, ignoring constants and lower-order terms."
+   "why": "Binary search divides the problem size in half at each step, leading to logarithmic time complexity."
   },
   {
-   "q": "Merge sort has recurrence T(n) = 2T(n/2) + O(n). What is its time complexity?",
+   "q": "Which sorting algorithm has a worst-case time complexity of O(N^2) but is often efficient for small datasets?",
    "options": [
-    "O(n log n)",
-    "O(n^2)",
-    "O(log n)",
-    "O(n)"
-   ],
-   "answer": 0,
-   "why": "There are log n levels of splitting, and each level merges a total of n elements, giving O(n log n)."
-  },
-  {
-   "q": "Binary search on a sorted array of 1,024 elements needs at most how many comparisons?",
-   "options": [
-    "1,024",
-    "32",
-    "10",
-    "512"
-   ],
-   "answer": 2,
-   "why": "Binary search halves the range each step, and log base 2 of 1,024 is 10."
-  },
-  {
-   "q": "Which sorting algorithm has O(n log n) worst-case time and requires O(n) extra space?",
-   "options": [
-    "Selection sort",
-    "Merge sort",
-    "Insertion sort",
-    "Quicksort"
+    "Quick Sort",
+    "Insertion Sort",
+    "Heap Sort",
+    "Merge Sort"
    ],
    "answer": 1,
-   "why": "Merge sort always runs in O(n log n) but needs an auxiliary array, unlike in-place quicksort, which can degrade to O(n^2)."
+   "why": "Insertion Sort has O(N^2) worst-case complexity but performs well on small or nearly sorted datasets due to low overhead."
   },
   {
-   "q": "In a hash table, what is the main purpose of handling collisions?",
+   "q": "In a Binary Search Tree, where is a new value inserted if it is smaller than the current node?",
    "options": [
-    "To reduce the table's memory to O(1)",
-    "To guarantee O(log n) worst-case lookup",
-    "To deal with two keys mapping to the same bucket",
-    "To keep the table sorted at all times"
+    "In a separate hash table",
+    "In the left subtree",
+    "In the right subtree",
+    "At the root"
    ],
-   "answer": 2,
-   "why": "A hash function can map different keys to the same index, so chaining or open addressing must resolve the conflict."
+   "answer": 1,
+   "why": "By definition, values smaller than a node in a BST are placed in the left subtree."
   },
   {
-   "q": "For a sparse graph with many vertices and few edges, which representation is more space-efficient?",
+   "q": "What is the primary advantage of using a hash table over a binary search tree for lookups?",
    "options": [
-    "Adjacency matrix, because it uses O(V^2) space",
-    "Both use exactly the same space",
-    "Adjacency list, because it uses O(V + E) space",
-    "Adjacency matrix, because it stores only edges"
+    "It handles collisions better",
+    "It offers average O(1) lookup time",
+    "It uses less memory",
+    "It maintains sorted order"
+   ],
+   "answer": 1,
+   "why": "Hash tables provide constant-time average lookup, whereas BSTs typically offer logarithmic time."
+  },
+  {
+   "q": "Which graph representation is more memory-efficient for a sparse graph?",
+   "options": [
+    "Edge List",
+    "Incidence Matrix",
+    "Adjacency List",
+    "Adjacency Matrix"
    ],
    "answer": 2,
-   "why": "An adjacency list stores only existing edges, so its size grows with V + E rather than the full V^2 grid of a matrix."
+   "why": "Adjacency lists use space proportional to the number of edges, which is much less than the V^2 space required by an adjacency matrix for sparse graphs."
+  },
+  {
+   "q": "What does Big O notation primarily describe?",
+   "options": [
+    "The exact execution time in seconds",
+    "The best-case scenario performance",
+    "The upper bound of an algorithm's growth rate",
+    "The memory usage in bytes"
+   ],
+   "answer": 2,
+   "why": "Big O notation describes the upper bound of the growth rate of an algorithm's resource usage as input size increases."
+  },
+  {
+   "q": "Which algorithm is used to find the Greatest Common Divisor (GCD) of two numbers?",
+   "options": [
+    "Euclidean Algorithm",
+    "Binary Search",
+    "Bubble Sort",
+    "Dijkstra's Algorithm"
+   ],
+   "answer": 0,
+   "why": "The Euclidean Algorithm is the standard efficient method for computing the GCD of two integers."
+  },
+  {
+   "q": "What is the time complexity of accessing an element in an array by index?",
+   "options": [
+    "O(log N)",
+    "O(N)",
+    "O(N^2)",
+    "O(1)"
+   ],
+   "answer": 3,
+   "why": "Arrays allow direct access to elements via index in constant time, regardless of the array size."
+  },
+  {
+   "q": "In recursive algorithm analysis, what is a recurrence relation?",
+   "options": [
+    "A data structure for storing recursive calls",
+    "A formula that defines the cost of an algorithm in terms of its subproblems",
+    "A loop that repeats until a condition is met",
+    "A method for sorting recursive functions"
+   ],
+   "answer": 1,
+   "why": "A recurrence relation expresses the time complexity of a recursive algorithm in terms of the complexity of its smaller subproblems."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why asymptotic analysis ignores constant factors in algorithm complexity.",
+   "modelAnswer": "Asymptotic analysis focuses on the growth rate of an algorithm as the input size approaches infinity. Constant factors become negligible compared to the dominant term (like N or N^2) when N is very large, so they are ignored to simplify comparison between algorithms.",
+   "why": "The marker looks for an understanding that Big O is about growth trends for large inputs, not precise execution times for small inputs."
+  },
+  {
+   "q": "Compare the space complexity of Merge Sort and Quick Sort.",
+   "modelAnswer": "Merge Sort requires O(N) auxiliary space for merging steps, while Quick Sort sorts in-place and only requires O(log N) space for the recursion stack in the average case. Thus, Quick Sort is more space-efficient.",
+   "why": "The marker checks for the distinction between the auxiliary space required by Merge Sort and the stack space used by Quick Sort."
+  },
+  {
+   "q": "Why is a hash table not suitable for range queries, such as finding all keys between 10 and 20?",
+   "modelAnswer": "Hash tables do not preserve the order of keys because the hash function distributes them randomly across the table. To perform a range query, one would have to scan the entire table, resulting in O(N) complexity, unlike a BST which can traverse the range efficiently.",
+   "why": "The marker looks for the explanation that hash tables lack order preservation, making range queries inefficient compared to ordered structures like BSTs."
+  }
+ ],
+ "examTips": [
+  "Always specify the case (best, average, worst) when stating complexity; if unspecified, assume worst-case.",
+  "When analyzing loops, multiply the complexity of the inner loop by the number of iterations of the outer loop.",
+  "Remember that recursion depth affects space complexity; a linear recursion depth means O(N) space.",
+  "For hash tables, mention that O(1) is average-case; worst-case is O(N) if all keys collide.",
+  "In graph problems, identify if the graph is sparse or dense to choose between adjacency list and matrix."
+ ],
+ "readings": [
+  {
+   "title": "Foundations of Computer Science: Algorithm Complexity",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science/Algorithm_Complexity",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Understanding the Time Complexity of an Algorithm",
+   "url": "https://www.youtube.com/watch?v=pULw1Fpru0E",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Foundations of Computer Science (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

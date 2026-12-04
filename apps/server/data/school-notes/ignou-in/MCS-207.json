@@ -2,99 +2,273 @@
  "code": "MCS-207",
  "school": "ignou-in",
  "title": "Database Management Systems",
- "summary": "This course introduces the principles and practice of database management systems, from conceptual design through to implementation and safe operation. You learn to model data with E-R diagrams, convert models into normalized relational schemas, and query them with relational algebra and SQL, both static and dynamic. It also covers transactions, recovery, concurrency control and security, which are the foundations of any reliable information system such as a bank, hospital records system or e-commerce platform.",
- "keyTopics": [
+ "summary": "This course provides the foundational concepts required to design, implement, and manage database systems, focusing on the transition from conceptual models to relational designs. It covers essential topics including Entity-Relationship modelling, SQL querying, normalization, and the critical mechanisms of transaction management, concurrency control, and security. Mastery of these areas is vital for building robust information systems that ensure data integrity, efficiency, and reliability in commercial and academic environments.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "DBMS Features and Database Models",
-   "notes": "A **database** is an organised collection of related data; a **Database Management System (DBMS)** is the software that stores, retrieves and controls access to that data. A DBMS gives **data independence** (programs do not depend on how data is physically stored), **controlled redundancy**, **integrity constraints**, **concurrent access**, **backup and recovery**, and **security**. Without a DBMS, file-based systems suffer from duplicated data, inconsistency and programs tightly coupled to file formats.\n\nMain **data models**:\n- **Hierarchical**: records in a tree, each child has one parent (e.g., an old bank branch-to-account structure).\n- **Network**: records linked as a graph, a child may have several parents.\n- **Relational**: data as tables (relations) of rows and columns; the dominant model today.\n- **Object-oriented / object-relational**: objects with methods, used for complex data.\n\nA DBMS has three schema levels: **internal** (physical storage), **conceptual** (logical structure) and **external** (user views). Example: a Nigerian bank keeps one conceptual schema for accounts and customers, while tellers and auditors see different external views."
+   "explanation": "A **Database Management System** (DBMS) is software that interacts with end-users, applications, and the database itself to capture and analyze data. Unlike simple file systems, a DBMS ensures **data independence**, meaning changes to the storage structure do not affect the application logic. The core value proposition of a DBMS lies in its ability to manage data efficiently while guaranteeing the **ACID** properties: Atomicity (all changes in a transaction happen or none do), Consistency (data moves from one valid state to another), Isolation (concurrent transactions do not interfere), and Durability (committed data survives crashes). These features are critical for any enterprise resource planning or e-commerce system where data permanence is non-negotiable.\n\nHistorically, database models have evolved to address different data access needs. The **Hierarchical model** organizes data in a tree structure where each child has exactly one parent. While efficient for strictly hierarchical data, it struggles with many-to-many relationships and requires navigating the entire tree to reach lower levels. The **Network model** improved this by allowing multiple parents, creating a complex web of links. However, both models rely on physical pointers, making them rigid and difficult to modify.\n\nThe **Relational model** revolutionized the field by storing data in tables (relations) with rows and columns. Relationships are defined by values, not physical links, allowing for flexible querying via **SQL**. This model is based on relational algebra and dominates the market due to its simplicity and mathematical rigor. In contrast, **Object-Oriented DBMS** were designed to bridge the gap between programming objects and database records, addressing the 'impedance mismatch' where code structures do not align with table structures. Although they did not achieve dominant market share, their concepts influenced modern SQL standards.\n\nMore recently, **NoSQL** databases emerged to handle vast volumes of distributed data. They often relax strict ACID guarantees in favor of availability and partition tolerance, as described by the CAP theorem. NoSQL systems include key-value stores, document databases, and graph databases, which do not require a fixed schema. **NewSQL** systems attempt to combine the scalability of NoSQL with the ACID compliance and SQL interface of traditional relational systems. Understanding these models helps in selecting the right tool for specific application needs, such as choosing a relational DBMS for banking transactions versus a NoSQL store for social media logs.",
+   "keyTerms": [
+    {
+     "term": "ACID",
+     "definition": "A set of properties (Atomicity, Consistency, Isolation, Durability) that guarantee reliable processing of database transactions."
+    },
+    {
+     "term": "Relational Model",
+     "definition": "A database model that stores data in tables (relations) and defines relationships through common values rather than physical links."
+    },
+    {
+     "term": "NoSQL",
+     "definition": "A class of databases that may not support full ACID compliance or fixed schemas, designed for scalability and distributed data handling."
+    }
+   ]
   },
   {
    "title": "Conceptual Modelling with E-R Diagrams",
-   "notes": "The **Entity-Relationship (E-R) model** describes data at a conceptual level before any tables exist. An **entity** is a thing of interest (Student, Course, Account); an **attribute** describes it (MatricNo, Name); a **relationship** links entities (a Student *enrols in* a Course).\n\nKey ideas:\n- **Key attribute**: uniquely identifies an entity instance, underlined in the diagram (e.g., MatricNo).\n- **Cardinality**: one-to-one, one-to-many, many-to-many. A customer may hold many accounts, but each account belongs to one branch: one-to-many from Branch to Account.\n- **Participation**: total (every entity must take part) or partial.\n- **Weak entity**: has no key of its own and depends on an owner entity; shown with a double rectangle.\n- **Specialisation/generalisation**: an ISA hierarchy, e.g., Person specialised into Student and Staff.\n\nExample: for a Nigerian microfinance bank, model Customer, Account and Transaction. Customer–Account is many-to-many (joint accounts), Account–Transaction is one-to-many, and Transaction is a weak entity identified by (AccountNo, TxnNo). The E-R diagram is then mapped to tables: entities become relations, many-to-many relationships become new relations with the keys of both sides."
+   "explanation": "Conceptual modelling is the first step in database design, focusing on what data needs to be stored rather than how it will be implemented. The **Entity-Relationship (E-R)** model is the standard tool for this phase. It uses three main components: **Entities** (real-world objects like 'Student' or 'Course'), **Attributes** (properties of entities like 'Student_ID' or 'Course_Name'), and **Relationships** (associations between entities like 'Enrolls_In').\n\nEntities are represented by rectangles, attributes by ovals, and relationships by diamonds. The cardinality of a relationship defines how many instances of one entity are associated with instances of another. **One-to-One (1:1)** relationships are rare, such as a person having one passport. **One-to-Many (1:N)** is common, such as one department having many employees. **Many-to-Many (M:N)** relationships, such as students taking multiple courses and courses having multiple students, require careful handling because they cannot be directly implemented in relational tables without an intermediate 'junction' table.\n\nConsider a university system in Nigeria. An entity 'Student' might have attributes like MatricNo and Name. An entity 'Course' has CourseCode and Title. The relationship 'Registers' connects them. Since a student can register for many courses, and a course can have many students, this is an M:N relationship. In the E-R diagram, this is depicted with a diamond labeled 'Registers' connecting the two rectangles, with 'M' and 'N' on the connecting lines. Attributes can also be attached to relationships; for instance, the 'Grade' attribute belongs to the 'Registers' relationship, not to the Student or Course entity alone, because a grade only exists in the context of a specific student taking a specific course.\n\nWeak entities are those that cannot be uniquely identified by their own attributes alone and depend on a strong entity. For example, a 'Dependent' entity in an insurance database might depend on the 'Employee' entity for its identity. This is shown with a double rectangle. Identifying relationships, which link weak entities to their owners, are shown with double diamonds. Proper E-R modelling ensures that the logical structure of the data is clear before any code is written, preventing costly redesigns later in the development cycle.",
+   "keyTerms": [
+    {
+     "term": "Entity",
+     "definition": "A real-world object or concept about which data is stored, represented as a rectangle in an E-R diagram."
+    },
+    {
+     "term": "Cardinality",
+     "definition": "The constraint that defines the number of instances of one entity that can be associated with instances of another entity."
+    },
+    {
+     "term": "Weak Entity",
+     "definition": "An entity that does not have a primary key of its own and depends on another entity for its identity."
+    }
+   ]
   },
   {
-   "title": "Relational Database Design, Algebra and SQL",
-   "notes": "A **relational database** stores data in **relations** (tables). A **tuple** is a row, an **attribute** is a column, and a **relation schema** names the table and its attributes. A **superkey** uniquely identifies a tuple; a **candidate key** is a minimal superkey; the chosen one is the **primary key**. A **foreign key** in one table references the primary key of another and enforces **referential integrity**.\n\n**Relational algebra** is a formal query language with operators:\n- Selection: sigma (condition) picks rows.\n- Projection: pi (attributes) picks columns.\n- Union, set difference, Cartesian product.\n- Join: combines related tuples; natural join matches on common attribute names.\n\n**SQL** implements these ideas. Example: list customers of a Lagos branch with balances above 50,000:\n\nSELECT c.Name, a.Balance\nFROM Customer c JOIN Account a ON c.CustID = a.CustID\nWHERE a.Branch = 'Lagos' AND a.Balance > 50000;\n\n**Static SQL** is fixed at compile time (embedded in a program, known columns); **dynamic SQL** is built as a string at run time and prepared/executed, useful for ad-hoc queries and flexible search forms. Dynamic SQL needs care with parameter binding to avoid SQL injection."
+   "title": "Relational Database Design and Normalization",
+   "explanation": "Relational design translates the conceptual E-R model into a set of tables. The goal is to minimize **redundancy** (storing the same data in multiple places) and avoid **anomalies** (errors that occur during insert, delete, or update operations). **Normalization** is the systematic process of organizing data to achieve these goals. It involves decomposing larger tables into smaller, related tables based on functional dependencies.\n\n**First Normal Form (1NF)** requires that each table cell contains a single atomic value. For example, a column 'PhoneNumbers' containing '0801234567, 0709876543' violates 1NF. To fix this, you create a separate table for phone numbers linked by a foreign key. **Second Normal Form (2NF)** applies only if the table is in 1NF and has a composite primary key. It requires that all non-key attributes are fully dependent on the entire primary key, not just part of it. If a table has a key of (StudentID, CourseID) and an attribute 'CourseName' depends only on CourseID, it violates 2NF.\n\n**Third Normal Form (3NF)** states that no non-key attribute should depend on another non-key attribute (transitive dependency). For instance, if a table has StudentID, DepartmentID, and DepartmentName, and DepartmentName depends on DepartmentID (which depends on StudentID), this violates 3NF. To resolve this, you move DepartmentName to a separate Department table. Higher forms like Boyce-Codd Normal Form (BCNF) address more subtle anomalies but are less commonly required in basic design.\n\nConsider a 'Sales' table for a Lagos retail store with columns: SaleID, ProductID, ProductName, CustomerID, CustomerName, TotalAmount. Here, ProductName depends on ProductID, not SaleID. This is a transitive dependency. To normalize to 3NF, we split this into three tables: 'Sales' (SaleID, ProductID, CustomerID, TotalAmount), 'Products' (ProductID, ProductName), and 'Customers' (CustomerID, CustomerName). This structure ensures that if a product name changes, it is updated in only one place, maintaining data consistency and reducing storage waste.",
+   "workedExample": "Problem: A table 'OrderDetails' has columns: OrderID, ProductID, ProductName, Quantity, Price. The primary key is (OrderID, ProductID). Determine if it is in 2NF and 3NF.\n\nSolution: Step 1: Check 1NF. All columns contain atomic values. Yes.\nStep 2: Check 2NF. The primary key is composite. 'ProductName' and 'Price' depend only on 'ProductID', which is part of the key, not the whole key. This violates 2NF.\nStep 3: Decompose. Create 'Products' (ProductID, ProductName, Price) and 'OrderDetails' (OrderID, ProductID, Quantity).\nStep 4: Check 3NF. In 'Products', Price depends on ProductID (key). No transitive dependencies. In 'OrderDetails', Quantity depends on the full key. No transitive dependencies.\nAnswer: The original table was not in 2NF. After decomposition, both new tables are in 3NF.",
+   "keyTerms": [
+    {
+     "term": "Normalization",
+     "definition": "The process of organizing data to reduce redundancy and improve data integrity by decomposing tables."
+    },
+    {
+     "term": "Functional Dependency",
+     "definition": "A relationship between attributes where the value of one attribute determines the value of another."
+    },
+    {
+     "term": "Transitive Dependency",
+     "definition": "A situation where a non-key attribute depends on another non-key attribute, violating Third Normal Form."
+    }
+   ]
   },
   {
-   "title": "Database Normalization",
-   "notes": "**Normalization** organises relations to reduce redundancy and avoid **update anomalies** (insert, delete and modification anomalies). It uses **functional dependencies (FDs)**: X -> Y means each X value determines exactly one Y value, e.g., MatricNo -> StudentName.\n\nNormal forms:\n- **1NF**: all attributes atomic; no repeating groups or multi-valued cells.\n- **2NF**: in 1NF and every non-key attribute fully depends on the whole primary key (no partial dependency).\n- **3NF**: in 2NF and no transitive dependency; non-key attributes depend only on keys, not on other non-key attributes.\n- **BCNF**: every determinant is a candidate key; stricter than 3NF.\n\nExample: a table Enrolment(MatricNo, CourseCode, StudentName, CourseTitle, Grade). StudentName depends only on MatricNo and CourseTitle only on CourseCode, so these are partial dependencies and the table is not in 2NF. Decompose into Student(MatricNo, StudentName), Course(CourseCode, CourseTitle) and Enrolment(MatricNo, CourseCode, Grade). The result removes duplication and update anomalies while preserving the data through lossless join decomposition."
+   "title": "Relational Algebra and SQL Queries",
+   "explanation": "**Relational Algebra** is a procedural query language that provides the theoretical foundation for SQL. It operates on relations (tables) and returns new relations. Key operations include **Selection** (sigma), which filters rows based on a condition; **Projection** (pi), which selects specific columns; **Union** (union), which combines rows from two compatible relations; and **Join** (bowtie), which combines rows from two relations based on a common attribute. For example, to find all students in the 'Computer Science' department, you would use Selection: sigma_{Dept='CS'}(Student).\n\n**SQL** (Structured Query Language) is the standard implementation for querying relational databases. It is declarative, meaning you specify what data you want, not how to retrieve it. The basic structure is SELECT-FROM-WHERE. For instance, SELECT Name FROM Students WHERE Dept = 'CS'; retrieves names of CS students. SQL supports complex queries using subqueries, aggregate functions (COUNT, SUM, AVG), and grouping (GROUP BY).\n\n**Static SQL** is embedded in application code at compile time. The query structure is fixed, and only parameters may change. This is efficient for simple, predictable queries. **Dynamic SQL**, however, is constructed at runtime. This allows applications to generate queries based on user input or changing conditions, offering flexibility at the cost of potential performance overhead and security risks like SQL injection if not handled carefully. For example, a search form on a Nigerian e-commerce site might use dynamic SQL to build a query based on which filters (price, category, brand) the user selects.\n\nJoins are critical for retrieving related data. An **Inner Join** returns only rows with matching keys in both tables. A **Left Outer Join** returns all rows from the left table and matched rows from the right, filling in NULLs for non-matches. This is useful for finding all customers and their orders, even if some customers have not ordered yet. Understanding the difference between algebraic operations and SQL syntax helps in optimizing queries, as the database optimizer translates SQL into an execution plan based on algebraic principles.",
+   "workedExample": "Problem: Given tables Students(SID, Name, Dept) and Enrollments(SID, CourseID), write a SQL query to find the names of students who are NOT enrolled in any course.\n\nSolution: Step 1: Identify the logic. We need students whose SID does not appear in the Enrollments table.\nStep 2: Choose the method. We can use a LEFT JOIN or a NOT IN subquery. Let's use NOT IN.\nStep 3: Construct the subquery. SELECT SID FROM Enrollments gets all enrolled student IDs.\nStep 4: Construct the main query. SELECT Name FROM Students WHERE SID NOT IN (SELECT SID FROM Enrollments).\nAnswer: SELECT Name FROM Students WHERE SID NOT IN (SELECT SID FROM Enrollments);",
+   "keyTerms": [
+    {
+     "term": "Relational Algebra",
+     "definition": "A procedural query language that uses operations like selection, projection, and join to manipulate relations."
+    },
+    {
+     "term": "Dynamic SQL",
+     "definition": "SQL statements that are constructed at runtime, allowing for flexible query generation based on user input."
+    },
+    {
+     "term": "Join",
+     "definition": "An operation that combines columns from one or more tables based on related columns between them."
+    }
+   ]
   },
   {
-   "title": "Transactions, Recovery, Concurrency and Security",
-   "notes": "A **transaction** is a logical unit of work that must be all-or-nothing. It has **ACID** properties: **Atomicity** (all or nothing), **Consistency** (moves the database between valid states), **Isolation** (concurrent transactions do not interfere), **Durability** (committed changes survive failure). Example: transferring 10,000 naira from one account to another is a debit plus a credit; both must succeed or neither.\n\n**Recovery** restores the database after failure. A **log** records before/after values; **undo** rolls back uncommitted transactions and **redo** reapplies committed ones. **Checkpoints** limit how much log must be processed. **Shadow paging** keeps an old copy of pages until commit.\n\n**Concurrency control** prevents interference. Problems include **lost update**, **dirty read** and **unrepeatable read**. **Locking** (shared and exclusive locks) with **two-phase locking** (growing then shrinking phase) ensures **serializability**; **timestamp ordering** and **optimistic control** are alternatives. Deadlock is handled by prevention, detection (wait-for graph) or timeout.\n\n**Security** protects data: **authentication** verifies users, **authorisation** grants privileges with SQL GRANT and REVOKE, **views** hide sensitive columns, and **encryption** protects stored and transmitted data. A hospital system, for instance, lets doctors see patient records but restricts billing staff to payment fields only."
+   "title": "Transactions and Recovery",
+   "explanation": "A **transaction** is a logical unit of work that must be treated as a single, indivisible operation. In a banking system, transferring money from Account A to Account B involves two operations: subtracting from A and adding to B. If the system crashes after the first step, money is lost. Transactions ensure that either both steps happen (commit) or neither happens (rollback). This is enforced by the ACID properties, particularly Atomicity and Durability.\n\n**Recovery** mechanisms ensure that the database can be restored to a consistent state after a failure. Failures can be transaction failures (logical errors), system crashes (power loss), or disk failures. The primary tool for recovery is the **Write-Ahead Logging (WAL)** protocol. Before any data page is written to disk, the corresponding log record must be written to stable storage. The log contains details of every change made to the database.\n\nThere are two main types of log records: **Undo** logs, which store the old value of data before modification, and **Redo** logs, which store the new value. During recovery, the system scans the log. For committed transactions, it performs **Redo** operations to ensure changes are persisted. For uncommitted transactions, it performs **Undo** operations to roll back partial changes. This is known as Analysis, Redo, and Undo phases in ARIES (Algorithms for Recovery and Isolation Exploiting Semantics) recovery methods.\n\n**Checkpoints** are periodic records in the log that indicate all dirty pages (modified pages not yet written to disk) have been flushed. This speeds up recovery because the system only needs to process log records after the last checkpoint. For a large university database in India, if a server crashes during exam registration, the recovery manager uses the log to undo any incomplete registrations and redo any completed ones, ensuring no student is charged without being registered, or vice versa.",
+   "workedExample": "Problem: A transaction T1 updates Account A from 100 to 80. The log shows: <T1 start>, <T1 A, 100, 80>, <T1 commit>. A crash occurs immediately after the commit record is written to the log but before the data page for A is written to disk. What happens during recovery?\n\nSolution: Step 1: The system scans the log from the last checkpoint.\nStep 2: It finds T1 has a commit record. This means T1 was successful.\nStep 3: Since the data page might not be on disk, the system must ensure the change is persisted.\nStep 4: The recovery manager performs a Redo operation for T1, setting Account A to 80 on disk.\nAnswer: The system performs a Redo operation to ensure Account A is updated to 80 on disk.",
+   "keyTerms": [
+    {
+     "term": "Transaction",
+     "definition": "A sequence of database operations that must be executed as a single unit of work."
+    },
+    {
+     "term": "Write-Ahead Logging",
+     "definition": "A protocol that requires log records to be written to stable storage before the corresponding data changes are written to disk."
+    },
+    {
+     "term": "Checkpoint",
+     "definition": "A log record indicating that all modified data pages have been written to disk, simplifying recovery."
+    }
+   ]
+  },
+  {
+   "title": "Concurrency Control and Security",
+   "explanation": "**Concurrency control** ensures that multiple transactions executing simultaneously do not corrupt data. Without control, issues like the 'lost update' problem occur. For example, if two users try to book the last seat on a flight, both might read the seat as available and book it, resulting in overbooking. **Two-Phase Locking (2PL)** is a common protocol. In the growing phase, a transaction acquires locks (shared for read, exclusive for write). In the shrinking phase, it releases locks. Once a lock is released, no new locks can be acquired. This ensures serializability, meaning the outcome is equivalent to some serial execution of transactions.\n\n**Deadlocks** occur when two transactions wait for each other to release locks. For instance, T1 holds a lock on A and waits for B, while T2 holds a lock on B and waits for A. The system can detect deadlocks using a wait-for graph and resolve them by aborting one transaction. **Timestamp ordering** is another method where each transaction is assigned a timestamp, and operations are ordered based on these timestamps to prevent conflicts.\n\n**Database security** protects data from unauthorized access. The primary mechanism is **Access Control**, often implemented via **Discretionary Access Control (DAC)**, where owners grant permissions (SELECT, INSERT, UPDATE) to users, or **Mandatory Access Control (MAC)**, which uses security labels (e.g., Top Secret, Confidential) enforced by the system. **Views** are also used for security; by creating a view that only shows specific columns or rows, you can restrict users to seeing only relevant data.\n\n**SQL Injection** is a major security threat where malicious code is inserted into SQL queries via input fields. To prevent this, developers must use parameterized queries or prepared statements, which separate code from data. For a government database in Africa, strict role-based access control (RBAC) is essential, ensuring that only authorized personnel can view sensitive citizen data, while audit logs track all access attempts for accountability.",
+   "workedExample": "Problem: Transaction T1 reads Account A (value 100). Transaction T2 reads Account A (value 100). T1 subtracts 10 and writes back (90). T2 subtracts 20 and writes back (80). What is the final value, and what problem occurred?\n\nSolution: Step 1: T1 reads 100.\nStep 2: T2 reads 100 (before T1 writes).\nStep 3: T1 writes 90.\nStep 4: T2 writes 80, overwriting T1's change.\nStep 5: The expected result should be 100 - 10 - 20 = 70. The actual result is 80.\nAnswer: The final value is 80. The 'Lost Update' problem occurred because T2's write overwrote T1's update.",
+   "keyTerms": [
+    {
+     "term": "Two-Phase Locking",
+     "definition": "A concurrency control protocol where transactions acquire all necessary locks before releasing any."
+    },
+    {
+     "term": "Deadlock",
+     "definition": "A situation where two or more transactions are waiting for each other to release resources, causing a standstill."
+    },
+    {
+     "term": "SQL Injection",
+     "definition": "A security vulnerability where malicious SQL code is inserted into input fields to manipulate the database."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which property of a transaction guarantees that a transfer of funds is either fully completed or not applied at all?",
+   "q": "Which ACID property ensures that a transaction is either fully completed or not performed at all?",
    "options": [
-    "Consistency",
-    "Isolation",
     "Durability",
-    "Atomicity"
+    "Isolation",
+    "Atomicity",
+    "Consistency"
+   ],
+   "answer": 2,
+   "why": "Atomicity guarantees that all operations within a transaction are treated as a single unit, so either all succeed or none do."
+  },
+  {
+   "q": "In an E-R diagram, how is a weak entity typically represented?",
+   "options": [
+    "A double rectangle",
+    "A single rectangle",
+    "An oval",
+    "A diamond"
+   ],
+   "answer": 0,
+   "why": "Weak entities, which depend on another entity for their identity, are drawn as double rectangles to distinguish them from strong entities."
+  },
+  {
+   "q": "Which normal form requires that no non-key attribute depends on another non-key attribute?",
+   "options": [
+    "Boyce-Codd Normal Form (BCNF)",
+    "Third Normal Form (3NF)",
+    "Second Normal Form (2NF)",
+    "First Normal Form (1NF)"
+   ],
+   "answer": 1,
+   "why": "Third Normal Form eliminates transitive dependencies, where a non-key attribute depends on another non-key attribute."
+  },
+  {
+   "q": "What is the primary purpose of the Write-Ahead Logging (WAL) protocol?",
+   "options": [
+    "To ensure log records are written before data changes",
+    "To ensure data is written to disk before the log",
+    "To compress database files",
+    "To speed up query execution"
+   ],
+   "answer": 0,
+   "why": "WAL requires log records to be written to stable storage before the corresponding data pages are updated, enabling recovery after crashes."
+  },
+  {
+   "q": "Which concurrency control protocol involves acquiring all locks before releasing any?",
+   "options": [
+    "Timestamp Ordering",
+    "Two-Phase Locking",
+    "Multi-Version Concurrency Control",
+    "Optimistic Concurrency Control"
+   ],
+   "answer": 1,
+   "why": "Two-Phase Locking has a growing phase (acquire locks) and a shrinking phase (release locks), ensuring serializability."
+  },
+  {
+   "q": "What is a common security vulnerability where malicious code is inserted into SQL queries?",
+   "options": [
+    "Cross-Site Scripting",
+    "Buffer Overflow",
+    "Denial of Service",
+    "SQL Injection"
    ],
    "answer": 3,
-   "why": "Atomicity treats the transaction as a single indivisible unit, so partial effects are never left in the database."
+   "why": "SQL Injection occurs when untrusted input is concatenated into SQL commands, allowing attackers to manipulate the database."
   },
   {
-   "q": "A relation has primary key (MatricNo, CourseCode), and StudentName depends only on MatricNo. Which normal form does it violate?",
+   "q": "Which database model organizes data in a tree structure where each child has exactly one parent?",
    "options": [
-    "2NF",
-    "1NF",
-    "BCNF",
-    "3NF"
+    "Network Model",
+    "Object-Oriented Model",
+    "Hierarchical Model",
+    "Relational Model"
    ],
-   "answer": 0,
-   "why": "A non-key attribute depending on only part of a composite key is a partial dependency, which 2NF forbids."
+   "answer": 2,
+   "why": "The Hierarchical model uses a tree structure with a strict one-parent-per-child rule, unlike the Network model which allows multiple parents."
   },
   {
-   "q": "In an E-R diagram for a bank, one branch has many accounts and each account belongs to exactly one branch. This relationship is:",
+   "q": "In SQL, which clause is used to filter rows before grouping?",
    "options": [
-    "a weak entity relationship",
-    "one-to-many",
-    "many-to-many",
-    "one-to-one"
+    "ORDER BY",
+    "HAVING",
+    "GROUP BY",
+    "WHERE"
    ],
-   "answer": 1,
-   "why": "One branch instance links to many account instances while each account links back to a single branch, which is one-to-many."
+   "answer": 3,
+   "why": "The WHERE clause filters individual rows before aggregation, while HAVING filters groups after aggregation."
   },
   {
-   "q": "What is the main advantage of dynamic SQL over static SQL?",
+   "q": "What is the main characteristic of NoSQL databases regarding schema?",
    "options": [
-    "It removes the need for a database schema",
-    "It can build and prepare queries at run time for flexible conditions",
-    "It automatically normalizes the tables",
-    "It always runs faster than static SQL"
+    "They enforce ACID compliance strictly",
+    "They only support relational schemas",
+    "They do not necessarily require a fixed schema",
+    "They require a strict fixed schema"
    ],
-   "answer": 1,
-   "why": "Dynamic SQL constructs the statement during execution, which suits ad-hoc or variable search conditions, unlike a query fixed at compile time."
-  },
-  {
-   "q": "Two transactions each hold a lock the other needs and both wait forever. This situation is called:",
-   "options": [
-    "Deadlock",
-    "Dirty read",
-    "Phantom read",
-    "Lost update"
-   ],
-   "answer": 0,
-   "why": "Deadlock is a cycle of transactions each waiting for a resource held by another, so none can proceed."
-  },
-  {
-   "q": "Which SQL statement gives a user permission to read a table?",
-   "options": [
-    "COMMIT",
-    "GRANT",
-    "CHECKPOINT",
-    "ROLLBACK"
-   ],
-   "answer": 1,
-   "why": "GRANT assigns privileges such as SELECT to a user, while the other statements concern transactions or recovery."
+   "answer": 2,
+   "why": "NoSQL databases are often schema-less or flexible, allowing data structures to vary between records."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a One-to-Many and a Many-to-Many relationship in the context of database design.",
+   "modelAnswer": "A One-to-Many relationship means one instance of Entity A is associated with many instances of Entity B, but each B is associated with only one A (e.g., one department has many employees). A Many-to-Many relationship means one instance of A can be associated with many B, and one B can be associated with many A (e.g., students and courses). M:N relationships require a junction table to resolve in relational databases.",
+   "why": "The answer must clearly distinguish the cardinality constraints and mention the implementation implication (junction table) for M:N."
+  },
+  {
+   "q": "Why is the ACID property of Durability critical for financial transactions?",
+   "modelAnswer": "Durability ensures that once a transaction is committed, its changes are permanent and survive system crashes or power failures. In financial transactions, this guarantees that money transfers are not lost if the server fails immediately after the user sees a 'success' message, maintaining trust and financial integrity.",
+   "why": "The answer should link durability to the persistence of committed data and its importance in preventing data loss in critical systems."
+  },
+  {
+   "q": "Describe how Two-Phase Locking prevents the Lost Update problem.",
+   "modelAnswer": "Two-Phase Locking requires a transaction to acquire an exclusive lock before writing data. If Transaction T1 holds an exclusive lock on an item, Transaction T2 cannot acquire a lock to write to it until T1 releases the lock. This forces serialization, ensuring T2 reads the updated value after T1 commits, thus preventing T2 from overwriting T1's changes.",
+   "why": "The answer must explain the mechanism of exclusive locks and how they enforce sequential access to prevent concurrent write conflicts."
+  }
+ ],
+ "examTips": [
+  "Memorize the definitions of the three normal forms (1NF, 2NF, 3NF) and practice identifying transitive dependencies in sample tables, as this is a frequent calculation question.",
+  "When drawing E-R diagrams, clearly distinguish between attributes of entities and attributes of relationships (like 'Grade' in a 'Registers' relationship), as misplacing these is a common error.",
+  "Understand the difference between WHERE and HAVING in SQL; remember that WHERE filters rows before aggregation, while HAVING filters groups after aggregation.",
+  "For transaction questions, be able to trace a log file to determine which transactions need to be Redone (committed) and which need to be Undone (uncommitted) after a crash.",
+  "Know the trade-offs between different database models (Relational vs. NoSQL); do not just list features, but explain why one might be chosen over the other for specific use cases like scalability vs. consistency."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

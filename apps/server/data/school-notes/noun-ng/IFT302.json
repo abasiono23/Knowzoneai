@@ -1,0 +1,336 @@
+{
+ "code": "IFT302",
+ "school": "noun-ng",
+ "title": "Web Application Development",
+ "summary": "This course introduces the principles and practice of building web applications, from the client-side fundamentals of HTML, CSS and JavaScript to server-side programming, data storage, web services and multimedia integration. It matters because almost every modern information system — banking, e-commerce, education, government services — is delivered through the web, and Nigerian IT graduates are expected to design, build and maintain such systems securely and accessibly.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Web Architecture and the Client–Server Model",
+   "explanation": "A **web application** is software that runs partly in a user's browser (the **client**) and partly on a remote machine (the **server**), communicating over the **HTTP** protocol. The client sends an **HTTP request** (with a method such as GET or POST, a URL and headers); the server processes it and returns an **HTTP response** containing a status code (200 for OK, 404 for not found, 500 for server error), headers and a body. This split is the foundation of everything else in the course.\n\nThe **front end** is what the user sees and interacts with: HTML for structure, CSS for presentation, JavaScript for behaviour. The **back end** handles business logic, authentication, sessions and database access. A **web server** such as Apache or Nginx accepts connections and passes requests to an application server running code in a language like PHP, Python, Node.js or Java. A **database** (MySQL, PostgreSQL, MongoDB) stores persistent data.\n\nA typical request cycle works like this:\n\n- Step 1: The user types a URL or clicks a link; the browser resolves the domain via DNS and opens a TCP connection.\n- Step 2: The browser sends an HTTP request to the server.\n- Step 3: The server runs application code, which may query a database.\n- Step 4: The server builds an HTML (or JSON) response and sends it back.\n- Step 5: The browser parses the HTML, fetches linked CSS, JavaScript and images, and renders the page.\n\n**Statelessness** is a key property of HTTP: each request is independent, so applications use **cookies** and **sessions** to remember a logged-in user between requests. Example: a Nigerian university portal stores a session cookie after login so that a student does not re-enter a password on every page; the server looks up the session ID to know which student's results to display.",
+   "workedExample": "A student opens https://portal.example.edu.ng/results. Trace the request.\n\nStep 1: DNS resolves portal.example.edu.ng to an IP address. Step 2: The browser sends GET /results with a Cookie header holding the session ID. Step 3: The server checks the session; if valid, it queries the results table for that student's ID. Step 4: It returns status 200 with an HTML page. Step 5: The browser renders the page and requests style.css and logo.png, each a separate HTTP request.\n\nIf the session has expired, the server returns a 302 redirect to the login page instead of the results. Answer: five HTTP requests minimum (page, CSS, image, plus redirect if logged out), and the session cookie is what makes the page personal.",
+   "keyTerms": [
+    {
+     "term": "HTTP",
+     "definition": "The request–response protocol that browsers and servers use to exchange web resources."
+    },
+    {
+     "term": "Client",
+     "definition": "The browser or device that sends requests and renders responses for the user."
+    },
+    {
+     "term": "Server",
+     "definition": "The machine and software that receive requests, run application logic and return responses."
+    },
+    {
+     "term": "Session",
+     "definition": "Server-side storage of user state, identified by a cookie, that persists across stateless HTTP requests."
+    },
+    {
+     "term": "Status code",
+     "definition": "A three-digit number in an HTTP response indicating the outcome, such as 200, 404 or 500."
+    }
+   ]
+  },
+  {
+   "title": "HTML, CSS and Page Structure",
+   "explanation": "**HTML** (HyperText Markup Language) describes the structure and meaning of web content using **elements** made of tags: headings, paragraphs, lists, links, images, forms and semantic containers such as header, nav, main and footer. **CSS** (Cascading Style Sheets) controls presentation: colours, fonts, spacing, layout and responsiveness. Separating structure from presentation is a core principle — it makes pages easier to maintain and accessible to screen readers.\n\nA basic document has a doctype, a head (with title and metadata) and a body. Elements nest, and each can carry **attributes** such as id, class, href and src. **Semantic HTML** means choosing tags that describe content (a button is a button, not a styled div), which helps search engines and assistive technology.\n\nCSS works through **selectors** (element, class, id), the **box model** (content, padding, border, margin) and the **cascade**: when rules conflict, specificity and source order decide the winner. **Responsive design** uses fluid grids, flexible images and **media queries** so a page works on phones, tablets and desktops — vital in Nigeria, where most users browse on mobile data.\n\nForms are how users submit data: input, select, textarea and button elements inside a form, with name attributes that become the keys sent to the server. **Validation** can happen in the browser (required, type=email) and must also happen on the server, because client-side checks can be bypassed.\n\nExample: a Lagos-based food delivery startup builds a menu page with semantic sections for each category, CSS media queries that stack items in one column on phones, and a form with name and phone fields that posts to its order endpoint.",
+   "workedExample": "A page has this CSS: p { color: blue; } .note { color: green; } #intro { color: red; } and the markup <p id=\"intro\" class=\"note\">Hello</p>.\n\nStep 1: The element selector p has the lowest specificity. Step 2: The class selector .note is more specific than an element selector. Step 3: The id selector #intro is more specific than a class. Step 4: Because all three rules target the same element, the id rule wins.\n\nAnswer: the text renders red. If the id rule were removed, it would render green, not blue, because the class beats the element selector regardless of order.",
+   "keyTerms": [
+    {
+     "term": "HTML element",
+     "definition": "A unit of markup consisting of an opening tag, content and a closing tag that gives structure to content."
+    },
+    {
+     "term": "CSS cascade",
+     "definition": "The set of rules (specificity, inheritance, source order) that decides which style declaration applies."
+    },
+    {
+     "term": "Box model",
+     "definition": "The layout model in which every element is a box of content, padding, border and margin."
+    },
+    {
+     "term": "Media query",
+     "definition": "A CSS rule that applies styles only when conditions such as screen width are met, enabling responsive design."
+    },
+    {
+     "term": "Semantic HTML",
+     "definition": "Markup that uses tags describing the meaning of content rather than only its appearance."
+    }
+   ]
+  },
+  {
+   "title": "Client-Side Programming with JavaScript and AJAX",
+   "explanation": "**JavaScript** is the programming language of the browser. It was developed to enable web authors to implement interactive sites, and it runs in the browser after the page loads, responding to events such as clicks, typing and scrolling. Core language features include variables, functions, objects, arrays, conditionals and loops; the **DOM** (Document Object Model) is the tree representation of the page that JavaScript can read and modify.\n\n**Event handling** connects user actions to code: an event listener on a button runs a function when it is clicked. This allows validation before submission, dynamic menus, image galleries and interactive maps without reloading the page.\n\n**AJAX** (Asynchronous JavaScript and XML) is a set of web standards designed to better handle web page interactivity by downloading only new data from the server instead of redownloading the entire page. Modern AJAX uses the fetch API or XMLHttpRequest to request JSON, then updates the DOM with the result. This gives faster, smoother experiences and reduces bandwidth — a real benefit where data is expensive.\n\nSecurity matters on the client too. Never trust client-side validation alone; escape user-supplied text before inserting it into the page to avoid **cross-site scripting (XSS)**, and remember that any JavaScript sent to the browser is visible to users.\n\nExample: a Nollywood streaming site uses JavaScript to show a search box; as the user types, an AJAX request fetches matching film titles as JSON and updates a dropdown list without reloading the page.",
+   "workedExample": "A page shows a \"Load more\" button. Write the logic and explain the flow.\n\nStep 1: Attach a click event listener to the button. Step 2: On click, disable the button and send an AJAX GET request to /api/posts?page=2. Step 3: When the JSON response arrives, loop over the returned posts and create a new list item for each, appending them to the existing list. Step 4: Re-enable the button and update the page counter. Step 5: If the request fails, show an error message and re-enable the button.\n\nAnswer: only the new posts are downloaded and inserted; the rest of the page, including the header and earlier posts, is never re-rendered, which is exactly the bandwidth saving AJAX provides.",
+   "keyTerms": [
+    {
+     "term": "JavaScript",
+     "definition": "The scripting language that runs in browsers to add interactivity and dynamic behaviour to pages."
+    },
+    {
+     "term": "DOM",
+     "definition": "The tree-structured representation of an HTML document that scripts can query and modify."
+    },
+    {
+     "term": "AJAX",
+     "definition": "A technique for asynchronously fetching only new data from the server and updating part of the page."
+    },
+    {
+     "term": "Event listener",
+     "definition": "A function registered to run when a specified user or browser event occurs on an element."
+    },
+    {
+     "term": "XSS",
+     "definition": "Cross-site scripting, an attack where malicious script is injected into a page viewed by other users."
+    }
+   ]
+  },
+  {
+   "title": "Server-Side Development, Databases and Web Services",
+   "explanation": "The **server side** is where trust and persistence live. Server code receives requests, authenticates users, applies business rules, reads and writes the **database**, and generates responses. Common stacks include PHP with MySQL, Python with Django or Flask, Node.js with Express, and Java with Spring. A **framework** provides routing, templating, session handling and security helpers so developers do not rebuild basics.\n\n**Routing** maps a URL and method to a handler function. **Templates** combine static HTML with dynamic data. **Authentication** verifies identity (password hashing with salts, never plain text), and **authorisation** decides what an authenticated user may do. Input from users must be validated and parameterised in database queries to prevent **SQL injection**.\n\nA **web service** is a function provided by another company that an application can license and call instead of writing the code itself; web services greatly simplify adding functionality to a website. For example, a company can embed Google Maps API web services to show a caller's location, or a shoe company can offer a shoe-size web service that retailers embed in their sites. Web services blur the line between build and buy: a firm may build its core application but purchase supplementary functionality from vendors. Services are typically exposed as **APIs** returning JSON over HTTP, and they raise questions of cost, dependency, privacy and availability.\n\nExample: a Nigerian fintech builds its own wallet logic but calls a payment gateway's web service to charge cards, and a mapping service to show agent locations, rather than building either from scratch.",
+   "workedExample": "A small retailer wants an online store with product listings, card payment and delivery tracking. Decide what to build and what to buy.\n\nStep 1: Identify core, differentiating logic: product catalogue and order management — build these. Step 2: Identify commodity functionality: card processing and map-based tracking — buy as web services. Step 3: Integrate: the checkout page calls the payment gateway's API, receives a transaction reference, and stores it with the order. Step 4: The tracking page calls the maps service with the agent's coordinates.\n\nAnswer: build the catalogue and orders, buy payments and maps. This reduces development time and shifts security compliance for card data to the specialist vendor, at the cost of fees and dependence on the vendor's uptime.",
+   "keyTerms": [
+    {
+     "term": "Web service",
+     "definition": "Functionality provided by another party and called over the network instead of being written in-house."
+    },
+    {
+     "term": "API",
+     "definition": "A defined interface through which one piece of software requests data or actions from another."
+    },
+    {
+     "term": "Routing",
+     "definition": "Mapping incoming URLs and HTTP methods to the server code that handles them."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack that inserts malicious SQL through user input; prevented by parameterised queries."
+    },
+    {
+     "term": "Authentication",
+     "definition": "The process of verifying that a user is who they claim to be."
+    }
+   ]
+  },
+  {
+   "title": "Web-Based Multimedia and Site Design",
+   "explanation": "**Multimedia** is the integration of a variety of media — text, images, audio, video and animation. **Web-based multimedia**, also called rich media, is multimedia of any kind located on a web page. Text supplies basic content and is important in most sites; **images** are digital representations of photographs, drawings and charts. The three main image formats are **GIF**, standard for non-photographic images; **PNG**, created in 1996 to address GIF's limitations; and **JPEG**, the standard format for photographs on the web. **Thumbnails** are small images linked to full-size files, and **animated GIFs** store a group of images in one animated file.\n\nMultimedia has real advantages: it can address many different learning styles — picture instructions with captions serve both visual and verbal learners — and it makes information more enjoyable and interesting than text alone. Interactive maps teach geography better than a static picture because users must engage. But multimedia is costly and time consuming: multimedia sites take more time and skill to develop than text-based sites, and businesses often hire specialists.\n\n**Web site design** is the process of planning what a site will look like and how it will work. A **flowchart** describes how things relate to one another, while a **page layout** illustrates layout and navigational structure, and a **storyboard** is an ordered series of sketches depicting each page or screen in an animation sequence. **Alternative text** captions images so users who cannot view them know what they are missing — essential for accessibility.\n\n**Augmented reality** adds computer-generated elements to the real world through a display; IKEA lets shoppers see how furniture looks at home, and head-up displays show speed and fuel without drivers taking their eyes off the road.\n\nExample: a Nigerian museum site uses JPEG photographs, an animated GIF banner, audio narration of exhibits, alt text on every image, and a storyboard planned before production.",
+   "workedExample": "A department wants a site for a virtual campus tour. Choose media and justify.\n\nStep 1: Photographs of buildings as JPEG, since JPEG is the standard for photographs. Step 2: Logos and icons as PNG or GIF, since these are non-photographic images. Step 3: A short narrated audio clip for each stop, with a text transcript for accessibility. Step 4: Thumbnails on the map page linking to full-size images, so the map loads quickly. Step 5: Alt text on every image and captions on video.\n\nAnswer: JPEG for photos, PNG/GIF for graphics, audio with transcripts, thumbnails for speed, and alt text for accessibility. The trade-off is higher development cost and skill than a text-only site, justified by the richer learning experience.",
+   "keyTerms": [
+    {
+     "term": "Web-based multimedia",
+     "definition": "Multimedia such as sound, video, animation, text and images located on web pages; also called rich media."
+    },
+    {
+     "term": "JPEG",
+     "definition": "The standard image format for photographs on the web."
+    },
+    {
+     "term": "Storyboard",
+     "definition": "An ordered series of sketches depicting each page or screen in an animation sequence."
+    },
+    {
+     "term": "Alternative text",
+     "definition": "Captions on images that tell users who cannot view them what they are missing."
+    },
+    {
+     "term": "Augmented reality",
+     "definition": "The addition of computer-generated elements to the real world, usually through a display."
+    }
+   ]
+  },
+  {
+   "title": "Deployment, Security and Maintenance",
+   "explanation": "Building an application is only part of the job; it must be **deployed**, secured and maintained. Deployment means moving code from a developer's machine to a production server: choosing **hosting** (shared, virtual private server, or cloud platform), configuring the domain name and DNS, installing the runtime and database, and setting environment variables for secrets. **Version control** with Git lets teams track changes and roll back faulty releases.\n\nThe **OWASP Top Ten** is the standard checklist of web risks. Beyond SQL injection and XSS, watch for broken access control (a user reaching another user's records by changing an ID in the URL), insecure direct object references, misconfigured servers, and exposure of sensitive data. Use **HTTPS** everywhere so traffic is encrypted; obtain a certificate and redirect all HTTP traffic. Hash passwords with a slow algorithm and a per-user salt, enforce session timeouts, and log security events.\n\n**Performance and reliability** matter too: compress and cache assets, optimise images, use a content delivery network, and back up the database regularly. **Maintenance** covers bug fixes, dependency updates, monitoring uptime and responding to incidents. A **staging environment** that mirrors production lets you test before release.\n\nExample: a Nigerian e-commerce site is defaced because it ran an outdated plugin. The fix: patch dependencies, move to HTTPS, add a web application firewall, set up daily backups and uptime alerts, and test changes on staging before deploying to production.",
+   "workedExample": "A student portal lets users view /invoice?id=105. A logged-in student changes the id to 106 and sees another student's invoice.\n\nStep 1: Identify the flaw: the server trusts the id parameter and checks only that the user is logged in, not that the invoice belongs to them. This is broken access control (insecure direct object reference). Step 2: Fix on the server: after fetching the invoice, compare its owner ID with the session user ID and return 403 Forbidden if they differ. Step 3: Better, query with both the invoice id and the session user id so unauthorised rows are never returned. Step 4: Add logging and a test that attempts the attack.\n\nAnswer: authorisation must be enforced server-side on every object access; hiding the id in the interface is not protection.",
+   "keyTerms": [
+    {
+     "term": "Deployment",
+     "definition": "The process of moving an application from development into a live production environment."
+    },
+    {
+     "term": "HTTPS",
+     "definition": "HTTP carried over an encrypted TLS connection, protecting data in transit."
+    },
+    {
+     "term": "Broken access control",
+     "definition": "A flaw where users can act outside their intended permissions, such as viewing others' records."
+    },
+    {
+     "term": "Staging environment",
+     "definition": "A test copy of the production system used to check changes before release."
+    },
+    {
+     "term": "Version control",
+     "definition": "A system such as Git that records changes to code so teams can collaborate and roll back."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which HTTP status code indicates that a requested page was not found?",
+   "options": [
+    "404",
+    "302",
+    "500",
+    "200"
+   ],
+   "answer": 0,
+   "why": "404 is the standard response when the server cannot find the requested resource; 200 means OK and 500 means a server error."
+  },
+  {
+   "q": "Why do web applications use sessions and cookies?",
+   "options": [
+    "To remember user state across independent HTTP requests",
+    "To encrypt the database automatically",
+    "To compress images before sending them",
+    "To convert HTML into CSS"
+   ],
+   "answer": 0,
+   "why": "HTTP is stateless, so a cookie carrying a session ID lets the server recognise the same user on later requests."
+  },
+  {
+   "q": "In the rule set p {color: blue;} .note {color: green;} #intro {color: red;}, what colour does <p id=\"intro\" class=\"note\"> show?",
+   "options": [
+    "Blue",
+    "Red",
+    "It depends on the browser",
+    "Green"
+   ],
+   "answer": 1,
+   "why": "The id selector is more specific than the class and element selectors, so the red rule wins the cascade."
+  },
+  {
+   "q": "What is the main benefit of AJAX on a web page?",
+   "options": [
+    "It downloads only new data instead of redownloading the whole page",
+    "It replaces HTML with a database",
+    "It makes the server unnecessary",
+    "It guarantees the site is secure"
+   ],
+   "answer": 0,
+   "why": "AJAX fetches just the needed data asynchronously and updates part of the page, saving bandwidth and reload time."
+  },
+  {
+   "q": "A company embeds a mapping provider's API to show customer locations instead of writing its own map code. This is an example of:",
+   "options": [
+    "Creating an animated GIF",
+    "Using a web service",
+    "Building a database from scratch",
+    "Writing a CSS media query"
+   ],
+   "answer": 1,
+   "why": "Licensing functionality provided by another company and calling it over the network is the definition of a web service."
+  },
+  {
+   "q": "Which image format is the standard for photographs on the web?",
+   "options": [
+    "PNG",
+    "JPEG",
+    "GIF",
+    "SVG"
+   ],
+   "answer": 1,
+   "why": "JPEG is the standard format for photographs, while GIF and PNG are used mainly for non-photographic images."
+  },
+  {
+   "q": "A designer sketches an ordered series of frames showing how an animation will progress. This artefact is a:",
+   "options": [
+    "Thumbnail",
+    "Page layout",
+    "Flowchart",
+    "Storyboard"
+   ],
+   "answer": 3,
+   "why": "A storyboard is an ordered series of sketches depicting each page or screen in an animation sequence."
+  },
+  {
+   "q": "Which practice best prevents SQL injection?",
+   "options": [
+    "Storing passwords in plain text",
+    "Hiding the database error messages",
+    "Using parameterised queries with user input",
+    "Validating input only in the browser"
+   ],
+   "answer": 2,
+   "why": "Parameterised queries separate code from data so malicious input cannot alter the SQL statement; browser-only validation can be bypassed."
+  },
+  {
+   "q": "A logged-in student changes an invoice URL from id=105 to id=106 and sees another student's invoice. The flaw is:",
+   "options": [
+    "A missing media query",
+    "A CSS cascade error",
+    "An animated GIF problem",
+    "Broken access control"
+   ],
+   "answer": 3,
+   "why": "The server checked login but not ownership of the record, which is broken access control (insecure direct object reference)."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the client–server model and describe what happens, step by step, when a user requests a page from a web application.",
+   "modelAnswer": "The client (browser) sends an HTTP request to the server, which runs application code, possibly queries a database, and returns an HTTP response with a status code and body. The browser then parses the HTML and fetches linked CSS, JavaScript and images, each as separate requests, before rendering the page. Cookies and sessions let the server recognise the user across stateless requests.",
+   "why": "A marker looks for the request–response cycle, mention of HTTP and status codes, the server's role with the database, and the idea of statelessness handled by sessions."
+  },
+  {
+   "q": "Give two advantages and two disadvantages of using web-based multimedia on a site, with an example of each.",
+   "modelAnswer": "Advantages: multimedia addresses different learning styles — picture instructions with captions serve visual and verbal learners; and it makes information more enjoyable, as an interactive map engages users more than a static picture. Disadvantages: it is costly and time consuming, since multimedia sites take more time and skill to develop than text-based sites, and businesses often hire specialists; it can also slow pages and exclude users without alt text or transcripts.",
+   "why": "A marker looks for two genuine advantages and two disadvantages drawn from the material, each supported by a concrete example rather than a bare list."
+  },
+  {
+   "q": "What is a web service, and why might a company choose to buy one rather than build the functionality itself?",
+   "modelAnswer": "A web service is functionality provided by another company that an application licenses and calls over the network instead of writing the code itself. A company may buy one to simplify development, save time and skill, and rely on a specialist — for example, embedding a mapping API to show caller locations or a payment gateway to process cards — while building only its core, differentiating logic.",
+   "why": "A marker looks for the definition (licensed functionality called over the network), the build-versus-buy argument, and at least one concrete example of supplementary functionality."
+  }
+ ],
+ "examTips": [
+  "Distinguish clearly between client-side and server-side responsibilities; many marks are lost by putting validation, authentication or database access in the wrong tier.",
+  "Memorise the image formats and their uses (GIF and PNG for non-photographic images, JPEG for photographs) and the design artefacts (flowchart for relationships, storyboard for animation order, page layout for navigation).",
+  "When asked to explain a request cycle or a feature, answer in ordered steps (request, processing, response, rendering) rather than a vague paragraph.",
+  "For security questions, name the specific flaw (SQL injection, XSS, broken access control) and give the specific defence (parameterised queries, output escaping, server-side ownership checks) — generic 'be secure' answers score poorly.",
+  "Use a short Nigerian or African example in application questions (a portal, a fintech, a delivery startup); it shows understanding and is easy to mark."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business and Beyond (2014): Unit 2: Information Systems for Strategic Advantage",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)/Unit_2%3A_Information_Systems_for_Strategic_Advantage",
+   "kind": "chapter",
+   "by": "LibreTexts (Bourgeois)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems: Multimedia",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Multimedia",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Cracking Websites with Cross Site Scripting - Computerphile",
+   "url": "https://www.youtube.com/watch?v=L5l9lSnNMxg",
+   "kind": "video",
+   "by": "Computerphile"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business and Beyond (2014) (LibreTexts (Bourgeois))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

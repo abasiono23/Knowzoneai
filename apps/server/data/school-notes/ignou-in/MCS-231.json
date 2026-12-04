@@ -2,99 +2,291 @@
  "code": "MCS-231",
  "school": "ignou-in",
  "title": "Mobile Computing",
- "summary": "MCS-231 introduces mobile computing: how wireless communication, network protocols, mobile devices and software platforms combine to deliver services to users on the move. It matters because mobility now underpins banking, agriculture, health and commerce across Africa and the world, so graduates need to understand both the technology and its practical constraints.",
- "keyTopics": [
+ "summary": "MCS-231 introduces mobile computing as a discipline: how wireless communication works, how networks and protocols support mobility, what devices and platforms run mobile software, and how applications and services are designed and delivered. It matters because mobile systems are now the primary way people in Nigeria, Africa and worldwide access computing, commerce, health and education, so graduates need to understand both the engineering constraints (bandwidth, power, latency) and the design choices behind usable, secure mobile services.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Mobile Computing Fundamentals",
-   "notes": "**Mobile computing** is the ability to use computing resources while physically moving, through a combination of portable devices, wireless communication and distributed applications. Its defining features are **mobility**, **portability**, **wireless connectivity** and **adaptability** to changing conditions.\n\nThe field rests on several challenges:\n\n- **Limited resources** — small batteries, modest processing power and restricted memory on handheld devices.\n- **Variable connectivity** — bandwidth and signal quality change as the user moves.\n- **Mobility management** — the network must track where a device is so calls and data reach it.\n- **Security** — wireless signals travel through open space and are easier to intercept than wired links.\n\nA useful model separates the **mobile device**, the **wireless access network** and the **fixed backbone** that connects to servers. Applications must tolerate disconnection, so designs often use caching and synchronisation: a delivery rider in Lagos may lose signal between stops, so a delivery app stores updates locally and uploads them when coverage returns. This is an example of **disconnected operation**, a core mobile computing idea.\n\nMobile computing differs from desktop computing mainly in context: location, time and device state change constantly, so systems must adapt rather than assume a stable environment."
+   "title": "Mobile computing fundamentals",
+   "explanation": "**Mobile computing** is the use of portable computing devices that stay connected to a network while the user moves. Its defining features are **mobility** (the device and user change location), **wireless connectivity** (no fixed cable), and **resource scarcity** (limited battery, screen, memory and bandwidth). These three features create the central design tension: users expect desktop-like services, but the platform cannot supply desktop-like resources, so software must be engineered around constraints.\n\nThe classic architecture of a mobile system has four layers: the **mobile device** (client), the **wireless access network** (radio link to a base station or access point), the **fixed backbone** (the internet and operator core), and the **server or cloud** hosting the service. Data crosses all four, and each adds latency and failure modes. A useful mental model is the **mobile host** moving between cells while keeping a session alive; this is why **handoff** and **location management** exist.\n\nKey constraints to memorise and apply:\n\n- **Bandwidth** is lower and shared, so payloads must be compressed and chatty protocols avoided.\n- **Battery** is finite, so radio transmission and screen use dominate power budgets.\n- **Intermittency**: links drop in tunnels, rural areas and crowded networks, so apps need offline modes and retry logic.\n- **Heterogeneity**: many device types, operating systems and network generations coexist.\n\nA concrete African example: a mobile money agent in Kano uses a low-end Android phone on a 3G link to verify a customer's balance. The app must work when the signal is weak, must not drain the battery during a long market day, and must confirm transactions reliably even if the link drops mid-request. That single scenario combines every fundamental constraint of mobile computing.\n\nWhen answering questions, always link a constraint to a design response: low bandwidth leads to compression and caching; limited battery leads to duty cycling and push instead of polling; mobility leads to handoff and location updates.",
+   "workedExample": "A delivery rider in Lagos runs an app that polls a server every 5 seconds to check for new orders. The phone battery lasts only 6 hours. Estimate the design change needed if the rider works a 10-hour shift.\n\nStep 1: Identify the cause. Continuous polling keeps the radio active, and radio activity is the largest power consumer on a mobile device.\n\nStep 2: Quantify the gap. The rider needs 10 hours but gets 6, so power consumption must fall by roughly 40 percent, or the polling interval must lengthen substantially.\n\nStep 3: Choose a mobile-computing remedy. Replace polling with **push notification**: the server contacts the device only when an order exists, so the radio sleeps between events.\n\nStep 4: Add offline resilience. Cache the current order locally so a dropped link does not lose work.\n\nAnswer: switch from 5-second polling to server push with local caching, which cuts radio wake-ups and extends battery life toward the required shift length.",
+   "keyTerms": [
+    {
+     "term": "Mobile computing",
+     "definition": "Computing in which the device and user remain connected while physically moving, using wireless links and portable hardware."
+    },
+    {
+     "term": "Handoff",
+     "definition": "The process of transferring an active connection from one base station or access point to another as the user moves."
+    },
+    {
+     "term": "Location management",
+     "definition": "The procedures a network uses to track which cell or area a mobile device is in so calls and data can be routed to it."
+    },
+    {
+     "term": "Resource scarcity",
+     "definition": "The limited battery, bandwidth, memory and screen size that constrain mobile software design."
+    },
+    {
+     "term": "Mobile host",
+     "definition": "A device that changes its point of attachment to the network while maintaining communication sessions."
+    }
+   ]
   },
   {
-   "title": "Mobile Communication Technologies",
-   "notes": "Mobile communication technologies are the radio systems that connect moving users. They are described by **generation**:\n\n- **1G** used analogue voice with frequency division multiple access (FDMA).\n- **2G** introduced digital voice and SMS using TDMA or CDMA; **GPRS** and **EDGE** added packet data.\n- **3G** brought higher data rates for mobile internet and video calling.\n- **4G LTE** uses all-IP packet switching with high throughput and low latency.\n- **5G** adds higher bandwidth, very low latency and massive device density.\n\nKey concepts:\n\n- **Cellular architecture** divides an area into cells, each served by a base station, so frequencies can be reused in distant cells without interference.\n- **Handover** transfers a call or data session from one base station to another as the user moves.\n- **Multiple access** lets many users share spectrum: FDMA splits by frequency, TDMA by time slots, CDMA by codes, and OFDMA (used in 4G/5G) by subcarriers.\n\nIn Africa, mobile networks often leapfrogged fixed-line infrastructure: mobile money services such as M-Pesa in Kenya and similar platforms in Nigeria rely on 2G/3G/4G coverage to reach users without bank branches. This shows how communication technology directly enables new services."
+   "title": "Mobile communication technologies",
+   "explanation": "Mobile communication technologies are the radio systems that carry voice and data to moving users. They are organised by **generation**, each generation adding capacity and data capability. **1G** was analogue voice. **2G** (GSM) introduced digital voice, SMS and circuit-switched data. **2.5G** (GPRS, EDGE) added packet data over GSM. **3G** (UMTS, and CDMA2000) brought higher data rates for web and video calling. **4G** (LTE) is all-IP with much higher throughput and lower latency. **5G** adds very high rates, low latency and massive device density.\n\nThe core idea in cellular systems is **frequency reuse**: the service area is divided into **cells**, and non-adjacent cells reuse the same frequencies, so spectrum is used many times over. A **base station** serves each cell, and a **Mobile Switching Centre** or packet core connects the radio network to other networks. When a user moves between cells, the network performs a **handoff**; when a call arrives, the network must know the user's location, which is why **home location registers** and **visitor location registers** exist in GSM.\n\nMultiple access methods decide how many users share a channel:\n\n- **FDMA**: each user gets a frequency band.\n- **TDMA**: users share a frequency but take turns in time slots.\n- **CDMA**: users share time and frequency but are separated by unique codes.\n- **OFDMA**: used in LTE and 5G, dividing the channel into many orthogonal subcarriers.\n\nA practical African illustration: in Nigeria, GSM coverage is widespread but data quality varies sharply between urban and rural areas, so many users keep a 2G-capable phone or dual-SIM device to fall back on voice and USSD services when 4G is unavailable. Understanding generations explains why a USSD banking menu still works where a video app fails.",
+   "workedExample": "A cell cluster uses 7 cells and each cell is assigned 20 frequency channels. Calculate the total number of channels available in one cluster and explain what happens if the cluster size is reduced to 4.\n\nStep 1: In a cluster of N cells with C channels per cell, total channels per cluster = N x C.\n\nStep 2: With N = 7 and C = 20, total = 7 x 20 = 140 channels per cluster.\n\nStep 3: With N = 4, total = 4 x 20 = 80 channels per cluster, but the same 140-channel pool is reused more often across the service area, increasing capacity.\n\nStep 4: The trade-off is **co-channel interference**: smaller clusters place cells using the same frequencies closer together.\n\nAnswer: 140 channels per cluster at N = 7; reducing to N = 4 raises capacity through tighter reuse but increases interference, so the cluster size is a capacity-versus-quality design choice.",
+   "keyTerms": [
+    {
+     "term": "Cellular network",
+     "definition": "A radio network that divides coverage into cells, each served by a base station, allowing frequency reuse."
+    },
+    {
+     "term": "Frequency reuse",
+     "definition": "Assigning the same radio frequencies to non-adjacent cells so spectrum supports many simultaneous users."
+    },
+    {
+     "term": "Handoff",
+     "definition": "Transfer of an active call or data session from one cell's base station to another as the user moves."
+    },
+    {
+     "term": "CDMA",
+     "definition": "A multiple access method in which users share time and frequency but are distinguished by unique spreading codes."
+    },
+    {
+     "term": "GSM",
+     "definition": "The second-generation digital cellular standard that introduced digital voice, SMS and later packet data."
+    }
+   ]
   },
   {
-   "title": "Wireless Networks and Protocols",
-   "notes": "Wireless networks let devices communicate without cables. They are classified by **range**:\n\n- **WPAN** (wireless personal area network), e.g. Bluetooth, covering a few metres.\n- **WLAN** (wireless local area network), e.g. Wi-Fi (IEEE 802.11), covering a building or campus.\n- **WMAN** (wireless metropolitan area network), e.g. WiMAX.\n- **WWAN** (wireless wide area network), e.g. cellular networks.\n\nImportant protocols and ideas:\n\n- **CSMA/CA** (carrier sense multiple access with collision avoidance) is used in Wi-Fi: a station listens, waits a random backoff, then transmits, and acknowledges frames because collisions cannot be detected reliably over radio.\n- **TCP/IP** provides end-to-end transport over these links; TCP assumes packet loss means congestion, which performs poorly on wireless links where loss is often due to noise. **TCP variants** and split-connection proxies address this.\n- **Mobile IP** lets a device keep its home address while visiting a foreign network, using a home agent and a care-of address.\n- **Routing in mobile ad hoc networks (MANETs)** must cope with nodes joining, leaving and moving; protocols such as AODV discover routes on demand.\n\nExample: a campus Wi-Fi network uses CSMA/CA and WPA2 security so students' laptops and phones share one access point fairly."
+   "title": "Wireless networks and protocols",
+   "explanation": "Wireless networks connect devices without cables, and they are classified by range. **WPANs** (Bluetooth, Zigbee) cover a few metres. **WLANs** (IEEE 802.11, Wi-Fi) cover a building or campus. **WMANs** (WiMAX) cover a city. **WWANs** (cellular) cover wide areas. Each has a **MAC** (medium access control) protocol deciding who transmits when, because the shared radio medium cannot be used by everyone at once.\n\nThe central problem in wireless MAC design is the **hidden terminal problem**: two devices that cannot hear each other may transmit simultaneously to the same access point, causing a collision. Wi-Fi solves this with **CSMA/CA** (carrier sense multiple access with collision avoidance): a station listens, waits a random backoff, and optionally uses request-to-send and clear-to-send frames to reserve the medium. This differs from wired Ethernet's CSMA/CD because collisions cannot be reliably detected on radio.\n\nAbove the MAC layer, **mobile IP** handles addressing. A mobile node keeps a permanent **home address** while obtaining a **care-of address** in the visited network; a **home agent** forwards packets to the care-of address, and **triangle routing** may result. Transport protocols also suffer: TCP interprets wireless loss as congestion and slows down unnecessarily, which motivates split-TCP and other adaptations.\n\nSecurity matters at every layer: **WEP** is broken, **WPA2** and **WPA3** are the current Wi-Fi protections, and cellular links are encrypted by the operator. A Nigerian campus example: a university library Wi-Fi network with many students on one access point experiences hidden-terminal collisions and unfair sharing, so the network team enables RTS/CTS and separates users across channels and access points to improve throughput.",
+   "workedExample": "Two laptops, A and B, are associated with one access point. A and B are far apart and cannot hear each other, but both can hear the access point. Explain why a collision can still occur and how CSMA/CA with RTS/CTS prevents it.\n\nStep 1: A senses the medium, hears nothing from B because B is out of range, and begins transmitting.\n\nStep 2: B also senses the medium, hears nothing from A, and transmits at the same time. The signals collide at the access point. This is the **hidden terminal problem**.\n\nStep 3: With RTS/CTS, A first sends a short request-to-send frame to the access point. The access point replies with clear-to-send, which B can hear.\n\nStep 4: B defers transmission for the reserved duration, so the collision is avoided.\n\nAnswer: the collision arises because carrier sensing fails across the hidden pair; RTS/CTS reserves the medium through the access point, which both stations can hear.",
+   "keyTerms": [
+    {
+     "term": "CSMA/CA",
+     "definition": "A medium access method in which stations sense the channel, back off randomly and avoid collisions, used in Wi-Fi."
+    },
+    {
+     "term": "Hidden terminal problem",
+     "definition": "A collision caused by two stations that cannot hear each other transmitting simultaneously to a common receiver."
+    },
+    {
+     "term": "Access point",
+     "definition": "The device that bridges a wireless LAN to the wired network and coordinates associated stations."
+    },
+    {
+     "term": "Mobile IP",
+     "definition": "A protocol that lets a mobile node keep a permanent address while attaching to foreign networks via a care-of address."
+    },
+    {
+     "term": "RTS/CTS",
+     "definition": "A reservation handshake in which a station requests the medium and the receiver grants it, reducing hidden-terminal collisions."
+    }
+   ]
   },
   {
-   "title": "Mobile Devices and Platforms",
-   "notes": "A **mobile device** is a portable computing unit with a processor, memory, radio interfaces, sensors, a display and a battery. Categories include smartphones, tablets, wearables and embedded devices in vehicles or sensors.\n\nDesign constraints shape these devices:\n\n- **Energy** — battery life limits processing and radio use, so operating systems aggressively manage power (sleep states, duty cycling).\n- **Thermal limits** — fanless designs must throttle performance.\n- **Small screens and touch input** — interfaces use large touch targets and gestures.\n- **Sensors** — GPS, accelerometer, gyroscope, camera and proximity sensors enable context-aware apps.\n\n**Mobile platforms** are the operating systems and software stacks: Android (Linux-based, open source, large market share), iOS (Apple, closed ecosystem) and others. Each provides an **SDK**, APIs for location, storage, networking and sensors, and an **app store** for distribution.\n\nA key architectural pattern is the **thin client**: the device handles presentation while servers do heavy processing, reducing local resource use. Example: a farmer in Nigeria uses a smartphone app that reads GPS location and sends it to a server that returns weather advice, keeping local computation light."
+   "title": "Mobile devices and platforms",
+   "explanation": "A **mobile device** is a portable computing system with a processor, memory, display, radio interfaces and sensors, powered by a battery. Devices range from feature phones and low-cost Android smartphones to tablets and wearables. Hardware choices matter: a low-end device with little RAM forces apps to be small and memory-efficient, while sensors such as GPS, accelerometer and camera enable context-aware services.\n\nA **mobile platform** is the operating system plus its application framework and distribution ecosystem. The main platforms are **Android** (Linux-based, open source core, large manufacturer ecosystem), **iOS** (Apple, closed, tightly integrated hardware and software) and, historically, others such as Symbian and Windows Phone. Platform choice affects development language, APIs, permissions, store policies and monetisation.\n\nKey platform concepts to understand:\n\n- **Sandboxing**: each app runs isolated with limited permissions, protecting the user.\n- **Application lifecycle**: apps move between foreground, background and suspended states, and must save state because the OS may kill them to reclaim memory.\n- **Native versus cross-platform development**: native apps use platform-specific languages and give best performance; cross-platform frameworks share code but may sacrifice performance or access to device features.\n- **Power and thermal management**: the OS throttles background work to protect battery and temperature.\n\nAn African example: a health worker in a rural clinic uses a low-cost Android phone with an offline-first app that stores patient records locally and syncs when a signal appears. The design respects sandboxed storage, handles the app being killed in the background, and avoids features that need high-end hardware, showing how device and platform constraints shape real software.",
+   "workedExample": "A developer must build an app for community health volunteers in rural Kenya. Most volunteers use Android phones with 1 GB RAM and intermittent 3G, and some use iPhones. Recommend a platform and architecture, justifying each choice.\n\nStep 1: Platform. Android dominates low-cost handsets in the region, so Android is the primary target; iOS support can follow if donors supply iPhones.\n\nStep 2: Architecture. Use an **offline-first** design: store records in a local database on the device and sync opportunistically when connectivity appears.\n\nStep 3: Lifecycle handling. Because low-RAM devices kill background apps, save form state continuously so no data is lost.\n\nStep 4: Performance. Keep the app small, compress images, and avoid heavy background services that drain battery.\n\nAnswer: build a native or lightweight cross-platform Android-first app with local storage, background sync and aggressive state saving, matching the device and platform realities of the users.",
+   "keyTerms": [
+    {
+     "term": "Mobile platform",
+     "definition": "The operating system, application framework and app distribution ecosystem on which mobile software runs."
+    },
+    {
+     "term": "Sandboxing",
+     "definition": "Isolating each application so it can access only permitted resources, limiting damage from faults or malware."
+    },
+    {
+     "term": "Application lifecycle",
+     "definition": "The sequence of states an app passes through, such as foreground, background and suspended, which the app must manage."
+    },
+    {
+     "term": "Native app",
+     "definition": "An application built with the platform's own language and APIs, giving best performance and device access."
+    },
+    {
+     "term": "Cross-platform development",
+     "definition": "Building one codebase that runs on several mobile platforms, trading some performance for shared effort."
+    }
+   ]
   },
   {
-   "title": "Mobile Applications and Services",
-   "notes": "**Mobile applications** are software built for mobile devices, delivered as native apps, mobile web apps or cross-platform apps. **Mobile services** are capabilities offered over the network, such as messaging, location-based services, mobile payments and content delivery.\n\nImportant concepts:\n\n- **Context awareness** — apps adapt to location, time, activity and device state; location-based services use GPS or cell-ID to tailor content.\n- **Mobile commerce (m-commerce)** — buying, banking and paying via mobile devices; mobile money is a major African success, with services like M-Pesa enabling transfers without bank accounts.\n- **Push vs pull** — servers push notifications to devices, while clients pull data on request; push saves battery and improves timeliness.\n- **Offline-first design** — local storage and synchronisation keep apps usable on unreliable networks.\n- **Security and privacy** — authentication, encryption in transit (TLS) and permission control protect user data; apps request only needed permissions.\n\nExample: a health worker in a rural area uses an offline-first app to record patient visits; records sync to a central server when the phone reaches network coverage, and SMS reminders are pushed to patients. This combines context awareness, offline operation and messaging services in one realistic deployment."
+   "title": "Mobile applications and services",
+   "explanation": "**Mobile applications** are software built for mobile devices, and **mobile services** are the networked capabilities they deliver, such as mobile money, messaging, maps, health records and learning. Designing them requires attention to the **user experience** on small screens, **context awareness** (location, time, connectivity), **security** and **business models**.\n\nA standard development process runs: requirements gathering, design, implementation, testing on real devices and networks, deployment to an app store, and maintenance. Testing must cover poor connectivity, low battery, varied screen sizes and different Android versions, because the device fleet is diverse.\n\nArchitectural patterns matter. **Client-server** keeps logic on the server but fails offline. **Offline-first** keeps a local copy and syncs, which suits unreliable networks. **Thin client** relies on the network entirely and is unsuitable where coverage is patchy. Services are often exposed as **APIs** (for example REST over HTTPS) so multiple apps can share them.\n\nSecurity and privacy are central: use HTTPS, store secrets securely, request only necessary permissions, and protect personal data. **Mobile money** is a leading African service category: platforms such as M-Pesa in Kenya and similar services in Nigeria let users send money and pay bills via USSD or apps, and their success depends on simple interfaces, agent networks and reliable confirmation of transactions.\n\nA concrete example: a Lagos ride-hailing app combines GPS location, map services, payment APIs and push notifications. Its quality depends on handling weak data coverage, confirming payments securely and keeping the interface usable on small screens.",
+   "workedExample": "A Nigerian startup wants to launch a mobile savings app for market traders who have feature phones and intermittent smartphone access. Propose a service design and justify the main choices.\n\nStep 1: Channel. Offer a **USSD** menu so feature-phone users can save and check balances without data, and add a smartphone app later for richer features.\n\nStep 2: Architecture. Use a server-side ledger with strong transaction confirmation; the client only sends commands and receives confirmations, so a dropped link does not corrupt balances.\n\nStep 3: Trust. Send an SMS receipt for every transaction and require a PIN, because users need verifiable proof of each deposit.\n\nStep 4: Offline handling. Queue requests and retry idempotently so a repeated request does not double-charge.\n\nAnswer: a USSD-first service with a server-side ledger, SMS receipts, PIN security and idempotent retries matches the devices, networks and trust needs of the target users.",
+   "keyTerms": [
+    {
+     "term": "Mobile service",
+     "definition": "A networked capability delivered through a mobile app or channel, such as payments, messaging or maps."
+    },
+    {
+     "term": "Offline-first",
+     "definition": "A design approach that stores data locally and synchronises with the server when connectivity is available."
+    },
+    {
+     "term": "API",
+     "definition": "An interface through which one piece of software requests services or data from another."
+    },
+    {
+     "term": "USSD",
+     "definition": "A text-based menu protocol on GSM phones that works without data, widely used for banking and airtime services."
+    },
+    {
+     "term": "Push notification",
+     "definition": "A server-initiated message delivered to a device without the app polling, saving battery and bandwidth."
+    }
+   ]
+  },
+  {
+   "title": "Mobility, security and performance in mobile systems",
+   "explanation": "This topic ties the earlier material together by examining what happens to a working mobile system under real conditions: users move, links fail, batteries drain and attackers probe. The goal is to reason about **performance**, **reliability** and **security** as system properties rather than afterthoughts.\n\n**Mobility management** has two parts: **location management** (tracking where a device is) and **handoff management** (keeping sessions alive as it moves). Frequent location updates cost bandwidth and battery, so networks use **paging** and location areas to balance update cost against search cost. Handoff can be **hard** (break before make) or **soft** (make before break), and soft handoff gives smoother service in CDMA systems.\n\n**Performance** in mobile systems is shaped by latency, jitter, throughput and energy. Techniques include caching, compression, content adaptation, edge computing and protocol tuning. TCP's congestion control misreads wireless loss, so split connections or modern transport variants help.\n\n**Security** threats include eavesdropping on radio links, rogue access points, malware in apps, and interception of unencrypted traffic. Defences include encryption (WPA2/WPA3 on Wi-Fi, HTTPS and TLS for apps), authentication, permission minimisation, sandboxing and regular updates. Users should avoid untrusted public Wi-Fi for sensitive transactions.\n\nA practical African case: a mobile banking user on a crowded market Wi-Fi could be exposed to a rogue access point. The defence is to use the encrypted mobile data network or a trusted connection, verify the app uses HTTPS, and never share PINs, which illustrates how network security and user behaviour combine.",
+   "workedExample": "A mobile app sends a 2 MB image over a 3G link measured at 384 kbps. Calculate the minimum transfer time and suggest two ways to reduce the user's waiting time.\n\nStep 1: Convert units. 2 MB = 2 x 8 = 16 megabits. The link rate is 384 kbps = 0.384 Mbps.\n\nStep 2: Time = data / rate = 16 / 0.384 = approximately 41.7 seconds.\n\nStep 3: This is the theoretical minimum; real time is longer because of overhead, retransmissions and latency.\n\nStep 4: Reduce waiting by compressing the image (for example to 200 KB, cutting time roughly tenfold) and by caching or lazy-loading so the user sees useful content before the full image arrives.\n\nAnswer: about 42 seconds at best; compression and caching are the practical remedies for slow mobile links.",
+   "keyTerms": [
+    {
+     "term": "Paging",
+     "definition": "A technique in which the network broadcasts a search for a device only in likely location areas, saving update bandwidth."
+    },
+    {
+     "term": "Soft handoff",
+     "definition": "A handoff in which the device connects to the new base station before releasing the old one, avoiding a break."
+    },
+    {
+     "term": "Latency",
+     "definition": "The delay between sending a request and receiving a response, a key performance measure in mobile systems."
+    },
+    {
+     "term": "Rogue access point",
+     "definition": "An unauthorised wireless access point set up to intercept or monitor users' traffic."
+    },
+    {
+     "term": "TLS",
+     "definition": "A cryptographic protocol that encrypts and authenticates traffic between a client and a server, used by HTTPS."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which feature is a defining characteristic of mobile computing compared with desktop computing?",
+   "q": "Which feature most directly distinguishes mobile computing from ordinary desktop computing?",
    "options": [
-    "Mobility of the user and device with variable connectivity",
-    "Fixed physical location of the user",
-    "Unlimited battery and processing resources",
-    "Constant high-bandwidth wired connectivity"
+    "Dependence on a mains electricity supply",
+    "Operation while the user and device are moving",
+    "Use of a keyboard for input",
+    "Use of a graphical user interface"
    ],
-   "answer": 0,
-   "why": "Mobile computing is defined by users and devices moving while connectivity and resources vary, unlike stable desktop environments."
+   "answer": 1,
+   "why": "Mobility of the user and device, with wireless connectivity, is the defining characteristic; the other options apply to desktops too."
   },
   {
-   "q": "In cellular networks, what is the purpose of frequency reuse?",
+   "q": "A network divides its coverage into cells and reuses the same frequencies in non-adjacent cells. What is the main benefit?",
    "options": [
-    "To allow the same frequencies to be used in distant cells without interference",
-    "To convert analogue voice into digital packets",
-    "To eliminate the need for handover between cells",
-    "To increase the power of every base station equally"
+    "It removes the need for base stations",
+    "It eliminates the need for handoff",
+    "It guarantees zero interference everywhere",
+    "It increases the number of simultaneous users the spectrum can support"
    ],
-   "answer": 0,
-   "why": "Cells far enough apart can reuse the same channels because signal strength falls with distance, raising overall capacity."
+   "answer": 3,
+   "why": "Frequency reuse lets the same spectrum serve many cells, raising capacity; interference still exists and base stations and handoff are still required."
   },
   {
    "q": "Why does Wi-Fi use CSMA/CA rather than CSMA/CD?",
    "options": [
-    "Because Wi-Fi has no need for acknowledgements",
-    "Because radio frames are always larger than wired frames",
-    "Because collisions cannot be reliably detected over radio, so stations avoid them and use acknowledgements",
-    "Because Wi-Fi operates only in licensed spectrum"
+    "CSMA/CA gives every station a fixed time slot",
+    "Radio stations cannot reliably detect collisions while transmitting",
+    "Wi-Fi networks have no access point",
+    "Collisions cannot occur on radio links"
    ],
-   "answer": 2,
-   "why": "A wireless station cannot easily listen while transmitting, so it avoids collisions through backoff and confirms delivery with acknowledgements."
+   "answer": 1,
+   "why": "Collision detection is impractical on radio, so Wi-Fi avoids collisions in advance using backoff and optional RTS/CTS."
   },
   {
-   "q": "What does Mobile IP provide to a moving device?",
+   "q": "In mobile IP, what is the role of the care-of address?",
    "options": [
-    "A guarantee of unlimited bandwidth abroad",
-    "A replacement for the transport layer",
-    "Automatic encryption of all traffic",
-    "A permanent home address reachable while the device visits foreign networks"
+    "It is the address of the visited network used to forward packets to the mobile node",
+    "It replaces the home address after every handoff",
+    "It encrypts traffic between the device and the home agent",
+    "It permanently identifies the device at home"
+   ],
+   "answer": 0,
+   "why": "The care-of address reflects the node's current foreign network and lets the home agent forward packets there while the home address stays fixed."
+  },
+  {
+   "q": "A low-cost Android phone repeatedly kills a background app to reclaim memory. Which design response is most appropriate?",
+   "options": [
+    "Require the user to keep the screen on at all times",
+    "Disable the sandbox for that app",
+    "Run the app as an unkillable system service",
+    "Save application state continuously so it can resume without data loss"
    ],
    "answer": 3,
-   "why": "Mobile IP keeps the home address stable and uses a care-of address plus a home agent to forward traffic to the visiting device."
+   "why": "The OS may terminate background apps on low-memory devices, so continuous state saving preserves user work; the other options are unsafe or impractical."
   },
   {
-   "q": "Which design choice best helps a mobile app remain usable where network coverage is intermittent?",
+   "q": "Which service channel is most suitable for a savings product aimed at feature-phone users with no data plan?",
    "options": [
-    "Increasing screen brightness to improve reception",
-    "Disabling all sensors to save bandwidth",
-    "Requiring a constant connection for every screen",
-    "Storing data locally and synchronising when connectivity returns"
-   ],
-   "answer": 3,
-   "why": "Offline-first design with local storage and later synchronisation lets users keep working during outages, a core mobile computing pattern."
-  },
-  {
-   "q": "A delivery app records a rider's position using GPS and adjusts routes as the rider moves. This best illustrates which concept?",
-   "options": [
-    "Handover in cellular networks",
-    "Thermal throttling of the processor",
-    "Context awareness in mobile applications",
-    "Frequency division multiple access"
+    "A high-definition video service",
+    "A Wi-Fi-only web portal",
+    "A USSD menu",
+    "A native iOS application"
    ],
    "answer": 2,
-   "why": "The app adapts its behaviour to the device's changing location, which is the essence of context-aware mobile applications."
+   "why": "USSD works on GSM phones without data, matching feature-phone users; the other options require smartphones, data or Wi-Fi."
+  },
+  {
+   "q": "Why is TCP performance poor over a lossy wireless link?",
+   "options": [
+    "TCP cannot carry internet traffic",
+    "TCP treats packet loss as congestion and reduces its sending rate",
+    "TCP does not support retransmission",
+    "TCP requires a wired connection by design"
+   ],
+   "answer": 1,
+   "why": "Wireless losses are misread as congestion, causing unnecessary slowdowns, which motivates split-TCP and transport adaptations."
+  },
+  {
+   "q": "Which practice best protects a mobile banking session on public Wi-Fi?",
+   "options": [
+    "Using an encrypted connection such as the mobile data network or a trusted VPN with HTTPS",
+    "Sharing the PIN with nearby users for verification",
+    "Disabling HTTPS to speed up loading",
+    "Connecting through a rogue access point with a strong password"
+   ],
+   "answer": 0,
+   "why": "Encryption and trusted networks prevent eavesdropping; disabling HTTPS or sharing PINs increases risk."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the hidden terminal problem and how RTS/CTS reduces it.",
+   "modelAnswer": "The hidden terminal problem occurs when two stations cannot hear each other but both can hear a common receiver, so they may transmit simultaneously and collide at the receiver. RTS/CTS reduces it because a station first sends a short request-to-send frame to the receiver, which replies with clear-to-send that the other station can hear, causing it to defer for the reserved duration.",
+   "why": "A marker looks for a correct definition of the problem (mutual deafness with a shared receiver) and a clear explanation that the reservation handshake is heard by the hidden station."
+  },
+  {
+   "q": "Compare offline-first and thin-client architectures for a mobile app used in areas with patchy coverage.",
+   "modelAnswer": "An offline-first app stores data locally and synchronises when connectivity returns, so users can keep working during outages, at the cost of conflict handling and storage use. A thin client depends on the network for almost all processing and data, giving simpler updates and central control but failing when coverage drops. For patchy areas, offline-first is generally preferable for core tasks.",
+   "why": "A marker looks for both architectures described accurately, the trade-offs named, and a justified recommendation tied to unreliable coverage."
+  },
+  {
+   "q": "Outline the main steps in developing and deploying a mobile application, noting two mobile-specific testing concerns.",
+   "modelAnswer": "The process runs from requirements and design through implementation, testing, deployment to an app store and maintenance. Mobile-specific testing must cover poor or absent connectivity and low battery or memory conditions, because real devices and networks vary widely and the OS may suspend or kill apps.",
+   "why": "A marker looks for a sensible lifecycle and for testing concerns that are genuinely specific to mobile devices and networks rather than generic software testing."
+  }
+ ],
+ "examTips": [
+  "Learn the constraint-to-design pattern: for each limitation (bandwidth, battery, mobility, intermittency), memorise at least one design response such as compression, push notification, handoff or offline caching, and use it in answers.",
+  "Be precise about generations and access methods: know what distinguishes 2G, 3G, 4G and 5G, and be able to explain FDMA, TDMA, CDMA and OFDMA without confusing them.",
+  "For calculation questions, always convert units first (MB to megabits, kbps to Mbps) and show each step, since most lost marks come from unit errors rather than method.",
+  "When asked to compare architectures or platforms, give a balanced trade-off and then a justified recommendation for the stated context, such as rural coverage or low-cost devices.",
+  "Use short labelled paragraphs or bullet points for multi-part questions, and include one concrete example, ideally from an African or Nigerian setting, to show application rather than recall."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

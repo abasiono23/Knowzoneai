@@ -2,99 +2,361 @@
  "code": "RMTE-106",
  "school": "ignou-in",
  "title": "Probability Theory",
- "summary": "This course develops probability theory rigorously, from the foundations of probability spaces and random variables through measure-theoretic distributions, conditioning and Bayesian inference, to limit theorems and stochastic processes. It matters because the Law of Large Numbers, the Central Limit Theorem and Markov chains underpin statistical inference, machine learning, finance and scientific modelling, giving doctoral students the tools to build and analyse probabilistic models in their own research.",
- "keyTopics": [
+ "summary": "This course builds probability from its rigorous measure-theoretic foundations up to the asymptotic theorems that underpin modern statistics and machine learning. It moves from probability spaces and random variables through distributions, conditioning and Bayesian inference, then to limit theorems (laws of large numbers, central limit theorem), stochastic processes and Markov chains, and asymptotics for estimators. The material matters because it supplies the language and guarantees behind statistical inference, risk modelling, finance, physics and algorithm analysis.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Probability Spaces and Random Variables",
-   "notes": "A **probability space** is a triple (Omega, F, P): a sample space Omega of outcomes, a sigma-algebra F of events (closed under complement and countable union), and a probability measure P with P(Omega) = 1 and countable additivity on disjoint events. The sigma-algebra matters because some subsets cannot be assigned probabilities consistently, so we restrict attention to measurable sets.\n\nA **random variable** is a measurable function X: Omega -> R, meaning {omega : X(omega) <= x} belongs to F for every real x. Measurability ensures expressions like P(X <= x) are well defined. The **distribution** of X is the pushforward measure mu_X(B) = P(X in B).\n\n- The **indicator** of an event A is a random variable taking value 1 on A and 0 otherwise, with expectation P(A).\n- **Expectation** is defined first for simple functions, then extended by approximation; it is linear.\n\nExample: in a Nigerian agricultural survey, let Omega be the set of surveyed farms and X the maize yield per hectare. P(X > 2 tonnes) is a well-defined probability because X is measurable, and the average yield over many farms estimates E[X]."
+   "explanation": "A **probability space** is a triple (Omega, F, P): a sample space Omega of outcomes, a sigma-algebra F of events (closed under complement and countable union, containing Omega), and a probability measure P on F with P(Omega) = 1, countable additivity for disjoint events, and non-negativity. The sigma-algebra matters because not every subset of an uncountable Omega can be assigned a probability consistently; restricting to measurable sets avoids paradoxes.\n\nA **random variable** X is a measurable function from Omega to the real line: for every Borel set B, the preimage X^{-1}(B) lies in F, so P(X in B) is defined. Its **distribution** is the push-forward measure mu_X(B) = P(X^{-1}(B)). The **distribution function** F(x) = P(X <= x) is non-decreasing, right-continuous, with limits 0 and 1 at minus and plus infinity.\n\nRandom variables are classified as discrete (countable support, probability mass function), continuous (density f with P(X in A) = integral of f over A), or mixed. Expectation is defined by integration: E[X] = integral of X dP, first for simple functions, then by approximation for non-negative and integrable variables. Key properties: linearity of expectation always holds; independence means P(X in A, Y in B) = P(X in A)P(Y in B) for all Borel A, B, equivalently the joint distribution factorises.\n\nExample: a Lagos mobile-money agent records whether each of 3 customers completes a transfer. Take Omega = {0,1}^3 with each outcome having probability 1/8. The event 'at least two succeed' is measurable and has probability 4/8 = 1/2, computed by counting outcomes, exactly the counting approach used for equally likely finite spaces.\n\n- P is countably additive on disjoint events.\n- X measurable means probabilities of events about X are well defined.\n- Independence is a statement about joint versus product probabilities.",
+   "workedExample": "A fair six-sided die is rolled once. Let X be the number shown. Write the probability space and find P(X is even).\n\nStep 1: Omega = {1,2,3,4,5,6}; F is the power set (all 2^6 subsets); P({w}) = 1/6 for each outcome.\nStep 2: X(w) = w, a measurable function since every subset is in F.\nStep 3: The event 'X is even' is {2,4,6}.\nStep 4: P({2,4,6}) = 1/6 + 1/6 + 1/6 = 3/6 = 1/2 by finite additivity.\n\nAnswer: P(X even) = 1/2, and the distribution of X puts mass 1/6 on each of 1 to 6.",
+   "keyTerms": [
+    {
+     "term": "Sigma-algebra",
+     "definition": "A collection F of subsets of Omega containing Omega, closed under complement and countable union, whose members are the events assigned probabilities."
+    },
+    {
+     "term": "Random variable",
+     "definition": "A measurable function X from Omega to the real numbers, so that P(X in B) is defined for every Borel set B."
+    },
+    {
+     "term": "Distribution function",
+     "definition": "The function F(x) = P(X <= x), which is non-decreasing, right-continuous, and tends to 0 and 1 at the extremes."
+    },
+    {
+     "term": "Expectation",
+     "definition": "The integral of X with respect to P, written E[X], defined for integrable random variables and always linear."
+    },
+    {
+     "term": "Independence",
+     "definition": "A condition where P(X in A, Y in B) = P(X in A)P(Y in B) for all Borel sets A and B, so the joint distribution factorises."
+    }
+   ]
   },
   {
    "title": "Distributions and Measure-Theoretic Probability",
-   "notes": "A **distribution function** F(x) = P(X <= x) is non-decreasing, right-continuous, with limits 0 and 1 at minus and plus infinity. Measure theory classifies distributions as discrete (countable atoms), absolutely continuous (density f with F(x) = integral of f), or singular, and the **Lebesgue decomposition** splits any distribution into these parts.\n\nKey tools:\n- **Integration**: E[g(X)] = integral of g dF, unified across discrete and continuous cases.\n- **Monotone and dominated convergence theorems** justify swapping limits and integrals, which is essential in asymptotic arguments.\n- **Independence**: events are independent when P(A and B) = P(A)P(B); random variables are independent when their joint distribution factorises. Independence makes variances add and enables product formulas.\n\nExample: rainfall in a Nigerian city modelled by a continuous distribution with density f; the probability of rainfall between 10 and 20 mm is the integral of f over that interval, while a count of rainy days is discrete. Measure theory lets both be handled by one integral, so theorems proved abstractly apply to every model."
+   "explanation": "Measure theory gives probability its rigorous backbone. A **measure** mu on (Omega, F) is non-negative and countably additive with mu(empty) = 0; a probability measure additionally has total mass 1. Integration with respect to a measure is built in stages: integrals of simple functions, then monotone limits (monotone convergence theorem), then differences of non-negative integrable parts. This machinery makes statements like 'the expectation of a sum is the sum of expectations' theorems rather than assumptions.\n\nDistributions are described by distribution functions, densities or mass functions. A measure P is **absolutely continuous** with respect to a reference measure Q, written P << Q, if Q(A) = 0 implies P(A) = 0; the Radon-Nikodym theorem then guarantees a density f = dP/dQ with P(A) = integral of f over A with respect to Q. When Q is Lebesgue measure on the line, f is the familiar probability density. Two measures are **mutually singular** if they live on disjoint sets.\n\nStandard families recur: Bernoulli, binomial, Poisson, geometric, uniform, exponential, normal, gamma. Each has a mass or density, a mean and a variance, and a moment generating function where it exists. The **variance** is Var(X) = E[X^2] - (E[X])^2, and Chebyshev's inequality P(|X - E[X]| >= a) <= Var(X)/a^2 bounds deviations without knowing the full distribution.\n\nExample: rainfall in millimetres at a station in Kano State is modelled as exponential with rate lambda = 0.05 per mm. Then P(rainfall > 20) = exp(-0.05 times 20) = exp(-1), about 0.368, and the mean is 1/lambda = 20 mm.\n\n- P << Q means Q-null sets are P-null; the density integrates to 1.\n- Chebyshev converts variance into a tail bound.\n- Moment generating functions identify distributions and give moments.",
+   "workedExample": "Let X be exponential with rate lambda = 0.05. Find E[X], Var(X) and P(X > 20).\n\nStep 1: For exponential, E[X] = 1/lambda = 1/0.05 = 20.\nStep 2: Var(X) = 1/lambda^2 = 1/0.0025 = 400, so the standard deviation is 20.\nStep 3: The survival function is P(X > x) = exp(-lambda x).\nStep 4: P(X > 20) = exp(-0.05 times 20) = exp(-1) = 0.3679 approximately.\n\nAnswer: mean 20 mm, variance 400, and probability about 0.368 of exceeding 20 mm.",
+   "keyTerms": [
+    {
+     "term": "Measure",
+     "definition": "A countably additive, non-negative set function on a sigma-algebra with value 0 on the empty set; a probability measure has total mass 1."
+    },
+    {
+     "term": "Absolute continuity (P << Q)",
+     "definition": "The condition that Q(A) = 0 implies P(A) = 0 for every measurable A, guaranteeing a Radon-Nikodym density dP/dQ."
+    },
+    {
+     "term": "Radon-Nikodym derivative",
+     "definition": "The density f = dP/dQ such that P(A) equals the integral of f over A with respect to Q."
+    },
+    {
+     "term": "Variance",
+     "definition": "Var(X) = E[X^2] - (E[X])^2, measuring spread around the mean."
+    },
+    {
+     "term": "Chebyshev's inequality",
+     "definition": "The bound P(|X - E[X]| >= a) <= Var(X)/a^2 for any a > 0."
+    }
+   ]
   },
   {
    "title": "Conditional Probability and Bayesian Inference",
-   "notes": "**Conditional probability** is P(A|B) = P(A and B)/P(B) when P(B) > 0, and it yields the **multiplication rule** P(A and B) = P(A|B)P(B). **Bayes' theorem** follows: P(A|B) = P(B|A)P(A)/P(B), updating a prior P(A) into a posterior P(A|B) using the likelihood P(B|A).\n\nIn Bayesian inference the parameter theta is treated as random with prior pi(theta); given data x with likelihood L(theta) = f(x|theta), the posterior is proportional to L(theta) pi(theta). The normalising constant is the marginal likelihood, often computed by integration or simulation.\n\n- **Conditional expectation** E[X|G] is a random variable measurable with respect to a sigma-algebra G, best approximating X in mean square; it generalises conditioning on a variable.\n- **Tower property**: E[E[X|G]] = E[X].\n\nExample: a clinic in Kano screens for a disease affecting 1 in 100 people, with a test that is 95 percent sensitive and 90 percent specific. A positive result gives posterior probability of about 0.088, because the many false positives among healthy people dominate, illustrating why base rates matter."
+   "explanation": "**Conditional probability** is defined by P(A | B) = P(A and B)/P(B) when P(B) > 0. It reweights the sample space to B and underlies the multiplication rule P(A and B) = P(A | B)P(B). Events A and B are independent exactly when P(A | B) = P(A). The **law of total probability** partitions Omega into disjoint B_i and gives P(A) = sum over i of P(A | B_i)P(B_i).\n\n**Bayes' theorem** inverts the conditioning: P(B_j | A) = P(A | B_j)P(B_j) / sum over i of P(A | B_i)P(B_i). The prior P(B_j) encodes belief before data, the likelihood P(A | B_j) is the model of the observation, and the posterior P(B_j | A) is belief after data. Bayesian inference treats the parameter theta as random with a prior pi(theta), updates to the posterior pi(theta | data) proportional to likelihood times prior, and summarises it by posterior mean, mode or credible intervals. Conjugate pairs (beta-binomial, normal-normal, gamma-Poisson) give closed-form posteriors.\n\nExample: a clinic in Enugu screens for a condition affecting 2% of patients. The test detects it with probability 0.95 and gives a false positive with probability 0.10. If a patient tests positive, P(condition | positive) = (0.95 times 0.02) / (0.95 times 0.02 + 0.10 times 0.98) = 0.019 / (0.019 + 0.098) = 0.019/0.117, about 0.162. Despite a good test, most positives are false because the condition is rare: the base rate dominates.\n\n- Always check P(B) > 0 before conditioning.\n- Bayes' theorem is total probability in the denominator.\n- Priors matter most when data are scarce.",
+   "workedExample": "A clinic in Enugu: prevalence 2%, sensitivity 0.95, false positive rate 0.10. A patient tests positive. Find the posterior probability of disease.\n\nStep 1: Prior P(D) = 0.02, so P(no D) = 0.98.\nStep 2: Likelihoods: P(+ | D) = 0.95 and P(+ | no D) = 0.10.\nStep 3: Total probability of a positive: P(+) = 0.95(0.02) + 0.10(0.98) = 0.019 + 0.098 = 0.117.\nStep 4: Bayes: P(D | +) = 0.019/0.117 = 0.1624 approximately.\n\nAnswer: about 16%, showing the low base rate keeps the posterior modest even after a positive test.",
+   "keyTerms": [
+    {
+     "term": "Conditional probability",
+     "definition": "P(A | B) = P(A and B)/P(B), the probability of A after restricting to B, defined when P(B) > 0."
+    },
+    {
+     "term": "Law of total probability",
+     "definition": "For a partition B_i, P(A) equals the sum of P(A | B_i)P(B_i)."
+    },
+    {
+     "term": "Bayes' theorem",
+     "definition": "The rule P(B_j | A) = P(A | B_j)P(B_j) divided by the sum of P(A | B_i)P(B_i), turning priors and likelihoods into posteriors."
+    },
+    {
+     "term": "Prior and posterior",
+     "definition": "The prior is the distribution of a parameter before data; the posterior is its conditional distribution given the data, proportional to likelihood times prior."
+    },
+    {
+     "term": "Conjugate prior",
+     "definition": "A prior family that yields a posterior in the same family, such as beta with binomial or normal with normal."
+    }
+   ]
   },
   {
-   "title": "Law of Large Numbers and Central Limit Theorem",
-   "notes": "Let X1, X2, ... be independent and identically distributed with mean mu and finite variance sigma^2, and let S_n = X1 + ... + Xn.\n\nThe **weak law of large numbers** says S_n/n converges in probability to mu: for every epsilon > 0, P(|S_n/n - mu| > epsilon) tends to 0. The **strong law** says convergence is almost sure. Both express that sample averages stabilise, justifying estimation of means by averaging and the frequency interpretation of probability.\n\nThe **central limit theorem** refines this: (S_n - n mu)/(sigma sqrt(n)) converges in distribution to the standard normal N(0,1). Hence for large n, S_n is approximately normal with mean n mu and variance n sigma^2, which yields approximate confidence intervals and tests.\n\n- The CLT needs finite variance; heavy-tailed distributions can fail it.\n- The **Berry-Esseen** bound quantifies the normal approximation error.\n\nExample: average monthly household expenditure sampled from many households in Lagos is approximately normal for large samples, so analysts can attach error margins to the estimated mean."
+   "title": "Law of Large Numbers",
+   "explanation": "The **law of large numbers** says that sample averages converge to the population mean as the sample size grows. Let X_1, X_2, ... be independent and identically distributed with mean mu. The **weak law** states that for every epsilon > 0, P(|Xbar_n - mu| >= epsilon) tends to 0, where Xbar_n = (X_1 + ... + X_n)/n. The **strong law** states that Xbar_n converges to mu almost surely, meaning P(limit Xbar_n = mu) = 1. Almost-sure convergence is stronger than convergence in probability.\n\nThe weak law follows from Chebyshev when variances are finite: Var(Xbar_n) = sigma^2/n, so P(|Xbar_n - mu| >= epsilon) <= sigma^2/(n epsilon^2), which vanishes. The strong law needs more work (Borel-Cantelli arguments or truncation) and holds whenever E|X_1| is finite; finite variance is not required.\n\nWhy it matters: the law justifies using sample means to estimate expectations, the basis of Monte Carlo simulation, insurance pricing and survey estimation. It also explains why casinos and polling firms rely on large samples. The law says nothing about the speed of convergence, which is the job of the central limit theorem and concentration inequalities.\n\nExample: a trader in Lagos simulates daily returns with mean 0.001. After 10,000 independent days, the average return is very likely close to 0.001; with only 10 days, the average can easily be far away. The law guarantees the long-run average, not the short-run path.\n\n- Weak law: convergence in probability.\n- Strong law: almost-sure convergence.\n- Finite mean suffices for the strong law; finite variance gives an easy proof of the weak law.",
+   "workedExample": "Returns are i.i.d. with mean mu = 0.001 and standard deviation sigma = 0.02. Use Chebyshev to bound P(|Xbar_n - mu| >= 0.001) when n = 10,000.\n\nStep 1: Var(Xbar_n) = sigma^2/n = 0.0004/10,000 = 0.00000004.\nStep 2: Chebyshev: P(|Xbar_n - mu| >= epsilon) <= Var(Xbar_n)/epsilon^2.\nStep 3: With epsilon = 0.001, epsilon^2 = 0.000001.\nStep 4: Bound = 0.00000004/0.000001 = 0.04.\n\nAnswer: the probability that the sample mean is off by 0.001 or more is at most 0.04, i.e. 4%.",
+   "keyTerms": [
+    {
+     "term": "Weak law of large numbers",
+     "definition": "The statement that Xbar_n converges to mu in probability, so deviations beyond any epsilon have vanishing probability."
+    },
+    {
+     "term": "Strong law of large numbers",
+     "definition": "The statement that Xbar_n converges to mu almost surely, i.e. with probability 1."
+    },
+    {
+     "term": "Convergence in probability",
+     "definition": "X_n converges to X in probability if P(|X_n - X| >= epsilon) tends to 0 for every epsilon > 0."
+    },
+    {
+     "term": "Almost-sure convergence",
+     "definition": "X_n converges to X almost surely if P(the sequence X_n converges to X) = 1."
+    },
+    {
+     "term": "Monte Carlo estimation",
+     "definition": "Approximating an expectation by the average of many simulated independent draws, justified by the law of large numbers."
+    }
+   ]
   },
   {
-   "title": "Stochastic Processes, Markov Chains and Asymptotics",
-   "notes": "A **stochastic process** is a family of random variables indexed by time. A **Markov chain** on a countable state space has the Markov property: the future depends on the past only through the present, P(X_{n+1} = j | X_n = i, past) = P(X_{n+1} = j | X_n = i) = p_ij. The transition matrix P has rows summing to 1.\n\nA distribution pi is **stationary** if pi P = pi. An irreducible, aperiodic chain with a stationary distribution converges to it: the n-step transition probabilities tend to pi. **Ergodicity** gives time averages equal to space averages, extending the law of large numbers to dependent sequences.\n\n**Asymptotic theorems for inference** use these ideas: consistency of estimators, asymptotic normality via the CLT and the **delta method**, and the behaviour of likelihood-based procedures. For dependent data, martingale limit theorems and mixing conditions replace independence.\n\nExample: modelling whether a customer in a mobile-money app remains active or churns as a two-state Markov chain; the stationary distribution estimates long-run active share, and ergodicity justifies estimating it from a single long observation record."
+   "title": "Central Limit Theorem",
+   "explanation": "The **central limit theorem (CLT)** refines the law of large numbers: it describes the fluctuations of the sample mean around mu. If X_1, X_2, ... are i.i.d. with mean mu and finite variance sigma^2, then the standardised sum (X_1 + ... + X_n - n mu)/(sigma sqrt(n)) converges in distribution to the standard normal N(0,1). Equivalently, Xbar_n is approximately normal with mean mu and variance sigma^2/n for large n.\n\nConvergence in distribution means the distribution functions converge at every continuity point of the limit. The classical proof uses characteristic functions: the characteristic function of the standardised sum tends to exp(-t^2/2), the characteristic function of N(0,1), and Levy's continuity theorem converts this into distributional convergence. The finite-variance condition can be relaxed (Lindeberg-Feller conditions) and there are versions for triangular arrays and for dependent sequences under mixing conditions.\n\nThe CLT explains why the normal distribution appears everywhere: sums of many small independent effects are approximately normal. It justifies normal-approximation confidence intervals, z-tests and the delta method. The **Berry-Esseen theorem** bounds the approximation error by a constant times E|X - mu|^3/(sigma^3 sqrt(n)).\n\nExample: daily demand at a Lagos market stall has mean 50 and standard deviation 12. Over 36 days, total demand has mean 1800 and standard deviation 12 sqrt(36) = 72, so P(total <= 1900) is approximately P(Z <= (1900 - 1800)/72) = P(Z <= 1.389), about 0.918.\n\n- Standardise before applying the normal table.\n- The CLT is about distributions, not exact probabilities.\n- Larger n improves accuracy; skewness slows it.",
+   "workedExample": "Daily demand has mean 50 and standard deviation 12, independent across days. Find approximately P(total demand over 36 days <= 1900).\n\nStep 1: Mean of total = 36 times 50 = 1800.\nStep 2: Variance of total = 36 times 144 = 5184, so standard deviation = 72.\nStep 3: Standardise: z = (1900 - 1800)/72 = 100/72 = 1.389.\nStep 4: From the standard normal table, P(Z <= 1.389) is about 0.918.\n\nAnswer: approximately 0.918, by the central limit theorem.",
+   "keyTerms": [
+    {
+     "term": "Central limit theorem",
+     "definition": "The result that standardised sums of i.i.d. finite-variance variables converge in distribution to the standard normal."
+    },
+    {
+     "term": "Convergence in distribution",
+     "definition": "X_n converges in distribution to X if their distribution functions converge at every continuity point of the limit."
+    },
+    {
+     "term": "Characteristic function",
+     "definition": "The function phi(t) = E[exp(itX)], which uniquely determines a distribution and facilitates limit proofs."
+    },
+    {
+     "term": "Berry-Esseen bound",
+     "definition": "A bound on the error in the normal approximation, of order E|X - mu|^3/(sigma^3 sqrt(n))."
+    },
+    {
+     "term": "Standardisation",
+     "definition": "Subtracting the mean and dividing by the standard deviation to convert a variable to mean 0 and variance 1."
+    }
+   ]
+  },
+  {
+   "title": "Stochastic Processes and Markov Chains",
+   "explanation": "A **stochastic process** is a family of random variables {X_t : t in T} on a common probability space, indexed by time T (discrete or continuous). The index set and state space, plus the joint distributions, define the process. Key classes include random walks, Poisson processes, martingales and Markov chains.\n\nA **Markov chain** is a discrete-time process with the Markov property: P(X_{n+1} = j | X_n = i, X_{n-1}, ..., X_0) = P(X_{n+1} = j | X_n = i) = P_ij. The transition matrix P has non-negative entries with row sums 1 (a stochastic matrix). The n-step transition probabilities are entries of P^n, and the distribution after n steps is the initial row vector times P^n.\n\nA state is **recurrent** if return is certain and **transient** otherwise; a chain is **irreducible** if all states communicate, and **aperiodic** if return times have gcd 1. For an irreducible, aperiodic, positive-recurrent chain, a unique **stationary distribution** pi satisfies pi P = pi, and the distribution converges to pi regardless of the start. This is the Markov chain convergence theorem, the discrete analogue of the law of large numbers for dependent data, and it powers Markov chain Monte Carlo.\n\nExample: a Kano State weather model with states Rain and Dry. If P(Rain to Rain) = 0.7, P(Rain to Dry) = 0.3, P(Dry to Rain) = 0.4, P(Dry to Dry) = 0.6, the stationary distribution solves pi_R = 0.7 pi_R + 0.4 pi_D with pi_R + pi_D = 1, giving pi_R = 0.4/0.7 times pi_D, so pi_R = 4/7 and pi_D = 3/7.\n\n- The Markov property forgets the past given the present.\n- Stationarity means the distribution is unchanged by one step.\n- Irreducibility and aperiodicity guarantee convergence to pi.",
+   "workedExample": "Weather in Kano: P(Rain to Rain) = 0.7, P(Rain to Dry) = 0.3, P(Dry to Rain) = 0.4, P(Dry to Dry) = 0.6. Find the stationary distribution.\n\nStep 1: Write pi P = pi: pi_R = 0.7 pi_R + 0.4 pi_D and pi_D = 0.3 pi_R + 0.6 pi_D.\nStep 2: The first equation gives 0.3 pi_R = 0.4 pi_D, so pi_R = (4/3) pi_D.\nStep 3: Normalise: pi_R + pi_D = 1, so (4/3) pi_D + pi_D = (7/3) pi_D = 1, giving pi_D = 3/7.\nStep 4: Then pi_R = 4/7.\n\nAnswer: stationary distribution (4/7, 3/7), about (0.571, 0.429).",
+   "keyTerms": [
+    {
+     "term": "Stochastic process",
+     "definition": "A family of random variables indexed by time on a common probability space, with specified joint distributions."
+    },
+    {
+     "term": "Markov property",
+     "definition": "The future depends on the past only through the present state: P(X_{n+1} = j | X_n = i, past) = P(X_{n+1} = j | X_n = i)."
+    },
+    {
+     "term": "Transition matrix",
+     "definition": "A stochastic matrix P with P_ij = P(X_{n+1} = j | X_n = i), non-negative with row sums 1."
+    },
+    {
+     "term": "Stationary distribution",
+     "definition": "A probability vector pi satisfying pi P = pi, unchanged by one transition step."
+    },
+    {
+     "term": "Irreducible chain",
+     "definition": "A chain in which every state can be reached from every other state, so all states communicate."
+    }
+   ]
+  },
+  {
+   "title": "Asymptotic Theorems for Inference",
+   "explanation": "Asymptotic theory describes the behaviour of estimators and tests as sample size grows, and it is what licenses large-sample confidence intervals and hypothesis tests. An estimator theta-hat_n is **consistent** for theta if it converges in probability to theta. It is **asymptotically normal** if sqrt(n)(theta-hat_n - theta) converges in distribution to N(0, sigma^2), where sigma^2 is the asymptotic variance. The ratio of variances gives **asymptotic relative efficiency** between estimators.\n\nThe main tools are the law of large numbers (consistency of method-of-moments and M-estimators), the central limit theorem (asymptotic normality of sample means), **Slutsky's theorem** (combining convergence in probability and in distribution), and the **delta method**: if sqrt(n)(theta-hat_n - theta) converges to N(0, sigma^2) and g is differentiable with g'(theta) nonzero, then sqrt(n)(g(theta-hat_n) - g(theta)) converges to N(0, sigma^2 [g'(theta)]^2).\n\nFor maximum likelihood, under regularity conditions the MLE is consistent and asymptotically normal with asymptotic variance equal to the inverse **Fisher information** I(theta) = -E[d^2 log f(X; theta)/d theta^2]. The **Cramer-Rao lower bound** says any unbiased estimator has variance at least 1/(n I(theta)), so the MLE is asymptotically efficient. The **likelihood ratio statistic** 2[log L(theta-hat) - log L(theta_0)] is asymptotically chi-squared with degrees of freedom equal to the number of restrictions, giving Wald and score tests as companions.\n\nExample: with n = 400 observations from an exponential distribution with mean theta, the MLE is the sample mean with asymptotic variance theta^2/n. A 95% interval uses theta-hat plus or minus 1.96 theta-hat/sqrt(n).\n\n- Consistency is about the limit; asymptotic normality gives the shape.\n- The delta method transports normality through smooth transformations.\n- Fisher information sets the efficiency benchmark.",
+   "workedExample": "With n = 400 exponential observations, the MLE of the mean is theta-hat = 20. Construct an approximate 95% confidence interval using asymptotic normality.\n\nStep 1: For the exponential, the asymptotic variance of the MLE is theta^2/n.\nStep 2: Estimate it by theta-hat^2/n = 400/400 = 1, so the standard error is 1.\nStep 3: The 95% normal critical value is 1.96, so the margin is 1.96 times 1 = 1.96.\nStep 4: Interval: 20 plus or minus 1.96, i.e. (18.04, 21.96).\n\nAnswer: approximately (18.04, 21.96); validity rests on asymptotic normality of the MLE.",
+   "keyTerms": [
+    {
+     "term": "Consistency",
+     "definition": "An estimator theta-hat_n is consistent if it converges in probability to the true parameter theta."
+    },
+    {
+     "term": "Asymptotic normality",
+     "definition": "The property that sqrt(n)(theta-hat_n - theta) converges in distribution to a normal with mean 0 and some asymptotic variance."
+    },
+    {
+     "term": "Delta method",
+     "definition": "A technique giving the asymptotic normal distribution of a smooth function g(theta-hat_n) using the derivative g'(theta)."
+    },
+    {
+     "term": "Fisher information",
+     "definition": "I(theta) = -E[d^2 log f(X; theta)/d theta^2], whose inverse bounds estimator variance and gives MLE asymptotic variance."
+    },
+    {
+     "term": "Slutsky's theorem",
+     "definition": "A result allowing limits in distribution to be combined with limits in probability, used to justify plug-in variance estimates."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which condition must a random variable X satisfy to be measurable with respect to a sigma-algebra F?",
+   "q": "In the definition of a probability space, what property must the sigma-algebra F satisfy?",
    "options": [
-    "The set {omega : X(omega) <= x} must belong to F for every real x",
-    "X must be continuous everywhere",
-    "X must have a density function",
-    "X must take only finitely many values"
+    "It is closed under complement and countable union and contains Omega",
+    "It must contain every subset of Omega",
+    "It must be closed under uncountable unions only",
+    "It must be finite"
    ],
    "answer": 0,
-   "why": "Measurability means preimages of half-lines are events in F, which makes probabilities like P(X <= x) well defined; continuity, finiteness of range and existence of a density are not required."
+   "why": "A sigma-algebra contains Omega and is closed under complement and countable union; not every subset need belong when Omega is uncountable."
   },
   {
-   "q": "A disease affects 1 in 100 people. A test is 95 percent sensitive and 90 percent specific. Roughly what is the posterior probability of disease given a positive test?",
+   "q": "P is absolutely continuous with respect to Q, written P << Q, means:",
    "options": [
-    "About 0.95",
-    "About 0.088",
-    "About 0.50",
-    "About 0.01"
+    "P(A) = 0 whenever Q(A) = 0",
+    "P and Q are mutually singular",
+    "Q(A) = 0 whenever P(A) = 0",
+    "P has a density with respect to itself only"
+   ],
+   "answer": 0,
+   "why": "Absolute continuity requires that Q-null sets are also P-null, which is what guarantees the Radon-Nikodym density."
+  },
+  {
+   "q": "A disease has prevalence 1% and a test has sensitivity 0.9 and false positive rate 0.05. The approximate posterior probability of disease given a positive test is:",
+   "options": [
+    "0.15",
+    "0.01",
+    "0.90",
+    "0.50"
+   ],
+   "answer": 0,
+   "why": "P(+) = 0.9(0.01) + 0.05(0.99) = 0.0585, and 0.009/0.0585 is about 0.154, so the low base rate keeps the posterior near 15%."
+  },
+  {
+   "q": "The weak law of large numbers for i.i.d. variables with finite mean states that the sample mean:",
+   "options": [
+    "Has exactly a normal distribution for every n",
+    "Converges almost surely to the mean",
+    "Converges in distribution to a standard normal",
+    "Converges in probability to the mean"
+   ],
+   "answer": 3,
+   "why": "The weak law asserts convergence in probability; almost-sure convergence is the strong law and normality is the central limit theorem."
+  },
+  {
+   "q": "Which condition is sufficient for the classical central limit theorem for i.i.d. variables?",
+   "options": [
+    "Finite variance",
+    "A discrete state space",
+    "Finite mean only",
+    "Symmetry of the distribution"
+   ],
+   "answer": 0,
+   "why": "The classical CLT requires finite mean and finite variance; symmetry and discreteness are not needed."
+  },
+  {
+   "q": "For an irreducible, aperiodic, positive-recurrent Markov chain, the stationary distribution is:",
+   "options": [
+    "Guaranteed to exist only for finite chains",
+    "Always uniform over the states",
+    "Dependent on the initial distribution",
+    "Unique and the limiting distribution from any starting state"
+   ],
+   "answer": 3,
+   "why": "Under these conditions there is a unique stationary distribution and the chain converges to it regardless of the start."
+  },
+  {
+   "q": "The delta method is used to:",
+   "options": [
+    "Prove almost-sure convergence of martingales",
+    "Compute stationary distributions of Markov chains",
+    "Derive the asymptotic normal distribution of a smooth function of an asymptotically normal estimator",
+    "Find the exact distribution of any statistic"
+   ],
+   "answer": 2,
+   "why": "It transports asymptotic normality through a differentiable transformation using the derivative."
+  },
+  {
+   "q": "The Cramer-Rao lower bound states that for an unbiased estimator, the variance is at least:",
+   "options": [
+    "The square of the sample mean",
+    "Zero for all sample sizes",
+    "The reciprocal of n times the Fisher information",
+    "The Fisher information itself"
+   ],
+   "answer": 2,
+   "why": "The bound is 1/(n I(theta)), so the MLE attaining it asymptotically is efficient."
+  },
+  {
+   "q": "A store has 8 phones, 3 defective. Two are chosen at random without replacement. The probability both are non-defective is:",
+   "options": [
+    "C(8,2)/C(5,2) = 14/5",
+    "C(5,2)/C(8,2) = 5/14",
+    "C(3,2)/C(8,2) = 3/28",
+    "5/8 times 5/8 = 25/64"
    ],
    "answer": 1,
-   "why": "Bayes' theorem gives (0.95 x 0.01) / (0.95 x 0.01 + 0.10 x 0.99), which is about 0.088, because false positives among the large healthy group dominate."
-  },
-  {
-   "q": "Under the central limit theorem for i.i.d. variables with mean mu and finite variance sigma^2, what is the limiting distribution of (S_n - n mu)/(sigma sqrt(n))?",
-   "options": [
-    "Poisson with mean n",
-    "Exponential with mean 1",
-    "Standard normal N(0,1)",
-    "Uniform on [0,1]"
-   ],
-   "answer": 2,
-   "why": "The standardised sum converges in distribution to the standard normal, which is the content of the CLT; the other distributions are not universal limits."
-  },
-  {
-   "q": "What does the strong law of large numbers assert about the sample average S_n/n?",
-   "options": [
-    "It converges in probability but not almost surely",
-    "It converges in distribution to a normal law",
-    "It has variance that grows with n",
-    "It converges almost surely to the population mean mu"
-   ],
-   "answer": 3,
-   "why": "Almost-sure convergence is the strong law, while convergence in probability is the weak law; normal convergence is the CLT and variance of the average shrinks, not grows."
-  },
-  {
-   "q": "In a Markov chain with transition matrix P, what condition defines a stationary distribution pi?",
-   "options": [
-    "P pi = 0",
-    "P must be symmetric",
-    "pi P = pi with entries summing to 1",
-    "pi equals the first row of P"
-   ],
-   "answer": 2,
-   "why": "Stationarity means the distribution is unchanged after one transition, written pi P = pi; symmetry of P and equality with a row are not required in general."
-  },
-  {
-   "q": "Why does measure theory restrict probabilities to a sigma-algebra rather than all subsets of the sample space?",
-   "options": [
-    "Because random variables must be continuous",
-    "Because probabilities must be finite",
-    "Because sigma-algebras make all sets countable",
-    "Because some subsets cannot be assigned probabilities consistently, so measurability is needed"
-   ],
-   "answer": 3,
-   "why": "Non-measurable sets can lead to contradictions, so probability is defined only on a sigma-algebra of events; finiteness, countability and continuity are not the reason."
+   "why": "There are C(5,2) = 10 ways to choose two good phones out of C(8,2) = 28 total pairs, giving 5/14."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "State the definition of a random variable and explain why measurability is required.",
+   "modelAnswer": "A random variable is a function X from the sample space Omega to the real numbers such that for every Borel set B, the preimage X^{-1}(B) belongs to the sigma-algebra F. Measurability is required so that events of the form 'X lies in B' are assigned probabilities by P; without it, P(X in B) could be undefined for some Borel sets, especially when Omega is uncountable.",
+   "why": "The marker looks for the measurability condition on preimages of Borel sets and a reason tied to defining probabilities of events about X."
+  },
+  {
+   "q": "Explain the difference between the weak and strong laws of large numbers.",
+   "modelAnswer": "Both say the sample mean of i.i.d. variables with finite mean converges to the population mean. The weak law gives convergence in probability: for every epsilon > 0, the probability that the sample mean differs from mu by epsilon or more tends to 0. The strong law gives almost-sure convergence: the sample mean converges to mu with probability 1, which is a stronger mode of convergence.",
+   "why": "The marker wants both modes of convergence named correctly, with the strong law identified as stronger and the finite-mean setting noted."
+  },
+  {
+   "q": "Outline the steps of Bayes' theorem in a diagnostic testing problem and explain why the base rate matters.",
+   "modelAnswer": "Write the prior P(D), the sensitivity P(+ | D) and the false positive rate P(+ | no D). Compute the total probability of a positive as P(+ | D)P(D) + P(+ | no D)P(no D), then divide the numerator P(+ | D)P(D) by this total to get P(D | +). The base rate matters because when prevalence is low, the large number of healthy people generates many false positives, so the posterior can stay modest even with a good test.",
+   "why": "The marker checks the law of total probability in the denominator, the correct numerator, and a correct explanation of the base-rate effect."
+  }
+ ],
+ "examTips": [
+  "Memorise the exact definitions of absolute continuity, convergence in probability and almost-sure convergence; reversed or swapped definitions are the most common lost marks.",
+  "When applying Bayes' theorem, always write out the total probability denominator explicitly before dividing, and sanity-check that the posterior lies between the prior and 1.",
+  "For limit-theorem questions, state the assumptions (i.i.d., finite mean, finite variance) before invoking the law of large numbers or central limit theorem, and standardise before using normal tables.",
+  "For Markov chain problems, verify irreducibility and aperiodicity before claiming convergence, then solve pi P = pi together with the normalisation that the entries sum to 1.",
+  "In asymptotic inference answers, name the theorem used (Slutsky, delta method, Cramer-Rao) and give the asymptotic variance explicitly; unsupported claims of normality lose marks."
+ ],
+ "readings": [
+  {
+   "title": "Algebra and Trigonometry: 13 Sequences, Probability, and Counting Theory",
+   "url": "https://openstax.org/books/algebra-and-trigonometry/pages/13-introduction-to-sequences-probability-and-counting-theory",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "L02.4 Conditional Probabilities Obey the Same Axioms",
+   "url": "https://www.youtube.com/watch?v=L_pEeYLGaP0",
+   "kind": "video",
+   "by": "MIT OpenCourseWare"
+  },
+  {
+   "title": "The Central Limit Theorem, Clearly Explained!!!",
+   "url": "https://www.youtube.com/watch?v=YAlJCEDH2uY",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  },
+  {
+   "title": "Introduction to probability  // Events, Sample Space, Formula, Independence",
+   "url": "https://www.youtube.com/watch?v=4wV9xGJXFjg",
+   "kind": "video",
+   "by": "Dr. Trefor Bazett"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Algebra and Trigonometry (OpenStax)",
+   "url": "https://openstax.org/details/books/algebra-and-trigonometry",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

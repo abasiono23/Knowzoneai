@@ -2,99 +2,302 @@
  "code": "MCSL-229",
  "school": "ignou-in",
  "title": "Cloud and Data Science Lab",
- "summary": "This lab course gives you practical, hands-on experience with the two pillars of modern data work: cloud computing and data science. You will provision and use cloud resources, then apply data science workflows — cleaning, exploring, modelling and visualising data — using standard open tools. The skills matter because most African organisations now run analytics on cloud platforms, so being able to move data from storage to insight is directly employable.",
- "keyTopics": [
+ "summary": "MCSL-229 is a hands-on laboratory course that turns cloud computing and data science theory into working practice. You will provision and use cloud resources, move data into cloud storage, and run practical data science workflows on that data using common tools and libraries. The course matters because modern data work happens on rented, scalable infrastructure, and employers expect graduates to be able to build, test and explain such pipelines rather than only describe them.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Getting started with cloud computing hands-on",
-   "notes": "Cloud computing means renting computing resources — servers, storage, databases, networking — over the internet instead of buying hardware. The main service models are **IaaS** (raw virtual machines and storage), **PaaS** (a managed runtime where you deploy code) and **SaaS** (finished applications). The main deployment models are public, private and hybrid clouds.\n\nIn a lab setting you typically:\n\n- Create an account on a provider (AWS, Azure, Google Cloud, or a local option) and set up **billing alerts** so you do not overspend.\n- Launch a **virtual machine** (an EC2 instance on AWS, for example), choose an image and instance size, and connect over SSH using a key pair.\n- Create **object storage** (such as an S3 bucket) and upload a CSV file.\n- Apply the **shared responsibility model**: the provider secures the physical infrastructure, but you secure your accounts, keys and data.\n\nA concrete example: a Lagos-based fintech could store daily transaction exports in an S3 bucket and run a small virtual machine to process them, paying only for what it uses rather than buying a server room. Always stop or terminate instances after a lab to avoid charges."
+   "title": "Cloud service and deployment models in practice",
+   "explanation": "Cloud computing means renting computing resources — servers, storage, databases, networks — over the internet, paying for what you use, instead of buying and maintaining your own machines. The three **service models** describe how much you manage: with **IaaS** (Infrastructure as a Service) you rent raw virtual machines and manage the operating system upward; with **PaaS** (Platform as a Service) the provider manages the runtime and you deploy code; with **SaaS** (Software as a Service) you simply use finished software such as webmail. The four **deployment models** are public cloud (shared, provider-owned), private cloud (dedicated to one organisation), community cloud (shared by organisations with common needs) and hybrid cloud (a mix, often private data with public compute).\n\nWhy does this matter in a lab? Because your first decision is always where your work will run. A student analysing a small CSV can use a free-tier IaaS virtual machine; a team building a production dashboard would likely use PaaS so the provider handles patching. Understanding the model tells you what you must secure and back up yourself.\n\nA practical lab sequence looks like this. Step 1: create an account and note the free-tier limits and the billing dashboard. Step 2: launch a small **virtual machine** with a Linux image, choosing a region close to your users. Step 3: connect over SSH using a key pair, update packages, and install your tools. Step 4: open only the network ports you need, then stop or destroy the instance when finished so you are not billed.\n\nExample: a Nigerian fintech piloting a loan-scoring model might keep customer records in a private environment for regulatory reasons but run model training on public cloud compute in bursts, which is a hybrid pattern. Always track cost and clean up resources; forgotten running instances are the classic beginner's bill shock.",
+   "workedExample": "Problem: A student needs a Linux machine for one week to run Python data cleaning, with 2 GB RAM and 20 GB disk. Compare two plans: (a) an IaaS virtual machine at a flat hourly rate, running 24 hours a day for 7 days; (b) the same machine stopped each night, running only 8 hours a day for 7 days.\n\nStep 1: total hours in plan (a) = 24 x 7 = 168 hours.\nStep 2: total hours in plan (b) = 8 x 7 = 56 hours.\nStep 3: if the hourly price is P, plan (a) costs 168P and plan (b) costs 56P.\nStep 4: saving = 168P - 56P = 112P, which is two-thirds of the always-on cost.\n\nAnswer: stopping the instance when idle cuts the compute bill by about 67 percent, so the student should stop (not just log out of) the machine each night and destroy it at the end of the week.",
+   "keyTerms": [
+    {
+     "term": "IaaS",
+     "definition": "A cloud model where the provider supplies virtual machines and infrastructure while the user manages the operating system and everything above it."
+    },
+    {
+     "term": "PaaS",
+     "definition": "A cloud model where the provider manages servers and runtime so the user mainly deploys and runs application code."
+    },
+    {
+     "term": "Hybrid cloud",
+     "definition": "A deployment that combines private infrastructure with public cloud services, often to keep sensitive data in-house while scaling compute externally."
+    },
+    {
+     "term": "Virtual machine",
+     "definition": "A software-defined computer with its own operating system running on shared physical hardware."
+    },
+    {
+     "term": "Elasticity",
+     "definition": "The ability to add or remove cloud resources quickly as demand changes, paying only for what is used."
+    }
+   ]
   },
   {
-   "title": "Compute, storage and networking exercises",
-   "notes": "Beyond launching one machine, cloud labs teach you to combine services. **Compute** options range from virtual machines to serverless functions (code that runs on demand, e.g. AWS Lambda) and managed containers. **Storage** divides into object storage (files with keys, cheap and durable), block storage (disk volumes attached to a VM) and file storage (shared directories). **Networking** covers virtual private clouds (VPCs), subnets, security groups (firewall rules) and public vs private IP addresses.\n\nTypical exercises:\n\n- Put a VM in a private subnet and open only port 22 (SSH) and port 80 (HTTP) in its **security group**.\n- Attach a block volume to a VM, format it, mount it, and write a file to prove persistence.\n- Write a short **serverless function** that triggers when a file lands in object storage.\n\nExample: a Nairobi agricultural startup could upload sensor readings to object storage; a serverless function then fires automatically to validate each file, so no server runs idle overnight. The key habit is least privilege: grant only the permissions a task needs, and never hard-code access keys in scripts."
+   "title": "Cloud storage, databases and moving data",
+   "explanation": "Almost every data project begins with getting data somewhere durable. Cloud providers offer three broad storage families. **Object storage** (buckets holding files with keys) is cheap, effectively unlimited, and ideal for raw datasets, images and backups. **Block storage** behaves like a disk attached to a virtual machine and suits databases and operating systems. **File storage** gives a shared network filesystem that several machines can mount. Above storage sit managed databases: relational (SQL) services for structured tables and NoSQL services for flexible documents or key-value data.\n\nKey properties to understand are **durability** (the provider keeps multiple copies so data survives hardware failure), **availability** (the service stays reachable), and **consistency** (readers see the latest write). Object stores are usually eventually consistent for overwrites, which is fine for batch analytics but risky for live transactions.\n\nA typical lab workflow: Step 1: create a bucket with a clear naming convention, for example project-raw-data. Step 2: upload a dataset using the console, then repeat the upload with a command-line tool to learn automation. Step 3: set access permissions so the bucket is private by default and grant read access only to the service that needs it. Step 4: load the data into a managed database or query it directly with a serverless query tool. Step 5: enable versioning so an accidental overwrite can be undone.\n\nExample: an agricultural startup collecting cocoa prices from markets across Ghana and Côte d'Ivoire could drop daily CSV files into object storage from field phones, then load them nightly into a relational database for reporting. Never make a bucket public to \"fix\" an access error; that is the most common real-world data leak.",
+   "workedExample": "Problem: A team uploads a 4 GB CSV of market prices to object storage. Their nightly job downloads the whole file to a laptop, filters it, and re-uploads a 200 MB summary. Explain the better design and its benefit.\n\nStep 1: identify the waste — 4 GB moves twice per night, limited by the laptop's bandwidth and uptime.\nStep 2: move the filtering to the cloud: run a query or script next to the data, reading the object and writing only the summary.\nStep 3: schedule it as a managed job so it runs whether or not the laptop is on.\nStep 4: keep the raw object unchanged (versioned) so the summary can always be rebuilt.\n\nAnswer: processing near the data cuts transfer from about 8 GB to roughly 0.2 GB per night, removes dependence on a personal machine, and preserves the raw data for audit.",
+   "keyTerms": [
+    {
+     "term": "Object storage",
+     "definition": "A storage service that keeps files as objects addressed by keys inside buckets, suited to large unstructured datasets."
+    },
+    {
+     "term": "Bucket",
+     "definition": "A top-level container in object storage that holds objects and carries its own access and versioning settings."
+    },
+    {
+     "term": "Durability",
+     "definition": "The guarantee that stored data will not be lost, usually achieved by keeping multiple copies across devices."
+    },
+    {
+     "term": "Managed database",
+     "definition": "A database service where the provider handles installation, patching, backups and scaling."
+    },
+    {
+     "term": "Versioning",
+     "definition": "A storage setting that keeps prior versions of an object so overwrites or deletions can be recovered."
+    }
+   ]
   },
   {
-   "title": "Data science practical exercises: cleaning and exploration",
-   "notes": "Data science starts with getting data into a usable shape. In **Python** the standard tools are pandas (tables), NumPy (arrays) and Matplotlib/Seaborn (plots); R with tidyverse is an alternative. A lab workflow usually follows:\n\n- **Load** data from CSV, a database or cloud storage into a DataFrame.\n- **Inspect**: df.head(), df.info(), df.describe() to see types, missing values and ranges.\n- **Clean**: handle missing values (drop or impute with mean/median), remove duplicates, fix data types, and treat outliers.\n- **Explore**: compute summary statistics and correlations, and plot histograms, box plots and scatter plots.\n\nA concrete example: a dataset of Nigerian secondary-school exam scores may have missing entries and scores typed as text. Converting to numbers, imputing missing values with the column median, and plotting a histogram reveals the distribution before any modelling. Always document each cleaning step so results are reproducible; a common lab rule is that raw data is never edited in place — keep the original file and write cleaned output to a new one."
+   "title": "Python for data science: libraries and workflow",
+   "explanation": "Most data science labs use **Python** because its ecosystem covers the whole pipeline. The core libraries are **NumPy** for fast numerical arrays, **pandas** for tabular data (the DataFrame), **Matplotlib** and **seaborn** for charts, and **scikit-learn** for classical machine learning. A **DataFrame** is a table with named columns and an index; almost every operation — filtering, grouping, joining, summarising — is expressed on it.\n\nThe standard workflow has five stages: load, inspect, clean, transform, and analyse or model. Inspecting first is essential: check shape, column types, missing values and summary statistics before changing anything. Cleaning handles missing values (drop, or fill with a mean, median or sensible constant), duplicates, wrong types (a price stored as text) and outliers. Transforming includes creating derived columns, normalising scales and encoding categories as numbers.\n\nStep 1: read the file with pandas and print the first rows and the data types. Step 2: count missing values per column and decide a rule for each. Step 3: remove duplicates and fix types. Step 4: compute grouped summaries to answer the question. Step 5: plot the result so a reader can see it.\n\nExample: a Nigerian university analysing student records might load a CSV of scores, discover that the state column has inconsistent spellings such as \"Lagos\" and \"lagos \", standardise them, then compute average scores by state. Small cleaning decisions like this change every downstream number, so record them.",
+   "workedExample": "Problem: A DataFrame of 1,000 student records has a score column with 50 missing values and a state column with mixed capitalisation. Describe the cleaning steps and the effect on a state-level average.\n\nStep 1: check missingness — 50 of 1,000 is 5 percent, low enough to drop those rows for a simple average, or fill with the column median if the sample is small.\nStep 2: standardise state names by trimming spaces and converting to a consistent case, so \"Lagos\" and \"lagos \" merge into one group.\nStep 3: recompute group means after merging; before merging, Lagos was split into two groups, each with fewer records and a less reliable mean.\nStep 4: report how many rows were dropped or changed so the analysis is reproducible.\n\nAnswer: after cleaning, the Lagos average is based on all Lagos records rather than two fragments, making the comparison across states fairer and the result defensible.",
+   "keyTerms": [
+    {
+     "term": "DataFrame",
+     "definition": "A pandas table with labelled columns and rows on which filtering, grouping and joining operations are performed."
+    },
+    {
+     "term": "NumPy array",
+     "definition": "A fixed-type multidimensional array that supports fast vectorised arithmetic."
+    },
+    {
+     "term": "Missing value",
+     "definition": "An absent or null entry in a dataset that must be dropped, filled or otherwise handled before analysis."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "Rescaling numeric values to a common range so that no variable dominates a model by size alone."
+    },
+    {
+     "term": "scikit-learn",
+     "definition": "A Python library providing ready-made implementations of classification, regression, clustering and preprocessing tools."
+    }
+   ]
   },
   {
-   "title": "Data science practical exercises: modelling and evaluation",
-   "notes": "After exploration, you build and evaluate models. **Supervised learning** uses labelled data: regression predicts a number (e.g. crop yield), classification predicts a class (e.g. loan default yes/no). **Unsupervised learning** finds structure without labels, such as k-means clustering of customers.\n\nThe standard lab procedure:\n\n- Split data into **training** and **test** sets (often 80/20) so evaluation is honest.\n- Train a model, e.g. linear regression or a decision tree, using scikit-learn.\n- Evaluate with the right metric: for regression, mean squared error (MSE = average of squared differences between predicted and actual values); for classification, accuracy, precision, recall and the confusion matrix.\n- Watch for **overfitting** — great training scores but poor test scores — and use cross-validation to check stability.\n\nExample: predicting whether a microfinance applicant in Kano will repay a loan. You train a classifier on past applications, test it on held-out cases, and inspect the confusion matrix to see false approvals versus false rejections. Because a false approval costs money, you may favour precision; the metric choice follows the real-world cost of errors, not habit."
+   "title": "Exploratory analysis and visualisation",
+   "explanation": "**Exploratory data analysis (EDA)** is the disciplined habit of looking at data before modelling it. Its purpose is to reveal distribution, relationships, anomalies and data-quality problems. The main tools are summary statistics — mean, median, standard deviation, quartiles, minimum and maximum — and plots: histograms for one variable's distribution, box plots for spread and outliers, scatter plots for relationships between two numeric variables, and bar charts for counts by category.\n\nWhy it matters: a model trained on misunderstood data produces confident nonsense. If income is heavily skewed, the mean overstates a typical value and the median is more honest. If two variables are correlated, that does not prove one causes the other; EDA helps you notice such patterns without overclaiming.\n\nA sound EDA sequence: Step 1: check the number of rows and columns and the type of each column. Step 2: summarise numeric columns and count categories. Step 3: plot distributions and look for skew and outliers. Step 4: plot pairs of variables you suspect are related. Step 5: write down each finding and each data problem you spotted.\n\nExample: a Lagos ride-hailing team examining trip durations might find a long right tail caused by a few very long trips. Reporting the median trip time alongside the mean, and plotting a histogram, communicates this honestly. In exams, always state what a plot shows in words, not just that you drew it.",
+   "workedExample": "Problem: Trip durations (minutes) for nine rides are 12, 14, 15, 15, 16, 18, 20, 22, 95. Compute the mean and median and explain which better describes a typical trip.\n\nStep 1: sum = 12+14+15+15+16+18+20+22+95 = 227.\nStep 2: mean = 227 / 9 ≈ 25.2 minutes.\nStep 3: order the values and take the middle (fifth) one: median = 16 minutes.\nStep 4: the value 95 is an outlier that pulls the mean upward; seven of nine trips are at or below 20 minutes.\n\nAnswer: the median of 16 minutes describes the typical trip far better; the mean of about 25 minutes is inflated by one unusually long ride, which should be investigated rather than silently deleted.",
+   "keyTerms": [
+    {
+     "term": "Exploratory data analysis",
+     "definition": "The practice of summarising and plotting data to understand its structure and quality before modelling."
+    },
+    {
+     "term": "Median",
+     "definition": "The middle value of an ordered dataset, resistant to distortion by extreme values."
+    },
+    {
+     "term": "Outlier",
+     "definition": "A value far from the rest of the data, which may be an error or a genuine rare event."
+    },
+    {
+     "term": "Skew",
+     "definition": "Asymmetry in a distribution, such as a long right tail of large values."
+    },
+    {
+     "term": "Histogram",
+     "definition": "A chart that groups numeric values into bins and shows how many fall in each bin."
+    }
+   ]
   },
   {
-   "title": "Cloud and data science tools in combination",
-   "notes": "The final skill is joining the two halves: running data science on cloud infrastructure. Common patterns include storing datasets in cloud object storage, running notebooks on a cloud virtual machine or managed notebook service, and scheduling repeatable jobs.\n\nTools you will meet:\n\n- **Jupyter Notebook** for interactive, documented analysis; Git for version control of code and notebooks.\n- **Managed databases** (e.g. a cloud SQL service) instead of files for larger data.\n- **Managed analytics services** (e.g. BigQuery, Amazon Athena) that query data sitting in storage without moving it.\n- **Containers** (Docker) to package an analysis so it runs identically on any machine.\n\nExample: a Ghanaian health NGO keeps clinic records in cloud storage; an analyst opens a notebook on a cloud VM, queries the data with SQL, trains a model, and saves results back to storage — the whole pipeline reproducible from a script. Practical cautions: keep data in the provider's region nearest users for latency and compliance, encrypt data at rest, and delete lab resources when finished so costs do not accumulate."
+   "title": "Building and evaluating a machine learning model",
+   "explanation": "A **machine learning** model learns a mapping from input features to an output from examples. **Supervised** learning uses labelled examples: **classification** predicts a category (fraud or not, pass or fail) and **regression** predicts a number (price, demand). **Unsupervised** learning finds structure without labels, for example **clustering** customers into groups.\n\nThe workflow is fixed and examinable. Step 1: define the question and the target variable. Step 2: prepare features, handling missing values and encoding categories. Step 3: split the data into a **training set** and a **test set** (commonly 70/30 or 80/20), keeping the test set untouched. Step 4: train the model on the training set. Step 5: predict on the test set and compute metrics. Step 6: interpret and report.\n\nMetrics depend on the task. For regression, **mean absolute error** averages the size of mistakes and **R-squared** measures the share of variation explained. For classification, **accuracy** is the share correct, but with imbalanced classes use **precision** (of those predicted positive, how many are right), **recall** (of actual positives, how many were found) and the **confusion matrix** of true and false positives and negatives. Never evaluate on the training data; that measures memorisation, not generalisation.\n\nExample: a Kenyan mobile-money lender predicting loan default has far more good loans than defaults, so high accuracy can hide poor detection of defaulters; recall on the default class matters more.",
+   "workedExample": "Problem: A classifier is tested on 100 loans. The confusion matrix shows 8 true positives, 2 false negatives, 10 false positives and 80 true negatives. Compute accuracy, precision and recall.\n\nStep 1: accuracy = (true positives + true negatives) / total = (8 + 80) / 100 = 0.88.\nStep 2: precision = true positives / (true positives + false positives) = 8 / (8 + 10) = 8/18 ≈ 0.44.\nStep 3: recall = true positives / (true positives + false negatives) = 8 / (8 + 2) = 0.80.\nStep 4: interpret — the model catches 80 percent of defaulters but only 44 percent of its default warnings are correct, so many flagged customers are actually good.\n\nAnswer: accuracy 0.88, precision about 0.44, recall 0.80; the low precision means the lender should review the threshold before acting on alerts.",
+   "keyTerms": [
+    {
+     "term": "Training set",
+     "definition": "The portion of labelled data used to fit a model's parameters."
+    },
+    {
+     "term": "Test set",
+     "definition": "Held-back data used only to evaluate how well a trained model generalises."
+    },
+    {
+     "term": "Precision",
+     "definition": "The proportion of positive predictions that are actually correct."
+    },
+    {
+     "term": "Recall",
+     "definition": "The proportion of actual positive cases that the model successfully identifies."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model fits training data too closely, including its noise, and performs poorly on new data."
+    }
+   ]
+  },
+  {
+   "title": "Reproducible notebooks and end-to-end cloud data pipelines",
+   "explanation": "A lab result is only useful if someone else can repeat it. **Reproducibility** means the same data, code and environment produce the same output. In practice this means keeping code in **notebooks** or scripts with cells that run top to bottom without hidden state, fixing library versions, seeding random number generators, and storing data separately from code with a clear description of its source.\n\nA **pipeline** chains the stages: ingest, validate, clean, transform, model, and report. On the cloud, each stage can run as a scheduled job reading from object storage and writing results to a database or dashboard. **Automation** replaces manual uploads and clicks, and **logging** records what ran, when, and whether it succeeded, so failures are visible.\n\nA sensible end-to-end lab project: Step 1: place raw data in a versioned bucket. Step 2: write a cleaning script that validates columns and fails loudly on bad input. Step 3: train and evaluate the model, saving metrics to a file. Step 4: schedule the pipeline to run on new data. Step 5: write a short README stating the data source, the steps, the library versions and the headline result.\n\nExample: a Nairobi health project tracking clinic attendance could schedule a nightly job that pulls new records from cloud storage, cleans them, recomputes weekly attendance rates and refreshes a dashboard, with an alert if the row count drops sharply. Good documentation and version control turn a one-off notebook into something a team can trust and maintain.",
+   "workedExample": "Problem: A student's notebook gives 91 percent accuracy today but 84 percent when a classmate reruns it. List the likely causes and the fixes.\n\nStep 1: hidden state — cells were run out of order, so variables came from earlier experiments; fix by restarting and running all cells top to bottom.\n\nStep 2: randomness — the train/test split or model initialisation was not seeded; fix by setting a fixed random seed before splitting and training.\n\nStep 3: environment drift — different library versions; fix by recording versions in a requirements file and installing the same ones.\n\nStep 4: data drift — the file changed between runs; fix by versioning the dataset and recording which version was used.\n\nAnswer: after seeding, pinning versions, versioning data and running the notebook cleanly, both students should obtain the same metric, making the result reportable.",
+   "keyTerms": [
+    {
+     "term": "Reproducibility",
+     "definition": "The property that the same data, code and environment yield the same results when the work is repeated."
+    },
+    {
+     "term": "Pipeline",
+     "definition": "An automated chain of processing stages from data ingestion through cleaning and modelling to output."
+    },
+    {
+     "term": "Random seed",
+     "definition": "A fixed starting value for a random number generator so that random operations repeat identically."
+    },
+    {
+     "term": "Version control",
+     "definition": "A system that records changes to code and data descriptions so any earlier state can be recovered."
+    },
+    {
+     "term": "Logging",
+     "definition": "Recording what a program did and when, so successes and failures can be traced."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which cloud service model gives the customer raw virtual machines and storage to manage themselves?",
+   "q": "A team wants to deploy application code without managing servers or the operating system. Which cloud service model fits best?",
    "options": [
-    "Platform as a Service (PaaS)",
-    "Function as a Service only",
-    "Infrastructure as a Service (IaaS)",
-    "Software as a Service (SaaS)"
+    "SaaS",
+    "Private cloud",
+    "PaaS",
+    "IaaS"
    ],
    "answer": 2,
-   "why": "IaaS provides basic compute, storage and networking that the customer configures, whereas SaaS delivers finished applications and PaaS delivers a managed runtime."
+   "why": "PaaS lets the provider manage servers and runtime while the team focuses on deploying code, whereas IaaS leaves the operating system to the user."
   },
   {
-   "q": "Under the shared responsibility model, which task belongs to the cloud customer rather than the provider?",
+   "q": "Why should an object storage bucket normally be kept private?",
    "options": [
-    "Maintaining the physical data-centre buildings",
-    "Replacing failed physical hard disks",
-    "Securing account credentials and access keys",
-    "Providing the underlying network cabling"
+    "Public buckets cannot store large files",
+    "Public access can expose sensitive data to anyone on the internet",
+    "Private buckets are cheaper to run",
+    "Versioning only works on private buckets"
+   ],
+   "answer": 1,
+   "why": "Making a bucket public is a common cause of data leaks, so access should be granted only to services that need it."
+  },
+  {
+   "q": "A dataset of incomes has a few extremely large values. Which summary best describes a typical income?",
+   "options": [
+    "The maximum",
+    "The mean",
+    "The median",
+    "The standard deviation"
    ],
    "answer": 2,
-   "why": "The provider secures physical infrastructure, while the customer is responsible for their own accounts, keys and data."
+   "why": "The median is resistant to extreme values, while the mean is pulled upward by them."
   },
   {
-   "q": "A dataset column of exam scores contains missing values. Which pandas step is most appropriate before analysis?",
+   "q": "What is the main purpose of holding back a test set?",
    "options": [
-    "Convert all scores to text",
-    "Delete the entire dataset",
-    "Impute missing values with the column median or drop affected rows",
-    "Ignore missing values and plot anyway"
+    "To evaluate how well the model generalises to unseen data",
+    "To store backup copies of the model",
+    "To increase the number of features",
+    "To speed up training"
+   ],
+   "answer": 0,
+   "why": "Evaluating on data the model never saw measures generalisation; training-set performance only shows memorisation."
+  },
+  {
+   "q": "In a confusion matrix, precision is computed as:",
+   "options": [
+    "true positives divided by all actual positives",
+    "true positives divided by all predicted positives",
+    "correct predictions divided by total predictions",
+    "true negatives divided by all actual negatives"
+   ],
+   "answer": 1,
+   "why": "Precision asks how many of the cases predicted positive are truly positive; dividing by actual positives gives recall instead."
+  },
+  {
+   "q": "A nightly job downloads a large raw file, cleans it and writes a small summary. Which design improvement matters most?",
+   "options": [
+    "Processing the data in the cloud near the data",
+    "Deleting the raw data after each run",
+    "Making the raw bucket public",
+    "Running the job manually each morning"
+   ],
+   "answer": 0,
+   "why": "Processing near the data reduces transfer and removes dependence on a personal machine, while the other options harm security or reproducibility."
+  },
+  {
+   "q": "Which practice most directly supports reproducibility of a notebook experiment?",
+   "options": [
+    "Running cells in any convenient order",
+    "Removing the README to save space",
+    "Setting a fixed random seed and pinning library versions",
+    "Using the largest available virtual machine"
    ],
    "answer": 2,
-   "why": "Imputing with a sensible statistic or dropping affected rows handles gaps while preserving as much data as possible; deleting everything or ignoring gaps distorts results."
+   "why": "Fixed seeds and pinned versions remove two major sources of differing results between runs."
   },
   {
-   "q": "Why is data split into training and test sets before model evaluation?",
+   "q": "A lender's model has high accuracy but very low recall on the default class. What does this mean?",
    "options": [
-    "To obtain an honest estimate of performance on unseen data",
-    "To increase the training accuracy score",
-    "To remove the need for any evaluation metric",
-    "To make the dataset smaller and faster to load"
+    "It correctly identifies most defaulters",
+    "It misses many actual defaulters",
+    "Its precision must also be low",
+    "It never predicts a default"
    ],
-   "answer": 0,
-   "why": "Evaluating on held-out data shows how the model generalises; scoring on training data alone can hide overfitting."
+   "answer": 1,
+   "why": "Low recall on the default class means many true defaulters are not detected, which high overall accuracy can hide when classes are imbalanced."
   },
   {
-   "q": "For a regression model predicting crop yield, which metric is standard?",
+   "q": "Which storage type is most suitable for raw CSV datasets and images used in analytics?",
    "options": [
-    "Mean squared error (MSE)",
-    "Confusion matrix",
-    "Area under the ROC curve",
-    "Precision and recall"
+    "Block storage attached to one virtual machine",
+    "Object storage with buckets",
+    "The local disk of a laptop",
+    "A relational database table"
    ],
-   "answer": 0,
-   "why": "MSE measures the average squared difference between predicted and actual numeric values, which suits regression; the other metrics are for classification."
-  },
-  {
-   "q": "A lab script uploads sensor files to object storage and a function processes each file automatically. Which cloud capability does this rely on?",
-   "options": [
-    "Serverless functions triggered by storage events",
-    "A private subnet with no internet access",
-    "Block storage attached to a virtual machine",
-    "Manual SSH sessions run each hour"
-   ],
-   "answer": 0,
-   "why": "Event-driven serverless functions run code in response to storage events without a continuously running server, which matches automatic per-file processing."
+   "answer": 1,
+   "why": "Object storage is cheap, durable and designed for large unstructured files, unlike block storage or a laptop disk."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between IaaS and PaaS, and give one situation where each is the better choice.",
+   "modelAnswer": "IaaS provides virtual machines and infrastructure while the user manages the operating system, patches and installed software; PaaS provides a managed runtime so the user mainly deploys code. IaaS suits a team that needs full control, for example installing a specific database configuration for a lab experiment. PaaS suits a small team shipping a web application who would rather not spend time patching servers.",
+   "why": "The marker looks for a correct distinction based on who manages the operating system and runtime, plus two plausible, distinct scenarios."
+  },
+  {
+   "q": "Describe the steps you would follow to clean a CSV of customer records before analysis, and why each step matters.",
+   "modelAnswer": "First inspect the data by checking shape, column types and missing-value counts. Then handle missing values by dropping or filling them according to a stated rule, remove duplicate rows, and correct wrong types such as numbers stored as text. Finally standardise category labels so spellings merge into one group. Each step matters because uncleaned data distorts every summary and model built on it, and recording the rules keeps the analysis reproducible.",
+   "why": "The marker looks for a logical sequence (inspect, handle missing, deduplicate, fix types, standardise), a reason for each step, and awareness that cleaning decisions must be documented."
+  },
+  {
+   "q": "Why is it wrong to evaluate a model on its training data, and what should be done instead?",
+   "modelAnswer": "Evaluating on training data measures how well the model memorised the examples it already saw, not how it will behave on new cases, so it can look excellent while generalising poorly. Instead, split the data into a training set and a held-back test set, train only on the former, and compute metrics such as mean absolute error or precision and recall on the test set.",
+   "why": "The marker looks for the idea of memorisation versus generalisation and for the concrete remedy of a train/test split with appropriate metrics."
+  }
+ ],
+ "examTips": [
+  "Know the service and deployment models cold: be ready to classify a scenario as IaaS, PaaS, SaaS, public, private or hybrid and justify it in one sentence.",
+  "Practise the metric formulas by hand — accuracy, precision, recall and mean absolute error from a small confusion matrix or list of values — because numerical questions are easy marks if the steps are shown.",
+  "When asked to describe a lab procedure, write it as ordered steps (Step 1, Step 2 ...) including cost control, permissions and cleanup, since markers reward operational awareness, not just commands.",
+  "For EDA questions, always state what a statistic or plot shows in words and mention outliers and skew; drawing a chart without interpretation loses marks.",
+  "Link every practical choice to reproducibility — seeds, pinned versions, versioned data, documented steps — as this theme recurs across cloud and data science questions."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

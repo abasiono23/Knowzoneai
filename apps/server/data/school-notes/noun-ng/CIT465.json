@@ -2,99 +2,306 @@
  "code": "CIT465",
  "school": "noun-ng",
  "title": "Network Administration",
- "summary": "CIT465 introduces the principles and practice of administering computer networks: how networks are designed, configured, monitored, secured and kept running. It covers the administrator's core toolkit — addressing, services, user and resource management, monitoring and troubleshooting, and security — and matters because almost every organisation now depends on a reliable, safe network.",
- "keyTopics": [
+ "summary": "CIT465 introduces the principles and practice of administering computer networks, from defining the scope and standards of network administration through managing hosts, users and devices, to planning, fault recovery, documentation and security. It matters because networks are the backbone of modern organisations, and administrators must keep them available, reliable and safe while controlling cost. The course blends management concepts (planning, standards, documentation) with technical tools (SNMP, RMON, simulation) and the human side of IT support.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Role of the Network Administrator and Network Models",
-   "notes": "A **network administrator** is the person responsible for installing, configuring, maintaining, securing and troubleshooting an organisation's network so that users get reliable service. Typical duties include managing servers and network devices, creating user accounts and permissions, backing up data, monitoring performance, applying updates, and documenting the network.\n\nAdministration is usually organised around two standard models:\n\n- **Peer-to-peer (workgroup):** each computer shares its own resources and holds its own accounts. Cheap and simple, suitable for small offices, but it does not scale and has weak central control.\n- **Client-server (domain):** dedicated servers provide central authentication, file storage and services; clients request them. This scales well and centralises control, which is why most organisations use it.\n\nThe administrator's job is often described through **FCAPS** — Fault, Configuration, Accounting, Performance and Security management. For example, a small cybercafé in Lagos may run a peer-to-peer workgroup, while a Nigerian bank branch uses a client-server domain with a central directory so that staff accounts and permissions are managed in one place.\n\nGood administration also means planning: knowing the network topology, keeping an inventory of devices and IP addresses, and documenting changes so problems can be traced later."
+   "title": "Scope, Goals and Standards of Network Administration",
+   "explanation": "**Network administration** is the set of activities that keep a computer network running, secure and useful: installing and configuring network devices, managing users and hosts, monitoring performance, diagnosing and repairing faults, documenting the network, and enforcing security. Its **scope** ranges from the physical layer (cables, switches, wireless access points) through protocols and addressing to the services users depend on (file sharing, email, web access). The **goals** are availability, reliability, performance, security and cost control—often summarised as keeping the network up, fast, safe and affordable.\n\nThe **philosophy** of administration is proactive rather than reactive: plan before you build, standardise before you scale, document before you forget, and monitor before users complain. **Standards** make this possible. Technical standards such as those from IEEE (for example the 802.11 family for wireless LANs) and the IETF (the TCP/IP protocol suite) let equipment from different vendors interoperate. Management frameworks such as the ISO FCAPS model—Fault, Configuration, Accounting, Performance, Security—give administrators a checklist of what to manage. Organisational standards (naming conventions, IP address plans, change-control procedures) make a network predictable.\n\nA useful way to think about the field is in layers of responsibility. At the bottom is **system administration**: managing individual hosts and their users. Above that is **network administration**: managing the links, devices and services that connect hosts. Above that is **IT management**: planning, budgeting and aligning technology with organisational goals. Each layer depends on the one below.\n\nExample: a Nigerian university with campuses in Lagos and Abuja runs a LAN on each campus and a WAN link between them. The network administrator follows a standard IP addressing plan, uses standard wireless equipment so that access points from different vendors work with the same laptops, and applies the FCAPS checklist to decide what to monitor. Without standards, every new building would become a separate, incompatible island.",
+   "keyTerms": [
+    {
+     "term": "Network administration",
+     "definition": "The activities of installing, configuring, monitoring, maintaining, documenting and securing a computer network so that it meets organisational needs."
+    },
+    {
+     "term": "FCAPS",
+     "definition": "An ISO management framework covering Fault, Configuration, Accounting, Performance and Security management."
+    },
+    {
+     "term": "Standard",
+     "definition": "An agreed specification (technical or organisational) that ensures interoperability, consistency and predictable operation."
+    },
+    {
+     "term": "Availability",
+     "definition": "The proportion of time a network or service is usable when required, a core goal of administration."
+    }
+   ]
   },
   {
-   "title": "IP Addressing and Subnetting",
-   "notes": "Every device on an IP network needs a unique **IP address**. An IPv4 address is 32 bits, written as four decimal octets (for example 192.168.1.10), and is split into a **network portion** and a **host portion** by the **subnet mask** (for example 255.255.255.0, or /24 in CIDR notation).\n\nAddresses fall into two practical groups:\n\n- **Private ranges** (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are used inside organisations and are not routed on the internet; a router uses **NAT** to translate them to a public address.\n- **Public addresses** are globally routable and allocated by registries.\n\n**Subnetting** divides a network into smaller logical subnets, improving performance, control and security. To work out the details, note that each borrowed bit doubles the number of subnets and halves the hosts per subnet. For a /24 network split into /26 subnets: 2^(26-24) = 4 subnets, each with 2^6 - 2 = 62 usable hosts (two addresses are reserved for the network address and the broadcast address).\n\nExample: a campus LAN given 192.168.10.0/24 can be divided into four /26 subnets — 192.168.10.0, .64, .128 and .192 — one per department, each supporting up to 62 hosts. **DHCP** automates handing out these addresses, and **DNS** maps names to addresses so users do not memorise numbers."
+   "title": "IT System Components and Network Structures",
+   "explanation": "An **IT system** has five interacting components: **hardware** (servers, clients, switches, routers, cabling), **software** (operating systems, applications, management tools), **data** (databases, files, backups), **people** (users, administrators, support staff) and **processes** (procedures, standards, documentation). Network administration touches all five; a failure in any one can take a service down.\n\nNetworks are classified by the area they cover. A **local area network (LAN)** lets people at one site exchange data and share hardware and software from a variety of manufacturers; LANs are usually cheaper than linking terminals to a mainframe and are common for office automation, accounting and information management. They can be wired or wireless. A **wide area network (WAN)** connects computers at different sites using telecommunications media such as phone lines, satellites and microwaves; the internet is essentially a worldwide WAN, and companies also link their LANs into WANs so teams in different time zones can work around the clock.\n\nSeveral WAN forms use internet technology. An **intranet** is a private corporate network that uses internet technology to link employees in many locations and with different types of computers; it sits behind a **firewall** that blocks unauthorised access, is navigated with a standard web browser, and is cheaper to install and maintain than many alternatives. A **virtual private network (VPN)** gives secure remote access over a public network. Wireless variants exist at both scales: a **wireless LAN (WLAN)**, or Wi-Fi, covers roughly 500 feet indoors and 1,000 feet outdoors (extendable with antennas and transmitters) and connects wireless devices to a wired access point; a **wireless WAN (WWAN)** is what cellular phones use and can span countries.\n\nExample: a Lagos-based logistics company runs a wired LAN in its head office, a WLAN in its warehouse so staff with handheld scanners can move freely, and a WAN link to a depot in Ibadan. Its intranet publishes HR forms behind the firewall, and travelling managers reach it through a VPN.",
+   "keyTerms": [
+    {
+     "term": "LAN",
+     "definition": "A local area network covering one site, allowing users to exchange data and share hardware and software."
+    },
+    {
+     "term": "WAN",
+     "definition": "A wide area network that connects computers at different sites using telecommunications media such as phone lines, satellites and microwaves."
+    },
+    {
+     "term": "Intranet",
+     "definition": "A private corporate network built on internet technology, available only to employees and protected by a firewall."
+    },
+    {
+     "term": "WLAN",
+     "definition": "A wireless local area network (Wi-Fi) that connects devices to a wired access point using radio signals over a limited radius."
+    },
+    {
+     "term": "VPN",
+     "definition": "A virtual private network that provides secure access to a private network over a public one."
+    }
+   ]
   },
   {
-   "title": "Network Services: DHCP, DNS, File and Print Services",
-   "notes": "Much of administration is running **services** that users depend on.\n\n**DHCP (Dynamic Host Configuration Protocol)** automatically supplies IP address, subnet mask, default gateway and DNS server to clients. It uses a four-step exchange: **Discover** (client broadcasts), **Offer** (server proposes a lease), **Request** (client accepts) and **Acknowledge** (server confirms). Leases expire so addresses can be reused; administrators set scopes and exclusions and may use reservations for servers and printers.\n\n**DNS (Domain Name System)** translates human-friendly names into IP addresses. It is a hierarchical, distributed database: root servers, then top-level domains, then authoritative servers for a zone. A resolver queries these in turn and caches results. Records include **A** (name to IPv4), **AAAA** (IPv6), **CNAME** (alias) and **MX** (mail). If DNS fails, users cannot reach services even when the network is fine, so administrators run redundant DNS servers.\n\n**File and print services** let a server share folders and printers with controlled permissions. Administrators set **share permissions** and **NTFS/file permissions**, map network drives, and manage print queues. Example: a Nigerian university department can run one DHCP scope per building, a local DNS zone for departmental servers, and a file server where lecturers' shared materials are accessible only to staff accounts."
+   "title": "System Administration: Host and User Management",
+   "explanation": "**System administration** is the management of individual host computers and their users—the foundation on which network administration rests. On each host the administrator installs and patches the operating system, configures services, manages storage and backups, and controls who may log in and what they may do.\n\n**User management** is central. The administrator creates accounts, assigns them to groups, grants permissions according to the principle of **least privilege** (give each user only the access needed for the job), enforces password and authentication policy, and removes accounts promptly when staff leave. On a network with a directory service, accounts are centralised so one login works across many hosts; on smaller networks each host may keep local accounts. Grouping users by role (students, lecturers, finance) makes permissions easier to audit.\n\n**Host management** covers naming, IP configuration, service configuration, patch management, log review and backup. Backups deserve special attention: a backup that has never been tested is not a backup. The administrator should know the recovery time and recovery point the organisation needs and design backup schedules to meet them.\n\nSeveral specialist roles support this work. A **database administrator (DBA)** operates and maintains databases, including backup and recovery procedures, secures the data so only approved users can access it, and consults with systems analysts and programmers on projects that need database access. A **database architect** designs secure databases meeting organisational needs; many organisations do not staff this separately and ask DBAs to handle both new and established projects. A **database analyst** reviews database design and changing needs at a higher level. The **help desk** is the first line of support for computer users; help-desk analysts often work with senior support analysts or a knowledgebase, and the role is a common entry point into IT because it exposes staff to many technologies. A **trainer** conducts classes to teach specific computer skills—for example, teaching all users a newly installed system—and must communicate technical concepts well and be patient. A **quality engineer** sets and maintains quality standards and tests systems for efficiency, reliability and performance.\n\nExample: when a Nigerian bank rolls out new teller software, the trainer teaches branch staff, the help desk handles their early problems, and the DBA ensures the customer database is backed up and access-controlled.",
+   "keyTerms": [
+    {
+     "term": "Least privilege",
+     "definition": "The principle that each user or process should have only the minimum access rights needed to perform its task."
+    },
+    {
+     "term": "DBA",
+     "definition": "Database administrator: the person who operates and maintains databases, including backup, recovery and access control."
+    },
+    {
+     "term": "Help desk",
+     "definition": "The first line of IT support that users contact when they have problems or need information."
+    },
+    {
+     "term": "Group",
+     "definition": "A collection of user accounts managed together so permissions can be assigned once to many users."
+    }
+   ]
   },
   {
-   "title": "Monitoring, Performance and Troubleshooting",
-   "notes": "A network administrator must know what normal looks like before problems occur, so **baseline** measurements of traffic, latency and utilisation are taken and compared over time. Common tools and concepts:\n\n- **Ping** tests reachability and round-trip time using ICMP echo.\n- **Traceroute** shows the path packets take, hop by hop.\n- **ipconfig/ifconfig** show a host's addressing; **netstat** shows active connections.\n- **Packet analysers** (protocol analysers) capture traffic for detailed inspection.\n- **SNMP** lets a management station poll devices for counters and receive traps.\n- **Bandwidth, throughput, latency and jitter** describe performance; high latency hurts interactive use, jitter hurts voice and video.\n\nTroubleshooting usually follows a **layered, structured approach**, often matching the OSI model: check physical links and cabling first, then addressing and switching, then routing, then applications. A simple method is: define the problem, gather information, form a hypothesis, test it, then document the fix.\n\nExample: users in one wing of an office cannot reach the internet while others can. Pinging the default gateway from an affected PC succeeds, but pinging an external address fails, pointing to a routing or uplink problem rather than cabling — narrowing the fault quickly and avoiding random changes."
+   "title": "Managing Devices with SNMP and RMON",
+   "explanation": "As networks grow, administrators cannot check every device by hand. **SNMP (Simple Network Management Protocol)** is the standard protocol for monitoring and managing network devices. It has three parts: **managed devices** (routers, switches, servers, printers) that run an **agent**; a **management station** (the administrator's software) that runs a **manager**; and a **Management Information Base (MIB)**, a structured database on each device describing its manageable objects (interface status, error counters, uptime). The manager reads objects with **GET**, reads tables with **GETNEXT/GETBULK**, and writes configuration with **SET**. Devices can also send unsolicited **TRAP** messages when something happens, such as a link going down.\n\nSNMP by itself polls individual devices. **RMON (Remote Network Monitoring)** extends this by defining MIB groups that let a device collect statistics and traffic data on a segment over time and raise alerts. RMON1 covers shared-media segments; RMON2 extends visibility up to the application layer. With RMON, a probe or switch can report top talkers, error rates and utilisation without the management station constantly polling every host.\n\nA practical monitoring cycle looks like this. Step 1: inventory the devices and enable SNMP agents with read-only community strings (and stronger authentication in SNMPv3). Step 2: load the correct MIBs on the management station. Step 3: poll key objects on a schedule and set thresholds. Step 4: configure traps for critical events. Step 5: review reports and act on trends before users notice.\n\nSecurity matters: SNMPv1 and v2c send community strings in clear text, so they should be restricted to management networks; SNMPv3 adds authentication and encryption. Example: a Nigerian ISP monitors its core routers with SNMP, receives a trap when a Lagos-to-Abuja link fails, and uses RMON statistics on a busy switch port to show that one server is flooding the segment.",
+   "workedExample": "A management station polls a router's MIB every 5 minutes. The interface error counter (ifInErrors) reads 1,200 at 10:00 and 1,800 at 10:05. The interface speed is 100 Mbps and the polling interval is 300 s. What is the error rate, and is it a concern if the threshold is 5 errors per second?\n\nStep 1: find the increase in errors: 1,800 - 1,200 = 600 errors.\nStep 2: divide by the interval in seconds: 600 / 300 = 2 errors per second.\nStep 3: compare with the threshold: 2 < 5, so the rate is below the alarm threshold.\nStep 4: interpret: the counter is rising, so the administrator should watch the trend and check the cable or duplex settings, but no alarm is raised yet.\n\nAnswer: 2 errors per second, below the 5 errors per second threshold; monitor the trend.",
+   "keyTerms": [
+    {
+     "term": "SNMP",
+     "definition": "Simple Network Management Protocol: the standard protocol by which a management station reads and sets objects on managed devices."
+    },
+    {
+     "term": "MIB",
+     "definition": "Management Information Base: the structured collection of manageable objects on a device, addressed by object identifiers."
+    },
+    {
+     "term": "Trap",
+     "definition": "An unsolicited SNMP message sent by an agent to the management station when a significant event occurs."
+    },
+    {
+     "term": "RMON",
+     "definition": "Remote Network Monitoring: MIB groups that let devices collect segment statistics and raise alerts over time."
+    },
+    {
+     "term": "Agent",
+     "definition": "The SNMP software running on a managed device that answers requests from the management station."
+    }
+   ]
   },
   {
-   "title": "Network Security and Administration Practices",
-   "notes": "Security is a continuous administrative process, not a one-off installation. Core ideas:\n\n- **Authentication, authorization and accounting (AAA):** verify who a user is, decide what they may do, and record what they did.\n- **Principle of least privilege:** give users and services only the access they need.\n- **Defence in depth:** layer controls — firewalls, access control lists, antivirus, patching, physical security.\n- A **firewall** filters traffic by rules; an **ACL** on a router or switch permits or denies traffic by address, port or protocol.\n- **Encryption** protects data in transit (for example TLS for web traffic) and at rest.\n- **Backups** with tested restores protect against ransomware, hardware failure and human error.\n\nAdministrators also manage **user accounts and groups**, enforce **password policies**, apply **software updates**, and keep **logs** for auditing. A **virtual private network (VPN)** lets remote staff reach the office network securely over the internet.\n\nExample: a Lagos business might allow staff web access through a firewall, block direct access to the file server from outside, require VPN for remote work, and keep nightly off-site backups. Regular review of logs and access rights catches problems early, and documented change control prevents an innocent configuration change from becoming an outage."
+   "title": "Planning, Fault Diagnosis and Recovery",
+   "explanation": "**Planning** turns goals into a workable network. A technology plan should be integrated and company-wide, balancing business judgment, technology expertise and technology investment; it requires coordinated effort among top executives, IT managers and business-unit managers and must take account of strategic objectives. Growing companies often find themselves with a **decentralised IT structure** with many separate systems and duplicated effort, so the plan should aim at integration and at getting more from existing investment rather than only buying new technology. IT managers also face time and budget constraints, so priorities must be explicit.\n\nA sound plan covers: requirements (who needs what, where, with what performance and security), topology and addressing, equipment standards, staffing, budget, a schedule, and a **fault-recovery plan**. Fault recovery starts with **risk analysis**: what can fail, how likely, how damaging. From that come preventive measures (redundant links, UPS power, spare parts, backups) and a **disaster recovery plan** with defined recovery time and recovery point objectives, documented procedures, and periodic testing.\n\n**Fault diagnosis** should be systematic, not guesswork. A common approach is to work up the layers: check physical connections and power, then link status and addressing, then routing and name resolution, then application services. Useful tools include ping, traceroute, cable testers, protocol analysers and device logs. Divide and conquer: if one user is affected, suspect the host; if a whole department is affected, suspect a switch or uplink; if a whole site is affected, suspect the WAN link. Record every fault, its cause and its fix in a problem log so recurring issues are visible.\n\nExample: a university ICT unit plans a new hostel network. The plan specifies redundant uplinks to the core, a UPS in each distribution cabinet, a tested backup of the authentication server, and a documented procedure for restoring service after a power outage. When a switch fails, the administrator checks power, then link lights, then the uplink, and replaces the switch from spares.",
+   "workedExample": "A 24-port switch serves a computer laboratory. Users report that all 20 student PCs lost network access at once, while the staff office on the same floor is unaffected. Diagnose the fault in order.\n\nStep 1: scope the fault. Many users on one switch are affected; other users are not. This points to the switch or its uplink, not to individual hosts or the WAN.\nStep 2: check physical layer. Is the switch powered? Are the uplink port lights on? A dead power supply or unplugged uplink explains the pattern.\nStep 3: check configuration. If the uplink is up, has the switch lost its address or VLAN configuration after a restart?\nStep 4: act and verify. Replace the power supply or cable, or restore configuration, then confirm with ping from a student PC and from the staff office.\nStep 5: record the fault, cause and fix in the problem log and check whether a UPS would prevent recurrence.\n\nAnswer: the fault is at the laboratory switch or its uplink; work from physical layer upward and restore from spares.",
+   "keyTerms": [
+    {
+     "term": "Fault recovery plan",
+     "definition": "Documented procedures and resources for restoring service after a failure, including priorities, spares and backups."
+    },
+    {
+     "term": "Recovery time objective",
+     "definition": "The maximum acceptable time to restore a service after a failure."
+    },
+    {
+     "term": "Redundancy",
+     "definition": "Duplication of critical components or links so that a single failure does not stop service."
+    },
+    {
+     "term": "Problem log",
+     "definition": "A record of faults, their causes and their fixes, used to spot recurring issues."
+    }
+   ]
+  },
+  {
+   "title": "Network Simulation, Documentation and Security",
+   "explanation": "**Network simulation** is the use of software to model a network's behaviour before or instead of building it. A simulator represents nodes, links, protocols and traffic, and reports performance measures such as throughput, delay, loss and convergence after a failure. Administrators use it to compare designs (for example, whether a single uplink or a redundant pair meets requirements), to test configuration changes safely, and to train staff without risking the live network. Simulation is a management tool: it lowers the cost of experiments and supports evidence-based planning, but results are only as good as the model, so assumptions must be documented and validated against the real network.\n\n**Network documentation** is the written memory of the network. It typically includes a topology diagram (physical and logical), an equipment inventory with model and serial numbers, an IP addressing plan, cable and port records, configuration files, a change log, procedures and a contacts list. Good documentation shortens fault diagnosis, supports planning, helps new staff, and is essential for recovery. It must be kept current: a change is not complete until the documentation is updated. Store it securely, with a copy available if the network room is inaccessible.\n\n**Network security** protects the confidentiality, integrity and availability of data and services. Core measures include: authentication and least privilege for users; firewalls controlling traffic between networks (an intranet, for example, operates behind a firewall that prevents unauthorised access); segmentation of sensitive systems; encryption, including VPNs for remote access; patch management; monitoring and logging; and backup. Security is a management process, not a product: policies, user training and regular review matter as much as equipment. In many organisations a security administrator works alongside network and system administrators, and the principle of defence in depth applies several independent controls so that one failure does not expose everything.\n\nExample: before a Nigerian polytechnic upgrades its campus network, the administrator simulates the proposed design, documents the final topology and addressing plan, and applies firewall rules and VPN access so that staff off campus can reach the intranet securely.",
+   "keyTerms": [
+    {
+     "term": "Network simulation",
+     "definition": "Modelling a network in software to predict performance and test designs or changes without touching the live network."
+    },
+    {
+     "term": "Topology diagram",
+     "definition": "A drawing showing how network devices and links are connected, physically or logically."
+    },
+    {
+     "term": "Firewall",
+     "definition": "A device or software that controls traffic between networks according to rules, blocking unauthorised access."
+    },
+    {
+     "term": "Defence in depth",
+     "definition": "Applying several independent security controls so that a single failure does not compromise the whole system."
+    },
+    {
+     "term": "Change log",
+     "definition": "A record of every change made to the network, with date, reason and person responsible."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a client-server network, which function is normally centralised on a server rather than handled by each workstation?",
+   "q": "Which statement best describes the scope of network administration?",
    "options": [
-    "User authentication and account management",
-    "The physical cleaning of network cables",
-    "The speed of each user's keyboard input",
-    "The choice of wallpaper on each desktop"
-   ],
-   "answer": 0,
-   "why": "Client-server models centralise authentication and account control on dedicated servers, which is their main advantage over peer-to-peer workgroups."
-  },
-  {
-   "q": "A /24 network is subnetted using a /26 mask. How many usable host addresses does each subnet have?",
-   "options": [
-    "62",
-    "30",
-    "126",
-    "64"
-   ],
-   "answer": 0,
-   "why": "A /26 leaves 6 host bits, giving 2^6 = 64 addresses, minus the network and broadcast addresses, so 62 usable hosts."
-  },
-  {
-   "q": "Which DHCP message is sent by the client to accept a server's proposed address?",
-   "options": [
-    "Request",
-    "Offer",
-    "Acknowledge",
-    "Discover"
-   ],
-   "answer": 0,
-   "why": "The client sends Request to accept an offer; Discover starts the exchange and Acknowledge is the server's confirmation."
-  },
-  {
-   "q": "A user can reach the default gateway but cannot reach any external website by name, while pinging an external IP address works. What is the most likely cause?",
-   "options": [
-    "The network cable is unplugged",
-    "The switch port is disabled",
-    "The default gateway address is wrong",
-    "The DNS server is not resolving names"
-   ],
-   "answer": 3,
-   "why": "Reaching the gateway and an external IP shows connectivity and routing are fine, so name resolution through DNS is the failing step."
-  },
-  {
-   "q": "Which practice best reflects the principle of least privilege?",
-   "options": [
-    "Giving every user administrator rights so they can fix their own problems",
-    "Sharing one administrator password among the IT team",
-    "Disabling logging to save disk space",
-    "Giving users only the access needed for their duties"
-   ],
-   "answer": 3,
-   "why": "Least privilege means granting the minimum access required for a role, reducing the damage an account compromise or mistake can cause."
-  },
-  {
-   "q": "Why does an administrator take baseline measurements of network traffic and latency?",
-   "options": [
-    "To replace the need for any security controls",
-    "To eliminate the need for backups",
-    "To provide a normal reference against which future problems can be judged",
-    "To increase the maximum speed of the network links"
+    "Only installing cables and switches in a server room",
+    "Writing application software for end users",
+    "Managing network devices, users, performance, faults, documentation and security so the network meets organisational needs",
+    "Designing databases for an organisation"
    ],
    "answer": 2,
-   "why": "A baseline records what normal performance looks like, so deviations can be detected and faults diagnosed faster."
+   "why": "Network administration spans devices, users, monitoring, fault handling, documentation and security; cabling is only one part of it."
+  },
+  {
+   "q": "A company needs a private network that uses internet technology, is available only to employees and sits behind a firewall. This is best described as:",
+   "options": [
+    "A VPN",
+    "An intranet",
+    "A WWAN",
+    "A WLAN"
+   ],
+   "answer": 1,
+   "why": "An intranet is a private corporate network built on internet technology, used by employees and protected by a firewall."
+  },
+  {
+   "q": "Which role is the first line of IT support that users contact when they have problems?",
+   "options": [
+    "Quality engineer",
+    "Help desk",
+    "Network simulator",
+    "Database architect"
+   ],
+   "answer": 1,
+   "why": "The help desk is the first line of support for computer users in an organisation."
+  },
+  {
+   "q": "In SNMP, what is the purpose of a trap?",
+   "options": [
+    "To let the manager read a single object from a device",
+    "To encrypt all traffic between the manager and the agent",
+    "To let an agent send an unsolicited alert to the management station when an event occurs",
+    "To store the device's manageable objects in a structured database"
+   ],
+   "answer": 2,
+   "why": "A trap is an unsolicited message from an agent reporting a significant event, rather than a response to a poll."
+  },
+  {
+   "q": "What does RMON add to basic SNMP monitoring?",
+   "options": [
+    "It replaces the need for a management station entirely",
+    "It encrypts all management traffic by default",
+    "It assigns IP addresses to devices automatically",
+    "It defines groups that let devices collect segment statistics and raise alerts over time"
+   ],
+   "answer": 3,
+   "why": "RMON extends SNMP with MIB groups for long-term statistics and alerts on a segment, reducing the need to poll every host."
+  },
+  {
+   "q": "A management station polls an interface error counter every 60 seconds. The counter rises from 300 to 540. What is the error rate?",
+   "options": [
+    "9 errors per second",
+    "14 errors per second",
+    "4 errors per second",
+    "240 errors per second"
+   ],
+   "answer": 2,
+   "why": "The increase is 540 - 300 = 240 errors over 60 seconds, which is 240 / 60 = 4 errors per second."
+  },
+  {
+   "q": "Which practice best follows the principle of least privilege?",
+   "options": [
+    "Sharing one password among the finance team",
+    "Giving every user administrator rights so they can fix their own problems",
+    "Giving each user only the access needed for their job and grouping users by role",
+    "Leaving former employees' accounts active for a year"
+   ],
+   "answer": 2,
+   "why": "Least privilege means granting only the minimum access needed, which grouping by role makes easier to manage and audit."
+  },
+  {
+   "q": "Why is network simulation useful as a management tool?",
+   "options": [
+    "It lets administrators compare designs and test changes without risking the live network",
+    "It guarantees the live network will never fail",
+    "It automatically secures the network against attacks",
+    "It removes the need for network documentation"
+   ],
+   "answer": 0,
+   "why": "Simulation models the network so designs and changes can be tested safely and cheaply before deployment."
+  },
+  {
+   "q": "A whole department loses network access at once while other departments are fine. What should the administrator suspect first?",
+   "options": [
+    "A single user's password",
+    "The WAN link to another city",
+    "The department's switch or its uplink",
+    "The organisation's internet firewall"
+   ],
+   "answer": 2,
+   "why": "A fault affecting one group of users on the same switch points to that switch or its uplink, not to individual hosts or the WAN."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between a LAN, a WAN and an intranet, giving one example of each in a Nigerian organisation.",
+   "modelAnswer": "A LAN covers one site and lets users exchange data and share hardware and software, for example the wired network in a Lagos office. A WAN connects computers at different sites using telecommunications media such as phone lines, satellites and microwaves, for example a link between offices in Lagos and Abuja. An intranet is a private corporate network built on internet technology, available only to employees and protected by a firewall, for example a staff portal publishing HR forms.",
+   "why": "The marker looks for correct definitions of all three, the distinction that an intranet uses internet technology privately behind a firewall, and relevant examples."
+  },
+  {
+   "q": "Describe how SNMP and RMON work together to help an administrator monitor a network.",
+   "modelAnswer": "SNMP lets a management station read and set objects in a device's MIB using GET and SET, and receive traps when events occur. RMON extends this by defining MIB groups that let a device collect statistics and traffic data on a segment over time and raise alerts. Together, SNMP provides the request-response and alert mechanism while RMON provides the historical segment-level data, so the administrator can see both current device status and trends without polling every host.",
+   "why": "The marker looks for the roles of manager, agent and MIB, the meaning of traps, and the specific addition RMON makes (segment statistics and alerts over time)."
+  },
+  {
+   "q": "Outline the steps an administrator should follow to diagnose a fault affecting several users on one switch.",
+   "modelAnswer": "First scope the fault: several users on one switch are affected, so suspect the switch or its uplink. Then check the physical layer: power, link lights and cabling. Next check configuration, such as addressing or VLAN settings after a restart. Then act, for example replacing a power supply or restoring configuration, and verify with ping from an affected and an unaffected host. Finally, record the fault, cause and fix in the problem log.",
+   "why": "The marker looks for a systematic layer-by-layer approach, correct scoping of the fault, verification after the fix, and recording the outcome."
+  }
+ ],
+ "examTips": [
+  "Learn the FCAPS framework and be ready to map any administrative task to Fault, Configuration, Accounting, Performance or Security management.",
+  "Distinguish clearly between system administration (hosts and users) and network administration (links, devices and services); exam questions often test this boundary.",
+  "For SNMP questions, memorise the roles of manager, agent, MIB, GET/SET and trap, and remember that RMON adds segment statistics and alerts over time.",
+  "In fault-diagnosis answers, always work from the physical layer upward and state how you would verify the fix; marks are given for method, not just the answer.",
+  "When asked about planning or security, structure the answer around requirements, risks, controls and review, and mention documentation and testing as part of the process."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Business: 13 Using Technology to Manage Information",
+   "url": "https://openstax.org/books/introduction-business/pages/13-introduction",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Troubleshooting DNS and DHCP - CompTIA Network+ N10-006 - 4.6",
+   "url": "https://www.youtube.com/watch?v=QJKTAd8k6HY",
+   "kind": "video",
+   "by": "Professor Messer"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Business (OpenStax)",
+   "url": "https://openstax.org/details/books/introduction-business",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,306 @@
  "code": "BNML-024",
  "school": "ignou-in",
  "title": "Data Mining through R (Elective Course)",
- "summary": "This course introduces data mining using R, from basic programming and data cleaning through exploratory analysis, classification, clustering and model evaluation, ending with work on real datasets. It matters because journalists and media professionals increasingly need to find patterns and stories in data, and R is a free, widely used tool for that work.",
- "keyTopics": [
+ "summary": "This course introduces data mining using R, from basic R programming through data cleaning, exploratory analysis, classification, clustering, model evaluation and work on real datasets. It matters because organisations in Nigeria, across Africa and worldwide now hold large amounts of data, and graduates who can turn that data into evidence-based decisions are in demand in media, business, health and public service.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "R Basics for Data Mining",
-   "notes": "R is a free, open-source programming language and environment built for statistics and data analysis. In data mining you use it to load data, inspect it, transform it and apply algorithms.\n\nKey building blocks:\n- **Vectors** hold a sequence of values of one type; **data frames** are tables where each column can have its own type, which is the usual structure for a dataset.\n- **Functions** take arguments and return results, e.g. `mean(x)` gives the average of a vector.\n- **Packages** extend R; you install them once and load them with `library()`. Common mining packages include `dplyr` for manipulation, `ggplot2` for graphs and `caret` for modelling.\n- **Assignment** uses `<-`, and `#` starts a comment.\n\nA simple example: if a Lagos newsroom has a data frame `stories` with a column `word_count`, then `mean(stories$word_count)` reports the average length of published stories, and `table(stories$section)` counts how many stories fall in each section. Reading data is usually done with `read.csv()` for comma-separated files.\n\nWhy it matters: mining is iterative, and most time goes into inspecting and reshaping data in R before any model is fitted. Understanding objects, indexing (e.g. `df[rows, columns]`) and functions makes every later step easier."
+   "explanation": "R is a free, open-source programming language and environment built for statistics and data analysis. In data mining we use R because it can hold a whole dataset in memory, apply operations to entire columns at once, and draw on thousands of add-on **packages** written by statisticians. The most important packages for this course are **tidyverse** (which includes dplyr for manipulation and ggplot2 for graphs) and **caret** for model building.\n\nStart by understanding the basic **data types**: numeric, character (text), logical (TRUE/FALSE) and factor (categories). A **vector** is an ordered set of values of one type, created with c(). A **data frame** is the workhorse structure: a table where each column is a vector and each row is an observation. You read data with read.csv() and inspect it with head(), str() and summary().\n\nKey operations you must be able to write by hand:\n\n- Subsetting: df[df$age > 30, ] keeps rows where age exceeds 30.\n- The **assignment operator** <- stores a result; mean(x) computes an average.\n- dplyr verbs: filter() for rows, select() for columns, mutate() for new columns, group_by() and summarise() for grouped statistics.\n\nA concrete example: a Lagos newsroom downloads a CSV of reader comments. The analyst reads it with read.csv(), checks str() to confirm the comment text is character and the date is Date, then uses filter() to keep comments from the last month and summarise() to count them per platform. That is already data mining groundwork.\n\nRemember that R is **case-sensitive** (Age and age are different) and that missing values appear as NA, which most functions must be told to ignore with na.rm = TRUE.",
+   "workedExample": "A student has a vector of daily website visits: visits <- c(120, 150, NA, 200, 180). Find the mean visits, ignoring the missing value.\n\nStep 1: Check the data. The fourth element is NA, so a plain mean(visits) would return NA.\nStep 2: Add the argument na.rm = TRUE, which removes NAs before calculating.\nStep 3: Compute: mean(visits, na.rm = TRUE) = (120 + 150 + 200 + 180) / 4 = 650 / 4 = 162.5.\n\nAnswer: the mean is 162.5 visits. The lesson is that R propagates NA through calculations unless you explicitly handle it, so always inspect for missing values first.",
+   "keyTerms": [
+    {
+     "term": "Data frame",
+     "definition": "A table-like R object in which each column is a vector of one type and each row is an observation."
+    },
+    {
+     "term": "Vector",
+     "definition": "An ordered collection of values of a single data type, created in R with the c() function."
+    },
+    {
+     "term": "Package",
+     "definition": "A collection of R functions and datasets that adds capabilities, such as tidyverse or caret."
+    },
+    {
+     "term": "NA",
+     "definition": "R's symbol for a missing value, which propagates through most calculations unless removed."
+    },
+    {
+     "term": "Factor",
+     "definition": "An R data type for categorical variables that stores values as labelled levels."
+    }
+   ]
   },
   {
    "title": "Data Preparation and Cleaning",
-   "notes": "Real data is rarely ready for analysis. **Data preparation** turns raw files into a tidy table; **cleaning** fixes errors and inconsistencies.\n\nTypical steps:\n- **Missing values** appear as `NA` in R. You can detect them with `is.na()` and either remove rows (`na.omit()`) or fill them (imputation), e.g. replacing a missing income with the column median.\n- **Duplicates** are removed with `duplicated()` or `unique()`.\n- **Type conversion** matters: a number stored as text cannot be averaged, so you convert with `as.numeric()` or `as.factor()` for categorical variables.\n- **Outliers** are extreme values; you can spot them with boxplots or summary statistics and decide whether they are errors or genuine.\n- **Consistency**: standardise spellings (\"Lagos\", \"lagos\", \"LAGOS\") and units before analysis.\n\nExample: a dataset of market prices from several Nigerian states may list a price as \"1,200\" (text with a comma). Converting it to a number requires removing the comma first, otherwise R treats the column as text and averages fail.\n\nWhy it matters: models learn from whatever data they are given. Dirty data produces misleading patterns, so cleaning is often the longest phase of a mining project and directly affects the quality of results."
+   "explanation": "Real data is almost never ready for analysis. **Data preparation** is the process of turning raw data into a clean, consistent table, and it typically consumes more time than modelling itself. The guiding principle is that every later result inherits the flaws of the prepared data, so cleaning deserves care.\n\nThe main problems to look for are **missing values**, **duplicates**, **inconsistent formats**, **outliers** and **wrong types**. A date stored as text, a column mixing 'Lagos' and 'lagos', or a weight recorded as 700 kg instead of 70 kg will all distort results.\n\nA sensible procedure:\n\nStep 1: Inspect. Use str(), summary() and counts of NA to profile every column.\nStep 2: Fix types. Convert text dates with as.Date(), categories with as.factor(), numbers with as.numeric().\nStep 3: Handle duplicates with duplicated() and distinct().\nStep 4: Handle missing values. You can delete rows (listwise deletion), which loses information, or **impute** — replace with the mean, median or a predicted value. State clearly which you chose and why.\nStep 5: Treat outliers. Investigate before removing; an unusually large transaction may be genuine fraud or a genuine sale.\nStep 6: Standardise text (trim spaces, unify case) and rename columns to simple names.\n\nExample: a Nigerian health clinic's patient register lists ages as text, some as 'unknown'. The analyst converts known ages to numeric, counts the unknowns, and decides to impute the median age within each sex group rather than delete those patients, because deleting would bias the sample towards people with complete records.\n\nDocument every cleaning decision; reproducibility is part of good practice.",
+   "workedExample": "A small sales table has amounts: 500, 700, NA, 700, 5000. Decide how to treat the missing value and the apparent outlier.\n\nStep 1: Compute the mean without the NA: (500 + 700 + 700 + 5000) / 4 = 6900 / 4 = 1725.\nStep 2: Note that 5000 pulls the mean far above the typical value of 700, so the mean is not a robust summary.\nStep 3: Compute the median of the four known values: sorted 500, 700, 700, 5000, median = (700 + 700) / 2 = 700.\nStep 4: Impute the missing amount with the median, 700, because it resists the outlier.\n\nAnswer: impute 700 and flag 5000 for investigation rather than deleting it automatically.",
+   "keyTerms": [
+    {
+     "term": "Missing value",
+     "definition": "An absent entry in a dataset, represented in R as NA, which must be removed or imputed before analysis."
+    },
+    {
+     "term": "Imputation",
+     "definition": "Replacing a missing value with an estimated one, such as the mean, median or a model prediction."
+    },
+    {
+     "term": "Outlier",
+     "definition": "An observation that lies unusually far from the rest of the data and may be an error or a genuine extreme case."
+    },
+    {
+     "term": "Data cleaning",
+     "definition": "The process of detecting and correcting errors, inconsistencies and formatting problems in raw data."
+    },
+    {
+     "term": "Listwise deletion",
+     "definition": "Removing an entire row from analysis when any of its values is missing."
+    }
+   ]
   },
   {
    "title": "Exploratory Data Analysis",
-   "notes": "**Exploratory data analysis (EDA)** means summarising and visualising data to understand its structure before modelling.\n\nCore tools:\n- **Summary statistics**: `summary()` gives minimum, quartiles, median, mean and maximum for numeric columns, plus counts for factors.\n- **Distributions**: histograms and density plots show the shape of a variable; boxplots show spread and outliers.\n- **Relationships**: scatter plots reveal association between two numeric variables; correlation coefficients (from `cor()`) summarise linear association between -1 and +1.\n- **Categorical comparisons**: bar charts and tables (e.g. `table()`) show counts by group.\n\nExample: a media analyst exploring article engagement might plot reading time against shares. A scatter plot may show that longer articles get more shares up to a point, then fewer, which a single correlation number would hide. Grouped boxplots by section (news, sport, entertainment) could then compare engagement across sections.\n\nWhy it matters: EDA guides modelling choices. It reveals skew, missing patterns, unusual values and plausible relationships, and it often produces the insights that matter most to a non-technical audience. Graphs from `ggplot2` make these findings easy to communicate."
+   "explanation": "**Exploratory data analysis (EDA)** is the stage of looking at data before modelling, to understand distributions, spot problems and form hypotheses. The statistician John Tukey promoted it as a way of letting data suggest patterns rather than forcing preconceived models onto them.\n\nThe two families of tools are **numerical summaries** and **graphical summaries**. For a single numeric variable, report the mean, median, standard deviation, minimum, maximum and quartiles; summary() gives most of these. Compare mean and median: if they differ greatly, the distribution is **skewed**. For categorical variables, use frequency tables, for example table(df$region).\n\nFor relationships, use scatter plots for two numeric variables, box plots to compare a numeric variable across groups, and bar charts for counts. In ggplot2 a basic scatter plot is ggplot(df, aes(x = age, y = income)) + geom_point().\n\n**Correlation** summarises the strength of a straight-line relationship between two numeric variables, ranging from -1 to +1; cor() computes it. Remember the standard warning: correlation does not imply causation. Ice-cream sales and drowning incidents may correlate because both rise in hot weather.\n\nExample: a Ghanaian radio station explores survey data on listeners. A histogram of listening hours shows most people listen 1-3 hours daily, with a long tail of heavy listeners. A box plot by age group shows older listeners tune in longer. These findings guide the station's programming and also tell the analyst which variables to include in a later classification model.\n\nEDA also catches data errors: impossible values, spikes at round numbers, or a category with almost no cases.",
+   "workedExample": "Two variables for five towns: monthly adverts (x) = 2, 4, 6, 8, 10 and sales (y) = 3, 5, 9, 9, 14. Describe the relationship.\n\nStep 1: Compute means: x mean = 30/5 = 6; y mean = 40/5 = 8.\nStep 2: Compute deviations and products: (-4)(-5)=20, (-2)(-3)=6, (0)(1)=0, (2)(1)=2, (4)(6)=24; sum = 52.\nStep 3: Compute squared deviations of x: 16, 4, 0, 4, 16; sum = 40. Of y: 25, 9, 1, 1, 36; sum = 72.\nStep 4: Correlation r = 52 / sqrt(40 x 72) = 52 / sqrt(2880) = 52 / 53.67 = 0.97.\n\nAnswer: r is about 0.97, a very strong positive linear relationship, but the analyst should still remember that this does not prove adverts cause sales.",
+   "keyTerms": [
+    {
+     "term": "Exploratory data analysis",
+     "definition": "The practice of summarising and graphing data to reveal patterns, anomalies and hypotheses before formal modelling."
+    },
+    {
+     "term": "Skewness",
+     "definition": "The extent to which a distribution is asymmetric, often revealed by a large gap between mean and median."
+    },
+    {
+     "term": "Correlation coefficient",
+     "definition": "A number between -1 and 1 measuring the strength and direction of a linear relationship between two variables."
+    },
+    {
+     "term": "Histogram",
+     "definition": "A graph showing the frequency distribution of a numeric variable by grouping values into bins."
+    },
+    {
+     "term": "Box plot",
+     "definition": "A graph showing the median, quartiles and potential outliers of a numeric variable, useful for comparing groups."
+    }
+   ]
   },
   {
    "title": "Classification Methods",
-   "notes": "**Classification** is supervised learning: the target is a categorical label, and the model learns from labelled examples to predict labels for new cases.\n\nCommon methods:\n- **Logistic regression** models the probability of a binary outcome; it is simple and interpretable.\n- **Decision trees** split data by asking yes/no questions on features, producing a tree of rules that is easy to explain.\n- **k-nearest neighbours (k-NN)** assigns a case the majority label among its k closest neighbours in feature space.\n- **Random forests** combine many trees to improve accuracy and stability.\n\nWorkflow: split data into a **training set** and a **test set**, fit the model on training data, then predict on test data. In R, functions such as `glm()` for logistic regression and packages like `rpart` or `randomForest` implement these methods.\n\nExample: a news organisation might classify reader comments as \"relevant\" or \"spam\" using features such as comment length, number of links and presence of repeated words. A decision tree could learn rules like \"if links > 2 and length < 10 words, then spam\".\n\nWhy it matters: classification supports automated decisions, from spam filtering to tagging content, and its accuracy must be judged on data the model has not seen."
+   "explanation": "**Classification** is supervised learning where the target is a category: spam or not spam, will a subscriber churn or stay, is a headline likely to be clicked. The data has a known **label** for past cases, and the model learns a rule to predict labels for new cases.\n\nThe standard workflow:\n\nStep 1: Split the data into a **training set** (often 70-80%) and a **test set**.\nStep 2: Choose an algorithm and fit it on the training set.\nStep 3: Predict on the test set and compare predictions with the true labels.\nStep 4: Evaluate and tune.\n\nTwo core methods at this level are **logistic regression** and **k-nearest neighbours (k-NN)**. Logistic regression models the probability of belonging to a class as a function of the predictors; it is interpretable because each predictor has a coefficient showing direction of effect. k-NN classifies a new case by the majority label among its k nearest neighbours in predictor space; it is simple but sensitive to the scale of variables, so standardise first.\n\nA third common method is the **decision tree**, which splits data by asking yes/no questions on predictors. Trees are easy to explain but can overfit if grown too deep.\n\nExample: a Nigerian e-commerce site wants to predict whether a customer will make a repeat purchase. Predictors include number of past orders, average spend and days since last order. A logistic regression fitted on last year's customers might show that more past orders and recent activity raise the probability of repeat purchase, and the marketing team can target customers with high predicted probability.\n\nAlways report **accuracy** alongside the confusion matrix, because a model that always predicts the majority class can look accurate while being useless.",
+   "workedExample": "A classifier is tested on 100 emails: 40 are truly spam and 60 truly legitimate. The model predicts spam for 30 of the spam emails and for 10 of the legitimate ones.\n\nStep 1: Build the confusion matrix. True positives (spam correctly flagged) = 30. False negatives (spam missed) = 40 - 30 = 10. False positives (legitimate flagged) = 10. True negatives = 60 - 10 = 50.\nStep 2: Accuracy = (30 + 50) / 100 = 80%.\nStep 3: Precision = 30 / (30 + 10) = 0.75, so three in four flagged emails really are spam.\nStep 4: Recall = 30 / (30 + 10) = 0.75, so three in four spam emails are caught.\n\nAnswer: accuracy 80%, precision 0.75, recall 0.75. Reporting all three shows the model's real behaviour, not just its headline accuracy.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Machine learning where the model is trained on data that includes the correct answer (label) for each case."
+    },
+    {
+     "term": "Training set",
+     "definition": "The portion of data used to fit a model, kept separate from the test set used for evaluation."
+    },
+    {
+     "term": "Logistic regression",
+     "definition": "A classification method that models the probability of class membership as a function of predictor variables."
+    },
+    {
+     "term": "k-nearest neighbours",
+     "definition": "A classification method that assigns a new case the majority label among its k closest cases in the training data."
+    },
+    {
+     "term": "Confusion matrix",
+     "definition": "A table of predicted versus actual classes showing true positives, false positives, true negatives and false negatives."
+    }
+   ]
   },
   {
-   "title": "Clustering, Model Evaluation and Real Datasets",
-   "notes": "**Clustering** is unsupervised learning: there are no labels, and the aim is to group similar cases. **k-means** partitions data into k clusters by minimising the total distance from points to their cluster centre. You choose k in advance and can inspect results with plots or the within-cluster sum of squares. **Hierarchical clustering** builds a tree of nested groups instead.\n\n**Model evaluation** checks how well a model generalises. For classification, a **confusion matrix** compares predicted and actual labels and yields accuracy, precision and recall. Accuracy alone can mislead when classes are unbalanced, so precision and recall matter. For clustering, evaluation is harder because there are no true labels; you may use internal measures such as the silhouette score or simply judge whether clusters are interpretable.\n\n**Mining real datasets** means applying the full pipeline to messy, realistic data: load, clean, explore, model, evaluate and communicate. Example: a Nigerian media house could cluster its website visitors by pages viewed, time on site and device type, then describe segments such as \"mobile news browsers\" and \"long-form readers\" to guide content decisions. Evaluation here means checking that clusters are stable and make sense to editors, not just that an algorithm ran.\n\nWhy it matters: real datasets expose every earlier step at once, and evaluation prevents you from trusting a model that only looks good on the data it was trained on."
+   "title": "Clustering Techniques",
+   "explanation": "**Clustering** is unsupervised learning: there is no label to predict. The aim is to group cases so that members of a group are similar to each other and different from members of other groups. Clustering is used for segmentation, for example dividing readers, customers or patients into meaningful groups.\n\nThe best-known method is **k-means**. The procedure:\n\nStep 1: Choose the number of clusters, k.\nStep 2: Place k initial centres (centroids) in the data.\nStep 3: Assign each case to its nearest centroid.\nStep 4: Recompute each centroid as the mean of its assigned cases.\nStep 5: Repeat Steps 3 and 4 until assignments stop changing.\n\nBecause k-means uses distances, **standardise** variables first, otherwise a variable measured in naira will dominate one measured in years. k-means also assumes roughly round clusters and requires you to pick k in advance.\n\n**Hierarchical clustering** builds a tree (dendrogram) of nested groups and does not require k upfront; you cut the tree at a chosen height. **DBSCAN** finds dense regions and can label scattered points as noise, which suits irregular shapes.\n\nChoosing k is a judgement. The **elbow method** plots the within-cluster sum of squares against k and looks for the point where improvement flattens.\n\nExample: a Lagos newspaper clusters its online readers using time spent reading, number of articles per week and share of visits from mobile. k-means with k = 3 might produce light browsers, regular mobile readers and heavy loyal readers, each suggesting a different subscription offer.\n\nAlways describe and name clusters after inspecting their centroids; a cluster number alone means nothing to decision-makers.",
+   "workedExample": "Cluster five points on one variable: 1, 2, 3, 10, 11, with initial centroids at 2 and 10.\n\nStep 1: Assign each point to the nearer centroid. Points 1, 2, 3 are nearer 2; points 10, 11 are nearer 10.\nStep 2: Recompute centroids. Cluster one mean = (1 + 2 + 3) / 3 = 2. Cluster two mean = (10 + 11) / 2 = 10.5.\nStep 3: Reassign with new centroids. Point 3 is still nearer 2 than 10.5; assignments do not change.\nStep 4: Stop, because the algorithm has converged.\n\nAnswer: clusters {1, 2, 3} and {10, 11}, with centroids 2 and 10.5.",
+   "keyTerms": [
+    {
+     "term": "Clustering",
+     "definition": "Unsupervised grouping of cases so that members of a group are more similar to each other than to cases outside it."
+    },
+    {
+     "term": "Centroid",
+     "definition": "The mean position of all cases in a cluster, used by k-means to define and update the cluster."
+    },
+    {
+     "term": "k-means",
+     "definition": "An iterative clustering algorithm that assigns cases to the nearest of k centroids and updates centroids until stable."
+    },
+    {
+     "term": "Dendrogram",
+     "definition": "A tree diagram produced by hierarchical clustering showing how cases merge into progressively larger groups."
+    },
+    {
+     "term": "Elbow method",
+     "definition": "A heuristic for choosing the number of clusters by plotting within-cluster variation against k and looking for a bend."
+    }
+   ]
+  },
+  {
+   "title": "Model Evaluation and Mining Real Datasets",
+   "explanation": "A model is only useful if it performs well on data it has not seen. **Model evaluation** estimates that performance honestly, and working with **real datasets** tests whether you can apply the whole pipeline end to end.\n\nThe central rule is to keep a **hold-out test set** untouched until final evaluation. For small datasets, **cross-validation** is better: split the data into k folds (commonly 5 or 10), train on k-1 folds and test on the remaining fold, rotating until every fold has been used as test, then average the results.\n\nChoose metrics that match the problem. **Accuracy** suits balanced classes. When one class is rare, as with fraud or a disease, prefer **precision**, **recall** and the **F1 score**, which balances them. For regression-style targets, use mean absolute error or root mean squared error. **Overfitting** is when a model memorises the training data and fails on new data; signs are excellent training scores but poor test scores. Remedies include simpler models, more data and regularisation.\n\nA full real-data project follows a sequence: define the question, obtain data, clean it, explore it, split it, train candidate models, evaluate with cross-validation, tune, then report results with limitations. For example, a student might mine a public dataset of Nigerian election results or of air quality in Nairobi, predicting a category such as high versus low pollution from weather variables. The report should state the sample size, the cleaning decisions, the metric chosen and why, and the practical meaning of the result.\n\nNever tune on the test set; that leaks information and inflates the reported score.",
+   "workedExample": "A model is evaluated by 5-fold cross-validation with accuracies 0.78, 0.82, 0.80, 0.76, 0.84.\n\nStep 1: Sum the fold accuracies: 0.78 + 0.82 + 0.80 + 0.76 + 0.84 = 4.00.\nStep 2: Divide by the number of folds: 4.00 / 5 = 0.80.\nStep 3: Note the spread: the lowest fold is 0.76 and the highest 0.84, so performance varies by about 0.08 across folds.\nStep 4: Report both the mean and the spread, because a mean alone hides instability.\n\nAnswer: mean cross-validated accuracy is 0.80, with fold results ranging from 0.76 to 0.84. Compare this with a second model's cross-validated mean before choosing.",
+   "keyTerms": [
+    {
+     "term": "Cross-validation",
+     "definition": "A resampling method that repeatedly splits data into training and test folds to estimate model performance more reliably."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model fits training data too closely, including its noise, and performs poorly on new data."
+    },
+    {
+     "term": "Precision",
+     "definition": "The proportion of cases predicted as positive that are actually positive."
+    },
+    {
+     "term": "Recall",
+     "definition": "The proportion of actual positive cases that the model correctly identifies."
+    },
+    {
+     "term": "F1 score",
+     "definition": "The harmonic mean of precision and recall, useful when classes are imbalanced."
+    },
+    {
+     "term": "Hold-out test set",
+     "definition": "A portion of data set aside and used only once, for final evaluation of a trained model."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In R, which structure is a table in which different columns may hold different data types, making it the usual container for a dataset?",
+   "q": "Which R structure is best for storing a dataset with rows as observations and columns of possibly different types?",
    "options": [
-    "A vector",
+    "A single numeric vector",
     "A data frame",
-    "A function",
-    "A package"
+    "A character string",
+    "A logical constant"
    ],
    "answer": 1,
-   "why": "A data frame is a table whose columns can each have their own type, which is why datasets are normally stored in one. A vector holds values of a single type only."
+   "why": "A data frame holds columns of different types while keeping rows as observations, which is exactly what a dataset needs."
   },
   {
-   "q": "A price column contains values stored as text such as \"1,200\". What must be done before computing an average?",
+   "q": "A column of ages contains the text 'unknown' for some patients. What is the first sensible step?",
    "options": [
-    "Delete all rows containing commas",
-    "Remove the comma and convert the column to numeric",
-    "Plot the column as a histogram",
-    "Convert the column to a factor"
+    "Ignore the column entirely",
+    "Convert the column to numeric and treat 'unknown' as missing",
+    "Average the text values",
+    "Delete the whole dataset"
    ],
    "answer": 1,
-   "why": "Text values cannot be averaged, so the comma must be removed and the column converted with as.numeric(). Converting to a factor would still leave it categorical, not numeric."
+   "why": "Converting to numeric turns non-numeric entries into missing values (NA) so they can be counted and handled deliberately."
   },
   {
-   "q": "What does a correlation coefficient of about -0.9 between two numeric variables indicate?",
+   "q": "Why is the median often preferred to the mean when imputing a skewed variable?",
    "options": [
-    "A strong negative linear association",
-    "No association at all",
-    "That one variable causes the other",
-    "A strong positive linear association"
-   ],
-   "answer": 0,
-   "why": "Correlation ranges from -1 to +1, so a value near -0.9 means a strong negative linear association. Correlation does not establish causation."
-  },
-  {
-   "q": "Which of these is a supervised learning method, where the target is a categorical label?",
-   "options": [
-    "k-means clustering",
-    "Principal component analysis",
-    "Hierarchical clustering",
-    "Logistic regression"
+    "The median is always larger",
+    "The median ignores missing data automatically",
+    "The median works only for text",
+    "The median is resistant to extreme values"
    ],
    "answer": 3,
-   "why": "Logistic regression learns from labelled examples to predict a categorical outcome, which makes it supervised classification. The other methods listed are unsupervised techniques without labels."
+   "why": "The median is a robust measure that is not pulled strongly by outliers, so it gives a more typical replacement value."
   },
   {
-   "q": "Why is a model's accuracy on its training data a poor guide to how well it will perform on new cases?",
+   "q": "In exploratory analysis, a scatter plot shows points tightly following an upward line. What does this suggest?",
    "options": [
-    "Because the model may have fitted patterns specific to the training data and not generalise",
-    "Because training data always contain missing values",
-    "Because training data are always too small",
-    "Because accuracy cannot be computed on training data"
+    "A strong positive correlation",
+    "The data must be categorical",
+    "A strong negative correlation",
+    "No relationship at all"
    ],
    "answer": 0,
-   "why": "A model can memorise quirks of the training data, so performance must be checked on unseen test data. Accuracy can be computed on training data, but it overstates generalisation."
+   "why": "Points rising together in a tight band indicate a strong positive linear association between the two variables."
   },
   {
-   "q": "A media house clusters website visitors by pages viewed, time on site and device type. Which statement about evaluating these clusters is correct?",
+   "q": "A classifier always predicts the majority class in a dataset that is 90% negative. What accuracy will it show, and why is that misleading?",
    "options": [
-    "A confusion matrix is the standard tool because true visitor segments are known",
-    "Precision and recall are computed against the known labels",
-    "There are no true labels, so internal measures such as the silhouette score or interpretability are used",
-    "Accuracy is the main measure because clusters are predictions of labels"
+    "About 90%, but it never detects the positive class",
+    "About 10%, which is too low",
+    "About 0%, because it fails completely",
+    "About 50%, which is random"
+   ],
+   "answer": 0,
+   "why": "Predicting the majority everywhere yields high accuracy while recall for the minority class is zero, so accuracy alone hides failure."
+  },
+  {
+   "q": "What is the main difference between classification and clustering?",
+   "options": [
+    "Classification uses labels; clustering does not",
+    "Clustering always uses labels; classification does not",
+    "Both require labels",
+    "Neither can use numeric data"
+   ],
+   "answer": 0,
+   "why": "Classification is supervised and learns from known labels, while clustering is unsupervised and discovers groups without labels."
+  },
+  {
+   "q": "Before running k-means on income in naira and age in years, what should you do?",
+   "options": [
+    "Round all values to zero",
+    "Convert both to text",
+    "Standardise the variables",
+    "Remove the age variable"
    ],
    "answer": 2,
-   "why": "Clustering is unsupervised, so no true labels exist and evaluation relies on internal measures or interpretability. Confusion matrices, precision, recall and accuracy require known labels."
+   "why": "k-means uses distances, so variables on very different scales must be standardised to contribute fairly."
+  },
+  {
+   "q": "A model scores 0.98 on training data and 0.61 on the test set. What is the likely problem?",
+   "options": [
+    "The metric is invalid",
+    "Overfitting",
+    "Underfitting",
+    "The test set is too easy"
+   ],
+   "answer": 1,
+   "why": "A large gap between excellent training and poor test performance is the classic sign of overfitting."
+  },
+  {
+   "q": "Why should the test set not be used to tune a model?",
+   "options": [
+    "It cannot be read in R",
+    "It is too small to be useful",
+    "Tuning on it leaks information and inflates the reported score",
+    "It contains only missing values"
+   ],
+   "answer": 2,
+   "why": "Using the test set during tuning means the final evaluation is no longer on unseen data, so the score is optimistic."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Describe the steps you would follow to clean a raw CSV of customer records before analysis.",
+   "modelAnswer": "First inspect the data with str() and summary() to check types and count missing values. Then fix types, remove duplicate rows, standardise text such as place names, and decide how to handle missing values by deletion or imputation, recording the reason. Finally investigate outliers before deciding whether to correct or keep them.",
+   "why": "A marker looks for a logical sequence, awareness of missing values and duplicates, and justification of decisions rather than blind deletion."
+  },
+  {
+   "q": "Explain why precision and recall can be more informative than accuracy for an imbalanced classification problem.",
+   "modelAnswer": "When one class is rare, a model that always predicts the majority class can achieve high accuracy while never finding the rare cases. Precision shows how many flagged cases are truly positive, and recall shows how many true positives were found, so together they reveal performance on the class that matters.",
+   "why": "The answer must show understanding of class imbalance and define both metrics correctly, ideally with a brief example."
+  },
+  {
+   "q": "Outline how you would carry out a complete data mining project on a real dataset, from question to report.",
+   "modelAnswer": "State the question and the target variable, obtain and clean the data, and explore it with summaries and plots. Split the data, train candidate models, evaluate them with cross-validation using a metric suited to the problem, and tune the best one. Report the results with limitations and the practical meaning for decision-makers.",
+   "why": "A marker wants the full pipeline in order, correct use of a held-out or cross-validated evaluation, and a closing step that interprets results."
+  }
+ ],
+ "examTips": [
+  "Memorise the difference between supervised and unsupervised methods, and be ready to place logistic regression, k-NN, decision trees and k-means correctly.",
+  "Practise writing short R expressions by hand, especially subsetting with square brackets, filter() and mean(x, na.rm = TRUE), since small syntax errors are common.",
+  "When a question gives a confusion matrix, always compute accuracy, precision and recall and say which matters most for the stated problem.",
+  "For any modelling question, mention the train/test split or cross-validation explicitly; answers that evaluate on training data lose marks.",
+  "In project-style answers, include cleaning decisions and limitations, because markers reward justified choices over polished but unexplained results."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,302 @@
  "code": "MTH307",
  "school": "noun-ng",
  "title": "Numerical Analysis II",
- "summary": "MTH307 Numerical Analysis II continues from the introductory course by developing practical numerical methods for solving equations, systems of equations, interpolation, numerical integration and differentiation, and ordinary differential equations, together with an analysis of their errors and convergence. It matters because most real scientific, engineering and financial problems cannot be solved exactly by hand, so students must be able to choose, apply and judge the reliability of numerical algorithms.",
- "keyTopics": [
+ "summary": "MTH307 Numerical Analysis II extends the numerical methods of MTH306 to the approximation of functions and the solution of differential equations. It covers polynomial and spline interpolation, orthogonal polynomials and least-squares fitting, Hermite and cubic spline approximation, numerical integration (Newton–Cotes and Gaussian quadrature), and the numerical treatment of boundary value problems and partial differential equations. The course matters because engineers, scientists and computer scientists in Nigeria and across Africa routinely meet problems — heat flow in buildings, pollutant diffusion, beam deflection, sensor data fitting — whose exact solutions are unavailable, so reliable numerical schemes and error control are essential.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Error Analysis and Numerical Stability",
-   "notes": "Numerical methods never give exact answers, so the first task is to understand the error. **Absolute error** is |true value - approximate value|, while **relative error** divides that by the true value (or its magnitude), which is more meaningful when numbers are very large or very small. Errors arise from several sources: **rounding error** from representing numbers with finite digits, **truncation error** from replacing an infinite process (like a series or limit) with a finite one, and **data error** from inexact inputs.\n\nA key idea is **conditioning**: a problem is ill-conditioned if small changes in input cause large changes in output. A method is **numerically stable** if it does not amplify rounding errors. For example, computing 1 - cos(x) for very small x suffers **cancellation** because two nearly equal numbers are subtracted; rewriting it as 2 sin^2(x/2) avoids this. Similarly, summing many small terms in increasing order of magnitude reduces accumulated rounding error.\n\nIn iterative methods, we also track **convergence**: the error should shrink towards zero, and the **order of convergence** describes how fast. If e_(n+1) is roughly C times e_n^p, the method is of order p. A method of order 2 (quadratic convergence) roughly doubles the number of correct digits each step, which is why Newton's method is prized. Always compare the computed residual with a tolerance to decide when to stop."
+   "title": "Polynomial Approximation and Interpolation Error",
+   "explanation": "**Polynomial approximation** is the business of replacing a complicated function f(x), known either as a formula or as a table of values, by a polynomial P(x) that is easy to evaluate, differentiate and integrate. The simplest construction is **interpolation**: choose n+1 distinct nodes x0, x1, ..., xn and demand P(xi) = f(xi) at every node. The unique polynomial of degree at most n doing this is the **Lagrange interpolating polynomial**\n\nP(x) = sum over i of f(xi) Li(x), where Li(x) = product over j not equal i of (x - xj)/(xi - xj).\n\nThe basis functions Li satisfy Li(xj) = 1 when i = j and 0 otherwise, which is why the formula reproduces every data value exactly. An equivalent route is the **Newton divided-difference form**, P(x) = f[x0] + f[x0,x1](x - x0) + ..., which is cheaper when nodes are added one at a time.\n\nThe crucial practical question is the **error**. If f has n+1 continuous derivatives on the interval containing the nodes and x, then\n\nf(x) - P(x) = f^(n+1)(c)/(n+1)! times the product of (x - xi), for some c in that interval.\n\nTwo lessons follow. First, the error vanishes at the nodes and is largest between them. Second, adding nodes does not always help: high-degree interpolation on equally spaced nodes can oscillate wildly near the ends — the **Runge phenomenon**, seen when interpolating 1/(1+25x^2) on [-1,1]. The cure is to use fewer, well-placed nodes (Chebyshev points cluster at the ends) or to abandon one global polynomial for piecewise **splines**.\n\nIn practice, always report the maximum nodal error and, where possible, bound the derivative term rather than trusting a single mid-interval check.",
+   "workedExample": "Interpolate f(x) = x^3 at nodes x0 = 0, x1 = 1, x2 = 2 and estimate f(0.5).\n\nStep 1: Values are f(0)=0, f(1)=1, f(2)=8.\n\nStep 2: Divided differences: f[x0,x1] = (1-0)/(1-0) = 1; f[x1,x2] = (8-1)/(2-1) = 7; f[x0,x1,x2] = (7-1)/(2-0) = 3.\n\nStep 3: Newton form: P(x) = 0 + 1(x-0) + 3(x-0)(x-1) = 3x^2 - 2x.\n\nStep 4: P(0.5) = 0.75 - 1 = -0.25. The true value is 0.125, so the error is 0.375. Since f is cubic and P is only quadratic, the error term is nonzero — a reminder that degree must match smoothness.",
+   "keyTerms": [
+    {
+     "term": "Interpolation nodes",
+     "definition": "The distinct x-values at which the approximating polynomial is forced to equal the given function or data."
+    },
+    {
+     "term": "Lagrange basis polynomial",
+     "definition": "The polynomial Li(x) that equals 1 at node xi and 0 at all other nodes, used to build the interpolating polynomial as a weighted sum."
+    },
+    {
+     "term": "Divided difference",
+     "definition": "A recursively computed ratio of differences of function values that gives the coefficients of the Newton form of the interpolating polynomial."
+    },
+    {
+     "term": "Runge phenomenon",
+     "definition": "Large oscillations near the ends of an interval when a high-degree polynomial is fitted to equally spaced nodes."
+    },
+    {
+     "term": "Interpolation error formula",
+     "definition": "The expression f(x) - P(x) = f^(n+1)(c)/(n+1)! times the product of (x - xi), which bounds how far the polynomial can stray from the function."
+    }
+   ]
   },
   {
-   "title": "Solution of Nonlinear Equations",
-   "notes": "Many equations of the form f(x) = 0 cannot be solved algebraically. Numerical methods find a root iteratively. **Bisection** starts with an interval [a, b] where f(a) and f(b) have opposite signs (so a root exists by the Intermediate Value Theorem) and repeatedly halves it, keeping the half where the sign change occurs. It always converges but slowly, halving the error each step.\n\n**Newton-Raphson** uses the tangent line: x_(n+1) = x_n - f(x_n)/f'(x_n). It converges quadratically near a simple root but can fail if f'(x) is zero or if the starting guess is poor. **Secant method** replaces the derivative with a finite difference, giving x_(n+1) = x_n - f(x_n)(x_n - x_(n-1))/(f(x_n) - f(x_(n-1))); it needs two starting values but no derivative and converges superlinearly (order about 1.618). **Fixed-point iteration** rewrites f(x) = 0 as x = g(x) and iterates x_(n+1) = g(x_n); it converges when |g'(x)| < 1 near the root.\n\nExample: to solve x^3 - 2x - 5 = 0, take x_0 = 2. Then f(2) = -1 and f'(2) = 10, so Newton gives x_1 = 2 - (-1)/10 = 2.1, already close to the root near 2.0946."
+   "title": "Orthogonal Polynomials and Least Squares",
+   "explanation": "When data are noisy, forcing a curve through every point is wrong: we want a low-degree curve that captures the trend. **Least squares** chooses coefficients to minimise the sum of squared residuals S = sum over i of (yi - P(xi))^2. Setting the partial derivatives of S with respect to each coefficient to zero gives the **normal equations**, a small linear system that is solved once for the coefficients.\n\nIf the basis functions are **orthogonal** with respect to the data — meaning the sum over i of phir(xi) phis(xi) = 0 whenever r is not s — the normal equations become diagonal and each coefficient is found independently:\n\nar = (sum over i of yi phir(xi)) / (sum over i of phir(xi)^2).\n\nThis is the great practical advantage of orthogonal polynomials: no matrix inversion, no ill-conditioning, and adding a higher-degree term does not disturb the coefficients already computed. Classical families include **Legendre polynomials** (orthogonal on [-1,1] with unit weight) and **Chebyshev polynomials** (orthogonal with weight 1/sqrt(1-x^2)); both are generated by simple three-term recurrence relations, so they are easy to program.\n\nA useful check: for a polynomial fit of degree m to n+1 points, the residual sum of squares should decrease as m grows and reach zero only when m = n. If it does not, the basis or the arithmetic is wrong.\n\nLeast squares is not the same as **quantile regression**, which minimises an asymmetric absolute-loss function and traces the conditional median or other quantiles rather than the mean; that distinction matters when errors are heteroscedastic or outliers are present, but the linear-algebra machinery of fitting is shared.",
+   "workedExample": "Fit y = a0 + a1 x to the three points (0,1), (1,2), (2,4) by least squares.\n\nStep 1: Normal equations for a straight line: (n)a0 + (sum x)a1 = sum y and (sum x)a0 + (sum x^2)a1 = sum xy.\n\nStep 2: n = 3, sum x = 3, sum x^2 = 5, sum y = 7, sum xy = 0 + 2 + 8 = 10.\n\nStep 3: Solve 3a0 + 3a1 = 7 and 3a0 + 5a1 = 10. Subtracting gives 2a1 = 3, so a1 = 1.5 and a0 = (7 - 4.5)/3 = 0.8333.\n\nStep 4: The line is y = 0.833 + 1.5x. Residuals are 0.167, -0.333 and 0.167, whose squares sum to about 0.167 — the smallest achievable for any straight line.",
+   "keyTerms": [
+    {
+     "term": "Least squares",
+     "definition": "A fitting criterion that chooses parameters to minimise the sum of squared differences between observed and fitted values."
+    },
+    {
+     "term": "Normal equations",
+     "definition": "The linear system obtained by differentiating the least-squares error with respect to each coefficient and setting the derivatives to zero."
+    },
+    {
+     "term": "Orthogonal polynomials",
+     "definition": "A family of polynomials whose pairwise inner products vanish, making least-squares coefficients independent of one another."
+    },
+    {
+     "term": "Legendre polynomials",
+     "definition": "Orthogonal polynomials on the interval [-1,1] with constant weight, generated by a three-term recurrence."
+    },
+    {
+     "term": "Residual",
+     "definition": "The difference between an observed value and the value predicted by the fitted model."
+    }
+   ]
   },
   {
-   "title": "Interpolation and Curve Fitting",
-   "notes": "**Interpolation** constructs a polynomial passing exactly through given data points, allowing estimation between them. **Lagrange interpolation** writes P(x) as a sum of basis polynomials L_i(x), each equal to 1 at x_i and 0 at other nodes. **Newton's divided-difference** form is algebraically equivalent but easier to extend when a new point is added, using a table of divided differences.\n\nA major warning is **Runge's phenomenon**: high-degree polynomial interpolation on equally spaced points can oscillate wildly near the ends of the interval. A cure is to use **Chebyshev nodes**, which cluster near the endpoints, or to use piecewise methods.\n\n**Spline interpolation**, especially the **cubic spline**, fits low-degree polynomials piece by piece while keeping the function and its first two derivatives continuous at the joins; this gives smooth, stable curves widely used in computer graphics and engineering design. **Curve fitting** differs from interpolation: when data are noisy, we do not force the curve through every point. Instead, **least squares** chooses parameters minimising the sum of squared residuals. For a straight line y = a + bx, the normal equations give a and b from sums of x, y, xy and x^2. Example: fitting a line to monthly rainfall readings in Kaduna rather than interpolating every noisy measurement gives a cleaner trend."
+   "title": "Cubic Spline and Hermite Approximation",
+   "explanation": "A **spline** is a piecewise polynomial joined so smoothly that the result looks and behaves like one curve. The **cubic spline** uses a different cubic on each subinterval [xi, xi+1] and enforces three conditions at every interior knot: the pieces agree in value, in first derivative and in second derivative. With n+1 data points there are n cubics, each with four coefficients — 4n unknowns. Interpolation gives 2n conditions, smoothness gives 2(n-1), leaving two free conditions fixed by an **end condition**: a natural spline sets the second derivative to zero at both ends; a clamped spline prescribes the end slopes; a not-a-knot spline forces the third derivative to be continuous across the first and last interior knots.\n\nThe resulting equations are **tridiagonal**, so they are solved in O(n) operations by the Thomas algorithm rather than by general elimination. The great virtue of cubic splines is that they avoid the Runge oscillations of high-degree interpolation while keeping second-derivative continuity, which is exactly what beam deflection and smooth trajectory problems need.\n\n**Hermite interpolation** takes a different route: instead of many nodes with values only, it uses fewer nodes but matches both the value and the derivative at each. The cubic Hermite piece on [xi, xi+1] is written with four basis functions H00, H10, H01, H11 that are 1 or 0 in value and slope at the ends, so\n\nP(x) = yi H00 + yi' (xi+1 - xi) H10 + yi+1 H01 + yi+1' (xi+1 - xi) H11.\n\nHermite approximation is ideal when slopes are known from physics (velocity, temperature gradient) and gives higher accuracy than plain interpolation for the same number of nodes.",
+   "workedExample": "Construct the cubic Hermite piece on [0,1] with y(0)=0, y'(0)=1, y(1)=1, y'(1)=0.\n\nStep 1: With h = 1, the basis values are H00(0)=1, H10(0)=0, H01(0)=0, H11(0)=0 at the left end and H00(1)=0, H10(1)=0, H01(1)=1, H11(1)=1 at the right.\n\nStep 2: The standard cubic Hermite bases on [0,1] are H00 = 2t^3 - 3t^2 + 1, H10 = t^3 - 2t^2 + t, H01 = -2t^3 + 3t^2, H11 = t^3 - t^2, with t = x.\n\nStep 3: Substitute: P(x) = 0 + 1(t^3 - 2t^2 + t) + 1(-2t^3 + 3t^2) + 0 = -t^3 + t^2 + t.\n\nStep 4: Check: P(0)=0, P(1)=1, P'(x) = -3t^2 + 2t + 1 gives P'(0)=1 and P'(1)=0. All four conditions hold.",
+   "keyTerms": [
+    {
+     "term": "Cubic spline",
+     "definition": "A piecewise cubic interpolant that is continuous in value, first derivative and second derivative at every interior knot."
+    },
+    {
+     "term": "Knot",
+     "definition": "A node where two polynomial pieces of a spline meet and where smoothness conditions are imposed."
+    },
+    {
+     "term": "Natural spline",
+     "definition": "A cubic spline whose second derivative is set to zero at both endpoints."
+    },
+    {
+     "term": "Hermite interpolation",
+     "definition": "Interpolation that matches both function values and specified derivatives at each node."
+    },
+    {
+     "term": "Tridiagonal system",
+     "definition": "A linear system in which only the main diagonal and its two neighbours are nonzero, solvable efficiently by the Thomas algorithm."
+    }
+   ]
   },
   {
-   "title": "Numerical Integration and Differentiation",
-   "notes": "**Numerical integration** (quadrature) approximates the definite integral when no antiderivative is available. **Trapezoidal rule** approximates the area under f by trapezoids: with step h and n subintervals, the integral is approximately (h/2)[f_0 + 2f_1 + ... + 2f_(n-1) + f_n]. Its error is proportional to h^2. **Simpson's rule** fits parabolas through pairs of subintervals: (h/3)[f_0 + 4f_1 + 2f_2 + 4f_3 + ... + f_n], with n even; its error is proportional to h^4, so it is far more accurate for smooth functions. **Gaussian quadrature** chooses optimal nodes and weights to integrate polynomials of high degree with few evaluations.\n\n**Numerical differentiation** approximates derivatives from function values. The forward difference (f(x+h) - f(x))/h has error O(h), the central difference (f(x+h) - f(x-h))/(2h) has error O(h^2). A subtlety: making h too small increases rounding error, so there is an optimal h. **Richardson extrapolation** combines approximations at different h to cancel leading error terms and improve accuracy.\n\nExample: integrating f(x) = x^2 from 0 to 1 with two subintervals (h = 0.5), Simpson's rule gives (0.5/3)[0 + 4(0.25) + 1] = 0.3333, matching the exact value 1/3."
+   "title": "Numerical Integration",
+   "explanation": "**Numerical integration** (quadrature) approximates the definite integral of f over [a,b] from sampled values. The **Newton–Cotes** rules interpolate f at equally spaced nodes and integrate the interpolant exactly. The **trapezoidal rule** uses straight lines on each panel and has error -(b-a)h^2 f''(c)/12; **Simpson's rule** uses parabolas over pairs of panels and has error -(b-a)h^4 f^(4)(c)/180. Simpson's rule is therefore exact for cubics and far more accurate for the same step size, provided f is smooth.\n\nThe **composite** versions split [a,b] into many panels and add the contributions; halving the step size reduces the trapezoidal error by about a factor of four and the Simpson error by about sixteen, which is the basis of **Richardson extrapolation** and of adaptive routines that refine only where the local error is large.\n\n**Gaussian quadrature** abandons equally spaced nodes. With n nodes chosen as the roots of the Legendre polynomial Pn and suitable weights, the rule integrates exactly every polynomial of degree up to 2n-1 — twice the accuracy of Newton–Cotes with the same number of evaluations. On [-1,1] the two-point rule is\n\nintegral of f ≈ f(-1/sqrt(3)) + f(1/sqrt(3)).\n\nFor a general interval [a,b], map t in [-1,1] to x = (a+b)/2 + (b-a)t/2 and multiply by (b-a)/2.\n\nPractical cautions: Newton–Cotes rules degrade if f has an integrable singularity or is sampled coarsely; Gaussian rules need f evaluated at irrational points, which may be awkward with tabulated data. Always quote the error bound with the estimate, and remember that a quadrature rule estimates an integral — it does not certify it.",
+   "workedExample": "Estimate the integral of f(x) = x^2 from 0 to 2 using Simpson's rule with h = 1.\n\nStep 1: Nodes are 0, 1, 2 with values 0, 1, 4.\n\nStep 2: Simpson's rule: (h/3)[f0 + 4f1 + f2] = (1/3)[0 + 4(1) + 4] = 8/3 ≈ 2.6667.\n\nStep 3: The exact value is [x^3/3] from 0 to 2 = 8/3. The rule is exact because x^2 is a polynomial of degree below four.\n\nStep 4: Compare the trapezoidal rule: (1/2)[0 + 2(1) + 4] = 3, an error of 1/3. Simpson's rule wins decisively on the same samples.",
+   "keyTerms": [
+    {
+     "term": "Quadrature",
+     "definition": "The numerical approximation of a definite integral using values of the integrand at selected points."
+    },
+    {
+     "term": "Trapezoidal rule",
+     "definition": "A Newton–Cotes rule that approximates the integrand by straight lines on each panel, with error proportional to h squared."
+    },
+    {
+     "term": "Simpson's rule",
+     "definition": "A Newton–Cotes rule that fits parabolas through pairs of panels and is exact for cubic polynomials."
+    },
+    {
+     "term": "Gaussian quadrature",
+     "definition": "A quadrature scheme with optimally chosen nodes and weights that integrates polynomials of degree up to 2n-1 exactly with n evaluations."
+    },
+    {
+     "term": "Composite rule",
+     "definition": "A basic quadrature rule applied repeatedly on subintervals and summed to improve accuracy."
+    }
+   ]
   },
   {
-   "title": "Numerical Solution of Ordinary Differential Equations",
-   "notes": "An **initial value problem** gives y' = f(x, y) with y(x_0) = y_0, and we march forward in steps of size h. **Euler's method** is the simplest: y_(n+1) = y_n + h f(x_n, y_n). It is easy but only first-order accurate, so errors accumulate; it can also be unstable for stiff problems.\n\n**Improved Euler (Heun)** and **modified Euler** methods use a predictor step and a corrector step, giving second-order accuracy. The **Runge-Kutta** family, especially **RK4**, evaluates f at four points per step and achieves fourth-order accuracy, making it a workhorse for engineering and science. **Taylor series methods** use higher derivatives of y, which may be hard to obtain.\n\n**Stability** matters: for the test equation y' = λy, Euler is stable only when |1 + hλ| ≤ 1, which restricts h for stiff equations. **Stiff problems** (with widely differing rates) are better handled by implicit methods such as backward Euler, which are stable for large h. **Multistep methods** like Adams-Bashforth reuse previous values for efficiency.\n\nExample: solving y' = y with y(0) = 1, h = 0.1. Euler gives y_1 = 1 + 0.1(1) = 1.1, while the exact value is e^0.1 ≈ 1.1052; RK4 with the same step is much closer, showing the value of higher-order methods."
+   "title": "Boundary Value Problems",
+   "explanation": "A **boundary value problem (BVP)** is a differential equation on an interval together with conditions at both ends, for example y'' = f(x, y, y') on [a,b] with y(a) = alpha and y(b) = beta. Unlike initial value problems, we cannot simply march forward from one starting point, because the missing initial slope is unknown.\n\nThe **finite difference method** replaces derivatives by difference quotients on a grid x0 = a, x1, ..., xn = b with spacing h. The central approximations are\n\ny'(xi) ≈ (yi+1 - yi-1)/(2h) and y''(xi) ≈ (yi+1 - 2yi + yi-1)/h^2.\n\nSubstituting these into the differential equation at every interior node gives one algebraic equation per unknown yi, and the boundary values are known. For the model problem y'' = f(x) the equations are\n\n-yi-1 + 2yi - yi+1 = -h^2 f(xi),\n\nwhich form a **tridiagonal system** solved by the Thomas algorithm in O(n) work. The truncation error is O(h^2), so halving h roughly quarters the error.\n\nThe **shooting method** is the alternative: guess the missing initial slope s, solve the resulting initial value problem with a Runge–Kutta method, and adjust s (by secant or Newton iteration) until the computed value at b matches beta. Shooting is simple to code but can be unstable for long intervals or sensitive equations, where finite differences are more robust.\n\nAlways check convergence by refining the grid, and verify that the discrete solution respects the boundary conditions exactly.",
+   "workedExample": "Solve y'' = 6x on [0,1] with y(0) = 0 and y(1) = 1, using h = 0.25.\n\nStep 1: Nodes are 0, 0.25, 0.5, 0.75, 1; unknowns y1, y2, y3 at the interior nodes.\n\nStep 2: The difference equation is -yi-1 + 2yi - yi+1 = -h^2 (6xi) = -0.0625(6xi).\n\nStep 3: At x1 = 0.25: -y0 + 2y1 - y2 = -0.09375, so 2y1 - y2 = -0.09375. At x2 = 0.5: -y1 + 2y2 - y3 = -0.1875. At x3 = 0.75: -y2 + 2y3 - y4 = -0.28125, so -y2 + 2y3 = 0.71875.\n\nStep 4: Solving the tridiagonal system gives y1 = 0.09375, y2 = 0.28125, y3 = 0.5625. The exact solution y = x^3 satisfies y(0.25)=0.015625, y(0.5)=0.125, y(0.75)=0.421875, so the coarse grid overestimates — refine h to confirm convergence.",
+   "keyTerms": [
+    {
+     "term": "Boundary value problem",
+     "definition": "A differential equation posed on an interval with conditions specified at both endpoints rather than at a single initial point."
+    },
+    {
+     "term": "Finite difference method",
+     "definition": "A technique that replaces derivatives by difference quotients on a grid, turning a differential equation into a system of algebraic equations."
+    },
+    {
+     "term": "Shooting method",
+     "definition": "A BVP technique that guesses missing initial conditions, solves an initial value problem, and iterates on the guess until the far boundary condition is met."
+    },
+    {
+     "term": "Tridiagonal system",
+     "definition": "A linear system with nonzeros only on the main diagonal and its immediate neighbours, solved efficiently by the Thomas algorithm."
+    },
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced by replacing exact derivatives with finite difference approximations, usually expressed as a power of the step size h."
+    }
+   ]
+  },
+  {
+   "title": "Numerical Solution of Partial Differential Equations",
+   "explanation": "A **partial differential equation (PDE)** involves derivatives with respect to more than one variable. The three model types are **elliptic** (Laplace's equation uxx + uyy = 0, steady states), **parabolic** (the heat equation ut = alpha uxx, diffusion) and **hyperbolic** (the wave equation utt = c^2 uxx, propagation). Each type needs its own numerical treatment and its own stability analysis.\n\nFor the heat equation the **explicit finite difference scheme** is\n\nu(i, j+1) = u(i, j) + r[u(i+1, j) - 2u(i, j) + u(i-1, j)], with r = alpha k/h^2,\n\nwhere k is the time step and h the space step. It is simple but only **stable** when r is at most 1/2; exceeding that makes errors grow without bound. The **implicit (backward Euler) scheme** is unconditionally stable but requires solving a tridiagonal system at every time level.\n\nFor Laplace's equation on a rectangle, the **five-point stencil** sets each interior value to the average of its four neighbours:\n\nu(i,j) = [u(i+1,j) + u(i-1,j) + u(i,j+1) + u(i,j-1)]/4.\n\nThese equations are solved by Gauss–Seidel or successive over-relaxation iteration until the change between sweeps falls below a tolerance.\n\nConsistency, stability and convergence are the three pillars: a scheme must approximate the PDE (consistency), not amplify errors (stability), and then it converges by the Lax equivalence theorem. In African engineering practice — groundwater flow, heat transfer in buildings, pollutant dispersion — these schemes are the workhorses, and checking the stability limit before running a simulation is essential.",
+   "workedExample": "Take the heat equation with alpha = 1, h = 0.1 and k = 0.002, so r = alpha k/h^2 = 0.002/0.01 = 0.2. Is the explicit scheme stable?\n\nStep 1: The stability condition for the explicit scheme is r ≤ 0.5.\n\nStep 2: Here r = 0.2, which satisfies the condition, so the scheme is stable.\n\nStep 3: If instead k = 0.01, then r = 1.0 > 0.5 and the scheme would be unstable — errors would oscillate and grow.\n\nStep 4: To keep r ≤ 0.5 with h = 0.1, the time step must satisfy k ≤ 0.5 h^2/alpha = 0.005. So choose k = 0.005 or smaller, or switch to an implicit scheme.",
+   "keyTerms": [
+    {
+     "term": "Finite difference scheme",
+     "definition": "A discretisation that replaces the derivatives in a PDE by difference quotients on a grid of space and time points."
+    },
+    {
+     "term": "Stability",
+     "definition": "The property that errors in a numerical scheme do not grow without bound as the computation proceeds."
+    },
+    {
+     "term": "Courant-type condition",
+     "definition": "A restriction linking the time step to the space step (such as r ≤ 0.5 for the explicit heat scheme) that must hold for stability."
+    },
+    {
+     "term": "Five-point stencil",
+     "definition": "The finite difference approximation of Laplace's equation that expresses each interior value as the average of its four grid neighbours."
+    },
+    {
+     "term": "Implicit scheme",
+     "definition": "A time-stepping scheme in which the new time level appears on both sides, requiring a linear system to be solved at each step but usually allowing larger time steps."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A computed value is 3.14 while the true value is 3.1416. Which statement is correct?",
+   "q": "The Lagrange basis polynomial Li(x) has which property at the nodes?",
    "options": [
-    "The absolute error is about 0.0016 and the relative error is about 0.0005",
-    "The absolute error and relative error are equal",
-    "The relative error is zero because the value is close",
-    "The absolute error is about 0.0005 and the relative error is about 0.0016"
+    "It equals 1 at xi and 0 at every other node",
+    "It equals f(xi) at every node",
+    "It has zero derivative at every node",
+    "It equals 0 at xi and 1 at every other node"
    ],
    "answer": 0,
-   "why": "Absolute error is the magnitude of the difference, about 0.0016, and relative error divides this by the true value, giving roughly 0.0005."
+   "why": "The defining property of the Lagrange basis is the Kronecker delta behaviour, which makes the weighted sum reproduce every data value exactly."
   },
   {
-   "q": "Newton-Raphson iteration for f(x) = 0 uses which formula?",
+   "q": "The Runge phenomenon is most likely when:",
    "options": [
-    "x_(n+1) = x_n - f(x_n)/f'(x_n)",
-    "x_(n+1) = (x_n + x_(n-1))/2",
-    "x_(n+1) = x_n + h f(x_n)",
-    "x_(n+1) = g(x_n) with g(x) = f(x) - x"
-   ],
-   "answer": 0,
-   "why": "Newton's method follows the tangent line to the curve, which yields the update subtracting the function value divided by its derivative."
-  },
-  {
-   "q": "Why is the bisection method guaranteed to converge on an interval [a, b]?",
-   "options": [
-    "Because it always starts from an exact root",
-    "Because it uses the tangent line at each step",
-    "Because f(a) and f(b) have opposite signs, so a root lies in the interval by the Intermediate Value Theorem",
-    "Because the derivative is always positive on the interval"
-   ],
-   "answer": 2,
-   "why": "A sign change across a continuous function's interval guarantees at least one root inside, and bisection keeps trapping that root in ever-smaller subintervals."
-  },
-  {
-   "q": "Which method fits a polynomial exactly through all given data points?",
-   "options": [
-    "Trapezoidal rule",
-    "Lagrange interpolation",
-    "Euler's method",
-    "Least-squares line fitting"
+    "A low-degree polynomial is fitted to noisy data",
+    "A high-degree polynomial is fitted to equally spaced nodes on an interval",
+    "A cubic spline is used with natural end conditions",
+    "Gaussian quadrature is applied to a smooth function"
    ],
    "answer": 1,
-   "why": "Lagrange interpolation constructs a polynomial that passes through every node, whereas least squares only minimises residuals and the other methods are for integration and differential equations."
+   "why": "High-degree interpolation on equally spaced nodes produces large oscillations near the interval ends; clustering nodes or using splines avoids it."
   },
   {
-   "q": "Simpson's rule is generally more accurate than the trapezoidal rule for smooth functions because its error is proportional to which power of the step h?",
+   "q": "In least squares with an orthogonal polynomial basis, the normal equations become:",
    "options": [
-    "h^2",
-    "h^3",
-    "h",
-    "h^4"
+    "Identical to the interpolation equations",
+    "Diagonal, so each coefficient is computed independently",
+    "Singular and unsolvable",
+    "Dense and ill-conditioned"
+   ],
+   "answer": 1,
+   "why": "Orthogonality makes all cross terms vanish, leaving one equation per coefficient and removing the need to invert a matrix."
+  },
+  {
+   "q": "A natural cubic spline is defined by which end condition?",
+   "options": [
+    "The third derivative is continuous at every knot",
+    "The first derivative is zero at both ends",
+    "The spline passes through the endpoints with zero slope",
+    "The second derivative is zero at both ends"
    ],
    "answer": 3,
-   "why": "Simpson's rule fits parabolas and has error of order h^4, while the trapezoidal rule's error is of order h^2, so Simpson converges faster as h shrinks."
+   "why": "The natural spline sets the second derivative to zero at the two endpoints, supplying the two conditions left free by interpolation and smoothness."
   },
   {
-   "q": "For y' = y with y(0) = 1 and step h = 0.1, what does a single Euler step give?",
+   "q": "Cubic Hermite interpolation differs from ordinary cubic interpolation because it:",
    "options": [
-    "1.0",
-    "1.1052",
-    "1.1",
-    "1.21"
+    "Matches both function values and derivatives at the nodes",
+    "Always produces a piecewise linear curve",
+    "Requires equally spaced nodes",
+    "Uses only function values at the nodes"
+   ],
+   "answer": 0,
+   "why": "Hermite interpolation incorporates derivative data at each node, giving higher accuracy for the same number of nodes."
+  },
+  {
+   "q": "Simpson's rule is exact for polynomials up to which degree?",
+   "options": [
+    "Degree 3",
+    "Degree 2",
+    "Degree 1",
+    "Degree 5"
+   ],
+   "answer": 0,
+   "why": "Simpson's rule fits parabolas but its error term involves the fourth derivative, so it integrates cubics exactly."
+  },
+  {
+   "q": "With n nodes chosen as roots of the Legendre polynomial, Gaussian quadrature integrates exactly polynomials up to degree:",
+   "options": [
+    "2n + 1",
+    "2n - 1",
+    "n - 1",
+    "n"
+   ],
+   "answer": 1,
+   "why": "Gaussian quadrature achieves the optimal accuracy of 2n-1 with n evaluations, twice that of Newton–Cotes with the same nodes."
+  },
+  {
+   "q": "For the explicit finite difference scheme applied to the heat equation, stability requires:",
+   "options": [
+    "r = alpha k/h^2 to be at most 0.5",
+    "alpha to be negative",
+    "k to equal h",
+    "r to be at least 1"
+   ],
+   "answer": 0,
+   "why": "The explicit scheme is conditionally stable; exceeding r = 0.5 causes errors to grow without bound."
+  },
+  {
+   "q": "The finite difference form of y'' at an interior node with spacing h is:",
+   "options": [
+    "(yi+1 - yi)/h",
+    "(yi+1 + 2yi + yi-1)/h^2",
+    "(yi+1 - 2yi + yi-1)/h^2",
+    "(yi+1 - yi-1)/(2h)"
    ],
    "answer": 2,
-   "why": "Euler's method gives y_1 = y_0 + h f(x_0, y_0) = 1 + 0.1(1) = 1.1; the value 1.1052 is the exact exponential and 1.21 would come from a much larger step or repeated squaring."
+   "why": "The central second difference uses the two neighbours and the node itself, with the h squared denominator."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why orthogonal polynomials make least-squares fitting easier than using the monomial basis 1, x, x^2, ...",
+   "modelAnswer": "With an orthogonal basis the cross terms in the normal equations vanish, so the system becomes diagonal and each coefficient is found from a single ratio of inner products. No matrix inversion is needed, and adding a higher-degree term does not change coefficients already computed. With the monomial basis the normal equations are dense and can be badly conditioned.",
+   "why": "A marker looks for the diagonalisation of the normal equations, the independence of coefficients, and a mention of conditioning or computational cost."
+  },
+  {
+   "q": "State the stability condition for the explicit finite difference scheme for the heat equation and explain what happens if it is violated.",
+   "modelAnswer": "The condition is r = alpha k/h^2 ≤ 0.5, where k is the time step, h the space step and alpha the diffusivity. If r exceeds 0.5, round-off and truncation errors are amplified at each time step, producing oscillations that grow without bound, so the computed solution is meaningless.",
+   "why": "A marker looks for the correct inequality, the definition of r, and a clear statement that errors grow rather than merely that the answer is inaccurate."
+  },
+  {
+   "q": "Compare the finite difference and shooting methods for boundary value problems, giving one advantage of each.",
+   "modelAnswer": "The finite difference method replaces derivatives on a grid and solves a tridiagonal system, which is robust and handles sensitive equations well. The shooting method converts the BVP into an initial value problem and iterates on the missing initial slope, which is simple to implement with existing IVP solvers but can be unstable on long intervals.",
+   "why": "A marker looks for the correct description of each method, the tridiagonal system versus IVP iteration, and a sensible advantage for each."
+  }
+ ],
+ "examTips": [
+  "Memorise the error formulas for the trapezoidal rule and Simpson's rule, including the powers of h, because questions often ask which rule is more accurate for a given step size.",
+  "When a question says 'derive' or 'construct', show the conditions being imposed (values, first derivatives, second derivatives) before writing the final polynomial or system; marks are awarded for the setup.",
+  "For BVP and PDE questions, always state the grid, the difference approximation used, and the stability or convergence condition before doing arithmetic.",
+  "Check numerical answers by refining the step size or comparing with an exact solution where one exists; a single grid result without a convergence comment loses marks.",
+  "Distinguish clearly between interpolation (curve passes through all data) and least squares (curve minimises residuals) — examiners test this distinction often."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

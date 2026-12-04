@@ -2,99 +2,328 @@
  "code": "RPHE-007",
  "school": "ignou-in",
  "title": "Elements of Reactor Physics II",
- "summary": "This course develops the physical and mathematical foundations of nuclear reactor behaviour: how neutrons are transported and multiplied, how reactor power responds in time through point kinetics, and how heat is generated, conducted, convected and boiled away in the core. It matters because safe reactor operation and design depend on predicting both the neutron population and the thermal limits of the fuel under dynamic conditions.",
- "keyTopics": [
+ "summary": "RPHE-007 builds the theoretical toolkit for analysing how a nuclear reactor behaves as a neutron population and as a heat-generating system: adjoint flux, neutron transport, point kinetics, feedback dynamics, and fuel-element heat transfer up to boiling, all aimed at judging stability and safety. It matters because a reactor designer or regulator must be able to predict power transients and temperature limits before they become accidents, and because the same mathematics (transport, kinetics, heat transfer) underpins shielding, fuel management and safety analysis in fission programmes worldwide.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Adjoint Flux and Neutron Transport Equations",
-   "notes": "The **neutron transport equation** is a balance statement for neutron density in phase space (position, energy, direction, time). In steady state it reads, in words: leakage out + absorption + scattering out = fission source + scattering in + external source. The **angular flux** psi(r, E, Omega) is the number of neutrons crossing a unit area per unit time per unit energy per unit solid angle. Integrating over all directions gives the scalar flux phi(r, E).\n\nThe **adjoint flux** psi* satisfies the transport equation with the operator transposed. Its physical meaning: psi*(r, E, Omega) is the importance of a neutron at that phase-space point for sustaining a chain reaction or for contributing to a detector response. High importance means the neutron is likely to cause fission that matters.\n\nKey uses:\n- **Perturbation theory**: a small change in cross-section or material changes reactivity by an integral weighted by the adjoint flux, so you can estimate the effect without re-solving the full problem.\n- **Effective delayed neutron fraction** and **prompt neutron lifetime** are computed as adjoint-weighted averages.\n- Detector response and shielding estimates.\n\nExample: in a large graphite-moderated core, neutrons near the centre have higher importance than those near the reflector edge, because central neutrons are more likely to cause further fission rather than escape. This is why control rods placed near the centre produce a larger reactivity worth than identical rods at the periphery."
+   "title": "Adjoint Flux and Neutron Balance",
+   "explanation": "The **neutron flux** phi(r,E,t) measures the track length per unit volume per unit time available to neutrons of energy E at position r; multiplied by a reaction cross-section it gives a reaction rate. The **transport equation** is a balance statement: neutrons lost by streaming, absorption and scattering out of an energy group equal neutrons gained by scattering in, fission production and external sources.\n\nFor every forward problem there is an **adjoint equation**, obtained by transposing the transport operator. Its solution, the **adjoint flux** phi*(r,E), is not a physical density; it is an importance function. It answers: if I insert one neutron at (r,E) now, how much will it contribute to the response I care about later (total fissions, detector count, leakage, damage)? A neutron born where phi* is large is worth many neutrons born where phi* is small.\n\nWhy this matters practically:\n\n- **Perturbation theory**: a small change in cross-section or material changes a reaction rate by an integral of the change weighted by the forward flux times the adjoint flux. One adjoint calculation therefore serves many design variants.\n- **Detector placement**: the reading of a detector is proportional to the adjoint flux at its location, so adjoint maps tell you where a monitor is representative of core power.\n- **Kinetics parameters**: the effective delayed neutron fraction and prompt neutron lifetime are adjoint-weighted averages, which is why they differ from simple flux-weighted values.\n\nAdjoint methods are also used in shielding (importance of a source neutron to dose outside a wall) and in sensitivity/uncertainty analysis of nuclear data. A useful mental picture: the forward flux says where neutrons are; the adjoint says where they matter.",
+   "workedExample": "A tiny absorber sample is to be inserted at two candidate positions in a core. At position A the forward flux is 2.0 x 10^13 neutrons/cm2/s and the adjoint flux is 1.0 (normalised); at position B the forward flux is 1.0 x 10^13 and the adjoint flux is 3.0. The reactivity worth of a small absorber is proportional to the product of forward and adjoint flux at the sample.\n\nStep 1: form the product at A: 2.0 x 10^13 x 1.0 = 2.0 x 10^13.\nStep 2: form the product at B: 1.0 x 10^13 x 3.0 = 3.0 x 10^13.\nStep 3: compare. The product is larger at B, so the same sample is worth more there.\n\nAnswer: position B gives the larger reactivity worth, about 1.5 times that at A, even though the forward flux is lower, because the adjoint (importance) is higher. This is exactly why control rods are placed where the adjoint flux is large.",
+   "keyTerms": [
+    {
+     "term": "Neutron flux",
+     "definition": "The total neutron track length per unit volume per unit time, equal to neutron density times speed, and the weighting function for reaction rates."
+    },
+    {
+     "term": "Adjoint flux",
+     "definition": "The solution of the transposed transport equation; an importance function giving the eventual contribution of a neutron at a given position and energy to a chosen response."
+    },
+    {
+     "term": "Perturbation theory",
+     "definition": "A method that estimates the change in a reactor response from a small change in material or geometry using forward and adjoint fluxes, avoiding a full recalculation."
+    },
+    {
+     "term": "Importance function",
+     "definition": "Another name for the adjoint solution, expressing how valuable a neutron is to the quantity being studied."
+    },
+    {
+     "term": "Effective delayed neutron fraction",
+     "definition": "The delayed neutron fraction averaged with the adjoint flux as weighting, reflecting the different importance of neutrons born in different core regions."
+    }
+   ]
   },
   {
-   "title": "Point Reactor Kinetics: Derivation and Meaning",
-   "notes": "**Point reactor kinetics** collapses the space- and energy-dependent transport problem into a small set of ordinary differential equations for total power, assuming the flux shape stays fixed in time (the **fundamental mode approximation**).\n\nStart from the balance: the rate of change of neutron population equals production from fission (prompt plus delayed) minus absorption and leakage. Write the multiplication factor k and the **prompt neutron lifetime** Lambda (the average time between birth and absorption or leakage of a prompt neutron). Delayed neutrons come from precursor decay with decay constant lambda_i and fraction beta_i.\n\nThe standard **point kinetics equations** are:\n\ndn/dt = [(rho - beta)/Lambda] n + sum_i lambda_i C_i\n\ndC_i/dt = (beta_i/Lambda) n - lambda_i C_i\n\nwhere n is neutron density, C_i precursor concentration, rho = (k - 1)/k reactivity, and beta = sum beta_i the total delayed fraction.\n\nKey consequences:\n- **Prompt criticality** occurs when rho = beta; then power rises on the prompt lifetime, which is extremely fast.\n- For rho < beta, the **prompt jump** is followed by a slow rise governed by delayed neutrons, giving operators time to respond.\n- The **inhour equation** relates stable reactor period to reactivity.\n\nExample: in a typical thermal reactor beta is about 0.0065 and Lambda about 10^-4 s. A step of rho = 0.001 (well below beta) gives a stable period of tens of seconds, controllable by operators; rho = 0.007 (above beta) would give a period of milliseconds, essentially uncontrollable."
+   "title": "Neutron Transport Equations",
+   "explanation": "The **neutron transport equation** is the fundamental conservation law of neutron population in phase space (position, direction, energy, time). In its integro-differential form it states that the rate of change of the angular neutron density plus streaming plus collisions equals scattering-in plus fission production plus sources. Written compactly for a steady state: Omega . grad(psi) + Sigma_t psi = integral of Sigma_s psi' dOmega' dE' + fission source + external source, where psi(r,Omega,E) is the **angular flux** and Sigma_t and Sigma_s are total and scattering macroscopic cross-sections.\n\nKey physical ingredients:\n\n- **Streaming term** Omega . grad(psi): neutrons move in straight lines between collisions.\n- **Collision term** Sigma_t psi: removal by absorption and by scattering to other energies and directions.\n- **Scattering kernel**: transfers neutrons between energies and directions; in thermal reactors this is what slows fast fission neutrons (about 2 MeV) to thermal energies (a fraction of an eV) where U-235 fission cross-section is large.\n- **Fission source**: nu times Sigma_f times flux, distributed over the fission spectrum.\n\nBecause the full energy-angle-position equation is hard, standard approximations are used: **diffusion theory** (assumes nearly isotropic flux, valid far from boundaries and strong absorbers), multigroup energy discretisation, and discrete ordinates or Monte Carlo solution of the transport equation itself. Diffusion fails near control rods, at core edges and in voids, where transport or Monte Carlo is needed.\n\nA useful check on any transport calculation is the neutron balance: production must equal absorption plus leakage at criticality, which is the statement that the multiplication factor k equals one.",
+   "workedExample": "A homogeneous bare slab of fissile material has infinite multiplication factor k_inf = 1.20 and a diffusion length L = 20 cm. Using simple one-group diffusion theory, the critical buckling for a slab of thickness a is B^2 = (pi/a)^2, and criticality requires k_inf / (1 + L^2 B^2) = 1.\n\nStep 1: set the criticality condition: 1 + L^2 B^2 = k_inf = 1.20, so L^2 B^2 = 0.20.\nStep 2: solve for B^2: B^2 = 0.20 / L^2 = 0.20 / (20 cm)^2 = 0.20 / 400 cm^2 = 5.0 x 10^-4 cm^-2.\nStep 3: use B^2 = (pi/a)^2, so a = pi / sqrt(B^2) = 3.1416 / 0.02236 cm^-1 = 140.5 cm.\n\nAnswer: the slab must be about 1.4 m thick to be critical. A thinner slab leaks too many neutrons; a thicker one is supercritical.",
+   "keyTerms": [
+    {
+     "term": "Angular flux",
+     "definition": "Neutron flux resolved by direction of travel, the fundamental unknown of the transport equation."
+    },
+    {
+     "term": "Macroscopic cross-section",
+     "definition": "The probability of interaction per unit path length for a neutron in a material, equal to the microscopic cross-section times the number density of target nuclei."
+    },
+    {
+     "term": "Diffusion approximation",
+     "definition": "A simplification of transport theory assuming a nearly isotropic angular flux, valid away from boundaries and strong absorbers."
+    },
+    {
+     "term": "Buckling",
+     "definition": "A measure of the curvature of the flux shape, related to leakage; criticality requires the material buckling to equal the geometric buckling."
+    },
+    {
+     "term": "Thermalisation",
+     "definition": "The slowing down of fast fission neutrons to low (thermal) energies by scattering, chiefly off light nuclei such as hydrogen in water."
+    }
+   ]
   },
   {
-   "title": "Reactor Kinetics and Dynamics in Practice",
-   "notes": "**Reactor kinetics** treats time-dependent neutron behaviour; **reactor dynamics** adds feedbacks from temperature, void, and poisons that change reactivity as power changes. Together they determine how a reactor responds to a disturbance.\n\nImportant concepts:\n- **Reactivity coefficients**: fuel temperature (Doppler) coefficient is negative in uranium-fueled reactors because higher fuel temperature broadens resonance absorption in U-238, increasing parasitic capture. Moderator temperature and void coefficients depend on design and can be positive in some systems, which is a safety concern.\n- **Xenon poisoning**: Xe-135, a fission product with a huge thermal absorption cross-section, builds after shutdown and can prevent restart for many hours; its dynamics are described by coupled iodine-xenon equations.\n- **Prompt jump and reactor period**: after a step reactivity insertion below beta, power jumps by the prompt factor 1/(1 - rho/beta) then evolves slowly.\n- **Transfer functions and stability**: linearising the kinetics plus feedback gives a frequency response used to judge whether power oscillations grow or decay.\n\nExample: the RBMK design had a positive void coefficient at low power; a power excursion raised boiling, which increased void, which increased reactivity, feeding back into more power. Understanding dynamics is exactly what allows designers to avoid such unstable combinations."
+   "title": "Point Reactor Kinetics: Derivation",
+   "explanation": "The **point reactor kinetics equations** reduce the space- and energy-dependent transport problem to a small set of ordinary differential equations for total power and precursor concentrations. The derivation proceeds in clear steps.\n\nStep 1: start from the time-dependent transport or diffusion equation and separate the flux into a fixed shape times an amplitude: phi(r,E,t) = n(t) times a normalised shape. This assumes the shape does not change during the transient (the point-kinetics assumption).\n\nStep 2: integrate over space and energy, weighting by the adjoint flux so that the result is insensitive to shape errors. This produces the effective multiplication factor and the **prompt neutron lifetime** Lambda.\n\nStep 3: distinguish **prompt neutrons**, born within about 10^-14 s of fission, from **delayed neutrons**, born from decay of fission products such as bromine-87 and iodine-137 with half-lives of seconds to minutes. The delayed fraction beta is about 0.0065 for U-235, and the effective value beta_eff is adjoint-weighted.\n\nStep 4: write one equation for each delayed precursor group i: dC_i/dt = (beta_i / Lambda) n - lambda_i C_i, and one for the neutron population: dn/dt = ((rho - beta) / Lambda) n + sum over i of lambda_i C_i.\n\nHere rho = (k - 1)/k is **reactivity**. The key insight is that even though prompt neutrons dominate the population, the chain reaction on a short timescale is governed by prompt neutrons only, so the reactor period is set by the small delayed fraction. A step reactivity of less than beta gives a slow, controllable rise; a step greater than beta (prompt critical) gives a rise on the prompt lifetime scale, which is far too fast to control mechanically.",
+   "workedExample": "A reactor has prompt neutron lifetime Lambda = 1.0 x 10^-4 s and effective delayed fraction beta_eff = 0.0065, with one effective delayed group of decay constant lambda = 0.08 per second. A small step reactivity rho = 0.0010 is inserted. Find the stable (asymptotic) reactor period using the inhour relation approximately: rho = Lambda omega + beta_eff omega / (omega + lambda), with omega = 1/T.\n\nStep 1: since rho is much less than beta_eff, the prompt term is negligible: rho is approximately beta_eff omega / (omega + lambda).\nStep 2: rearrange: rho (omega + lambda) = beta_eff omega, so omega (beta_eff - rho) = rho lambda.\nStep 3: omega = rho lambda / (beta_eff - rho) = (0.0010 x 0.08) / (0.0065 - 0.0010) = 8.0 x 10^-5 / 0.0055 = 0.01455 per second.\nStep 4: period T = 1/omega = 68.7 s.\n\nAnswer: the power rises with a period of about 69 s, slow enough for control action, because delayed neutrons dominate the timescale.",
+   "keyTerms": [
+    {
+     "term": "Reactivity",
+     "definition": "The fractional departure from criticality, rho = (k - 1)/k, positive for supercritical and negative for subcritical states."
+    },
+    {
+     "term": "Prompt neutron lifetime",
+     "definition": "The average time between birth and absorption or leakage for a prompt neutron, of order 10^-4 s in a thermal reactor."
+    },
+    {
+     "term": "Delayed neutron fraction",
+     "definition": "The fraction of fission neutrons emitted by decaying fission products rather than directly at fission, about 0.0065 for U-235."
+    },
+    {
+     "term": "Prompt criticality",
+     "definition": "The condition where reactivity exceeds the delayed neutron fraction, so the chain reaction is sustained by prompt neutrons alone and power rises extremely rapidly."
+    },
+    {
+     "term": "Precursor concentration",
+     "definition": "The number density of delayed-neutron-emitting fission product nuclides, tracked by the kinetics equations."
+    }
+   ]
+  },
+  {
+   "title": "Reactor Kinetics and Dynamics",
+   "explanation": "**Kinetics** deals with time-dependent neutron population and power; **dynamics** adds the feedbacks that change reactivity as temperatures, densities and poisons change. The two together determine whether a transient settles or runs away.\n\nCore kinetic phenomena:\n\n- **Delayed neutrons** make a reactor controllable: with beta_eff about 0.0065, a small step of reactivity gives a slow period, as the point-kinetics equations show.\n- **Prompt drop and jump**: on a reactivity insertion the prompt population changes almost instantly, then delayed neutrons drive the slower trend.\n- **Xenon-135 poisoning**: xenon is a fission product with an enormous thermal absorption cross-section. It builds up after power changes and after shutdown, when the loss of burn-up by neutron absorption allows xenon to peak, temporarily making a just-shut-down reactor harder to restart. This is a genuine reactivity transient that operators must plan for.\n- **Samarium-149** builds up slowly and is effectively permanent, reducing available reactivity over the fuel cycle.\n\nFeedback mechanisms: in a water-moderated reactor, if the water heats and expands or boils, moderation and density change. For a typical thermal reactor this gives a **negative temperature coefficient** and a **negative void coefficient**, so a power increase tends to reduce reactivity. The water that slows neutrons also provides this negative feedback; if water is lost, the chain reaction stops, though decay heat from fission products continues and must be removed by auxiliary cooling.\n\n**Control rods** containing strong neutron absorbers adjust reactivity and flux; they must be designed so that a single fault cannot insert too much positive reactivity. Dynamics analysis therefore combines the kinetics equations with heat-transfer equations and feedback coefficients.",
+   "workedExample": "A reactor is critical at power P0 = 100 MW when a control rod withdrawal inserts a small step reactivity of rho = 0.0005. Take beta_eff = 0.0065, Lambda = 1.0 x 10^-4 s, and one delayed group with lambda = 0.08 per second. Estimate the asymptotic period and the power after 60 s.\n\nStep 1: use the delayed-dominated approximation omega = rho lambda / (beta_eff - rho) = (0.0005 x 0.08) / (0.0065 - 0.0005) = 4.0 x 10^-5 / 0.0060 = 0.006667 per second.\nStep 2: period T = 1/omega = 150 s.\nStep 3: power grows as P = P0 exp(t/T) = 100 exp(60/150) = 100 exp(0.4) = 100 x 1.492 = 149 MW.\n\nAnswer: the period is about 150 s and the power reaches roughly 150 MW after one minute, a manageable rise that feedback and rod action would then arrest.",
+   "keyTerms": [
+    {
+     "term": "Temperature coefficient of reactivity",
+     "definition": "The change in reactivity per unit change in temperature; negative in most power reactors, giving self-limiting behaviour."
+    },
+    {
+     "term": "Xenon poisoning",
+     "definition": "Reactivity loss caused by the strong neutron absorption of xenon-135, a fission product that peaks after power reductions or shutdown."
+    },
+    {
+     "term": "Void coefficient",
+     "definition": "The change in reactivity when coolant voids (steam bubbles) form; negative in most thermal reactors, so boiling reduces reactivity."
+    },
+    {
+     "term": "Control rod",
+     "definition": "A movable absorber element used to adjust neutron flux and reactivity and to shut the reactor down."
+    },
+    {
+     "term": "Decay heat",
+     "definition": "Heat produced by radioactive decay of fission products after the chain reaction stops, requiring continued cooling."
+    }
+   ]
   },
   {
    "title": "Heat Conduction and Convection in Fuel Elements",
-   "notes": "Fission energy appears mostly as kinetic energy of fission fragments, deposited locally as heat. Removing it requires conduction through the fuel, gap, and cladding, then convection to the coolant.\n\n**Heat conduction in fuel**: the steady one-dimensional cylindrical equation is (1/r) d/dr (r k dT/dr) + q''' = 0, where q''' is volumetric heat generation and k the thermal conductivity. For a fuel pin of radius a with uniform q''', the centreline-to-surface temperature drop is\n\nT_center - T_surface = q''' a^2 / (4k) = q' / (4 pi k)\n\nwhere q' is linear power. This shows why high linear power and low-conductivity fuel (like uranium dioxide, k about 2-3 W/m-K) create steep temperature gradients and high centreline temperatures.\n\n**Convection heat transfer**: heat crosses the cladding surface into the coolant by convection, described by Newton's law of cooling q'' = h (T_surface - T_coolant), where h is the heat transfer coefficient. The **Nusselt number** Nu = h D / k relates h to flow and fluid properties; for turbulent flow in a tube the **Dittus-Boelter correlation** Nu = 0.023 Re^0.8 Pr^0.4 (for heating) is standard. Higher coolant velocity raises Re and h, lowering cladding temperature.\n\nExample: a fuel pin with linear power 20 kW/m and fuel conductivity 2.5 W/m-K has a centreline-to-surface drop of about 20,000/(4 pi x 2.5) = about 640 K, which is why fuel centreline melting is a key design limit."
+   "explanation": "A reactor is a heat engine: fission energy (about 200 MeV per fission, roughly 8.2 x 10^13 J per kilogram of U-235) must be conducted out of the fuel, through cladding and into the coolant without exceeding material limits.\n\n**Conduction** in a solid obeys Fourier's law: q'' = -k dT/dx, where q'' is heat flux and k is thermal conductivity. For a cylindrical fuel pin with uniform volumetric heat generation q''' (W/m3), the steady-state radial equation gives the temperature drop from centre to surface: T_centre - T_surface = q''' a^2 / (4k), where a is the fuel radius. The centreline temperature is the hottest point and the first constraint on power rating; it must stay well below melting.\n\n**Convection** carries heat from the cladding surface to the coolant: q'' = h (T_surface - T_coolant), where h is the heat transfer coefficient. h depends on coolant velocity, geometry and whether flow is laminar or turbulent; turbulent flow and higher velocity raise h. The cladding surface temperature must stay below limits that protect against corrosion and, in water reactors, against excessive boiling.\n\nA useful chain to memorise: heat flows from fuel centre by conduction, across a gap (which has its own conductance), through cladding by conduction, then by convection into the coolant, then the coolant enthalpy rise carries it to the steam generator or turbine. Each link has a temperature drop; the largest drops are usually the fuel-to-coolant film and the fuel itself.",
+   "workedExample": "A cylindrical UO2 fuel pellet has radius a = 0.4 cm and thermal conductivity k = 3 W/(m K). The volumetric heat generation rate is q''' = 3.0 x 10^8 W/m3. Find the centreline-to-surface temperature difference.\n\nStep 1: convert the radius to metres: a = 0.004 m.\nStep 2: use T_centre - T_surface = q''' a^2 / (4k).\nStep 3: compute a^2 = 1.6 x 10^-5 m2.\nStep 4: numerator = 3.0 x 10^8 x 1.6 x 10^-5 = 4800 W/m.\nStep 5: denominator = 4 x 3 = 12 W/(m K).\nStep 6: divide: 4800 / 12 = 400 K.\n\nAnswer: the fuel centre runs about 400 K hotter than its surface. If the surface is at 600 K, the centreline is near 1000 K, which is acceptable for UO2 but shows how power rating is limited by conduction.",
+   "keyTerms": [
+    {
+     "term": "Fourier's law",
+     "definition": "The statement that conductive heat flux is proportional to the negative temperature gradient, with thermal conductivity as the constant of proportionality."
+    },
+    {
+     "term": "Volumetric heat generation",
+     "definition": "The rate of heat produced per unit volume of fuel, proportional to local fission rate."
+    },
+    {
+     "term": "Heat transfer coefficient",
+     "definition": "The constant h in Newton's law of cooling relating surface heat flux to the surface-to-coolant temperature difference."
+    },
+    {
+     "term": "Centreline temperature",
+     "definition": "The temperature at the axis of a fuel pin, the maximum in the fuel and a key design limit against melting."
+    },
+    {
+     "term": "Cladding",
+     "definition": "The metal tube surrounding the fuel that retains fission products and transfers heat to the coolant."
+    }
+   ]
   },
   {
-   "title": "Boiling Heat Transfer, Reactor Stability and Safety",
-   "notes": "**Boiling heat transfer** is central to water-cooled reactors. As surface temperature (or heat flux) rises, the **boiling curve** passes through regimes: single-phase convection, **nucleate boiling** (bubbles form at nucleation sites, very high heat transfer coefficient), the **critical heat flux** (CHF) point, transition boiling, and **film boiling** (a vapour blanket insulates the surface, h collapses, surface temperature soars).\n\nKey ideas:\n- **Critical heat flux** or **dryout** is the limit beyond which the surface can overheat; it sets the thermal margin of a fuel assembly.\n- In a **boiling water reactor** the coolant boils in the core; in a **pressurised water reactor** it is kept subcooled so bulk boiling is avoided.\n- **Two-phase flow** introduces void fraction, which affects moderation and reactivity (void coefficient).\n\n**Stability and safety**: a reactor is stable if a power increase produces negative reactivity feedback that reduces power. Stability is analysed with kinetics plus thermal-hydraulic feedback (transfer functions, decay ratios). Safety relies on **defence in depth**, negative Doppler feedback, and engineered systems to remove decay heat after shutdown.\n\nExample: in a PWR, if a fuel assembly approaches CHF, the cladding temperature rises sharply; operating limits keep peak heat flux well below CHF so that film boiling cannot occur during normal operation or anticipated transients."
+   "title": "Boiling Heat Transfer, Stability and Safety",
+   "explanation": "When cladding surface temperature exceeds the coolant saturation temperature, **boiling** begins. The boiling curve describes the regimes as surface temperature (or heat flux) rises:\n\n- **Nucleate boiling**: bubbles form at nucleation sites and depart; heat transfer is very efficient and h is large. Most power reactor operation stays in this regime or in single-phase convection.\n- **Critical heat flux (CHF)**: the maximum nucleate boiling heat flux. Beyond it, bubbles coalesce into a vapour blanket.\n- **Transition boiling** and **film boiling**: a stable vapour film insulates the surface, h collapses and the surface temperature jumps sharply. In water reactors this can lead to cladding failure, so CHF is a hard design limit with a safety margin.\n\n**Stability** concerns whether a perturbation in power, flow or temperature grows or decays. Mechanisms include:\n\n- **Prompt and delayed neutron kinetics**, which set the intrinsic timescale of power changes.\n- **Negative feedback** from fuel temperature (Doppler) and moderator temperature or void, which damps power excursions.\n- **Thermal-hydraulic instabilities**, such as flow oscillations in boiling channels, which can cause premature CHF even at nominally safe power.\n\n**Safety** is built on defence in depth: control rods to shut down, negative reactivity coefficients, adequate cooling for decay heat after shutdown, and auxiliary cooling for loss-of-coolant accidents. The classic lesson is that shutting down the chain reaction does not stop heat production; fission products continue to generate considerable heat and must be cooled.",
+   "workedExample": "A fuel pin has a cladding surface area of 0.05 m2 and operates at a surface heat flux of 8.0 x 10^5 W/m2. The coolant saturation temperature is 560 K and the nucleate boiling heat transfer coefficient is h = 4.0 x 10^4 W/(m2 K).\n\nStep 1: find the surface-to-saturation temperature difference from q'' = h (T_s - T_sat): T_s - T_sat = q'' / h = 8.0 x 10^5 / 4.0 x 10^4 = 20 K.\nStep 2: surface temperature is 560 + 20 = 580 K.\nStep 3: total heat transferred is q'' times area = 8.0 x 10^5 x 0.05 = 4.0 x 10^4 W = 40 kW.\nStep 4: if the critical heat flux for this geometry is 1.2 x 10^6 W/m2, the ratio q''/CHF = 0.67, leaving a margin of about 33 percent before CHF.\n\nAnswer: the pin runs 20 K above saturation and at about two-thirds of CHF, an acceptable but not generous margin that would need checking against transients.",
+   "keyTerms": [
+    {
+     "term": "Nucleate boiling",
+     "definition": "Boiling in which bubbles form at discrete sites on the surface and depart, giving very high heat transfer coefficients."
+    },
+    {
+     "term": "Critical heat flux",
+     "definition": "The maximum heat flux in nucleate boiling; beyond it a vapour blanket forms and surface temperature rises sharply."
+    },
+    {
+     "term": "Film boiling",
+     "definition": "A boiling regime where a continuous vapour film insulates the surface, causing a large drop in heat transfer and a dangerous temperature rise."
+    },
+    {
+     "term": "Negative feedback",
+     "definition": "A process in which a rise in temperature or void reduces reactivity, tending to stabilise reactor power."
+    },
+    {
+     "term": "Loss-of-coolant accident",
+     "definition": "A fault in which coolant is lost from the primary circuit, requiring auxiliary cooling to remove decay heat."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What does the adjoint flux represent physically?",
+   "q": "The adjoint flux is best described as which of the following?",
    "options": [
-    "The importance of a neutron at a given phase-space point for sustaining the chain reaction or a detector response",
-    "The total fission rate in the core",
-    "The thermal conductivity of the moderator",
-    "The number of neutrons crossing a unit area per unit time"
+    "An importance function giving the contribution of a neutron to a chosen response",
+    "The delayed neutron precursor concentration",
+    "The thermal neutron cross-section of the fuel",
+    "The physical neutron density at each point in the core"
    ],
    "answer": 0,
-   "why": "The adjoint flux is an importance function, weighting how much a neutron at a given position, energy and direction contributes to the chain reaction or a response."
+   "why": "The adjoint solves the transposed transport equation and measures how much a neutron at a given position and energy matters to a response such as total fissions or detector reading."
   },
   {
-   "q": "Prompt criticality is reached when the inserted reactivity equals which quantity?",
+   "q": "Why are delayed neutrons essential to reactor control?",
    "options": [
-    "The prompt neutron lifetime Lambda",
-    "The xenon absorption cross-section",
-    "The effective multiplication factor k",
-    "The total delayed neutron fraction beta"
+    "They increase the prompt neutron lifetime to hours",
+    "They absorb excess neutrons in the control rods",
+    "They make the reactor period long compared with prompt timescales for small reactivity insertions",
+    "They carry most of the fission energy"
    ],
-   "answer": 3,
-   "why": "Prompt criticality occurs at rho = beta, where the chain reaction can be sustained by prompt neutrons alone, giving a very fast power rise."
+   "answer": 2,
+   "why": "With a small fraction of neutrons delayed by seconds to minutes, a small step of reactivity produces a slow, controllable period rather than a prompt-lifetime rise."
   },
   {
-   "q": "A reactor has beta = 0.0065 and a step reactivity of 0.001 is inserted. What happens?",
+   "q": "For a cylindrical fuel pin with uniform volumetric heat generation, the centreline-to-surface temperature difference is proportional to which quantity?",
    "options": [
-    "Power rises on a slow period governed by delayed neutrons after a prompt jump",
-    "The reactor becomes prompt critical immediately",
-    "The reactor period becomes milliseconds",
-    "Power decreases steadily to zero"
-   ],
-   "answer": 0,
-   "why": "Because the reactivity is well below beta, delayed neutrons control the rate of rise, giving a slow, controllable period after the prompt jump."
-  },
-  {
-   "q": "For a cylindrical fuel pin with uniform volumetric heat generation q''', the centreline-to-surface temperature drop is proportional to which expression?",
-   "options": [
+    "q''' a / (2h)",
     "q''' a^2 / (4k)",
-    "q''' a / k",
-    "q''' k / a^2",
-    "q''' / (4 pi k a^2)"
+    "k a^2 / q'''",
+    "h (T_surface - T_coolant)"
    ],
-   "answer": 0,
-   "why": "Solving the cylindrical conduction equation with uniform q''' gives T_center - T_surface = q''' a^2 / (4k)."
+   "answer": 1,
+   "why": "Solving the steady radial conduction equation with uniform generation gives a parabolic profile whose centre-to-surface drop is q''' a^2 divided by 4k."
   },
   {
-   "q": "Which boiling regime gives a very high heat transfer coefficient but is followed by a dangerous collapse in heat transfer if the heat flux is raised further?",
+   "q": "What happens when heat flux exceeds the critical heat flux?",
    "options": [
-    "Single-phase convection",
-    "Film boiling",
-    "Transition boiling",
-    "Nucleate boiling"
+    "The surface temperature falls sharply",
+    "Heat transfer improves because more bubbles form",
+    "The fuel thermal conductivity increases",
+    "A vapour blanket forms and the surface temperature rises sharply"
    ],
    "answer": 3,
-   "why": "Nucleate boiling has a very high heat transfer coefficient; exceeding the critical heat flux beyond it leads to transition and film boiling with sharply rising surface temperature."
+   "why": "Beyond CHF, bubbles coalesce into an insulating vapour film, the heat transfer coefficient collapses and cladding temperature can rise to failure levels."
   },
   {
-   "q": "Why is a negative fuel temperature (Doppler) coefficient important for reactor safety?",
+   "q": "A reactor has beta_eff = 0.0065. A step reactivity of 0.010 is inserted. What is the state of the reactor?",
    "options": [
-    "It increases the fission cross-section as fuel heats up",
-    "It eliminates the need for control rods",
-    "It makes the reactor prompt critical",
-    "It reduces reactivity as fuel temperature rises, opposing power increases"
+    "Subcritical and shutting down",
+    "Prompt critical with an extremely fast power rise",
+    "Exactly critical with constant power",
+    "Delayed critical with a long period"
+   ],
+   "answer": 1,
+   "why": "Reactivity greater than the delayed fraction means the chain reaction is sustained by prompt neutrons alone, giving a rise on the prompt lifetime scale."
+  },
+  {
+   "q": "In a water-moderated thermal reactor, boiling of the coolant generally does what to reactivity?",
+   "options": [
+    "Increases it strongly, because steam moderates better than water",
+    "Has no effect, because moderation is independent of density",
+    "Increases it, because voids reflect neutrons back",
+    "Reduces it, because the loss of water reduces moderation"
    ],
    "answer": 3,
-   "why": "Doppler broadening of U-238 resonances increases parasitic capture as fuel temperature rises, giving negative feedback that opposes power increases."
+   "why": "Water is the moderator; replacing it with steam lowers moderation and increases leakage, giving a negative void coefficient in typical thermal reactors."
+  },
+  {
+   "q": "Which statement about decay heat is correct?",
+   "options": [
+    "It is negligible after one minute",
+    "It is produced only by delayed neutrons",
+    "It stops immediately when control rods are inserted",
+    "It comes from radioactive decay of fission products and requires continued cooling"
+   ],
+   "answer": 3,
+   "why": "Even after shutdown, fission products continue to decay and release considerable heat, so auxiliary cooling must be provided, especially in a loss-of-coolant accident."
+  },
+  {
+   "q": "The point-kinetics assumption underlying the derivation is that:",
+   "options": [
+    "Delayed neutrons can be ignored",
+    "The reactor is always exactly critical",
+    "The flux shape stays fixed while only its amplitude changes with time",
+    "All neutrons are prompt"
+   ],
+   "answer": 2,
+   "why": "Point kinetics separates the flux into a constant normalised shape times a time-dependent amplitude, which is valid when the shape changes little during the transient."
+  },
+  {
+   "q": "A detector placed where the adjoint flux is large will:",
+   "options": [
+    "Measure only fast neutrons",
+    "Always be located at the core edge",
+    "Read zero regardless of core power",
+    "Be more representative of the response it is meant to monitor"
+   ],
+   "answer": 3,
+   "why": "Detector response is weighted by the adjoint flux at its location, so a large adjoint value means the reading is strongly coupled to the response of interest."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why the adjoint flux is useful in reactor design even though it is not a physical neutron density.",
+   "modelAnswer": "The adjoint flux is an importance function: it gives the eventual contribution of a neutron born at a given position and energy to a chosen response such as total fissions or a detector count. Because it solves the transposed transport equation, a single adjoint calculation allows perturbation theory to estimate the effect of many small design changes, and it identifies where detectors or control rods are most effective. It is therefore a computational and design tool rather than a measurable density.",
+   "why": "A marker looks for the definition as an importance function, the link to perturbation theory or detector placement, and the contrast with the forward flux."
+  },
+  {
+   "q": "Outline the steps in deriving the point reactor kinetics equations and state the key assumption.",
+   "modelAnswer": "Start from the time-dependent transport or diffusion equation and factor the flux into a fixed normalised shape times a time-dependent amplitude. Integrate over space and energy with adjoint weighting to obtain the effective multiplication factor and prompt lifetime. Separate prompt neutrons from delayed precursors grouped by decay constant, and write one balance equation for the neutron population and one for each precursor group. The key assumption is that the flux shape does not change during the transient.",
+   "why": "A marker looks for the shape-times-amplitude factorisation, adjoint weighting, the prompt and precursor equations, and the constant-shape assumption."
+  },
+  {
+   "q": "Describe the boiling curve and explain why critical heat flux is a safety limit.",
+   "modelAnswer": "As surface temperature rises, heat transfer passes through single-phase convection, nucleate boiling with high heat transfer coefficients, critical heat flux, transition boiling and film boiling. At critical heat flux the maximum nucleate boiling flux is reached; beyond it bubbles coalesce into an insulating vapour film, the heat transfer coefficient collapses and the cladding temperature jumps sharply. Because that jump can cause cladding failure, CHF is treated as a hard design limit with a margin.",
+   "why": "A marker looks for the sequence of regimes, the definition of CHF, the vapour blanket mechanism and the consequence for cladding integrity."
+  }
+ ],
+ "examTips": [
+  "Distinguish clearly between forward flux and adjoint flux in any answer; examiners penalise answers that treat the adjoint as a physical neutron density.",
+  "Memorise the point-kinetics equations and the meaning of each symbol (rho, beta, beta_eff, Lambda, lambda_i), and always state whether reactivity is above or below beta_eff before predicting the transient.",
+  "For heat-transfer questions, write the governing law first (Fourier's law or Newton's law of cooling), then substitute; show the centreline formula q''' a^2/(4k) and state units carefully.",
+  "When asked about safety, link each feature to a physical mechanism: control rods to absorption, negative coefficients to feedback, auxiliary cooling to decay heat, and CHF margin to cladding protection.",
+  "Sketch the boiling curve and the fuel-pin temperature profile from memory; labelled sketches earn marks and expose errors in reasoning quickly."
+ ],
+ "readings": [
+  {
+   "title": "College Physics: 32 Medical Applications of Nuclear Physics",
+   "url": "https://openstax.org/books/college-physics/pages/32-introduction-to-applications-of-nuclear-physics",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Physics: 22 The Atom",
+   "url": "https://openstax.org/books/physics/pages/22-introduction",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "College Physics (OpenStax)",
+   "url": "https://openstax.org/details/books/college-physics",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Physics (OpenStax)",
+   "url": "https://openstax.org/details/books/physics",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

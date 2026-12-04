@@ -2,99 +2,316 @@
  "code": "MSIT5214",
  "school": "uopeople-us",
  "title": "Algorithms",
- "summary": "MSIT5214 introduces the design of computer algorithms and the analysis of their efficiency. Students learn asymptotic performance analysis, study major algorithms and data structures, and apply core algorithmic design paradigms to synthesize efficient solutions. The course matters because choosing the right algorithm and data structure can turn an infeasible computation into a practical one, whether you are routing deliveries in Lagos or processing payments at scale.",
- "keyTopics": [
+ "summary": "This course teaches how to design algorithms, analyse their asymptotic performance, and implement them efficiently in Python or Java. It covers major data structures, algorithmic paradigms such as divide and conquer and randomization, and the evaluation of efficiency in real software engineering situations. These skills matter because the right algorithm can turn an infeasible task into a routine one, especially when data is large or resources are limited.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Algorithm Design and Correctness",
-   "notes": "An **algorithm** is a finite, unambiguous sequence of steps that transforms an input into a desired output. Designing one means specifying the problem precisely (input, output, constraints), choosing a strategy, and proving the result is correct.\n\nCorrectness is usually argued in three parts:\n- **Termination**: the algorithm eventually stops.\n- **Partial correctness**: if it stops, the output satisfies the specification.\n- **Total correctness**: both together.\n\nA standard proof tool is the **loop invariant**: a property true before the loop, preserved by each iteration, and useful after the loop ends. For example, in insertion sort the invariant is that the prefix processed so far is sorted; when the loop finishes, the whole array is sorted.\n\n**Example:** A Lagos ride-hailing app must match a rider to the nearest available driver. The specification must define 'nearest' (straight-line distance or road distance?), handle ties, and guarantee a match is found when one exists. Getting the specification right before coding prevents a fast but wrong algorithm."
+   "title": "Algorithm Design and When Efficiency Matters",
+   "explanation": "An **algorithm** is a finite, unambiguous sequence of steps that transforms an input into a desired output. **Algorithm design** is the activity of inventing such a sequence and choosing among competing solutions. Efficiency is not always the top priority: when inputs are small, when a prototype will run only a few times, or when simplicity and ease of maintenance matter more, a straightforward solution is often the right engineering choice. Efficiency becomes important when resources are limited, when data is large, when computations must meet time guarantees, when a job is computationally expensive, or when a routine is used so often that small gains multiply.\n\nA useful design process is: Step 1: understand the problem and its input size; Step 2: write a correct but naive solution; Step 3: identify the bottleneck; Step 4: apply a known paradigm or data structure to remove the bottleneck; Step 5: analyse the new solution and test it on realistic inputs. Pseudocode is often used at Step 2 because it abstracts away language details and makes the idea clear before implementation.\n\nConsider a Nigerian fintech startup validating account numbers. A naive checker that compares every submitted number against every stored number is fine for a few hundred records but collapses when the customer base reaches millions. Replacing the linear scan with a hash-based dictionary turns a slow lookup into an expected constant-time operation, which is exactly the kind of saving the course is about.\n\nEfficiency is measured in **time** (number of basic operations) and **space** (memory used), usually as functions of input size n. The goal is not micro-optimisation but choosing an approach whose growth rate is acceptable for the expected scale.",
+   "workedExample": "A campus app must find whether a student ID appears in a list of 100,000 registered IDs. The naive approach compares the target with each entry in turn, taking up to 100,000 comparisons. If the list is first sorted, binary search needs at most about 17 comparisons (since 2^17 is about 131,072). Sorting costs about n log n operations once, but every later search is dramatically cheaper. Answer: for repeated searches, sort once and binary-search; for a single one-off search, the linear scan is simpler and adequate.",
+   "keyTerms": [
+    {
+     "term": "Algorithm",
+     "definition": "A finite, unambiguous sequence of steps that transforms an input into an output."
+    },
+    {
+     "term": "Time efficiency",
+     "definition": "The growth in the number of basic operations an algorithm performs as input size increases."
+    },
+    {
+     "term": "Space efficiency",
+     "definition": "The growth in memory an algorithm requires as input size increases."
+    },
+    {
+     "term": "Pseudocode",
+     "definition": "A language-independent description of an algorithm that abstracts away programming details."
+    },
+    {
+     "term": "Bottleneck",
+     "definition": "The part of a computation that dominates running time and therefore limits overall performance."
+    }
+   ]
   },
   {
    "title": "Asymptotic Performance Analysis",
-   "notes": "Asymptotic analysis describes how running time or memory grows as input size n grows, ignoring machine-specific constants. It lets us compare algorithms independently of hardware.\n\nKey notations:\n- **Big-O**: f(n) = O(g(n)) means f grows no faster than g (upper bound).\n- **Big-Omega**: lower bound.\n- **Big-Theta**: tight bound, both upper and lower.\n\nCommon growth orders from slow to fast: O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n) < O(n!).\n\nWe usually analyze the **worst case**, sometimes average case. Rules: drop constants and lower-order terms, so 3n^2 + 5n + 7 = O(n^2). Loops nested k times over n items typically give O(n^k); halving the problem each step gives O(log n).\n\n**Example:** Searching a sorted list of 10 million Nigerian phone numbers by linear scan is O(n); binary search is O(log n), about 24 comparisons. The asymptotic difference is what makes the phonebook app feel instant."
+   "explanation": "**Asymptotic analysis** describes how an algorithm's cost grows as the input size n becomes large, ignoring constant factors and lower-order terms. The three common notations are **Big-O** (upper bound: f grows no faster than g), **Big-Omega** (lower bound: f grows at least as fast as g), and **Big-Theta** (tight bound: f grows at the same rate as g). For example, 3n^2 + 5n + 7 is Theta(n^2) because the n^2 term dominates.\n\nTo analyse a simple loop, count how many times the innermost operation runs. A single loop over n items is O(n); two nested loops over the same n items are O(n^2); halving the problem each time gives O(log n). For recursive algorithms, write a recurrence such as T(n) = 2T(n/2) + O(n) and solve it, often with the **Master Theorem**, which compares the cost of dividing, the number of subproblems, and the cost of combining.\n\nCommon growth rates in increasing order are O(1), O(log n), O(n), O(n log n), O(n^2), O(n^3), and O(2^n). Knowing this order lets you predict when a solution will stop scaling. An O(n^2) algorithm on one million records performs about a trillion operations, which is impractical, while an O(n log n) algorithm performs about twenty million.\n\nAsymptotic analysis is not the whole story: constants matter for small inputs, and worst-case, average-case, and best-case costs can differ. But it is the standard language for comparing algorithms independently of hardware and programming language.",
+   "workedExample": "Analyse T(n) = 2T(n/2) + O(n), the recurrence for a divide-and-conquer algorithm that splits into two halves and combines in linear time. Here a = 2 subproblems, each of size n/2, and the combine cost is O(n). The Master Theorem compares n^(log base 2 of 2) = n^1 with the combine cost n. They match, so the solution is Theta(n log n). Answer: T(n) = Theta(n log n), the same growth as merge sort.",
+   "keyTerms": [
+    {
+     "term": "Big-O",
+     "definition": "An asymptotic upper bound stating that a function grows no faster than a given rate."
+    },
+    {
+     "term": "Big-Theta",
+     "definition": "A tight asymptotic bound stating that a function grows at the same rate as a given function."
+    },
+    {
+     "term": "Recurrence",
+     "definition": "An equation expressing the cost of a recursive algorithm in terms of the cost of smaller instances."
+    },
+    {
+     "term": "Master Theorem",
+     "definition": "A formula for solving recurrences of the form T(n) = aT(n/b) + f(n) by comparing growth rates."
+    },
+    {
+     "term": "Worst-case analysis",
+     "definition": "The cost of an algorithm on the input that makes it perform the most work."
+    }
+   ]
   },
   {
-   "title": "Major Algorithms and Data Structures",
-   "notes": "**Data structures** organize data to support efficient operations; the right structure often determines the algorithm's complexity.\n\nCore structures and their costs (average case):\n- **Array**: O(1) index access, O(n) insert/delete in the middle.\n- **Linked list**: O(1) insert/delete given a pointer, O(n) search.\n- **Hash table**: O(1) average lookup, insert, delete; O(n) worst case.\n- **Binary search tree**: O(log n) search/insert/delete when balanced; O(n) when degenerate.\n- **Heap**: O(1) peek at min/max, O(log n) insert and extract.\n- **Graph** (adjacency list or matrix): models networks such as roads or payment flows.\n\nMajor algorithms include sorting (merge sort O(n log n), quicksort O(n log n) average), searching (binary search O(log n)), graph traversal (BFS, DFS, both O(V+E)), shortest paths (Dijkstra with a heap, O((V+E) log V) for non-negative weights), and minimum spanning trees (Kruskal, Prim).\n\n**Example:** A fintech routing transfers between Nigerian banks can model accounts as graph vertices and fees as edge weights, then run Dijkstra to find the cheapest path."
+   "title": "Data Structures: Arrays, Trees, Hashing, and Skip Lists",
+   "explanation": "A **data structure** organises data so that operations such as insert, search, and delete are efficient. The choice of structure often matters more than the choice of algorithm.\n\n**Arrays** give O(1) access by index but O(n) insertion and deletion in the middle. **Linked lists** give O(1) insertion given a pointer but O(n) search. **Balanced binary search trees** such as red-black trees support search, insert, and delete in O(log n) and allow in-order traversal, which returns keys in sorted order. **Hash tables** map keys to array slots through a hash function, giving expected O(1) search, but they cannot support in-order traversal and must handle **collisions**, for example by chaining a linked list per slot.\n\nA **skip list** is a randomised alternative to balanced trees. It layers linked lists, with each higher layer skipping over more elements, so search descends through layers and takes expected O(log n). Skip lists are simpler to implement than balanced trees and, importantly, can be made highly concurrent. The Java standard library includes a non-blocking concurrent skip list, built on lock-free linked-list techniques.\n\nIn a lock-free insert, a node is linked with an atomic **compare-and-set** (CAS) operation: the expected next pointer is checked and only replaced if it still matches. If another thread inserted first, the CAS fails and the operation retries, so no update is lost. Deletion uses a logical step (marking the next pointer) before physical removal, preventing insertions after a logically deleted node. This matters for multiprocessor systems, where lock-free designs avoid threads spinning while waiting for a lock.",
+   "workedExample": "A bank in Nairobi runs a multithreaded transaction log stored as a lock-free linked list. Thread N wants to insert node N between X and Y, so it reads X's next pointer as Y. Before it writes, thread M inserts M between X and Y, so the list becomes X -> M -> Y. When N attempts its CAS, the expected value Y no longer matches X's actual next pointer M, so the CAS fails and N retries. On retry, N reads X's next pointer as M and inserts after X, giving X -> N -> M -> Y. Answer: both insertions succeed, and no node is lost.",
+   "keyTerms": [
+    {
+     "term": "Hash table",
+     "definition": "A dictionary structure that maps keys to array slots via a hash function, giving expected O(1) lookup."
+    },
+    {
+     "term": "Collision",
+     "definition": "The situation where two distinct keys hash to the same table slot."
+    },
+    {
+     "term": "Skip list",
+     "definition": "A layered, randomised linked-list structure supporting expected O(log n) search and easy concurrency."
+    },
+    {
+     "term": "Compare-and-set (CAS)",
+     "definition": "An atomic operation that updates a memory location only if it still holds an expected value."
+    },
+    {
+     "term": "Lock-free",
+     "definition": "A concurrent design that avoids locks by using atomic operations and retries."
+    }
+   ]
   },
   {
    "title": "Algorithmic Design Paradigms",
-   "notes": "Design paradigms are reusable strategies for building algorithms.\n\n- **Divide and conquer**: split the problem, solve subproblems recursively, combine. Examples: merge sort, binary search, fast exponentiation.\n- **Greedy**: make the locally best choice at each step, hoping for a global optimum. Works when the problem has the greedy-choice property and optimal substructure. Examples: Kruskal's MST, Huffman coding, activity selection. Greedy fails for many problems, such as general coin change with arbitrary denominations.\n- **Dynamic programming (DP)**: solve overlapping subproblems once, store results (memoization or tabulation). Examples: Fibonacci, knapsack, edit distance, longest common subsequence.\n- **Backtracking**: explore choices and undo when a dead end is reached. Example: N-queens.\n- **Randomization and approximation**: useful when exact solutions are too costly.\n\n**Example:** A delivery company in Kano with a limited number of vans and many parcels can use DP for a 0/1 knapsack-style selection of parcels to maximize value within capacity, rather than trying every subset, which would be exponential."
+   "explanation": "A **design paradigm** is a general strategy for inventing algorithms. Recognising which paradigm fits a problem is the core skill of algorithm design.\n\n**Divide and conquer** splits a problem into smaller subproblems of the same kind, solves them recursively, and combines the results. Merge sort and closest pair are examples; the analysis usually yields a recurrence solved by the Master Theorem.\n\n**Greedy** algorithms build a solution step by step, always taking the locally best choice, and are correct only when the problem has the right structure (for example, minimum spanning trees and shortest paths with non-negative weights).\n\n**Dynamic programming** solves problems with overlapping subproblems by storing subproblem results, trading space for time. It turns exponential recursions such as naive Fibonacci into polynomial ones.\n\n**Randomisation** introduces random choices to simplify design or improve expected performance. Skip lists are a structural example; randomised quicksort is an algorithmic one.\n\n**Brute force** enumerates all possibilities and is correct but often too slow; it is the baseline against which better designs are measured.\n\nChoosing a paradigm is not mechanical. Ask whether the problem decomposes (divide and conquer), whether local choices are safe (greedy), whether subproblems repeat (dynamic programming), and whether randomness can break worst cases (randomisation). A common mistake is applying a greedy rule where a counterexample exists; another is using dynamic programming when subproblems do not overlap, wasting memory.",
+   "workedExample": "Compute the 10th Fibonacci number where F(1) = F(2) = 1. The naive recursion recomputes the same values many times, with cost growing exponentially. Dynamic programming fills a table from the bottom up: F(3) = 2, F(4) = 3, F(5) = 5, F(6) = 8, F(7) = 13, F(8) = 21, F(9) = 34, F(10) = 55. Each entry is computed once from the two previous entries, so the cost is O(n) time and O(n) space. Answer: F(10) = 55, obtained in linear rather than exponential time.",
+   "keyTerms": [
+    {
+     "term": "Divide and conquer",
+     "definition": "A paradigm that splits a problem into subproblems, solves them recursively, and combines the results."
+    },
+    {
+     "term": "Greedy algorithm",
+     "definition": "An algorithm that makes the locally best choice at each step, correct only for problems with suitable structure."
+    },
+    {
+     "term": "Dynamic programming",
+     "definition": "A paradigm that stores results of overlapping subproblems to avoid recomputation."
+    },
+    {
+     "term": "Randomisation",
+     "definition": "The use of random choices in an algorithm to simplify design or improve expected performance."
+    },
+    {
+     "term": "Brute force",
+     "definition": "A correct but often slow approach that enumerates all possible solutions."
+    }
+   ]
   },
   {
-   "title": "Implementation and Efficiency Evaluation",
-   "notes": "Implementing algorithms in **Python or Java** turns analysis into evidence. Python is concise and good for prototyping; Java offers static typing and often faster execution. Either way, the asymptotic analysis should guide implementation choices.\n\nEfficiency evaluation combines:\n- **Theoretical analysis**: derive Big-O time and space from the code structure.\n- **Empirical measurement**: time the code on inputs of increasing size, using tools such as Python's time module or Java's System.nanoTime().\n- **Profiling**: identify hot spots and memory use.\n\nPractical cautions: measure multiple runs and report averages; warm up the runtime; avoid timing I/O; ensure input sizes are large enough to reveal growth. Plot time versus n and compare with predicted curves. Remember constants matter in practice: an O(n log n) algorithm with a huge constant can lose to O(n^2) on small inputs.\n\n**Example:** Sorting a million records of MTN subscriber data: Python's built-in sort (Timsort, O(n log n)) will beat a hand-written bubble sort (O(n^2)) by orders of magnitude, and timing both confirms the theory."
+   "title": "Implementation and Efficiency Evaluation in Python and Java",
+   "explanation": "An algorithm on paper is not finished until it is implemented and measured. **Implementation** turns pseudocode into Python or Java, and the language affects constants, memory, and available libraries. Python is concise and fast to write, with built-in dictionaries and lists; Java is statically typed and offers rich concurrent collections, including a concurrent skip list.\n\n**Efficiency evaluation** has two sides. Theoretical evaluation uses asymptotic analysis to predict growth. Empirical evaluation runs the program on inputs of increasing size and measures time and memory. Both are needed: an O(n log n) algorithm with a huge constant can lose to an O(n^2) algorithm on small inputs, and measurements on one machine do not generalise without care.\n\nA sound evaluation procedure is: Step 1: state the expected complexity from analysis. Step 2: generate inputs of several sizes, including best, average, and worst cases. Step 3: run each size several times and take a stable measure such as the median. Step 4: plot or tabulate time against size and check whether growth matches the prediction. Step 5: profile to find bottlenecks if measurements disagree with theory.\n\nCommon pitfalls include timing too few runs, using inputs that are all similar, ignoring memory limits, and comparing implementations in different languages. For adult learners working on real projects, the practical rule is to measure before optimising, because intuition about bottlenecks is often wrong. A routine that looks expensive may be negligible, while a seemingly cheap one called millions of times may dominate.",
+   "workedExample": "A developer implements linear search and binary search in Python and times them on a sorted list of 1,000,000 integers. Linear search averages about 500,000 comparisons and takes roughly 20 milliseconds; binary search takes about 20 comparisons and under a microsecond. Doubling the list size doubles linear-search time but adds only one comparison to binary search. Answer: the measurements match the predicted O(n) and O(log n) growth, confirming that binary search is the right choice for repeated lookups on sorted data.",
+   "keyTerms": [
+    {
+     "term": "Empirical evaluation",
+     "definition": "Measuring an implementation's actual running time and memory on generated inputs."
+    },
+    {
+     "term": "Profiling",
+     "definition": "Instrumenting a program to find which parts consume the most time or memory."
+    },
+    {
+     "term": "Constant factor",
+     "definition": "The multiplier hidden by asymptotic notation that affects performance on real inputs."
+    },
+    {
+     "term": "Benchmark input",
+     "definition": "A test input chosen to represent a best, average, or worst case for evaluation."
+    },
+    {
+     "term": "Library collection",
+     "definition": "A ready-made data structure provided by a language, such as Java's concurrent skip list."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement correctly describes Big-Theta notation?",
+   "q": "Which situation most clearly justifies investing effort in a more efficient algorithm?",
    "options": [
-    "It gives both an upper and a lower bound, a tight bound",
-    "It gives only an upper bound on growth",
-    "It describes the exact running time in seconds",
-    "It applies only to recursive algorithms"
+    "A frequently called sorting routine processing millions of records",
+    "A prototype used twice with ten records",
+    "A script that runs once on a small configuration file",
+    "A program whose bottleneck is waiting for user input"
    ],
    "answer": 0,
-   "why": "Big-Theta means the function is bounded both above and below by constant multiples of a growth function, so it is a tight bound."
+   "why": "Efficiency pays off when data is large and the routine is common, so gains multiply across many uses."
   },
   {
-   "q": "An algorithm performs 4n^2 + 10n + 25 basic operations. What is its asymptotic complexity?",
+   "q": "What is the tight asymptotic bound for 4n^2 + 100n + 9?",
    "options": [
-    "O(2^n)",
-    "O(n)",
-    "O(n^2)",
-    "O(n log n)"
+    "Theta(n^3)",
+    "Theta(log n)",
+    "Theta(n^2)",
+    "Theta(n)"
    ],
    "answer": 2,
-   "why": "Constants and lower-order terms are dropped in asymptotic analysis, leaving the n^2 term as dominant."
+   "why": "The quadratic term dominates as n grows, so the function grows at the same rate as n^2."
   },
   {
-   "q": "Which data structure gives O(1) average-case lookup by key?",
+   "q": "A recurrence T(n) = 2T(n/2) + O(n) solves to which bound?",
    "options": [
-    "Binary heap",
-    "Hash table",
-    "Singly linked list",
-    "Sorted array with binary search"
+    "Theta(log n)",
+    "Theta(n log n)",
+    "Theta(n^2)",
+    "Theta(n)"
    ],
    "answer": 1,
-   "why": "A hash table maps keys to buckets, giving constant average time for lookup, insert, and delete."
+   "why": "The divide cost n^(log base 2 of 2) equals the combine cost n, so the Master Theorem gives Theta(n log n)."
   },
   {
-   "q": "A problem has overlapping subproblems and optimal substructure. Which paradigm is most directly suited?",
+   "q": "Why is binary search preferred over linear search for repeated lookups in a large sorted array?",
    "options": [
-    "Dynamic programming",
-    "Greedy",
-    "Backtracking",
-    "Randomized search"
+    "It halves the search range each step, giving O(log n)",
+    "It works on unsorted data",
+    "It uses less memory than a hash table",
+    "It avoids comparisons entirely"
    ],
    "answer": 0,
-   "why": "Dynamic programming stores solutions to overlapping subproblems and builds optimal solutions from optimal sub-solutions."
+   "why": "Binary search discards half the remaining elements at each step, so its cost grows logarithmically."
   },
   {
-   "q": "Dijkstra's algorithm with a binary heap runs in O((V+E) log V). What requirement must edge weights satisfy?",
+   "q": "Which data structure supports in-order traversal of keys but not expected constant-time lookup?",
    "options": [
-    "Weights must be non-negative",
-    "Weights must be integers",
-    "The graph must be a tree",
-    "All weights must be equal"
+    "Balanced binary search tree",
+    "Array with direct indexing",
+    "Stack",
+    "Hash table"
    ],
    "answer": 0,
-   "why": "Dijkstra relies on non-negative weights so that once a vertex is finalized, no shorter path can be found later."
+   "why": "A balanced binary search tree allows in-order traversal in sorted order, while a hash table cannot traverse in order."
   },
   {
-   "q": "You time two sorts on one million records and find the O(n log n) sort far faster than the O(n^2) sort. What does this demonstrate?",
+   "q": "In a lock-free linked-list insert using compare-and-set, what happens if another thread changes the next pointer first?",
    "options": [
-    "Constants always dominate at large n",
-    "The O(n^2) sort must be incorrect",
-    "Theoretical growth predictions can be confirmed empirically at large input sizes",
-    "Asymptotic analysis has no practical value"
+    "The list becomes corrupted permanently",
+    "The operation blocks until a lock is released",
+    "The CAS fails and the operation retries",
+    "The insert silently overwrites the other thread's node"
    ],
    "answer": 2,
-   "why": "At large n the dominant growth term governs performance, so measured results should match the predicted asymptotic ordering."
+   "why": "CAS succeeds only if the expected value still matches; otherwise it fails and the operation retries safely."
+  },
+  {
+   "q": "Which paradigm stores results of overlapping subproblems to avoid recomputation?",
+   "options": [
+    "Divide and conquer",
+    "Dynamic programming",
+    "Greedy",
+    "Brute force"
+   ],
+   "answer": 1,
+   "why": "Dynamic programming caches subproblem results, turning exponential recursions into polynomial ones."
+  },
+  {
+   "q": "In the closest-pair divide-and-conquer algorithm, what is the purpose of scanning the strip in y order?",
+   "options": [
+    "To sort the points by x coordinate",
+    "To compute the dividing line",
+    "To remove duplicate points",
+    "To compare each point only with nearby neighbours within distance d"
+   ],
+   "answer": 3,
+   "why": "In y order, only a constant number of neighbours can lie within distance d, so the strip scan is linear."
+  },
+  {
+   "q": "Why must theoretical and empirical evaluation both be used when assessing an algorithm?",
+   "options": [
+    "Measurements alone cannot predict growth, and theory hides constant factors",
+    "Asymptotic analysis is always wrong on real machines",
+    "Only empirical timing matters for large inputs",
+    "Empirical timing is unnecessary if the complexity is known"
+   ],
+   "answer": 0,
+   "why": "Theory predicts growth but hides constants, while measurements reflect real performance but do not generalise without analysis."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain when efficiency is important and when it is not, giving one example of each.",
+   "modelAnswer": "Efficiency matters when resources are limited, data is large, computations must meet time guarantees, jobs are computationally expensive, or a routine is used so often that small gains multiply. It matters less for prototypes used a few times, small inputs, or cases where simplicity and maintenance dominate. For example, a payment processor handling millions of transactions needs an efficient lookup, while a one-off script renaming ten files does not.",
+   "why": "A marker looks for both sides of the trade-off, a clear criterion, and a concrete example for each side."
+  },
+  {
+   "q": "Describe how the closest-pair divide-and-conquer algorithm achieves Theta(n log n) time.",
+   "modelAnswer": "The algorithm pre-sorts points by x and maintains a y-sorted structure. It divides the set by a vertical line, solves each half recursively, takes the smaller distance d, and scans the strip of points within d of the line in y order, comparing each with only a constant number of neighbours. The recurrence T(n) = 2T(n/2) + O(n) solves to Theta(n log n) by the Master Theorem.",
+   "why": "A marker looks for the divide, the strip argument, the recurrence, and the Master Theorem conclusion."
+  },
+  {
+   "q": "Why are skip lists attractive for concurrent applications compared with balanced trees?",
+   "modelAnswer": "Skip lists layer linked lists so search takes expected O(log n), and they are simpler to implement than balanced trees. Their linked structure supports lock-free insertion and deletion using compare-and-set, with logical deletion via marking preventing insertions after removed nodes. Java's standard library includes a non-blocking concurrent skip list, which avoids threads spinning on locks.",
+   "why": "A marker looks for the layered structure, expected logarithmic search, simplicity, and the lock-free concurrency advantage."
+  }
+ ],
+ "examTips": [
+  "Memorise the growth-rate order and the Master Theorem cases, and practise writing recurrences from code before solving them.",
+  "When asked to analyse an algorithm, state the recurrence or loop count, solve it, and give the final bound explicitly rather than only describing the steps.",
+  "For closest pair, be ready to justify why the strip scan compares only a constant number of neighbours; this is the step markers probe most.",
+  "Distinguish hash tables from balanced trees and skip lists by the operations each supports, especially in-order traversal and concurrency.",
+  "In evaluation questions, mention both asymptotic analysis and empirical measurement, and note that constant factors and input choice affect real performance."
+ ],
+ "readings": [
+  {
+   "title": "Algorithms: Introduction",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Introduction",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Algorithms: Randomization",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Randomization",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Algorithms: Divide and Conquer",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Divide_and_Conquer",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path - Dynamic Programming",
+   "url": "https://www.youtube.com/watch?v=FtN3BYH2Zes",
+   "kind": "video",
+   "by": "Abdul Bari"
+  },
+  {
+   "title": "Big O Notation and Binary Search",
+   "url": "https://www.youtube.com/watch?v=lot4gypa8Es",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Algorithms (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Algorithms",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

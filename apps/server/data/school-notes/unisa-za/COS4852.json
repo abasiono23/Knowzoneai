@@ -1,0 +1,323 @@
+{
+ "code": "COS4852",
+ "school": "unisa-za",
+ "title": "Machine Learning",
+ "summary": "COS4852 introduces machine learning as the study of algorithms that improve their performance on a task by learning from data rather than by being explicitly programmed. It covers the main supervised and unsupervised learning paradigms, the mathematics behind them, how models are trained and evaluated, and how to apply them responsibly to real data. The course matters because machine learning now drives credit scoring, crop disease detection, fraud detection and medical triage across Africa, so graduates need both the theory and the practical judgement to build models that generalise.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "What machine learning is and how learning is framed",
+   "explanation": "**Machine learning** is the branch of computing that builds algorithms whose performance on a task improves with experience, usually data, instead of relying on hand-written rules. The classic framing is Tom Mitchell's: a program learns from experience E with respect to task T and performance measure P if its performance at T, measured by P, improves with E. Spam filtering is the standard illustration: T is classifying email, E is labelled examples of spam and ham, P is accuracy or precision on unseen mail.\n\nThe three broad paradigms are **supervised learning** (the data carry labels, and the model learns a mapping from inputs to outputs), **unsupervised learning** (no labels; the model finds structure such as clusters or low-dimensional representations) and **reinforcement learning** (an agent learns by acting and receiving rewards). Most of this course is supervised: classification when the output is a category, regression when it is a number.\n\nThe central distinction is between **training data**, where the identity or target is known, and **testing data**, where it is not. A model is fitted on the training set and then used to predict the test set; comparing predictions with the withheld truth gives an honest estimate of quality. This is the idea behind the iris example, where every fifth flower is held out for testing and the rest used for training.\n\nTwo failure modes dominate. **Underfitting** means the model is too simple to capture the pattern, so it does badly on both sets. **Overfitting** means the model has memorised noise in the training set, so it does well there and badly on new data. The whole discipline of model evaluation exists to detect and control this trade-off.\n\nIn an African context, a model that predicts maize yield from rainfall and soil data is supervised regression; clustering markets by purchasing behaviour without labels is unsupervised. Getting the framing right before choosing an algorithm is the first skill the course demands.",
+   "workedExample": "A team wants to flag fraudulent mobile-money transactions. Task T: label each transaction fraud or legitimate. Experience E: 200,000 past transactions, 1,800 of them confirmed fraud. Performance P: recall on fraud, because missing fraud is costlier than a false alarm. They split the data 80/20 into training and test sets, train a classifier on the 160,000 training transactions, and evaluate on the 40,000 held out. The model catches 70% of fraud in the test set with a false-positive rate of 2%. Because only 0.9% of transactions are fraud, plain accuracy would be misleading: a model that always says legitimate scores over 99% accuracy while catching nothing. The team therefore reports recall and precision, and adjusts the decision threshold to trade false alarms against missed fraud.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Learning a mapping from inputs to outputs using a dataset in which the correct output (label) is known for each example."
+    },
+    {
+     "term": "Training set",
+     "definition": "The portion of data, with known labels, used to fit or develop a model."
+    },
+    {
+     "term": "Test set",
+     "definition": "Data withheld from training and used only to estimate how well the fitted model generalises."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model fits noise in the training data so closely that it performs poorly on new, unseen data."
+    },
+    {
+     "term": "Generalisation",
+     "definition": "A model's ability to perform well on data it was not trained on."
+    }
+   ]
+  },
+  {
+   "title": "Data preparation, features and the curse of dimensionality",
+   "explanation": "Real datasets arrive messy, and the quality of the **features** (the input variables) usually matters more than the choice of algorithm. Typical preparation steps are: handling missing values (drop rows, or impute the mean, median or a model-based estimate), encoding categorical variables (one-hot encoding for nominal categories, ordinal encoding where order is meaningful), and **scaling** numeric features so that no variable dominates a distance calculation purely because of its units.\n\nScaling matters for methods based on distances or on regularisation, such as k-nearest neighbours, k-means, support vector machines and penalised regression. Standardisation subtracts the mean and divides by the standard deviation; min-max scaling maps values to [0, 1]. Tree-based methods and linear discriminant analysis do not require scaling, which is one reason trees are popular on raw tabular data.\n\nThe **curse of dimensionality** is the observation that as the number of features grows, data become sparse in the feature space: distances between points become less informative, and the amount of data needed to cover the space grows exponentially. Two consequences are that nearest-neighbour methods degrade and that models overfit more easily. Remedies include feature selection (keeping the most informative variables) and **dimensionality reduction** such as principal component analysis, which projects data onto a few uncorrelated directions of maximum variance.\n\nA further concern is **class imbalance**: fraud, disease and default datasets often have far fewer positive cases than negatives. Accuracy then becomes a poor measure, and techniques such as resampling, class weights or threshold tuning are needed.\n\nConsider a Nigerian agricultural dataset predicting cassava disease from leaf images or sensor readings. Features might include leaf colour indices, humidity, temperature and farm size. Farm size is in hectares while humidity is a percentage; without scaling, a distance-based classifier would be driven almost entirely by farm size.",
+   "workedExample": "A dataset has two features: annual income in naira (range 200,000 to 20,000,000) and years of education (range 0 to 20). A k-nearest-neighbours classifier uses Euclidean distance. For two people differing by one year of education and 100,000 naira, the squared distance is 1 + (100,000)^2, so education contributes essentially nothing. Solution: standardise each feature by subtracting its mean and dividing by its standard deviation. Suppose income has mean 2,000,000 and standard deviation 1,500,000, and education has mean 12 and standard deviation 3. The 100,000-naira difference becomes 100,000 / 1,500,000 = 0.067 standard deviations, and the one-year difference becomes 1/3 = 0.33 standard deviations. Now both features contribute comparably, and the classifier reflects both income and education rather than income alone.",
+   "keyTerms": [
+    {
+     "term": "Feature",
+     "definition": "An individual measurable input variable used by a model to make predictions."
+    },
+    {
+     "term": "Standardisation",
+     "definition": "Rescaling a variable by subtracting its mean and dividing by its standard deviation so it has mean zero and unit variance."
+    },
+    {
+     "term": "Curse of dimensionality",
+     "definition": "The degradation of distance-based learning as the number of features increases and data become sparse."
+    },
+    {
+     "term": "One-hot encoding",
+     "definition": "Representing a categorical variable as several binary columns, one per category."
+    },
+    {
+     "term": "Class imbalance",
+     "definition": "A situation where one class greatly outnumbers another, making plain accuracy misleading."
+    }
+   ]
+  },
+  {
+   "title": "Linear models for regression and classification",
+   "explanation": "**Linear regression** models a numeric target as a weighted sum of inputs plus noise: y = w0 + w1x1 + ... + wpxp. Training chooses the weights that minimise the **sum of squared errors** on the training data. This has a closed-form solution, and the fitted residuals let you check assumptions such as linearity and constant variance. Adding a penalty on the size of the weights gives **regularisation**: ridge regression penalises the sum of squared weights (shrinking them towards zero), while lasso penalises the sum of absolute weights and can set some weights exactly to zero, performing feature selection.\n\nFor classification, **logistic regression** passes a linear combination through the logistic (sigmoid) function to produce a probability between 0 and 1, then thresholds it (commonly at 0.5) to assign a class. It is trained by maximising the likelihood, equivalently minimising **cross-entropy loss**, and its coefficients can be read as log-odds, which makes it interpretable.\n\n**Linear discriminant analysis (LDA)** is one of the simplest classifiers. Its idea is to create a set of linear functions that decide how to classify a particular object; it models each class as a Gaussian with a shared covariance matrix and assigns a point to the class whose Gaussian makes it most probable. LDA does not require scaling of variables, and it can be visualised by projecting data onto discriminant coordinates LD1 and LD2, where 95% confidence ellipses with centres show class separation. LDA frequently overestimates the differences between groups, and its parametric, linear nature has made it less used in recent years, though it remains a strong baseline.\n\nThe bias-variance trade-off explains regularisation: a very flexible model has low bias and high variance, a rigid one the reverse. Penalties and simpler hypotheses trade a little bias for much lower variance.",
+   "workedExample": "A bank models loan default with logistic regression on two features: monthly income (in thousands of naira) and existing debt ratio. The fitted model is log-odds = -4 + 0.02 x income - 3 x debt ratio. For an applicant with income 150 (thousands) and debt ratio 0.4, the log-odds is -4 + 3 - 1.2 = -2.2. The probability of default is 1 / (1 + e^(2.2)) = 1 / (1 + 9.025) = 0.0998, about 10%. With a 0.5 threshold the applicant is classified as non-defaulting. If the bank lowers the threshold to 0.1 to be cautious, this applicant crosses it and is flagged for review. The example shows how the threshold, not just the coefficients, encodes policy.",
+   "keyTerms": [
+    {
+     "term": "Logistic regression",
+     "definition": "A linear classifier that maps a weighted sum of inputs through the logistic function to a probability of class membership."
+    },
+    {
+     "term": "Regularisation",
+     "definition": "Adding a penalty on model complexity, such as large weights, to reduce overfitting."
+    },
+    {
+     "term": "Linear discriminant analysis",
+     "definition": "A classifier that fits a Gaussian to each class with a shared covariance and assigns points to the most probable class via linear decision boundaries."
+    },
+    {
+     "term": "Cross-entropy loss",
+     "definition": "A loss function measuring how far predicted class probabilities are from the true labels, minimised when the true class is predicted with high probability."
+    },
+    {
+     "term": "Bias-variance trade-off",
+     "definition": "The tension between models too simple to capture the pattern and models so flexible they fit noise."
+    }
+   ]
+  },
+  {
+   "title": "Decision trees and ensemble methods",
+   "explanation": "**Recursive partitioning**, or decision trees, builds a discrimination key in which every step splits the objects into two groups. At each node the algorithm searches the features and candidate thresholds for the split that most reduces impurity, measured by **Gini impurity** or entropy for classification and by variance for regression, and recurses until a stopping rule is met. The result is a tree that can be read as a set of if-then rules: in the iris example, all plants with petal length below 2.45 cm are Iris setosa, and among the rest those with petal width below 1.75 cm and petal length above 4.95 cm are I. versicolor, with the remainder I. virginica.\n\nTrees need no scaling, handle mixed data types, capture interactions and are highly interpretable, which makes them attractive in settings where decisions must be explained. Their weakness is instability and overfitting: a small change in data can produce a very different tree, so a deep tree fits noise. **Pruning** (limiting depth, minimum samples per leaf, or cost-complexity pruning) controls this.\n\n**Ensembles** combine many trees. **Random forests** grow many trees on bootstrap samples with a random subset of features at each split and average their votes, cutting variance. **Boosting** methods such as gradient boosting fit trees sequentially, each new tree correcting the errors of the current ensemble, cutting bias. Ensembles usually outperform single trees but sacrifice interpretability, which is why techniques for explaining them exist.\n\nThe practical workflow is: grow a tree on the training set, predict class labels for the test set, and compare with the truth using a confusion matrix or misclassification count. This is exactly how the iris tree is evaluated after training on every fifth flower.",
+   "workedExample": "A tree is grown to predict whether a smallholder's maize crop will fail, using rainfall and soil nitrogen. The root split is rainfall below 400 mm. Of 100 training cases with low rainfall, 80 failed and 20 succeeded, so the Gini impurity is 1 - (0.8^2 + 0.2^2) = 1 - (0.64 + 0.04) = 0.32. An alternative split on soil nitrogen gives child nodes with impurities 0.48 and 0.40, weighted by their sizes 60 and 40: 0.6 x 0.48 + 0.4 x 0.40 = 0.288 + 0.16 = 0.448. Since 0.32 is lower than 0.448, the rainfall split is preferred at the root. The tree then recurses on each child until a stopping rule is reached, and the resulting rules can be given to extension officers as a simple checklist.",
+   "keyTerms": [
+    {
+     "term": "Decision tree",
+     "definition": "A model that recursively splits data on feature thresholds to form a tree of if-then decision rules."
+    },
+    {
+     "term": "Gini impurity",
+     "definition": "A measure of class mixing at a node, lowest when a node contains a single class."
+    },
+    {
+     "term": "Pruning",
+     "definition": "Limiting the growth of a tree to reduce overfitting and improve generalisation."
+    },
+    {
+     "term": "Random forest",
+     "definition": "An ensemble of decision trees trained on bootstrap samples with random feature subsets, whose predictions are aggregated."
+    },
+    {
+     "term": "Boosting",
+     "definition": "An ensemble method that adds models sequentially, each trained to correct the errors of the current ensemble."
+    }
+   ]
+  },
+  {
+   "title": "Clustering and unsupervised structure discovery",
+   "explanation": "**Unsupervised learning** works without labels and asks what structure the data contain. **Clustering** groups objects so that members of a group are more similar to each other than to objects outside it. **k-means** is the workhorse: choose k, initialise k centroids, assign each point to its nearest centroid, recompute each centroid as the mean of its members, and repeat until assignments stop changing. It minimises within-cluster sum of squares, is fast, and requires scaling and a sensible choice of k, often guided by the elbow method or silhouette scores. Its weaknesses are sensitivity to initialisation (hence k-means++), the assumption of roughly spherical, equal-sized clusters, and the need to specify k in advance.\n\n**Hierarchical clustering** builds a dendrogram by repeatedly merging the closest clusters (agglomerative) or splitting (divisive), and the dendrogram can be cut at a chosen height to yield any number of clusters. It does not need k up front but is slower on large data. **DBSCAN** finds dense regions separated by sparse ones, discovers arbitrarily shaped clusters and labels isolated points as noise, but struggles when densities vary.\n\n**Dimensionality reduction** is the other major unsupervised task. **Principal component analysis** finds orthogonal directions of maximum variance and projects data onto the first few, giving compression and visualisation. Unlike LDA, which uses labels and maximises between-class separation, PCA ignores labels and maximises variance, so it often discriminates classes less well.\n\nEvaluation is harder without labels: internal measures such as silhouette and within-cluster sum of squares are used, and results must be interpreted with domain knowledge. In an African retail setting, clustering customer transactions might reveal segments such as bulk buyers, daily small purchasers and seasonal buyers, each suggesting a different marketing approach.",
+   "workedExample": "A distributor has six customers with monthly purchase values in thousands of naira: 2, 3, 4, 20, 22, 24. Run k-means with k = 2. Initialise centroids at 2 and 20. Step 1: assign 2, 3, 4 to centroid 2 and 20, 22, 24 to centroid 20. Step 2: recompute centroids as (2+3+4)/3 = 3 and (20+22+24)/3 = 22. Step 3: reassign; 4 is closer to 3 than to 22, and 20 is closer to 22, so assignments do not change. The algorithm stops. The two clusters are the small buyers (2, 3, 4) and the bulk buyers (20, 22, 24), with centroids 3 and 22. The distributor can now design separate pricing for each segment.",
+   "keyTerms": [
+    {
+     "term": "Clustering",
+     "definition": "Grouping unlabelled objects so that objects in the same group are more similar to each other than to those in other groups."
+    },
+    {
+     "term": "k-means",
+     "definition": "A clustering algorithm that iteratively assigns points to the nearest of k centroids and recomputes centroids as cluster means."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "A dimensionality-reduction method that projects data onto orthogonal directions of maximum variance."
+    },
+    {
+     "term": "Dendrogram",
+     "definition": "A tree diagram showing the sequence of merges in hierarchical clustering."
+    },
+    {
+     "term": "Silhouette score",
+     "definition": "A measure of how similar an object is to its own cluster compared with the nearest other cluster."
+    }
+   ]
+  },
+  {
+   "title": "Model evaluation, validation and responsible use",
+   "explanation": "A model is only as good as the evidence that it generalises. The **confusion matrix** cross-tabulates predicted and true classes, giving true positives, false positives, false negatives and true negatives. From it come **accuracy** (correct predictions over all predictions), **precision** (of those predicted positive, the fraction truly positive), **recall or sensitivity** (of the truly positive, the fraction found) and the **F1 score**, the harmonic mean of precision and recall. On imbalanced data accuracy misleads, so precision, recall and the area under the ROC curve are preferred.\n\nA single train/test split gives a noisy estimate. **k-fold cross-validation** partitions the data into k folds, trains on k-1 and tests on the remaining fold, rotating so every fold is used for testing once, and averages the results. **Stratification** keeps class proportions in each fold. Crucially, all preprocessing that learns from data, such as scaling or imputation, must be fitted inside each training fold, otherwise information leaks from test to train and the estimate is optimistic.\n\nThe **quality of training** depends heavily on the training sample. In the iris example, taking every fifth flower gave a well-spread training set, but drawing 30 flowers at random with a fixed seed produced a biased sample and almost doubled the misclassification error. The lesson is to check the composition of the training data, not just the algorithm.\n\nResponsible use adds further requirements: **interpretability** (can the decision be explained to a loan applicant or patient?), **fairness** (does the model perform equally well across groups?), **privacy** (was consent obtained for the data?) and **monitoring** (does performance decay as the world changes?). In African deployments, poor connectivity, missing data and shifting populations make monitoring especially important.",
+   "workedExample": "A model flags tuberculosis from chest X-rays. On a test set of 1,000 images, 100 are truly positive. The model predicts positive for 120 images, of which 80 are truly positive. The confusion matrix gives true positives 80, false positives 40, false negatives 20, true negatives 860. Accuracy is (80 + 860)/1000 = 0.94. Precision is 80/120 = 0.667. Recall is 80/100 = 0.80. F1 is 2 x 0.667 x 0.80 / (0.667 + 0.80) = 1.067/1.467 = 0.727. The high accuracy hides that one in three positive flags is wrong and one in five cases is missed, so the clinic should report precision and recall and consider lowering the threshold to raise recall, accepting more false alarms.",
+   "keyTerms": [
+    {
+     "term": "Confusion matrix",
+     "definition": "A table of predicted versus true class counts from which accuracy, precision and recall are computed."
+    },
+    {
+     "term": "Recall",
+     "definition": "The fraction of truly positive cases that the model correctly identifies as positive."
+    },
+    {
+     "term": "Precision",
+     "definition": "The fraction of cases the model flags as positive that are truly positive."
+    },
+    {
+     "term": "Cross-validation",
+     "definition": "Repeatedly splitting data into training and validation folds and averaging performance to obtain a more reliable estimate."
+    },
+    {
+     "term": "Data leakage",
+     "definition": "When information from the test set influences training, producing an overly optimistic performance estimate."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In supervised classification, what is the role of the training dataset?",
+   "options": [
+    "It stores the predictions made by the model",
+    "It provides unlabelled examples for discovering clusters",
+    "It provides examples with known labels used to fit the model",
+    "It is used only to compute the final test accuracy"
+   ],
+   "answer": 2,
+   "why": "Supervised learning fits the model on examples whose correct outputs are known, then applies it to unseen data."
+  },
+  {
+   "q": "A model scores 99.5% accuracy on a fraud dataset where 0.5% of cases are fraud. Why is this result suspicious?",
+   "options": [
+    "Accuracy cannot be computed on imbalanced data",
+    "Fraud datasets always contain errors",
+    "Accuracy above 99% is mathematically impossible",
+    "The model may simply predict the majority class every time"
+   ],
+   "answer": 3,
+   "why": "Predicting 'not fraud' for every case yields about 99.5% accuracy while detecting no fraud at all, so accuracy alone is misleading under imbalance."
+  },
+  {
+   "q": "Why is feature scaling important for k-nearest neighbours?",
+   "options": [
+    "It ensures distances are not dominated by variables with large numeric ranges",
+    "It removes the need for a test set",
+    "It guarantees the model will not overfit",
+    "It converts categorical variables into numbers"
+   ],
+   "answer": 0,
+   "why": "Distance-based methods compare features on a common scale, otherwise a feature measured in large units dominates the distance."
+  },
+  {
+   "q": "In logistic regression, what does the logistic function produce?",
+   "options": [
+    "A decision tree",
+    "A probability between 0 and 1",
+    "A cluster assignment",
+    "An unpenalised least-squares fit"
+   ],
+   "answer": 1,
+   "why": "The logistic function maps any real-valued linear score to a probability, which is then thresholded to give a class."
+  },
+  {
+   "q": "A decision tree splits a node containing 80% failures and 20% successes. What is its Gini impurity?",
+   "options": [
+    "0.16",
+    "0.32",
+    "0.64",
+    "0.80"
+   ],
+   "answer": 1,
+   "why": "Gini impurity is 1 minus the sum of squared class proportions: 1 - (0.64 + 0.04) = 0.32."
+  },
+  {
+   "q": "What is the main advantage of a random forest over a single decision tree?",
+   "options": [
+    "It requires no training data",
+    "It eliminates the need for evaluation",
+    "It is always more interpretable",
+    "It reduces variance by averaging many trees"
+   ],
+   "answer": 3,
+   "why": "Averaging many decorrelated trees lowers variance and usually improves generalisation, at the cost of interpretability."
+  },
+  {
+   "q": "In the iris study, why did the model trained on 30 randomly sampled flowers perform much worse than the model trained on every fifth flower?",
+   "options": [
+    "LDA cannot be trained on fewer than 50 flowers",
+    "The random sample was biased in class composition",
+    "The test set was too large",
+    "Random sampling always produces overfitting"
+   ],
+   "answer": 1,
+   "why": "The random sample happened to be unrepresentative of the species distribution, so the fitted model generalised poorly."
+  },
+  {
+   "q": "How does k-means decide when to stop iterating?",
+   "options": [
+    "When the number of clusters reaches k",
+    "When accuracy on the test set is maximal",
+    "When cluster assignments no longer change",
+    "When all points become centroids"
+   ],
+   "answer": 2,
+   "why": "k-means alternates assignment and centroid updates until assignments stabilise, which is its convergence criterion."
+  },
+  {
+   "q": "A model has precision 0.6 and recall 0.9. What does this tell you?",
+   "options": [
+    "It is perfectly calibrated",
+    "It finds most positive cases but many flags are wrong",
+    "It misses most positive cases",
+    "It has high accuracy on balanced data"
+   ],
+   "answer": 1,
+   "why": "High recall means most positives are found; low precision means a large share of positive predictions are false alarms."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between overfitting and underfitting, and describe one practical way to reduce each.",
+   "modelAnswer": "Overfitting occurs when a model fits noise in the training data, performing well on training data but poorly on unseen data; it can be reduced by pruning, regularisation or gathering more data. Underfitting occurs when a model is too simple to capture the underlying pattern, performing poorly on both training and test data; it can be reduced by using a more flexible model or adding informative features.",
+   "why": "The marker looks for a clear definition of both terms, the contrast between training and test performance, and a concrete, appropriate remedy for each."
+  },
+  {
+   "q": "Why is accuracy a poor metric for imbalanced classification, and which metrics would you report instead?",
+   "modelAnswer": "Under class imbalance, a model that always predicts the majority class can achieve very high accuracy while detecting none of the minority cases, which are usually the ones of interest. Instead, report precision, recall and the F1 score, and consider the area under the ROC or precision-recall curve, choosing a threshold that reflects the relative cost of false positives and false negatives.",
+   "why": "The marker wants the majority-class argument, the link to the cost of errors, and named alternative metrics with a reason for choosing a threshold."
+  },
+  {
+   "q": "Describe how k-fold cross-validation works and why preprocessing must be fitted inside each fold.",
+   "modelAnswer": "The data are split into k folds; for each fold in turn, the model is trained on the other k-1 folds and tested on the held-out fold, and the k results are averaged, preferably with stratified folds to preserve class proportions. Scaling, imputation and feature selection must be fitted only on the training folds, because fitting them on all data leaks information from the test fold into training and produces an optimistic performance estimate.",
+   "why": "The marker looks for the rotation of folds, averaging of results, stratification, and a correct explanation of data leakage."
+  }
+ ],
+ "examTips": [
+  "Learn the definitions of precision, recall, accuracy and F1 together with their formulas, and practise computing them from a small confusion matrix; this is the most reliably examined calculation.",
+  "Be able to compute Gini impurity and information gain for a small split by hand, and to say which split a tree would choose and why.",
+  "Memorise the k-means procedure as an ordered sequence of steps and be ready to run two iterations on a handful of one-dimensional points.",
+  "When asked to compare methods, structure the answer around bias, variance, interpretability, scaling requirements and data assumptions rather than listing algorithms.",
+  "Always state the evaluation protocol (train/test split or cross-validation, and the metric) when describing an experiment; answers that report only accuracy on the training set lose marks."
+ ],
+ "readings": [
+  {
+   "title": "Visual Statistics Use R!: 7: Multidimensional Data - Analysis of Structure",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)/07%3A_Multidimensional_Data_-_Analysis_of_Structure",
+   "kind": "chapter",
+   "by": "LibreTexts (Alexey Shipunov)",
+   "licence": "Public domain"
+  },
+  {
+   "title": "Machine Learning Fundamentals: Cross Validation",
+   "url": "https://www.youtube.com/watch?v=fSytzGwwBVw",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Visual Statistics Use R! (LibreTexts (Alexey Shipunov))",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)",
+   "licence": "Public domain"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

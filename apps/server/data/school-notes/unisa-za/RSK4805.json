@@ -1,0 +1,283 @@
+{
+ "code": "RSK4805",
+ "school": "unisa-za",
+ "title": "Market Risk Management",
+ "summary": "This course examines how financial institutions identify, measure, model and control market risk — the risk of loss from movements in interest rates, exchange rates, equity prices and commodity prices. It covers the Basel market-risk framework, value-at-risk and expected shortfall, volatility modelling, stress testing and backtesting, and the governance and ethical dimensions of risk-taking. It matters because banks, pension funds, treasuries and corporates across Africa now operate under Basel-style capital rules, and mis-measured market risk destroys institutions and livelihoods.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Sources and Taxonomy of Market Risk",
+   "explanation": "**Market risk** is the risk that the value of a portfolio changes because of movements in market factors: interest rates, foreign exchange rates, equity prices, commodity prices and their volatilities. It is distinguished from **credit risk** (a counterparty fails to pay) and **operational risk** (loss from failed processes, people or systems), although in practice the boundaries blur — a default can move spreads, which is market risk.\n\nThe main sub-types are:\n\n- **Interest rate risk**: repricing risk (assets and liabilities reprice at different times), yield curve risk (the curve steepens or inverts), basis risk (two floating rates diverge) and optionality risk (embedded options in loans and deposits).\n- **Foreign exchange risk**: transaction exposure (a known foreign-currency cash flow), translation exposure (consolidating foreign subsidiaries) and economic exposure (future competitiveness).\n- **Equity risk**: directional and idiosyncratic price moves.\n- **Commodity risk**: price, basis and convenience-yield effects, central in oil-exporting economies.\n\nRisk is usually decomposed into **general market risk** (the whole market moves) and **specific risk** (the individual issuer moves). This matters for capital: under the Basel framework specific risk on a bond is treated differently from general curve risk.\n\nA concrete African example: a Nigerian bank holds USD-denominated loans funded by naira deposits. A depreciation of the naira raises the naira value of the assets but not the deposits, producing a loss in the banking book — a classic FX mismatch. The first step in managing any of this is a complete **risk inventory**: list every position, map it to the factor that drives it, and quantify the exposure (position size times factor sensitivity).",
+   "workedExample": "A South African exporter expects to receive USD 2,000,000 in three months. The spot rate is ZAR 18.00/USD, so the expected receipt is ZAR 36,000,000. If the rand appreciates to ZAR 17.00/USD, the receipt becomes ZAR 34,000,000 — a loss of ZAR 2,000,000. The exposure is the USD 2,000,000 receivable; the sensitivity is 1:1 to the rand-dollar rate. The treasurer can hedge by selling USD 2,000,000 forward at the three-month forward rate, locking in the rand value and converting an uncertain transaction exposure into a known cash flow.",
+   "keyTerms": [
+    {
+     "term": "Market risk",
+     "definition": "The risk of loss from movements in market prices such as interest rates, exchange rates, equity and commodity prices."
+    },
+    {
+     "term": "Transaction exposure",
+     "definition": "The risk that a known foreign-currency cash flow changes in domestic-currency value before it is settled."
+    },
+    {
+     "term": "Basis risk",
+     "definition": "The risk that two related prices or rates that are assumed to move together diverge, leaving a hedge imperfect."
+    },
+    {
+     "term": "Specific risk",
+     "definition": "The component of price risk attributable to the individual issuer rather than to the market as a whole."
+    }
+   ]
+  },
+  {
+   "title": "Interest Rate Risk and Duration",
+   "explanation": "Interest rate risk is the dominant market risk for banks, insurers and bond funds. The key measurement tool is **duration**. **Macaulay duration** is the weighted average time to receive a bond's cash flows, weights being present values. **Modified duration** (D_mod = D_mac / (1 + y/m)) approximates the percentage price change for a small parallel shift in yield: percentage price change ≈ -D_mod × change in yield. **Convexity** captures the curvature — the second-order term — and matters for large yield moves.\n\nFor a whole book, the **duration gap** approach compares the duration of assets and liabilities: gap = D_A - (L/A) × D_L, and the change in equity value is approximately -gap × A × change in yield. A positive gap means equity falls when rates rise.\n\nSteps in a standard interest rate risk review:\n\nStep 1: Map every instrument to repricing buckets (overnight, 1 month, 3 months, 1 year, 5 years, beyond).\nStep 2: Compute the repricing gap per bucket and the cumulative gap.\nStep 3: Compute duration and convexity for the trading book and available-for-sale portfolio.\nStep 4: Run parallel and non-parallel (steepener, flattener, twist) yield curve shocks.\nStep 5: Compare results with limits and with regulatory capital under the Basel interest rate risk in the banking book (IRRBB) standardised approach.\n\nExample: a Kenyan bank funds long-dated government bonds with short-term deposits. Rates rise, bond prices fall, deposit costs rise quickly — equity erodes on both sides. The fix is either to shorten asset duration, lengthen liability duration, or hedge with interest rate swaps.",
+   "workedExample": "A bond has modified duration of 6.5 and convexity of 60. Yields rise by 50 basis points (0.005). Using duration alone: price change ≈ -6.5 × 0.005 = -3.25%. Adding convexity: -6.5 × 0.005 + 0.5 × 60 × (0.005)^2 = -0.0325 + 0.00075 = -0.03175, i.e. about -3.18%. Convexity reduces the estimated loss because the price-yield curve is bowed. For a ZAR 100 million position the loss is roughly ZAR 3.18 million rather than ZAR 3.25 million.",
+   "keyTerms": [
+    {
+     "term": "Modified duration",
+     "definition": "The percentage change in a bond's price for a one-unit (100%) change in yield; approximately Macaulay duration divided by (1 + y/m)."
+    },
+    {
+     "term": "Convexity",
+     "definition": "The second-order sensitivity of bond price to yield, capturing the curvature of the price-yield relationship."
+    },
+    {
+     "term": "Repricing gap",
+     "definition": "The difference between rate-sensitive assets and rate-sensitive liabilities in a given time bucket."
+    },
+    {
+     "term": "Duration gap",
+     "definition": "The difference between asset duration and liability duration scaled by the ratio of liabilities to assets."
+    }
+   ]
+  },
+  {
+   "title": "Value-at-Risk: Methods and Interpretation",
+   "explanation": "**Value-at-Risk (VaR)** answers: over a given horizon and at a given confidence level, what loss will not be exceeded? A one-day 99% VaR of USD 5 million means that on 99 days out of 100 losses should be smaller than USD 5 million, and on about one day in a hundred they should exceed it. VaR is a **quantile** of the loss distribution, not a worst case.\n\nThree standard methods:\n\n- **Variance-covariance (parametric)**: assume normal returns. VaR = z × sigma × position value, where z = 1.645 at 95% and 2.326 at 99%. Fast but ignores fat tails and non-linearity.\n- **Historical simulation**: revalue the portfolio under the actual past N days of factor changes and take the appropriate percentile. Captures fat tails and non-normality but depends entirely on the window chosen.\n- **Monte Carlo simulation**: specify distributions and correlations, generate many scenarios, revalue, take the percentile. Flexible but computationally heavy and model-dependent.\n\nFor a portfolio, parametric VaR uses the variance-covariance matrix: portfolio variance = w' Sigma w, so VaR = z × sqrt(w' Sigma w). **Diversification** reduces VaR because correlations below one shrink portfolio variance.\n\nScaling: VaR scales with the square root of time under the i.i.d. assumption, so 10-day VaR = 1-day VaR × sqrt(10). This is an approximation and fails when returns are autocorrelated or volatility clusters.\n\nLimits of VaR: it says nothing about the size of losses beyond the threshold, and it is not **sub-additive** in general, so combining two desks can appear to increase risk. **Expected Shortfall (ES)**, the average loss in the tail beyond VaR, fixes both problems and is the measure used under the Basel FRTB internal models approach.",
+   "workedExample": "A dealer holds a ZAR 50 million equity position. Daily volatility is 1.8% and the 99% normal quantile is 2.326. Parametric one-day VaR = 2.326 × 0.018 × 50,000,000 = ZAR 2,093,400. The 10-day VaR, scaling by sqrt(10) = 3.162, is about ZAR 6,620,000. Interpretation: on roughly one day in a hundred, losses should exceed about ZAR 2.1 million on a one-day basis; the figure is an estimate conditional on normality and on volatility staying at 1.8%.",
+   "keyTerms": [
+    {
+     "term": "Value-at-Risk",
+     "definition": "The loss threshold that is expected to be exceeded only with a stated small probability over a stated horizon."
+    },
+    {
+     "term": "Historical simulation",
+     "definition": "A VaR method that revalues the current portfolio using actual historical changes in market factors."
+    },
+    {
+     "term": "Expected Shortfall",
+     "definition": "The average loss conditional on the loss exceeding the VaR threshold; also called conditional VaR."
+    },
+    {
+     "term": "Square-root-of-time rule",
+     "definition": "Scaling VaR or volatility across horizons by the square root of the number of periods, valid under independent identical distributions."
+    }
+   ]
+  },
+  {
+   "title": "Volatility Modelling: EWMA and GARCH",
+   "explanation": "Market risk measurement is only as good as the volatility forecast. Simple historical volatility (the standard deviation of the last N returns) weights all observations equally and reacts slowly to shocks. Two standard alternatives dominate practice.\n\n**EWMA (exponentially weighted moving average)**, the RiskMetrics approach: variance today = lambda × variance yesterday + (1 - lambda) × squared return yesterday, with lambda typically 0.94 for daily data. Recent observations get more weight, so volatility responds faster to shocks. The half-life is the number of periods for a weight to halve; for lambda = 0.94 the half-life is about 11 days.\n\n**GARCH(1,1)**: variance = omega + alpha × squared return yesterday + beta × variance yesterday. It has **mean reversion** to a long-run variance omega/(1 - alpha - beta), which EWMA lacks. Persistence is alpha + beta; the closer to one, the longer shocks last. A typical equity estimate has alpha around 0.05-0.10 and beta around 0.85-0.90.\n\nWhy it matters: volatility **clusters** — calm and turbulent periods arrive in runs — and returns are **fat-tailed**. A model that assumes constant volatility will understate VaR exactly when markets are stressed, and overstate it in calm periods, wasting capital. Backtesting reveals this: too many exceptions means the model under-forecasts risk.\n\nPractical steps: Step 1, clean the return series (dividends, splits, stale prices). Step 2, estimate lambda by minimising forecast error, or fit GARCH by maximum likelihood. Step 3, plug the forecast variance into parametric VaR. Step 4, backtest and recalibrate. In thin African markets, stale prices bias volatility downward, so liquidity adjustments are needed.",
+   "workedExample": "Daily variance yesterday is 0.0004 (volatility 2%) and yesterday's squared return was 0.0009 (a 3% move). With lambda = 0.94: new variance = 0.94 × 0.0004 + 0.06 × 0.0009 = 0.000376 + 0.000054 = 0.00043, so volatility = sqrt(0.00043) = 2.07%. With GARCH alpha = 0.08, beta = 0.88, omega = 0.000002: variance = 0.000002 + 0.08 × 0.0009 + 0.88 × 0.0004 = 0.000002 + 0.000072 + 0.000352 = 0.000426, volatility about 2.06%. Both models raise the forecast after the large move; GARCH will also pull it back toward the long-run level over time.",
+   "keyTerms": [
+    {
+     "term": "Volatility clustering",
+     "definition": "The empirical tendency for large price changes to be followed by large changes and small by small."
+    },
+    {
+     "term": "EWMA",
+     "definition": "A volatility model where past variances are weighted by a decay factor lambda, giving recent data more influence."
+    },
+    {
+     "term": "GARCH(1,1)",
+     "definition": "A model in which today's variance depends on yesterday's squared shock and yesterday's variance, with mean reversion to a long-run level."
+    },
+    {
+     "term": "Mean reversion",
+     "definition": "The tendency of a volatility forecast to drift back toward its long-run average after a shock."
+    }
+   ]
+  },
+  {
+   "title": "Stress Testing and Backtesting",
+   "explanation": "VaR is a fair-weather measure: it is calibrated to ordinary days and says nothing about the tail. **Stress testing** complements it by asking what happens under severe but plausible scenarios, and it is a regulatory expectation under Basel and under the FRTB framework.\n\nTwo families of stress tests:\n\n- **Scenario analysis**: apply a defined historical or hypothetical shock to all risk factors. Historical scenarios are credible because they actually happened (for example, a sharp oil price collapse, a sudden sovereign spread widening, or a large one-day currency devaluation). Hypothetical scenarios probe risks not in the sample.\n- **Sensitivity and reverse stress testing**: reverse stress testing asks which scenario would make the business model unviable, then works back to how plausible that is.\n\nGood practice: Step 1, identify the portfolio's key vulnerabilities and concentrations. Step 2, define scenarios with consistent moves across correlated factors (do not shock equities up and volatility down). Step 3, revalue the full portfolio, including non-linear positions. Step 4, compare losses with capital and limits. Step 5, agree management actions — hedges, contingency funding, exposure reduction.\n\n**Backtesting** is the statistical check on the VaR model. Count the days on which actual loss exceeded VaR. Under the Basel traffic-light approach at 99% over 250 days, 0-4 exceptions is green, 5-9 yellow, 10 or more red, with capital multipliers rising accordingly. Exceptions must be investigated: are they clustering, are they in a particular desk, is the model too smooth?\n\nIn African markets, stress tests should include currency devaluation, sovereign spread shocks, commodity price collapses and liquidity dry-ups, because these are the events that have actually hurt balance sheets.",
+   "workedExample": "A bank runs a 250-day backtest at 99% VaR and records 8 exceptions. The expected number is 2.5. Eight falls in the yellow zone under the Basel traffic-light approach, so the model is not rejected outright but the capital multiplier is increased and the model must be reviewed. Investigation shows all 8 exceptions occurred in a single two-week period around a currency devaluation, indicating volatility clustering and a stale-price problem rather than random bad luck. The bank should shorten its data window, apply a liquidity adjustment and add the devaluation to its stress scenario set.",
+   "keyTerms": [
+    {
+     "term": "Stress test",
+     "definition": "An analysis of portfolio losses under severe but plausible scenarios rather than under normal statistical assumptions."
+    },
+    {
+     "term": "Reverse stress test",
+     "definition": "A test that identifies the scenario that would make the firm unviable, working backwards from failure."
+    },
+    {
+     "term": "Backtesting",
+     "definition": "Comparing realised losses with model-generated VaR to count exceptions and validate the model."
+    },
+    {
+     "term": "Traffic-light approach",
+     "definition": "The Basel backtesting zone system (green, yellow, red) that links the number of VaR exceptions to capital multipliers."
+    }
+   ]
+  },
+  {
+   "title": "Basel Market Risk Framework and Risk Governance",
+   "explanation": "The **Basel Committee on Banking Supervision** sets the international standards for market risk capital. The original 1996 Market Risk Amendment introduced the standardised measurement method and allowed banks to use internal models (IMA) subject to approval. **Basel II.5** raised capital for securitisation and stressed VaR after the global financial crisis. The **Fundamental Review of the Trading Book (FRTB)**, part of Basel III, replaced VaR with **Expected Shortfall** at 97.5%, introduced a stricter boundary between trading and banking books, and required desk-level model approval.\n\nUnder the **standardised approach**, positions are mapped to risk buckets and capital is the sum of sensitivities times prescribed risk weights, with default risk charges and curvature charges for options. Under the **internal models approach**, capital is based on ES with stressed calibration and must pass backtesting and profit-and-loss attribution tests at desk level.\n\nGovernance is inseparable from measurement. A **risk appetite statement** sets limits; a **limit framework** cascades from firm-level VaR and stress limits to desk-level sensitivities; independent **risk control** validates models and monitors limits; and the board oversees the whole. Ethics enters here directly: the person deciding on risk is often not the one who bears the loss, so risk management is fundamentally about **respect** for depositors, clients and the public who are exposed to failure. Unethical behaviour is itself a risk — it invites lawsuits, loss of insurance, poor morale and lost market share.\n\nA concrete case: a treasury that hides losses in a illiquid position to protect a bonus is committing exactly the failure of governance that capital rules exist to prevent.",
+   "workedExample": "A trading desk holds a portfolio whose 97.5% one-day Expected Shortfall is ZAR 8 million. Under the FRTB internal models approach, capital is based on ES calibrated to a stressed period, multiplied by a regulatory factor and scaled to the appropriate liquidity horizon. If the stressed ES is ZAR 14 million and the multiplier is 1.5, the capital charge before desk diversification is about ZAR 21 million. The desk-level approval matters: if this desk fails its P&L attribution test, it is pushed to the standardised approach, which may produce a higher charge.",
+   "keyTerms": [
+    {
+     "term": "Basel Committee",
+     "definition": "The international standard-setter for bank capital, liquidity and risk-management rules."
+    },
+    {
+     "term": "FRTB",
+     "definition": "The Fundamental Review of the Trading Book, the Basel III framework for market risk capital using Expected Shortfall."
+    },
+    {
+     "term": "Risk appetite",
+     "definition": "The amount and type of risk an institution is willing to accept in pursuit of its objectives."
+    },
+    {
+     "term": "Limit framework",
+     "definition": "The cascade of quantitative limits from firm level to desk level that constrains risk-taking."
+    },
+    {
+     "term": "Model validation",
+     "definition": "Independent review of a risk model's assumptions, data, calibration and performance."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A one-day 99% VaR of USD 4 million means:",
+   "options": [
+    "Losses should exceed USD 4 million on about one day in a hundred",
+    "The portfolio will lose exactly USD 4 million tomorrow",
+    "Losses will exceed USD 4 million on 99 days in a hundred",
+    "The maximum possible loss is USD 4 million"
+   ],
+   "answer": 0,
+   "why": "VaR is a quantile: the threshold expected to be exceeded with probability 1 minus the confidence level, i.e. about 1% of days."
+  },
+  {
+   "q": "Which VaR method revalues the current portfolio using actual past factor changes?",
+   "options": [
+    "Variance-covariance",
+    "Delta-gamma approximation",
+    "Monte Carlo simulation",
+    "Historical simulation"
+   ],
+   "answer": 3,
+   "why": "Historical simulation applies the empirical distribution of past factor moves to today's positions, capturing fat tails without a normal assumption."
+  },
+  {
+   "q": "A bond has modified duration 5. Yields fall by 40 basis points. The approximate percentage price change is:",
+   "options": [
+    "+2.0%",
+    "+0.2%",
+    "-2.0%",
+    "-0.2%"
+   ],
+   "answer": 0,
+   "why": "Price change ≈ -D_mod × change in yield = -5 × (-0.004) = +0.02, i.e. +2.0%."
+  },
+  {
+   "q": "In GARCH(1,1), the long-run variance is given by:",
+   "options": [
+    "omega × alpha",
+    "alpha + beta",
+    "(1 - alpha - beta) / omega",
+    "omega / (1 - alpha - beta)"
+   ],
+   "answer": 3,
+   "why": "Setting variance equal to its own expectation gives the mean-reverting level omega divided by one minus persistence."
+  },
+  {
+   "q": "Under the Basel traffic-light approach, 10 exceptions in 250 days at 99% VaR places the model in the:",
+   "options": [
+    "Green zone",
+    "Yellow zone",
+    "White zone",
+    "Red zone"
+   ],
+   "answer": 3,
+   "why": "Ten or more exceptions is the red zone, implying the model is rejected and the capital multiplier is raised."
+  },
+  {
+   "q": "Expected Shortfall is preferred to VaR in FRTB mainly because it:",
+   "options": [
+    "Captures the average loss beyond the VaR threshold and is sub-additive",
+    "Always produces a lower capital charge",
+    "Is easier to backtest",
+    "Requires no volatility estimate"
+   ],
+   "answer": 0,
+   "why": "ES measures tail severity and satisfies sub-additivity, so it does not penalise diversification."
+  },
+  {
+   "q": "A South African firm expects USD 1 million in 90 days. The rand appreciates from 18.00 to 17.50 per dollar. The change in the rand value of the receipt is:",
+   "options": [
+    "A gain of ZAR 500,000",
+    "No change",
+    "A loss of ZAR 50,000",
+    "A loss of ZAR 500,000"
+   ],
+   "answer": 3,
+   "why": "The receipt falls from ZAR 18,000,000 to ZAR 17,500,000, a loss of ZAR 500,000 on the transaction exposure."
+  },
+  {
+   "q": "Which is a limitation of the variance-covariance VaR method?",
+   "options": [
+    "It cannot handle portfolios of more than one asset",
+    "It requires simulation of millions of scenarios",
+    "It assumes normal returns and so understates tail risk",
+    "It ignores correlations entirely"
+   ],
+   "answer": 2,
+   "why": "The parametric method assumes normality, which understates fat tails; it does handle multiple assets via the covariance matrix."
+  },
+  {
+   "q": "Reverse stress testing asks:",
+   "options": [
+    "Whether VaR exceeded its limit yesterday",
+    "How many exceptions occurred last year",
+    "What happens under a 1% market fall",
+    "Which scenario would make the firm unviable"
+   ],
+   "answer": 3,
+   "why": "Reverse stress testing works backwards from the failure point to identify the scenarios that would exhaust capital."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why VaR alone is an insufficient measure of market risk and how Expected Shortfall addresses the gap.",
+   "modelAnswer": "VaR states a threshold that losses exceed only with a small probability, but it says nothing about how large losses are once that threshold is crossed, so two portfolios with the same VaR can have very different tail risk. VaR is also not sub-additive in general, so merging desks can appear to increase risk and diversification is not reliably rewarded. Expected Shortfall averages the losses beyond the VaR threshold, capturing tail severity, and is sub-additive, which is why the Basel FRTB internal models approach uses it.",
+   "why": "The marker looks for the tail-insensitivity point, the sub-additivity problem, and a correct statement of what ES measures."
+  },
+  {
+   "q": "A treasurer says 'we have hedged our FX exposure, so we have no market risk left'. Evaluate this claim.",
+   "modelAnswer": "The claim is too strong. A hedge removes the directional exposure to the hedged factor but introduces basis risk if the hedge instrument and the exposure do not move perfectly together, and it introduces counterparty credit risk on the derivative. The hedge also has its own mark-to-market volatility, which may require collateral and create liquidity risk. Residual exposure, rollover risk at hedge maturity and any unhedged forecast cash flows all remain, so the correct statement is that the exposure has been transformed and reduced, not eliminated.",
+   "why": "The marker looks for basis risk, counterparty and liquidity risk, residual or unhedged exposure, and a balanced conclusion."
+  },
+  {
+   "q": "Outline the steps a bank should follow to build a stress-testing programme for its trading book.",
+   "modelAnswer": "First, identify the portfolio's key vulnerabilities, concentrations and non-linear positions. Second, define a set of historical and hypothetical scenarios with internally consistent moves across correlated factors. Third, revalue the full portfolio under each scenario, including options. Fourth, compare the resulting losses with capital, limits and the risk appetite statement. Fifth, agree and document management actions such as hedging, reducing exposure or arranging contingency funding, and review the programme regularly as the portfolio changes.",
+   "why": "The marker looks for identification of vulnerabilities, consistent scenario design, full revaluation, comparison with limits and capital, and documented management action."
+  }
+ ],
+ "examTips": [
+  "Know the formulas cold and state units: modified duration price change = -D_mod × change in yield; parametric VaR = z × sigma × value; EWMA and GARCH variance recursions; square-root-of-time scaling. Most marks in calculation questions are for method, so show each substitution.",
+  "Distinguish clearly between VaR, Expected Shortfall and stress testing in every answer about measurement. A common mistake is to describe VaR as a worst-case loss; examiners penalise this heavily.",
+  "When a question gives a portfolio or a bank, structure the answer as identify exposure, measure it, compare with limits or capital, then recommend a hedge or governance action. This mirrors the risk-management process and earns structure marks.",
+  "Memorise the Basel backtesting zones (0-4 green, 5-9 yellow, 10+ red over 250 days at 99%) and the FRTB shift from VaR to 97.5% Expected Shortfall, since these are frequent short-answer targets.",
+  "For governance and ethics questions, link risk management to respect for depositors, clients and the public, and note that unethical behaviour is itself a risk through litigation, lost insurance and reputational damage. Use a short concrete example rather than abstract assertion."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

@@ -2,99 +2,261 @@
  "code": "CS2204",
  "school": "uopeople-us",
  "title": "Communications and Networking",
- "summary": "This course introduces how data moves between computers, covering the layered OSI and TCP/IP reference models, the protocols that make communication reliable, and the structure of the Internet. It matters because every app, website, and message you use depends on these layers working together, and understanding them is the foundation for networking, security, and software work.",
- "keyTopics": [
+ "summary": "This course introduces the basic concepts of communication networks, focusing on the OSI and TCP/IP reference models, communication protocols (especially TCP, UDP and IP), and the structure of the Internet. It matters because these models and protocols underpin all modern networking, from web browsing to mobile data, and give you the vocabulary to troubleshoot and design networks.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "The OSI Model: Seven Layers of Network Functions",
-   "notes": "The **OSI (Open Systems Interconnection) model** is a seven-layer reference model that describes how data moves from an application on one computer to an application on another. Each layer has a specific job and talks only to the layers directly above and below it.\n\nThe layers, from top to bottom:\n- **Application** (layer 7): where user services live, e.g. HTTP for web pages.\n- **Presentation** (layer 6): data format, translation, encryption, compression.\n- **Session** (layer 5): starts, manages, and ends dialogues between applications.\n- **Transport** (layer 4): end-to-end delivery, segmentation, reliability (TCP, UDP).\n- **Network** (layer 3): logical addressing and routing between networks (IP).\n- **Data Link** (layer 2): frames between directly connected devices, MAC addressing, error detection.\n- **Physical** (layer 1): raw bits over cables, fibre, or radio.\n\n**Encapsulation** is the key idea: as data goes down the stack, each layer adds its own header (and sometimes a trailer), forming a **protocol data unit (PDU)**. At the receiver, headers are stripped off as data moves up.\n\nExample: a student in Lagos opens a university portal. The browser (application) creates an HTTP request, TCP (transport) breaks it into segments, IP (network) adds addresses, Ethernet or Wi-Fi (data link) frames it, and the physical layer sends bits over the link. The model is conceptual; real systems use TCP/IP, but OSI gives a shared vocabulary for troubleshooting and design."
+   "title": "The OSI Reference Model: Seven Layers",
+   "explanation": "The **OSI (Open Systems Interconnection) reference model** is a conceptual framework that divides network communication into seven layers, each with a specific job. From bottom to top: **Physical** (cables, antennas, Wi-Fi signals), **Data-Link** (how data is sent over a physical channel, e.g., Ethernet, PPP), **Network** (logical addressing and routing, e.g., IP), **Transport** (end-to-end data transfer, distinguishing connection-oriented TCP from connectionless UDP), **Session** (maintaining connections, possibly multiple per application), **Presentation** (formatting data, translation, encryption), and **Application** (what the user interacts with, e.g., a web browser).\n\nEach layer provides a **service** to the layer above and uses the services of the layer below, with a defined interface between them. This layering lets developers build products without worrying about how lower layers are implemented. For example, a web developer writes an application that uses HTTP (Application layer) without needing to know whether the underlying link is Ethernet or Wi-Fi.\n\nWhen data moves down the stack, each layer adds its own header (encapsulation); when it moves up, each layer removes the corresponding header (decapsulation). This modularity is the main reason the OSI model is taught: it gives a common vocabulary for discussing where a problem lies. If a user can't load a web page, you can ask: is the cable plugged in (Physical)? Is the IP address correct (Network)? Is the port open (Transport)?\n\nA concrete African example: a student in Lagos using a mobile phone to browse a university portal. The Physical layer is the radio link to the cell tower, Data-Link handles the wireless frame, Network routes packets via IP, Transport uses TCP for reliable web delivery, and the Application is the browser. If the page fails, the layered model helps isolate the fault.",
+   "workedExample": "A network engineer is troubleshooting why a user cannot reach a website. She suspects the problem is at the Transport layer. Explain how the OSI model helps her confirm this, and give one check she could perform.\n\nStep 1: The OSI model separates concerns, so she can test each layer independently. Step 2: She first verifies lower layers (Physical cable/Wi-Fi, Data-Link, Network IP address and ping). If those work, the fault is likely above Network. Step 3: At the Transport layer, she checks whether the correct port is open and whether TCP or UDP is being used. For example, she can use a tool to test TCP port 80 or 443 on the server. Step 4: If the port is blocked but lower layers are fine, the problem is at Transport (or a firewall). Answer: the layered model narrows the fault to Transport by eliminating lower layers, and a port test confirms it.",
+   "keyTerms": [
+    {
+     "term": "OSI model",
+     "definition": "A seven-layer conceptual framework for network communication, from Physical to Application."
+    },
+    {
+     "term": "Encapsulation",
+     "definition": "The process of adding a protocol header at each layer as data moves down the stack."
+    },
+    {
+     "term": "Decapsulation",
+     "definition": "The process of removing a protocol header at each layer as data moves up the stack."
+    },
+    {
+     "term": "Layer interface",
+     "definition": "The defined boundary through which one layer offers services to the layer above."
+    }
+   ]
   },
   {
-   "title": "TCP/IP Protocol Suite: The Working Model of the Internet",
-   "notes": "The **TCP/IP model** is the practical model the Internet actually uses. It has four layers: **Application**, **Transport**, **Internet**, and **Network Access** (also called Link). It maps roughly onto OSI: TCP/IP Application covers OSI layers 5-7, Transport matches Transport, Internet matches Network, and Network Access matches Data Link plus Physical.\n\nCore protocols:\n- **IP (Internet Protocol)**: connectionless, best-effort delivery of **packets** using IP addresses. It does not guarantee delivery or order.\n- **TCP (Transmission Control Protocol)**: connection-oriented, reliable, ordered byte stream. It uses sequence numbers, acknowledgements, and retransmission, plus **flow control** and **congestion control**.\n- **UDP (User Datagram Protocol)**: connectionless, no guarantees, low overhead; used for DNS queries, streaming, and voice.\n- **Application protocols**: HTTP/HTTPS, DNS, SMTP, FTP, DHCP.\n\n**Ports** identify which application should receive data; for example, HTTP uses port 80 and HTTPS uses 443.\n\nExample: When a student in Nairobi loads a website, DNS (application) resolves the name to an IP address, TCP opens a connection to port 443, IP routes packets across networks, and the link layer carries them over Wi-Fi. TCP retransmits anything lost, so the page arrives complete."
+   "title": "The TCP/IP Reference Model and Internet Structure",
+   "explanation": "The **TCP/IP reference model** is the practical model on which the Internet is built. It has four layers: **Network Access (Link)**, **Internet**, **Transport**, and **Application**. The Internet layer corresponds roughly to OSI's Network layer, and the Application layer combines OSI's Session, Presentation, and Application layers. TCP/IP is simpler than OSI and was implemented before OSI was formalized, which is why it dominates real networks.\n\nThe **Internet structure** is a hierarchy of networks. At the edge are end systems (computers, phones) connected to **access networks** (home Wi-Fi, mobile cellular, university LANs). These connect to **Internet Service Providers (ISPs)**, which interconnect through regional and global backbone networks. Data is carried in **packets** that are routed independently. Key structural ideas: the Internet is a **network of networks**, it is **decentralized** (no single owner), and it uses **IP addresses** to identify interfaces globally.\n\nIn Africa, Internet structure is visible in the way mobile network operators provide access, national fibre backbones link cities, and submarine cables land at coastal points to connect the continent to global backbones. A student in Nairobi accessing a website hosted in Europe traverses a local access network, a national ISP, an international gateway, and a submarine cable.\n\nThe TCP/IP model matters because it defines the protocols (IP, TCP, UDP, HTTP, DNS) that actually run the Internet. Understanding its layers helps you see where protocols fit: IP at Internet layer, TCP/UDP at Transport, HTTP/DNS at Application.",
+   "workedExample": "A packet travels from a laptop in Accra to a server in London. Identify the layers of the TCP/IP model involved at the laptop and explain what each does.\n\nStep 1: Application layer: the browser creates an HTTP request. Step 2: Transport layer: TCP breaks the request into segments and adds port numbers. Step 3: Internet layer: IP adds source and destination IP addresses, creating datagrams. Step 4: Network Access layer: the datagram is framed for the local link (e.g., Wi-Fi or Ethernet) and transmitted. Answer: the four TCP/IP layers each add their own control information, and the reverse process happens at the server.",
+   "keyTerms": [
+    {
+     "term": "TCP/IP model",
+     "definition": "A four-layer practical model (Network Access, Internet, Transport, Application) used by the Internet."
+    },
+    {
+     "term": "ISP",
+     "definition": "Internet Service Provider, a company that provides access to the Internet."
+    },
+    {
+     "term": "Packet",
+     "definition": "A small unit of data transmitted independently over a network."
+    },
+    {
+     "term": "Backbone",
+     "definition": "A high-capacity core network that interconnects smaller networks and ISPs."
+    }
+   ]
   },
   {
-   "title": "Communication Protocols: Rules, Reliability, and Error Control",
-   "notes": "A **communication protocol** is an agreed set of rules for how two systems exchange data: message format, timing, and what to do when something goes wrong. Without shared protocols, devices cannot interpret each other's signals.\n\nKey ideas at this level:\n- **Syntax, semantics, timing**: structure of messages, meaning of fields, and when to send.\n- **Connection-oriented vs connectionless**: TCP sets up a connection with a **three-way handshake** (SYN, SYN-ACK, ACK) and tears it down; UDP just sends.\n- **Error detection**: checksums in IP, TCP, and UDP headers; CRC in link-layer frames. These detect corruption but do not by themselves correct it.\n- **Reliability mechanisms**: acknowledgements, timeouts, and retransmission in TCP; sliding window for flow control.\n- **Congestion control**: TCP slows sending when it detects loss, using algorithms such as slow start and congestion avoidance.\n\nExample: A fintech app in Accra sending a payment confirmation must not lose or duplicate the message, so it uses TCP. A live football stream prefers UDP because a late packet is useless and retransmission would only add delay. Choosing the protocol means matching the rules to the application's needs."
+   "title": "TCP: Connection-Oriented Transport",
+   "explanation": "**TCP (Transmission Control Protocol)** is a **connection-oriented**, reliable Transport-layer protocol. Before data is sent, a connection is established (the three-way handshake), and TCP provides sequencing, acknowledgements, and retransmission so that data arrives in order and without loss. TCP also uses **flow control** (a window) to avoid overwhelming the receiver.\n\nSenders are not required to transmit data as soon as it arrives from the application, and receivers need not acknowledge immediately. This freedom can be exploited to improve performance. For example, if TCP knows it has a 4-KB window available and only 2 KB of data has arrived, it may buffer the data until another 2 KB arrives and then send a 4-KB segment. This reduces overhead.\n\nA classic inefficiency: a telnet connection to an interactive editor. Each keystroke can generate a 21-byte TCP segment (41-byte IP datagram), a 40-byte acknowledgment, a 40-byte window update, and a 41-byte echo, totaling 162 bytes and four segments per character. To reduce this, many TCP implementations **delay acknowledgments and window updates for 500 msec** to piggyback them on data. **Nagle's algorithm** further improves efficiency: when data arrives one byte at a time, send the first byte and buffer the rest until the outstanding byte is acknowledged, then send all buffered bytes in one segment. Nagle's algorithm is widely used but can be disabled for applications like X Windows mouse movements, where gathering data into bursts makes the cursor move erratically.\n\nAnother performance problem is the **silly window syndrome**, which occurs when data is passed to the sender in large blocks but the receiver reads one byte at a time, causing small, inefficient segments. TCP is used for web browsing, email, file transfer, and any application needing reliable delivery.",
+   "workedExample": "A user types 10 characters on a telnet session to a remote editor. Without optimization, each character causes 162 bytes and 4 segments. With delayed acknowledgments (500 ms), how many bytes and segments are saved per character, and what is the total for 10 characters?\n\nStep 1: Without optimization: 10 × 162 = 1620 bytes and 10 × 4 = 40 segments. Step 2: With delayed acknowledgments, the acknowledgment and window update are combined with the echo, so only one 41-byte packet is sent back per character instead of three (ack, window update, echo). Step 3: The saving is 162 − 41 = 121 bytes and 4 − 1 = 3 segments per character. Step 4: For 10 characters: saving = 1210 bytes and 30 segments. Answer: about 1210 bytes and 30 segments are saved.",
+   "keyTerms": [
+    {
+     "term": "TCP",
+     "definition": "A connection-oriented, reliable Transport-layer protocol with sequencing and acknowledgements."
+    },
+    {
+     "term": "Nagle's algorithm",
+     "definition": "A TCP optimization that buffers small sends until the previous byte is acknowledged."
+    },
+    {
+     "term": "Silly window syndrome",
+     "definition": "An inefficiency where small segments are sent because the receiver reads data slowly."
+    },
+    {
+     "term": "Flow control",
+     "definition": "A mechanism using a window to prevent a fast sender from overwhelming a slow receiver."
+    }
+   ]
   },
   {
-   "title": "Internet Structure: Networks of Networks",
-   "notes": "The Internet is not one network but a **network of networks** that agree to use IP to exchange traffic. Its structure has several levels.\n\n- **End systems (hosts)**: computers, phones, and servers at the edge.\n- **Access networks**: the link from a home, school, or office to the first provider, e.g. fibre, DSL, cable, mobile (3G/4G/5G), or Wi-Fi.\n- **ISPs (Internet Service Providers)**: local and regional providers that connect customers. In Nigeria, for example, mobile and fibre providers connect subscribers to the wider Internet.\n- **Backbone and Tier-1 ISPs**: large carriers with global long-haul links.\n- **IXPs (Internet Exchange Points)**: facilities where networks peer and exchange traffic directly, reducing cost and latency. African IXPs, such as those in Lagos and Nairobi, keep regional traffic local instead of routing it through Europe.\n- **Content delivery networks (CDNs)** and data centres: place copies of content near users.\n\n**Routing** between these networks uses BGP (Border Gateway Protocol) to exchange reachability information, while IP addresses and DNS names identify and locate hosts. **Packets** travel hop by hop through routers, and no single entity controls the whole path. This design is scalable and resilient: if one path fails, routing can choose another."
-  },
-  {
-   "title": "Network Reference Models: Comparing OSI and TCP/IP",
-   "notes": "A **network reference model** is a layered blueprint that divides networking into manageable parts so designers, vendors, and engineers can work with a common structure. The two most important are OSI and TCP/IP.\n\nComparison:\n- **Layers**: OSI has seven; TCP/IP has four. OSI separates presentation and session, while TCP/IP folds those functions into the application layer.\n- **Origin and use**: OSI is a theoretical/reference model developed by ISO; TCP/IP is the model implemented by the Internet and by real protocol stacks.\n- **Protocol independence**: OSI was designed as a general framework; TCP/IP is tied to its specific protocols (IP, TCP, UDP).\n\nWhy layering matters:\n- **Modularity**: a change at one layer (e.g. Wi-Fi replacing Ethernet) does not require rewriting applications.\n- **Interoperability**: devices from different vendors can connect because they follow the same layer rules.\n- **Troubleshooting**: engineers can isolate a fault to a layer, e.g. a cable problem (physical) versus a wrong IP address (network).\n\nExample: A technician in Kano diagnosing a failed connection can check the physical link, then the IP configuration, then DNS, moving up the layers. This layered thinking, shared by both models, is the practical value of reference models even though the Internet runs on TCP/IP."
+   "title": "Communication Protocols and the Internet Protocol Suite",
+   "explanation": "A **communication protocol** is a set of rules that governs how data is exchanged between devices: it defines message formats, timing, and the actions taken on receipt. Protocols are layered, so each layer has its own protocols. The **Internet Protocol Suite** (often called TCP/IP) is the collection of protocols used on the Internet, including IP, TCP, UDP, HTTP, DNS, ARP, DHCP, and ICMP.\n\nAt the **Application layer**, protocols include HTTP (web), SMTP (email), FTP (file transfer), and DNS (name resolution). At the **Transport layer**, TCP and UDP provide different service models. At the **Internet layer**, IP delivers datagrams, while ICMP reports errors and ARP resolves addresses. At the **Network Access layer**, Ethernet and Wi-Fi define how frames are sent over physical media.\n\nProtocols work together through **encapsulation**: an HTTP message is carried in a TCP segment, which is carried in an IP datagram, which is carried in an Ethernet frame. Each protocol adds its own header, and the receiver's corresponding layer removes it. This modular design means a new application protocol can be developed without changing the lower layers.\n\nA practical example from Africa: when a student in Kano uses a mobile banking app, the app uses HTTPS (Application), TCP (Transport), IP (Internet), and the mobile network's link layer. DNS (often UDP) resolves the bank's domain name, and ARP may be used on the local network. If a packet is lost, TCP retransmits it; if a router cannot deliver a datagram, ICMP may report the error. Understanding the protocol stack helps diagnose whether a failure is due to name resolution, connectivity, or the application itself.",
+   "workedExample": "Explain how HTTP, TCP, IP, and Ethernet work together when a browser requests a web page.\n\nStep 1: The browser creates an HTTP request (Application layer). Step 2: TCP adds a header with port numbers and sequence information (Transport layer). Step 3: IP adds source and destination IP addresses (Internet layer). Step 4: Ethernet adds MAC addresses and a frame check sequence (Network Access layer). Step 5: The frame is transmitted; at the server, each layer removes its header in reverse order. Answer: each protocol performs its own function, and encapsulation allows them to cooperate.",
+   "keyTerms": [
+    {
+     "term": "Protocol",
+     "definition": "A set of rules governing data exchange between devices."
+    },
+    {
+     "term": "Internet Protocol Suite",
+     "definition": "The family of protocols used on the Internet, including IP, TCP, UDP, and application protocols."
+    },
+    {
+     "term": "HTTP",
+     "definition": "The Application-layer protocol used for web browsing."
+    },
+    {
+     "term": "DNS",
+     "definition": "The protocol that resolves domain names to IP addresses, often using UDP."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which OSI layer is responsible for logical addressing and routing between networks?",
+   "q": "Which OSI layer is responsible for logical addressing and routing?",
    "options": [
-    "Data link layer",
-    "Network layer",
-    "Session layer",
-    "Transport layer"
+    "Data-Link",
+    "Network",
+    "Session",
+    "Transport"
    ],
    "answer": 1,
-   "why": "The network layer handles logical addressing (IP) and routing packets between networks; the transport layer handles end-to-end delivery, and the data link layer handles frames on a single link."
+   "why": "The Network layer handles logical addressing (IP addresses) and routing of datagrams."
   },
   {
    "q": "What is the main difference between TCP and UDP?",
    "options": [
-    "TCP is connectionless and unreliable, while UDP is connection-oriented and reliable",
-    "UDP uses IP addresses while TCP does not",
-    "TCP operates at the application layer while UDP operates at the network layer",
-    "TCP provides reliable, ordered delivery with acknowledgements, while UDP is connectionless with no delivery guarantees"
+    "TCP is connectionless; UDP is connection-oriented",
+    "UDP uses ports; TCP does not",
+    "TCP operates at the Network layer; UDP at the Transport layer",
+    "TCP is reliable and connection-oriented; UDP is unreliable and connectionless"
    ],
    "answer": 3,
-   "why": "TCP sets up a connection and uses sequence numbers, acknowledgements, and retransmission for reliable ordered delivery, whereas UDP sends datagrams without guarantees. Both use IP addresses and both are transport-layer protocols."
+   "why": "TCP establishes a connection and provides reliability, while UDP sends datagrams without a connection or delivery guarantee."
   },
   {
-   "q": "During encapsulation, what happens as data moves down the OSI stack?",
+   "q": "Which port range is reserved for well-known ports?",
    "options": [
-    "Each layer adds its own header, forming a protocol data unit",
-    "The physical layer encrypts the data",
-    "The data is converted to plain text",
-    "Headers are removed at each layer"
+    "1024–49151",
+    "0–65535",
+    "49152–65535",
+    "0–1023"
+   ],
+   "answer": 3,
+   "why": "Well-known ports are 0–1023; registered ports are 1023–49151 and dynamic ports are 49152–65535."
+  },
+  {
+   "q": "Nagle's algorithm is designed to:",
+   "options": [
+    "Increase the number of small packets sent",
+    "Encrypt TCP segments",
+    "Reduce bandwidth waste by buffering small sends until acknowledged",
+    "Replace TCP with UDP"
+   ],
+   "answer": 2,
+   "why": "Nagle's algorithm buffers small amounts of data and sends them together after the outstanding byte is acknowledged, reducing overhead."
+  },
+  {
+   "q": "Which protocol is used to map an IP address to a MAC address?",
+   "options": [
+    "DNS",
+    "DHCP",
+    "ICMP",
+    "ARP"
+   ],
+   "answer": 3,
+   "why": "ARP (Address Resolution Protocol) resolves IP addresses to link-layer MAC addresses."
+  },
+  {
+   "q": "A DNS query is typically sent using which transport protocol and port?",
+   "options": [
+    "UDP port 53",
+    "TCP port 25",
+    "UDP port 67",
+    "TCP port 80"
    ],
    "answer": 0,
-   "why": "Encapsulation means each lower layer adds its own control information (header, sometimes trailer) around the data. Header removal happens at the receiver as data moves up the stack."
+   "why": "DNS queries commonly use UDP on well-known port 53."
   },
   {
-   "q": "A live video stream prefers UDP mainly because:",
+   "q": "What does the TCP/IP model's Internet layer correspond to in the OSI model?",
    "options": [
-    "UDP guarantees that every packet arrives in order",
-    "UDP encrypts packets automatically",
-    "UDP retransmits lost packets faster than TCP",
-    "UDP has lower overhead and avoids retransmission delays that would be useless for real-time media"
+    "Transport layer",
+    "Application layer",
+    "Network layer",
+    "Data-Link layer"
    ],
-   "answer": 3,
-   "why": "Real-time media tolerates minor loss but not delay, so UDP's low overhead and lack of retransmission suit it. UDP does not guarantee delivery or ordering, and it does not encrypt automatically."
+   "answer": 2,
+   "why": "The Internet layer of TCP/IP corresponds to the Network layer of OSI, handling IP addressing and routing."
   },
   {
-   "q": "What is the role of an Internet Exchange Point (IXP)?",
+   "q": "Silly window syndrome occurs when:",
    "options": [
-    "It converts domain names into IP addresses",
-    "It lets networks peer and exchange traffic directly, reducing cost and latency",
-    "It assigns IP addresses to end users",
-    "It stores copies of popular websites for CDNs"
+    "The sender sends large blocks but the receiver reads one byte at a time",
+    "The receiver sends too many acknowledgements",
+    "TCP is replaced by UDP",
+    "The network drops all packets"
    ],
-   "answer": 1,
-   "why": "An IXP is a facility where multiple networks interconnect and exchange traffic directly. Address assignment is done by DHCP or registries, and name resolution is done by DNS."
-  },
-  {
-   "q": "Which statement correctly compares the OSI and TCP/IP models?",
-   "options": [
-    "OSI is the model implemented by the Internet, while TCP/IP is purely theoretical",
-    "OSI has seven layers and is a general reference model, while TCP/IP has four layers and is the model the Internet implements",
-    "Both models have exactly the same number of layers and identical names",
-    "OSI has four layers and TCP/IP has seven"
-   ],
-   "answer": 1,
-   "why": "OSI is a seven-layer reference framework, while TCP/IP is a four-layer model tied to the protocols the Internet actually runs. The other statements reverse the layer counts or misstate which model is implemented."
+   "answer": 0,
+   "why": "Silly window syndrome is an inefficiency caused by a mismatch between large sender blocks and slow, byte-by-byte receiver reads."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between encapsulation and decapsulation in the OSI model.",
+   "modelAnswer": "Encapsulation is the process of adding a protocol header at each layer as data moves down the stack from Application to Physical. Decapsulation is the reverse: each layer removes its corresponding header as data moves up the stack at the receiver. Together they allow layered protocols to cooperate without knowing the details of other layers.",
+   "why": "The marker looks for correct definitions of both terms, the direction of data flow (down for encapsulation, up for decapsulation), and the idea of headers being added/removed."
+  },
+  {
+   "q": "Describe how IP handles a datagram as it passes through routers, including checksum and TTL.",
+   "modelAnswer": "Each router recalculates the checksum; if it does not match, the datagram is dropped and an error message is sent back. The router also decrements the TTL; if TTL reaches 0, the datagram is dropped and an error is returned. The destination address is used at every stop to determine the next path.",
+   "why": "The marker expects mention of checksum verification, TTL decrement, dropping on failure, and error reporting."
+  },
+  {
+   "q": "Why is UDP preferred for DNS queries while TCP is preferred for web browsing?",
+   "modelAnswer": "DNS queries are small and benefit from UDP's low overhead and speed, since a lost query can simply be retried. Web browsing requires reliable, ordered delivery of larger data, which TCP provides through acknowledgements and retransmission. Thus UDP suits short request-response exchanges, while TCP suits sustained reliable transfers.",
+   "why": "The marker looks for the trade-off between speed/overhead and reliability, with correct examples of DNS (UDP) and web (TCP)."
+  }
+ ],
+ "examTips": [
+  "Memorise the seven OSI layers in order and one protocol or function for each; many questions test layer placement.",
+  "Be precise about TTL: a router decrements TTL before forwarding, and drops the datagram only if TTL reaches 0 after decrement (or arrives as 0).",
+  "Distinguish TCP and UDP clearly: connection-oriented vs connectionless, reliable vs unreliable, and typical applications for each.",
+  "Know the port ranges (0–1023 well-known, 1023–49151 registered, 49152–65535 dynamic) and common ports such as DNS 53.",
+  "When answering scenario questions, walk through the layers or steps in order (encapsulation, routing, decapsulation) to show structured reasoning."
+ ],
+ "readings": [
+  {
+   "title": "Communication Networks: OSI Reference Model",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks/OSI_Reference_Model",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Communication Networks: TCP and UDP Protocols",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks/TCP_and_UDP_Protocols",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Data Communication - N10-008 CompTIA Network+ : 1.1",
+   "url": "https://www.youtube.com/watch?v=jKjVTPpcZT0",
+   "kind": "video",
+   "by": "Professor Messer"
+  },
+  {
+   "title": "IPv4 Addresses and Subnetting - CompTIA Network+ N10-006 - 1.8",
+   "url": "https://www.youtube.com/watch?v=_bn0CF5zqvo",
+   "kind": "video",
+   "by": "Professor Messer"
+  },
+  {
+   "title": "Network Types:  LAN, WAN, PAN, CAN, MAN, SAN, WLAN",
+   "url": "https://www.youtube.com/watch?v=4_zSIXb7tLQ",
+   "kind": "video",
+   "by": "PowerCert Animated Videos"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Communication Networks (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

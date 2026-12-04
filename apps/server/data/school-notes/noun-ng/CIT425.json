@@ -2,99 +2,291 @@
  "code": "CIT425",
  "school": "noun-ng",
  "title": "Operation Research",
- "summary": "CIT425 introduces the scientific approach to decision-making, covering how to formulate, solve and interpret mathematical models of real-world problems in business, government and industry. It develops the standard toolkit of operations research: linear programming, transportation and assignment models, network analysis, decision theory and queuing. The course matters because these methods are used to allocate scarce resources efficiently, from distributing fuel and food across Nigerian states to scheduling staff and choosing between investment alternatives under uncertainty.",
- "keyTopics": [
+ "summary": "CIT425 Operations Research introduces the quantitative methods used to model, analyse and improve decisions in business, computing and engineering systems. It covers queueing and stochastic processes, simulation modelling and experiment design, allocation and inventory problems, replacement and reliability, dynamic programming and sequencing. These tools matter because they let analysts predict waiting times, plan stock levels, schedule jobs and choose between competing designs before committing real money or resources.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Introduction to Operations Research and Linear Programming Formulation",
-   "notes": "**Operations research (OR)** is the application of mathematical and analytical methods to help make better decisions. A study begins by building a **model**: a simplified mathematical representation of the real situation, usually with an **objective function** to maximise or minimise (profit, cost, time) and **constraints** that limit the choices (budget, labour hours, materials, demand).\n\nA **linear programming (LP)** model has an objective and constraints that are all linear in the **decision variables**, plus non-negativity restrictions.\n\nStandard steps: define the problem, identify decision variables, state the objective, write the constraints, solve, and check the solution against reality (**sensitivity analysis**).\n\nExample: a small bakery in Kano makes two products, bread and buns. Let x = loaves of bread and y = packs of buns. Profit is 50x + 30y naira, so maximise Z = 50x + 30y subject to flour: 2x + y <= 100 kg, labour: x + 2y <= 80 hours, and x, y >= 0. The feasible region is the set of all (x, y) satisfying every constraint; the optimal solution lies at a corner (**vertex**) of this region."
+   "title": "Queueing Theory and Stochastic Processes",
+   "explanation": "A **queueing system** is any system where customers (people, calls, data packets, trucks) arrive for service and may have to wait. The key components are the **arrival process**, the **service mechanism** (number of servers and service-time distribution) and the **queue discipline** (for example first-come-first-served). The standard shorthand is **Kendall's notation** A/B/c: A describes arrivals, B describes service times, and c is the number of servers. So M/M/1 means Poisson arrivals (M for Markovian), exponential service times and one server.\n\nA **stochastic process** is a family of random variables indexed by time; a queue is one example. The most important stochastic process in this course is the **Poisson process**, used to model arrivals. Its defining property is that the number of arrivals in any interval of length t has a Poisson distribution with mean lambda*t, and inter-arrival times are exponential with mean 1/lambda. The **exponential distribution** has the memoryless property, which makes the mathematics tractable.\n\nFor the M/M/1 queue, with arrival rate lambda and service rate mu (and traffic intensity rho = lambda/mu, which must be less than 1 for stability), the standard results are: average number in system L = rho/(1 - rho); average time in system W = 1/(mu - lambda); average number waiting Lq = rho^2/(1 - rho); average waiting time Wq = rho/(mu - lambda). The **utilisation factor** rho tells you how busy the server is. When rho approaches 1, waiting times explode nonlinearly, which is why systems are designed with spare capacity.\n\nA concrete Nigerian example: a bank branch in Lagos with customers arriving at 20 per hour and a single teller serving 25 per hour has rho = 0.8, so the average queue length is 0.64/0.2 = 3.2 customers and the average wait is 0.8/(25 - 20) = 0.16 hours, about 10 minutes. Adding a second teller (M/M/2) would cut waiting dramatically. Queueing theory is used to size call centres, hospital wards, toll plazas and computer networks.\n\nKey formulas to memorise: rho = lambda/mu; L = lambda*W (Little's Law); Lq = lambda*Wq. Little's Law holds for almost any stable queueing system and is a favourite exam question.",
+   "workedExample": "**Problem:** Customers arrive at a First Bank counter in Ibadan according to a Poisson process at 12 per hour. One cashier serves them with exponential service times averaging 4 minutes. Find the traffic intensity, the average number in the system and the average time a customer spends in the system.\n\n**Solution:** lambda = 12 per hour. Mean service time = 4 minutes = 1/15 hour, so mu = 15 per hour. Step 1: rho = lambda/mu = 12/15 = 0.8. Step 2: L = rho/(1 - rho) = 0.8/0.2 = 4 customers. Step 3: W = 1/(mu - lambda) = 1/(15 - 12) = 1/3 hour = 20 minutes. Check with Little's Law: L = lambda*W = 12 x (1/3) = 4, which agrees.\n\n**Answer:** rho = 0.8, average 4 customers in the system, average time in system 20 minutes.",
+   "keyTerms": [
+    {
+     "term": "Traffic intensity (rho)",
+     "definition": "The ratio of arrival rate to service rate, lambda/mu, measuring how heavily a server is utilised."
+    },
+    {
+     "term": "Poisson process",
+     "definition": "A stochastic process in which the number of events in any time interval has a Poisson distribution and inter-event times are exponential."
+    },
+    {
+     "term": "Kendall's notation",
+     "definition": "A/B/c shorthand describing a queue by arrival distribution, service distribution and number of servers."
+    },
+    {
+     "term": "Little's Law",
+     "definition": "The result that the average number in a stable system equals the arrival rate multiplied by the average time spent in the system."
+    },
+    {
+     "term": "Memoryless property",
+     "definition": "The property of the exponential distribution that the remaining time until an event does not depend on how long one has already waited."
+    }
+   ]
   },
   {
-   "title": "Solving Linear Programs: Graphical and Simplex Methods",
-   "notes": "A two-variable LP is solved **graphically**: plot each constraint as a line, shade the **feasible region**, then evaluate the objective at each **corner point**. The **corner-point theorem** says an optimal solution, if one exists, occurs at a vertex.\n\nLarger problems use the **simplex method**, an algebraic iterative procedure. Convert constraints to equations with **slack variables**, set up the initial **simplex tableau**, then repeatedly bring the variable with the most negative objective-row coefficient into the basis (**entering variable**) and remove the row with the smallest non-negative ratio (**leaving variable**, chosen by the **minimum ratio test**). Stop when no negative objective coefficients remain; the solution is then optimal.\n\nSpecial cases: **infeasibility** (no point satisfies all constraints), **unboundedness** (objective can improve forever), **degeneracy** (tie in the ratio test) and **multiple optima** (a whole edge is optimal).\n\nExample: maximise Z = 3x + 2y subject to x + y <= 4 and x + 3y <= 6, x, y >= 0. Corner points are (0,0), (4,0), (3,1) and (0,2); Z is 0, 12, 11 and 4, so the optimum is x = 4, y = 0 with Z = 12."
+   "title": "Simulation: Definitions, Uses and Discrete Models",
+   "explanation": "**Simulation** is the technique of building a model of a real system and running it through time, usually on a computer, to observe how it behaves under different conditions. It is used when the system is too complex for analytical formulas (like the queueing equations), when randomness is important, or when experimenting on the real system would be costly, dangerous or impossible. Typical uses include designing a factory layout, testing a hospital emergency plan, sizing a call centre, evaluating a bank's teller policy, or studying traffic on a Lagos expressway.\n\nA **discrete-event simulation** models a system in which the state changes only at a countable set of instants called **events** (an arrival, a service completion, a machine breakdown). Between events nothing changes, so the simulation clock jumps from event to event rather than ticking in fixed steps. The core components are: the **system state** (for example number of customers in the queue), the **event list** (a time-ordered list of future events), the **clock**, and **random number generators** that produce the random inputs (arrival times, service times).\n\nThe standard procedure is: Step 1: define the problem and objectives. Step 2: build a conceptual model, listing entities, attributes, events and rules. Step 3: collect and fit input distributions to data. Step 4: write or configure the simulation program. Step 5: verify (does the program do what was intended?) and validate (does the model match reality?). Step 6: run experiments and analyse output. Step 7: document and present recommendations.\n\n**Random numbers** are the engine of simulation. Pseudo-random numbers are generated by deterministic algorithms (such as the linear congruential method) and are uniform on (0,1); they are then transformed into exponential, normal or other variates using techniques such as the inverse-transform method. A common error is to trust a single run: because output is random, results must be averaged over many replications and reported with confidence intervals.\n\nA Nigerian example: a sachet-water factory in Aba wants to know whether one extra packing machine would reduce idle time. A discrete-event model with random machine breakdowns and random demand can answer this without buying the machine first.",
+   "workedExample": "**Problem:** A small cybercafe has one server. Customers arrive every 5 minutes on average (exponential) and are served in 4 minutes on average (exponential). Using the inverse-transform method with the random number u = 0.4, generate the first inter-arrival time.\n\n**Solution:** For an exponential distribution with mean 1/lambda, the inverse-transform formula is x = -(1/lambda) * ln(u). Here the mean inter-arrival time is 5 minutes, so 1/lambda = 5. Step 1: x = -5 * ln(0.4). Step 2: ln(0.4) is approximately -0.916, so x = -5 * (-0.916) = 4.58 minutes.\n\n**Answer:** The first inter-arrival time is about 4.58 minutes. Repeating with the next random number generates the next arrival, and so on, building the event sequence of the simulation.",
+   "keyTerms": [
+    {
+     "term": "Discrete-event simulation",
+     "definition": "A simulation in which the system state changes only at discrete points in time called events."
+    },
+    {
+     "term": "Event list",
+     "definition": "A time-ordered schedule of future events that drives a discrete-event simulation."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking that a simulation program has been built correctly according to its conceptual model."
+    },
+    {
+     "term": "Validation",
+     "definition": "Checking that a simulation model adequately represents the real system it is meant to study."
+    },
+    {
+     "term": "Pseudo-random number",
+     "definition": "A number produced by a deterministic algorithm that behaves statistically like a uniform random variable on (0,1)."
+    }
+   ]
   },
   {
-   "title": "Transportation and Assignment Models",
-   "notes": "The **transportation model** moves a homogeneous good from several **sources** (factories, warehouses) with given supplies to several **destinations** (markets) with given demands, minimising total cost. If total supply equals total demand the problem is **balanced**; otherwise a **dummy** source or destination with zero cost absorbs the difference.\n\nAn initial **basic feasible solution** is found by the **North-West Corner rule**, the **least-cost method** or **Vogel's Approximation Method (VAM)**, which usually gives the best start. Optimality is then tested with the **stepping-stone method** or the **MODI (u-v) method**, which computes opportunity costs for unused routes; a negative opportunity cost means cost can still be reduced.\n\nExample: two depots in Lagos and Ibadan supply three stores. A table of unit transport costs, supplies and demands is set up, an initial allocation made by least cost, and unused cells tested until no improvement is possible.\n\nThe **assignment model** is a special case where each job goes to exactly one worker at minimum total cost; the **Hungarian method** solves it by subtracting row minima, then column minima, and covering zeros with the fewest lines."
+   "title": "Design of Simulation Experiments and Simulation Languages",
+   "explanation": "Once a simulation model works, you must decide how to use it. **Design of experiments** is the discipline of planning runs so that the effects of different factors can be estimated efficiently and with known precision. Key ideas are **factors** (inputs you vary, such as number of servers or reorder level), **levels** (the values each factor takes), **replications** (independent runs with different random seeds) and **response variables** (outputs such as average waiting time or total cost).\n\nBecause simulation output is random, a single run is not evidence. **Warm-up (transient) period** must be discarded so that results reflect steady state, and each replication should use a different random-number stream. The number of replications needed depends on the variance of the output and the precision required; a confidence interval of the form mean plus or minus t times standard error is used to report results. **Common random numbers** (using the same random streams across alternatives) reduce variance when comparing designs. **Sensitivity analysis** checks how output responds to changes in assumptions.\n\nA **simulation language** is software built specifically for simulation, offering automatic event scheduling, random-variate generation, statistics collection and animation. Examples include GPSS, SIMSCRIPT, SLAM and Arena; general-purpose languages such as Python, C++ and MATLAB are also used with simulation libraries. The advantages of dedicated languages are faster model building, fewer programming errors and built-in output analysis; the disadvantages are cost and limited flexibility.\n\nApplications in Nigeria and Africa are widespread: simulating port operations at Apapa, patient flow in teaching hospitals, mobile-money transaction networks, agricultural supply chains and power-grid load. The professional skill is not just building the model but designing the experiment so the results are credible and useful to a decision-maker.\n\nExam questions often ask you to distinguish verification from validation, explain why replications are needed, or outline the steps in a simulation study.",
+   "workedExample": "**Problem:** A simulation of a hospital outpatient clinic gives average waiting times from 10 independent replications: 22, 25, 19, 24, 21, 23, 20, 26, 22, 23 minutes. Construct an approximate 95% confidence interval for the true mean waiting time.\n\n**Solution:** Step 1: mean = (22+25+19+24+21+23+20+26+22+23)/10 = 225/10 = 22.5 minutes. Step 2: deviations from mean: -0.5, 2.5, -3.5, 1.5, -1.5, 0.5, -2.5, 3.5, -0.5, 0.5; squares: 0.25, 6.25, 12.25, 2.25, 2.25, 0.25, 6.25, 12.25, 0.25, 0.25; sum = 42.5. Step 3: sample variance = 42.5/9 = 4.72, standard deviation = 2.17. Step 4: standard error = 2.17/sqrt(10) = 0.69. Step 5: with 9 degrees of freedom, t is about 2.26, so margin = 2.26 x 0.69 = 1.56.\n\n**Answer:** The 95% confidence interval is approximately 22.5 plus or minus 1.6 minutes, i.e. about 20.9 to 24.1 minutes.",
+   "keyTerms": [
+    {
+     "term": "Replication",
+     "definition": "An independent run of a simulation using a different random-number stream, used to estimate variability."
+    },
+    {
+     "term": "Warm-up period",
+     "definition": "The initial part of a simulation run that is discarded so that results reflect steady-state behaviour."
+    },
+    {
+     "term": "Common random numbers",
+     "definition": "Using identical random streams for different system designs to reduce variance in comparisons."
+    },
+    {
+     "term": "Confidence interval",
+     "definition": "A range of values, computed from sample output, that is likely to contain the true performance measure."
+    },
+    {
+     "term": "Simulation language",
+     "definition": "Software designed specifically for building and running simulation models, with built-in event scheduling and statistics."
+    }
+   ]
   },
   {
-   "title": "Network Analysis: CPM and PERT",
-   "notes": "A **project network** represents activities as arrows (**activity-on-arrow**) or nodes (**activity-on-node**), showing which tasks must finish before others begin. **CPM (Critical Path Method)** uses deterministic activity times; **PERT (Programme Evaluation and Review Technique)** uses three estimates — **optimistic (a)**, **most likely (m)** and **pessimistic (b)** — with expected time te = (a + 4m + b)/6 and variance ((b - a)/6)^2.\n\nFor each activity compute **earliest start (ES)**, **earliest finish (EF = ES + duration)**, **latest finish (LF)** and **latest start (LS = LF - duration)** by forward and backward passes. **Slack (float)** = LS - ES; activities with zero slack form the **critical path**, the longest path through the network, which fixes the project duration. Delaying a critical activity delays the whole project.\n\nExample: a road rehabilitation project has activities for survey, grading, paving and lighting with given durations and dependencies. The forward pass gives the project completion time; the backward pass identifies the chain of zero-slack activities that must be monitored most closely. PERT also allows the probability of finishing by a target date using the normal distribution."
+   "title": "Allocation and Inventory Problems",
+   "explanation": "**Allocation problems** are about distributing limited resources among competing activities to maximise profit or minimise cost. The classic case is the **linear programming** allocation model: maximise or minimise a linear objective subject to linear constraints. The **transportation problem** allocates goods from sources (factories, warehouses) to destinations (markets, customers) at minimum cost, and the **assignment problem** assigns jobs to machines or people one-to-one. Solution methods include the simplex method, the transportation simplex (stepping-stone or MODI method) and the Hungarian method for assignment.\n\n**Inventory problems** concern how much stock to hold and when to reorder. Holding too much ties up capital and risks obsolescence; holding too little causes stockouts and lost sales. The **Economic Order Quantity (EOQ)** model balances ordering cost and holding cost. With annual demand D, ordering cost Co per order and holding cost Ch per unit per year, EOQ = sqrt(2*D*Co/Ch). The **reorder point** is demand during lead time plus safety stock. **Safety stock** protects against demand and lead-time variability. The **ABC analysis** classifies items by value so that management effort goes to the few high-value items.\n\nA Nigerian example: a distributor of cement in Kano faces annual demand of 12,000 bags, an ordering cost of 500 naira per order and a holding cost of 20 naira per bag per year. EOQ = sqrt(2 x 12000 x 500 / 20) = sqrt(600,000) = 775 bags per order. The number of orders per year is D/EOQ = 12000/775, about 15.5. If lead time is two weeks, the reorder point is demand during lead time plus safety stock.\n\nExam questions typically ask you to compute EOQ, interpret the result, or set up a transportation tableau. Always state the assumptions: constant demand, known costs, no shortages in the basic EOQ model.",
+   "workedExample": "**Problem:** A Lagos pharmacy sells 8,000 boxes of a drug per year. Each order costs 1,000 naira to place and holding cost is 40 naira per box per year. Find the EOQ, the number of orders per year and the total relevant annual cost.\n\n**Solution:** Step 1: EOQ = sqrt(2*D*Co/Ch) = sqrt(2 x 8000 x 1000 / 40) = sqrt(400,000) = 632.5, so about 633 boxes. Step 2: orders per year = D/EOQ = 8000/633 = 12.6 orders. Step 3: ordering cost = 12.6 x 1000 = 12,600 naira; holding cost = (633/2) x 40 = 12,660 naira; total = about 25,260 naira.\n\n**Answer:** Order about 633 boxes at a time, roughly 13 times a year, at a total relevant cost of about 25,260 naira per year.",
+   "keyTerms": [
+    {
+     "term": "Linear programming",
+     "definition": "An optimisation method that maximises or minimises a linear objective subject to linear constraints."
+    },
+    {
+     "term": "Transportation problem",
+     "definition": "An allocation problem of shipping goods from several sources to several destinations at minimum total cost."
+    },
+    {
+     "term": "Economic Order Quantity (EOQ)",
+     "definition": "The order size that minimises the sum of ordering cost and holding cost."
+    },
+    {
+     "term": "Reorder point",
+     "definition": "The stock level at which a new order should be placed, usually demand during lead time plus safety stock."
+    },
+    {
+     "term": "Safety stock",
+     "definition": "Extra inventory held to protect against variability in demand or lead time."
+    }
+   ]
   },
   {
-   "title": "Decision Theory and Queuing Theory",
-   "notes": "**Decision theory** structures choices under **certainty**, **risk** (probabilities known) and **uncertainty** (probabilities unknown). A **payoff table** lists outcomes for each alternative under each state of nature. Criteria include **maximin** (best of the worst outcomes, pessimistic), **maximax** (best of the best, optimistic), **minimax regret** (minimise the largest opportunity loss) and, under risk, **expected monetary value (EMV)** = sum of (payoff x probability). **Expected value of perfect information (EVPI)** = EV with perfect information - best EMV.\n\nExample: a trader deciding how much stock to buy for a festive season uses EMV across low, medium and high demand scenarios to choose the order size with the highest average profit.\n\n**Queuing theory** models waiting lines: arrivals, a service facility and a queue discipline (usually first-come, first-served). The **M/M/1** model assumes Poisson arrivals at rate lambda, exponential service at rate mu, one server, and utilisation rho = lambda/mu < 1. Then average number in system L = lambda/(mu - lambda), average time in system W = 1/(mu - lambda), and average queue length Lq = lambda^2/(mu(mu - lambda)). Queuing models guide staffing at banks, clinics and toll gates."
+   "title": "Replacement, Maintenance and Reliability Problems",
+   "explanation": "**Replacement analysis** decides when to replace an asset such as a machine, vehicle or component. Two classic cases are: (1) replacing an item that **deteriorates with age**, where maintenance and operating costs rise over time and a trade-off exists against the capital cost of a new item; and (2) replacing items that **fail suddenly**, where the decision is based on the probability of failure and the cost of a failure versus the cost of preventive replacement.\n\nFor the age-deterioration case, the standard approach is to compute the **average annual cost** of keeping the asset for n years: total cost (purchase price minus resale value plus cumulative operating and maintenance costs) divided by n. The optimal replacement age is the n that minimises this average annual cost. For sudden-failure items, the **optimal preventive replacement interval** balances the cost of unplanned failure against the cost of planned replacement, using the failure distribution.\n\n**Reliability** is the probability that an item performs its required function for a stated period under stated conditions. The **failure rate** (hazard rate) describes how failure probability changes with age: decreasing (infant mortality), constant (random failures, exponential distribution) or increasing (wear-out). The **bathtub curve** combines all three phases. **Maintainability** is the ease with which an item can be restored, and **availability** is the proportion of time a system is operational: availability = uptime/(uptime + downtime). For a series system, reliability multiplies; for a parallel (redundant) system, the system fails only if all components fail.\n\nA Nigerian example: a transport company in Onitsha must decide whether to keep a bus for 3, 4 or 5 years. Rising maintenance costs and falling resale value are tabulated, and the average annual cost is computed for each horizon; the minimum identifies the economic life. Similarly, a generating set in a hospital may need preventive replacement of a component before failure probability rises.\n\nExam questions often ask you to compute average annual cost for several replacement ages and identify the optimum, or to compute the reliability of series and parallel configurations.",
+   "workedExample": "**Problem:** A machine costs 50,000 naira. Its resale value and operating cost over the next three years are: year 1 resale 30,000, operating 10,000; year 2 resale 20,000, operating 15,000; year 3 resale 10,000, operating 22,000. Find the optimal replacement age using average annual cost.\n\n**Solution:** Step 1: for n = 1, total cost = 50,000 - 30,000 + 10,000 = 30,000; average = 30,000. Step 2: for n = 2, total cost = 50,000 - 20,000 + (10,000 + 15,000) = 55,000; average = 27,500. Step 3: for n = 3, total cost = 50,000 - 10,000 + (10,000 + 15,000 + 22,000) = 87,000; average = 29,000.\n\n**Answer:** The minimum average annual cost is 27,500 naira at n = 2, so the machine should be replaced after two years.",
+   "keyTerms": [
+    {
+     "term": "Preventive replacement",
+     "definition": "Replacing an item before it fails, in order to avoid the higher cost of an unplanned failure."
+    },
+    {
+     "term": "Average annual cost",
+     "definition": "Total cost of owning an asset for n years divided by n, used to find the economic replacement age."
+    },
+    {
+     "term": "Reliability",
+     "definition": "The probability that an item performs its required function for a stated period under stated conditions."
+    },
+    {
+     "term": "Bathtub curve",
+     "definition": "A failure-rate curve showing infant mortality, random failures and wear-out phases over an item's life."
+    },
+    {
+     "term": "Availability",
+     "definition": "The proportion of time a system is operational, equal to uptime divided by total time."
+    }
+   ]
+  },
+  {
+   "title": "Dynamic Programming and Sequencing",
+   "explanation": "**Dynamic programming (DP)** solves multi-stage decision problems by breaking them into a sequence of smaller sub-problems and solving them backwards (or forwards). The key idea is the **principle of optimality**: an optimal policy has the property that whatever the initial state and decision, the remaining decisions must be optimal for the state resulting from the first decision. DP is used for resource allocation over time, shortest-path problems, knapsack problems, inventory planning and equipment replacement.\n\nThe standard procedure is: Step 1: define the stages (decision points). Step 2: define the state at each stage (the information needed to make the remaining decisions). Step 3: write the recursive relationship (recurrence) linking the value at one stage to the next. Step 4: compute backwards from the last stage, recording the optimal decision at each state. Step 5: trace forward to recover the optimal policy. DP is powerful because it avoids enumerating all combinations, but it requires the problem to have optimal substructure.\n\n**Sequencing** problems decide the order in which jobs pass through machines. The best-known result is **Johnson's rule** for two machines: list jobs with their times on machine 1 and machine 2; repeatedly select the smallest remaining time; if it belongs to machine 1, schedule the job as early as possible; if it belongs to machine 2, schedule it as late as possible; remove it and repeat. This minimises the total makespan for two-machine flow shops. For more machines, heuristics and simulation are used. Sequencing also covers priority rules such as shortest processing time first (SPT), which minimises average flow time on a single machine.\n\nA Nigerian example: a printing press in Enugu has two machines, printing and binding, and five jobs with different processing times. Applying Johnson's rule gives the order that finishes all jobs soonest. A bakery with one oven might use SPT to minimise average waiting time of batches.\n\nExam questions usually ask you to apply Johnson's rule to a table of times, or to set up a DP recurrence for a resource-allocation or shortest-path problem.",
+   "workedExample": "**Problem:** Five jobs must pass through machine A then machine B. Processing times (hours) are: J1: A=3, B=2; J2: A=4, B=5; J3: A=2, B=6; J4: A=5, B=1; J5: A=1, B=4. Use Johnson's rule to find the optimal sequence.\n\n**Solution:** Step 1: smallest time overall is 1 (J5 on A), so place J5 first. Remaining: J1(3,2), J2(4,5), J3(2,6), J4(5,1). Step 2: smallest is 1 (J4 on B), so place J4 last. Remaining: J1, J2, J3. Step 3: smallest is 2 (J3 on A), place J3 next (second). Remaining: J1(3,2), J2(4,5). Step 4: smallest is 2 (J1 on B), place J1 as late as possible, i.e. fourth. J2 goes third.\n\n**Answer:** Optimal sequence is J5, J3, J2, J1, J4.",
+   "keyTerms": [
+    {
+     "term": "Dynamic programming",
+     "definition": "A method that solves multi-stage optimisation problems by combining optimal solutions of sub-problems through a recurrence relation."
+    },
+    {
+     "term": "Principle of optimality",
+     "definition": "The property that an optimal policy consists of optimal decisions from every state onwards, whatever the earlier decisions."
+    },
+    {
+     "term": "Stage and state",
+     "definition": "In dynamic programming, a stage is a decision point and a state is the information describing the system at that point."
+    },
+    {
+     "term": "Johnson's rule",
+     "definition": "An algorithm that finds the sequence minimising makespan for jobs processed on two machines in the same order."
+    },
+    {
+     "term": "Makespan",
+     "definition": "The total time needed to complete all jobs in a schedule."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a linear programming model, what does the feasible region represent?",
+   "q": "In Kendall's notation M/M/1, what does the '1' represent?",
    "options": [
-    "The set of points where all slack variables are zero",
-    "The set of all points that satisfy every constraint and the non-negativity restrictions",
-    "The set of all possible values of the objective function",
-    "The set of points where the objective function is largest"
+    "One arrival per hour",
+    "One customer in the system on average",
+    "One queue discipline",
+    "One server"
+   ],
+   "answer": 3,
+   "why": "The third symbol in A/B/c is the number of parallel servers, so 1 means a single server."
+  },
+  {
+   "q": "A queue has arrival rate 18 per hour and service rate 24 per hour. What is the traffic intensity?",
+   "options": [
+    "0.75",
+    "1.33",
+    "0.25",
+    "6"
+   ],
+   "answer": 0,
+   "why": "Traffic intensity is lambda/mu = 18/24 = 0.75, which is below 1 so the queue is stable."
+  },
+  {
+   "q": "Why is a warm-up period discarded in a simulation run?",
+   "options": [
+    "To validate the model against real data",
+    "To remove initial transient effects so results reflect steady state",
+    "To make the simulation language run faster",
+    "To reduce the number of random numbers needed"
    ],
    "answer": 1,
-   "why": "The feasible region is defined by the constraints together with non-negativity; only points inside it are allowable solutions. The objective is optimised over this region rather than defining it."
+   "why": "Early output is distorted by the starting conditions; discarding it leaves steady-state behaviour."
   },
   {
-   "q": "A bakery maximises Z = 50x + 30y subject to 2x + y <= 100 and x + 2y <= 80, with x, y >= 0. Which point is a corner of the feasible region?",
+   "q": "Which activity checks that a simulation program matches its conceptual model?",
    "options": [
-    "(40, 20)",
-    "(0, 50)",
-    "(50, 0)",
-    "(60, 10)"
+    "Verification",
+    "Validation",
+    "Replication",
+    "Sensitivity analysis"
    ],
    "answer": 0,
-   "why": "Solving 2x + y = 100 and x + 2y = 80 together gives x = 40, y = 20, which satisfies both constraints. The other points violate at least one constraint."
+   "why": "Verification is checking the program is built correctly; validation checks the model matches reality."
   },
   {
-   "q": "In the simplex method, how is the leaving variable chosen?",
+   "q": "In replacement analysis of an ageing machine, the optimal replacement age is found by minimising:",
    "options": [
-    "By selecting the row with the smallest slack value",
-    "By the minimum ratio test on the entering column",
-    "By choosing the variable that appears in the most constraints",
-    "By picking the variable with the largest objective coefficient"
+    "The average annual cost of ownership",
+    "The resale value",
+    "The purchase price",
+    "The operating cost in the final year"
+   ],
+   "answer": 0,
+   "why": "Average annual cost combines capital loss and cumulative running costs, and its minimum gives the economic life."
+  },
+  {
+   "q": "Two components each with reliability 0.9 are connected in series. The system reliability is:",
+   "options": [
+    "0.9",
+    "0.81",
+    "0.99",
+    "1.8"
    ],
    "answer": 1,
-   "why": "The minimum ratio test compares the right-hand side with the positive entries of the entering column and picks the smallest ratio, keeping the solution feasible. The other rules do not guarantee feasibility."
+   "why": "Series reliabilities multiply, so 0.9 x 0.9 = 0.81."
   },
   {
-   "q": "Vogel's Approximation Method is used in transportation problems to:",
+   "q": "The principle of optimality is central to which technique?",
    "options": [
-    "Find an initial basic feasible solution",
-    "Test whether an existing solution is optimal",
-    "Balance unequal supply and demand",
-    "Assign jobs to workers one-to-one"
+    "Dynamic programming",
+    "The transportation simplex",
+    "Johnson's rule",
+    "The inverse-transform method"
    ],
    "answer": 0,
-   "why": "VAM is a starting-solution rule that uses penalty costs and usually gives a good initial allocation. Optimality is tested afterwards with stepping-stone or MODI, and balancing uses a dummy."
+   "why": "Dynamic programming relies on the idea that remaining decisions must be optimal from any resulting state."
   },
   {
-   "q": "An activity has earliest start 6, duration 5, and latest finish 14. What is its slack?",
+   "q": "Johnson's rule is used to determine:",
    "options": [
-    "5",
-    "8",
-    "3",
-    "9"
-   ],
-   "answer": 2,
-   "why": "Earliest finish = 6 + 5 = 11, and slack = latest finish - earliest finish = 14 - 11 = 3. A zero slack would place the activity on the critical path."
-  },
-  {
-   "q": "In an M/M/1 queue with arrival rate 4 per hour and service rate 5 per hour, what is the average number of customers in the system?",
-   "options": [
-    "4",
-    "5",
-    "0.8",
-    "20"
+    "The optimal sequence of jobs on two machines",
+    "The economic order quantity",
+    "The reorder point for safety stock",
+    "The number of simulation replications"
    ],
    "answer": 0,
-   "why": "Using L = lambda/(mu - lambda) = 4/(5 - 4) = 4. The utilisation is 0.8, but that is the fraction of time the server is busy, not the number in the system."
+   "why": "Johnson's rule minimises makespan for jobs processed through two machines in the same order."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between verification and validation in a simulation study, and state why both are needed.",
+   "modelAnswer": "Verification checks that the simulation program has been built correctly according to the conceptual model, for example by debugging and comparing hand-computed event traces with program output. Validation checks that the model itself is a sufficiently accurate representation of the real system, for example by comparing simulated performance with historical data. Both are needed because a program can be correctly coded but model the wrong system, or model the right system but be coded with errors.",
+   "why": "A marker looks for clear separate definitions, a concrete method for each, and the reason that one does not imply the other."
+  },
+  {
+   "q": "A bank has one teller, arrivals of 15 customers per hour and service of 20 customers per hour. Compute the traffic intensity and the average time a customer spends in the system, and comment on the result.",
+   "modelAnswer": "Traffic intensity rho = lambda/mu = 15/20 = 0.75. Average time in system W = 1/(mu - lambda) = 1/(20 - 15) = 0.2 hours, or 12 minutes. Since rho is 0.75 the system is stable but fairly heavily loaded; waiting times would rise sharply if arrivals increased, so management might consider a second teller during peak periods.",
+   "why": "The marker wants the correct formula, the arithmetic, the unit conversion to minutes and a sensible interpretation of rho."
+  },
+  {
+   "q": "State the steps of Johnson's rule and explain what objective it achieves.",
+   "modelAnswer": "List the processing times of all jobs on the two machines. Repeatedly find the smallest remaining time; if it is on the first machine, schedule that job as early as possible, and if it is on the second machine, schedule it as late as possible. Remove the job and repeat until all jobs are scheduled. The rule minimises the total makespan, the time to complete all jobs, for a two-machine flow shop.",
+   "why": "A marker checks the correct early/late placement rule, the iterative removal of jobs, and the makespan objective."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas cold: rho = lambda/mu, L = rho/(1 - rho), W = 1/(mu - lambda), Little's Law, EOQ = sqrt(2DCo/Ch), and the series/parallel reliability rules. Most marks in calculations come from correct substitution and units.",
+  "For queueing questions, always check that rho is less than 1 before using steady-state formulas, and state the assumption of Poisson arrivals and exponential service. Converting time units (per hour to per minute) is a common source of lost marks.",
+  "In simulation questions, distinguish verification from validation and explain why replications and confidence intervals are needed; examiners reward students who show understanding of randomness rather than just describing software.",
+  "For replacement and sequencing questions, lay out a clear table of costs or times and show each step of the calculation or of Johnson's rule; method marks are awarded even if the final answer slips.",
+  "For dynamic programming, write the stages, states and recurrence explicitly before computing backwards, and remember to trace forward to recover the optimal policy; a correct recurrence with no trace-back loses marks."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -1,0 +1,303 @@
+{
+ "code": "COS4892",
+ "school": "unisa-za",
+ "title": "Formal Program Verification",
+ "summary": "COS4892: Formal Program Verification introduces the mathematical foundations and practical techniques for proving that programs behave as specified. It covers program correctness reasoning (Hoare logic and weakest preconditions), specification and modelling, model checking, deductive verification with tool support, and the limits and costs of verification. The course matters because safety-critical and financial software in Africa and worldwide needs evidence of correctness, not just testing, and honours-level computing graduates must be able to read, write and critique formal correctness arguments.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Specification and correctness",
+   "explanation": "Formal verification starts from a **specification**: a precise, mathematical statement of what a program must do. A specification has a **precondition** (what must hold before the program runs), a **postcondition** (what must hold afterwards), and often an **invariant** (what must remain true throughout). Together these form a **contract**. Correctness is always relative to a specification: a program is correct if, whenever it is started in a state satisfying the precondition and it terminates, the final state satisfies the postcondition. This is **partial correctness**; **total correctness** adds the requirement that it terminates.\n\nSpecifications can be **functional** (input-output relation) or **non-functional** (timing, memory, security). They may be written in first-order logic, in a specification language, or as executable models. A good specification is consistent (satisfiable), complete enough to pin down the required behaviour, and abstract enough to permit many implementations.\n\nWhy does this matter? Testing can only show the presence of bugs, never their absence, because the input space is usually infinite. Verification reasons over all inputs at once. But verification is only as good as the specification: a verified program that meets the wrong specification is still wrong.\n\nExample: a mobile-money transfer function might have the specification that the precondition is both balances are non-negative, and the postcondition is that the sender's balance decreases by exactly the amount, the receiver's increases by exactly the amount, and the total of the two balances is unchanged. A programmer can then prove the code meets this, or discover that a rounding step breaks it.\n\nKey steps in practice: Step 1: identify the inputs, outputs and state. Step 2: write the precondition and postcondition in logic. Step 3: identify loop invariants and termination measures. Step 4: prove each program construct against its contract.",
+   "workedExample": "Specify a function that returns the maximum of an array A of n integers, n at least 1. Precondition: n >= 1 and A is a valid array of length n. Postcondition: the result m satisfies m = A[i] for some i in 0..n-1, and for all j in 0..n-1, A[j] <= m. Solution: Step 1: write the precondition as n >= 1. Step 2: write the postcondition as (exists i: 0 <= i < n and m = A[i]) and (forall j: 0 <= j < n implies A[j] <= m). Step 3: note that the postcondition has two parts, membership and maximality, and both must be proved. Answer: the contract is consistent and pins down exactly one value for each valid input.",
+   "keyTerms": [
+    {
+     "term": "Precondition",
+     "definition": "A logical assertion that must hold before a program or procedure executes."
+    },
+    {
+     "term": "Postcondition",
+     "definition": "A logical assertion that must hold after a program or procedure terminates, assuming the precondition held."
+    },
+    {
+     "term": "Partial correctness",
+     "definition": "The property that if a program terminates, its final state satisfies the postcondition."
+    },
+    {
+     "term": "Total correctness",
+     "definition": "Partial correctness together with a proof that the program always terminates."
+    },
+    {
+     "term": "Invariant",
+     "definition": "An assertion that is true before and after every iteration of a loop."
+    }
+   ]
+  },
+  {
+   "title": "Hoare logic and triples",
+   "explanation": "**Hoare logic** is a formal system for reasoning about imperative programs. Its central object is the **Hoare triple** {P} S {Q}, read as: if assertion P holds before statement S, and S terminates, then Q holds afterwards. P is the precondition, Q the postcondition, S a program fragment. The triple is a partial-correctness claim; termination is handled separately.\n\nThe logic is given by **axioms and inference rules**, one per program construct. The **assignment axiom** is {Q[x := E]} x := E {Q}: to prove Q after assigning E to x, the precondition must be Q with every free x replaced by E. The **composition rule** says {P} S1 {Q} and {Q} S2 {R} imply {P} S1; S2 {R}. The **conditional rule** requires both branches to establish Q from P conjoined with the guard or its negation. The **consequence rule** lets you strengthen the precondition or weaken the postcondition. The **while rule** uses an invariant I: if {I and B} S {I} holds, then {I} while B do S {not B and I} holds.\n\nWhy it matters: Hoare logic turns correctness into a set of logical obligations that can be checked mechanically. It is the theoretical basis of tools such as verification condition generators and static analysers.\n\nExample: to verify {x >= 0} y := x + 1 {y > 0}, apply the assignment axiom with Q = (y > 0) and E = x + 1, giving precondition x + 1 > 0, which follows from x >= 0 by arithmetic. So the triple holds.\n\nIn practice you annotate the program with assertions, apply rules backwards from the postcondition, and discharge the resulting first-order formulas with an automated prover or by hand.",
+   "workedExample": "Prove {x = a and y = b} t := x; x := y; y := t {x = b and y = a}. Solution: Step 1: apply the assignment axiom to the last assignment. The postcondition x = b and y = a, with y replaced by t, gives x = b and t = a. Step 2: apply the axiom to x := y with that as postcondition, giving y = b and t = a. Step 3: apply the axiom to t := x, giving x = a and y = b. Step 4: this is exactly the stated precondition, so the triple holds by the consequence rule. Answer: the swap is proved correct.",
+   "keyTerms": [
+    {
+     "term": "Hoare triple",
+     "definition": "A claim of the form {P} S {Q} asserting that S establishes Q whenever started in a state satisfying P."
+    },
+    {
+     "term": "Assignment axiom",
+     "definition": "The rule {Q[x := E]} x := E {Q}, which substitutes the assigned expression into the postcondition."
+    },
+    {
+     "term": "Loop invariant",
+     "definition": "An assertion preserved by every iteration of a loop, used with the while rule to prove loop correctness."
+    },
+    {
+     "term": "Rule of consequence",
+     "definition": "The rule allowing the precondition to be strengthened and the postcondition to be weakened."
+    },
+    {
+     "term": "Verification condition",
+     "definition": "A logical formula whose validity implies correctness of a program fragment."
+    }
+   ]
+  },
+  {
+   "title": "Weakest preconditions and predicate transformers",
+   "explanation": "The **weakest precondition** (wp) of a statement S with respect to a postcondition Q, written wp(S, Q), is the weakest assertion P such that {P} S {Q} holds. \"Weakest\" means it permits the most initial states: any other valid precondition implies it. Dijkstra's **predicate transformer** semantics defines wp compositionally, giving a forward-directed alternative to Hoare logic.\n\nThe rules mirror the Hoare rules. For assignment, wp(x := E, Q) = Q[x := E]. For sequential composition, wp(S1; S2, Q) = wp(S1, wp(S2, Q)). For the conditional, wp(if B then S1 else S2, Q) = (B implies wp(S1, Q)) and (not B implies wp(S2, Q)). For the loop, wp(while B do S, Q) is the conjunction of the invariant, the negation of the guard, and the termination condition; in practice you supply an invariant and a **variant** (a decreasing non-negative integer expression) to prove termination.\n\nWhy it matters: wp calculation is mechanical and can be automated, and it produces the exact precondition needed. It also exposes the **verification conditions** that a prover must discharge. The main difficulty is finding loop invariants, which is undecidable in general and requires insight.\n\nExample: wp(x := x + 1, x > 5) = x + 1 > 5, i.e. x > 4. So {x > 4} x := x + 1 {x > 5} is valid, and x > 4 is the weakest such precondition.\n\nIn African banking software, wp reasoning is used to show that a withdrawal cannot overdraw an account: the postcondition balance >= 0 is pushed back through the debit code to yield the guard amount <= balance.",
+   "workedExample": "Compute wp(if x > 0 then y := x else y := -x, y >= 0). Solution: Step 1: for the then branch, wp(y := x, y >= 0) is x >= 0. Step 2: for the else branch, wp(y := -x, y >= 0) is -x >= 0, i.e. x <= 0. Step 3: combine with the guards: (x > 0 implies x >= 0) and (x <= 0 implies x <= 0). Step 4: both implications are valid for all x, so the weakest precondition is true. Answer: the absolute-value fragment establishes y >= 0 from any initial state.",
+   "keyTerms": [
+    {
+     "term": "Weakest precondition",
+     "definition": "The least restrictive assertion P such that {P} S {Q} holds for a given statement S and postcondition Q."
+    },
+    {
+     "term": "Predicate transformer",
+     "definition": "A function mapping a postcondition to the corresponding weakest precondition for a statement."
+    },
+    {
+     "term": "Variant",
+     "definition": "A non-negative integer expression that strictly decreases on each loop iteration, proving termination."
+    },
+    {
+     "term": "Guard",
+     "definition": "The boolean condition controlling a conditional or loop statement."
+    },
+    {
+     "term": "Loop invariant",
+     "definition": "An assertion preserved by every iteration of a loop, used with the while rule to prove loop correctness."
+    }
+   ]
+  },
+  {
+   "title": "Model checking",
+   "explanation": "**Model checking** is an automated technique that decides whether a finite-state model of a system satisfies a temporal-logic property. The system is modelled as a **Kripke structure**: a set of states, a transition relation, and a labelling of states with atomic propositions. The property is written in a temporal logic such as **LTL** (linear temporal logic) or **CTL** (computation tree logic), with operators like always, eventually, next and until.\n\nThe algorithm explores the state space exhaustively. For CTL, the standard approach is **labelling**: compute the set of states satisfying each subformula, working from the innermost operator outward, using fixpoint computations for the temporal operators. For LTL, the property is negated and translated to a Büchi automaton, and the product of the model and the automaton is searched for an accepting cycle. If a violating state is reachable, the tool returns a **counterexample**: a concrete execution trace showing the failure.\n\nWhy it matters: model checking is fully automatic and either proves the property or produces a diagnostic trace, which is invaluable for debugging. Its main limitation is the **state explosion problem**: the number of states grows exponentially with the number of components. Techniques such as symbolic model checking with BDDs, bounded model checking with SAT solvers, and abstraction help.\n\nExample: a model of a two-process mutual-exclusion protocol can be checked for the CTL property that in every reachable state at most one process is in its critical section. If the protocol is faulty, the tool returns the interleaving that causes both to enter.\n\nIn practice: Step 1: model the system. Step 2: state the property in temporal logic. Step 3: run the checker. Step 4: analyse any counterexample and fix the model or the design.",
+   "workedExample": "A traffic-light controller has states red, green and yellow, with transitions red to green, green to yellow, yellow to red. Check the LTL property G(red implies F green), meaning whenever the light is red it is eventually green. Solution: Step 1: build the Kripke structure with three states and the cyclic transition relation. Step 2: negate the property: there exists a run where red holds and green never holds. Step 3: search the product for an accepting cycle. Step 4: from red the only transition is to green, so no such cycle exists. Answer: the property holds.",
+   "keyTerms": [
+    {
+     "term": "Kripke structure",
+     "definition": "A finite-state transition system with states labelled by atomic propositions, used as a model for temporal-logic checking."
+    },
+    {
+     "term": "LTL",
+     "definition": "Linear temporal logic, whose formulas describe properties of individual execution paths using operators such as always and eventually."
+    },
+    {
+     "term": "CTL",
+     "definition": "Computation tree logic, a branching-time logic whose operators quantify over paths from a state."
+    },
+    {
+     "term": "Counterexample",
+     "definition": "An execution trace produced by a model checker that demonstrates a violation of the checked property."
+    },
+    {
+     "term": "State explosion",
+     "definition": "The exponential growth of the reachable state space with system size, the main scalability obstacle in model checking."
+    }
+   ]
+  },
+  {
+   "title": "Deductive verification and tool support",
+   "explanation": "**Deductive verification** proves correctness by generating logical **verification conditions** from an annotated program and discharging them with an automated theorem prover or interactive proof assistant. It scales to infinite-state and data-heavy programs where model checking cannot, at the cost of more user guidance.\n\nThe workflow is: Step 1: write the specification (precondition, postcondition, invariants, variants). Step 2: annotate the code with assertions. Step 3: generate verification conditions using wp or Hoare-style rules. Step 4: simplify and discharge them with a prover such as an SMT solver. Step 5: for obligations the prover cannot handle, either strengthen invariants or provide an interactive proof.\n\nTools in this space include Dafny, Why3, Frama-C with ACSL for C, SPARK for Ada, and KeY for Java. These tools combine specification languages with automatic backends and report which obligations fail, often with a trace. A key concept is **modular verification**: each procedure is verified against its contract, and callers rely only on that contract, so proofs compose.\n\nWhy it matters: this is how verified software is actually built in industry, including safety-critical avionics, smart-card operating systems and cryptographic libraries. It also teaches the discipline of writing specifications that are strong enough to be useful but weak enough to be implementable.\n\nExample: a Dafny implementation of a binary search can be annotated with a precondition that the array is sorted and a postcondition that the returned index, if any, points to the target. The verifier then discharges the obligations automatically, or reports that the midpoint calculation can overflow.\n\nLimitations: proof obligations can be large, invariants are hard to find, and the specification itself may be wrong. Verification complements testing rather than replacing it.",
+   "workedExample": "Verify a Dafny-style procedure Abs(x: int) returns (y: int) with postcondition y >= 0 and (y = x or y = -x). Solution: Step 1: write the body as if x >= 0 then y := x else y := -x. Step 2: generate verification conditions for each branch. Step 3: in the then branch, x >= 0 gives y = x >= 0 and y = x, so both conjuncts hold. Step 4: in the else branch, x < 0 gives y = -x > 0 and y = -x, so both hold. Answer: the verifier discharges both obligations automatically and the procedure is proved correct.",
+   "keyTerms": [
+    {
+     "term": "Deductive verification",
+     "definition": "Proving program correctness by generating logical proof obligations from annotated code and discharging them with a prover."
+    },
+    {
+     "term": "SMT solver",
+     "definition": "An automated decision procedure for formulas over theories such as integers, arrays and bit-vectors, used to discharge verification conditions."
+    },
+    {
+     "term": "Modular verification",
+     "definition": "Verifying each procedure against its contract so that proofs compose without re-examining callers."
+    },
+    {
+     "term": "Annotation",
+     "definition": "An assertion, invariant or contract written in the source code to guide verification."
+    },
+    {
+     "term": "Proof obligation",
+     "definition": "A logical formula that must be shown valid for the program to be considered verified."
+    }
+   ]
+  },
+  {
+   "title": "Limits, costs and assurance",
+   "explanation": "Formal verification is powerful but not free, and an honours-level treatment must be honest about its **limits**. First, verification is relative to a specification: if the specification is wrong, the proof certifies the wrong behaviour. Second, the **semantics** assumed matters: a proof about source code may not hold for the compiled binary, the hardware, or the operating system, unless those are modelled too. Third, some properties are undecidable in general, so tools are incomplete or require human guidance.\n\nThe **cost** is real: writing specifications and invariants can take more effort than writing the code, and verification expertise is scarce. This is why verification is targeted at high-assurance components rather than whole systems. **Testing** remains essential for validating the specification and for properties not covered by the proof.\n\nA useful framework is **assurance**: verification provides evidence, and the strength of that evidence depends on the specification's fidelity, the tool's soundness, and the proof's coverage. **Soundness** means the tool never accepts a false claim; **completeness** means it never rejects a true one. Most practical tools are sound but incomplete.\n\nExample: a formally verified payment kernel may still fail if the surrounding application passes it a malformed request, because the contract assumed well-formed input. The proof is only as strong as the assumption.\n\nIn practice: Step 1: decide which components warrant verification. Step 2: write and review specifications with domain experts. Step 3: verify and record assumptions. Step 4: combine with testing, code review and runtime monitoring. Step 5: document the assurance argument so that others can audit it.",
+   "workedExample": "A team verifies a sorting routine against the postcondition that the output is a permutation of the input and is sorted. Testing later reveals a crash on empty arrays. Solution: Step 1: inspect the specification; it did not state that the input length may be zero. Step 2: the proof is valid only for the specified domain, so the crash is outside the verified contract. Step 3: strengthen the precondition to length >= 1 or extend the code and proof to handle zero. Answer: the lesson is that verification is relative to the specification, and specification review is part of assurance.",
+   "keyTerms": [
+    {
+     "term": "Soundness",
+     "definition": "The property of a verification tool that it never accepts a program that is actually incorrect."
+    },
+    {
+     "term": "Completeness",
+     "definition": "The property of a verification tool that it never rejects a program that is actually correct."
+    },
+    {
+     "term": "Assurance argument",
+     "definition": "A documented case, combining verification, testing and review evidence, that a system meets its requirements."
+    },
+    {
+     "term": "Specification fidelity",
+     "definition": "The degree to which a formal specification accurately captures the intended real-world requirement."
+    },
+    {
+     "term": "Undecidability",
+     "definition": "The absence of any algorithm that always decides a property, which limits what verification tools can guarantee."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a Hoare triple {P} S {Q}, what does Q represent?",
+   "options": [
+    "The assertion that holds after S terminates, assuming P held",
+    "The termination measure of S",
+    "The set of all possible inputs to S",
+    "The assertion that must hold before S executes"
+   ],
+   "answer": 0,
+   "why": "Q is the postcondition, the claim about the state after execution, conditional on the precondition having held."
+  },
+  {
+   "q": "What is wp(x := x + 2, x > 10)?",
+   "options": [
+    "x >= 10",
+    "x > 8",
+    "x > 12",
+    "x > 10"
+   ],
+   "answer": 1,
+   "why": "Substituting x + 2 for x in x > 10 gives x + 2 > 10, which simplifies to x > 8."
+  },
+  {
+   "q": "Which rule is used to prove a while loop correct in Hoare logic?",
+   "options": [
+    "The assignment axiom",
+    "The while rule with an invariant",
+    "The composition rule",
+    "The rule of consequence alone"
+   ],
+   "answer": 1,
+   "why": "The while rule requires an invariant preserved by the body and yields the negation of the guard in the postcondition."
+  },
+  {
+   "q": "What does a model checker return when a property fails?",
+   "options": [
+    "A weakest precondition",
+    "A counterexample trace",
+    "A loop variant",
+    "A proof certificate"
+   ],
+   "answer": 1,
+   "why": "Model checkers produce a concrete execution trace showing how the property is violated, which aids debugging."
+  },
+  {
+   "q": "What is the main scalability obstacle for model checking?",
+   "options": [
+    "State explosion",
+    "Inability to handle concurrency",
+    "Lack of specification languages",
+    "Undecidability of arithmetic"
+   ],
+   "answer": 0,
+   "why": "The reachable state space grows exponentially with the number of components, which is the state explosion problem."
+  },
+  {
+   "q": "What does a variant establish in a loop proof?",
+   "options": [
+    "That the postcondition implies the precondition",
+    "That the loop invariant is preserved",
+    "That the loop terminates",
+    "Partial correctness of the loop body"
+   ],
+   "answer": 2,
+   "why": "A variant is a non-negative integer expression that strictly decreases each iteration, proving termination."
+  },
+  {
+   "q": "Which statement about verification and testing is correct?",
+   "options": [
+    "Verification makes testing unnecessary",
+    "Testing can prove the absence of all bugs",
+    "Verification is relative to a specification, so testing still validates the specification",
+    "Verification tools are always both sound and complete"
+   ],
+   "answer": 2,
+   "why": "A proof only shows conformance to the stated specification; testing helps check that the specification captures the real requirement."
+  },
+  {
+   "q": "What does modular verification rely on?",
+   "options": [
+    "Checking only the main function",
+    "Verifying each procedure against its contract so callers rely only on that contract",
+    "Re-verifying every caller each time a procedure changes",
+    "Ignoring preconditions at call sites"
+   ],
+   "answer": 1,
+   "why": "Contracts let each procedure be verified once and reused, so proofs compose without re-examining all callers."
+  },
+  {
+   "q": "Which property is expressed by the LTL formula G(request implies F grant)?",
+   "options": [
+    "A grant always precedes a request",
+    "Requests and grants occur simultaneously",
+    "No request is ever granted",
+    "Every request is eventually followed by a grant"
+   ],
+   "answer": 3,
+   "why": "G means always and F means eventually, so the formula says every request is eventually granted."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between partial and total correctness, and state what additional proof obligation total correctness imposes.",
+   "modelAnswer": "Partial correctness says that if the program terminates, the postcondition holds; it says nothing about whether termination occurs. Total correctness is partial correctness plus a proof of termination. The additional obligation is to exhibit a variant, a non-negative integer expression that strictly decreases on every loop iteration, so no infinite execution is possible.",
+   "why": "The marker looks for the conditional nature of partial correctness, the explicit addition of termination, and the mention of a variant or decreasing measure."
+  },
+  {
+   "q": "Why can testing never establish the absence of bugs, and how does formal verification address this?",
+   "modelAnswer": "Testing examines finitely many inputs from what is usually an infinite input space, so it can reveal bugs but cannot rule out untested cases. Formal verification reasons symbolically over all states satisfying the precondition, using Hoare logic or weakest preconditions to generate proof obligations that, if discharged, cover every permitted input. The guarantee is still relative to the specification and the assumed semantics.",
+   "why": "The marker wants the finite-versus-infinite argument, the idea of symbolic reasoning over all inputs, and the caveat that correctness is relative to a specification."
+  },
+  {
+   "q": "Describe the main limitation of model checking and one technique used to mitigate it.",
+   "modelAnswer": "Model checking explores the reachable state space exhaustively, so the number of states grows exponentially with the number of components, which is the state explosion problem. Mitigations include symbolic model checking with BDDs, bounded model checking using SAT solvers, and abstraction, which replaces the system with a smaller model that preserves the property being checked.",
+   "why": "The marker looks for state explosion as the named limitation and at least one concrete mitigation such as symbolic checking, bounded checking or abstraction."
+  }
+ ],
+ "examTips": [
+  "Memorise the Hoare rules for assignment, composition, conditional and while, and practise applying them backwards from the postcondition; most marks are lost by substituting into the wrong formula.",
+  "Always state loop invariants explicitly and check three things: the invariant holds on entry, is preserved by the body, and together with the negated guard implies the postcondition. Add a variant for termination.",
+  "When computing weakest preconditions, work syntactically and simplify only at the end; show each substitution step so partial credit is available.",
+  "For model-checking questions, distinguish LTL from CTL and be ready to explain what a counterexample is and why state explosion limits scalability.",
+  "In essay-style questions on limits, always mention that verification is relative to the specification and that testing and review remain necessary; this is the most commonly omitted point."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

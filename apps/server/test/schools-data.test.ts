@@ -108,7 +108,28 @@ describe('Knowzone notes per course code (data/school-notes)', () => {
           expect(new Set(q.options.map((o) => o.trim().toLowerCase())).size, `${id}/${file}: ${q.q}`).toBe(q.options.length);
           expect(`${q.q} ${q.why}`, `${id}/${file}`).not.toMatch(/\b(option|choice)\s+\(?[A-D]\)?\b|\b(all|none) of the above\b/i);
         }
-        for (const topic of note.keyTopics) expect(topic.notes.split(/\s+/).length, `${id}/${file}: ${topic.title}`).toBeGreaterThanOrEqual(60);
+        if ('keyTopics' in note) for (const topic of note.keyTopics) expect(topic.notes.split(/\s+/).length, `${id}/${file}: ${topic.title}`).toBeGreaterThanOrEqual(60);
+      }
+  });
+
+  it('writes study guides from sources it may use, names each with its licence, and says what each was written from', { timeout: TIMEOUT }, () => {
+    for (const id of folders)
+      for (const file of readdirSync(join(NOTES, id))) {
+        const note = noteIn(id, file);
+        if (!('format' in note)) continue;
+        const at = `${id}/${file}`;
+        for (const topic of note.topics) expect(topic.explanation.split(/\s+/).length, `${at}: ${topic.title}`).toBeGreaterThanOrEqual(190);
+        // Only licences that allow paid use: CC BY, CC BY-SA, CC0, public domain. Never NC or ND,
+        // and never the school's own course material.
+        for (const s of note.sources) {
+          expect(s.licence, at).toMatch(/^(CC BY( |-SA |$)|CC0|Public domain)/i);
+          expect(s.licence, at).not.toMatch(/\b(NC|ND)\b/i);
+          expect(s.url, at).not.toMatch(/nou\.edu\.ng/);
+        }
+        // "open" in the basis means an open source is named; a share-alike source passes its licence on.
+        expect(note.basis.includes('open'), at).toBe(note.sources.length > 0);
+        if (note.sources.some((s) => /BY-SA/i.test(s.licence))) expect(note.licence, at).toMatch(/BY-SA/i);
+        expect(new Set(note.readings.map((r) => r.url)).size, at).toBe(note.readings.length);
       }
   });
 });

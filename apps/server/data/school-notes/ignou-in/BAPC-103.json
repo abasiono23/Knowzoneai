@@ -2,99 +2,316 @@
  "code": "BAPC-103",
  "school": "ignou-in",
  "title": "Null",
- "summary": "BAPC-103 introduces the core concepts, institutions, and processes of public administration, with a focus on how governments organize and deliver public services. It matters because effective public administration underpins policy implementation, accountability, and development, especially in contexts like India and Nigeria where administrative capacity shapes everyday governance.",
- "keyTopics": [
+ "summary": "BAPC-103 introduces the relational database model and SQL as a practical tool for public administration, covering how data is stored in tables, queried with SELECT, filtered with WHERE, combined with joins, and summarised with aggregate functions. It matters because administrators in government, NGOs and business must be able to design, query and interpret data systems, and because SQL's handling of missing values (NULL) and three-valued logic is a classic source of errors in real reporting.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Nature, Scope and Significance of Public Administration",
-   "notes": "Public administration is the study and practice of how governments organize themselves to implement laws, policies, and public services. It is both an **academic discipline** and a **profession**. As a discipline, it draws on political science, management, law, and economics. As a profession, it involves civil servants, public managers, and frontline staff who deliver services.\n\nThe scope of public administration is broad: it covers **policy formulation and implementation**, **organizational structure**, **personnel management**, **financial administration**, **administrative law**, and **public service delivery**. It operates at multiple levels—central, state/provincial, and local—and in specialized agencies.\n\nPublic administration matters because governments are judged by whether they can deliver security, health, education, infrastructure, and economic opportunity. Weak administration leads to corruption, inefficiency, and public distrust. Strong administration enables development and accountability.\n\n**Example:** In Nigeria, the civil service at federal and state levels is responsible for implementing policies such as primary healthcare and basic education; its capacity directly affects outcomes in these sectors."
+   "title": "The Relational Model and Database Fundamentals",
+   "explanation": "A **relational database** stores data in **tables** (relations) made of **rows** (records or tuples) and **columns** (attributes or fields). Each column has a **data type** such as DECIMAL, VARCHAR or DATE, and each row describes one entity, for example one bank account or one civil servant. The **primary key** is a column or set of columns whose value uniquely identifies each row; no two rows may share a key value and a key may not be empty. A **foreign key** is a column that refers to the primary key of another table, and it is how relationships between tables are represented.\n\nTables should be designed so that each fact is stored once. This is **normalisation**: removing repetition so that updating a value in one place cannot leave contradictory copies elsewhere. For example, a ministry that stores a citizen's address on every payment record will eventually hold two different addresses for the same person; splitting people and payments into separate linked tables avoids this.\n\nA **database management system (DBMS)** is the software that stores the tables, enforces the keys and types, controls who may read or change what, and processes queries. SQL is the standard language used to talk to a relational DBMS. It is divided into **DDL** (data definition: CREATE, ALTER, DROP), **DML** (data manipulation: INSERT, UPDATE, DELETE) and **DQL** (data query: SELECT).\n\nA concrete example: a Nigerian state government wants to track contracts. It creates a table departments (dept_id primary key, dept_name) and a table contracts (contract_id primary key, dept_id foreign key, amount, contractor). Because contracts.dept_id points at departments.dept_id, the DBMS refuses to record a contract for a department that does not exist, which protects the integrity of the data.\n\nKey points to remember:\n- A table is a set of rows; row order is not guaranteed unless you use ORDER BY.\n- Keys enforce uniqueness and link tables.\n- Types constrain what can be stored, so a text value cannot silently enter a numeric column.\n- The DBMS, not the application, is the final guardian of these rules.",
+   "workedExample": "A clinic keeps one table visits(patient_name, phone, diagnosis, visit_date). Two visits by the same patient store the same phone number, and one record has an old number. Explain the problem and fix it.\n\nStep 1: Identify the redundancy. The phone number depends on the patient, not on the visit, yet it is repeated in every visit row.\nStep 2: Identify the anomaly. Updating the phone in one row leaves stale copies in others, so the database now contradicts itself.\nStep 3: Split the table. Create patients(patient_id primary key, patient_name, phone) and visits(visit_id primary key, patient_id foreign key, diagnosis, visit_date).\nStep 4: Store the phone once, in patients. The visits table now refers to the patient by key.\n\nAnswer: the phone is stored once and cannot disagree with itself; the two tables are linked by the foreign key patient_id.",
+   "keyTerms": [
+    {
+     "term": "Relation (table)",
+     "definition": "A set of rows, each with the same named columns, holding data about one kind of entity."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A column or set of columns that uniquely identifies every row and can never be empty."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column whose values must match values of a primary key in another table, creating a link between tables."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "Designing tables so each fact is stored once, removing repetition and update anomalies."
+    },
+    {
+     "term": "DBMS",
+     "definition": "The software that stores tables, enforces types and keys, controls access and executes queries."
+    }
+   ]
   },
   {
-   "title": "Theories and Approaches to Public Administration",
-   "notes": "Public administration has evolved through several theoretical approaches. The **classical approach** (early 20th century) emphasized hierarchy, rules, and efficiency, drawing on **scientific management** (Taylor) and **bureaucratic theory** (Weber). Weber's ideal-type bureaucracy features clear hierarchy, division of labor, written rules, impersonal application, and merit-based recruitment.\n\nThe **human relations approach** (Hawthorne studies) highlighted informal organization, motivation, and group dynamics. The **behavioural approach** focused on empirical study of administrative behaviour. The **systems approach** views administration as an open system interacting with its environment. **Public choice theory** applies economic reasoning to bureaucratic behaviour, emphasizing incentives and competition.\n\nThe **new public management (NPM)** movement (1980s onward) imported private-sector techniques: performance measurement, contracting out, customer orientation, and decentralization. Later critiques led to **new public governance** and **network governance**, emphasizing collaboration across sectors.\n\n**Example:** NPM-inspired reforms in Africa have included performance contracts for public agencies and outsourcing of certain services, though results vary with capacity and context."
+   "title": "Writing SELECT Queries: Projection, Filtering and Sorting",
+   "explanation": "The **SELECT** statement is the core of SQL querying. Its simplest form is SELECT column_list FROM table. The column list is the **projection**: which attributes you want back. SELECT * returns every column. You can rename output columns with **aliases** using AS, for example SELECT amount AS contract_value, and you can compute new columns, for example SELECT amount * 1.075 AS amount_with_vat.\n\nThe **WHERE** clause filters rows. It contains a **predicate**, a condition that is evaluated for each row, and only rows where the predicate evaluates to **TRUE** are returned. Rows where it evaluates to FALSE or to UNKNOWN are rejected. Comparison operators are =, <, <=, >, >= and <> (not equal). Conditions combine with AND, OR and NOT, and parentheses control the order of evaluation, so (a OR b) AND c differs from a OR (b AND c).\n\n**ORDER BY** sorts the result, ascending by default, descending with DESC. You may sort on several columns, and the first named column dominates. **DISTINCT** removes duplicate rows from the result. **LIMIT** (or FETCH FIRST in standard SQL) restricts how many rows come back, which is useful for \"top ten\" reports.\n\nA worked shape: a Nigerian local government wants all contracts above 5,000,000 naira awarded to a named contractor, newest first. The query selects contract_id, amount and award_date from contracts, filters with WHERE amount > 5000000 AND contractor = 'Example Ltd', and sorts with ORDER BY award_date DESC.\n\nRemember the logical order of processing: FROM decides the rows, WHERE filters them, SELECT computes the output columns, ORDER BY sorts what remains. Writing the clauses in that order in your head prevents most beginner errors, such as trying to filter on an alias defined in SELECT.",
+   "workedExample": "Table staff(id, name, grade, salary). Write a query returning name and salary for staff in grade 7 or 8 earning more than 200000, highest salary first.\n\nStep 1: FROM staff gives the rows.\nStep 2: Build the predicate. Grade condition: grade = 7 OR grade = 8. Salary condition: salary > 200000. Because OR binds more loosely than AND, bracket the grade test: WHERE (grade = 7 OR grade = 8) AND salary > 200000.\nStep 3: Project the columns: SELECT name, salary.\nStep 4: Sort: ORDER BY salary DESC.\n\nFull query: SELECT name, salary FROM staff WHERE (grade = 7 OR grade = 8) AND salary > 200000 ORDER BY salary DESC.\n\nAnswer: only staff satisfying both the grade and salary tests appear, with the highest earner first. Without the brackets, grade 7 staff earning 150000 would wrongly be included.",
+   "keyTerms": [
+    {
+     "term": "Projection",
+     "definition": "The list of columns named after SELECT, determining which attributes appear in the result."
+    },
+    {
+     "term": "Predicate",
+     "definition": "A condition in WHERE that evaluates to TRUE, FALSE or UNKNOWN for each row."
+    },
+    {
+     "term": "Alias",
+     "definition": "A temporary name given to an output column or table with AS."
+    },
+    {
+     "term": "ORDER BY",
+     "definition": "The clause that sorts the result set, ascending by default or descending with DESC."
+    },
+    {
+     "term": "DISTINCT",
+     "definition": "A keyword that removes duplicate rows from the query result."
+    }
+   ]
   },
   {
-   "title": "Organizational Structure and Bureaucracy",
-   "notes": "Organizational structure in public administration refers to how tasks, authority, and accountability are arranged. Key structural principles include **hierarchy** (chain of command), **span of control** (number of subordinates a supervisor manages), **division of work**, **departmentalization** (by function, territory, or client), and **coordination** mechanisms.\n\n**Bureaucracy**, in Weber's sense, is a rational-legal form of organization characterized by:\n- Clear rules and procedures\n- Impersonal application of rules\n- Merit-based appointments\n- Career service with defined ranks\n- Written records\n\nBureaucracy can promote predictability, fairness, and continuity, but it can also produce **red tape**, rigidity, and goal displacement (means become ends). Reform efforts often aim to reduce unnecessary rules while preserving accountability.\n\n**Example:** A state ministry of education in Nigeria may have departments for planning, finance, and school inspection; coordination across them is essential for delivering textbooks and teacher training on time."
+   "title": "NULL and Three-Valued Logic",
+   "explanation": "Sometimes a column has no value for a row: a bank account whose balance is not yet known, or a citizen whose date of birth was never recorded. SQL does not store a zero or an empty string in that case. It stores the **NULL marker**, a flag meaning \"no value is stored\". NULL is not the number zero and not a string of zero length; it is the absence of data.\n\nBecause NULL is not a value, comparing anything to it cannot give TRUE or FALSE. The rule is: **every comparison with NULL evaluates to UNKNOWN**. So NULL = 5, 5 = NULL, NULL <= 5 and even NULL = NULL all evaluate to UNKNOWN. This forces SQL to use **three-valued logic (3VL)**: TRUE, FALSE and UNKNOWN. The familiar law that a statement and its negation are opposites breaks down, because both 'x < 5' and 'x >= 5' can be UNKNOWN when x is NULL.\n\nThe WHERE clause returns only rows where the predicate is TRUE, so rows with NULL are silently dropped. This is why a query asking for balance >= 0 OR balance <= 0 does not return the unknown-balance account: both comparisons are UNKNOWN. To retrieve such rows you must use the special predicate **IS NULL**, written exactly as column IS NULL. Its negation is IS NOT NULL. No arithmetic operator, and not even the tautology (balance = 0) OR NOT (balance = 0), will find NULL rows.\n\nIn the boolean operators, UNKNOWN behaves cautiously: TRUE OR UNKNOWN is TRUE, FALSE AND UNKNOWN is FALSE, but FALSE OR UNKNOWN and TRUE AND UNKNOWN are UNKNOWN, and NOT UNKNOWN is UNKNOWN. Once you wrap a NULL test in IS NULL, the predicate is TRUE or FALSE and everything else works normally.",
+   "workedExample": "Table t1 has rows with col_1 values 1, 2, 3, NULL, NULL. The query SELECT * FROM t1 WHERE col_1 > 5 OR col_1 = 5 OR col_1 < 5 is run. Which rows return?\n\nStep 1: Evaluate for col_1 = 1. 1 > 5 is FALSE, 1 = 5 is FALSE, 1 < 5 is TRUE. FALSE OR FALSE OR TRUE is TRUE, so the row returns.\nStep 2: The same reasoning returns rows with 2 and 3.\nStep 3: Evaluate for col_1 = NULL. NULL > 5 is UNKNOWN, NULL = 5 is UNKNOWN, NULL < 5 is UNKNOWN. UNKNOWN OR UNKNOWN OR UNKNOWN is UNKNOWN.\nStep 4: WHERE keeps only TRUE, so the NULL rows are rejected.\n\nAnswer: only the rows with 1, 2 and 3 return. To get the NULL rows you must write WHERE col_1 IS NULL.",
+   "keyTerms": [
+    {
+     "term": "NULL marker",
+     "definition": "A flag stored in a column to show that no value exists there, distinct from zero or an empty string."
+    },
+    {
+     "term": "Three-valued logic",
+     "definition": "A logic with TRUE, FALSE and UNKNOWN, used by SQL because comparisons with NULL cannot be true or false."
+    },
+    {
+     "term": "IS NULL",
+     "definition": "The only predicate that reliably tests for the NULL marker and returns TRUE or FALSE."
+    },
+    {
+     "term": "UNKNOWN",
+     "definition": "The third truth value produced whenever a comparison involves NULL."
+    }
+   ]
   },
   {
-   "title": "Personnel Administration and Financial Administration",
-   "notes": "**Personnel administration** (human resource management in the public sector) covers recruitment, training, promotion, discipline, and retirement. Core principles include **merit-based recruitment**, **equal opportunity**, **career development**, and **political neutrality** of civil servants. In many systems, a public service commission oversees recruitment to reduce patronage.\n\n**Financial administration** covers budgeting, accounting, auditing, and control of public funds. The budget cycle typically includes preparation, legislative approval, execution, and audit. Key concepts include **line-item budgeting** (input-focused), **performance budgeting** (links funds to outputs), and **zero-based budgeting** (justifying all spending anew). **Public accountability** requires transparency, legislative oversight, and audit institutions.\n\n**Example:** In Nigeria, the annual federal budget is prepared by the executive, approved by the National Assembly, and audited by the Auditor-General; weak audit follow-up is a common accountability challenge."
+   "title": "Joins and Subqueries",
+   "explanation": "Real questions usually need data from more than one table. A **join** combines rows from two tables according to a matching condition. The **inner join** returns only pairs of rows that satisfy the condition: SELECT * FROM contracts c JOIN departments d ON c.dept_id = d.dept_id returns contracts together with their department names, and contracts whose department is missing from the departments table disappear.\n\nThe **left outer join** keeps every row of the left table, filling the right-hand columns with NULL where no match exists. This is how you find contracts with no matching department: join, then filter WHERE d.dept_id IS NULL. The right outer join does the mirror image, and the full outer join keeps unmatched rows from both sides. A **cross join** pairs every row with every row and is rarely wanted by accident.\n\nA **subquery** is a SELECT nested inside another statement. In the WHERE clause it can supply a list for the **IN** predicate, as in WHERE col_1 IN (SELECT col_x FROM t2 WHERE id < 10). Note carefully that if the inner list contains NULL, the comparison col_1 = NULL is UNKNOWN and never matches, so a NULL in the list does not retrieve NULL rows; IS NULL is still needed for that. The **EXISTS** predicate tests whether a subquery returns any rows at all and yields TRUE or FALSE, never UNKNOWN.\n\nA **correlated subquery** refers to the current row of the outer query and is re-evaluated for each outer row. Subqueries can also appear in the FROM clause as derived tables. Prefer joins for straightforward matching and subqueries for existence tests or list membership; both express the same ideas and the DBMS usually optimises them similarly.",
+   "workedExample": "Table t1(id, col_1) and table t2(id, col_x). t1.col_1 holds 1, 3, 4, NULL. t2 holds col_x values 1, NULL, 3, 4, 5, 18. Run: SELECT * FROM t1 WHERE col_1 IN (SELECT col_x FROM t2 WHERE id < 10). Which rows return?\n\nStep 1: The subquery returns 1, NULL, 3, 4, 5 (all rows with id below 10).\nStep 2: The IN predicate expands to col_1 = 1 OR col_1 = NULL OR col_1 = 3 OR col_1 = 4 OR col_1 = 5.\nStep 3: For col_1 = 1, 3 and 4, one comparison is TRUE, so those rows return.\nStep 4: For col_1 = NULL, every comparison is UNKNOWN (including col_1 = NULL), so the row is rejected.\n\nAnswer: rows with col_1 equal to 1, 3 and 4 return; the NULL row does not, even though NULL appears in the subquery list.",
+   "keyTerms": [
+    {
+     "term": "Inner join",
+     "definition": "A join that returns only row pairs satisfying the join condition."
+    },
+    {
+     "term": "Outer join",
+     "definition": "A join that also keeps unmatched rows from one or both tables, filling missing columns with NULL."
+    },
+    {
+     "term": "Subquery",
+     "definition": "A SELECT statement nested inside another SQL statement."
+    },
+    {
+     "term": "EXISTS",
+     "definition": "A predicate that is TRUE if its subquery returns at least one row, and FALSE otherwise."
+    },
+    {
+     "term": "Correlated subquery",
+     "definition": "A subquery that refers to columns of the outer query and is evaluated per outer row."
+    }
+   ]
   },
   {
-   "title": "Public Policy, Accountability and Administrative Reforms",
-   "notes": "**Public policy** is a course of action (or inaction) by government to address public problems. The policy cycle includes agenda setting, formulation, adoption, implementation, and evaluation. Implementation is often the weakest link, affected by unclear goals, inadequate resources, and inter-agency coordination problems.\n\n**Accountability** means answerability for actions and outcomes. Mechanisms include legislative oversight, judicial review, audit, ombudsman institutions, freedom of information, and media scrutiny. **Transparency** and **ethics** are central to combating corruption.\n\n**Administrative reforms** aim to improve efficiency, responsiveness, and integrity. Common reforms include decentralization, e-government, performance management, and anti-corruption measures. Reforms succeed when they fit local capacity and incentives.\n\n**Example:** Nigeria's e-government initiatives, such as online tax filing and digital land registries in some states, aim to reduce discretion and improve transparency, though implementation varies."
+   "title": "Aggregation, Grouping and HAVING",
+   "explanation": "**Aggregate functions** collapse many rows into one value. The standard five are COUNT, SUM, AVG, MIN and MAX. COUNT(*) counts rows; COUNT(column) counts only rows where that column is not NULL. SUM and AVG ignore NULL rows entirely, and AVG divides by the number of non-NULL rows, not by the total row count, which can surprise anyone comparing it with a hand calculation. MIN and MAX also ignore NULL.\n\n**GROUP BY** partitions the rows into groups sharing the same value in the named columns, and the aggregates are computed per group. The rule to memorise: every column in the SELECT list must either appear in GROUP BY or be wrapped in an aggregate function. SELECT department, COUNT(*) FROM staff GROUP BY department is valid; adding the ungrouped column name would be an error or an arbitrary value.\n\n**HAVING** filters groups after aggregation, whereas WHERE filters rows before aggregation. A query counting contracts per department and keeping only departments with more than ten contracts uses WHERE to restrict which contracts count (for example, only those above a threshold) and HAVING COUNT(*) > 10 to restrict which groups appear. Putting an aggregate in WHERE is an error.\n\nA useful pattern for reports is to combine grouping with joins and ordering: join contracts to departments, group by department name, sum the amounts, and order by the total descending to produce a league table of spending. Remember also that a group consisting entirely of NULL values forms its own group when you group by that column, because NULLs are treated as equal to each other for grouping purposes even though they are not equal under =.",
+   "workedExample": "Table contracts(dept_id, amount) has rows: (1, 100), (1, 200), (2, 50), (2, NULL), (3, NULL). Find total and average amount per department, and departments with total above 250.\n\nStep 1: Group by dept_id. Department 1 has amounts 100 and 200; department 2 has 50 and NULL; department 3 has only NULL.\nStep 2: SUM ignores NULL. Department 1 total is 300, department 2 total is 50, department 3 total is NULL (no non-NULL values to add).\nStep 3: AVG ignores NULL. Department 1 average is 150 (300 divided by 2). Department 2 average is 50 (50 divided by 1, not by 2).\nStep 4: Apply HAVING SUM(amount) > 250. Only department 1 qualifies, because the comparison for department 3 is UNKNOWN and UNKNOWN is not TRUE.\n\nAnswer: department 1 has total 300 and average 150; department 2 has total 50 and average 50; only department 1 survives the HAVING filter.",
+   "keyTerms": [
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM, AVG, MIN or MAX that reduces many rows to a single value."
+    },
+    {
+     "term": "GROUP BY",
+     "definition": "The clause that partitions rows into groups so aggregates are computed per group."
+    },
+    {
+     "term": "HAVING",
+     "definition": "The clause that filters groups after aggregation, unlike WHERE which filters rows before it."
+    },
+    {
+     "term": "COUNT(*)",
+     "definition": "An aggregate that counts all rows in a group, including rows containing NULL."
+    }
+   ]
+  },
+  {
+   "title": "Data Manipulation and Database Integrity",
+   "explanation": "Queries read data; **DML** changes it. **INSERT** adds rows, either one at a time with INSERT INTO table VALUES (...) or in bulk from a SELECT. **UPDATE** changes existing rows and must almost always carry a WHERE clause: UPDATE accounts SET balance = balance + 500 WHERE account_id = 7. An UPDATE without WHERE changes every row in the table, which is one of the most common and most damaging mistakes in practice. **DELETE** removes rows and follows the same warning: DELETE FROM accounts WHERE account_id = 7 removes one row, while DELETE FROM accounts empties the table.\n\nIntegrity is what keeps the data trustworthy. **Entity integrity** says a primary key is unique and never NULL. **Referential integrity** says a foreign key value must match an existing primary key, or be NULL if allowed; the DBMS rejects an insert of a contract for a nonexistent department. **Domain integrity** means values match the column type and any CHECK constraint, for example amount >= 0.\n\nTransactions group several statements into one all-or-nothing unit. **COMMIT** makes the changes permanent; **ROLLBACK** undoes everything since the transaction began. This matters for transfers: debiting one account and crediting another must both happen or neither, otherwise money vanishes. The ACID properties (atomicity, consistency, isolation, durability) describe these guarantees.\n\nGood practice: test UPDATE and DELETE with a SELECT using the same WHERE clause first, so you see exactly which rows will be affected before changing anything.",
+   "workedExample": "A payroll clerk must give every grade 7 officer a 10 percent rise, but only those confirmed in post. Table staff(id, grade, status, salary) contains grade 7 staff with status 'confirmed' and 'probation'.\n\nStep 1: Preview the target rows: SELECT id, salary FROM staff WHERE grade = 7 AND status = 'confirmed'. Confirm the list is correct.\nStep 2: Write the update using the identical WHERE clause: UPDATE staff SET salary = salary * 1.10 WHERE grade = 7 AND status = 'confirmed'.\nStep 3: Check the result with the same SELECT, now showing the increased salaries.\nStep 4: If the preview had been wrong, the correction would be another UPDATE restoring salary = salary / 1.10 with the same WHERE clause, or a ROLLBACK if the transaction had not been committed.\n\nAnswer: only confirmed grade 7 officers receive the rise; probationers are untouched because the WHERE clause excludes them.",
+   "keyTerms": [
+    {
+     "term": "INSERT",
+     "definition": "The statement that adds new rows to a table."
+    },
+    {
+     "term": "UPDATE",
+     "definition": "The statement that changes values in existing rows, normally restricted by a WHERE clause."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "The rule that a foreign key must match an existing primary key or be NULL."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A group of statements treated as one unit, made permanent by COMMIT or undone by ROLLBACK."
+    },
+    {
+     "term": "ROLLBACK",
+     "definition": "The command that undoes all changes made since the current transaction began."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which of the following best describes the scope of public administration?",
+   "q": "What does the NULL marker in a column mean?",
    "options": [
-    "The organization and management of government to implement policies and deliver services",
-    "Only the judicial interpretation of laws",
-    "Only the management of private companies",
-    "Only the activities of elected politicians"
-   ],
-   "answer": 0,
-   "why": "Public administration focuses on how government organizes and manages itself to implement policies and deliver public services, not just political or judicial functions or private management."
-  },
-  {
-   "q": "Weber's ideal-type bureaucracy is characterized by all of the following EXCEPT:",
-   "options": [
-    "Flexible, informal decision-making without rules",
-    "Clear hierarchy of authority",
-    "Written rules and records",
-    "Impersonal application of rules"
-   ],
-   "answer": 0,
-   "why": "Weber's bureaucracy emphasizes rules, hierarchy, written records, and impersonality; informal, rule-free decision-making contradicts the ideal type."
-  },
-  {
-   "q": "New Public Management (NPM) is most associated with:",
-   "options": [
-    "Abolishing all public services",
-    "Importing private-sector techniques like performance measurement and contracting out",
-    "Expanding central planning and input controls",
-    "Replacing bureaucracy entirely with informal networks"
+    "The value is an empty string",
+    "No value has been stored for that column in that row",
+    "The column has been deleted from the table",
+    "The value is the number zero"
    ],
    "answer": 1,
-   "why": "NPM applies private-sector management ideas—performance targets, outsourcing, customer orientation—to public organizations, rather than central planning or abolishing services."
+   "why": "NULL is a flag for the absence of data, explicitly different from zero or a zero-length string."
   },
   {
-   "q": "In personnel administration, merit-based recruitment is intended primarily to:",
+   "q": "A row has balance NULL. What is the result of the predicate balance >= 0?",
    "options": [
-    "Reduce patronage and select staff on ability and qualifications",
-    "Guarantee promotion regardless of performance",
-    "Ensure appointments are based on political loyalty",
-    "Eliminate the need for training"
-   ],
-   "answer": 0,
-   "why": "Merit recruitment aims to reduce patronage and favoritism by selecting candidates based on qualifications and ability, not political loyalty or automatic promotion."
-  },
-  {
-   "q": "Which budgeting approach links funding directly to expected outputs or results?",
-   "options": [
-    "Incremental budgeting",
-    "Line-item budgeting",
-    "Zero-based budgeting",
-    "Performance budgeting"
+    "It depends on the column type",
+    "TRUE",
+    "FALSE",
+    "UNKNOWN"
    ],
    "answer": 3,
-   "why": "Performance budgeting connects resource allocation to measurable outputs or outcomes, unlike line-item budgeting which focuses on inputs."
+   "why": "Any comparison involving NULL evaluates to UNKNOWN under three-valued logic."
   },
   {
-   "q": "A common challenge in policy implementation is:",
+   "q": "Which WHERE clause retrieves rows where the column phone holds the NULL marker?",
    "options": [
-    "Too much coordination among agencies",
-    "Unclear goals and inadequate resources",
-    "Excessive public demand for evaluation",
-    "Overly simple administrative procedures"
+    "WHERE phone IS NULL",
+    "WHERE phone = ''",
+    "WHERE phone = NULL",
+    "WHERE NOT (phone = phone)"
+   ],
+   "answer": 0,
+   "why": "IS NULL is the only predicate that tests for the NULL marker; equality with NULL is always UNKNOWN."
+  },
+  {
+   "q": "The WHERE clause returns a row when its predicate evaluates to which value?",
+   "options": [
+    "TRUE or UNKNOWN",
+    "FALSE only",
+    "TRUE only",
+    "Any of TRUE, FALSE or UNKNOWN"
+   ],
+   "answer": 2,
+   "why": "Rows are kept only when the predicate is TRUE; FALSE and UNKNOWN both cause rejection."
+  },
+  {
+   "q": "In a table where col_1 has values 1, 2, NULL, which rows does WHERE col_1 > 5 OR col_1 = 5 OR col_1 < 5 return?",
+   "options": [
+    "No rows at all",
+    "All three rows",
+    "Only the row with NULL",
+    "Only the rows with 1 and 2"
+   ],
+   "answer": 3,
+   "why": "The comparisons are TRUE for 1 and 2 but all UNKNOWN for NULL, so the NULL row is rejected."
+  },
+  {
+   "q": "What is the difference between COUNT(*) and COUNT(column)?",
+   "options": [
+    "There is no difference in any case",
+    "COUNT(*) counts rows; COUNT(column) counts only rows where the column is not NULL",
+    "COUNT(column) counts rows; COUNT(*) counts only non-NULL values",
+    "COUNT(*) ignores NULL rows entirely"
    ],
    "answer": 1,
-   "why": "Implementation often falters due to unclear objectives, insufficient resources, and coordination problems, not because of too much coordination or overly simple procedures."
+   "why": "COUNT(*) counts every row, while COUNT(column) skips rows where that column holds NULL."
+  },
+  {
+   "q": "Which clause filters groups after aggregation has taken place?",
+   "options": [
+    "ORDER BY",
+    "HAVING",
+    "WHERE",
+    "GROUP BY"
+   ],
+   "answer": 1,
+   "why": "WHERE filters rows before grouping; HAVING filters the resulting groups using aggregate conditions."
+  },
+  {
+   "q": "What happens when an UPDATE statement is written without a WHERE clause?",
+   "options": [
+    "Every row in the table is updated",
+    "Only rows containing NULL are updated",
+    "Only the first row is updated",
+    "The statement fails with an error"
+   ],
+   "answer": 0,
+   "why": "Without a WHERE clause the update applies to all rows, which is why previewing with SELECT first is good practice."
+  },
+  {
+   "q": "A subquery used with IN returns the list (3, 18, NULL). Which rows of col_1 will it retrieve?",
+   "options": [
+    "Rows with 3, 18 and NULL",
+    "No rows, because the list contains NULL",
+    "Rows with NULL only",
+    "Rows with 3 and 18 only"
+   ],
+   "answer": 3,
+   "why": "The comparison col_1 = NULL is always UNKNOWN and never matches, so NULL rows need IS NULL instead."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why SQL needs three-valued logic rather than ordinary true/false logic.",
+   "modelAnswer": "Because a column may hold the NULL marker, meaning no value is stored, a comparison such as balance < 5 cannot be decided: we do not know the balance. Saying it is false would wrongly imply that balance >= 5 is true, which is equally undecidable. SQL therefore adds a third truth value, UNKNOWN, and every comparison involving NULL evaluates to UNKNOWN. The WHERE clause keeps only rows where the predicate is TRUE, so NULL rows are excluded unless IS NULL is used.",
+   "why": "A good answer must state that NULL means absence of a value, that comparisons with NULL yield UNKNOWN, and that WHERE keeps only TRUE, showing why the third value is necessary rather than a quirk."
+  },
+  {
+   "q": "Describe the difference between WHERE and HAVING, with an example.",
+   "modelAnswer": "WHERE filters individual rows before any grouping or aggregation takes place, so it cannot contain aggregate functions. HAVING filters groups after GROUP BY and aggregation, so it can test aggregates. For example, to report departments whose total contract value exceeds 10 million naira, WHERE might first restrict the rows to contracts awarded this year, and HAVING SUM(amount) > 10000000 then keeps only the qualifying department groups.",
+   "why": "The marker looks for the timing distinction (before versus after aggregation), the rule that aggregates cannot appear in WHERE, and a concrete query sketch using GROUP BY with an aggregate in HAVING."
+  },
+  {
+   "q": "Why is it dangerous to run UPDATE or DELETE without a WHERE clause, and how can you protect against it?",
+   "modelAnswer": "Without a WHERE clause the statement applies to every row in the table: an UPDATE rewrites all rows and a DELETE empties the table, which can destroy data irreversibly once committed. The safe procedure is to run a SELECT with exactly the intended WHERE clause first to confirm which rows will be affected, then reuse the same clause in the UPDATE or DELETE, and check the result afterwards. Wrapping the change in a transaction allows a ROLLBACK if the preview was wrong.",
+   "why": "The answer should identify the all-rows effect, note that committed changes may be unrecoverable, and give the preview-with-SELECT and transaction/ROLLBACK safeguards as practical protection."
+  }
+ ],
+ "examTips": [
+  "Memorise the three-valued logic rules for AND, OR and NOT with UNKNOWN, and practise evaluating compound predicates row by row; questions on which rows a WHERE clause returns are the most common trap.",
+  "Never write = NULL in an answer; state explicitly that IS NULL (and IS NOT NULL) is the only correct test, and explain that even (x = 0) OR NOT (x = 0) fails to retrieve NULL rows.",
+  "When asked to write a query, follow the logical order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, and bracket mixed AND/OR conditions so the intended precedence is unambiguous.",
+  "Remember that aggregates ignore NULL: COUNT(*) counts rows but COUNT(column), SUM and AVG skip NULLs, and AVG divides by the count of non-NULL values, so state this when explaining results.",
+  "For design or integrity questions, name the specific rule being violated (entity, referential or domain integrity) and say what the DBMS does about it, rather than describing integrity only in general terms."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: SELECT: IS NULL Predicate",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/SELECT:_IS_NULL_Predicate",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: NULLs and the Three Valued Logic",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/NULLs_and_the_Three_Valued_Logic",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

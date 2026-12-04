@@ -2,99 +2,280 @@
  "code": "MMTE-007",
  "school": "ignou-in",
  "title": "Soft Computing and Its Applications",
- "summary": "This course introduces soft computing, a family of methods that tolerate imprecision and uncertainty: fuzzy sets, neural networks and genetic algorithms. It shows how these techniques are built, how they learn or search, and how they are applied to real pattern-recognition, clustering and optimisation problems. The ideas matter because many real-world problems are too vague, noisy or complex for exact classical methods.",
- "keyTopics": [
+ "summary": "This course introduces soft computing, a family of techniques that tolerate imprecision and uncertainty to solve complex real-world problems. It covers fuzzy sets and the fuzzy C-means clustering algorithm, neural networks and their applications, and genetic algorithms, with practical assignments throughout. These methods matter because they power pattern recognition, control systems, optimisation and decision-making in fields from engineering to finance, and they complement classical mathematical modelling.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Fuzzy Sets and Fuzzy Logic",
-   "notes": "Classical (crisp) sets force every element either fully in or fully out. A **fuzzy set** allows partial membership: each element x in a universe X gets a membership grade in [0, 1], written as mu_A(x). A grade of 1 means full membership, 0 means none, and 0.7 means 'fairly strongly in'. A fuzzy set on a discrete universe is often written as a sum of pairs mu_A(x)/x.\n\nKey operations generalise the classical ones:\n\n- **Union**: mu_(A union B)(x) = max(mu_A(x), mu_B(x)).\n- **Intersection**: mu_(A intersect B)(x) = min(mu_A(x), mu_B(x)).\n- **Complement**: mu_(not A)(x) = 1 - mu_A(x).\n\nA **linguistic variable** such as 'temperature' takes fuzzy values like 'cold', 'warm' and 'hot', each defined by a membership function (triangular or trapezoidal, for example). **Fuzzy inference** then applies IF-THEN rules, e.g. 'IF temperature is hot THEN fan speed is high', combines the rule outputs, and **defuzzifies** them (for example by the centroid method) into a single crisp control value.\n\nExample: a Lagos poultry farmer's fan controller can treat 30 degrees C as 'warm' to degree 0.6 and 'hot' to degree 0.4, so the fan runs at a smoothly blended speed instead of switching abruptly."
+   "explanation": "Classical (crisp) sets have sharp boundaries: an element either belongs or does not. **Fuzzy sets** generalise this by allowing **degrees of membership** in the interval [0, 1]. For a universe X, a fuzzy set A is defined by a **membership function** mu_A: X -> [0, 1]. If mu_A(x) = 1, x is fully in A; if 0, it is not; intermediate values represent partial membership. This captures vague concepts like 'tall', 'hot' or 'high income' that arise constantly in real life.\n\nBasic operations mirror crisp set theory but use min and max. The **union** A ∪ B has membership mu_A∪B(x) = max(mu_A(x), mu_B(x)). The **intersection** A ∩ B has mu_A∩B(x) = min(mu_A(x), mu_B(x)). The **complement** A' has mu_A'(x) = 1 - mu_A(x). These are the standard Zadeh operators. Other operators exist (product, bounded sum), but min/max are the default in most introductory treatments.\n\nFuzzy logic extends this to reasoning with **linguistic variables** and **if-then rules**. A typical fuzzy inference system has four parts: fuzzification (convert crisp inputs to membership degrees), rule evaluation (apply rules like 'IF temperature is high THEN fan speed is fast'), aggregation (combine rule outputs), and defuzzification (convert the fuzzy output back to a crisp value, often by the centroid method). This is why fuzzy logic is used in control systems such as air conditioners and rice cookers.\n\nExample from Nigeria: consider classifying customers by monthly income as 'low', 'medium' or 'high'. A crisp threshold might say below 50,000 naira is low and above 150,000 is high, but a person earning 49,999 is treated very differently from one earning 50,001. A fuzzy set can give a smooth transition: at 50,000 naira, membership in 'low' might be 0.8 and in 'medium' 0.2, so the classification reflects reality more naturally.",
+   "workedExample": "Let X = {10, 20, 30, 40} represent ages. Define fuzzy set A = 'young' with membership values mu_A(10)=1.0, mu_A(20)=0.8, mu_A(30)=0.4, mu_A(40)=0.1. Define B = 'old' with mu_B(10)=0.0, mu_B(20)=0.2, mu_B(30)=0.6, mu_B(40)=0.9. Find A ∪ B, A ∩ B, and A' at each point.\n\nStep 1: Union uses max. At 10: max(1.0,0.0)=1.0; at 20: max(0.8,0.2)=0.8; at 30: max(0.4,0.6)=0.6; at 40: max(0.1,0.9)=0.9. So A ∪ B = {1.0, 0.8, 0.6, 0.9}.\nStep 2: Intersection uses min. At 10: min(1.0,0.0)=0.0; at 20: min(0.8,0.2)=0.2; at 30: min(0.4,0.6)=0.4; at 40: min(0.1,0.9)=0.1. So A ∩ B = {0.0, 0.2, 0.4, 0.1}.\nStep 3: Complement uses 1 - mu. A' = {0.0, 0.2, 0.6, 0.9}.\nAnswer: A ∪ B = {1.0, 0.8, 0.6, 0.9}; A ∩ B = {0.0, 0.2, 0.4, 0.1}; A' = {0.0, 0.2, 0.6, 0.9}.",
+   "keyTerms": [
+    {
+     "term": "Fuzzy set",
+     "definition": "A set whose elements have degrees of membership between 0 and 1, described by a membership function."
+    },
+    {
+     "term": "Membership function",
+     "definition": "A function mu_A: X -> [0,1] that assigns each element of the universe a degree of belonging to the fuzzy set A."
+    },
+    {
+     "term": "Linguistic variable",
+     "definition": "A variable whose values are words or phrases (such as 'low', 'medium', 'high') rather than numbers."
+    },
+    {
+     "term": "Defuzzification",
+     "definition": "The process of converting a fuzzy output set into a single crisp value, often using the centroid method."
+    }
+   ]
   },
   {
    "title": "Fuzzy C-Means Clustering",
-   "notes": "**Fuzzy C-Means (FCM)** is a clustering algorithm that, unlike hard k-means, lets each data point belong to several clusters with different degrees. We choose c clusters and a **fuzzifier** m > 1 (commonly m = 2). The algorithm keeps a membership matrix U, where u_ij is the membership of point i in cluster j, with each point's memberships summing to 1.\n\nThe **objective function** to minimise is:\n\nJ = sum over i, sum over j of (u_ij)^m * (d_ij)^2\n\nwhere d_ij is the distance from point i to cluster centre c_j. Minimising J gives two update rules applied alternately:\n\n- **Update memberships**: u_ij = 1 / sum over k of [ (d_ij / d_ik)^(2/(m-1)) ].\n- **Update centres**: c_j = [ sum over i of (u_ij)^m * x_i ] / [ sum over i of (u_ij)^m ].\n\nStart with random memberships, alternate the two updates until memberships change very little, then optionally **defuzzify** by assigning each point to its highest-membership cluster.\n\nWhy fuzzy? Real data overlap: a patient may be partly 'hypertensive' and partly 'normal'. Example: clustering soil samples from farms near Kano by nitrogen and moisture, where a sample can be 0.7 in the 'fertile' cluster and 0.3 in 'moderate', gives a more honest picture than forcing a hard label."
+   "explanation": "**Clustering** groups data so that items in the same group are more similar to each other than to items in other groups. Hard clustering (like k-means) assigns each point to exactly one cluster. **Fuzzy C-means (FCM)** allows a point to belong to several clusters simultaneously with **membership grades** u_ij in [0,1], where the sum of memberships for each point across clusters equals 1. This is useful when cluster boundaries are not sharp, which is common in real data.\n\nThe FCM algorithm minimises the objective function J = sum over i and j of (u_ij)^m * ||x_i - c_j||^2, where x_i are data points, c_j are cluster centres, m > 1 is the **fuzzifier** controlling overlap, and ||.|| is Euclidean distance. Larger m makes memberships fuzzier; m = 2 is a common default. The constraint is that for each point i, sum over j of u_ij = 1.\n\nThe iterative procedure is:\nStep 1: Choose number of clusters c, fuzzifier m, and initialise membership matrix U randomly (respecting the sum-to-one constraint).\nStep 2: Compute cluster centres c_j = (sum over i of (u_ij)^m * x_i) / (sum over i of (u_ij)^m).\nStep 3: Update memberships u_ij = 1 / sum over k of (||x_i - c_j|| / ||x_i - c_k||)^(2/(m-1)).\nStep 4: Repeat Steps 2 and 3 until the change in U or centres is below a tolerance.\n\nExample from Nigeria: a microfinance bank in Kano wants to segment borrowers by income and loan size. Hard clustering might put a borrower earning 75,000 naira into one group only, but FCM could assign 0.6 membership to a 'small loan' cluster and 0.4 to a 'medium loan' cluster, helping the bank design graduated products. The memberships also flag borderline customers for manual review.",
+   "workedExample": "Suppose we have two data points x1 = 1 and x2 = 3 on a line, and we want c = 2 clusters with m = 2. Initial memberships: u_11 = 0.9, u_12 = 0.1 for x1; u_21 = 0.2, u_22 = 0.8 for x2 (rows sum to 1). Compute one update of centres and memberships.\n\nStep 1: Centres. c1 = (0.9^2 * 1 + 0.2^2 * 3) / (0.9^2 + 0.2^2) = (0.81 + 0.12) / (0.81 + 0.04) = 0.93 / 0.85 = 1.094. c2 = (0.1^2 * 1 + 0.8^2 * 3) / (0.01 + 0.64) = (0.01 + 1.92) / 0.65 = 1.93 / 0.65 = 2.969.\nStep 2: Update u_11. Distances: d11 = |1 - 1.094| = 0.094; d12 = |1 - 2.969| = 1.969. u_11 = 1 / ( (0.094/0.094)^2 + (0.094/1.969)^2 ) = 1 / (1 + 0.00228) = 0.9977. Then u_12 = 1 - 0.9977 = 0.0023.\nAnswer: after one iteration, centres are approximately 1.094 and 2.969, and x1 is almost fully in cluster 1 (membership 0.998).",
+   "keyTerms": [
+    {
+     "term": "Fuzzy C-means",
+     "definition": "A clustering algorithm that assigns each data point a membership grade to every cluster, with memberships summing to one per point."
+    },
+    {
+     "term": "Fuzzifier (m)",
+     "definition": "A parameter greater than 1 that controls the amount of overlap between clusters in fuzzy C-means."
+    },
+    {
+     "term": "Cluster centre",
+     "definition": "The weighted average position of a cluster, computed using membership grades raised to the power m."
+    },
+    {
+     "term": "Membership matrix",
+     "definition": "A matrix U where entry u_ij gives the degree to which data point i belongs to cluster j."
+    }
+   ]
   },
   {
-   "title": "Neural Networks",
-   "notes": "An **artificial neural network** is a set of simple computing units (neurons) connected by weighted links. Each neuron computes a weighted sum of its inputs plus a bias, then passes it through an **activation function**: common choices are the step function, the sigmoid 1/(1 + exp(-z)), and ReLU = max(0, z).\n\nNetworks are organised in **layers**: an input layer, one or more **hidden layers**, and an output layer. A **feedforward network** passes signals one way; a **recurrent network** has feedback connections and can hold state over time.\n\nLearning is usually **supervised**: for each training example the network produces an output, a **loss function** measures the error (e.g. squared error), and **backpropagation** computes how each weight contributed to the error using the chain rule. **Gradient descent** then updates each weight: w_new = w_old - eta * (dL/dw), where eta is the learning rate. Too large an eta causes oscillation; too small makes learning slow.\n\nThe **universal approximation** idea says a feedforward network with enough hidden units can approximate any continuous function, which is why networks are so widely used. Example: a network trained on rainfall, soil type and previous yields can predict maize yield for a new season."
+   "title": "Neural Networks: Structure and Learning",
+   "explanation": "An **artificial neural network (ANN)** is a computational model inspired by biological neurons. It consists of layers of **neurons** (nodes) connected by weighted links. A typical **feedforward network** has an input layer, one or more hidden layers, and an output layer. Each neuron computes a weighted sum of its inputs plus a bias, then applies an **activation function** such as the sigmoid sigma(z) = 1/(1+e^-z) or ReLU max(0,z). The network's output is thus a nonlinear function of its inputs, which is why ANNs can approximate complex mappings.\n\nLearning means adjusting the **weights** to minimise a **loss function**, typically mean squared error for regression or cross-entropy for classification. The standard method is **backpropagation** with gradient descent. The procedure:\nStep 1: Initialise weights randomly.\nStep 2: Forward pass: compute outputs for a training input.\nStep 3: Compute the loss between predicted and target outputs.\nStep 4: Backward pass: use the chain rule to compute gradients of the loss with respect to each weight.\nStep 5: Update each weight by w_new = w_old - eta * gradient, where eta is the learning rate.\nStep 6: Repeat for many epochs over the training set.\n\nKey design choices include the number of hidden units, learning rate, and activation functions. Too few hidden units cause **underfitting**; too many cause **overfitting**, where the network memorises training data but generalises poorly. Regularisation and validation sets help control this.\n\nExample from Nigeria: a Lagos-based fintech could train a feedforward network on features such as transaction frequency, average balance and repayment history to predict loan default. The network learns nonlinear combinations that a simple logistic regression might miss, though it needs careful validation to avoid overfitting to past borrowers.",
+   "workedExample": "Consider a single neuron with two inputs x1 = 1, x2 = 0, weights w1 = 0.5, w2 = -0.3, bias b = 0.1, and sigmoid activation. Compute the output and the gradient of the loss L = 0.5*(y - t)^2 with respect to w1 when the target t = 1.\n\nStep 1: Weighted sum z = w1*x1 + w2*x2 + b = 0.5*1 + (-0.3)*0 + 0.1 = 0.6.\nStep 2: Output y = sigma(0.6) = 1/(1+e^-0.6) = 1/(1+0.5488) = 0.6457.\nStep 3: Loss L = 0.5*(0.6457 - 1)^2 = 0.5*(0.1255) = 0.0628.\nStep 4: Gradient. dL/dy = y - t = -0.3543. dy/dz = y*(1-y) = 0.6457*0.3543 = 0.2288. dz/dw1 = x1 = 1. So dL/dw1 = -0.3543 * 0.2288 * 1 = -0.0811.\nAnswer: output is about 0.646, loss about 0.063, and the gradient for w1 is about -0.081, so gradient descent would increase w1 slightly.",
+   "keyTerms": [
+    {
+     "term": "Activation function",
+     "definition": "A nonlinear function applied to a neuron's weighted sum, such as sigmoid or ReLU, enabling the network to learn complex patterns."
+    },
+    {
+     "term": "Backpropagation",
+     "definition": "An algorithm that computes gradients of the loss with respect to network weights using the chain rule, working backward from the output layer."
+    },
+    {
+     "term": "Learning rate",
+     "definition": "A positive constant that controls the size of weight updates during gradient descent."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a network fits training data too closely, including noise, and performs poorly on new data."
+    }
+   ]
   },
   {
    "title": "Neural Network Applications",
-   "notes": "Neural networks are used wherever the input-output relationship is complex and hard to write as explicit rules. Standard application families:\n\n- **Classification and pattern recognition**: handwritten digit recognition, disease diagnosis from symptoms or images, credit-risk scoring.\n- **Regression and forecasting**: predicting demand, rainfall, crop yield or electricity load.\n- **Control**: adaptive controllers that learn a plant's behaviour.\n- **Signal and image processing**: denoising, compression, feature extraction.\n\nPractical success depends on good **data preparation** (scaling inputs to similar ranges, handling missing values), enough representative training data, and **validation** on data the network has not seen, to detect **overfitting** (memorising training data instead of generalising). Regularisation, early stopping and cross-validation are common remedies.\n\nExample from Africa: a mobile-health service in Kenya can train a network on symptom reports and lab results to flag probable malaria cases for priority testing. Another example: banks use networks to score loan applicants, combining income, repayment history and transaction patterns that interact in non-linear ways. The key advantage over hand-written rules is that the network discovers the relationships from examples, though this makes its decisions harder to interpret."
+   "explanation": "Neural networks are applied wherever pattern recognition, prediction or classification from complex data is needed. Because they learn from examples rather than requiring explicit rules, they suit problems where the relationship between inputs and outputs is unknown or highly nonlinear. Common application areas include **classification**, **regression/forecasting**, **pattern recognition** (images, speech, text), and **control systems**.\n\nIn **classification**, the network maps input features to class labels. A medical application might take symptoms and test results as inputs and output a probability of disease. In **forecasting**, a network predicts future values from past time series; for example, electricity demand or crop yield. In **pattern recognition**, convolutional neural networks (a specialised architecture) detect objects in images, and recurrent networks handle sequences such as speech.\n\nThe practical workflow for an application is:\nStep 1: Define the problem and collect labelled data.\nStep 2: Preprocess data (normalise features, handle missing values).\nStep 3: Split data into training, validation and test sets.\nStep 4: Choose architecture (number of layers and units) and train using backpropagation.\nStep 5: Tune hyperparameters using the validation set.\nStep 6: Evaluate on the test set and deploy.\n\nChallenges include the need for large datasets, interpretability (networks are often 'black boxes'), and computational cost. In African contexts, data scarcity and unreliable power can make training large networks difficult, so simpler architectures or transfer learning are often preferred.\n\nExample from Nigeria: a network trained on satellite images can classify land use in the Niger Delta, distinguishing farmland from urban areas and water. Such classification supports agricultural planning and environmental monitoring, and the same approach can be adapted to detect crop disease from leaf photographs using a smartphone camera.",
+   "keyTerms": [
+    {
+     "term": "Classification",
+     "definition": "Assigning inputs to discrete categories, a common task for neural networks."
+    },
+    {
+     "term": "Training set",
+     "definition": "The portion of data used to adjust network weights during learning."
+    },
+    {
+     "term": "Test set",
+     "definition": "Data held back from training and used to estimate how well the network generalises to new cases."
+    },
+    {
+     "term": "Hyperparameter",
+     "definition": "A setting such as learning rate or number of hidden units chosen before training, not learned from data."
+    }
+   ]
   },
   {
-   "title": "Genetic Algorithms and Soft Computing Applications",
-   "notes": "A **genetic algorithm (GA)** is a population-based search inspired by natural selection. It works on a **population** of candidate solutions, each encoded as a **chromosome** (often a binary string). Each solution gets a **fitness** value from the objective function. The main loop:\n\n- **Selection**: fitter individuals are more likely to be chosen as parents (e.g. roulette-wheel selection, where selection probability is proportional to fitness).\n- **Crossover**: two parents exchange parts of their chromosomes to form offspring.\n- **Mutation**: bits are flipped at a small probability, preserving diversity and exploring new solutions.\n\nThe new population replaces the old, and the cycle repeats for many **generations** until a good solution emerges. GAs suit problems with large, rugged or discontinuous search spaces where gradient methods fail, such as combinatorial optimisation.\n\n**Soft computing** combines these tools: fuzzy logic handles vagueness, neural networks learn from data, and GAs search and optimise. Hybrid systems are common, e.g. a GA tuning the weights of a neural network or the parameters of a fuzzy controller.\n\nExample: a Nigerian distribution company can use a GA to plan delivery routes across several cities, encoding each route as a chromosome and using total distance as fitness, improving routes over generations."
+   "title": "Genetic Algorithms",
+   "explanation": "**Genetic algorithms (GAs)** are search and optimisation methods inspired by biological evolution. They maintain a **population** of candidate solutions, each encoded as a **chromosome** (often a binary string). The **fitness function** measures how good each solution is. Over generations, selection, crossover and mutation produce new solutions, and the population tends to improve.\n\nThe standard GA procedure:\nStep 1: Initialise a population of random chromosomes.\nStep 2: Evaluate fitness of each chromosome.\nStep 3: Select parents with probability proportional to fitness (roulette-wheel selection) or by tournament.\nStep 4: Apply **crossover** (combine parts of two parents) and **mutation** (randomly flip bits) to create offspring.\nStep 5: Replace the old population with the new one (possibly keeping the best individual, called elitism).\nStep 6: Repeat until a stopping criterion (maximum generations or satisfactory fitness) is met.\n\nGAs are useful for problems with large, irregular search spaces where gradient methods fail, such as combinatorial optimisation, scheduling and parameter tuning. They do not guarantee the global optimum but often find good solutions quickly.\n\nExample from Nigeria: a transport company in Abuja wants to assign 20 buses to 30 routes to minimise total fuel cost while meeting demand. The number of possible assignments is enormous. Encoding each assignment as a chromosome and defining fitness as negative total cost, a GA can search the space and produce a low-cost schedule within reasonable time, even though proving optimality is hard.",
+   "workedExample": "Maximise f(x) = x^2 for integer x in [0, 31], encoded as a 5-bit binary string. Population of four: 01010 (10), 11001 (25), 00111 (7), 10000 (16). Fitness values: 100, 625, 49, 256. Total = 1030.\n\nStep 1: Selection probabilities proportional to fitness: 100/1030 = 0.097, 625/1030 = 0.607, 49/1030 = 0.048, 256/1030 = 0.249.\nStep 2: Suppose roulette selection picks 11001 and 10000 as parents. Crossover at position 3 (after third bit): 110|01 and 100|00 produce offspring 11000 (24) and 10001 (17).\nStep 3: Mutation: flip the last bit of 10001 to get 10000 (16).\nStep 4: New population includes 11000 (fitness 576) and 10000 (256).\nAnswer: after one generation, the best offspring 11000 has fitness 576, close to the maximum 961 at x=31, showing improvement.",
+   "keyTerms": [
+    {
+     "term": "Chromosome",
+     "definition": "An encoded representation of a candidate solution in a genetic algorithm, often a binary string."
+    },
+    {
+     "term": "Fitness function",
+     "definition": "A function that assigns a score to each chromosome, measuring how good its solution is."
+    },
+    {
+     "term": "Crossover",
+     "definition": "A genetic operator that combines parts of two parent chromosomes to form offspring."
+    },
+    {
+     "term": "Mutation",
+     "definition": "A genetic operator that randomly alters parts of a chromosome to maintain diversity."
+    },
+    {
+     "term": "Selection",
+     "definition": "The process of choosing parents for reproduction with probability biased toward higher fitness."
+    }
+   ]
+  },
+  {
+   "title": "Soft Computing Applications and Integration",
+   "explanation": "**Soft computing** is an umbrella term for techniques that handle imprecision, uncertainty and partial truth: fuzzy logic, neural networks, genetic algorithms, and often probabilistic reasoning. Unlike hard computing, which demands exact models and precise inputs, soft computing aims for **robust, low-cost solutions** that are tolerant of real-world messiness. The three main components are complementary: fuzzy logic handles linguistic vagueness, neural networks learn from data, and genetic algorithms optimise.\n\nMany powerful systems combine them. A **neuro-fuzzy system** uses neural learning to tune the parameters of fuzzy rules, giving interpretable rules with data-driven accuracy. A **genetic-fuzzy system** uses a GA to optimise membership functions or rule sets. **Genetic algorithms** can also optimise neural network weights or architecture, especially when gradient information is unavailable.\n\nApplication domains are broad: control (fuzzy controllers in appliances and vehicles), decision support (credit scoring, medical diagnosis), pattern recognition (image and speech), forecasting (demand, weather, markets), and optimisation (scheduling, routing). In each case, the choice of technique depends on the problem: if rules are known but vague, fuzzy logic; if data are plentiful but relationships unknown, neural networks; if the search space is combinatorial, genetic algorithms.\n\nExample from Nigeria: a state water board could use a fuzzy controller to regulate pump speed based on tank level ('low', 'medium', 'high') and demand ('low', 'high'), avoiding the abrupt switching of crisp controllers. A neural network could forecast demand from historical data, and a GA could optimise the pump schedule to minimise electricity cost. Together, these soft computing tools form a practical toolkit for infrastructure management where data are noisy and conditions vary.",
+   "keyTerms": [
+    {
+     "term": "Soft computing",
+     "definition": "A collection of techniques, including fuzzy logic, neural networks and genetic algorithms, that tolerate imprecision and uncertainty."
+    },
+    {
+     "term": "Neuro-fuzzy system",
+     "definition": "A hybrid system in which neural network learning adjusts the parameters of a fuzzy inference system."
+    },
+    {
+     "term": "Hard computing",
+     "definition": "Conventional computing that requires precise models and exact inputs, in contrast to soft computing."
+    },
+    {
+     "term": "Hybrid system",
+     "definition": "A system that combines two or more soft computing techniques, such as genetic algorithms with neural networks."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a fuzzy set, what does a membership grade of 0.4 for an element mean?",
+   "q": "In a fuzzy set, what does a membership value of 0.7 mean?",
    "options": [
     "The element is definitely not in the set",
-    "The element belongs to 40 percent of the universe",
-    "The element is fully in the set",
-    "The element is partially in the set, to degree 0.4"
+    "The element is in the set exactly 70 times out of 100",
+    "The element belongs to the set to a degree of 0.7",
+    "The element has a 70% chance of being in the set"
    ],
-   "answer": 3,
-   "why": "Fuzzy membership grades range from 0 to 1 and express partial belonging; 0.4 means partial membership, not full exclusion or inclusion."
+   "answer": 2,
+   "why": "Membership grades express degree of belonging, not probability or frequency; 0.7 means partial membership."
   },
   {
-   "q": "Using the standard fuzzy operations, the membership of x in the union of A and B is:",
+   "q": "Which operation gives the intersection of two fuzzy sets A and B?",
    "options": [
+    "1 - mu_A(x) * mu_B(x)",
     "min(mu_A(x), mu_B(x))",
     "max(mu_A(x), mu_B(x))",
-    "1 - mu_A(x) - mu_B(x)",
-    "mu_A(x) * mu_B(x)"
+    "mu_A(x) + mu_B(x)"
    ],
    "answer": 1,
-   "why": "Fuzzy union takes the maximum of the two membership grades, while intersection takes the minimum."
+   "why": "The standard Zadeh intersection takes the minimum of the two membership values at each point."
   },
   {
-   "q": "In Fuzzy C-Means, what happens as the fuzzifier m approaches 1?",
+   "q": "In fuzzy C-means, what is the role of the fuzzifier m?",
    "options": [
-    "Memberships become closer to hard (0 or 1) assignments",
-    "All points get equal membership in every cluster",
-    "The algorithm stops updating centres",
-    "The number of clusters doubles"
+    "It sets the number of clusters",
+    "It controls the amount of overlap between clusters",
+    "It normalises the data before clustering",
+    "It determines the learning rate"
+   ],
+   "answer": 1,
+   "why": "A larger m makes memberships softer and clusters more overlapping; m close to 1 approaches hard clustering."
+  },
+  {
+   "q": "What does backpropagation compute?",
+   "options": [
+    "The initial random weights",
+    "The forward output of the network",
+    "The gradients of the loss with respect to weights",
+    "The optimal number of hidden layers"
+   ],
+   "answer": 2,
+   "why": "Backpropagation applies the chain rule backward from the output to find how each weight affects the loss."
+  },
+  {
+   "q": "A neural network performs very well on training data but poorly on new data. This is a sign of:",
+   "options": [
+    "Overfitting",
+    "Underfitting",
+    "Too small a learning rate",
+    "A missing activation function"
    ],
    "answer": 0,
-   "why": "A smaller m sharpens memberships toward crisp values; larger m makes memberships fuzzier and more shared."
+   "why": "Overfitting means the model has memorised training noise and fails to generalise to unseen examples."
   },
   {
-   "q": "During backpropagation training of a feedforward network, what is the role of the learning rate eta?",
+   "q": "In a genetic algorithm, what is the fitness function used for?",
    "options": [
-    "It counts the training examples",
-    "It sets the number of hidden layers",
-    "It controls the size of each weight update",
-    "It decides the activation function used"
+    "To initialise the population",
+    "To mutate chromosomes",
+    "To score how good each candidate solution is",
+    "To select the crossover point"
    ],
    "answer": 2,
-   "why": "Weights are updated by subtracting eta times the gradient, so eta scales the step size of learning."
+   "why": "Fitness measures solution quality and drives selection probabilities in the algorithm."
   },
   {
-   "q": "Which genetic algorithm operator introduces new genetic material by flipping bits at a small probability?",
+   "q": "Which genetic operator introduces new genetic material by randomly altering a chromosome?",
    "options": [
     "Crossover",
-    "Selection",
     "Mutation",
-    "Fitness evaluation"
-   ],
-   "answer": 2,
-   "why": "Mutation randomly alters genes to maintain diversity; crossover recombines parents and selection chooses them."
-  },
-  {
-   "q": "A delivery company wants to find a short route through many cities where the search space is huge and rugged. Which soft computing approach is most natural?",
-   "options": [
-    "Fuzzy C-Means clustering of the cities",
-    "A genetic algorithm using total route distance as fitness",
-    "A fuzzy inference system with IF-THEN rules",
-    "A single-layer perceptron trained by backpropagation"
+    "Elitism",
+    "Selection"
    ],
    "answer": 1,
-   "why": "GAs are population-based search methods suited to combinatorial optimisation like routing, guided by a fitness function such as distance."
+   "why": "Mutation randomly changes parts of a chromosome, helping maintain diversity in the population."
+  },
+  {
+   "q": "A system that uses neural learning to tune the parameters of fuzzy rules is called:",
+   "options": [
+    "A genetic algorithm",
+    "A hard computing system",
+    "A neuro-fuzzy system",
+    "A fuzzy C-means clusterer"
+   ],
+   "answer": 2,
+   "why": "Neuro-fuzzy systems combine neural network learning with fuzzy inference to improve rule parameters from data."
+  },
+  {
+   "q": "Which soft computing technique is most naturally suited to combinatorial optimisation such as scheduling?",
+   "options": [
+    "Sigmoid activation",
+    "Defuzzification",
+    "Fuzzy sets",
+    "Genetic algorithms"
+   ],
+   "answer": 3,
+   "why": "Genetic algorithms search large, irregular spaces effectively, making them suitable for combinatorial problems like scheduling."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a crisp set and a fuzzy set, and give one real-world example where fuzzy sets are more appropriate.",
+   "modelAnswer": "A crisp set has sharp boundaries: each element either belongs or does not, with membership 0 or 1. A fuzzy set allows degrees of membership between 0 and 1, described by a membership function. Fuzzy sets are more appropriate for vague concepts such as 'tall' or 'high income', where a person of height 1.75 m might be partially tall rather than fully in or out.",
+   "why": "The marker looks for the definition of membership grades, contrast with binary membership, and a concrete example showing gradual transition."
+  },
+  {
+   "q": "Outline the main steps of the fuzzy C-means algorithm.",
+   "modelAnswer": "Step 1: Choose the number of clusters c, fuzzifier m, and initialise the membership matrix randomly with each point's memberships summing to 1. Step 2: Compute cluster centres as weighted averages using memberships raised to power m. Step 3: Update memberships using the ratio of distances to centres. Step 4: Repeat Steps 2 and 3 until changes fall below a tolerance.",
+   "why": "The marker expects the iterative structure, the centre formula concept, the membership update, and a stopping criterion."
+  },
+  {
+   "q": "Describe how a genetic algorithm uses selection, crossover and mutation to improve a population of solutions.",
+   "modelAnswer": "Selection chooses parents with probability proportional to fitness, so better solutions reproduce more often. Crossover combines parts of two parents to create offspring that may inherit good traits from both. Mutation randomly alters bits to maintain diversity and explore new areas. Over generations, these operators increase the average fitness of the population.",
+   "why": "The marker looks for the role of each operator and how they together drive improvement across generations."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard fuzzy set operations (union = max, intersection = min, complement = 1 - mu) and be ready to compute them on small numerical examples.",
+  "For fuzzy C-means, know the objective function and the update formulas for centres and memberships; exam questions often ask for one iteration by hand.",
+  "In neural network questions, distinguish clearly between forward pass (computing output) and backward pass (computing gradients); label each step in your answer.",
+  "For genetic algorithms, practise encoding a small problem as binary strings and performing one generation of selection, crossover and mutation with fitness values shown.",
+  "When comparing soft computing techniques, structure your answer by problem type: vague rules suggest fuzzy logic, data-driven pattern recognition suggests neural networks, and combinatorial search suggests genetic algorithms."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

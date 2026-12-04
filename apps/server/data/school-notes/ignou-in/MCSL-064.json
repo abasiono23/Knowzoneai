@@ -2,99 +2,355 @@
  "code": "MCSL-064",
  "school": "ignou-in",
  "title": "Database Management Systems",
- "summary": "This course introduces the principles and practice of database management systems: how data is modelled, stored, queried and protected. It covers relational design, SQL, transaction management and the database features used in modern data science work. These skills matter because almost every analytics application depends on reliable, well-structured data storage and retrieval.",
- "keyTopics": [
+ "summary": "This course introduces the principles and practice of database management systems (DBMS), covering data models, the relational model and SQL, database design and normalisation, transaction management and the ACID properties, and the classification of DBMS by data model, users and distribution. It matters because almost every modern information system, from banking to health records to e-commerce, depends on reliable, concurrent, and recoverable data storage, and graduates in data science and analytics must be able to design, query, and reason about such systems.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database Systems and Data Models",
-   "notes": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, retrieves and controls access to it. A DBMS separates the data from the programs that use it, giving **data independence**: applications need not change when storage details change.\n\nKey advantages over file-based storage:\n\n- Controlled **redundancy** and consistency, avoiding duplicated copies that drift apart.\n- **Concurrent access** for many users without corrupting data.\n- **Integrity constraints** that reject invalid data.\n- **Security** and recovery from failures.\n\nA **data model** is a way of describing data, relationships and constraints. The main families are the **relational model** (data as tables), the **entity–relationship model** (used for conceptual design), and the **NoSQL** families (document, key–value, graph).\n\nExample: a Nigerian bank storing customer accounts. If each branch kept its own file, a customer with accounts at two branches would appear twice and balances could disagree. A central DBMS stores one customer record and links it to both accounts, so a single update keeps everything consistent."
+   "title": "Introduction to Database Systems and DBMS Architecture",
+   "explanation": "A **database** is an organised collection of related data, and a **database management system (DBMS)** is the software that stores, retrieves, and manages that data. Early computer applications focused on storing large amounts of data on mass storage and retrieving it later; as requirements grew, users demanded not only sequential access but also **random access** to records, **concurrent access** by parallel writing processes, **recovery** after hardware and software failures, high performance, and scalability. These demands drove the development of DBMS techniques in the 1970s and 1980s.\n\nThe basic building blocks of any DBMS are fast read and write access algorithms for data in central memory and mass storage: routines for **B-trees**, **Index Sequential Access Method (ISAM)**, other indexing techniques, and buffering of dirty and non-dirty blocks. These algorithms are not unique to DBMS; they also appear in file systems, operating systems, and application servers. What distinguishes a DBMS is that, in addition to these routines, it guarantees compliance with the **ACID paradigm** in a multi-user environment: **Atomicity** (all changes in a transaction take place or none), **Consistency** (changes transform the database from one valid state to another), **Isolation** (concurrent transactions do not affect each other), and **Durability** (committed changes survive a system crash).\n\nA DBMS typically has an architecture with several layers: a query processor that parses and optimises SQL, a storage manager that handles files, indexes, and buffers, and a transaction manager that enforces ACID. Users interact through interfaces such as SQL command lines, APIs, or application programs. The DBMS also maintains metadata in a **data dictionary** or system catalog, describing schemas, users, and access rights.\n\nFor example, a Nigerian bank's core banking system uses a DBMS to hold customer accounts and transaction records. When a customer transfers money at an ATM in Lagos, the DBMS must ensure the debit and credit are atomic (both or neither), isolated from other simultaneous transfers, and durable once the customer sees a success message, even if power fails immediately afterwards.",
+   "workedExample": "Problem: A hospital in Nairobi runs a patient records system on a DBMS. During a power outage, a nurse's update to a patient's allergy record is interrupted halfway. Explain which ACID property protects the database and what the DBMS does.\n\nSolution: The relevant property is **atomicity**. The update is part of a transaction; the DBMS logs the before and after values in a transaction log before writing to the database. On restart after the outage, the recovery manager reads the log. Because the transaction never reached its commit record, the DBMS **rolls back** the partial change, restoring the old allergy value. If the commit record had been written, the DBMS would instead **roll forward** (redo) to make the change durable. The database therefore never contains a half-written record.\n\nAnswer: Atomicity, enforced through logging and rollback/redo recovery, ensures the partial update is undone.",
+   "keyTerms": [
+    {
+     "term": "DBMS",
+     "definition": "Software that stores, retrieves, and manages data while guaranteeing properties such as ACID in a multi-user environment."
+    },
+    {
+     "term": "ACID",
+     "definition": "A set of transaction guarantees: Atomicity, Consistency, Isolation, and Durability."
+    },
+    {
+     "term": "B-tree",
+     "definition": "A balanced tree index structure that supports fast search, insertion, and deletion on mass storage."
+    },
+    {
+     "term": "ISAM",
+     "definition": "Index Sequential Access Method, an indexing technique that combines sequential and indexed access to records."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A logical unit of work whose changes are made atomic, consistent, isolated, and durable by the DBMS."
+    }
+   ]
   },
   {
-   "title": "Entity–Relationship Modelling and Relational Design",
-   "notes": "The **entity–relationship (ER) model** describes the data requirements of an application before any tables are built. An **entity** is a thing of interest (Student, Course); an **attribute** is a property of an entity; a **relationship** links entities. Relationships have **cardinality**: one-to-one, one-to-many or many-to-many.\n\nConverting an ER design to relations follows standard rules:\n\n- Each entity becomes a table with a **primary key**.\n- A one-to-many relationship is represented by placing the key of the \"one\" side as a **foreign key** in the \"many\" side.\n- A many-to-many relationship needs its own table holding the keys of both sides.\n\n**Normalisation** removes redundancy and update anomalies. **First normal form (1NF)** requires atomic values; **2NF** removes partial dependence on part of a composite key; **3NF** removes transitive dependence on non-key attributes. Higher forms exist but 3NF is the usual practical target.\n\nExample: a table (StudentID, CourseID, CourseName) where CourseName depends only on CourseID violates 2NF. Splitting into Enrolment(StudentID, CourseID) and Course(CourseID, CourseName) removes the anomaly."
+   "title": "Data Models and DBMS Classification",
+   "explanation": "A **data model** defines how data is structured, related, and manipulated. DBMSs are classified by data model into traditional models (hierarchical, network), the relational model, and newer object-oriented models. **Traditional models** preceded the relational model and are still used in industry mainly on mainframe platforms, but they are not commonly used because of their complexity.\n\nIn the **hierarchical model**, data is a tree: every child has exactly one parent except the root. Child rows are physically stored directly after the parent row, so no parent ID is needed in the child. This is fast when applications process data in exactly that hierarchical order, but access is less efficient for other sequences, n:m relations cannot be modelled, and you cannot navigate directly to lower-level data without going through the hierarchy. The best-known hierarchical DBMS is IBM's **IMS**. In the **network model**, data is a complex network with links from one or more parent nodes to one or more child nodes; cycles are possible and there is no single root. Links are physical, so applications that follow links perform well.\n\nThe **relational model** designs data as **relations (tables)** with **attributes (columns)** and relationships between relations. Definitions are purely declarative, not predetermining implementation details such as physical links or row order. Relationships are based purely on content: at runtime, linking and joining are done by evaluating actual data values, for example WHERE employee.department_id = department.id. Except for explicit foreign keys, there is no parent/child meaning, and relationships have no direction. The relational model and SQL are based on the mathematical theory of **relational algebra**. During the 1980s and 1990s, proprietary and open-source relational DBMSs became market leaders; well-known examples include Oracle, MS SQL Server, DB2, and MySQL.\n\nThe **object-oriented model** represents information as objects as used in object-oriented programming, combining database capabilities with OOP language capabilities. It arose partly because of the **object-relational impedance mismatch**: pure relational DBMSs do not support central OOP concepts such as user-defined classes with complex internal structures, knowing only predefined types. Examples include O2, ObjectStore, and Jasmine, though these have not become widespread.\n\nDBMSs are also classified by **user numbers** (single-user, supporting one user at a time, versus multiuser, supporting multiple users concurrently) and by **database distribution** (centralized, where the DBMS and database are stored at a single site used by several other systems, versus distributed, where the database and DBMS software are spread over sites connected by a network). For example, a Nigerian university might run a centralized student records DBMS at its senate building, while a pan-African bank uses a distributed DBMS across branches in Lagos, Accra, and Nairobi.",
+   "workedExample": "Problem: A retail chain stores orders and order lines. In a hierarchical DBMS, each order is a parent and its lines are children. The chain now wants to find all orders containing a particular product, regardless of order. Explain why the hierarchical model struggles and how the relational model handles it.\n\nSolution: In the hierarchical model, order lines are reachable only through their parent order, and there is no direct path from a product to the orders containing it. Finding all such orders requires scanning every order and navigating down to its lines, which is inefficient, and the model cannot naturally represent the many-to-many relationship between products and orders. In the relational model, orders, order_lines, and products are separate tables. A join on product_id between order_lines and products, then a join to orders, evaluates actual data values and returns the matching orders directly, without predetermined physical links.\n\nAnswer: The relational model represents the many-to-many relationship through content-based joins, while the hierarchical model must traverse the tree from every order.",
+   "keyTerms": [
+    {
+     "term": "Data model",
+     "definition": "A way of defining how data is structured, related, and manipulated in a database."
+    },
+    {
+     "term": "Hierarchical model",
+     "definition": "A data model that stores data as a tree where each child has exactly one parent, as in IBM's IMS."
+    },
+    {
+     "term": "Network model",
+     "definition": "A data model that stores data as a network of nodes with physical links, allowing multiple parents and cycles."
+    },
+    {
+     "term": "Relational model",
+     "definition": "A declarative data model based on relations (tables) and relational algebra, where relationships are based on data content."
+    },
+    {
+     "term": "Object-oriented model",
+     "definition": "A data model that represents information as objects, combining database capabilities with object-oriented programming features."
+    },
+    {
+     "term": "Object-relational impedance mismatch",
+     "definition": "The gap between object-oriented application languages and pure relational DBMSs that lack user-defined complex types."
+    }
+   ]
   },
   {
-   "title": "Relational Algebra and SQL",
-   "notes": "The **relational model** represents data as relations (tables) of tuples (rows) over attributes (columns). **Relational algebra** is the formal query language: **selection** filters rows, **projection** chooses columns, **join** combines tables on a condition, and set operations (union, difference) combine compatible relations.\n\n**SQL** is the practical language built on these ideas. Its parts are **DDL** (CREATE, ALTER, DROP), **DML** (INSERT, UPDATE, DELETE), **DQL** (SELECT) and **DCL** (GRANT, REVOKE). A typical query:\n\nSELECT s.name, AVG(e.grade)\nFROM Student s JOIN Enrolment e ON s.id = e.student_id\nGROUP BY s.name\nHAVING AVG(e.grade) > 60;\n\nThis joins two tables, groups rows, computes an aggregate and filters groups. **Constraints** such as PRIMARY KEY, FOREIGN KEY, UNIQUE and NOT NULL enforce integrity. **Views** are stored queries that simplify access and can restrict what users see.\n\nExample: a university registry can create a view showing only each student's name and programme, hiding grades from administrative staff while the base tables stay intact."
+   "title": "The Relational Model and Relational Algebra",
+   "explanation": "The **relational model** represents data as **relations**, which are sets of tuples (rows) over a defined set of attributes (columns). Each relation has a **schema** naming its attributes and their domains, and a **degree** (number of attributes) and **cardinality** (number of tuples). A **key** is a set of attributes that uniquely identifies each tuple; a **primary key** is a chosen candidate key, and a **foreign key** references a primary key in another relation, enforcing **referential integrity**. The model is based on **relational algebra**, a mathematical theory of operations on relations.\n\nThe core relational algebra operations are: **selection** (σ, filtering rows by a condition), **projection** (π, choosing columns), **union**, **set difference**, **Cartesian product**, and **rename**. From these, **join** (⋈) is derived: a join combines tuples from two relations that satisfy a condition, most commonly equality on a common attribute. A **natural join** equates all attributes with the same name. These operations are **closed**: the result of any operation is itself a relation, so operations can be composed. SQL is a declarative realisation of this algebra: the query optimiser rewrites SQL into an algebraic plan and chooses an efficient execution strategy.\n\nBecause relationships are based purely on content, the relational model has no inherent parent/child direction except through explicit foreign keys. This gives **data independence**: the logical schema can change without changing application queries, and physical storage (indexes, file organisation) can change without changing the logical schema. **Normalisation** (covered separately) uses functional dependencies to remove redundancy.\n\nExample: A Nigerian e-commerce database has Customer(customer_id, name, city) and Orders(order_id, customer_id, amount). To list names of customers in Kano who placed orders above 50,000 naira, relational algebra selects Orders with amount > 50000, joins with Customer on customer_id, selects city = 'Kano', and projects name. SQL expresses the same declaratively, and the DBMS decides how to execute it.",
+   "workedExample": "Problem: Relations Student(matric_no, name, dept) and Enrol(matric_no, course_code, score). Write the relational algebra expression to list names of students who scored above 70 in course CSC101.\n\nSolution: Step 1: Select the relevant enrolment tuples: σ(course_code = 'CSC101' AND score > 70)(Enrol). Step 2: Join with Student on matric_no: Student ⋈ σ(course_code = 'CSC101' AND score > 70)(Enrol). Step 3: Project the name attribute: π(name)(Student ⋈ σ(course_code = 'CSC101' AND score > 70)(Enrol)).\n\nAnswer: π(name)(Student ⋈ σ(course_code = 'CSC101' AND score > 70)(Enrol)). The selection reduces tuples before the join, which is usually more efficient.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A set of tuples over a defined set of attributes, implemented as a table."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A chosen candidate key whose attributes uniquely identify each tuple and cannot be null."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute or set of attributes in one relation that references the primary key of another relation, enforcing referential integrity."
+    },
+    {
+     "term": "Selection (σ)",
+     "definition": "A relational algebra operation that returns the tuples of a relation satisfying a given condition."
+    },
+    {
+     "term": "Projection (π)",
+     "definition": "A relational algebra operation that returns a relation containing only the specified attributes."
+    },
+    {
+     "term": "Join (⋈)",
+     "definition": "A relational algebra operation combining tuples from two relations that satisfy a specified condition."
+    }
+   ]
   },
   {
-   "title": "Transactions, Concurrency and Recovery",
-   "notes": "A **transaction** is a logical unit of work that must succeed or fail as a whole. The **ACID** properties define correct behaviour:\n\n- **Atomicity**: all operations happen or none do.\n- **Consistency**: the database moves between valid states.\n- **Isolation**: concurrent transactions do not interfere.\n- **Durability**: committed changes survive failures.\n\nConcurrency control prevents anomalies such as **lost update**, **dirty read** and **phantom read**. **Locking** (shared and exclusive locks) is the common technique; **two-phase locking** guarantees serialisability by acquiring all locks before releasing any. **Timestamp ordering** is an alternative.\n\n**Recovery** uses a **log** of before- and after-images. After a crash, committed transactions are redone and uncommitted ones undone, restoring a consistent state. **Checkpoints** limit how much log must be processed.\n\nExample: two bank tellers updating the same account balance simultaneously. Without isolation, one update could overwrite the other and money would be lost; locking forces the second transaction to wait until the first commits."
+   "title": "SQL: Data Definition, Manipulation, and Querying",
+   "explanation": "**SQL (Structured Query Language)** is the standard language for relational DBMSs, divided into **DDL** (Data Definition Language), **DML** (Data Manipulation Language), **DCL** (Data Control Language), and **TCL** (Transaction Control Language). DDL creates and alters schema objects: CREATE TABLE, ALTER TABLE, DROP TABLE. DML retrieves and changes data: SELECT, INSERT, UPDATE, DELETE. DCL manages privileges: GRANT, REVOKE. TCL manages transactions: COMMIT, ROLLBACK, SAVEPOINT.\n\nA **SELECT** query has the logical form SELECT columns FROM tables WHERE condition GROUP BY columns HAVING condition ORDER BY columns. The DBMS evaluates it logically in the order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, though the optimiser may reorder physical operations. **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) summarise groups; HAVING filters groups after aggregation, while WHERE filters rows before aggregation. **Joins** combine tables: INNER JOIN returns matching rows, LEFT JOIN keeps unmatched rows from the left table with nulls, and so on. **Subqueries** nest a query inside another; correlated subqueries reference the outer query. **Views** are stored queries that act as virtual tables, and **constraints** (PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK, NOT NULL) enforce integrity.\n\nSQL is declarative: you state what result you want, not how to compute it. The DBMS parses the statement, checks it against the catalog, rewrites it into relational algebra, optimises it (choosing indexes and join orders using statistics), and executes it. This is why the same query can run faster or slower depending on indexes and data distribution.\n\nExample: In a Nigerian university database, SELECT dept, AVG(score) FROM Enrol JOIN Student USING (matric_no) WHERE course_code = 'MTH101' GROUP BY dept HAVING COUNT(*) > 10 ORDER BY AVG(score) DESC; returns departments with more than ten MTH101 students, ordered by average score. The WHERE filters course rows, GROUP BY forms department groups, HAVING removes small groups, and ORDER BY sorts the result.",
+   "workedExample": "Problem: Tables Student(matric_no, name, dept) and Enrol(matric_no, course_code, score). Write SQL to find the names of students who have never scored below 50 in any course.\n\nSolution: Step 1: Identify students with a score below 50: SELECT matric_no FROM Enrol WHERE score < 50. Step 2: Use NOT IN to exclude them: SELECT name FROM Student WHERE matric_no NOT IN (SELECT matric_no FROM Enrol WHERE score < 50). Step 3: Consider nulls: if Enrol.matric_no could be null, NOT IN behaves unexpectedly, so NOT EXISTS is safer: SELECT name FROM Student s WHERE NOT EXISTS (SELECT 1 FROM Enrol e WHERE e.matric_no = s.matric_no AND e.score < 50).\n\nAnswer: The NOT EXISTS form correctly returns students with no failing score, including those with no enrolments at all.",
+   "keyTerms": [
+    {
+     "term": "DDL",
+     "definition": "Data Definition Language, the SQL subset that creates and alters schema objects such as tables and constraints."
+    },
+    {
+     "term": "DML",
+     "definition": "Data Manipulation Language, the SQL subset that retrieves and changes data, including SELECT, INSERT, UPDATE, and DELETE."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM, AVG, MIN, or MAX that summarises values across the rows of a group."
+    },
+    {
+     "term": "HAVING",
+     "definition": "A clause that filters groups after GROUP BY aggregation, unlike WHERE which filters rows before aggregation."
+    },
+    {
+     "term": "View",
+     "definition": "A stored query that behaves as a virtual table without storing its own data."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule such as PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK, or NOT NULL that restricts the data a table can hold."
+    }
+   ]
   },
   {
-   "title": "Storage, Indexing and Database Administration",
-   "notes": "Physical design determines performance. Data is stored in **blocks** on disk, and the DBMS manages a **buffer pool** in memory to reduce slow disk reads. **Indexes** speed up searches: a **B-tree** index keeps keys sorted and supports range queries in logarithmic time, while a **hash** index gives fast equality lookups but not ranges.\n\nA **primary index** is built on the ordering key; a **secondary index** is built on a non-key attribute. Indexes cost space and slow down inserts and updates, so they are created selectively.\n\n**Database administration** covers:\n\n- **Security**: user accounts, privileges and roles.\n- **Backup and recovery planning**.\n- **Performance tuning**: query plans, statistics and index choice.\n- **Integrity and auditing**.\n\n**Query optimisation** rewrites a query into an equivalent but cheaper plan, for example choosing between a nested-loop join and a sort-merge join based on table sizes.\n\nExample: a mobile-money service in Kenya with millions of transactions creates an index on (customer_id, transaction_date) so a customer's recent statement is retrieved quickly without scanning the whole table."
+   "title": "Database Design and Normalisation",
+   "explanation": "**Database design** moves from requirements to a schema. The process usually follows: Step 1: gather requirements and identify entities and relationships; Step 2: draw an **entity-relationship (ER) diagram** with entities, attributes, keys, and relationship cardinalities (1:1, 1:n, m:n); Step 3: map the ER model to relational tables, creating a foreign key for the 'many' side of a 1:n relationship and a separate table for an m:n relationship; Step 4: refine the schema using **normalisation**; Step 5: implement it in SQL with constraints and indexes.\n\n**Normalisation** removes redundancy and update anomalies using **functional dependencies** (FDs). A **functional dependency** X → Y means each value of X determines exactly one value of Y. **First normal form (1NF)** requires atomic attribute values (no repeating groups). **Second normal form (2NF)** requires 1NF and no **partial dependency** of a non-key attribute on part of a composite key. **Third normal form (3NF)** requires 2NF and no **transitive dependency** of a non-key attribute on another non-key attribute. **Boyce-Codd normal form (BCNF)** requires that every determinant of a functional dependency be a candidate key. Higher forms (4NF, 5NF) address multivalued and join dependencies.\n\nNormalisation reduces redundancy but can increase the number of joins; designers sometimes **denormalise** deliberately for read performance in analytics. **Indexes** on frequently queried columns speed up selection and joins at the cost of slower writes and extra storage.\n\nExample: A Nigerian hospital stores Appointment(patient_id, patient_name, doctor_id, doctor_name, date, fee). The dependency doctor_id → doctor_name is transitive (patient_id, doctor_id → date, fee, and doctor_id → doctor_name), so the table is not in 3NF. Decomposing into Patient(patient_id, patient_name), Doctor(doctor_id, doctor_name), and Appointment(patient_id, doctor_id, date, fee) removes the redundancy: a doctor's name is stored once, so renaming a doctor updates one row instead of many.",
+   "workedExample": "Problem: Relation R(student_id, course_id, student_name, course_name, instructor) has FDs: student_id → student_name; course_id → course_name, instructor; (student_id, course_id) is the key. Normalise R to 3NF.\n\nSolution: Step 1: Check 1NF: all attributes are atomic, so R is in 1NF. Step 2: Check 2NF: student_name depends on part of the key (student_id), and course_name and instructor depend on part of the key (course_id). These are partial dependencies, so R is not in 2NF. Step 3: Decompose: Student(student_id, student_name); Course(course_id, course_name, instructor); Enrol(student_id, course_id). Step 4: Check 3NF: in each table, non-key attributes depend only on the whole key and not on other non-key attributes, so all three are in 3NF.\n\nAnswer: Student(student_id, student_name), Course(course_id, course_name, instructor), Enrol(student_id, course_id).",
+   "keyTerms": [
+    {
+     "term": "Functional dependency",
+     "definition": "A rule X → Y stating that each value of X determines exactly one value of Y."
+    },
+    {
+     "term": "1NF",
+     "definition": "First normal form, which requires all attribute values to be atomic with no repeating groups."
+    },
+    {
+     "term": "2NF",
+     "definition": "Second normal form, which requires 1NF and no partial dependency of a non-key attribute on part of a composite key."
+    },
+    {
+     "term": "3NF",
+     "definition": "Third normal form, which requires 2NF and no transitive dependency of a non-key attribute on another non-key attribute."
+    },
+    {
+     "term": "BCNF",
+     "definition": "Boyce-Codd normal form, which requires every determinant of a functional dependency to be a candidate key."
+    },
+    {
+     "term": "ER diagram",
+     "definition": "An entity-relationship diagram showing entities, attributes, and relationship cardinalities used to design a schema."
+    }
+   ]
+  },
+  {
+   "title": "Transactions, Concurrency Control, Recovery, and Distributed Databases",
+   "explanation": "A **transaction** is a logical unit of work that must satisfy **ACID**: Atomicity (all changes or none), Consistency (the database moves from one valid state to another), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive crashes). The DBMS enforces these through a **transaction manager** and a **recovery manager**.\n\n**Concurrency control** prevents anomalies when transactions run in parallel. Without control, problems include **dirty reads** (reading uncommitted data), **lost updates** (two transactions overwrite each other), **non-repeatable reads** (a value changes between two reads in one transaction), and **phantom reads** (new rows appear in a repeated range query). **Locking** uses shared (read) and exclusive (write) locks; **two-phase locking (2PL)** requires a transaction to acquire all locks before releasing any, guaranteeing **serialisability**. **Timestamp ordering** and **optimistic concurrency control** are alternatives. Isolation levels (READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE) trade consistency against concurrency.\n\n**Recovery** uses a **write-ahead log**: before a data page is changed, the log record is written to stable storage. On restart, the recovery manager **undoes** uncommitted transactions and **redoes** committed ones. **Checkpoints** limit how far back recovery must scan. **Shadow paging** is an alternative.\n\nDBMSs are also classified by **distribution**. A **centralized** system stores the DBMS and database at a single site used by several other systems. A **distributed** system spreads the database and DBMS software across sites connected by a network. **Homogeneous** distributed systems use the same DBMS software at multiple sites, so data exchange is easy; **heterogeneous** systems use different DBMS software at different sites but add common software to support data exchange, such as the MARC format in library systems. Distributed databases raise issues of **fragmentation**, **replication**, and **distributed commit** (two-phase commit).\n\nExample: A pan-African microfinance network with branches in Lagos and Accra uses a distributed DBMS. A transfer between a Lagos account and an Accra account must be atomic across both sites, so a two-phase commit protocol ensures both sites commit or both abort, while local locks enforce isolation.",
+   "workedExample": "Problem: Two transactions run concurrently on an account balance of 100,000 naira. T1 reads the balance, T2 reads the same balance, T1 subtracts 20,000 and writes 80,000, then T2 subtracts 30,000 and writes 70,000. Identify the anomaly and explain how two-phase locking prevents it.\n\nSolution: Step 1: Both transactions read 100,000 before either writes, so T1's update is overwritten by T2. The final balance is 70,000 instead of the correct 50,000. This is a **lost update**. Step 2: Under strict two-phase locking, T1 acquires an exclusive lock on the account row before reading for update. T2's request for the same lock waits. Step 3: T1 writes 80,000 and commits, releasing the lock. T2 then reads 80,000, subtracts 30,000, and writes 50,000.\n\nAnswer: The lost update is prevented because exclusive locking serialises the two transactions, giving the correct final balance of 50,000 naira.",
+   "keyTerms": [
+    {
+     "term": "Serialisability",
+     "definition": "The property that the effect of concurrent transactions equals some serial order of those transactions."
+    },
+    {
+     "term": "Two-phase locking",
+     "definition": "A concurrency control protocol in which a transaction acquires all its locks before releasing any, ensuring serialisability."
+    },
+    {
+     "term": "Write-ahead log",
+     "definition": "A recovery mechanism that writes log records to stable storage before the corresponding data pages are modified."
+    },
+    {
+     "term": "Checkpoint",
+     "definition": "A point at which the DBMS flushes data and log records, limiting how far back recovery must scan."
+    },
+    {
+     "term": "Homogeneous distributed DBMS",
+     "definition": "A distributed database system that uses the same DBMS software at multiple sites, making data exchange easy."
+    },
+    {
+     "term": "Heterogeneous distributed DBMS",
+     "definition": "A distributed database system in which different sites use different DBMS software but common software supports data exchange."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What does data independence in a DBMS mean?",
+   "q": "Which property of the ACID paradigm guarantees that a committed transaction's changes survive a system crash?",
    "options": [
-    "Data is stored independently on each user's computer",
-    "Every user keeps a separate copy of the database",
-    "The database cannot be modified after it is created",
-    "Applications do not need to change when the physical storage of data changes"
-   ],
-   "answer": 3,
-   "why": "Data independence means the logical view of data is separated from its physical storage, so storage changes do not force application changes."
-  },
-  {
-   "q": "A many-to-many relationship between Student and Course is best represented in relational tables by:",
-   "options": [
-    "Creating a separate table holding the keys of both entities",
-    "Adding a foreign key to the Student table only",
-    "Merging both entities into a single table",
-    "Adding a foreign key to the Course table only"
-   ],
-   "answer": 0,
-   "why": "A many-to-many relationship requires its own junction table containing the primary keys of both participating entities."
-  },
-  {
-   "q": "A table (StudentID, CourseID, CourseName) where CourseName depends only on CourseID violates which normal form?",
-   "options": [
-    "Second normal form",
-    "First normal form",
-    "Boyce-Codd normal form only",
-    "Third normal form"
-   ],
-   "answer": 0,
-   "why": "CourseName depends on part of the composite key rather than the whole key, which is a partial dependency removed by second normal form."
-  },
-  {
-   "q": "Which SQL clause filters groups produced by GROUP BY?",
-   "options": [
-    "JOIN",
-    "HAVING",
-    "WHERE",
-    "ORDER BY"
-   ],
-   "answer": 1,
-   "why": "HAVING applies conditions to aggregated groups, whereas WHERE filters individual rows before grouping."
-  },
-  {
-   "q": "Two transactions read and update the same account balance concurrently, and one update is overwritten. This anomaly is called:",
-   "options": [
-    "Phantom read",
-    "Deadlock",
-    "Lost update",
-    "Dirty read"
+    "Consistency",
+    "Isolation",
+    "Durability",
+    "Atomicity"
    ],
    "answer": 2,
-   "why": "A lost update occurs when one transaction's write overwrites another's committed change because isolation was not enforced."
+   "why": "Durability means the database retains committed changes even if the system crashes, typically through logging and stable storage."
   },
   {
-   "q": "Which index type is most suitable for efficiently answering a range query such as transactions between two dates?",
+   "q": "A DBMS stores data as a tree where each child has exactly one parent and cannot directly model many-to-many relationships. Which data model is this?",
    "options": [
-    "Bitmap index on a single low-cardinality column",
-    "Hash index",
-    "No index at all",
-    "B-tree index"
+    "Network",
+    "Relational",
+    "Object-oriented",
+    "Hierarchical"
    ],
    "answer": 3,
-   "why": "A B-tree keeps keys in sorted order, so it supports range searches efficiently, unlike a hash index which suits equality lookups."
+   "why": "The hierarchical model uses a parent/child tree with exactly one parent per child and does not provide n:m modelling."
+  },
+  {
+   "q": "In a relational algebra expression, which operation returns only the tuples of a relation that satisfy a given condition?",
+   "options": [
+    "Join",
+    "Projection",
+    "Union",
+    "Selection"
+   ],
+   "answer": 3,
+   "why": "Selection (σ) filters rows by a condition, while projection chooses columns and join combines tuples from two relations."
+  },
+  {
+   "q": "A table has a composite key (student_id, course_id) and a non-key attribute student_name that depends only on student_id. Which normal form does the table violate?",
+   "options": [
+    "BCNF",
+    "2NF",
+    "1NF",
+    "3NF"
+   ],
+   "answer": 1,
+   "why": "A partial dependency of a non-key attribute on part of a composite key violates 2NF, which requires no such partial dependencies."
+  },
+  {
+   "q": "Which SQL clause filters groups after aggregation has been performed?",
+   "options": [
+    "HAVING",
+    "GROUP BY",
+    "ORDER BY",
+    "WHERE"
+   ],
+   "answer": 0,
+   "why": "HAVING filters groups after GROUP BY aggregation, whereas WHERE filters individual rows before aggregation."
+  },
+  {
+   "q": "Two transactions each read the same balance before either writes, and the second write overwrites the first. Which concurrency anomaly is this?",
+   "options": [
+    "Lost update",
+    "Dirty read",
+    "Non-repeatable read",
+    "Phantom read"
+   ],
+   "answer": 0,
+   "why": "A lost update occurs when two transactions read the same value and one overwrites the other's update, losing it."
+  },
+  {
+   "q": "A distributed database uses the same DBMS software at sites in Lagos and Accra, making data exchange easy. How is this system classified?",
+   "options": [
+    "Single-user",
+    "Centralized",
+    "Homogeneous distributed",
+    "Heterogeneous distributed"
+   ],
+   "answer": 2,
+   "why": "Homogeneous distributed systems use the same DBMS software at multiple sites, which simplifies data exchange."
+  },
+  {
+   "q": "Which statement best describes the relational model's treatment of relationships?",
+   "options": [
+    "Relationships are represented as object references in the schema",
+    "Relationships are physical links stored with each row",
+    "Relationships are based purely on data content and have no direction except through explicit foreign keys",
+    "Every child row must have exactly one parent row"
+   ],
+   "answer": 2,
+   "why": "In the relational model, linking and joining are done by evaluating actual data values, and relationships have no direction except through explicit foreign keys."
+  },
+  {
+   "q": "What is the main purpose of a checkpoint in transaction recovery?",
+   "options": [
+    "To release all locks held by waiting transactions",
+    "To convert a heterogeneous system into a homogeneous one",
+    "To limit how far back the recovery manager must scan the log",
+    "To commit all open transactions immediately"
+   ],
+   "answer": 2,
+   "why": "A checkpoint flushes data and log records so that recovery need not scan the entire log from the beginning."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the ACID properties and why each is necessary in a multi-user DBMS.",
+   "modelAnswer": "Atomicity ensures that all changes in a transaction take place or none, so partial updates never persist. Consistency ensures changes transform the database from one valid state to another, preserving constraints. Isolation ensures concurrent transactions do not affect each other, preventing anomalies such as lost updates. Durability ensures committed changes survive a crash, typically through write-ahead logging and stable storage. Together they make concurrent, failure-prone systems trustworthy.",
+   "why": "The marker looks for all four properties named and correctly defined, plus a reason each matters in a multi-user environment, ideally with a brief example of a failure each prevents."
+  },
+  {
+   "q": "Compare the hierarchical and relational data models, giving one advantage and one limitation of each.",
+   "modelAnswer": "The hierarchical model stores data as a tree where each child has exactly one parent, with child rows physically stored after the parent, giving fast access when applications follow that hierarchy; however, it cannot model many-to-many relationships and requires navigating the hierarchy to reach lower-level data. The relational model stores data as tables and joins by evaluating data values, so it handles many-to-many relationships and gives data independence; however, joins can be costly and the model does not natively support complex object types.",
+   "why": "The marker looks for accurate structural descriptions of both models, one genuine advantage and one genuine limitation for each, and clear contrast rather than a list."
+  },
+  {
+   "q": "Describe how two-phase locking prevents lost updates, and state one cost of using it.",
+   "modelAnswer": "In two-phase locking, a transaction acquires all the locks it needs, including an exclusive lock before writing, before releasing any lock. A second transaction needing the same row must wait until the first commits and releases its lock, so it reads the updated value rather than the old one, and the lost update cannot occur. The cost is reduced concurrency: waiting transactions may block, and deadlocks can arise, requiring detection and rollback.",
+   "why": "The marker looks for the growing and shrinking phases or the acquire-all-before-release rule, the link from exclusive locking to serialised updates, and a realistic cost such as blocking or deadlock."
+  }
+ ],
+ "examTips": [
+  "Memorise the ACID definitions word-for-word enough to reproduce them, and always attach a one-line example of the failure each property prevents; definitions alone rarely earn full marks.",
+  "For normalisation questions, always show the functional dependencies, state which normal form is violated and why, then give the decomposition and verify each resulting table; unsupported decompositions lose marks.",
+  "Distinguish clearly between similar terms that examiners pair deliberately: selection versus projection, WHERE versus HAVING, 2NF versus 3NF, homogeneous versus heterogeneous distribution, and centralized versus distributed systems.",
+  "When writing SQL, state the logical evaluation order (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY) and remember that HAVING applies to aggregates while WHERE applies to rows; a common mistake is putting an aggregate condition in WHERE.",
+  "For concurrency and recovery questions, name the anomaly or mechanism precisely (lost update, dirty read, two-phase locking, write-ahead log, checkpoint) and explain the mechanism step by step rather than describing it vaguely."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Database Design: Chapter 6 Classification of Database Management Systems",
+   "url": "https://opentextbc.ca/dbdesign01/chapter/chapter-6-classification-of-database-systems/",
+   "kind": "chapter",
+   "by": "BCcampus (via Open Textbook Library)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Database Design (BCcampus (via Open Textbook Library))",
+   "url": "https://opentextbc.ca/dbdesign01/",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

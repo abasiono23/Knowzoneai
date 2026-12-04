@@ -2,99 +2,275 @@
  "code": "CIT445",
  "school": "noun-ng",
  "title": "Principles and Techniques of Compilers",
- "summary": "CIT445 introduces the theory and practice of translating source code into executable target code. It covers the phases of a compiler (lexical analysis, parsing, semantic analysis, intermediate code, optimisation, code generation), the formal language tools behind them, and the data structures and algorithms used to build each phase. The course matters because compilers underpin every programming language, and the same techniques (pattern matching, grammars, symbol tables, optimisation) are used in interpreters, text tools, and embedded systems work common in African software and hardware projects.",
- "keyTopics": [
+ "summary": "This course explores the internal mechanics of translating high-level programming languages into machine-executable code. It covers the entire compilation pipeline, from lexical analysis and parsing to code generation and optimization, providing the theoretical and practical skills needed to build compilers and interpreters.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Compiler Structure and Phases",
-   "notes": "A **compiler** translates a program written in a **source language** into an equivalent program in a **target language**, usually machine code or assembly. The translation is organised into phases, each producing an intermediate representation for the next:\n\n- **Lexical analysis** (scanner): groups characters into **tokens** such as identifiers, keywords, numbers and operators.\n- **Syntax analysis** (parser): checks tokens against the grammar and builds a **parse tree** or syntax tree.\n- **Semantic analysis**: checks meaning — type compatibility, declaration before use — and fills the **symbol table**.\n- **Intermediate code generation**: produces a machine-independent form such as **three-address code** (e.g. t1 = b * c).\n- **Optimisation**: improves the intermediate code without changing its meaning (e.g. constant folding).\n- **Code generation**: emits target instructions and allocates registers.\n\nA **symbol table** is a data structure mapping each identifier to its type, scope and storage. The **front end** (analysis phases) is largely language-dependent; the **back end** (synthesis phases) is largely machine-dependent. Example: compiling `x = a + b * c;` first yields tokens, then a tree reflecting operator precedence, then three-address code such as t1 = b * c; t2 = a + t1; x = t2."
+   "title": "Formal Grammars and Language Structure",
+   "explanation": "To build a compiler, one must first define the language it processes using **formal grammars**. A grammar is a set of rules that generates all valid strings in a language. The most common type used in compiler design is the **Context-Free Grammar (CFG)**, which consists of terminals (actual symbols like keywords or operators), non-terminals (variables representing syntactic categories), a start symbol, and production rules. Understanding CFGs is crucial because they allow us to define the syntax of programming languages in a precise, mathematical way that computers can interpret.\n\nThe process begins with defining the **alphabet** of the language, which includes all valid characters. Next, we define **production rules** that specify how non-terminals can be replaced by sequences of terminals and other non-terminals. For example, a rule might state that an 'Expression' can be an 'Identifier' plus an 'Operator' plus another 'Expression'. This recursive structure allows grammars to handle nested constructs like parentheses in arithmetic expressions. Without a formal grammar, a compiler cannot distinguish between valid code and invalid syntax.\n\nA key concept is **ambiguity**. A grammar is ambiguous if a single string can have more than one parse tree. This is problematic for compilers because it leads to undefined behavior. For instance, if a grammar does not specify operator precedence, the expression '2 + 3 * 4' could be parsed as '(2 + 3) * 4' or '2 + (3 * 4)'. To resolve this, grammars are often modified to enforce precedence or associativity rules. This ensures that every valid program has a unique interpretation.\n\nIn the Nigerian context, consider a local developer creating a domain-specific language for mobile money transactions. They must define a grammar that strictly allows only valid transaction commands. If the grammar is too loose, it might accept invalid commands, leading to security vulnerabilities. If it is too strict or ambiguous, it might reject valid transactions or process them incorrectly. Thus, mastering formal grammars is the foundation of reliable software translation.",
+   "keyTerms": [
+    {
+     "term": "Context-Free Grammar",
+     "definition": "A formal grammar where production rules apply to a single non-terminal symbol regardless of its surrounding context."
+    },
+    {
+     "term": "Terminal",
+     "definition": "A basic symbol in the language that cannot be further decomposed by production rules, such as keywords or operators."
+    },
+    {
+     "term": "Non-terminal",
+     "definition": "A variable in a grammar that represents a syntactic category and can be replaced by sequences of terminals and other non-terminals."
+    },
+    {
+     "term": "Ambiguity",
+     "definition": "A property of a grammar where a single string can be derived from more than one distinct parse tree."
+    }
+   ]
   },
   {
-   "title": "Lexical Analysis and Finite Automata",
-   "notes": "The **scanner** reads the source character stream and emits tokens, discarding whitespace and comments. Each token class is described by a **regular expression**: an identifier might be letter (letter | digit)*, and a number might be digit+ (. digit+)?.\n\nRegular expressions are converted into a **nondeterministic finite automaton (NFA)** using **Thompson's construction**, then into a **deterministic finite automaton (DFA)** by **subset construction**. A DFA is preferred for scanning because it needs no backtracking: at each character it follows exactly one transition. The scanner can be implemented as a table-driven loop or generated by a tool such as **lex**.\n\nA DFA is a 5-tuple (Q, Sigma, delta, q0, F): states, input alphabet, transition function, start state and accepting states. Example: recognising Nigerian-style currency amounts like N2500.50 needs a regular expression that accepts digits, an optional decimal point and two more digits; a DFA for it moves through states for integer part, point, and fraction. **Longest-match** and **first-match** rules resolve cases such as a keyword versus an identifier."
+   "title": "Lexical Analysis",
+   "explanation": "The first phase of compilation is **lexical analysis**, where the source code is broken down into a sequence of meaningful units called **tokens**. The component that performs this task is the **lexer** or scanner. It reads the character stream and groups characters into tokens based on patterns defined by regular expressions. For example, it identifies 'int', 'main', and ';' as separate tokens. This phase ignores whitespace and comments, focusing only on the syntactic elements relevant to the next stage.\n\nThe lexer uses **finite automata** to recognize token patterns. It starts in an initial state and transitions between states based on the input characters. When it reaches an accepting state, it identifies a token. For instance, when reading the string 'age = 25', the lexer might recognize 'age' as an identifier, '=' as an assignment operator, and '25' as an integer literal. It does not determine the type of 'age' (whether it is an integer or float); that is the job of semantic analysis later. The lexer simply records the identifier in the **symbol table** for later lookup.\n\nHandling errors in the lexical phase is also critical. If the lexer encounters an invalid character sequence, such as a stray '@' symbol in a language that does not support it, it must report a lexical error. The lexer must be robust enough to skip invalid characters or recover gracefully to continue processing the rest of the file. This ensures that a single typo does not halt the entire compilation process immediately.\n\nIn practical applications, such as building a compiler for a local educational programming language in Lagos, the lexer must be efficient. It needs to process large source files quickly. Optimizing the lexer involves minimizing state transitions and using efficient data structures for token lookup. A well-designed lexer provides a clean interface to the parser, abstracting away the complexity of character-level processing.",
+   "workedExample": "Problem: Identify the tokens in the code snippet: 'x = 10 + y;'.\n\nSolution:\nStep 1: The lexer reads 'x'. It matches the pattern for an identifier. Token: ID(x).\nStep 2: It reads '='. It matches the pattern for an assignment operator. Token: ASSIGN.\nStep 3: It reads '10'. It matches the pattern for an integer literal. Token: INT(10).\nStep 4: It reads '+'. It matches the pattern for an addition operator. Token: PLUS.\nStep 5: It reads 'y'. It matches the pattern for an identifier. Token: ID(y).\nStep 6: It reads ';'. It matches the pattern for a statement terminator. Token: SEMICOLON.\n\nAnswer: The token stream is [ID(x), ASSIGN, INT(10), PLUS, ID(y), SEMICOLON].",
+   "keyTerms": [
+    {
+     "term": "Token",
+     "definition": "The smallest meaningful unit of source code, such as a keyword, identifier, or operator."
+    },
+    {
+     "term": "Lexer",
+     "definition": "The component of a compiler that converts a stream of characters into a stream of tokens."
+    },
+    {
+     "term": "Symbol Table",
+     "definition": "A data structure used to store information about identifiers, such as their names and locations, during compilation."
+    },
+    {
+     "term": "Finite Automaton",
+     "definition": "A mathematical model used to recognize patterns in input strings, forming the basis of lexical analysis."
+    }
+   ]
   },
   {
-   "title": "Syntax Analysis: Grammars and Parsing",
-   "notes": "The **parser** decides whether the token stream fits the **context-free grammar** of the language and builds a parse tree. A grammar has **terminals**, **nonterminals**, a start symbol and **productions** such as E -> E + T | T.\n\nTwo families of parsers are standard:\n\n- **Top-down** parsers build the tree from the start symbol. **Recursive descent** uses one function per nonterminal; **LL(1)** parsers need the grammar to be free of left recursion and to allow a single lookahead token to choose a production. **FIRST** and **FOLLOW** sets drive that choice.\n- **Bottom-up** parsers build the tree from the leaves using a stack. **LR** parsers (SLR, LALR, canonical LR) are more powerful and handle most programming-language constructs; tools such as **yacc** generate them.\n\nA grammar is **ambiguous** if some sentence has two parse trees; precedence and associativity of operators are usually encoded in the grammar to remove ambiguity. Example: in `a - b - c`, a left-recursive rule E -> E - T enforces left associativity so the result is (a - b) - c, matching normal arithmetic."
+   "title": "Syntax Analysis and Parsing",
+   "explanation": "After lexical analysis, the **parser** takes the stream of tokens and constructs a **parse tree** or **abstract syntax tree (AST)**. This phase checks whether the sequence of tokens conforms to the grammar of the language. If the tokens do not follow the grammatical rules, the parser reports a syntax error. The parser ensures that the structure of the program is valid, such as ensuring that every opening parenthesis has a corresponding closing one.\n\nThere are two main approaches to parsing: **top-down** and **bottom-up**. Top-down parsers, like recursive descent parsers, start from the start symbol and try to derive the input string. They are intuitive but can struggle with left recursion. Bottom-up parsers, such as LR parsers, start from the input tokens and reduce them to the start symbol. They are more powerful and can handle a wider class of grammars. The choice of parser depends on the complexity of the language and the desired efficiency.\n\n**LR parsers** are particularly important in compiler design. 'LR' stands for Left-to-right scanning and Rightmost derivation. The 'K' in LR(K) refers to the number of lookahead tokens used to make parsing decisions. LR(0) parsers use no lookahead, while LR(1) parsers use one. These parsers are constructed using a set of states and actions, often represented in a parsing table. They are efficient and deterministic, making them suitable for most programming languages.\n\nConsider a student in a university in Nairobi writing a compiler for a simple scripting language. They might choose an LR(1) parser because it can handle complex expressions without backtracking. This ensures that the compiler runs in linear time relative to the size of the input. Understanding the construction of parsing tables is essential for debugging parsers and optimizing their performance. It also helps in designing grammars that are compatible with the chosen parsing algorithm.",
+   "workedExample": "Problem: Explain why the grammar S -> S + S | id is problematic for a top-down parser.\n\nSolution:\nStep 1: A top-down parser tries to expand the start symbol S to match the input.\nStep 2: If the first production rule S -> S + S is chosen, the parser calls itself recursively to expand the first S.\nStep 3: This leads to infinite recursion because the parser keeps expanding S without consuming any input tokens.\nStep 4: This is known as left recursion.\n\nAnswer: The grammar is problematic because it contains left recursion, which causes infinite loops in top-down parsers unless the grammar is rewritten to eliminate it.",
+   "keyTerms": [
+    {
+     "term": "Parse Tree",
+     "definition": "A tree representation of the syntactic structure of a string according to a context-free grammar."
+    },
+    {
+     "term": "Top-Down Parsing",
+     "definition": "A parsing method that starts from the start symbol and attempts to derive the input string."
+    },
+    {
+     "term": "Bottom-Up Parsing",
+     "definition": "A parsing method that starts from the input tokens and reduces them to the start symbol."
+    },
+    {
+     "term": "LR Parser",
+     "definition": "A powerful bottom-up parser that uses lookahead to make deterministic parsing decisions."
+    }
+   ]
   },
   {
-   "title": "Semantic Analysis and Intermediate Code",
-   "notes": "**Semantic analysis** enforces rules that grammars cannot express: type checking, scope rules, and declaration before use. It works on the syntax tree with the **symbol table**, which typically uses a hash table and supports nested scopes by stacking entries.\n\n**Type checking** verifies that operands of an operator are compatible and inserts **coercions** where the language allows them (e.g. int to real). Errors such as adding a string to an integer are reported here rather than at run time.\n\nAfter checking, the compiler emits **intermediate code**, usually **three-address code**, where each instruction has at most one operator: x = y op z, or assignments, jumps and calls. Example: for `d = (a + b) * c;` the compiler might emit t1 = a + b; t2 = t1 * c; d = t2. This form is easy to optimise and easy to translate to any target machine. **Quadruples** (op, arg1, arg2, result) and **triples** are common table representations of three-address code."
+   "title": "Semantic Analysis and Symbol Tables",
+   "explanation": "While syntax analysis checks the structure, **semantic analysis** checks the meaning. It ensures that the program makes sense logically. This includes type checking, scope resolution, and ensuring that variables are declared before use. For example, if a program tries to add a string to an integer, the semantic analyzer will flag this as a type error. This phase relies heavily on the **symbol table** populated by the lexer and updated during parsing.\n\nThe symbol table stores information about identifiers, such as their type, scope, and memory location. During semantic analysis, the compiler looks up identifiers in the symbol table to verify their usage. For instance, when encountering a variable 'x' in an expression, the compiler checks if 'x' has been declared and what its type is. If 'x' is an integer, it can be used in arithmetic operations. If it is a function, it must be called with the correct arguments.\n\nScope resolution is another critical task. It determines the visibility of identifiers in different parts of the program. For example, a variable declared inside a function is not accessible outside that function. The semantic analyzer manages scopes using a stack of symbol tables. When entering a new scope, a new table is pushed onto the stack. When exiting, it is popped. This ensures that identifiers are resolved to the correct declarations.\n\nIn a practical scenario, imagine developing a compiler for a language used in Nigerian fintech applications. Semantic analysis ensures that transaction amounts are of the correct numeric type and that user IDs are valid. This prevents runtime errors and security issues. By catching these errors at compile time, developers can fix bugs early, reducing the cost and time of debugging. Semantic analysis transforms the syntactically correct code into a semantically correct representation ready for code generation.",
+   "keyTerms": [
+    {
+     "term": "Semantic Analysis",
+     "definition": "The phase of compilation that checks the logical consistency and meaning of the program, such as type checking."
+    },
+    {
+     "term": "Type Checking",
+     "definition": "The process of verifying that operations are performed on compatible data types."
+    },
+    {
+     "term": "Scope",
+     "definition": "The region of a program where a variable is visible and accessible."
+    },
+    {
+     "term": "Symbol Table",
+     "definition": "A data structure that stores information about identifiers, including their types and scopes."
+    }
+   ]
   },
   {
-   "title": "Optimisation and Code Generation",
-   "notes": "**Code optimisation** rewrites intermediate code to run faster or use less memory while preserving meaning. Standard techniques include:\n\n- **Constant folding** and **constant propagation**: compute 2 * 3 at compile time.\n- **Common subexpression elimination**: compute a + b once if it repeats.\n- **Dead code elimination**: remove code whose results are never used.\n- **Loop optimisation**: hoist loop-invariant computations out of loops.\n\n**Basic blocks** are straight-line code sequences; a **control-flow graph** links them, and analysis of variable definitions and uses (data-flow analysis) supports these transformations.\n\n**Code generation** maps intermediate code to target instructions, performing **register allocation** and **instruction selection**. A simple approach generates code for a stack machine; a register machine needs careful assignment because registers are few. Example: three-address code t1 = a + b; t2 = t1 * c can become LOAD R1, a; ADD R1, b; MUL R1, c; STORE d, R1 on a typical register machine. **Peephole optimisation** then cleans up small instruction patterns."
+   "title": "Intermediate Code and Optimization",
+   "explanation": "After semantic analysis, the compiler generates **intermediate code**, a low-level representation of the source code that is independent of the target machine. This abstraction allows the compiler to be portable. The same front-end can generate code for different back-ends. A common form of intermediate code is **three-address code**, which uses at most three operands per instruction. For example, 't1 = a + b' is a three-address instruction.\n\n**Code optimization** is performed on the intermediate code to improve efficiency. Optimizations can be local (within a basic block) or global (across the entire program). Common techniques include constant folding, where expressions with constant values are evaluated at compile time, and dead code elimination, where unreachable or unused code is removed. These optimizations reduce the size and execution time of the final program.\n\nAnother important optimization is **common subexpression elimination**. If the same expression is computed multiple times, the compiler computes it once and reuses the result. For example, in 'x = a * b + c' and 'y = a * b + d', the term 'a * b' is computed only once. This saves processing time. Optimizations must be careful not to change the semantics of the program. They must preserve the behavior while improving performance.\n\nIn the context of mobile devices common in Africa, where battery life and processing power are constraints, optimization is crucial. A well-optimized compiler produces code that runs faster and consumes less energy. This is particularly important for applications running on smartphones. By mastering optimization techniques, developers can create efficient compilers that produce high-performance code for resource-constrained environments.",
+   "workedExample": "Problem: Apply constant folding to the expression 'x = 2 * 3 + 5'.\n\nSolution:\nStep 1: Identify the subexpression '2 * 3'.\nStep 2: Calculate the value: 2 * 3 = 6.\nStep 3: Replace '2 * 3' with '6' in the expression.\nStep 4: The expression becomes 'x = 6 + 5'.\nStep 5: Calculate '6 + 5' = 11.\nStep 6: The final expression is 'x = 11'.\n\nAnswer: The optimized expression is 'x = 11', eliminating the need for runtime multiplication and addition.",
+   "keyTerms": [
+    {
+     "term": "Intermediate Code",
+     "definition": "A low-level, machine-independent representation of the source code used for optimization and portability."
+    },
+    {
+     "term": "Three-Address Code",
+     "definition": "A form of intermediate code where each instruction has at most three operands."
+    },
+    {
+     "term": "Constant Folding",
+     "definition": "An optimization technique that evaluates constant expressions at compile time."
+    },
+    {
+     "term": "Dead Code Elimination",
+     "definition": "An optimization that removes code that does not affect the program's output."
+    }
+   ]
+  },
+  {
+   "title": "Code Generation and Runtime Systems",
+   "explanation": "The final phase is **code generation**, where the optimized intermediate code is translated into target machine code. This involves mapping intermediate instructions to specific machine instructions, allocating registers, and handling memory addressing. The code generator must consider the architecture of the target machine, such as the number of registers and instruction set. Efficient register allocation is critical because accessing registers is much faster than accessing memory.\n\n**Runtime storage allocation** manages memory during program execution. It handles variables, function calls, and dynamic memory allocation. The stack is used for local variables and function call information, while the heap is used for dynamically allocated objects. The compiler must generate code to manage these memory areas correctly. For example, when a function is called, a new stack frame is created to hold its local variables. When the function returns, the frame is removed.\n\nError recovery is also part of the compiler's responsibility. If an error is detected, the compiler should attempt to recover and continue compiling the rest of the program. This allows the programmer to see multiple errors in one compilation run. Strategies for error recovery include panic mode, where the compiler skips tokens until it finds a synchronization point, and phrase-level recovery, where it makes local corrections.\n\nIn a real-world scenario, consider a compiler for a language used in Nigerian educational institutions. The code generator must produce efficient code for standard hardware. The runtime system must handle memory management robustly to prevent crashes. By understanding these components, developers can build compilers that are not only correct but also efficient and user-friendly. This completes the pipeline from source code to executable program.",
+   "keyTerms": [
+    {
+     "term": "Code Generation",
+     "definition": "The process of translating intermediate code into target machine code."
+    },
+    {
+     "term": "Register Allocation",
+     "definition": "The assignment of variables to CPU registers to minimize memory access."
+    },
+    {
+     "term": "Stack Frame",
+     "definition": "A block of memory on the stack that contains information about a function call, including local variables."
+    },
+    {
+     "term": "Error Recovery",
+     "definition": "The strategy used by a compiler to continue processing after detecting an error."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which compiler phase groups characters of the source program into tokens?",
+   "q": "What is the primary function of the lexer in a compiler?",
    "options": [
-    "Code generation",
-    "Lexical analysis",
-    "Semantic analysis",
-    "Syntax analysis"
+    "To allocate memory for local variables",
+    "To convert a stream of characters into a stream of tokens",
+    "To generate machine code for the target architecture",
+    "To check the logical consistency of the program"
    ],
    "answer": 1,
-   "why": "The scanner, or lexical analyser, reads characters and produces tokens; the parser works on those tokens, not on raw characters."
+   "why": "The lexer's role is to break down source code into tokens. Semantic analysis checks logic, code generation produces machine code, and runtime systems handle memory."
   },
   {
-   "q": "Why is a DFA usually preferred over an NFA for implementing a scanner?",
+   "q": "Which of the following is a characteristic of a Context-Free Grammar?",
    "options": [
-    "A DFA can parse context-free grammars directly",
-    "A DFA eliminates the need for a symbol table",
-    "A DFA needs no backtracking because each state has exactly one transition per input symbol",
-    "A DFA accepts a larger class of languages than an NFA"
+    "It can only generate regular languages",
+    "It cannot handle nested structures",
+    "Production rules apply to a single non-terminal symbol",
+    "Production rules depend on the surrounding context"
    ],
    "answer": 2,
-   "why": "DFAs and NFAs accept the same regular languages, but a deterministic automaton has a single transition per symbol, so scanning is a simple loop with no backtracking."
+   "why": "Context-free grammars have rules that replace a single non-terminal regardless of context. Context-sensitive grammars depend on context."
   },
   {
-   "q": "A grammar contains the production E -> E - T | T. What property does this left-recursive form give to the expression a - b - c?",
+   "q": "What is the main purpose of semantic analysis?",
    "options": [
-    "Right associativity, so it parses as a - (b - c)",
-    "That the expression cannot be parsed",
-    "Left associativity, so it parses as (a - b) - c",
-    "Ambiguity, so it has two parse trees"
+    "To identify lexical errors like invalid characters",
+    "To optimize the intermediate code for speed",
+    "To verify that the program follows the grammar rules",
+    "To check type compatibility and variable declarations"
    ],
-   "answer": 2,
-   "why": "Left recursion in the rule makes the operator left-associative, so subtraction groups from the left, matching ordinary arithmetic."
+   "answer": 3,
+   "why": "Semantic analysis checks meaning, such as type checking. Lexical errors are caught by the lexer, and syntax errors by the parser."
   },
   {
-   "q": "In three-address code, which sequence correctly represents d = (a + b) * c?",
+   "q": "Why is left recursion problematic for top-down parsers?",
    "options": [
-    "t1 = a + b * c; d = t1",
-    "d = a + b * c",
-    "t1 = a + b; t2 = t1 * c; d = t2",
-    "t1 = a * c; t2 = b + t1; d = t2"
+    "It prevents the use of lookahead tokens",
+    "It makes the grammar ambiguous",
+    "It causes the parser to run out of memory",
+    "It leads to infinite recursion without consuming input"
    ],
-   "answer": 2,
-   "why": "Parentheses force the addition first, so a temporary holds a + b, a second temporary multiplies it by c, and the result is stored in d."
+   "answer": 3,
+   "why": "Top-down parsers expand non-terminals from left to right. Left recursion causes them to call themselves repeatedly without advancing the input."
   },
   {
-   "q": "A compiler evaluates 2 * 3 at compile time and replaces it with 6. Which optimisation is this?",
+   "q": "What does the 'K' in LR(K) parser represent?",
+   "options": [
+    "The maximum depth of the parse tree",
+    "The number of production rules",
+    "The number of states in the parser",
+    "The number of lookahead tokens used"
+   ],
+   "answer": 3,
+   "why": "LR(K) parsers use K tokens of lookahead to make parsing decisions. LR(1) uses one token."
+  },
+  {
+   "q": "Which optimization technique evaluates constant expressions at compile time?",
    "options": [
     "Constant folding",
+    "Loop unrolling",
     "Common subexpression elimination",
-    "Dead code elimination",
-    "Loop-invariant code motion"
+    "Dead code elimination"
    ],
    "answer": 0,
-   "why": "Constant folding computes constant expressions during compilation instead of leaving the work for run time."
+   "why": "Constant folding calculates the value of constant expressions during compilation, reducing runtime work."
   },
   {
-   "q": "What is the main purpose of the symbol table during semantic analysis?",
+   "q": "What is the role of the symbol table during compilation?",
    "options": [
-    "To convert regular expressions into finite automata",
-    "To resolve shift-reduce conflicts in an LR parser",
-    "To record identifiers with their types, scopes and storage so declarations and type rules can be checked",
-    "To store the target machine instructions generated so far"
+    "To record identifiers and their attributes like type and scope",
+    "To store the machine code instructions",
+    "To manage the memory allocation for the heap",
+    "To optimize the control flow graph"
+   ],
+   "answer": 0,
+   "why": "The symbol table stores information about identifiers, such as their names, types, and scopes, for use by later phases."
+  },
+  {
+   "q": "What is an Abstract Syntax Tree (AST)?",
+   "options": [
+    "A table of tokens generated by the lexer",
+    "A tree that represents the logical structure of the code, omitting syntactic details",
+    "A tree that includes all syntactic details like parentheses",
+    "A graph representing the flow of control in the program"
+   ],
+   "answer": 1,
+   "why": "An AST omits unnecessary syntactic details like parentheses, focusing on the logical structure, unlike a parse tree."
+  },
+  {
+   "q": "Which phase of compilation is responsible for assigning variables to CPU registers?",
+   "options": [
+    "Syntax Analysis",
+    "Semantic Analysis",
+    "Code Generation",
+    "Lexical Analysis"
    ],
    "answer": 2,
-   "why": "The symbol table maps each identifier to information such as type and scope, which semantic analysis uses for declaration and type checking."
+   "why": "Register allocation is part of code generation, where the compiler maps variables to hardware resources."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between a lexer and a parser.",
+   "modelAnswer": "The lexer converts a stream of characters into tokens, identifying basic units like keywords and identifiers. The parser takes these tokens and checks if they form a valid syntactic structure according to the grammar, building a parse tree.",
+   "why": "The answer must distinguish between character-level processing (lexer) and structural validation (parser)."
+  },
+  {
+   "q": "Why is semantic analysis necessary even if a program is syntactically correct?",
+   "modelAnswer": "Syntactic correctness only ensures the code follows grammar rules. Semantic analysis checks logical consistency, such as type compatibility and variable declarations, ensuring the program makes sense and will run correctly.",
+   "why": "The answer should highlight that syntax checks structure, while semantics checks meaning and logic."
+  },
+  {
+   "q": "Describe one benefit of using intermediate code in a compiler.",
+   "modelAnswer": "Intermediate code provides a machine-independent representation, allowing the same front-end to be used for multiple target architectures. It also facilitates optimization before generating specific machine code.",
+   "why": "The answer should mention portability and the ability to perform optimizations on a high-level abstraction."
+  }
+ ],
+ "examTips": [
+  "Memorize the phases of compilation in order: Lexical, Syntax, Semantic, Intermediate Code, Optimization, Code Generation. Know the input and output of each.",
+  "Be able to distinguish between lexical, syntax, and semantic errors. Give examples for each type.",
+  "Understand the difference between top-down and bottom-up parsing. Know why left recursion is bad for top-down parsers.",
+  "Practice constructing simple parse trees for given grammars. Be able to identify if a grammar is ambiguous.",
+  "Know common optimization techniques like constant folding and dead code elimination, and be able to apply them to simple expressions."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

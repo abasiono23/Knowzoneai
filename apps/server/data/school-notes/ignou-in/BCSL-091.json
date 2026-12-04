@@ -2,99 +2,298 @@
  "code": "BCSL-091",
  "school": "ignou-in",
  "title": "Laboratory Course (Includes practicals of BCS-092, BCS-093, and BCS-094)",
- "summary": "This laboratory course gives hands-on practice in three practical areas of computing: working with relational databases, building simple Android apps, and writing Python programs. You learn by doing exercises that turn theory into working artifacts — SQL queries and schema designs, small mobile applications, and scripts that solve real problems. These skills matter because they are the everyday tools of software development, data handling and automation across African and global workplaces.",
- "keyTopics": [
+ "summary": "This laboratory course turns three introductory subjects into working skills: designing and querying relational databases, building simple Android apps, and writing Python programs. You learn by doing — typing SQL, wiring screens to code, and running scripts — so that you can produce small working artefacts rather than only describe them. These hands-on skills are the foundation of mobile application development and are directly useful for building practical tools in any setting.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Relational Databases: Designing and Querying Tables",
-   "notes": "A **relational database** stores data in tables made of rows (records) and columns (fields). Each table should have a **primary key** — a column whose value is unique for every row, such as a student matriculation number. A **foreign key** in one table points to a primary key in another, creating a link; for example, an `enrolments` table can hold `student_id` and `course_code` so each enrolment connects to one student and one course.\n\n**SQL** (Structured Query Language) is the standard language for working with such databases. Core operations:\n- **CREATE TABLE** defines columns and their data types (INTEGER, VARCHAR, DATE).\n- **INSERT INTO** adds rows.\n- **SELECT ... FROM ... WHERE** retrieves rows matching a condition.\n- **UPDATE** and **DELETE** change or remove rows.\n\nExample: to list all students in a `students` table who are older than 20, you write `SELECT name FROM students WHERE age > 20;`. You can sort with **ORDER BY**, aggregate with **COUNT**, **SUM**, **AVG**, and combine tables with **JOIN** on matching keys. Practical work also covers **normalisation** — organising tables to reduce repetition and update errors — and enforcing rules with **constraints** such as NOT NULL and UNIQUE. Always test queries on small sample data first, and remember that a DELETE without a WHERE clause removes every row."
+   "title": "Setting up your lab environment and workflow",
+   "explanation": "Before any practical work, you need a working environment and a habit of recording what you do. For the database part you will use a **relational database management system** (for example SQLite, MySQL or PostgreSQL) with a command-line client or a graphical tool. For Android you need **Android Studio** with the **Android SDK** and an **emulator** (or a physical phone with USB debugging enabled). For Python you need a Python 3 interpreter and a plain editor or IDE.\n\nA practical file is not a diary of clicks; it is evidence. For every exercise record: the aim, the commands or code you wrote, the output you got, and a short comment on what the output shows. Save each exercise in its own folder so you can rebuild it later. Keep a **screenshot** of query results and of the running app screen — markers and employers both value proof that the thing ran.\n\nWork in small increments. Write one query, run it, read the result. Write one function, call it with a test value, check the output. Build one screen, run the app, then add the next screen. This **incremental** style means a mistake is always small and recent, which makes debugging fast.\n\nA concrete example: a student in Lagos building a small \"market price\" app should first get a Python script reading a CSV of tomato prices and printing the average, then move that data into an SQLite table, and only then start the Android screen that displays it. Each stage is testable on its own.\n\nCommon setup problems: the emulator is slow because hardware acceleration is off; Python is installed but not on the PATH; the database server is running but the user has no privileges on the new database. Learn to read the error message first — it usually names the missing piece.",
+   "workedExample": "Problem: A student's Python script `prices.py` runs from the terminal but the Android build fails with \"python not found\". Diagnose and fix.\n\nStep 1: Confirm Python works: run `python3 --version` in a terminal. It prints a version, so Python is installed.\nStep 2: Note that the Android build runs in its own environment and does not inherit the terminal's PATH settings.\nStep 3: Find the full path of the interpreter, for example `/usr/bin/python3`, using `which python3`.\nStep 4: Use that full path in the build script instead of the bare name `python`, or add the directory to the build environment's PATH variable.\nStep 5: Rebuild and confirm the step now succeeds.\n\nAnswer: the interpreter existed but was not on the build environment's search path; using the absolute path fixes it.",
+   "keyTerms": [
+    {
+     "term": "SDK",
+     "definition": "A software development kit: the libraries and tools needed to build for a platform, here Android."
+    },
+    {
+     "term": "Emulator",
+     "definition": "Software that imitates a phone so apps can be run and tested without a physical device."
+    },
+    {
+     "term": "PATH",
+     "definition": "The list of directories the operating system searches when you type a command name."
+    },
+    {
+     "term": "Practical file",
+     "definition": "The recorded log of aim, code or commands, output and comments for each lab exercise."
+    }
+   ]
   },
   {
-   "title": "Android Programming: Activities, Layouts and Intents",
-   "notes": "An **Android app** is built from components, the most visible being the **Activity** — a single screen with which the user interacts. Each activity has a **layout** defined in XML, describing widgets such as **TextView** (label), **EditText** (input), **Button** and **ImageView**. Layouts are arranged with containers like **LinearLayout** (one after another) and **ConstraintLayout** (positioned by rules).\n\nCode is usually written in **Java** or **Kotlin**. In an activity you connect code to widgets using `findViewById`, then attach behaviour — for example, a button's **click listener** reads text from an EditText and shows it in a TextView.\n\n**Intents** move between screens or launch other apps. An explicit intent names the target activity: `new Intent(this, ResultActivity.class)`. Data can be passed with **extras**, key-value pairs retrieved on the next screen. **AndroidManifest.xml** declares activities and permissions, such as INTERNET access.\n\nA concrete example: a simple currency converter app with one screen containing an EditText for naira, a Button, and a TextView for the result; pressing the button multiplies the input by a fixed rate and displays it. Practical habits: keep layout and logic separate, handle empty input safely, and test on an emulator or a real phone."
+   "title": "Database practicals: creating tables and keys",
+   "explanation": "A **relational database** stores data in tables made of rows (records) and columns (fields). Before you can query, you must design. The design step is to list the **entities** (things you keep data about, such as students, courses, enrolments) and their **attributes** (the fields). Each table needs a **primary key**: a column whose value is unique for every row and never null, such as a matriculation number.\n\nRelationships between tables are expressed with a **foreign key**: a column in one table that holds the primary key value of a row in another table. A foreign key enforces **referential integrity** — you cannot enrol a student who does not exist. This is the whole point of a relational design: correctness is enforced by the database, not by hoping the programmer remembers.\n\nYou create tables with **SQL DDL** (data definition language). The pattern is: `CREATE TABLE name (column type constraints, ...);` with `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `FOREIGN KEY ... REFERENCES ...` and `CHECK` as constraints. Choose sensible types: integers for counts and identifiers, `VARCHAR(n)` for short text, `DATE` for dates, `DECIMAL` for money (never floating point for money).\n\nA concrete example from a Nigerian setting: a table `students(matric_no VARCHAR(15) PRIMARY KEY, full_name VARCHAR(60) NOT NULL, state VARCHAR(20))` and a table `enrolments(matric_no VARCHAR(15), course_code VARCHAR(8), grade CHAR(1), PRIMARY KEY(matric_no, course_code), FOREIGN KEY(matric_no) REFERENCES students(matric_no))`. The two-column primary key stops the same student being enrolled twice in one course.\n\nPractical habits: create tables in dependency order (parents first), test each constraint by deliberately inserting bad data and confirming it is rejected, and keep a script file of your DDL so the schema can be rebuilt from scratch.",
+   "workedExample": "Problem: Create a schema for a small bookshop and show that the foreign key works.\n\nStep 1: `CREATE TABLE authors(author_id INTEGER PRIMARY KEY, name VARCHAR(50) NOT NULL);`\nStep 2: `CREATE TABLE books(book_id INTEGER PRIMARY KEY, title VARCHAR(80) NOT NULL, price DECIMAL(8,2) CHECK(price >= 0), author_id INTEGER, FOREIGN KEY(author_id) REFERENCES authors(author_id));`\nStep 3: Insert an author: `INSERT INTO authors VALUES (1,'Adichie');`\nStep 4: Insert a book with `author_id = 1`. It succeeds.\nStep 5: Insert a book with `author_id = 99`. The database rejects it, because no such author exists.\nStep 6: Try a book with `price = -5`. The CHECK constraint rejects it.\n\nAnswer: the schema enforces both referential integrity and a domain rule, and the rejection messages are your evidence in the practical file.",
+   "keyTerms": [
+    {
+     "term": "Primary key",
+     "definition": "A column or set of columns that uniquely identifies each row and cannot be null."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column that refers to a primary key in another table, enforcing referential integrity."
+    },
+    {
+     "term": "DDL",
+     "definition": "Data definition language: the SQL statements such as CREATE, ALTER and DROP that define schema objects."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule attached to a column or table that the database enforces on every change."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "The guarantee that every foreign key value matches an existing primary key value."
+    }
+   ]
   },
   {
-   "title": "Python Programming: Syntax, Data Structures and Functions",
-   "notes": "**Python** is a high-level, interpreted language known for readable syntax. **Variables** need no type declaration: `age = 20` creates an integer, `name = \"Ada\"` a string. **Indentation** (usually four spaces) defines blocks instead of braces, so consistent spacing is mandatory.\n\nCore building blocks:\n- **Data types**: int, float, str, bool.\n- **Collections**: **list** (ordered, changeable, e.g. `[3, 1, 2]`), **tuple** (ordered, fixed), **dict** (key-value pairs, e.g. `{\"math\": 70}`), and **set** (unique items).\n- **Control flow**: `if/elif/else`, `for` loops over collections, `while` loops with conditions.\n- **Functions**: defined with `def`, may take parameters and `return` a value; they let you reuse logic.\n\nExample: a function that computes the average of a list of scores:\n\n```\ndef average(scores):\n    return sum(scores) / len(scores)\n```\n\nPractical work includes reading and writing files (`open`, `read`, `write`, and the `with` statement for safe closing), handling errors with `try/except`, and using modules such as `math`. A typical exercise: read a text file of student marks, compute each student's average, and print a pass/fail message. Test small pieces often and read error messages carefully — they usually name the line and the problem."
+   "title": "Database practicals: querying, joining and summarising",
+   "explanation": "**DML** (data manipulation language) covers `INSERT`, `UPDATE` and `DELETE`; **DQL** is the `SELECT` statement that retrieves data. The logical order of a SELECT is worth memorising because it explains what you may use where: `FROM` and joins first, then `WHERE` filters rows, then `GROUP BY` forms groups, then `HAVING` filters groups, then `SELECT` computes output columns, then `ORDER BY` sorts, then `LIMIT` cuts.\n\nA **join** combines rows from two tables on a matching condition. An **inner join** keeps only matches; a **left outer join** keeps all rows of the left table and fills nulls where there is no match. Use a left join when the question is \"which students have not enrolled?\" — filter on `WHERE enrolments.matric_no IS NULL`.\n\n**Aggregate functions** — `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` — collapse many rows into one value per group. The rule that trips students: every column in the SELECT list that is not inside an aggregate must appear in the `GROUP BY`. `NULL` is not a value: `COUNT(*)` counts rows, `COUNT(column)` skips nulls, and comparisons with null need `IS NULL`, not `=`.\n\nA concrete example: to find the average price of books per author in the bookshop, write `SELECT a.name, AVG(b.price) FROM authors a JOIN books b ON a.author_id = b.author_id GROUP BY a.name HAVING COUNT(*) >= 2 ORDER BY a.name;`. The join brings the names, the group collapses per author, the having keeps only prolific authors.\n\nPractical discipline: build the query in stages — first the join with `SELECT *`, then add the filter, then the grouping, checking row counts at each stage.",
+   "workedExample": "Problem: From `students(matric_no, full_name, state)` and `enrolments(matric_no, course_code, grade)`, list each state and the number of distinct students enrolled in at least one course, showing only states with more than one such student.\n\nStep 1: Join the tables: `SELECT s.state, s.matric_no FROM students s JOIN enrolments e ON s.matric_no = e.matric_no;` — note a student with two courses appears twice.\nStep 2: Remove duplicates with `SELECT DISTINCT s.state, s.matric_no ...` so each student counts once.\nStep 3: Group and count: `SELECT state, COUNT(*) AS n FROM (that distinct query) GROUP BY state;`\nStep 4: Filter groups: add `HAVING COUNT(*) > 1`.\nStep 5: Sort with `ORDER BY state`.\n\nAnswer: the DISTINCT step is essential; without it a student taking three courses inflates the count.",
+   "keyTerms": [
+    {
+     "term": "Join",
+     "definition": "An operation that combines rows of two tables on a matching condition."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT or AVG that reduces many rows to a single value per group."
+    },
+    {
+     "term": "GROUP BY",
+     "definition": "The clause that partitions rows into groups before aggregates are computed."
+    },
+    {
+     "term": "HAVING",
+     "definition": "The clause that filters groups after aggregation, unlike WHERE which filters rows."
+    },
+    {
+     "term": "NULL",
+     "definition": "A marker for a missing or unknown value, tested with IS NULL rather than equality."
+    }
+   ]
   },
   {
-   "title": "Hands-On Lab Sessions: Workflow and Good Practice",
-   "notes": "Laboratory sessions turn concepts into muscle memory. A reliable workflow for each practical:\n- **Read the task fully** and identify inputs, processing and expected output.\n- **Plan briefly** — sketch tables, screens or function steps before typing.\n- **Build in small steps** and run after each change, so errors are easy to locate.\n- **Record results** — keep your queries, code files and screenshots organised per exercise.\n\nGood practice across all three areas:\n- **Test with edge cases**: empty input, zero, very large values, duplicate records.\n- **Use meaningful names**: `student_name` beats `x`; a table called `orders` beats `t1`.\n- **Comment sparingly but clearly**, explaining why, not what.\n- **Back up files** — keep copies of working versions before experiments.\n\nExample from an African context: a lab exercise to manage a small market stall's sales could combine all three skills — a database table of items and prices, a Python script that computes daily totals from that data, and an Android screen that displays the total. Debugging is normal: read the error message, check the line it names, and change one thing at a time. These habits transfer directly to project work and employment."
+   "title": "Android practicals: layouts, activities and events",
+   "explanation": "An Android app is a set of **activities**, each roughly one screen, described in two files: an XML **layout** that says what the screen looks like, and a Java or Kotlin **class** that says what it does. The layout uses **views** such as `TextView`, `EditText`, `Button` and `RecyclerView`, arranged inside a **ViewGroup** such as `LinearLayout` (stacked) or `ConstraintLayout` (positioned by relationships).\n\nThe bridge between XML and code is `findViewById`, which returns a reference to a view by its `android:id`. You then attach a **listener** to respond to an **event**: `button.setOnClickListener { ... }` runs the block when the user taps. Reading input is `editText.text.toString()`; showing output is `textView.text = value`.\n\nEvery activity has a **lifecycle**: `onCreate` builds the screen, `onStart` and `onResume` make it visible and interactive, `onPause` and `onStop` happen when it leaves, `onDestroy` cleans up. Put view setup in `onCreate`; put saving of user state in `onSaveInstanceState` so a rotation does not wipe the screen.\n\nA concrete example: a \"Naira converter\" screen with an `EditText` for dollars, a `Button` labelled Convert, and a `TextView` for the result. In `onCreate` you find the three views, set the listener, read the number, multiply by the rate, format to two decimals, and set the result text. Guard against empty or non-numeric input with a try/catch and show a message instead of crashing.\n\nPractical habits: run the app after every small change, read the **Logcat** pane when it crashes, and keep string values in `strings.xml` rather than hard-coding them.",
+   "workedExample": "Problem: A Convert button crashes the app when the input box is empty. Explain and fix.\n\nStep 1: The code calls `editText.text.toString().toDouble()`. On an empty box the string is \"\", and `toDouble()` throws `NumberFormatException`.\nStep 2: An uncaught exception in a listener terminates the app, so the user sees a crash.\nStep 3: Wrap the conversion in a try/catch: read the string, check it is not blank, then convert inside `try`.\nStep 4: In the `catch` block, set the result TextView to a friendly message such as \"Enter a number\" instead of letting the exception escape.\nStep 5: Test with empty input, with letters, and with a valid number; all three should leave the app running.\n\nAnswer: validate input before converting and handle the exception, so bad input produces a message, not a crash.",
+   "keyTerms": [
+    {
+     "term": "Activity",
+     "definition": "An Android component representing a single screen with a user interface."
+    },
+    {
+     "term": "Layout",
+     "definition": "An XML file describing the views and their arrangement on a screen."
+    },
+    {
+     "term": "Listener",
+     "definition": "An object whose method is called when a particular event, such as a tap, occurs."
+    },
+    {
+     "term": "Lifecycle",
+     "definition": "The sequence of callback methods an activity goes through from creation to destruction."
+    },
+    {
+     "term": "Logcat",
+     "definition": "The Android logging console where runtime messages and crash traces appear."
+    }
+   ]
   },
   {
-   "title": "Integrating the Three Areas: A Mini Project",
-   "notes": "The real value of the lab course appears when the three strands combine in one small project. A workable pattern:\n- **Database layer**: design tables (for example `products(id, name, price)` and `sales(id, product_id, quantity, date)`), insert sample rows, and write queries such as total sales per product using JOIN and SUM.\n- **Python layer**: connect to the database or read exported data, compute summaries, and print or save reports. Python's standard library includes `sqlite3`, so a small file-based database needs no server.\n- **Android layer**: build a simple screen that shows the summary — for instance, a TextView filled with today's total — demonstrating how a mobile front end presents data produced elsewhere.\n\nThis mirrors how real systems are layered: storage, logic, presentation. Keep each layer simple and test it separately before joining them. A concrete mini project: a shop owner records sales in a database, a Python script produces a daily report, and an Android app displays the day's revenue. Document what each part does and note any assumptions, such as currency in naira. Such a project demonstrates practical competence in all three areas at once and is a strong portfolio item for further study or work."
+   "title": "Python practicals: syntax, control flow and functions",
+   "explanation": "Python is read top to bottom, and **indentation** is syntax: a block is defined by being indented under a colon. There are no braces. Get this wrong and you get `IndentationError` before anything runs.\n\nCore types: `int`, `float`, `str`, `bool`, `list` (ordered, changeable), `tuple` (ordered, unchangeable), `dict` (key to value), `set` (unique, unordered). Convert with `int()`, `float()`, `str()`. Strings are immutable; methods like `upper()`, `split()`, `strip()` return new strings. Lists are mutable: `append`, `sort`, slicing `a[1:3]`.\n\nControl flow: `if/elif/else`, `for x in sequence`, `while condition`, with `break` and `continue`. The built-ins `range(n)`, `len()`, `enumerate()` and `zip()` cover most loops you will write in practicals.\n\nA **function** is defined with `def name(parameters):` and returns with `return`. Parameters can have **default values**; arguments can be passed by keyword. A function with no return statement returns `None`. Keep functions small and single-purpose: one that reads data, one that computes, one that prints.\n\nA concrete example: a function that takes a list of daily sales in naira and returns the total and the average, skipping days with no sale recorded. Write it, then call it with a short list and print the result to check by hand.\n\nError handling uses `try/except`: put the risky conversion inside `try`, catch `ValueError` for bad text and `ZeroDivisionError` for division by zero, and use `finally` for cleanup. File work uses `with open(path) as f:` so the file closes even if an error occurs.",
+   "workedExample": "Problem: Write a function that returns the average of a list of numbers, ignoring any entry that is not a number, and returns 0.0 for an empty result.\n\nStep 1: Define `def average(values):` and start `total = 0.0`, `count = 0`.\nStep 2: Loop `for v in values:` and inside a `try`, do `total += float(v)` then `count += 1`.\nStep 3: In `except (TypeError, ValueError):` do nothing (skip the bad entry) — use `continue` for clarity.\nStep 4: After the loop, `if count == 0: return 0.0` to avoid division by zero.\nStep 5: Otherwise `return total / count`.\nStep 6: Test with `[100, \"200\", \"abc\", None, 50]`; the result should be 350/3, about 116.67.\n\nAnswer: the function is robust to messy input and never raises on an empty or all-bad list.",
+   "keyTerms": [
+    {
+     "term": "Indentation",
+     "definition": "Leading whitespace that defines code blocks in Python and is part of the syntax."
+    },
+    {
+     "term": "Function",
+     "definition": "A named, reusable block of code defined with def that may take parameters and return a value."
+    },
+    {
+     "term": "Exception",
+     "definition": "An error raised at runtime that can be caught with try/except."
+    },
+    {
+     "term": "Dictionary",
+     "definition": "A mutable mapping of unique keys to values, written with braces and colons."
+    },
+    {
+     "term": "None",
+     "definition": "Python's value for absence of a result, returned by a function with no return statement."
+    }
+   ]
+  },
+  {
+   "title": "Python practicals: modules, files and connecting the pieces",
+   "explanation": "Real practicals combine the three subjects, so you must move data between them. Python's standard library does most of the work: `csv` reads and writes comma-separated files, `json` handles JSON text, `sqlite3` gives you a full SQL database inside a single file with no server to install, and `datetime` handles dates.\n\nA **module** is a file of Python code you import. `import math` then `math.sqrt(16)`; `from datetime import date` then `date.today()`. Writing your own module means putting functions in `helpers.py` and importing them from `main.py` in the same folder. This is how you keep a practical project tidy: data access in one module, calculations in another, the menu in a third.\n\nThe `sqlite3` pattern is short and worth memorising: `conn = sqlite3.connect('shop.db')`, `cur = conn.cursor()`, `cur.execute(sql, params)`, `conn.commit()` after changes, and `cur.fetchall()` to read. Always pass values as **parameters** (the `?` placeholders) rather than gluing strings together, because string gluing invites **SQL injection** and breaks on quotes in names.\n\nA concrete example: a script that reads a CSV of student marks, inserts each row into an SQLite table, then runs a SELECT to print each student's average — the same data your Android app could later display.\n\nPractical habits: close files and connections, commit before you exit, and print intermediate results so you can see where a pipeline breaks.",
+   "workedExample": "Problem: Load `marks.csv` with columns name,score into SQLite and print the average score per name.\n\nStep 1: `import csv, sqlite3` and connect: `conn = sqlite3.connect('marks.db')`, `cur = conn.cursor()`.\nStep 2: Create the table: `cur.execute('CREATE TABLE IF NOT EXISTS marks(name TEXT, score REAL)')`.\nStep 3: Open the file with `with open('marks.csv', newline='') as f:` and loop `for row in csv.DictReader(f):`.\nStep 4: Insert with parameters: `cur.execute('INSERT INTO marks VALUES (?,?)', (row['name'], float(row['score'])))`.\nStep 5: `conn.commit()` so the rows persist.\nStep 6: Query: `cur.execute('SELECT name, AVG(score) FROM marks GROUP BY name')` and print each result from `cur.fetchall()`.\nStep 7: `conn.close()`.\n\nAnswer: the CSV data now lives in a queryable database and the grouping is done by SQL, not by hand.",
+   "keyTerms": [
+    {
+     "term": "Module",
+     "definition": "A Python file whose definitions can be imported and reused by other code."
+    },
+    {
+     "term": "sqlite3",
+     "definition": "The Python standard library module providing an embedded file-based SQL database."
+    },
+    {
+     "term": "Parameterised query",
+     "definition": "A query where values are supplied through placeholders so they are not parsed as SQL."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack where untrusted input is treated as SQL code because it was concatenated into a query."
+    },
+    {
+     "term": "commit",
+     "definition": "The call that makes pending database changes permanent."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a relational database, which column is best suited to be the primary key of a students table?",
+   "q": "Which constraint stops a row in a child table from referring to a parent row that does not exist?",
    "options": [
-    "The student's city",
-    "The student's course of study",
-    "The student's matriculation number",
-    "The student's age"
+    "A UNIQUE constraint",
+    "A NOT NULL constraint",
+    "A foreign key constraint",
+    "A CHECK constraint"
    ],
    "answer": 2,
-   "why": "A primary key must be unique for every row, and a matriculation number identifies each student uniquely, while age, city and course are shared by many students."
+   "why": "A foreign key requires each value to match an existing primary key value in the referenced table, which is referential integrity."
   },
   {
-   "q": "Which SQL statement retrieves only the names of students older than 20 from a students table?",
+   "q": "In a SELECT statement, which clause filters groups after aggregation?",
    "options": [
-    "SELECT name FROM students WHERE age > 20;",
-    "SELECT students WHERE name > 20;",
-    "UPDATE students SET age > 20;",
-    "DELETE FROM students WHERE age > 20;"
-   ],
-   "answer": 0,
-   "why": "SELECT chooses columns, FROM names the table and WHERE filters rows, so this statement returns names of students matching the age condition."
-  },
-  {
-   "q": "In Android, what is the main purpose of an Intent?",
-   "options": [
-    "To define the colours used in an XML layout",
-    "To compile Java code into an installable app",
-    "To store the app's data permanently in a database",
-    "To start another activity or pass data between screens"
-   ],
-   "answer": 3,
-   "why": "An Intent is a message object used to launch components such as activities and to carry extras between them; it does not handle layout colours, storage or compilation."
-  },
-  {
-   "q": "What does the Python expression sum([10, 20, 30]) / len([10, 20, 30]) evaluate to?",
-   "options": [
-    "30",
-    "20",
-    "10",
-    "60"
+    "WHERE",
+    "HAVING",
+    "ORDER BY",
+    "LIMIT"
    ],
    "answer": 1,
-   "why": "The sum of the three values is 60 and the length is 3, so dividing gives 20, the average."
+   "why": "WHERE filters individual rows before grouping, while HAVING filters the groups produced by GROUP BY."
   },
   {
-   "q": "Why is indentation important in Python?",
+   "q": "A student appears three times in the enrolments table. What does COUNT(*) over a join of students and enrolments count?",
    "options": [
-    "It defines the blocks of code, such as the body of an if statement or a function",
-    "It only affects how the code looks and has no effect on execution",
-    "It sets the data type of each variable",
-    "It is required only inside comments"
+    "Distinct students only",
+    "Only courses",
+    "Enrolment rows, so that student counts three times",
+    "Only students with grades"
    ],
-   "answer": 0,
-   "why": "Python uses indentation to mark code blocks, so inconsistent indentation changes program structure or causes errors; it is not merely cosmetic."
+   "answer": 2,
+   "why": "COUNT(*) counts rows of the result, and the join produces one row per enrolment, so a student with three enrolments contributes three."
   },
   {
-   "q": "A lab exercise asks you to build a small system where sales are stored in tables, a script computes daily totals, and a phone screen shows the total. Which arrangement best matches the layered pattern described?",
+   "q": "Which join keeps students who have no enrolments at all?",
    "options": [
-    "Database stores data, Python computes totals, Android displays the result",
-    "Python stores data, Android computes totals, database displays the result",
-    "Database displays the result, Android stores data, Python draws the screen",
-    "Android app stores data, Python draws the screen, database computes totals"
+    "CROSS JOIN",
+    "LEFT OUTER JOIN with students on the left",
+    "RIGHT OUTER JOIN with students on the right",
+    "INNER JOIN"
+   ],
+   "answer": 1,
+   "why": "A left outer join keeps every row of the left table and fills nulls where no match exists, so unmatched students survive."
+  },
+  {
+   "q": "What is the correct way to test for a missing value in SQL?",
+   "options": [
+    "WHERE grade IS NULL",
+    "WHERE grade = NULL",
+    "WHERE grade != NULL",
+    "WHERE grade == NULL"
    ],
    "answer": 0,
-   "why": "The pattern separates storage, logic and presentation: the database holds records, the script performs computation, and the mobile app presents the output to the user."
+   "why": "NULL is not a value and cannot be compared with equality; the IS NULL predicate is the correct test."
+  },
+  {
+   "q": "In Android, which method is the standard place to set up a screen's views and listeners?",
+   "options": [
+    "onCreate",
+    "onPause",
+    "onStop",
+    "onDestroy"
+   ],
+   "answer": 0,
+   "why": "onCreate runs when the activity is first created, before the screen is shown, so view lookup and listener setup belong there."
+  },
+  {
+   "q": "An app crashes when the user taps Convert with an empty input box. What is the most likely cause?",
+   "options": [
+    "The layout XML is missing an id",
+    "Converting an empty string to a number throws an exception",
+    "The button has no background colour",
+    "The emulator has no network"
+   ],
+   "answer": 1,
+   "why": "Parsing an empty string as a number raises an exception, and an uncaught exception in a listener terminates the app."
+  },
+  {
+   "q": "What does Python use to define a block of code under an if statement?",
+   "options": [
+    "Semicolons",
+    "Curly braces",
+    "Indentation",
+    "The end keyword"
+   ],
+   "answer": 2,
+   "why": "Python has no braces for blocks; the indented lines after the colon form the block, and wrong indentation is a syntax error."
+  },
+  {
+   "q": "Why should values be passed to sqlite3 using ? placeholders rather than string concatenation?",
+   "options": [
+    "It makes the query run on Android",
+    "It automatically creates the table",
+    "It prevents SQL injection and handles quotes in values",
+    "It is the only syntax SQLite accepts"
+   ],
+   "answer": 2,
+   "why": "Placeholders send values separately from the SQL text, so input cannot be parsed as code and embedded quotes do not break the statement."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain, with a short example, why a foreign key is useful in a database for a school.",
+   "modelAnswer": "A foreign key in the enrolments table points to the primary key of the students table, so the database rejects any enrolment for a student who does not exist. This keeps the data consistent without relying on the application to check. For example, inserting an enrolment with a matriculation number absent from students fails automatically.",
+   "why": "The marker wants the definition of a foreign key, the idea of referential integrity, and a concrete school example showing a rejected insert."
+  },
+  {
+   "q": "Describe the difference between WHERE and HAVING, and give a query situation where each is needed.",
+   "modelAnswer": "WHERE filters individual rows before grouping, so it can test columns such as grade or state. HAVING filters groups after aggregation, so it can test an aggregate such as COUNT(*) or AVG(price). To list only states with more than five students, the row filter on state would use WHERE but the count condition must use HAVING.",
+   "why": "The marker looks for the order of evaluation (rows then groups), the fact that HAVING may test aggregates, and a correct example of each."
+  },
+  {
+   "q": "Outline the steps you would take to build a simple Android screen that converts dollars to naira, and say how you would handle bad input.",
+   "modelAnswer": "Create a layout with an EditText, a Button and a TextView, each with an id. In onCreate, find the views, attach a click listener to the button, read the text, convert it to a number inside a try block, multiply by the rate, format the result and set it on the TextView. In the catch block, show a message for blank or non-numeric input instead of letting the app crash.",
+   "why": "The marker wants the XML-plus-code split, view lookup by id, listener attachment, the conversion, and explicit input validation with try/catch."
+  }
+ ],
+ "examTips": [
+  "For SQL questions, write the clauses in execution order (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY) so you do not put an aggregate in WHERE or forget a column in GROUP BY.",
+  "When a question asks for a schema, always state primary keys, foreign keys and at least one CHECK or NOT NULL constraint, and say in one line what each constraint prevents.",
+  "In Android answers, separate the layout file from the activity class and name the lifecycle method where each action happens; mention input validation whenever user input is read.",
+  "In Python answers, show indentation correctly and include a test call with expected output; a function with no example of use loses marks for verification.",
+  "For integration questions, describe the data flow explicitly: CSV or input, then Python processing, then the database table, then the Android screen that displays it."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,365 @@
  "code": "CIT478",
  "school": "noun-ng",
  "title": "Artificial Intelligence",
- "summary": "CIT478 introduces the core ideas and methods of artificial intelligence: what makes a system intelligent, how agents search for solutions and control their reasoning, how games and knowledge are represented, and how AI is applied to language, images, expert advice and robot planning. These ideas matter because they underpin modern software, from chatbots and recommendation systems to diagnostic tools and autonomous machines, and they give students a principled way to design systems that reason rather than just follow fixed instructions.",
- "keyTopics": [
+ "summary": "CIT478 introduces the core ideas and techniques of artificial intelligence: what AI is and how it is judged, how agents search for solutions and control their reasoning, how games are played with game trees, how knowledge is represented and used in expert systems, how AI handles natural language and scene analysis, and how robots plan. It matters because these ideas underpin modern software — from recommendation systems and chatbots to expert systems and autonomous machines — and the course also gives practical laboratory experience in AI languages such as LISP and Prolog.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "AI problems, agents and search",
-   "notes": "AI studies how to build systems that **perceive**, **reason** and **act** so that they do well in their environment. A useful framing is the **agent**: it receives percepts through sensors and produces actions through actuators. Agents can be simple reflex agents, goal-based agents, utility-based agents or learning agents.\n\nMany AI problems reduce to **search**. A search problem has:\n- an **initial state**, e.g. the agent's starting position;\n- a set of **actions** and a **transition model** giving the next state;\n- a **goal test**;\n- a **path cost**.\n\nA solution is a path from start to goal. **Uninformed search** (breadth-first, depth-first, uniform-cost) uses only the problem definition. **Informed (heuristic) search** such as A* uses an estimate h(n) of the remaining cost; A* ranks nodes by f(n) = g(n) + h(n), where g is cost so far. With an admissible heuristic (never overestimating), A* is optimal.\n\nExample: planning a delivery route in Lagos from Ikeja to Lekki. States are junctions, actions are roads, cost is travel time, and a heuristic could be straight-line distance. Breadth-first search finds the fewest-road route; A* with distance estimates finds a low-time route faster by ignoring unpromising branches."
+   "title": "Basic AI Issues and the Turing Test",
+   "explanation": "**Artificial Intelligence (AI)** is the idea of building a system that can mimic human intelligence. We judge intelligence by how people plan, learn, use natural language, move and manipulate objects, perceive the world, and create. These abilities are the areas that AI engineers try to reproduce in software.\n\nA central issue is that computers only perform algorithms and programs they are given; they cannot inherently create algorithms on their own. Even when an algorithm appears to change or adapt, it does so only because another algorithm was supplied to drive that change. This raises the question of how we can tell whether a machine is truly intelligent.\n\nThe **Turing Test** is a theoretical standard for this. A human judge holds a conversation with one machine and one human, without seeing either, and tries to decide which is which. If the machine can trick the judge into thinking it is human, it passes the test. The test focuses on behaviour rather than on internal workings.\n\n**CAPTCHAs** (Completely Automated Public Turing test to tell Computers and Humans apart) are a reverse Turing test: here the computer is the judge, deciding whether the user is human. Humans can usually read distorted words or identify images that computers still struggle with, so CAPTCHAs are also used to teach computers to recognise words and images.\n\nOther basic issues include **common sense** — humans acquire intuitive knowledge that is hard to state rationally, such as the fact that a blue car is blue — and the challenge of **deep learning**, a branch of AI that aims to create algorithms that can acquire such knowledge from experience. **Machine learning** is often split into informal learning (giving computers the ability to learn without explicitly programming the capability) and formal learning (a program that improves its performance on a task through experience).\n\nExample: a Nigerian bank's chat assistant may answer customer questions in English and Pidgin; whether it passes a Turing-style test depends on whether a judge can tell it from a human agent, not on how its code is written.",
+   "keyTerms": [
+    {
+     "term": "Artificial Intelligence",
+     "definition": "The idea of building a system that can mimic human intelligence, judged by abilities such as planning, learning, language, perception and creativity."
+    },
+    {
+     "term": "Turing Test",
+     "definition": "A theoretical standard in which a human judge converses with a machine and a human and must decide which is which; the machine passes if it is mistaken for human."
+    },
+    {
+     "term": "CAPTCHA",
+     "definition": "A reverse Turing test in which a computer decides whether a user is human, often by asking the user to read distorted text or identify images."
+    },
+    {
+     "term": "Machine learning",
+     "definition": "Giving computers the ability to learn; informally without explicit programming of the capability, and formally as a program that improves performance through experience."
+    },
+    {
+     "term": "Common sense",
+     "definition": "Intuitive knowledge humans acquire easily but find hard to reason about formally, such as knowing that a blue car is blue."
+    }
+   ]
   },
   {
-   "title": "Control strategies in search",
-   "notes": "**Control strategy** means the rules deciding which node to expand next and how to manage the search. Good control keeps memory and time reasonable and avoids wasting effort.\n\nKey ideas:\n- **Expansion order**: which frontier node is chosen (queue discipline) defines the strategy: FIFO gives breadth-first, LIFO gives depth-first, lowest f gives best-first/A*.\n- **Backtracking** stores alternatives and retreats when a path fails, useful in puzzles and constraint problems.\n- **Pruning** discards branches that cannot improve the answer, saving work.\n- **Iterative deepening** repeats depth-limited searches with growing limits, combining depth-first's low memory with breadth-first's completeness.\n- **Means-ends analysis** compares current and goal states and selects actions that reduce the difference.\n\nControl also covers **conflict resolution** in rule-based systems: when several rules apply, choose by priority, recency or specificity, and avoid repeating the same rule on unchanged facts.\n\nExample: a university admission checker written as rules. If many rules fire at once, a control strategy might apply the most specific rule first (e.g. 'score above 300 and science subjects' before a general 'score above 200'), preventing wrong classifications and infinite loops."
+   "title": "Search Techniques",
+   "explanation": "**Search** is the core technique of AI problem solving. A problem is represented as a set of **states**, a **start state**, one or more **goal states**, and **operators** (actions) that move from one state to another, each with a **cost**. A search algorithm explores the resulting state space to find a path from start to goal.\n\n**Uninformed (blind) search** uses only the problem definition. **Breadth-first search** expands all nodes at one depth before going deeper; it is complete and finds the shortest path when every step costs the same, but it uses a lot of memory. **Depth-first search** goes as deep as possible before backtracking; it uses less memory but can get stuck in long or infinite branches and does not guarantee the shortest path. **Uniform-cost search** expands the node with the lowest path cost so far, so it finds the cheapest path even when step costs differ.\n\n**Informed (heuristic) search** uses a **heuristic function** h(n), an estimate of the cost from node n to the goal. **Greedy best-first search** always expands the node with the smallest h(n); it is fast but not guaranteed to find the best path. **A* search** expands the node with the smallest f(n) = g(n) + h(n), where g(n) is the cost so far and h(n) is the estimate to the goal. A* is optimal if h is **admissible** (never overestimates the true cost) and consistent.\n\nSearch matters because many AI tasks — route finding, puzzle solving, planning, game playing — are search problems in disguise. The trade-offs are completeness, optimality, time and memory.\n\nExample: a delivery rider in Lagos wants the cheapest route from Yaba to Lekki. States are junctions, operators are roads, costs are fares or travel times, and a heuristic could be straight-line distance to Lekki. A* with an admissible distance heuristic finds the cheapest route without exploring every road.",
+   "workedExample": "Problem: find the cheapest path from S to G. Edges: S–A costs 2, S–B costs 5, A–G costs 6, B–G costs 1. Heuristic h: h(A)=4, h(B)=1, h(G)=0, h(S)=5.\n\nStep 1: Start at S. f(S)=g(S)+h(S)=0+5=5. Expand S; frontier has A with g=2, f=2+4=6, and B with g=5, f=5+1=6.\n\nStep 2: Both have f=6; expand A (tie broken arbitrarily). Its child G has g=2+6=8, f=8+0=8. Frontier: B (f=6), G (f=8).\n\nStep 3: Expand B (f=6). Its child G has g=5+1=6, f=6+0=6, which is better than the old G, so replace it. Frontier: G (f=6).\n\nStep 4: Expand G; it is the goal, so stop. The cheapest path is S–B–G with cost 6, not S–A–G with cost 8. Answer: S–B–G, cost 6.",
+   "keyTerms": [
+    {
+     "term": "State space",
+     "definition": "The set of all states reachable from the start state using the allowed operators, forming the graph that search explores."
+    },
+    {
+     "term": "Heuristic function",
+     "definition": "A function h(n) that estimates the cost from node n to the goal, used to guide informed search."
+    },
+    {
+     "term": "Admissible heuristic",
+     "definition": "A heuristic that never overestimates the true cost to the goal, which is required for A* to be optimal."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "An uninformed search that expands all nodes at one depth before deeper ones; complete and shortest-path for equal step costs but memory-hungry."
+    },
+    {
+     "term": "A* search",
+     "definition": "An informed search that expands the node with smallest f(n) = g(n) + h(n); optimal with an admissible heuristic."
+    }
+   ]
   },
   {
-   "title": "Game trees and adversarial search",
-   "notes": "In **games** two or more players act in turn, so search must consider an opponent. A **game tree** has nodes for positions and edges for moves; leaves are terminal outcomes with **utility** values (win, loss, draw, or a score).\n\nThe **minimax** algorithm assumes both players play optimally. MAX chooses the move with the highest value; MIN chooses the lowest. Values are computed bottom-up: value(node) = max over children for MAX, min over children for MIN. This guarantees the best result against a perfect opponent.\n\nBecause full trees are enormous, we use:\n- **depth limit** with an **evaluation function** estimating position strength;\n- **alpha-beta pruning**, which skips branches that cannot affect the result. Alpha is the best value MAX can guarantee, beta the best value MIN can guarantee; when alpha >= beta the branch is cut. Pruning does not change the minimax result but can greatly reduce nodes examined.\n\nExample: in a simple board game like drafts (checkers), a program explores possible moves, applies minimax to a few plies ahead, and uses a heuristic such as piece count plus king count to score non-terminal positions. Alpha-beta then discards moves the opponent would never allow."
+   "title": "Control Strategies",
+   "explanation": "**Control** is the part of an AI system that decides what to do next: which rule to fire, which node to expand, which action to take. Search generates possibilities; control chooses among them. A good control strategy keeps the system from wasting effort on hopeless branches and helps it reach a solution efficiently.\n\nTwo broad styles exist. **Forward chaining** (data-driven reasoning) starts from known facts and applies rules whose conditions are satisfied, deriving new facts until the goal is reached. **Backward chaining** (goal-driven reasoning) starts from the goal and works backwards, finding rules that could produce the goal and then trying to establish their conditions. Forward chaining suits problems where many facts are known and few conclusions are wanted; backward chaining suits problems with a clear goal and many possible facts.\n\nControl also involves **conflict resolution**: when several rules match, the system must pick one. Common policies include choosing the first matching rule, the most specific rule, the rule with highest priority, or the most recently used rule. **Meta-rules** are rules about which rules to apply, giving the system a higher-level control policy.\n\nIn search, control decides the **order of node expansion** (breadth-first, depth-first, best-first) and when to stop. In rule-based systems, control decides the **inference direction** and the conflict-resolution policy. Poor control can cause thrashing, looping, or explosion of the search space.\n\nExample: a Nigerian university admission checker has rules such as \"IF UTME score ≥ 200 AND O-level credits ≥ 5 THEN eligible\". Given a student's data, forward chaining derives eligibility; given the goal \"eligible\", backward chaining checks the two conditions. If several rules match, a priority rule can prefer the faculty-specific rule over the general one.",
+   "workedExample": "Problem: a rule base has R1: IF fever AND headache THEN malaria. R2: IF malaria THEN give ACT. R3: IF fever AND stiff neck THEN meningitis. Facts: fever, headache, stiff neck. Use forward chaining with a priority policy that fires the most specific rule first.\n\nStep 1: Match rules against facts. R1 matches (fever, headache); R3 matches (fever, stiff neck). R3 is more specific (stiff neck is a stronger sign), so fire R3 first, deriving meningitis.\n\nStep 2: Add meningitis to the fact base. Re-match: R1 still matches, so fire R1, deriving malaria.\n\nStep 3: Fire R2, deriving give ACT.\n\nAnswer: the system concludes meningitis and malaria, and recommends ACT. The control policy (specificity) ensured the dangerous meningitis conclusion was reached early.",
+   "keyTerms": [
+    {
+     "term": "Control strategy",
+     "definition": "The policy that decides which rule to fire or which node to expand next during reasoning or search."
+    },
+    {
+     "term": "Forward chaining",
+     "definition": "Data-driven reasoning that starts from known facts and applies matching rules to derive new facts."
+    },
+    {
+     "term": "Backward chaining",
+     "definition": "Goal-driven reasoning that starts from a goal and works backwards to find rules and facts that establish it."
+    },
+    {
+     "term": "Conflict resolution",
+     "definition": "The process of choosing one rule to fire when several rules match the current facts."
+    },
+    {
+     "term": "Meta-rule",
+     "definition": "A rule about which rules to apply, used to give a system a higher-level control policy."
+    }
+   ]
   },
   {
-   "title": "Knowledge representation and expert systems",
-   "notes": "**Knowledge representation (KR)** is how facts and rules are stored so a machine can reason. Good KR must be expressive, unambiguous and efficient to query.\n\nCommon schemes:\n- **Logic**: propositional and first-order logic with predicates, quantifiers and inference rules such as modus ponens.\n- **Semantic networks**: nodes for concepts and labelled links such as is-a and has-part.\n- **Frames**: records with slots and values, like a template for a concept.\n- **Production rules**: IF condition THEN action, the basis of rule-based systems.\n- **Ontologies**: shared vocabularies with relationships, useful for organising large domains.\n\nAn **expert system** captures human expertise as a **knowledge base** (facts and rules) plus an **inference engine** that applies rules, and a **working memory** of current facts. A typical cycle is match (find applicable rules), select (conflict resolution), fire (execute action).\n\nExample: a crop-disease adviser for maize. Facts describe leaf colour, spots and weather; rules such as 'IF yellow streaks AND damp season THEN suspect maize streak virus' fire to produce advice. The system explains its reasoning by listing the rules used, which builds user trust."
+   "title": "Game Trees and Adversarial Search",
+   "explanation": "Many AI problems involve an **opponent**. A **game tree** represents such problems: nodes are game positions, edges are moves, and levels alternate between the player (MAX) and the opponent (MIN). The **minimax** algorithm computes the value of a position assuming both sides play optimally: MAX chooses the move with the highest value, MIN chooses the move with the lowest value. Values are propagated up from terminal positions, which carry a utility (win, lose, draw, or a score).\n\nFull minimax is impractical for games like chess because the tree is enormous. **Depth-limited search** stops at a fixed depth and uses an **evaluation function** to estimate the value of non-terminal positions. **Alpha-beta pruning** speeds up minimax by cutting off branches that cannot affect the final decision: alpha is the best value MAX can guarantee so far, beta is the best value MIN can guarantee so far; if alpha ≥ beta, the remaining branches are pruned. Pruning gives the same result as minimax but examines fewer nodes.\n\nGame trees illustrate key AI ideas: adversarial reasoning, heuristics, and the trade-off between optimality and computational cost. They also connect to decision trees used in rule-based systems, where preset rules determine a decision path based on input.\n\nExample: in a game of drafts (checkers) popular in Nigerian communities, a program can represent the board, generate legal moves, and use minimax with alpha-beta pruning to choose a move that avoids capture and threatens the opponent.",
+   "workedExample": "Problem: a MAX node has two children, A and B. A is a MIN node with leaves 3 and 5. B is a MIN node with leaves 2 and 9. Use minimax with alpha-beta pruning (alpha = -infinity, beta = +infinity).\n\nStep 1: Evaluate A. MIN sees 3 first, so beta at A becomes 3. Next leaf 5: MIN keeps min(3,5)=3. A's value is 3. MAX updates alpha = max(-infinity, 3) = 3.\n\nStep 2: Evaluate B. MIN sees 2 first, so beta at B becomes 2. Now alpha (3) ≥ beta (2), so prune the remaining leaf 9; B's value cannot exceed 2.\n\nStep 3: MAX chooses max(3, 2) = 3, the move to A.\n\nAnswer: MAX plays A, value 3. The leaf 9 was pruned because it could not change the decision.",
+   "keyTerms": [
+    {
+     "term": "Game tree",
+     "definition": "A tree whose nodes are game positions and whose edges are moves, with alternating MAX and MIN levels."
+    },
+    {
+     "term": "Minimax",
+     "definition": "An algorithm that chooses moves assuming both players play optimally, maximising for MAX and minimising for MIN."
+    },
+    {
+     "term": "Alpha-beta pruning",
+     "definition": "A technique that cuts off branches of the game tree that cannot affect the minimax decision, using alpha and beta bounds."
+    },
+    {
+     "term": "Evaluation function",
+     "definition": "A heuristic that estimates the value of a non-terminal game position when search is depth-limited."
+    },
+    {
+     "term": "Terminal position",
+     "definition": "A game position where the game ends, carrying a known utility such as win, loss or draw."
+    }
+   ]
   },
   {
-   "title": "Natural language, scene analysis and robot planning",
-   "notes": "**Natural language processing (NLP)** lets machines handle human language. Levels include morphology (word forms), syntax (grammar), semantics (meaning) and pragmatics (context and intent). Typical tasks are tokenisation, part-of-speech tagging, parsing, named-entity recognition and machine translation. Rule-based and statistical or neural methods are both used; ambiguity is the central difficulty, since one sentence can have several parses or meanings.\n\n**Scene analysis** (computer vision) extracts information from images: preprocessing, **edge detection**, **segmentation** into regions, feature extraction and **object recognition**. A classic pipeline turns pixel arrays into descriptions a reasoning system can use.\n\n**Robot planning** decides a sequence of actions to reach a goal given sensors, actuators and a model of the world. It combines path planning (e.g. A* on a grid, avoiding obstacles) with task planning (ordering sub-goals) and handles uncertainty through sensing and replanning.\n\nExample: a warehouse robot in Kano must move a crate from a shelf to a loading bay. Scene analysis locates the crate and obstacles from camera images, path planning computes a collision-free route, and task planning orders pick-up, travel and drop-off. **Lab exercises** in LISP or Prolog let students implement small search, rule and parsing programs to see these ideas work."
+   "title": "Knowledge Representation",
+   "explanation": "**Knowledge representation (KR)** is how we encode knowledge, beliefs, actions, feelings, goals, desires, preferences and other mental states in artificial systems. Because AI is programmed on computers, representations end up as character sets in software, but we can discuss them at the information level rather than the code level.\n\nThe AI programmer must decide which details to encode and which to ignore. For chess, it is unnecessary to encode exactly where on a square a piece sits; for other tasks, more detail is needed. The guiding rule is to have **as much complexity as you need and no more**, because added representational complexity makes programming and computation harder. This is a call for **representational adequacy**: the representation must contain the information needed to do the job.\n\nThree criteria evaluate a KR:\n\n- **Clarity**: the representation is not ambiguous. Natural languages like English are ambiguous, which is why programming languages are designed to be unambiguous.\n- **Precision**: the representation gets to the necessary level of detail. In chess, the agent needs the piece's square, type and colour, but not whether it has a scratch.\n- **Naturalness**: how easily people can interpret the KR, or how easily it translates into something understandable. Naturalness matters because users want explanations, and future programmers must understand the representation.\n\nCommon KR schemes include **semantic networks**, which depict how concepts are related and interconnected; **logic**, which uses formal syntax and semantics; **rules** (if-then statements); and **frames**. A **semantic network** can, for example, connect \"Lagos\" to \"Nigeria\" by an \"is-in\" link and \"Nigeria\" to \"Africa\" by a \"part-of\" link, allowing the system to infer relationships.\n\nExample: a Nigerian health information system might represent \"malaria causes fever\" as a rule, \"malaria is a disease\" as a semantic link, and patient facts as ground statements; clarity and precision decide how much detail each representation carries.",
+   "workedExample": "Problem: represent the knowledge \"Amina is a student at NOUN, and NOUN is in Nigeria\" and evaluate the representation for clarity, precision and naturalness.\n\nStep 1: Choose a semantic network. Nodes: Amina, NOUN, Nigeria. Links: Amina —studies-at→ NOUN; NOUN —located-in→ Nigeria.\n\nStep 2: Check clarity. Each link has one meaning, so there is no ambiguity; \"studies-at\" is distinct from \"located-in\".\n\nStep 3: Check precision. The representation records the institution and country but not Amina's address or course; that detail is unnecessary for the query \"which country is Amina's institution in?\".\n\nStep 4: Check naturalness. A person can read the network as a simple diagram and follow the two links to infer that Amina studies in Nigeria.\n\nAnswer: the semantic network is clear, sufficiently precise for the query, and natural to interpret; it supports the inference Amina → NOUN → Nigeria.",
+   "keyTerms": [
+    {
+     "term": "Knowledge representation",
+     "definition": "The way knowledge, beliefs, goals and other mental states are encoded in artificial systems."
+    },
+    {
+     "term": "Representational adequacy",
+     "definition": "The property of a representation having the information it needs to perform its task, with no more complexity than necessary."
+    },
+    {
+     "term": "Semantic network",
+     "definition": "A knowledge structure that depicts concepts as nodes and their relationships as links, showing how concepts interconnect."
+    },
+    {
+     "term": "Clarity",
+     "definition": "A KR criterion meaning the representation is unambiguous."
+    },
+    {
+     "term": "Naturalness",
+     "definition": "A KR criterion meaning how easily people can interpret the representation or translate it into something understandable."
+    }
+   ]
+  },
+  {
+   "title": "AI in Natural Language, Scene Analysis, Expert Systems and Robot Planning",
+   "explanation": "**Natural language processing (NLP)** applies AI to human language. Tasks include parsing sentences into grammatical structure, understanding meaning, translating texts, and guessing or auto-completing the next word. **Statistical NLP** uses probabilities estimated from large text collections to suggest news stories, correct or guess words, and translate. Ambiguity is the central difficulty: the same sentence can have several meanings, and resolving it needs context and knowledge.\n\n**Scene analysis** is the problem of interpreting images and visual scenes: identifying objects, their boundaries, and their spatial relations. It is hard because the same object looks different under different lighting and angles. CAPTCHAs exploit this difficulty, since humans recognise distorted images better than computers. Scene analysis underlies robotics, surveillance and medical imaging.\n\nAn **expert system** is a knowledge-based system that captures human expertise, often as **if-then rules**, and applies it to a narrow domain. A rule-based system can be seen as a **decision tree**: preset rules determine the decision path based on the input. Expert systems have a knowledge base, an inference engine (which applies forward or backward chaining), and a user interface. They are used in medicine, diagnosis, and financial advice.\n\n**Robot planning** is the process by which a robot decides a sequence of actions to achieve a goal, given its current state, its actions, and the environment. Planning uses search over states, often with constraints such as avoiding obstacles and conserving energy. A robot may plan a path, then execute and monitor it, replanning when the environment changes.\n\n**AI laboratories** give practical experience in AI languages such as **LISP** and **Prolog**. LISP represents knowledge as lists and is strong for symbolic computation; Prolog represents knowledge as facts and rules and uses backward chaining, making it natural for rule-based expert systems and parsing.\n\nExample: a Nigerian agricultural expert system can use rules such as \"IF leaves are yellow AND soil is sandy THEN add nitrogen\" to advise farmers, while a robot in a warehouse plans a path around shelves.",
+   "workedExample": "Problem: write a small Prolog knowledge base for an expert system that advises whether a student may register for CIT478, given the rule that a student must have passed CIT378. Facts: passed(ada, cit378). Query: may_register(ada, cit478).\n\nStep 1: Encode the rule: may_register(S, C) :- passed(S, prerequisite(C)).\n\nStep 2: Encode the prerequisite fact: prerequisite(cit478, cit378).\n\nStep 3: Encode the student fact: passed(ada, cit378).\n\nStep 4: Prolog answers the query by backward chaining: it needs passed(ada, prerequisite(cit478)). It resolves prerequisite(cit478, cit378), so it needs passed(ada, cit378), which is a fact. The query succeeds.\n\nAnswer: Prolog replies \"yes\" (true), because Ada passed CIT378, the prerequisite for CIT478.",
+   "keyTerms": [
+    {
+     "term": "Natural language processing",
+     "definition": "The application of AI to human language, including parsing, understanding, translation and word prediction."
+    },
+    {
+     "term": "Scene analysis",
+     "definition": "The interpretation of images and visual scenes to identify objects and their spatial relations."
+    },
+    {
+     "term": "Expert system",
+     "definition": "A knowledge-based system that captures human expertise, often as if-then rules, and applies it to a narrow domain."
+    },
+    {
+     "term": "Robot planning",
+     "definition": "The process by which a robot decides a sequence of actions to achieve a goal given its state, actions and environment."
+    },
+    {
+     "term": "Prolog",
+     "definition": "A logic programming language that represents knowledge as facts and rules and reasons by backward chaining."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In A* search, a node is expanded according to which value?",
+   "q": "Which statement best describes the Turing Test?",
    "options": [
-    "g(n) only",
-    "h(n) only",
-    "f(n) = g(n) + h(n)",
-    "the depth of the node"
+    "A computer judge decides whether a user is human by asking the user to read distorted text.",
+    "A test that measures how fast a computer can execute an algorithm.",
+    "A human judge converses with a machine and a human and must decide which is which; the machine passes if it is mistaken for human.",
+    "A test that checks whether a computer can create its own algorithms without programming."
    ],
    "answer": 2,
-   "why": "A* combines the cost so far with the heuristic estimate, ranking nodes by their sum, which guides search toward promising goals."
+   "why": "The Turing Test uses a human judge in a conversation to decide which respondent is the machine; passing means being mistaken for human."
   },
   {
-   "q": "Why is an admissible heuristic important for A*?",
+   "q": "A CAPTCHA is best described as:",
    "options": [
-    "It guarantees the search tree is finite",
-    "It never overestimates the true remaining cost, so A* remains optimal",
-    "It removes the need for a goal test",
-    "It makes the heuristic always zero"
+    "A type of heuristic used in A* search.",
+    "A formal proof that a machine is intelligent.",
+    "A knowledge representation scheme based on semantic links.",
+    "A reverse Turing test in which a computer decides whether a user is human."
    ],
-   "answer": 1,
-   "why": "Admissibility means the estimate never exceeds the real cost, which is the condition under which A* finds an optimal solution."
+   "answer": 3,
+   "why": "In a CAPTCHA the computer is the judge of the human, which reverses the roles of the Turing Test."
   },
   {
-   "q": "In minimax, what does the MIN player do at its nodes?",
+   "q": "In A* search, the function f(n) is computed as:",
    "options": [
-    "Chooses the child with the highest value",
-    "Chooses the child with the lowest value",
-    "Chooses a random child",
-    "Skips its turn"
+    "f(n) = g(n) + h(n), where g is cost so far and h estimates cost to goal.",
+    "f(n) = g(n) × h(n), the product of cost so far and heuristic.",
+    "f(n) = h(n) - g(n), where h is cost so far and g estimates cost to goal.",
+    "f(n) = h(n) only, ignoring the cost so far."
    ],
-   "answer": 1,
-   "why": "MIN is the opponent trying to minimise MAX's outcome, so it selects the lowest-valued successor."
+   "answer": 0,
+   "why": "A* combines the actual cost so far g(n) with the heuristic estimate h(n) by adding them."
   },
   {
-   "q": "Alpha-beta pruning is used mainly to do what?",
+   "q": "Which search strategy is complete and finds the shortest path when all step costs are equal, but uses a lot of memory?",
    "options": [
-    "Change the minimax result to a better one",
-    "Skip branches that cannot affect the final minimax value",
-    "Replace the evaluation function",
-    "Increase the branching factor"
+    "Breadth-first search",
+    "Hill climbing",
+    "Greedy best-first search",
+    "Depth-first search"
    ],
-   "answer": 1,
-   "why": "Pruning cuts off parts of the tree that cannot influence the decision, reducing work without altering the correct minimax value."
+   "answer": 0,
+   "why": "Breadth-first search expands level by level, so it finds the shortest path for equal costs but stores many nodes."
   },
   {
-   "q": "Which component of an expert system applies the rules to the facts?",
+   "q": "Forward chaining is best described as:",
    "options": [
-    "The knowledge base",
-    "The user interface",
-    "The inference engine",
-    "The working memory"
+    "A technique for clustering data into coherent groups.",
+    "A method of pruning game trees using alpha and beta bounds.",
+    "Data-driven reasoning that starts from known facts and applies matching rules to derive new facts.",
+    "Goal-driven reasoning that starts from the goal and works backwards."
    ],
    "answer": 2,
-   "why": "The knowledge base stores facts and rules, while the inference engine matches and fires rules to derive conclusions."
+   "why": "Forward chaining begins with facts and fires rules whose conditions are satisfied, deriving new facts."
   },
   {
-   "q": "A robot must cross a room with obstacles to reach a target. Which pairing best describes the AI tasks involved?",
+   "q": "In minimax with alpha-beta pruning, a branch is pruned when:",
    "options": [
-    "Conflict resolution and frame slots",
-    "Path planning and scene analysis",
-    "Alpha-beta pruning and utility values",
-    "Machine translation and parsing"
+    "the evaluation function returns a negative value.",
+    "the branch contains more than ten nodes.",
+    "the game reaches a terminal position.",
+    "alpha is greater than or equal to beta, so the branch cannot affect the decision."
+   ],
+   "answer": 3,
+   "why": "Pruning occurs when the best MAX can guarantee (alpha) is at least the best MIN can guarantee (beta), making further exploration pointless."
+  },
+  {
+   "q": "Which of the following is a criterion for evaluating a knowledge representation, according to the passage?",
+   "options": [
+    "File size, meaning how many bytes the representation occupies.",
+    "Execution speed, meaning how fast the program runs on the hardware.",
+    "Colour depth, meaning how many colours the display uses.",
+    "Naturalness, meaning how easily people can interpret it or translate it into something understandable."
+   ],
+   "answer": 3,
+   "why": "Naturalness is one of the three stated criteria, alongside clarity and precision; the others are not KR criteria."
+  },
+  {
+   "q": "A semantic network represents knowledge by:",
+   "options": [
+    "Using only if-then rules with no links between concepts.",
+    "Depicting concepts as nodes and their relationships as links.",
+    "Encoding knowledge as a sequence of machine instructions.",
+    "Storing data in rows and columns of a relational table."
    ],
    "answer": 1,
-   "why": "The robot must perceive the room (scene analysis) and compute a collision-free route (path planning), which are the relevant techniques here."
+   "why": "Semantic networks show how concepts interconnect through nodes and relationship links."
+  },
+  {
+   "q": "Which language is especially suited to rule-based expert systems because it represents facts and rules and reasons by backward chaining?",
+   "options": [
+    "Assembly language",
+    "Prolog",
+    "HTML",
+    "SQL"
+   ],
+   "answer": 1,
+   "why": "Prolog encodes facts and rules and uses backward chaining, making it natural for rule-based reasoning."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the Turing Test and describe how a CAPTCHA is a reverse Turing test.",
+   "modelAnswer": "The Turing Test is a theoretical standard in which a human judge converses with one machine and one human without seeing them and must decide which is which; the machine passes if the judge mistakes it for human. A CAPTCHA reverses the roles: the computer is the judge and must decide whether the user is human, often by asking the user to read distorted text or identify images that computers struggle with.",
+   "why": "The marker looks for the roles of judge and respondent in each case, the criterion for passing, and the reversal of roles that makes CAPTCHA a reverse Turing test."
+  },
+  {
+   "q": "State the three criteria for evaluating a knowledge representation and give one example of each.",
+   "modelAnswer": "Clarity means the representation is unambiguous, as when a programming language uses precise syntax instead of ambiguous English. Precision means it has the necessary level of detail, as in chess where the piece's square, type and colour are needed but a scratch on the piece is not. Naturalness means people can easily interpret it or translate it into something understandable, as when a semantic network can be read as a simple diagram.",
+   "why": "The marker expects all three criteria named and correctly defined, each with a concrete example that matches the definition."
+  },
+  {
+   "q": "Describe how minimax and alpha-beta pruning work together in a two-player game.",
+   "modelAnswer": "Minimax assigns values to positions assuming both players play optimally: MAX chooses the highest value and MIN the lowest, and values are propagated up from terminal positions. Alpha-beta pruning keeps bounds alpha (best MAX can guarantee) and beta (best MIN can guarantee) and cuts off a branch when alpha is greater than or equal to beta, because that branch cannot change the decision. Pruning gives the same result as minimax while examining fewer nodes.",
+   "why": "The marker looks for the roles of MAX and MIN, the propagation of values, the meaning of alpha and beta, the pruning condition, and the fact that the result is unchanged."
+  }
+ ],
+ "examTips": [
+  "Memorise the definitions and the distinguishing features of the key algorithms: breadth-first, depth-first, uniform-cost, greedy best-first and A*, including the formula f(n) = g(n) + h(n) and the admissibility condition.",
+  "For game trees, practise drawing a small tree and propagating minimax values by hand, then apply alpha-beta pruning and mark which branches are cut and why; show alpha and beta values at each node.",
+  "Distinguish forward chaining from backward chaining clearly, and be ready to give a rule-based example (such as an admission or medical rule base) showing which direction suits which problem.",
+  "When answering on knowledge representation, always name clarity, precision and naturalness and give a concrete example for each; avoid vague statements like \"it is good\" without a criterion.",
+  "For the AI applications topic, link each application to a technique: NLP to parsing and statistical prediction, scene analysis to image interpretation, expert systems to if-then rules and inference engines, robot planning to state-space search, and labs to LISP and Prolog."
+ ],
+ "readings": [
+  {
+   "title": "Foundations of Computer Science: Artificial Intelligence",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science/Artificial_Intelligence",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Artificial Intelligence: Knowledge Representation: Semantic Networks",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence/Knowledge_Representation/Semantic_Networks",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Artificial Intelligence: Knowledge Representation",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence/Knowledge_Representation",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "How Intelligent is Artificial Intelligence? - Computerphile",
+   "url": "https://www.youtube.com/watch?v=hcoa7OMAmRk",
+   "kind": "video",
+   "by": "Computerphile"
+  },
+  {
+   "title": "69. CAMBRIDGE IGCSE (0478-0984) 6.2 Robots and robotics",
+   "url": "https://www.youtube.com/watch?v=DModfuQRA3w",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "What Is Artificial Intelligence? Crash Course AI #1",
+   "url": "https://www.youtube.com/watch?v=a0_lo_GDcFw",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "How Engineering Robots Works: Crash Course Engineering #33",
+   "url": "https://www.youtube.com/watch?v=uNfUAJBuZ0s",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "71. CAMBRIDGE IGCSE (0478-0984) 6.3 Artificial intelligence (AI)",
+   "url": "https://www.youtube.com/watch?v=rE00609d-f4",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Foundations of Computer Science (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Artificial Intelligence (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Artificial_Intelligence",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

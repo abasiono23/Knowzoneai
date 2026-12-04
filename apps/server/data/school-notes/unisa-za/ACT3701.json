@@ -1,0 +1,292 @@
+{
+ "code": "ACT3701",
+ "school": "unisa-za",
+ "title": "Automatic Control",
+ "summary": "ACT3701 introduces the analysis and design of automatic control systems for mechanical engineering students, focusing on how feedback keeps machines and processes at a desired set point despite disturbances. It covers mathematical modelling of physical systems with Laplace transforms, transfer functions and block diagrams, time-response behaviour, stability analysis, and simple controller tuning. The material matters because almost every industrial process in Africa — from sugar refining to water treatment to generator speed control — depends on well-tuned feedback loops, and graduates must be able to model, analyse and stabilise them.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Introduction to control systems and feedback",
+   "explanation": "An **automatic control system** is an arrangement of components that keeps a physical quantity — speed, temperature, level, pressure or position — at a desired value without continuous human intervention. The quantity we want to control is the **controlled variable**; the value we want it to have is the **set point** or reference. A **sensor** measures the controlled variable and produces a feedback signal, a **controller** compares that signal with the set point, and an **actuator** (motor, valve, heater) changes the plant input to reduce the difference.\n\nThe difference between set point and measured value is the **error**. In **open-loop control** the controller acts without measuring the result: a timer switch that runs a pump for ten minutes regardless of tank level. In **closed-loop** or **feedback control** the measured output is fed back and the error drives the controller, so the system corrects itself. Feedback brings huge advantages — reduced sensitivity to disturbances and to changes in the plant itself — but it also introduces risks: oscillation, instability and sensor noise.\n\nControl systems are described by two requirements. **Regulation** holds the output constant when disturbances occur (a governor holding generator speed as load changes). **Tracking** or **servo** control makes the output follow a changing reference (a robot arm following a path).\n\nA typical African example is a **borehole water supply scheme**: a level sensor in an overhead tank sends a signal to a controller that switches the pump. If the scheme were open-loop (pump runs on a fixed schedule), the tank could overflow at night when demand is low and run dry at peak demand. Closed-loop level control avoids both.\n\nKey vocabulary to master early: **plant** (the physical process), **process** (the input–output relationship), **disturbance** (an unwanted input), **transducer** (converts one physical form to another), and **feedback loop** (the closed path from output back to input). Being able to draw a simple block diagram of any everyday system — a room air conditioner, a car cruise control, a maize mill feed rate — is the first skill this topic builds.",
+   "workedExample": "A rural water scheme has a 10 m overhead tank feeding hostels. Identify the elements of its closed-loop level control system. Solution: The controlled variable is water level; the set point is the desired level (say 8 m). The sensor is a float or pressure transducer measuring level; the controller is a level switch or PLC comparing measured level with set point; the actuator is the borehole pump contactor; the plant is the tank and pipe network. The disturbance is variable draw-off by students. Error = set point minus measured level. When level falls below the lower threshold the error is positive and the pump is switched on; when the tank refills to the upper threshold the error reverses and the pump stops. This hysteresis prevents rapid pump cycling.",
+   "keyTerms": [
+    {
+     "term": "Set point",
+     "definition": "The desired value of the controlled variable that the system tries to maintain."
+    },
+    {
+     "term": "Error",
+     "definition": "The difference between the set point and the measured value of the controlled variable."
+    },
+    {
+     "term": "Plant",
+     "definition": "The physical process or equipment whose output is being controlled."
+    },
+    {
+     "term": "Disturbance",
+     "definition": "An unwanted input that tends to move the controlled variable away from its set point."
+    },
+    {
+     "term": "Closed-loop system",
+     "definition": "A control arrangement in which the measured output is fed back and used to adjust the input."
+    }
+   ]
+  },
+  {
+   "title": "Mathematical modelling and the Laplace transform",
+   "explanation": "To analyse a control system we need a mathematical model relating its input to its output. Mechanical and electrical components are modelled by **ordinary differential equations** derived from physical laws: Newton's second law for masses (F = ma, or m d²x/dt² = applied force minus damping minus spring force), Kirchhoff's laws for electrical circuits, and conservation of mass and energy for thermal and fluid systems. A mass–spring–damper, for instance, obeys m d²x/dt² + c dx/dt + k x = F(t).\n\nSolving such equations in the time domain is laborious, so we use the **Laplace transform**, which converts differential equations into algebraic equations in the complex variable s. The transform of a function f(t) is defined as the integral from zero to infinity of f(t)e^(−st) dt. The essential properties are that differentiation becomes multiplication by s (with initial conditions set to zero for control work) and integration becomes division by s. Standard pairs to memorise: unit step 1/s, ramp 1/s², exponential e^(−at) gives 1/(s+a), and sine gives ω/(s²+ω²).\n\nThe procedure is: Step 1, write the differential equation from physical laws. Step 2, take Laplace transforms assuming zero initial conditions. Step 3, rearrange to get the ratio of output to input — the **transfer function** G(s) = Y(s)/X(s). Step 4, manipulate algebraically, then invert to the time domain if a time response is wanted.\n\nThe Laplace approach also handles **initial conditions** and **final value** questions: the final value theorem states that the steady output equals the limit as s tends to zero of sY(s), provided the system is stable. This is a quick way to check where a system settles without inverting the transform.\n\nA practical African illustration: modelling the speed of a diesel generator set driven by a fuel rack. The engine inertia gives a first-order lag between fuel input and speed, and the Laplace model lets an engineer predict how fast the set responds when a factory load is switched on.",
+   "workedExample": "A first-order system obeys the differential equation 5 dy/dt + y = 2u(t), with y(0) = 0 and u(t) a unit step. Find Y(s) and the final value of y. Solution: Taking Laplace transforms, 5sY(s) + Y(s) = 2/s, so Y(s)(5s + 1) = 2/s and Y(s) = 2/[s(5s + 1)]. Partial fractions give Y(s) = 2/s − 10/(5s + 1) = 2/s − 2/(s + 0.2). Inverting: y(t) = 2(1 − e^(−0.2t)). The final value theorem gives limit as s tends to 0 of sY(s) = 2/(5(0)+1) = 2. So the output settles at 2, consistent with the time expression.",
+   "keyTerms": [
+    {
+     "term": "Laplace transform",
+     "definition": "An integral transform that converts time-domain functions and differential equations into algebraic expressions in the complex variable s."
+    },
+    {
+     "term": "Transfer function",
+     "definition": "The ratio of the Laplace transform of the output to that of the input, with zero initial conditions."
+    },
+    {
+     "term": "Ordinary differential equation",
+     "definition": "An equation relating a function and its derivatives, used to model dynamic physical systems."
+    },
+    {
+     "term": "Final value theorem",
+     "definition": "A result stating that the steady-state value of a signal equals the limit as s tends to zero of s times its Laplace transform, for stable systems."
+    },
+    {
+     "term": "Initial conditions",
+     "definition": "The values of a system's variables and their derivatives at time zero, needed to solve a differential equation completely."
+    }
+   ]
+  },
+  {
+   "title": "Transfer functions and block diagram algebra",
+   "explanation": "A **transfer function** G(s) = Y(s)/X(s) completely describes a linear, time-invariant component with zero initial conditions. It is the Laplace transform of the **impulse response**, and it lets us combine components by simple algebra rather than solving coupled differential equations. Every element — sensor, controller, actuator, plant — is drawn as a block containing its transfer function, and the interconnections are drawn as arrows.\n\nBlock diagram algebra gives three basic rules. Blocks in **series** (cascade) multiply: G_total = G1 G2. Blocks in **parallel** add: G_total = G1 + G2. A **feedback loop** with forward path G and feedback path H reduces to G/(1 + GH) for negative feedback. The product GH is the **open-loop transfer function** or loop gain; the expression 1 + GH = 0 is the **characteristic equation** whose roots determine stability.\n\nA **summing junction** adds or subtracts signals (the feedback signal is subtracted from the reference to form the error). A **take-off point** taps a signal without affecting it. When a take-off point must be moved across a block, the moved signal is divided by that block's transfer function; moving a summing junction across a block requires multiplying the other input by that block. These rules let you simplify a complicated diagram to a single block between reference and output.\n\nFor a unity-feedback system the **closed-loop transfer function** is T(s) = G(s)/[1 + G(s)], and the error response to a step input is E(s) = R(s)/[1 + G(s)]. The **steady-state error** depends on the system **type** — the number of pure integrators (1/s factors) in the forward path. A type 0 system has finite error to a step; type 1 has zero error to a step but finite error to a ramp; type 2 has zero error to both step and ramp.\n\nExample from practice: a level control loop on a fuel-oil storage tank in a Nigerian refinery has a valve with transfer function 2/(s+1) and a level sensor with unity gain. The closed-loop response is 2/(s+3), a first-order system with time constant one third of a second — a quick, non-oscillatory response that an operator can trust.",
+   "workedExample": "A plant G(s) = 4/(s + 2) is placed in a unity negative feedback loop. Find the closed-loop transfer function and the steady-state error to a unit step. Solution: With H = 1, T(s) = G/(1 + G) = [4/(s+2)]/[1 + 4/(s+2)] = 4/(s + 6). The error transfer function is E/R = 1/(1 + G) = (s + 2)/(s + 6). For a unit step R(s) = 1/s, E(s) = (s + 2)/[s(s + 6)]. The final value theorem gives steady-state error = limit as s tends to 0 of sE(s) = 2/6 = 0.333. The system is type 0, so a finite step error of one third is expected.",
+   "keyTerms": [
+    {
+     "term": "Block diagram",
+     "definition": "A pictorial representation of a system in which blocks hold transfer functions and arrows show signal flow."
+    },
+    {
+     "term": "Summing junction",
+     "definition": "A symbol where two or more signals are added or subtracted to form a new signal."
+    },
+    {
+     "term": "Characteristic equation",
+     "definition": "The equation 1 + GH = 0 whose roots determine the stability of a closed-loop system."
+    },
+    {
+     "term": "System type",
+     "definition": "The number of pure integrators in the forward-path transfer function, which fixes the steady-state error behaviour."
+    },
+    {
+     "term": "Take-off point",
+     "definition": "A point on a block diagram where a signal is tapped and routed elsewhere without altering the main path."
+    }
+   ]
+  },
+  {
+   "title": "Time response of first- and second-order systems",
+   "explanation": "The **time response** of a system is how its output evolves after a standard test input — usually a step, ramp or impulse. First- and second-order models capture most real mechanical systems, so their responses must be known by heart.\n\nA **first-order system** has transfer function K/(Ts + 1), where K is the **steady-state gain** and T the **time constant**. For a unit step the response is K(1 − e^(−t/T)). At one time constant the output has reached 63.2 per cent of its final value; at three time constants, about 95 per cent; at five, effectively settled. The **rise time** is roughly 2.2T and the **settling time** (2 per cent band) about 4T. The initial slope of the response is K/T. First-order systems never overshoot.\n\nA **second-order system** has transfer function ωn²/(s² + 2ζωn s + ωn²), where ωn is the **natural frequency** and ζ the **damping ratio**. The poles are at s = −ζωn ± jωn√(1 − ζ²). The character of the response depends entirely on ζ: overdamped (ζ > 1) has two real poles and creeps to the set point; critically damped (ζ = 1) is the fastest response without overshoot; underdamped (ζ < 1) oscillates about the set point with decaying amplitude; undamped (ζ = 0) oscillates forever. Most control designs aim for ζ between 0.4 and 0.8, giving a small, acceptable overshoot.\n\nMemorise the standard formulas: **peak overshoot** Mp = exp(−ζπ/√(1 − ζ²)), **peak time** tp = π/(ωn√(1 − ζ²)), **settling time** ts ≈ 4/(ζωn) for the 2 per cent band, and **damped frequency** ωd = ωn√(1 − ζ²).\n\nA concrete case: the suspension of a bus on a Nigerian intercity route. The body mass and suspension spring give ωn, and the shock absorbers set ζ. If the dampers wear out (ζ falls towards zero), the bus bounces repeatedly after each pothole — an underdamped response. A properly damped suspension returns to level within one or two oscillations.",
+   "workedExample": "A second-order system has ωn = 4 rad/s and ζ = 0.5. Find the peak overshoot, peak time and settling time for a unit step. Solution: The damped frequency is ωd = 4√(1 − 0.25) = 4 × 0.866 = 3.46 rad/s. Peak time tp = π/ωd = 3.1416/3.46 = 0.91 s. Peak overshoot Mp = exp(−ζπ/√(1 − ζ²)) = exp(−0.5 × 3.1416/0.866) = exp(−1.814) = 0.163, i.e. 16.3 per cent. Settling time ts ≈ 4/(ζωn) = 4/(0.5 × 4) = 2 s. So the output first peaks at about 0.91 s, overshoots by roughly 16 per cent, and is within 2 per cent of its final value by about 2 s.",
+   "keyTerms": [
+    {
+     "term": "Time constant",
+     "definition": "For a first-order system, the time taken for the step response to reach 63.2 per cent of its final value."
+    },
+    {
+     "term": "Damping ratio",
+     "definition": "A dimensionless measure of how oscillations decay in a second-order system; below one the response oscillates."
+    },
+    {
+     "term": "Natural frequency",
+     "definition": "The undamped frequency at which a second-order system would oscillate if there were no damping."
+    },
+    {
+     "term": "Peak overshoot",
+     "definition": "The maximum amount by which a step response exceeds its final value, usually expressed as a percentage."
+    },
+    {
+     "term": "Settling time",
+     "definition": "The time taken for a response to remain within a specified band, commonly 2 per cent, of its final value."
+    }
+   ]
+  },
+  {
+   "title": "Stability analysis: Routh–Hurwitz and root locus",
+   "explanation": "A system is **stable** if, after any bounded input or disturbance, its output returns to a bounded value — mathematically, if every pole of the closed-loop transfer function lies in the left half of the s-plane (negative real part). A pole on the imaginary axis gives marginal stability (sustained oscillation); a pole in the right half gives a growing, unstable response. Because the closed-loop poles are the roots of the **characteristic equation** 1 + GH = 0, stability analysis means studying the roots of a polynomial without necessarily solving it.\n\nThe **Routh–Hurwitz criterion** decides stability from the coefficients alone. Step 1: write the characteristic polynomial in descending powers of s. Step 2: arrange the coefficients into the first two rows of the Routh array, alternating. Step 3: compute each further row from the two rows above using the cross-multiplication rule (each entry is the determinant of the two rows above divided by the first entry of the row immediately above). Step 4: count sign changes in the first column — the number of sign changes equals the number of right-half-plane roots. A necessary condition is that all coefficients be positive; if any is zero or negative, the system is definitely unstable.\n\nSpecial cases: a zero in the first column is replaced by a small positive number epsilon and the array continued; an entire row of zeros indicates roots symmetric about the origin, and the auxiliary polynomial from the row above is differentiated to continue.\n\nThe **root locus** is the plot of closed-loop pole positions as a gain K varies from zero to infinity. Its rules — branches start at open-loop poles and end at open-loop zeros, the locus lies on the real axis to the left of an odd number of poles and zeros, and branches break away where they meet — let a designer see how much gain can be applied before instability. For a plant G(s) = K/[s(s+2)(s+4)], the locus shows that increasing K eventually drives branches into the right half-plane, so there is a maximum safe gain.\n\nIn practice, an engineer tuning a speed governor on a hydro set in Zambia uses exactly this reasoning: increase the gain for faster response, but stop before the poles cross the imaginary axis and the speed begins to hunt.",
+   "workedExample": "Test the stability of the characteristic polynomial s³ + 6s² + 11s + 6 = 0 using Routh–Hurwitz. Solution: All coefficients are positive, so the necessary condition holds. Build the array. Row 1: 1, 11. Row 2: 6, 6. Row 3: first entry = (6 × 11 − 1 × 6)/6 = 60/6 = 10; second entry = 0. Row 4: first entry = (10 × 6 − 6 × 0)/10 = 6. The first column reads 1, 6, 10, 6 — all positive, with no sign changes. The system is stable, and in fact the polynomial factorises as (s+1)(s+2)(s+3), with all roots at −1, −2 and −3.",
+   "keyTerms": [
+    {
+     "term": "Stability",
+     "definition": "The property that a system's output remains bounded and returns to equilibrium after a disturbance."
+    },
+    {
+     "term": "Routh–Hurwitz criterion",
+     "definition": "A tabular method that counts right-half-plane roots of the characteristic polynomial from its coefficients alone."
+    },
+    {
+     "term": "Root locus",
+     "definition": "The path traced by the closed-loop poles in the s-plane as a system parameter, usually gain, is varied."
+    },
+    {
+     "term": "Marginal stability",
+     "definition": "The condition in which poles lie on the imaginary axis, producing sustained oscillation without growth or decay."
+    },
+    {
+     "term": "Characteristic polynomial",
+     "definition": "The denominator polynomial of the closed-loop transfer function, obtained from 1 + GH = 0."
+    }
+   ]
+  },
+  {
+   "title": "Controllers, tuning and practical implementation",
+   "explanation": "A **controller** manipulates the plant input to reduce error. The three standard forms are **proportional (P)**, **proportional–integral (PI)** and **proportional–integral–derivative (PID)**. The proportional term gives output Kp e(t); it speeds response but leaves a **steady-state offset** in type 0 systems. The integral term adds (Kp/Ti) times the integral of error; it eliminates offset but slows the response and can cause wind-up. The derivative term adds Kp Td times the error derivative; it anticipates the trend, adds damping and reduces overshoot, but amplifies sensor noise, so it is often filtered or omitted.\n\nThe combined PID law is u(t) = Kp[e(t) + (1/Ti)∫e dt + Td de/dt]. In Laplace form the controller is Kp[1 + 1/(Ti s) + Td s]. Each term has a clear job: P for speed, I for accuracy, D for damping.\n\n**Tuning** means choosing Kp, Ti and Td. The **Ziegler–Nichols closed-loop method** proceeds as follows. Step 1: set Ti to infinity and Td to zero (pure P). Step 2: raise Kp slowly until the loop oscillates continuously; record this **ultimate gain** Ku and the **ultimate period** Tu. Step 3: apply the standard settings — for PID, Kp = 0.6Ku, Ti = 0.5Tu, Td = 0.125Tu. The open-loop (reaction curve) method instead uses the plant's step response: draw the steepest tangent, read the **dead time** L and time constant T, then set Kp = 1.2T/L, Ti = 2L, Td = 0.5L for PID. Ziegler–Nichols settings give a quarter-amplitude decay, which is fairly aggressive; many plants are detuned for smoother operation.\n\nPractical issues matter as much as formulas. **Actuator saturation** causes integral wind-up, cured by anti-wind-up clamping. **Dead time** (transport delay) destabilises loops and is common in long pipelines. **Noise** on the sensor limits derivative action. **Sampling** in digital controllers introduces delay and quantisation.\n\nAn African example: a palm-oil steriliser at a mill needs steam pressure held constant. A PI controller on the steam valve removes the offset caused by varying fruit throughput; the integral term is essential because a P-only controller would leave the pressure permanently low whenever demand rose.",
+   "workedExample": "A process step test gives a reaction curve with dead time L = 2 min and time constant T = 10 min. Tune a PID controller by the Ziegler–Nichols open-loop method. Solution: Apply the reaction-curve rules: Kp = 1.2T/L = 1.2 × 10/2 = 6; Ti = 2L = 4 min; Td = 0.5L = 1 min. The PID law is therefore u(t) = 6[e + (1/4)∫e dt + 1 de/dt]. Because the dead time is a fifth of the time constant, the loop is moderately difficult and the settings should be checked for robustness; if the response is too oscillatory, reduce Kp and increase Ti.",
+   "keyTerms": [
+    {
+     "term": "Proportional control",
+     "definition": "Control action in which the output is proportional to the instantaneous error, leaving offset in some systems."
+    },
+    {
+     "term": "Integral action",
+     "definition": "Control action proportional to the accumulated error, which removes steady-state offset."
+    },
+    {
+     "term": "Derivative action",
+     "definition": "Control action proportional to the rate of change of error, which adds damping and anticipates future error."
+    },
+    {
+     "term": "Ultimate gain",
+     "definition": "The proportional gain at which a closed-loop system first oscillates continuously, used in Ziegler–Nichols tuning."
+    },
+    {
+     "term": "Dead time",
+     "definition": "A pure transport delay between a change in input and the start of the response, which destabilises control loops."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a closed-loop control system, the error signal is formed by:",
+   "options": [
+    "Integrating the measured output",
+    "Multiplying the set point by the plant gain",
+    "Adding the set point to the measured output",
+    "Subtracting the measured output from the set point"
+   ],
+   "answer": 3,
+   "why": "The error is the difference between the desired value and the measured value, so the feedback signal is subtracted from the reference."
+  },
+  {
+   "q": "The Laplace transform of a unit step function is:",
+   "options": [
+    "s",
+    "1/s²",
+    "1",
+    "1/s"
+   ],
+   "answer": 3,
+   "why": "The integral of e^(−st) from zero to infinity evaluates to 1/s for a unit step."
+  },
+  {
+   "q": "For a first-order system with time constant T, the step response reaches about 63.2 per cent of its final value at:",
+   "options": [
+    "t = 0.5T",
+    "t = 2.2T",
+    "t = 4T",
+    "t = T"
+   ],
+   "answer": 3,
+   "why": "By definition one time constant gives 1 − e^(−1), which is approximately 0.632 of the final value."
+  },
+  {
+   "q": "A second-order system with damping ratio 0.7 will:",
+   "options": [
+    "Oscillate forever without decaying",
+    "Be overdamped with no overshoot",
+    "Be underdamped with a modest overshoot",
+    "Have two real poles of equal value"
+   ],
+   "answer": 2,
+   "why": "A damping ratio below one but above zero gives an underdamped response with decaying oscillation and a small overshoot."
+  },
+  {
+   "q": "In block diagram algebra, two blocks G1 and G2 in cascade (series) combine as:",
+   "options": [
+    "G1 G2",
+    "G1 − G2",
+    "G1/(1 + G2)",
+    "G1 + G2"
+   ],
+   "answer": 0,
+   "why": "Signals pass through both blocks in turn, so their transfer functions multiply."
+  },
+  {
+   "q": "A type 1 system in unity feedback has a steady-state error to a unit step input of:",
+   "options": [
+    "A finite non-zero constant",
+    "Infinity",
+    "It cannot be determined",
+    "Zero"
+   ],
+   "answer": 3,
+   "why": "The integrator in the forward path forces the steady-state error to a step to zero."
+  },
+  {
+   "q": "The derivative term in a PID controller is mainly included to:",
+   "options": [
+    "Increase the steady-state gain",
+    "Add damping and reduce overshoot",
+    "Eliminate steady-state offset",
+    "Remove sensor noise"
+   ],
+   "answer": 1,
+   "why": "Derivative action responds to the rate of change of error, anticipating the trend and damping the response; it actually amplifies noise rather than removing it."
+  },
+  {
+   "q": "In Ziegler–Nichols closed-loop tuning, the ultimate gain Ku is:",
+   "options": [
+    "The gain at which the actuator saturates",
+    "The gain that gives zero steady-state error",
+    "The gain that makes the damping ratio equal to one",
+    "The gain at which the system is just stable with sustained oscillation"
+   ],
+   "answer": 3,
+   "why": "Ku is found by raising proportional gain until the loop oscillates continuously, the boundary of stability."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between open-loop and closed-loop control, and give one advantage and one disadvantage of closed-loop control.",
+   "modelAnswer": "Open-loop control acts on the plant without measuring the output, so it cannot correct for disturbances or changes in the plant. Closed-loop control measures the output, forms the error against the set point, and adjusts the input to reduce it. The advantage is reduced sensitivity to disturbances and plant variations; the disadvantage is the risk of instability, oscillation and noise amplification introduced by feedback.",
+   "why": "A marker looks for a clear definition of both arrangements, correct identification of the feedback path, and a genuine advantage and disadvantage rather than a restatement."
+  },
+  {
+   "q": "State the Routh–Hurwitz stability criterion and explain how the number of unstable roots is found.",
+   "modelAnswer": "The characteristic polynomial is arranged in a Routh array with the coefficients alternating into the first two rows, and further rows computed by cross-multiplication. A necessary condition is that all coefficients be positive. The number of sign changes in the first column equals the number of roots in the right half of the s-plane, so a system is stable only if there are no sign changes.",
+   "why": "The marker wants the construction rule, the necessary condition on coefficients, and the sign-change interpretation, not just the word stable."
+  },
+  {
+   "q": "A second-order system has a damping ratio of 0.3. Describe its step response and explain how the response would change if the damping ratio were increased to 1.0.",
+   "modelAnswer": "With damping ratio 0.3 the system is underdamped: the step response rises quickly, overshoots substantially and oscillates with decaying amplitude before settling. Increasing the damping ratio to 1.0 makes the system critically damped, the fastest response with no overshoot; the oscillations disappear and the output approaches the set point smoothly.",
+   "why": "The marker looks for correct classification of both cases, mention of overshoot and oscillation, and the statement that critical damping is the fastest non-overshooting response."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard Laplace pairs (step, ramp, exponential, sine) and the first- and second-order step-response formulas, because these underpin almost every calculation question.",
+  "When simplifying block diagrams, show each reduction step explicitly and check the feedback formula G/(1 + GH) — the commonest error is forgetting the sign or omitting H.",
+  "For Routh–Hurwitz questions, always state the necessary condition on coefficients first, then build the array carefully and count sign changes in the first column only.",
+  "In time-response problems, identify the system order and parameters before substituting; state whether the system is underdamped, critically damped or overdamped, since markers award method marks for correct classification.",
+  "For controller tuning, write down which rule set you are using (closed-loop or reaction-curve) and show the substitutions for Kp, Ti and Td, then comment briefly on the practicality of the resulting settings."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

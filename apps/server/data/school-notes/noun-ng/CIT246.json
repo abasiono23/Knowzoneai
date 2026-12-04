@@ -2,99 +2,309 @@
  "code": "CIT246",
  "school": "noun-ng",
  "title": "Introduction to Computer Organisation",
- "summary": "This course introduces how a computer's hardware and low-level software work together to run programs, from representing numbers in binary to the instruction cycle, addressing modes, and interrupts. It matters because understanding what happens beneath a high-level language helps you write efficient code, debug at the machine level, and reason about performance and hardware limits.",
- "keyTopics": [
+ "summary": "CIT246 introduces how a computer's hardware and low-level software work together: how numbers are represented in binary and other bases, how arithmetic is performed in circuits, how instructions are fetched and executed, and how programs are built from assembly source into running processes. It also covers the practical machinery around that core — addressing modes, assemblers, linkers and loaders, subroutines and stacks, and I/O with traps and interrupts. The course matters because it explains why programs behave as they do at the machine level, which underpins later work in operating systems, compilers, embedded systems and computer architecture.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Number Systems and Data Representation",
-   "notes": "Computers store everything as patterns of **bits** (binary digits, 0 and 1). A group of 8 bits is a **byte**, and a **word** is the natural unit a processor handles at once (often 32 or 64 bits).\n\nCommon positional systems:\n- **Binary** (base 2): digits 0-1, place values 1, 2, 4, 8, ...\n- **Octal** (base 8) and **hexadecimal** (base 16), used as shorthand for binary. Each hex digit stands for exactly 4 bits.\n\nTo convert binary 1101 to decimal: 1x8 + 1x4 + 0x2 + 1x1 = 13. In hex, 1101 1110 groups as D E, i.e. 0xDE.\n\n**Unsigned** integers use all bits for magnitude. **Signed** integers usually use **two's complement**: the most significant bit carries negative weight. To negate a number, invert all bits and add 1. For an 8-bit value, 0000 0101 is +5, so -5 is 1111 1011. Two's complement gives one representation of zero and makes subtraction the same as adding a negative.\n\nCharacters are encoded with schemes such as **ASCII** (7-bit) or **Unicode** (which covers many scripts, including African languages). **Floating-point** numbers store a sign, exponent and fraction, following standards like IEEE 754, which allows very large and very small values at the cost of exact precision."
+   "explanation": "A **number system** is a way of writing quantities using a fixed set of digits and a base. The base tells you how many distinct digits exist and what each position is worth. In everyday life we use **decimal** (base 10), where the digits 0–9 are used and each position is worth ten times the one to its right. Computers use **binary** (base 2), with only 0 and 1, because a wire or transistor is naturally in one of two states: off or on, low voltage or high voltage. **Octal** (base 8) and **hexadecimal** (base 16) are shorthand for binary: each octal digit stands for exactly three bits and each hex digit for exactly four bits, so long binary strings can be written compactly without losing information.\n\nTo convert a decimal number to another base, repeatedly divide by the base and record the remainders; the remainders read from last to first give the digits. To convert from any base to decimal, multiply each digit by the base raised to its position power and add. For binary to hex, group bits in fours from the right and replace each group with its hex digit; pad the leftmost group with zeros if needed.\n\nInside the machine, numbers must also carry a **sign** and a fixed width. **Unsigned** representation uses all bits for magnitude. **Sign-and-magnitude** uses the leftmost bit as a sign bit, which gives two zeros and awkward arithmetic. **Two's complement** is the standard: a negative number is formed by inverting all bits of its positive form and adding one. This makes subtraction the same circuit as addition, and it gives a single zero. An n-bit two's complement number ranges from -2^(n-1) to 2^(n-1) - 1.\n\nReal numbers use **floating point**, which stores a sign, an exponent and a fraction (mantissa), much like scientific notation. This allows a huge range but only limited precision, so values such as 0.1 cannot be stored exactly. **Character data** is stored by agreed codes, historically ASCII and now usually Unicode, which extends coverage to African language characters and symbols.\n\nExample: a Nigerian university's student records system might store a matriculation number as a 32-bit unsigned integer and a CGPA as a floating-point value, because the CGPA needs a fractional part while the ID does not.",
+   "workedExample": "Convert the decimal number 45 to binary, then to hexadecimal, and express -45 in 8-bit two's complement.\n\nStep 1: Divide 45 repeatedly by 2, recording remainders: 45/2 = 22 remainder 1; 22/2 = 11 remainder 0; 11/2 = 5 remainder 1; 5/2 = 2 remainder 1; 2/2 = 1 remainder 0; 1/2 = 0 remainder 1.\n\nStep 2: Read remainders from last to first: 101101. Check: 32 + 8 + 4 + 1 = 45.\n\nStep 3: Group the binary bits in fours from the right, padding the left: 0010 1101. The groups are 2 and 13 (D in hex), so 45 = 2D in hexadecimal.\n\nStep 4: For -45 in 8 bits, write +45 as 0010 1101, invert all bits to get 1101 0010, then add 1: 1101 0011. That is the two's complement form of -45.",
+   "keyTerms": [
+    {
+     "term": "Base (radix)",
+     "definition": "The number of distinct digits a positional number system uses, which also sets the value multiplier for each position."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed binary representation in which a negative value is the bitwise inverse of its positive form plus one, allowing subtraction to be done by addition."
+    },
+    {
+     "term": "Floating point",
+     "definition": "A representation of real numbers as a sign, an exponent and a fraction, giving a wide range of values at limited precision."
+    },
+    {
+     "term": "Bit",
+     "definition": "A single binary digit, either 0 or 1, the smallest unit of data a computer stores."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "A base-16 system using digits 0–9 and A–F, where each digit maps exactly to four binary bits."
+    }
+   ]
   },
   {
-   "title": "Computer Arithmetic and the Instruction Cycle",
-   "notes": "**Computer arithmetic** is performed by the **ALU** (Arithmetic Logic Unit) using binary rules. Addition works bit by bit with **carries**: 1 + 1 = 0 carry 1. Subtraction is done by adding the two's complement of the subtrahend. Multiplication is repeated shift-and-add; division is repeated shift-and-subtract. Overflow occurs when a result does not fit the available bits.\n\nThe **instruction cycle** (fetch-decode-execute) is how a CPU runs each instruction:\n1. **Fetch**: the **program counter (PC)** holds the address of the next instruction; the CPU reads it from memory into the **instruction register (IR)** and increments the PC.\n2. **Decode**: the **control unit** interprets the opcode and decides which operations and operands are needed.\n3. **Execute**: the ALU or other units perform the operation, and results may be written back to registers or memory.\n\nRegisters such as the **accumulator**, **MAR** (memory address register) and **MDR** (memory data register) support these steps. Example: to add two numbers stored in memory, the CPU fetches a LOAD instruction, decodes it, moves the value into a register, then fetches and executes an ADD instruction. This cycle repeats billions of times per second, which is why efficient instruction design matters."
+   "title": "Computer Arithmetic and Logic Circuits",
+   "explanation": "**Computer arithmetic** is the set of rules and circuits by which a processor adds, subtracts, multiplies and compares values. The basic building block is the **half adder**, which adds two bits and produces a sum and a carry; two half adders plus an OR gate make a **full adder**, which also accepts a carry-in. Chaining full adders gives a **ripple-carry adder** for multi-bit numbers: the carry from each column feeds the next, which is simple but slow because the carry must travel the whole width. Faster designs such as carry-lookahead compute carries in parallel.\n\nSubtraction is handled by two's complement: A - B is computed as A + (not B) + 1. This is why a single adder circuit serves both operations, controlled by a subtract signal. **Overflow** occurs when the true result does not fit in the fixed width — for signed numbers, when two positives give a negative or two negatives give a positive. The carry out of the sign bit is not the same as overflow, a distinction examiners like to test.\n\nMultiplication of unsigned numbers is repeated shift-and-add, producing a double-width product; signed multiplication usually converts operands to positive, multiplies, then fixes the sign. Division is repeated subtract-and-shift, producing a quotient and remainder. In hardware these are multi-step processes, which is why integer division is slower than addition.\n\n**Floating-point arithmetic** is more involved: the exponents are compared and aligned, the fractions are added or subtracted, the result is normalised (shifted so the leading bit is in the right place) and rounded. Each of these steps can introduce error, so floating-point results are approximate. The **arithmetic logic unit (ALU)** is the circuit that performs these operations under the control of operation-select signals.\n\nA practical consequence: a banking application that stores naira amounts as floating point may show tiny discrepancies after many additions, which is why such systems store money in kobo as integers instead.",
+   "workedExample": "Add the 8-bit two's complement numbers 0110 1101 (+109) and 0011 0101 (+53), and state whether overflow occurs.\n\nStep 1: Align the bits and add column by column from the right, carrying where the sum is 2 or more.\n\nStep 2: Rightmost column: 1 + 1 = 0 carry 1. Next: 0 + 0 + 1 = 1. Next: 1 + 1 = 0 carry 1. Next: 1 + 0 + 1 = 0 carry 1. Next: 0 + 1 + 1 = 0 carry 1. Next: 1 + 1 + 1 = 1 carry 1. Next: 1 + 0 + 1 = 0 carry 1. Leftmost: 0 + 0 + 1 = 1.\n\nStep 3: The result is 1010 0010, which as a signed 8-bit value is negative.\n\nStep 4: Both operands were positive but the result is negative, so signed overflow has occurred. The true sum 162 exceeds the 8-bit signed maximum of 127.",
+   "keyTerms": [
+    {
+     "term": "Full adder",
+     "definition": "A logic circuit that adds two bits plus a carry-in and outputs a sum bit and a carry-out bit."
+    },
+    {
+     "term": "ALU",
+     "definition": "The arithmetic logic unit, the part of the processor that performs arithmetic and logical operations on data."
+    },
+    {
+     "term": "Overflow",
+     "definition": "The condition where a computed result is too large or too small to be represented in the available fixed number of bits."
+    },
+    {
+     "term": "Ripple carry",
+     "definition": "A multi-bit adder design in which each carry output becomes the next stage's carry input, so carries propagate along the chain."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "The step in floating-point arithmetic that shifts the result so the leading significant bit sits in the standard position before rounding."
+    }
+   ]
   },
   {
-   "title": "Instruction Types and Addressing Modes",
-   "notes": "**Data types** describe what a bit pattern means: integers, characters, booleans, pointers and floating-point values. **Instruction types** are the operations a CPU offers, typically grouped as:\n- **Data transfer**: LOAD, STORE, MOVE\n- **Arithmetic/logic**: ADD, SUB, AND, OR, NOT\n- **Control flow**: branches, jumps, calls and returns\n- **I/O**: input and output instructions\n\nAn instruction has an **opcode** (what to do) and **operands** (what to act on). **Addressing modes** say how to find each operand:\n- **Immediate**: the value is in the instruction itself (e.g., ADD 5).\n- **Direct**: the operand's memory address is given.\n- **Indirect**: the instruction points to a location holding the address.\n- **Register**: the operand is in a register.\n- **Indexed**: address = base + index register, useful for arrays.\n\nExample: in a payroll program for a Nigerian company, an indexed mode lets one loop step through an array of staff salaries by adding a fixed offset each time, rather than writing a separate instruction per employee. Choosing good addressing modes reduces instruction count and memory traffic."
+   "title": "The Instruction Cycle and Instruction Types",
+   "explanation": "A processor executes programs by repeating a fixed sequence called the **instruction cycle**, also called the fetch–decode–execute cycle. In the **fetch** phase, the address in the **program counter (PC)** is placed on the address bus, the instruction is read from memory into the **instruction register (IR)**, and the PC is incremented to point at the next instruction. In the **decode** phase, the control unit interprets the instruction's **opcode** to determine what operation is required and which operands are involved. In the **execute** phase, the operation is carried out — by the ALU, by a data movement, or by a branch — and results are written back to registers or memory. Some treatments add a memory or write-back stage, but the three-phase model is the standard starting point.\n\nRegisters are central: the PC holds the next address, the IR holds the current instruction, the **memory address register (MAR)** holds an address being accessed, the **memory data register (MDR)** holds data in transit, and general-purpose registers and the **accumulator** hold working values. The **control unit** generates the timing and control signals that make each step happen.\n\n**Instruction types** fall into recognisable groups. **Data transfer** instructions move values between registers and memory (load, store, move). **Arithmetic** instructions add, subtract, multiply and divide. **Logical** instructions perform AND, OR, NOT and XOR. **Control transfer** instructions change the flow of execution: unconditional jumps, conditional branches, and calls to subroutines. **Input/output** instructions communicate with devices, and **machine control** instructions halt the processor or change its state.\n\nInstructions are encoded as fields: an opcode plus operand specifiers. The number of operands an instruction names gives the **instruction format** — zero-address (stack-based), one-address (accumulator-based), two-address, or three-address. More operands mean fewer instructions but longer encodings. **Instruction set design** balances these trade-offs, and the choice between complex (CISC) and simple (RISC) instruction sets shapes the whole machine.",
+   "workedExample": "Trace the instruction cycle for a load instruction, LOAD R1, 200, on a simple machine where memory location 200 holds the value 75.\n\nStep 1 (Fetch): The PC holds the address of the LOAD instruction, say 100. The MAR is loaded with 100, memory returns the instruction, which is placed in the IR, and the PC becomes 101.\n\nStep 2 (Decode): The control unit reads the opcode and recognises a load from memory into register R1, with address 200 as the operand.\n\nStep 3 (Execute): The MAR is loaded with 200, memory returns 75 into the MDR, and the value is copied into R1.\n\nStep 4: The cycle ends and the next fetch begins from address 101. Register R1 now holds 75.",
+   "keyTerms": [
+    {
+     "term": "Program counter",
+     "definition": "The register that holds the address of the next instruction to be fetched."
+    },
+    {
+     "term": "Instruction register",
+     "definition": "The register that holds the instruction currently being decoded and executed."
+    },
+    {
+     "term": "Opcode",
+     "definition": "The part of an instruction that specifies which operation is to be performed."
+    },
+    {
+     "term": "Control unit",
+     "definition": "The processor component that decodes instructions and generates the signals that drive the other units."
+    },
+    {
+     "term": "Accumulator",
+     "definition": "A register that holds one operand and receives the result of arithmetic and logical operations in many simple designs."
+    }
+   ]
+  },
+  {
+   "title": "Addressing Modes",
+   "explanation": "An **addressing mode** is the rule that tells the processor how to work out the effective address of an operand from the information in the instruction. The mode is what lets a small instruction refer to a large memory, or to data whose location is only known at run time. Choosing modes well is a major part of **instruction set design**, because each mode trades instruction length against flexibility.\n\n**Immediate** addressing puts the operand itself in the instruction, so no memory access is needed; it is fast but the value is fixed. **Direct** (absolute) addressing gives the operand's memory address in the instruction. **Indirect** addressing gives the address of a location that holds the address, adding a memory access but allowing pointers. **Register** addressing names a register as the operand, which is the fastest form. **Register indirect** uses a register to hold the address. **Indexed** addressing adds an index register to a base address, which is ideal for walking through arrays. **Base-relative** addressing adds a constant to a base register, common for accessing fields of a record or local variables. **Stack** addressing takes the operand from the top of the stack, and **PC-relative** addressing computes the target from the current program counter, which supports position-independent code and short branches.\n\nThe key skill is computing the **effective address** for each mode. For indexed addressing, effective address = base value + index value. For indirect, you must follow the pointer once. For PC-relative, effective address = PC + offset.\n\nA concrete case: a program summing a list of 100 student scores stored in consecutive memory locations would keep the start address in a base register and a counter in an index register, using indexed addressing to reach each score in turn. Direct addressing would require a separate instruction for each element, which is wasteful.",
+   "workedExample": "A machine has a base register containing 3000 and an index register containing 4. The instruction uses indexed addressing with a displacement of 20. Memory location 3024 holds the value 88. Find the effective address and the operand fetched.\n\nStep 1: Indexed addressing computes the effective address as base + index + displacement.\n\nStep 2: Substitute: 3000 + 4 + 20 = 3024.\n\nStep 3: The effective address is therefore 3024.\n\nStep 4: The operand is the contents of location 3024, which is 88.\n\nIf the same instruction had used indirect addressing through location 3024, the processor would treat 88 as an address and fetch the operand from location 88 instead.",
+   "keyTerms": [
+    {
+     "term": "Effective address",
+     "definition": "The actual memory address that the processor computes and uses to fetch or store an operand."
+    },
+    {
+     "term": "Immediate addressing",
+     "definition": "An addressing mode in which the operand value is contained directly in the instruction rather than at a memory address."
+    },
+    {
+     "term": "Indexed addressing",
+     "definition": "An addressing mode that forms the effective address by adding an index register value to a base address or displacement."
+    },
+    {
+     "term": "Indirect addressing",
+     "definition": "An addressing mode in which the instruction points to a location that itself contains the address of the operand."
+    },
+    {
+     "term": "PC-relative addressing",
+     "definition": "An addressing mode that computes the target address by adding a displacement to the current program counter value."
+    }
+   ]
   },
   {
    "title": "Assemblers, Linkers, Loaders, Subroutines and Stacks",
-   "notes": "**Assembly language** uses mnemonics (MOV, ADD) instead of binary. An **assembler** translates assembly into machine code, resolving labels and producing an object file. A **linker** combines several object files and libraries into one executable, fixing cross-file references. A **loader** places the executable into memory and starts it, setting up addresses at run time.\n\nA **subroutine** is a reusable block of code called from several places. The CPU must remember where to return, so a **call** instruction saves the return address and a **return** instruction restores it. The usual mechanism is the **stack**, a last-in-first-out (LIFO) memory area with a **stack pointer**. On a call, the return address (and often parameters and saved registers) are pushed; on return they are popped.\n\nExample: a program that computes exam totals for many students can put the total-calculation logic in one subroutine and call it repeatedly, keeping the code small and easy to fix. **Recursion** relies on the stack too: each call adds a new frame, and deep recursion can overflow the stack if memory runs out."
+   "explanation": "Programs move through several translation stages before they run. An **assembler** converts assembly language — mnemonics such as MOV or ADD plus symbolic labels — into machine code. It must resolve **symbols**: labels defined in the same file become addresses, and instructions referring to them are patched. Assemblers typically make two passes: the first builds a **symbol table** of labels and their addresses, and the second generates code, substituting values for symbols. **Macros** let a programmer name a repeated block of instructions, which the assembler expands.\n\nA **linker** combines several separately assembled object files into one executable. It resolves **external references** — a call in one file to a routine defined in another — and relocates addresses so each module's code sits at its final position. A **loader** then takes the executable and places it into memory at run time, sets up the initial register values and jumps to the entry point. In modern systems with virtual memory, loading and linking may be partly deferred until a page is first touched.\n\nA **subroutine** is a reusable block of code that is called, performs a task, and returns to the instruction after the call. The essential problem is remembering where to return. The **stack** solves it: a region of memory with a **stack pointer** that grows downward or upward, supporting push and pop. On a call, the return address is pushed; on return, it is popped into the program counter. The stack also holds saved registers and local variables, forming a **stack frame**. Because the stack is last-in-first-out, nested calls unwind correctly.\n\nRecursion depends entirely on this: each recursive call pushes a new frame, and the frames unwind in reverse order as the calls return.",
+   "workedExample": "Trace the stack during execution of main calling routine A, which calls routine B. Assume the stack starts empty and grows downward, and each return address occupies one slot.\n\nStep 1: main calls A. The return address into main, say M1, is pushed. Stack (top first): M1.\n\nStep 2: A calls B. The return address into A, say A1, is pushed. Stack: A1, M1.\n\nStep 3: B finishes and executes a return. The top of the stack, A1, is popped into the program counter, so execution resumes in A. Stack: M1.\n\nStep 4: A finishes and returns. M1 is popped, and execution resumes in main. Stack is empty.\n\nThe last-in-first-out order is exactly what makes nested calls return in the correct sequence.",
+   "keyTerms": [
+    {
+     "term": "Assembler",
+     "definition": "A program that translates assembly language source into machine code, resolving labels and mnemonics."
+    },
+    {
+     "term": "Linker",
+     "definition": "A program that combines object files into one executable, resolving external references and relocating addresses."
+    },
+    {
+     "term": "Loader",
+     "definition": "A program that places an executable into memory and starts it running."
+    },
+    {
+     "term": "Stack pointer",
+     "definition": "A register that holds the address of the current top of the stack, updated on every push and pop."
+    },
+    {
+     "term": "Subroutine",
+     "definition": "A named block of code that can be called from many places and returns control to the caller when finished."
+    }
+   ]
   },
   {
-   "title": "I/O, Traps, Interrupts and the Wider Picture",
-   "notes": "**Input/output (I/O)** moves data between the CPU and devices such as keyboards, disks and network cards. Common methods are **programmed I/O** (the CPU polls the device), **interrupt-driven I/O** (the device signals the CPU) and **DMA** (Direct Memory Access), where a controller transfers data to memory without the CPU copying each byte.\n\nAn **interrupt** is a signal that pauses the current program so the CPU can handle an event, such as a key press or a completed disk read. The CPU saves its state, runs an **interrupt service routine (ISR)**, then resumes. A **trap** is a similar transfer caused by the program itself, for example a system call, division by zero or a breakpoint. **Exceptions** cover errors and unusual conditions.\n\n**Floating-point instructions** (add, multiply, compare) are often handled by a dedicated unit or coprocessor. **Instruction set design** balances simplicity (RISC) against rich complex instructions (CISC). **Virtual machines** and **compilation/interpretation** build on these ideas: a compiler translates a high-level program to machine code ahead of time, while an interpreter executes it step by step, and a virtual machine provides an abstract machine layer. Example: a phone banking app on a low-cost Android device relies on interrupts for touch input and DMA for fast storage access."
+   "title": "Input/Output, Traps and Interrupts",
+   "explanation": "**Input/output (I/O)** is how a processor communicates with devices such as keyboards, disks, network cards and sensors. Devices are much slower than the processor, so the central design question is how the processor should wait for them. In **programmed I/O**, the processor repeatedly checks a device status register in a loop — simple but wasteful, since the processor can do nothing else. In **interrupt-driven I/O**, the device signals the processor when it is ready, and the processor continues with other work meanwhile. **Direct memory access (DMA)** goes further: a controller transfers blocks of data between device and memory without the processor handling each word, raising an interrupt only when the whole transfer is complete.\n\nAn **interrupt** is a signal that causes the processor to suspend its current program, save its state, and jump to a handler routine. The saved state typically includes the program counter and status flags, pushed onto the stack. The processor then runs the **interrupt service routine (ISR)**, which deals with the device, and finally executes a return-from-interrupt instruction that restores the saved state. Interrupts may be **maskable**, meaning they can be temporarily disabled, or **non-maskable**, reserved for urgent conditions. When several interrupts arrive, a **priority** scheme decides which is served first.\n\nA **trap** is similar but is generated internally by the processor rather than by an external device. Traps arise from exceptional conditions: division by zero, an invalid opcode, a memory access violation, or a deliberate system call instruction used by a program to request an operating system service. The distinction matters: interrupts are generally asynchronous and external, while traps are synchronous and tied to the instruction just executed.\n\nIn a Nigerian banking system, a card reader sending transaction data would typically use interrupt-driven I/O or DMA rather than programmed I/O, so the terminal's processor stays responsive.",
+   "workedExample": "A processor is running a program when a keyboard interrupt arrives. Describe what happens, step by step.\n\nStep 1: The device raises an interrupt request line. The processor finishes the current instruction, then checks for interrupts at the end of the instruction cycle.\n\nStep 2: The processor saves its state: the program counter and status flags are pushed onto the stack, so the interrupted program can later resume exactly where it stopped.\n\nStep 3: The processor loads the address of the keyboard's interrupt service routine from the interrupt vector and jumps to it. The routine reads the character from the device register and places it in a buffer.\n\nStep 4: The routine executes a return-from-interrupt instruction, which pops the saved state back into the program counter and flags. The original program continues as if nothing had happened.",
+   "keyTerms": [
+    {
+     "term": "Interrupt",
+     "definition": "A signal, usually from a device, that causes the processor to suspend the current program and run a handler routine."
+    },
+    {
+     "term": "Trap",
+     "definition": "An internally generated exception, such as division by zero or a system call, that transfers control to a handler."
+    },
+    {
+     "term": "DMA",
+     "definition": "Direct memory access, a technique in which a controller moves data between a device and memory without per-word processor involvement."
+    },
+    {
+     "term": "Interrupt service routine",
+     "definition": "The handler code that runs in response to a particular interrupt or trap."
+    },
+    {
+     "term": "Programmed I/O",
+     "definition": "An I/O method in which the processor repeatedly polls a device's status and transfers data itself."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the decimal value of the binary number 1011?",
+   "q": "What is the decimal value of the binary number 101101?",
    "options": [
-    "15",
-    "13",
-    "11",
-    "9"
+    "37",
+    "53",
+    "43",
+    "45"
+   ],
+   "answer": 3,
+   "why": "32 + 8 + 4 + 1 = 45, since the set bits are at positions 5, 3, 2 and 0."
+  },
+  {
+   "q": "In 8-bit two's complement, what is the representation of -45?",
+   "options": [
+    "1101 0011",
+    "0010 1101",
+    "1101 0010",
+    "1010 1101"
+   ],
+   "answer": 0,
+   "why": "Invert 0010 1101 to get 1101 0010, then add 1 to obtain 1101 0011."
+  },
+  {
+   "q": "Why does two's complement make subtraction easy in hardware?",
+   "options": [
+    "It guarantees that overflow can never occur",
+    "It removes the need for a carry chain in the adder",
+    "It stores negative numbers as plain sign bits, so the ALU only compares signs",
+    "Subtraction becomes addition of the complemented value plus one, so one adder circuit suffices"
+   ],
+   "answer": 3,
+   "why": "A - B is computed as A plus the bitwise inverse of B plus one, reusing the same adder used for addition."
+  },
+  {
+   "q": "A signed 8-bit addition of two positive numbers produces a negative result. What has happened?",
+   "options": [
+    "A carry out of the sign bit with no error",
+    "An addressing mode fault",
+    "Normal two's complement wraparound that is always correct",
+    "Signed overflow"
+   ],
+   "answer": 3,
+   "why": "When two positives yield a negative, the true sum exceeds the signed range, which is overflow."
+  },
+  {
+   "q": "Which phase of the instruction cycle increments the program counter?",
+   "options": [
+    "The fetch phase",
+    "The write-back phase",
+    "The decode phase",
+    "The execute phase"
+   ],
+   "answer": 0,
+   "why": "The PC is incremented during fetch so it points at the following instruction."
+  },
+  {
+   "q": "An instruction computes its effective address as base register + index register + displacement. Which addressing mode is this?",
+   "options": [
+    "Register addressing",
+    "Immediate addressing",
+    "Indexed addressing",
+    "Stack addressing"
    ],
    "answer": 2,
-   "why": "Binary 1011 equals 1x8 + 0x4 + 1x2 + 1x1, which is 11."
-  },
-  {
-   "q": "In two's complement, how is a negative number formed from a positive one?",
-   "options": [
-    "Set the most significant bit to 1 and keep the rest",
-    "Subtract 1 from every bit",
-    "Reverse the bit order",
-    "Invert all bits and add 1"
-   ],
-   "answer": 3,
-   "why": "Two's complement negation is done by inverting every bit and then adding 1, which also makes subtraction equal to adding a negative."
-  },
-  {
-   "q": "Which part of the instruction cycle reads the next instruction from memory into the instruction register?",
-   "options": [
-    "Write-back",
-    "Fetch",
-    "Execute",
-    "Decode"
-   ],
-   "answer": 1,
-   "why": "The fetch step uses the program counter to locate the instruction, loads it into the instruction register and increments the program counter."
-  },
-  {
-   "q": "An instruction adds a fixed constant value that is stored inside the instruction itself. Which addressing mode is this?",
-   "options": [
-    "Direct",
-    "Indirect",
-    "Indexed",
-    "Immediate"
-   ],
-   "answer": 3,
-   "why": "Immediate addressing places the operand value directly in the instruction, so no memory or register lookup is needed for the value."
+   "why": "Adding an index register to a base and displacement is the definition of indexed addressing."
   },
   {
    "q": "What is the main job of a linker?",
    "options": [
-    "Translate assembly mnemonics into machine code",
-    "Save return addresses during subroutine calls",
-    "Combine object files and libraries into one executable and resolve references",
-    "Load the executable into memory and begin execution"
-   ],
-   "answer": 2,
-   "why": "The linker joins separately assembled object files and libraries, fixing cross-file references; translation is the assembler's job and loading is the loader's."
-  },
-  {
-   "q": "A device finishes a disk transfer and signals the CPU, which pauses the running program, runs a service routine and then resumes. What is this called?",
-   "options": [
-    "A trap caused by a program error",
-    "An interrupt",
-    "A subroutine call made by the program",
-    "Programmed I/O polling"
+    "Placing the executable into memory and starting it",
+    "Combining object files and resolving external references between them",
+    "Translating mnemonics into machine code",
+    "Expanding macros in assembly source"
    ],
    "answer": 1,
-   "why": "An interrupt is an external signal that suspends the current program so the CPU can service the device, then resume; a trap is instead triggered by the program itself."
+   "why": "The assembler translates and expands macros, the loader places code in memory, and the linker joins modules and fixes references."
+  },
+  {
+   "q": "Why is a stack essential for subroutine calls?",
+   "options": [
+    "It stores return addresses in last-in-first-out order so nested calls return correctly",
+    "It permanently stores global variables between program runs",
+    "It stores the instruction opcodes for decoding",
+    "It holds the device status registers during I/O"
+   ],
+   "answer": 0,
+   "why": "Pushing return addresses and popping them in reverse order is what makes nested and recursive calls work."
+  },
+  {
+   "q": "How does a trap differ from an external interrupt?",
+   "options": [
+    "A trap never saves the processor state",
+    "A trap can only be raised by a keyboard or disk device",
+    "A trap is generated internally by the processor in response to an exceptional condition",
+    "A trap always has lower priority than any interrupt"
+   ],
+   "answer": 2,
+   "why": "Traps are synchronous internal exceptions such as division by zero or system calls, while interrupts are usually asynchronous and external."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why hexadecimal is used as a shorthand for binary in documentation and debugging.",
+   "modelAnswer": "Hexadecimal is base 16, and each hex digit corresponds exactly to four binary bits, so a long binary string can be written compactly without any loss of information. Converting between the two is a simple grouping exercise: bits are grouped in fours from the right and each group is replaced by its hex digit. This makes addresses, instruction encodings and data values far easier for humans to read and check than long strings of ones and zeros.",
+   "why": "A good answer should state the four-bits-per-digit relationship, mention lossless compactness, and describe the grouping conversion."
+  },
+  {
+   "q": "Describe what happens when an interrupt occurs, including how the interrupted program resumes.",
+   "modelAnswer": "The processor finishes the current instruction and then saves its state, typically pushing the program counter and status flags onto the stack. It uses the interrupt vector to find and jump to the appropriate interrupt service routine, which services the device. When the routine finishes, a return-from-interrupt instruction restores the saved state, so the original program continues from exactly where it was interrupted.",
+   "why": "The marker looks for the saved state, the vector and handler, and the restore-and-resume step, in the correct order."
+  },
+  {
+   "q": "Why is indexed addressing well suited to processing arrays, and how is the effective address formed?",
+   "modelAnswer": "In indexed addressing the effective address is the sum of a base address and an index register value, optionally plus a displacement. An array's start address can be held in the base register while the index register holds the element number, so one instruction can reach any element by changing the index. This avoids writing a separate direct-addressed instruction for every element, keeping the code short and allowing loops to walk through the array.",
+   "why": "The answer must give the effective address formula and connect the mode to array traversal and loop efficiency."
+  }
+ ],
+ "examTips": [
+  "Practise conversions in both directions until they are automatic: decimal to binary by repeated division, binary to hex by grouping in fours, and negative values by invert-and-add-one. Show the working, because method marks are often awarded even when the final digit is wrong.",
+  "For arithmetic questions, always state the bit width and whether the interpretation is signed or unsigned before adding, and explicitly check overflow by comparing operand and result signs. Do not confuse a carry out of the sign bit with signed overflow.",
+  "When asked to trace an instruction cycle or a stack, write the steps in order with the register values at each stage. A table-like sequence of lines such as PC, MAR, MDR, IR makes the trace easy to mark.",
+  "Learn the addressing modes as a list with the effective address formula for each, and be ready to compute an effective address from given register values. Distinguish clearly between direct, indirect and indexed, since these are the most commonly confused.",
+  "For questions on assemblers, linkers and loaders, keep the division of labour crisp: assembler translates and resolves local labels, linker combines and resolves external references, loader places in memory and starts execution. Mixing these roles is the most frequent error."
+ ],
+ "readings": [
+  {
+   "title": "Memory & Storage: Crash Course Computer Science #19",
+   "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+   "kind": "video",
+   "by": "CrashCourse"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

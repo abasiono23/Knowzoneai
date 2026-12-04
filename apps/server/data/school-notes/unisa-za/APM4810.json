@@ -1,0 +1,303 @@
+{
+ "code": "APM4810",
+ "school": "unisa-za",
+ "title": "An Introduction to the Finite Element Method",
+ "summary": "This course introduces the finite element method (FEM), the standard numerical technique for solving partial differential equations on complicated domains, as used in structural, thermal, fluid and astronomical modelling. It builds the method from its variational and weighted-residual roots through element formulation, assembly, boundary conditions, error and convergence, to practical implementation and application. The mathematics is the applied mathematician's toolkit for turning a physical conservation law into a solvable linear system.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Why the Finite Element Method: Model Problems and the Limits of Exact Solutions",
+   "explanation": "Most engineering and physics problems reduce to a **boundary value problem** (BVP) for a differential equation on a domain with prescribed conditions on its boundary. The one-dimensional model is the two-point problem -u''(x) = f(x) on (0, L) with u(0) = 0 and u(L) = 0, which describes, for instance, the steady deflection of a stretched string under a distributed load or steady heat flow in a bar with fixed end temperatures. In two dimensions the model is the Poisson problem -div(k grad u) = f on a domain Omega, with u prescribed on part of the boundary (a **Dirichlet** condition) and the flux k du/dn prescribed on the rest (a **Neumann** condition).\n\nExact solutions exist only for simple geometries and simple data: rectangles, circles, constant coefficients. A real component has holes, fillets, layered materials and irregular outlines, so an exact formula is unavailable. Classical (pointwise) derivatives may not even exist where coefficients jump.\n\nThe **finite element method** replaces the infinite-dimensional problem by a finite-dimensional one: the domain is partitioned into small simple pieces (**elements**), and the unknown is approximated on each piece by low-degree polynomials glued together continuously across element boundaries. This gives a sparse linear system Ku = f whose solution approximates the true field.\n\nWhy it matters in an African and Nigerian setting: FEM is the workhorse behind bridge and dam design, oil and gas pipeline stress analysis, groundwater and reservoir modelling, and thermal design of electronics and solar installations. It is also used in astronomy for gravitational potential and radiative transfer problems on complex domains. The method's power is that it handles arbitrary geometry and material variation systematically, with a mathematical guarantee (under conditions studied later) that the approximation converges as the mesh is refined.\n\nKey contrasts to hold onto: the **strong form** is the differential equation itself; the **weak form** is its integral (variational) statement, which admits less smooth solutions and is what FEM actually discretises.",
+   "workedExample": "Take -u''(x) = 1 on (0, 1), u(0) = u(1) = 0. The exact solution is u(x) = x(1 - x)/2, with maximum value 1/8 at x = 1/2. Check the strong form: u'' = -1, so -u'' = 1, and both boundary values vanish. Now check the weak form: multiply by any test function v vanishing at the ends and integrate by parts to get integral from 0 to 1 of u'v' dx = integral from 0 to 1 of v dx. With u' = 1/2 - x, the left side is integral of (1/2 - x)v' dx, which after another integration by parts equals integral of v dx, so the weak statement holds. This confirms that the exact solution satisfies both forms, the starting point for any finite element approximation.",
+   "keyTerms": [
+    {
+     "term": "Boundary value problem",
+     "definition": "A differential equation on a domain together with conditions imposed on the boundary of that domain."
+    },
+    {
+     "term": "Strong form",
+     "definition": "The original differential equation required to hold pointwise, with classical derivatives."
+    },
+    {
+     "term": "Weak (variational) form",
+     "definition": "An integral statement obtained by multiplying by test functions and integrating by parts, requiring only weaker smoothness."
+    },
+    {
+     "term": "Dirichlet condition",
+     "definition": "A boundary condition that prescribes the value of the unknown itself on the boundary."
+    },
+    {
+     "term": "Neumann condition",
+     "definition": "A boundary condition that prescribes the normal derivative or flux of the unknown on the boundary."
+    }
+   ]
+  },
+  {
+   "title": "The Weak Form, Galerkin Method and Function Spaces",
+   "explanation": "The **weak form** is derived in three moves. Step 1: multiply the strong equation by an arbitrary **test function** v that vanishes where u is prescribed. Step 2: integrate over the domain. Step 3: integrate by parts (apply the divergence theorem in 2D and 3D) to move one derivative off u and onto v. The boundary term that appears contains the normal flux; where a Neumann condition is given, that flux is substituted directly, and where v vanishes the term disappears.\n\nFor the model problem -u'' = f with zero end values, the weak form is: find u with u(0) = u(1) = 0 such that integral of u'v' dx equals integral of f v dx for every admissible v. Notice only first derivatives appear, so u need only have square-integrable first derivatives. The natural home for such functions is the **Sobolev space** H1, and the subspace of functions vanishing on the Dirichlet boundary is denoted H1_0. This relaxation is not a technicality: it allows solutions with kinks, which is exactly what piecewise polynomial approximations produce.\n\nThe **Galerkin method** restricts the weak form to a finite-dimensional subspace Vh spanned by basis functions phi_1, ..., phi_N. Writing the approximation as uh = sum of Uj phi_j and testing against each phi_i gives the linear system K U = F, where the **stiffness matrix** has entries Kij = integral of (phi_i)' (phi_j)' dx and the **load vector** has entries Fi = integral of f phi_i dx. Because each basis function is nonzero on only a few elements, most Kij vanish and K is **sparse**, which is what makes large problems tractable.\n\nThe matrix K is symmetric and, once Dirichlet conditions are imposed, positive definite, so a unique solution exists and efficient solvers (Cholesky, conjugate gradients) apply. This is the **energy minimisation** view: the Galerkin solution minimises the energy functional over the subspace, which is why it is optimal in the energy norm.\n\nA useful African illustration: modelling steady seepage through the heterogeneous soils of a river floodplain, where conductivity varies from layer to layer, is natural in weak form because jumps in the coefficient cause no difficulty, whereas the strong form would demand careful matching of derivatives at each interface.",
+   "workedExample": "For -u'' = 1 on (0, 1) with zero end values, take two linear elements with nodes at 0, 1/2, 1 and hat basis functions. The stiffness entries for an element of length h = 1/2 are (1/h) times the 2x2 pattern [[1, -1], [-1, 1]], and the load entries are (h/2) times [1, 1] = [1/4, 1/4]. Assembling: K is (1/h) times [[1, -1, 0], [-1, 2, -1], [0, -1, 1]] = [[2, -2, 0], [-2, 4, -2], [0, -2, 2]], and F = [1/4, 1/2, 1/4]. Imposing U0 = U2 = 0 leaves the single equation 4 U1 = 1/2, so U1 = 1/8. This matches the exact maximum exactly at this coarse mesh, a coincidence of the model problem, but it shows the assembly and elimination steps end to end.",
+   "keyTerms": [
+    {
+     "term": "Test function",
+     "definition": "An arbitrary admissible function used to multiply the equation when forming the weak statement."
+    },
+    {
+     "term": "Galerkin method",
+     "definition": "Restricting the weak form to a finite-dimensional trial space and testing with the same basis functions."
+    },
+    {
+     "term": "Stiffness matrix",
+     "definition": "The assembled matrix of integrals of products of basis function derivatives, linking nodal unknowns to loads."
+    },
+    {
+     "term": "Sobolev space H1",
+     "definition": "The space of functions whose values and first derivatives are square-integrable."
+    },
+    {
+     "term": "Sparsity",
+     "definition": "The property that most entries of the assembled matrix are zero because basis functions have local support."
+    }
+   ]
+  },
+  {
+   "title": "Finite Element Spaces: Meshes, Shape Functions and Interpolation",
+   "explanation": "A **mesh** partitions the domain into non-overlapping elements: intervals in 1D, triangles or quadrilaterals in 2D, tetrahedra or hexahedra in 3D. The mesh must cover the domain, meet only at shared vertices or faces, and have no hanging nodes in the simplest conforming setting. Mesh quality matters: very slender or distorted elements degrade accuracy and conditioning.\n\nOn each element the unknown is interpolated from its values at **nodes** using **shape functions** (also called basis or interpolation functions). The standard choice is piecewise linear: on a triangle with vertices i, j, k, the shape function Ni equals 1 at vertex i, 0 at the other two, and varies linearly across the element. These are the **barycentric coordinates**. For a triangle with area A, Ni(x, y) = (ai + bi x + ci y)/(2A), where the coefficients come from the vertex coordinates. Higher-order elements add mid-edge or interior nodes and use quadratic or cubic polynomials, giving better accuracy per element at higher cost.\n\nTwo properties are essential. First, the **nodal property**: Ni at node j equals 1 if i = j and 0 otherwise, so the coefficients Uj are the actual nodal values. Second, **partition of unity**: the shape functions sum to 1 everywhere, which guarantees that a constant field is reproduced exactly. Together these give continuity of the approximation across element edges when adjacent elements share the nodal values on that edge, the **conforming** property.\n\nIn practice shape functions are defined on a fixed **reference element** (a standard triangle or square) and mapped to each physical element by an affine or isoparametric transformation. Integrals are then evaluated on the reference element using **quadrature**, usually Gauss quadrature, which integrates polynomials of a given degree exactly with few points.\n\nA concrete setting: discretising a geological cross-section of the Witwatersrand basin for groundwater flow, where the mesh must follow dipping strata and fault zones. Triangular elements with nodes placed along the interfaces let the model honour the geometry while keeping the approximation continuous.",
+   "workedExample": "Consider the triangle with vertices (0,0), (2,0) and (0,2), so area A = 2. For the shape function associated with vertex (2,0), we need N = 1 there and 0 at (0,0) and (0,2). Try N = x/2. At (2,0) it is 1; at (0,0) and (0,2) it is 0. Check partition of unity with the other two: N1 = 1 - x/2 - y/2 and N3 = y/2. Their sum is 1 everywhere. So the three shape functions are N1 = 1 - x/2 - y/2, N2 = x/2, N3 = y/2. A linear field such as u = 3 + 2x - y is reproduced exactly by interpolating its nodal values 3, 7, 1.",
+   "keyTerms": [
+    {
+     "term": "Mesh",
+     "definition": "A partition of the domain into non-overlapping simple elements meeting along shared edges or faces."
+    },
+    {
+     "term": "Shape function",
+     "definition": "A local basis function equal to one at its own node and zero at all other nodes of the element."
+    },
+    {
+     "term": "Partition of unity",
+     "definition": "The property that the shape functions on an element sum to one everywhere, so constants are reproduced."
+    },
+    {
+     "term": "Reference element",
+     "definition": "A fixed standard element on which shape functions are defined before mapping to physical elements."
+    },
+    {
+     "term": "Gauss quadrature",
+     "definition": "A numerical integration rule choosing optimal points and weights to integrate polynomials exactly up to a given degree."
+    }
+   ]
+  },
+  {
+   "title": "Assembly, Boundary Conditions and Solution of the Linear System",
+   "explanation": "**Assembly** is the process of building the global stiffness matrix and load vector from element contributions. Each element computes its local matrix Ke with entries integral over the element of the products of its shape function derivatives, and its local load vector Fe. These local entries are then added into the global positions corresponding to the element's global node numbers. Shared nodes receive contributions from every element touching them, which is why the diagonal entries accumulate and the matrix couples neighbouring nodes only.\n\nThe algorithm is: Step 1, loop over elements and compute Ke and Fe by quadrature. Step 2, scatter-add each local entry into the global K and F using the element's connectivity list. Step 3, impose boundary conditions. Step 4, solve. Step 5, post-process (compute fluxes, stresses, error estimates).\n\n**Dirichlet conditions** are imposed either by elimination (delete the rows and columns of prescribed nodes and adjust the right-hand side) or by the penalty method (add a large number to the diagonal). Elimination preserves symmetry and definiteness and is preferred when exactness matters. **Neumann conditions** need no special treatment in the weak form: they enter the load vector through the boundary integral, which is one of the elegance points of the method.\n\nAfter assembly and elimination, K is symmetric, sparse and positive definite. Direct solvers (Cholesky factorisation) are robust for moderate sizes; **iterative solvers** such as conjugate gradients, often with preconditioning, are used for large systems. Storage is by sparse formats that record only nonzeros.\n\nA practical Nigerian example: analysing the stress in a welded steel truss for a rural bridge, the engineer meshes each member, assembles the global stiffness matrix from all members, fixes the support nodes, applies the load vector from traffic and self-weight, and solves for nodal displacements. Stresses then follow from the strain-displacement relation.",
+   "workedExample": "Two bar elements in a line, nodes 1-2-3, each of length h = 1, axial stiffness EA = 1. Each element matrix is (EA/h)[[1, -1], [-1, 1]]. Element 1 connects nodes 1 and 2, element 2 connects nodes 2 and 3. Assembly gives K = [[1, -1, 0], [-1, 2, -1], [0, -1, 1]]. Fix node 1 (U1 = 0) and apply a force P = 2 at node 3, with node 2 free. Eliminating row and column 1 leaves [[2, -1], [-1, 1]] times [U2, U3] equals [0, 2]. Solving: from the second equation -U2 + U3 = 2, and from the first 2U2 - U3 = 0, so U2 = 2 and U3 = 4. The displacement grows linearly along the chain, as expected for equal bars in series.",
+   "keyTerms": [
+    {
+     "term": "Assembly",
+     "definition": "Adding element matrices and vectors into global positions according to nodal connectivity."
+    },
+    {
+     "term": "Connectivity",
+     "definition": "The list of global node numbers belonging to each element, used to place local entries."
+    },
+    {
+     "term": "Elimination of Dirichlet data",
+     "definition": "Removing the rows and columns of prescribed nodes and adjusting the load vector accordingly."
+    },
+    {
+     "term": "Penalty method",
+     "definition": "Enforcing a prescribed value approximately by adding a large stiffness to the corresponding diagonal entry."
+    },
+    {
+     "term": "Conjugate gradient method",
+     "definition": "An iterative solver for symmetric positive definite systems that needs only matrix-vector products."
+    }
+   ]
+  },
+  {
+   "title": "Error Analysis, Convergence and Adaptivity",
+   "explanation": "The central theoretical result is **Cea's lemma**: the Galerkin solution is, up to a constant, the best approximation to the true solution in the energy norm among all functions in the finite element space. In symbols, the error in the energy norm is bounded by a constant times the best possible error in that space. This separates the analysis into two parts: the method's stability (the constant) and the approximation power of the space.\n\nApproximation theory then gives the rate. For piecewise linear elements of size h on a shape-regular mesh, if the true solution has square-integrable second derivatives, the energy-norm error is O(h) and the error in the mean-square (L2) sense is O(h squared). For piecewise polynomials of degree p, the energy-norm rate is O(h to the power p). These are **a priori** estimates: they predict the rate before solving, but not the size of the error.\n\n**A posteriori** error estimators use the computed solution to bound the actual error, typically by measuring element residuals (how badly the equation fails inside each element) and flux jumps across element edges. These drive **adaptive refinement**: elements with large estimated error are subdivided, the system is re-solved, and the cycle repeats until a tolerance is met. This is essential where solutions have boundary layers, cracks or sharp fronts, because uniform refinement wastes effort in smooth regions.\n\nPitfalls to know: rates degrade if the mesh is not shape-regular (very distorted elements), if the solution is less smooth than assumed (re-entrant corners, discontinuous coefficients), or if quadrature is too coarse. **Locking** can occur in near-incompressible elasticity with low-order elements. **Hourglassing** and spurious modes appear with reduced integration.\n\nAn African application where adaptivity pays: modelling the stress singularity at a re-entrant corner in a concrete dam abutment, where uniform meshes converge slowly but local refinement around the corner restores the optimal rate.",
+   "workedExample": "Suppose the true solution of a 2D problem has bounded second derivatives and we use linear triangles with maximum element size h. Theory predicts the energy-norm error behaves like C h. On a mesh with h = 0.1 the measured error is 0.02, so C is about 0.2. Halving h to 0.05 should give an error near 0.01, and quartering it to 0.025 should give about 0.005. If a computation instead shows the error falling only like h to the power 0.5, the likely cause is a corner singularity or distorted elements, and adaptive refinement near the corner is the remedy.",
+   "keyTerms": [
+    {
+     "term": "Cea's lemma",
+     "definition": "The Galerkin error is bounded by a constant times the best approximation error in the finite element space."
+    },
+    {
+     "term": "A priori estimate",
+     "definition": "An error bound predicting the convergence rate from solution smoothness and mesh size before solving."
+    },
+    {
+     "term": "A posteriori estimator",
+     "definition": "An error measure computed from the numerical solution, used to decide where to refine."
+    },
+    {
+     "term": "Adaptive refinement",
+     "definition": "Locally subdividing elements with large estimated error and re-solving iteratively."
+    },
+    {
+     "term": "Shape regularity",
+     "definition": "A mesh quality condition bounding element distortion so that interpolation estimates hold uniformly."
+    }
+   ]
+  },
+  {
+   "title": "Extensions and Practical Implementation: Time Dependence, Plates, and Astronomy",
+   "explanation": "Real problems rarely stop at steady linear diffusion. The main extensions follow the same pattern: choose a weak form, choose a space, assemble, solve.\n\n**Time-dependent problems** such as the heat equation or the wave equation are handled by discretising space with finite elements to obtain a system M u'' + K u = F (or M u' + K u = F), where M is the **mass matrix**. This semi-discrete system is then integrated in time by finite differences: explicit schemes (forward Euler, central differences) are simple but stability-limited by the smallest element size, while implicit schemes (backward Euler, Crank-Nicolson) are unconditionally stable but require a linear solve each step.\n\n**Structural and solid mechanics** uses the same machinery with vector unknowns: the stiffness matrix comes from the strain-displacement matrix B and the material matrix D, with Ke equal to the integral of B-transpose D B over the element. Beam, plate and shell elements add rotational degrees of freedom. **Nonlinear problems** (large deformation, plasticity, contact) require Newton iteration with a tangent stiffness.\n\n**Astronomy and geophysics** applications include gravitational potential and Poisson equations for mass distributions, radiative transfer in stellar atmospheres, and thermal modelling of planetary surfaces. The domain may be spherical or irregular, and spectral elements or high-order methods are often preferred for smooth solutions.\n\nImplementation choices that matter: sparse storage, efficient quadrature, good node numbering to reduce bandwidth, and verification against manufactured solutions with known answers. A Nigerian-flavoured example is modelling heat flow through a solar panel mounting structure or the steady-state temperature field in a gas turbine blade, both standard FEM workflows.",
+   "workedExample": "For the 1D heat equation u_t = u_xx on (0,1) with zero end values, linear elements give M u' + K u = 0. With two elements of length h = 1/2, K = [[2, -2, 0], [-2, 4, -2], [0, -2, 2]] and the consistent mass matrix M = (h/6)[[2, 1, 0], [1, 4, 1], [0, 1, 2]] = (1/12)[[2, 1, 0], [1, 4, 1], [0, 1, 2]]. Imposing zero end values leaves the interior equation (4/12) u2' + 4 u2 = 0, that is u2' = -12 u2, so the interior temperature decays exponentially with rate 12. The exact lowest decay rate for this problem is pi squared, about 9.87, so the coarse mesh overestimates it, improving as the mesh is refined.",
+   "keyTerms": [
+    {
+     "term": "Mass matrix",
+     "definition": "The assembled matrix of integrals of products of shape functions, arising in time-dependent problems."
+    },
+    {
+     "term": "Semi-discrete system",
+     "definition": "A system of ordinary differential equations in time obtained after spatial finite element discretisation."
+    },
+    {
+     "term": "Strain-displacement matrix",
+     "definition": "The matrix B that maps nodal displacements to strains within an element."
+    },
+    {
+     "term": "Newton iteration",
+     "definition": "A linearisation scheme for nonlinear problems using a tangent stiffness matrix at each iteration."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking an implementation against problems with known exact solutions, such as manufactured solutions."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the weak form of -u'' = f with zero end values, which condition must the test function v satisfy?",
+   "options": [
+    "v must vanish where u is prescribed",
+    "v must have a continuous second derivative",
+    "v must be a polynomial of degree at least two",
+    "v must equal u everywhere"
+   ],
+   "answer": 0,
+   "why": "Test functions are chosen to vanish on the Dirichlet boundary so that the boundary term from integration by parts disappears there."
+  },
+  {
+   "q": "The stiffness matrix entries for the model problem are integrals of which product?",
+   "options": [
+    "phi_i times the second derivative of phi_j",
+    "phi_i times phi_j",
+    "the derivatives of phi_i and phi_j",
+    "f times phi_i"
+   ],
+   "answer": 2,
+   "why": "Integration by parts moves one derivative onto the test function, leaving products of first derivatives of basis functions."
+  },
+  {
+   "q": "Why is the assembled stiffness matrix sparse?",
+   "options": [
+    "Because Dirichlet conditions remove most rows",
+    "Because the load vector is mostly zero",
+    "Because quadrature uses few points",
+    "Because each basis function is nonzero on only a few elements"
+   ],
+   "answer": 3,
+   "why": "Local support means a basis function overlaps only with its immediate neighbours, so most entries vanish."
+  },
+  {
+   "q": "A shape function Ni on a triangle satisfies which pair of properties?",
+   "options": [
+    "It equals one at its own node and zero at the others, and the shape functions sum to one",
+    "It is constant over the element",
+    "It is discontinuous across element edges",
+    "It equals zero at its own node and one at the others"
+   ],
+   "answer": 0,
+   "why": "The nodal property and partition of unity together guarantee interpolation and reproduction of constants."
+  },
+  {
+   "q": "For piecewise linear elements with a smooth solution, the energy-norm error behaves like which function of mesh size h?",
+   "options": [
+    "h",
+    "a constant independent of h",
+    "h squared",
+    "the square root of h"
+   ],
+   "answer": 0,
+   "why": "Linear interpolation gives first-order convergence in the energy norm, with second order in the mean-square norm."
+  },
+  {
+   "q": "How does a Neumann condition enter the finite element formulation?",
+   "options": [
+    "It requires a penalty term on the diagonal",
+    "It is ignored because it is natural to the strong form",
+    "It appears in the load vector through a boundary integral",
+    "It is imposed by deleting rows and columns"
+   ],
+   "answer": 2,
+   "why": "The boundary term from integration by parts carries the prescribed flux, which is substituted into the load vector."
+  },
+  {
+   "q": "Cea's lemma states that the Galerkin solution is which of the following?",
+   "options": [
+    "Within a constant factor of the best approximation in the finite element space",
+    "Always more accurate than any interpolant",
+    "Independent of the choice of finite element space",
+    "Exactly the true solution when the mesh is fine enough"
+   ],
+   "answer": 0,
+   "why": "The lemma bounds the Galerkin error by a stability constant times the best approximation error in the space."
+  },
+  {
+   "q": "In the semi-discrete heat equation M u' + K u = 0, what does the mass matrix M come from?",
+   "options": [
+    "The boundary flux terms",
+    "Integrals of products of shape function derivatives",
+    "Integrals of products of shape functions",
+    "The Dirichlet elimination step"
+   ],
+   "answer": 2,
+   "why": "The mass matrix arises from the time-derivative term, whose weak form contains products of shape functions without derivatives."
+  },
+  {
+   "q": "Which situation most clearly calls for adaptive mesh refinement?",
+   "options": [
+    "A problem with only Neumann conditions",
+    "A solution with a sharp boundary layer or corner singularity",
+    "A problem solved by a direct solver",
+    "A smooth solution on a uniform mesh"
+   ],
+   "answer": 1,
+   "why": "Local features produce large errors in small regions, so refining only those elements restores the optimal convergence rate."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the weak form is preferred over the strong form as the starting point for the finite element method.",
+   "modelAnswer": "The weak form requires only first derivatives to be square-integrable, so it admits piecewise polynomial approximations with kinks that have no classical second derivative. It also incorporates Neumann conditions automatically as boundary terms, and it leads directly to a symmetric positive definite linear system through the Galerkin procedure. The strong form demands pointwise derivatives that the approximation does not possess.",
+   "why": "A good answer must mention the reduced smoothness requirement, the natural handling of flux conditions, and the route to a symmetric system."
+  },
+  {
+   "q": "Describe the steps of the assembly process and explain why shared nodes accumulate contributions.",
+   "modelAnswer": "Each element computes a local stiffness matrix and load vector from its shape functions and quadrature. These entries are then added into the global matrix at positions given by the element connectivity list. A node shared by several elements belongs to each of their local matrices, so its diagonal entry receives a contribution from every adjacent element, which couples neighbouring nodes and produces the banded sparse structure.",
+   "why": "The marker looks for the local-to-global scatter-add idea, the role of connectivity, and the reason shared nodes accumulate."
+  },
+  {
+   "q": "State Cea's lemma in words and explain how it separates stability from approximation.",
+   "modelAnswer": "Cea's lemma says the Galerkin error in the energy norm is at most a constant times the best approximation error achievable in the finite element space. The constant reflects the stability of the problem, while the best approximation error reflects the mesh and polynomial degree. Convergence therefore follows from approximation theory once stability is established.",
+   "why": "The answer must capture the bound, the two separate factors, and the consequence for convergence rates."
+  }
+ ],
+ "examTips": [
+  "Always derive the weak form from scratch: multiply by a test function, integrate over the domain, integrate by parts, and state which boundary terms vanish and why. Marks are usually allocated to each of these steps.",
+  "Memorise the element stiffness pattern for a linear bar element, (EA/h)[[1, -1], [-1, 1]], and the linear triangle shape functions, because small assembly computations are common and quick marks are lost on sign errors.",
+  "Distinguish clearly between essential (Dirichlet) and natural (Neumann) boundary conditions: say which is imposed by elimination and which enters the load vector, and never delete rows for a flux condition.",
+  "When quoting convergence rates, state the smoothness assumption and the norm: linear elements give O(h) in energy and O(h squared) in L2 only when the solution has enough derivatives.",
+  "For time-dependent or structural extensions, write the semi-discrete system first (mass and stiffness matrices) and then name the time integrator, rather than describing the whole method in prose."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

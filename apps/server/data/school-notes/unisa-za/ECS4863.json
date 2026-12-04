@@ -1,0 +1,279 @@
+{
+ "code": "ECS4863",
+ "school": "unisa-za",
+ "title": "Advanced Econometrics",
+ "summary": "ECS4863: Advanced Econometrics focuses on the application of complex statistical methods to economic data, moving beyond basic regression to address issues like endogeneity, time-series dynamics, and panel data structures. It equips students with the tools to perform rigorous causal inference and forecasting, which is critical for policy analysis and financial modeling in African economies. Mastery of these techniques allows learners to distinguish between correlation and causation in real-world economic scenarios.",
+ "generated": "2026-12-04",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Instrumental Variables and Endogeneity",
+   "explanation": "In standard linear regression, the **Ordinary Least Squares (OLS)** estimator is unbiased only if the error term is uncorrelated with the independent variables. When this assumption fails, we face **endogeneity**, often caused by omitted variable bias, measurement error, or simultaneity. Endogeneity leads to biased and inconsistent estimates, meaning the results do not reflect the true causal relationship. To correct this, econometricians use **Instrumental Variables (IV)** estimation, specifically the **Two-Stage Least Squares (2SLS)** method. An instrument is a variable that is correlated with the endogenous explanatory variable but uncorrelated with the error term. This separation allows us to isolate the exogenous variation in the explanatory variable, providing a consistent estimate of the causal effect.\n\nThe validity of an IV approach rests on two critical conditions. First, the **relevance condition** requires that the instrument must be strongly correlated with the endogenous variable. If the correlation is weak, the instrument is \"weak,\" leading to biased estimates and poor statistical power. Second, the **exclusion restriction** requires that the instrument affects the dependent variable only through the endogenous explanatory variable and not directly. This condition is often untestable and must be justified by economic theory. For example, if studying the effect of education on wages, using proximity to a university as an instrument assumes that living near a university affects wages only by increasing the likelihood of attending university, not through other channels like local labor market conditions.\n\nThe 2SLS procedure involves two distinct steps. Step 1: Regress the endogenous variable on the instrument(s) and all exogenous variables to obtain predicted values. Step 2: Regress the dependent variable on the predicted values from Step 1 and the exogenous variables. The coefficients from the second stage are the IV estimates. In the context of Nigerian economic policy, consider the impact of **foreign direct investment (FDI)** on local industrial output. FDI might be endogenous because investors choose locations with high growth potential (reverse causality). An instrument could be historical colonial infrastructure patterns, which influence current FDI location choices but are unlikely to directly affect current industrial output except through FDI. Properly applying IV methods allows policymakers to estimate the true causal impact of FDI, rather than merely observing a correlation driven by selection bias.",
+   "workedExample": "Problem: Estimate the effect of advertising spend (X) on sales (Y). Advertising is endogenous due to omitted variable bias (e.g., product quality). Use distance to the nearest media agency (Z) as an instrument. \n\nStep 1: Run OLS of X on Z. Equation: X = 5 + 2Z + v. Predicted X_hat = 5 + 2Z. \nStep 2: Run OLS of Y on X_hat. Equation: Y = 10 + 3X_hat + u. \n\nSolution: The coefficient on X_hat is 3. This is the IV estimate of the causal effect of advertising on sales. It suggests that a one-unit increase in advertising causes a 3-unit increase in sales, controlling for the endogeneity. If OLS gave a coefficient of 5, the IV estimate of 3 suggests OLS was biased upward due to unobserved quality factors.",
+   "keyTerms": [
+    {
+     "term": "Endogeneity",
+     "definition": "A situation where an explanatory variable is correlated with the error term, causing OLS estimates to be biased and inconsistent."
+    },
+    {
+     "term": "Instrumental Variable",
+     "definition": "A variable that is correlated with the endogenous explanatory variable but uncorrelated with the error term."
+    },
+    {
+     "term": "Two-Stage Least Squares",
+     "definition": "A method for estimating linear models with endogenous regressors by using instruments in a two-step regression process."
+    },
+    {
+     "term": "Exclusion Restriction",
+     "definition": "The assumption that the instrument affects the dependent variable only through the endogenous explanatory variable."
+    }
+   ]
+  },
+  {
+   "title": "Time Series Stationarity and Unit Roots",
+   "explanation": "Analyzing economic time series data, such as inflation rates in Nigeria or GDP growth in South Africa, requires careful attention to **stationarity**. A time series is stationary if its statistical properties, such as mean, variance, and autocovariance, are constant over time. Most macroeconomic time series are **non-stationary**, meaning they exhibit trends or random walks. If you regress two non-stationary series against each other, you risk obtaining a **spurious regression**, where the model shows a high R-squared and significant t-statistics despite there being no true relationship between the variables. This occurs because the trending nature of the data creates artificial correlation.\n\nTo determine if a series is stationary, we test for a **unit root**. A unit root indicates that the series is integrated of order one, denoted as I(1), meaning it becomes stationary only after taking the first difference. The most common test for this is the **Augmented Dickey-Fuller (ADF) test**. The null hypothesis of the ADF test is that the series has a unit root (is non-stationary). If the test statistic is more negative than the critical value, we reject the null hypothesis and conclude the series is stationary. If we fail to reject the null, we typically difference the series and test again. If the differenced series is stationary, the original series is I(1).\n\nConsider the monthly inflation rate in Ghana. If this series has a unit root, shocks to inflation will have permanent effects, and the mean will not revert to a long-run average. Understanding this is crucial for forecasting. If a series is I(1), we cannot use standard OLS on levels; we must use differenced data or cointegration techniques if multiple I(1) series share a common stochastic trend. For example, if both money supply and price level in Kenya are I(1), we must check if they are cointegrated. If they are, we can model the long-run equilibrium relationship using an Error Correction Model (ECM). Ignoring unit roots leads to invalid inference and unreliable forecasts, which can mislead central bank policy decisions regarding interest rates and money supply management.",
+   "workedExample": "Problem: Test if the log of Nigeria's GDP (Y_t) is stationary using the ADF test. The regression model is: ΔY_t = α + βY_{t-1} + γΔY_{t-1} + ε_t. The estimated coefficient β is -0.05 with a standard error of 0.02. The critical value for the ADF statistic at 5% significance is -2.86.\n\nStep 1: Calculate the t-statistic for β. t = β / SE(β) = -0.05 / 0.02 = -2.5.\nStep 2: Compare the t-statistic to the critical value. -2.5 is greater than -2.86 (less negative).\n\nSolution: Since -2.5 > -2.86, we fail to reject the null hypothesis that β = 0. This implies the series has a unit root and is non-stationary in levels. We must difference the series (use ΔY_t) to achieve stationarity before further analysis.",
+   "keyTerms": [
+    {
+     "term": "Stationarity",
+     "definition": "A property of a time series where its mean, variance, and autocovariance are constant over time."
+    },
+    {
+     "term": "Unit Root",
+     "definition": "A characteristic of a non-stationary time series where shocks have permanent effects, often tested via the Dickey-Fuller test."
+    },
+    {
+     "term": "Spurious Regression",
+     "definition": "A regression result that appears statistically significant but is actually due to the non-stationary nature of the variables rather than a true relationship."
+    },
+    {
+     "term": "Augmented Dickey-Fuller Test",
+     "definition": "A statistical test used to determine whether a time series has a unit root."
+    }
+   ]
+  },
+  {
+   "title": "Cointegration and Error Correction Models",
+   "explanation": "When dealing with multiple non-stationary time series, standard regression is invalid. However, if two or more I(1) series move together in the long run, they may be **cointegrated**. Cointegration implies that there is a stable, long-run equilibrium relationship between the variables, even though they individually wander over time. The linear combination of these series is stationary (I(0)). A classic example is the relationship between exchange rates and purchasing power parity (PPP). If the nominal exchange rate and the price level ratio are both I(1) but their difference is I(0), they are cointegrated, suggesting PPP holds in the long run despite short-term deviations.\n\nTo test for cointegration, the **Engle-Granger two-step method** is commonly used. Step 1: Estimate the long-run relationship between the variables using OLS on the levels. Step 2: Test the residuals from this regression for a unit root using the ADF test. If the residuals are stationary, the variables are cointegrated. If they are not, the relationship is spurious. Alternatively, the **Johansen test** allows for testing cointegration in systems with more than two variables and can identify multiple cointegrating vectors.\n\nOnce cointegration is established, we model the dynamics using an **Error Correction Model (ECM)**. The ECM captures both the long-run equilibrium and the short-run adjustments. The error correction term represents the deviation from the long-run equilibrium in the previous period. The coefficient on this term (the adjustment speed) indicates how quickly the system returns to equilibrium after a shock. For instance, in the Nigerian oil market, if crude oil prices and the naira exchange rate are cointegrated, a deviation from the equilibrium exchange rate will trigger adjustments. A negative and significant error correction coefficient confirms that the system corrects itself. If the coefficient is -0.2, it means 20% of the disequilibrium is corrected in the next period. This framework is vital for understanding how African economies adjust to external shocks, such as changes in global commodity prices, without assuming that variables are permanently disconnected.",
+   "workedExample": "Problem: Determine if real exchange rate (RER) and real interest rate (RIR) in South Africa are cointegrated. \nStep 1: Regress RER on RIR in levels: RER = 5 + 0.8RIR + e. \nStep 2: Obtain residuals (e_hat) from this regression. \nStep 3: Run ADF test on e_hat. The ADF statistic is -3.5. The 5% critical value is -2.86.\n\nSolution: Since -3.5 is less than -2.86, we reject the null of a unit root in the residuals. The residuals are stationary, implying that RER and RIR are cointegrated. This confirms a long-run equilibrium relationship between the two variables, allowing for the estimation of an Error Correction Model to analyze short-run dynamics.",
+   "keyTerms": [
+    {
+     "term": "Cointegration",
+     "definition": "A statistical property of time series variables where a linear combination of them is stationary, indicating a long-run equilibrium relationship."
+    },
+    {
+     "term": "Error Correction Model",
+     "definition": "A model that captures both short-run dynamics and long-run equilibrium relationships between cointegrated variables."
+    },
+    {
+     "term": "Engle-Granger Method",
+     "definition": "A two-step procedure for testing cointegration by checking if the residuals from a level regression are stationary."
+    },
+    {
+     "term": "Adjustment Speed",
+     "definition": "The coefficient on the error correction term, indicating how quickly a system returns to equilibrium after a shock."
+    }
+   ]
+  },
+  {
+   "title": "Panel Data Methods",
+   "explanation": "Panel data, also known as longitudinal data, combines cross-sectional and time-series dimensions, observing multiple entities (such as firms, households, or countries) over multiple time periods. This structure allows researchers to control for **unobserved heterogeneity**, which are time-invariant characteristics of the entities that are not measured but may affect the outcome. For example, when studying the impact of microfinance on household income in rural Kenya, unobserved factors like entrepreneurial ability or cultural norms may be constant over time but influence both access to credit and income. Ignoring these factors leads to omitted variable bias.\n\nThe two primary approaches to panel data estimation are the **Fixed Effects (FE)** and **Random Effects (RE)** models. The FE model assumes that the unobserved individual effects are correlated with the independent variables. It eliminates these effects by differencing or demeaning the data, effectively using only within-entity variation. This makes FE consistent even if the unobserved effects are correlated with regressors. However, FE cannot estimate the effect of time-invariant variables, such as gender or geographic location. The RE model assumes that the unobserved individual effects are uncorrelated with the independent variables. It uses both within and between-entity variation, making it more efficient than FE if the assumption holds. However, if the correlation assumption is violated, RE estimates are biased.\n\nTo choose between FE and RE, we use the **Hausman test**. The null hypothesis is that the RE estimator is consistent and efficient. If the test rejects the null, it implies that the unobserved effects are correlated with the regressors, and the FE model should be used. In the context of African economic development, panel data is crucial for evaluating policy interventions across different regions. For instance, analyzing the impact of infrastructure investment on trade flows across ECOWAS countries over a decade requires controlling for country-specific fixed effects to isolate the true impact of infrastructure from other persistent country characteristics. Proper application of these methods ensures that policy recommendations are based on causal evidence rather than spurious correlations driven by unobserved heterogeneity.",
+   "workedExample": "Problem: You are analyzing the effect of education (Edu) on wages (Wage) for 500 workers over 10 years. You suspect that unobserved ability is correlated with education. \nStep 1: Estimate the Fixed Effects model. \nStep 2: Estimate the Random Effects model. \nStep 3: Perform the Hausman test. The test statistic is 15.2. The critical value from the Chi-square distribution with 1 degree of freedom at 5% is 3.84.\n\nSolution: Since 15.2 > 3.84, we reject the null hypothesis that the RE estimator is consistent. This indicates that the unobserved individual effects are correlated with the regressors. Therefore, the Fixed Effects model is the appropriate choice to avoid bias in estimating the return to education.",
+   "keyTerms": [
+    {
+     "term": "Panel Data",
+     "definition": "Data that tracks the same entities over multiple time periods, combining cross-sectional and time-series dimensions."
+    },
+    {
+     "term": "Fixed Effects Model",
+     "definition": "A panel data model that controls for time-invariant unobserved heterogeneity by using within-entity variation."
+    },
+    {
+     "term": "Random Effects Model",
+     "definition": "A panel data model that assumes unobserved individual effects are uncorrelated with the regressors, using both within and between variation."
+    },
+    {
+     "term": "Hausman Test",
+     "definition": "A statistical test used to decide between Fixed Effects and Random Effects models by comparing their estimators."
+    }
+   ]
+  },
+  {
+   "title": "Heteroskedasticity and Robust Inference",
+   "explanation": "One of the key assumptions of classical OLS regression is **homoskedasticity**, which means that the variance of the error term is constant across all observations. In economic data, particularly cross-sectional data from developing economies, this assumption is often violated. **Heteroskedasticity** occurs when the variance of the error term changes with the level of the independent variables. For example, in a study of household consumption in Nigeria, the variability in consumption might be higher for wealthier households than for poorer ones. While heteroskedasticity does not bias the OLS coefficient estimates, it causes the standard errors to be biased, leading to invalid t-statistics and confidence intervals. This means that hypothesis tests may incorrectly reject or fail to reject the null hypothesis.\n\nTo detect heteroskedasticity, we can use the **Breusch-Pagan test** or the **White test**. The Breusch-Pagan test assumes a specific form of heteroskedasticity, while the White test is more general and does not require specifying the form. If heteroskedasticity is detected, we must adjust our inference. The most common solution is to use **Heteroskedasticity-Consistent Standard Errors (HCSE)**, also known as **White standard errors**. These standard errors are consistent estimates of the true standard errors even in the presence of heteroskedasticity. By using HCSE, we can perform valid hypothesis tests and construct accurate confidence intervals without changing the coefficient estimates.\n\nAnother approach is **Weighted Least Squares (WLS)**, which gives less weight to observations with higher error variance. WLS is more efficient than OLS if the form of heteroskedasticity is known. However, in practice, HCSE is preferred because it is easier to implement and does not require knowing the exact structure of the variance. In the context of analyzing firm performance in South Africa, larger firms might have more stable profits (lower variance) than smaller firms. Using OLS with standard errors would overstate the precision of estimates for smaller firms. By applying White standard errors, researchers ensure that their conclusions about the determinants of firm performance are statistically valid, regardless of the varying volatility across firm sizes. This robustness is essential for credible academic and policy research.",
+   "workedExample": "Problem: You estimate a regression of household expenditure on income. The Breusch-Pagan test yields a p-value of 0.01. The OLS standard error for the income coefficient is 0.5. The White (HC1) standard error is 0.7. The coefficient is 2.0.\n\nStep 1: Interpret the test. A p-value of 0.01 < 0.05 indicates significant heteroskedasticity.\nStep 2: Choose the correct standard error. Since heteroskedasticity is present, use the White standard error (0.7) instead of the OLS standard error (0.5).\nStep 3: Calculate the t-statistic. t = Coefficient / White SE = 2.0 / 0.7 ≈ 2.86.\n\nSolution: The correct t-statistic is 2.86. Using the OLS SE would have given t = 4.0, which is inflated. The White SE provides a more conservative and valid test of significance.",
+   "keyTerms": [
+    {
+     "term": "Heteroskedasticity",
+     "definition": "A condition where the variance of the error term is not constant across observations, leading to biased standard errors."
+    },
+    {
+     "term": "White Standard Errors",
+     "definition": "Heteroskedasticity-consistent standard errors that provide valid inference even when the error variance is not constant."
+    },
+    {
+     "term": "Breusch-Pagan Test",
+     "definition": "A statistical test used to detect the presence of heteroskedasticity in a regression model."
+    },
+    {
+     "term": "Weighted Least Squares",
+     "definition": "A regression technique that assigns weights to observations based on their error variance to improve efficiency."
+    }
+   ]
+  },
+  {
+   "title": "Limited Dependent Variable Models",
+   "explanation": "Many economic outcomes are not continuous but are limited in range or discrete. For instance, labor force participation is a binary choice (participate or not), and the number of children born is a count variable. Standard OLS is inappropriate for these **limited dependent variables** because it can predict values outside the feasible range (e.g., negative probabilities) and assumes constant marginal effects. Instead, we use maximum likelihood estimation (MLE) to estimate models like the **Logit** and **Probit** models for binary outcomes, and **Poisson** or **Negative Binomial** models for count data.\n\nThe **Logit model** estimates the probability that an event occurs as a function of independent variables. The model uses the logistic function to bound the predicted probabilities between 0 and 1. The coefficients in a Logit model represent the change in the log-odds of the event occurring for a one-unit change in the predictor. To interpret the results in terms of probabilities, we calculate **marginal effects**, which show the change in the probability of the outcome for a small change in the predictor. The **Probit model** is similar but uses the cumulative distribution function of the standard normal distribution. Both models yield similar substantive results, and the choice between them is often a matter of convention.\n\nFor count data, such as the number of patents filed by universities in Africa, the **Poisson regression** model is commonly used. It assumes that the mean and variance of the count are equal. If the data exhibits **overdispersion** (variance greater than the mean), the **Negative Binomial** model is more appropriate. In the context of microfinance in Ghana, a researcher might use a Logit model to analyze the determinants of loan default. The independent variables could include loan size, borrower age, and business sector. The Logit model provides a better fit than OLS because it respects the binary nature of default (0 or 1). By calculating marginal effects, the researcher can determine how much the probability of default increases for each additional year of the borrower's age, providing actionable insights for risk assessment. Understanding these models is essential for analyzing discrete economic behaviors and count outcomes accurately.",
+   "workedExample": "Problem: Estimate the probability of a household in Lagos owning a car using a Logit model. The equation is: Log(P/(1-P)) = -2 + 0.5*Income. For a household with an income index of 6, calculate the probability of car ownership.\n\nStep 1: Calculate the log-odds. Log-odds = -2 + 0.5(6) = -2 + 3 = 1.\nStep 2: Convert log-odds to odds. Odds = e^1 ≈ 2.718.\nStep 3: Convert odds to probability. P = Odds / (1 + Odds) = 2.718 / (1 + 2.718) = 2.718 / 3.718 ≈ 0.731.\n\nSolution: The probability that a household with an income index of 6 owns a car is approximately 73.1%.",
+   "keyTerms": [
+    {
+     "term": "Logit Model",
+     "definition": "A regression model used for binary dependent variables that estimates the probability of an event using the logistic function."
+    },
+    {
+     "term": "Marginal Effects",
+     "definition": "The change in the probability of the outcome for a one-unit change in an independent variable, used to interpret Logit/Probit coefficients."
+    },
+    {
+     "term": "Maximum Likelihood Estimation",
+     "definition": "A method for estimating the parameters of a statistical model by maximizing the likelihood function."
+    },
+    {
+     "term": "Overdispersion",
+     "definition": "A condition in count data where the variance is greater than the mean, requiring models like Negative Binomial instead of Poisson."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the primary consequence of endogeneity in an OLS regression?",
+   "options": [
+    "The coefficient estimates are biased and inconsistent.",
+    "The standard errors are biased but the coefficients are unbiased.",
+    "The model suffers from multicollinearity.",
+    "The R-squared value is artificially inflated."
+   ],
+   "answer": 0,
+   "why": "Endogeneity violates the zero conditional mean assumption, causing OLS estimators to be biased and inconsistent, meaning they do not converge to the true parameter value even with large samples."
+  },
+  {
+   "q": "Which condition must an instrumental variable satisfy to be valid?",
+   "options": [
+    "It must have a perfect correlation with the dependent variable.",
+    "It must be correlated with the endogenous explanatory variable but uncorrelated with the error term.",
+    "It must be uncorrelated with the endogenous explanatory variable.",
+    "It must be correlated with the error term."
+   ],
+   "answer": 1,
+   "why": "A valid instrument must be relevant (correlated with the endogenous regressor) and exogenous (uncorrelated with the error term) to isolate causal variation."
+  },
+  {
+   "q": "What does the null hypothesis of the Augmented Dickey-Fuller (ADF) test state?",
+   "options": [
+    "The time series is stationary.",
+    "The time series has a unit root and is non-stationary.",
+    "The time series has no trend.",
+    "The time series is cointegrated with another series."
+   ],
+   "answer": 1,
+   "why": "The ADF test's null hypothesis is that the series contains a unit root, implying non-stationarity. Rejecting the null indicates stationarity."
+  },
+  {
+   "q": "Why is OLS inappropriate for regressing two non-stationary time series?",
+   "options": [
+    "OLS requires the error term to be normally distributed.",
+    "OLS cannot handle negative coefficients.",
+    "It may produce spurious regression results with high R-squared but no true relationship.",
+    "OLS cannot estimate models with more than two variables."
+   ],
+   "answer": 2,
+   "why": "Regressing non-stationary series often leads to spurious regressions where statistical significance is driven by common trends rather than a genuine economic relationship."
+  },
+  {
+   "q": "What does the Hausman test help researchers decide?",
+   "options": [
+    "Whether to use OLS or IV estimation.",
+    "Whether to use Fixed Effects or Random Effects in panel data.",
+    "Whether the time series is stationary.",
+    "Whether the data suffers from heteroskedasticity."
+   ],
+   "answer": 1,
+   "why": "The Hausman test compares Fixed and Random Effects estimators to determine if the unobserved individual effects are correlated with the regressors, guiding the choice of model."
+  },
+  {
+   "q": "What is the main effect of heteroskedasticity on OLS estimates?",
+   "options": [
+    "It biases the standard errors, leading to invalid hypothesis tests.",
+    "It makes the model non-linear.",
+    "It causes multicollinearity among regressors.",
+    "It biases the coefficient estimates."
+   ],
+   "answer": 0,
+   "why": "Heteroskedasticity does not bias the coefficients but biases the standard errors, which distorts t-statistics and confidence intervals, affecting inference."
+  },
+  {
+   "q": "Which model is most appropriate for a binary dependent variable like loan default?",
+   "options": [
+    "Vector Autoregression (VAR)",
+    "Poisson Regression",
+    "Ordinary Least Squares (OLS)",
+    "Logit Model"
+   ],
+   "answer": 3,
+   "why": "The Logit model is specifically designed for binary outcomes, ensuring predicted probabilities remain between 0 and 1, unlike OLS which can predict outside this range."
+  },
+  {
+   "q": "In an Error Correction Model (ECM), what does the error correction term represent?",
+   "options": [
+    "The deviation from the long-run equilibrium in the previous period.",
+    "The coefficient of the independent variable.",
+    "The variance of the error term.",
+    "The short-run dynamics of the variables."
+   ],
+   "answer": 0,
+   "why": "The error correction term captures the disequilibrium from the long-run relationship in the prior period, indicating how much of that gap is closed in the current period."
+  },
+  {
+   "q": "What is the 'exclusion restriction' in Instrumental Variables estimation?",
+   "options": [
+    "The instrument must affect the dependent variable only through the endogenous regressor.",
+    "The instrument must be uncorrelated with the endogenous regressor.",
+    "The instrument must be a dummy variable.",
+    "The instrument must be excluded from the final regression."
+   ],
+   "answer": 0,
+   "why": "The exclusion restriction requires that the instrument has no direct effect on the dependent variable, ensuring that any correlation is mediated solely through the endogenous variable."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the Fixed Effects model is preferred over the Random Effects model when unobserved heterogeneity is correlated with the regressors.",
+   "modelAnswer": "The Fixed Effects model eliminates unobserved time-invariant heterogeneity by using within-entity variation, making it consistent even if the unobserved effects are correlated with the regressors. The Random Effects model assumes no such correlation; if this assumption is violated, RE estimates are biased and inconsistent. Therefore, FE is preferred to avoid this bias.",
+   "why": "The answer correctly identifies the consistency of FE under correlation and the bias of RE when the orthogonality assumption fails."
+  },
+  {
+   "q": "Describe the two steps of the Engle-Granger test for cointegration.",
+   "modelAnswer": "Step 1: Estimate the long-run relationship between the non-stationary variables using OLS in levels. Step 2: Test the residuals from this regression for a unit root using the ADF test. If the residuals are stationary, the variables are cointegrated.",
+   "why": "The answer accurately outlines the regression on levels followed by the unit root test on residuals, which is the core procedure of the Engle-Granger method."
+  },
+  {
+   "q": "Why are White standard errors used in the presence of heteroskedasticity?",
+   "modelAnswer": "Heteroskedasticity biases the standard OLS standard errors, leading to incorrect t-statistics and confidence intervals. White standard errors are heteroskedasticity-consistent, meaning they provide valid estimates of the standard errors even when the error variance is not constant, allowing for correct hypothesis testing.",
+   "why": "The answer explains that while coefficients remain unbiased, the standard errors are biased, and White SEs correct this to ensure valid inference."
+  }
+ ],
+ "examTips": [
+  "Always check for stationarity before running time series regressions. If you skip the ADF test and run OLS on I(1) series, you risk spurious results. Explicitly state your stationarity findings in your answer.",
+  "When interpreting IV results, clearly distinguish between the relevance condition (strong first-stage F-statistic) and the exclusion restriction. You cannot test the exclusion restriction statistically, so justify it with economic theory in your essay answers.",
+  "For panel data questions, remember that Fixed Effects cannot estimate coefficients for time-invariant variables. If a question asks for the effect of gender or country location, FE is not the right model unless you are using specific extensions.",
+  "In heteroskedasticity questions, do not say that coefficients are biased. State clearly that coefficients are unbiased but standard errors are inconsistent. This distinction is a common marking point.",
+  "For limited dependent variables, avoid interpreting Logit coefficients as marginal effects directly. Always mention that you need to calculate marginal effects to interpret the impact on probability, as the relationship is non-linear."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

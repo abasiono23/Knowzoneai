@@ -2,99 +2,302 @@
  "code": "CIT303",
  "school": "noun-ng",
  "title": "Principles of Communication Technology",
- "summary": "CIT303 introduces the building blocks of industrial automation: how electric motors and sensors work and are selected, how drives are designed and regulated, and how devices communicate over fieldbus, Profinet and industrial Ethernet networks. It then covers human-machine interfaces, monitoring, safety engineering and the economic planning of automated systems. The material matters because modern plants, water works, food processing lines and factories depend on reliable, networked, fail-safe automation, and Nigerian engineers increasingly need these skills to design, maintain and troubleshoot such systems.",
- "keyTopics": [
+ "summary": "CIT303 introduces the technology that makes industrial automation work: electric motors and drives, sensors, decentralized drive systems, fieldbus and industrial Ethernet networks, human-machine interfaces, and safety engineering. It matters because modern factories, water plants, power stations and bottling lines across Nigeria and Africa depend on these components talking to each other reliably and safely, so an IT graduate must understand both the devices and the networks that connect them.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Motors, Drives and Sensors",
-   "notes": "An electric **motor** converts electrical energy into mechanical rotation. The main industrial types are the **DC motor** (simple speed control via armature voltage, but brushes wear), the **induction motor** (squirrel-cage, rugged and cheap, the workhorse in Nigerian industry, speed set mainly by supply frequency and pole number), and the **synchronous motor** (runs exactly at synchronous speed). For an induction motor, synchronous speed is Ns = 120f / p, where f is supply frequency in Hz and p is the number of poles; **slip** s = (Ns - Nr) / Ns makes the rotor turn slightly slower than the field.\n\nA **drive** is the motor plus its power electronics and control. A **variable frequency drive (VFD)** rectifies AC to DC and inverts it back to adjustable-frequency AC, so pump or fan speed can be matched to demand, saving energy. Drive design considers load torque, starting current, acceleration time and braking; closed-loop **regulation** uses feedback (for example an encoder) so actual speed tracks the setpoint.\n\n**Sensors** convert physical quantities into signals. Examples: inductive proximity sensors detect metal without contact, capacitive sensors detect many materials, photoelectric sensors detect presence or count bottles, and temperature or pressure transmitters give continuous values. Selection depends on range, output type (discrete or analog, 4-20 mA), response time and environment. Example: a Lagos bottling line uses a photoelectric sensor to count bottles and a VFD to ramp the conveyor smoothly."
+   "title": "Motors, Drives and Drive Design",
+   "explanation": "An electric **motor** converts electrical energy into mechanical rotation; a **drive** is the motor plus the electronic controller (inverter or servo amplifier) that regulates its speed, torque and direction. In automation the common types are the **induction motor** (robust, cheap, used for pumps, fans and conveyors), the **DC motor** (simple speed control but brushes wear), the **stepper motor** (moves in fixed steps, good for positioning without feedback) and the **servo motor** (closed-loop, high accuracy for robots and machine tools).\n\nSpeed of an induction motor depends on supply frequency and pole pairs: synchronous speed Ns = 120f / P, where f is frequency in Hz and P the number of poles. A **variable frequency drive (VFD)** changes f to change speed, which is why a 4-pole motor on 50 Hz runs near 1500 rpm and on 25 Hz near 750 rpm. Slip makes the real speed slightly lower. Mechanical power is P = torque x angular speed, so a drive asked for more torque at the same speed draws more current.\n\n**Drive design** means matching motor and drive to the load: calculate the load torque, inertia and duty cycle, add a safety margin, choose the motor rating, then select a drive with the right voltage, current and control mode (V/f, vector or servo). Regulation matters: open-loop control cannot correct for a heavy load suddenly added, while closed-loop control with an encoder measures actual speed and adjusts. In a Nigerian bottling plant, a conveyor that jams must not burn out its motor, so the VFD is set with a current limit and the drive design includes overload protection.\n\nKey points to remember:\n- Motor choice follows the load: constant torque (conveyors) versus variable torque (fans, pumps).\n- A VFD saves energy on pumps and fans because power falls sharply with speed.\n- Braking, cooling and cable length are part of drive design, not afterthoughts.\n\nOperational behaviour includes starting current (direct-on-line starting draws many times full-load current, while a VFD starts smoothly), heating and duty rating.",
+   "workedExample": "A 4-pole induction motor is supplied by a VFD. Calculate its synchronous speed at 50 Hz and at 30 Hz, and state the effect on a pump's power if power varies with the cube of speed.\n\nStep 1: Use Ns = 120f / P. At 50 Hz, Ns = (120 x 50) / 4 = 1500 rpm.\nStep 2: At 30 Hz, Ns = (120 x 30) / 4 = 900 rpm.\nStep 3: Speed ratio = 900 / 1500 = 0.6.\nStep 4: Power ratio = 0.6 cubed = 0.216, so the pump uses about 22% of its full-speed power.\nAnswer: 1500 rpm and 900 rpm; running at 30 Hz cuts pump power to roughly a fifth, which is why VFDs are used for energy saving.",
+   "keyTerms": [
+    {
+     "term": "Variable frequency drive (VFD)",
+     "definition": "An electronic controller that varies the frequency and voltage fed to a motor so its speed and torque can be regulated smoothly."
+    },
+    {
+     "term": "Synchronous speed",
+     "definition": "The speed of the rotating magnetic field in an induction motor, given by Ns = 120f / P."
+    },
+    {
+     "term": "Servo motor",
+     "definition": "A motor with closed-loop feedback (usually an encoder) used where accurate position or speed control is required."
+    },
+    {
+     "term": "Slip",
+     "definition": "The small difference between synchronous speed and actual rotor speed in an induction motor, which produces torque."
+    },
+    {
+     "term": "Duty cycle",
+     "definition": "The pattern of load and rest a motor experiences, used to size the motor and drive correctly."
+    }
+   ]
   },
   {
-   "title": "Decentralized Drives and Automation Components",
-   "notes": "In older designs one central cabinet held all drives and controllers. **Decentralized drive systems** instead mount the drive (often with integrated inverter and communication interface) close to its motor on the machine, so motor cables are short, cabinets shrink and wiring cost falls. Each drive becomes a node on a network, receiving speed setpoints and reporting status digitally.\n\nAutomation components include **PLCs** (programmable logic controllers), remote I/O modules, **bus systems**, communication modules and process control systems. A **fieldbus** is a digital serial network connecting sensors, drives and controllers over one cable instead of hundreds of parallel wires. Typical features:\n\n- **Master/slave** operation: the controller polls devices.\n- Cyclic exchange of process data plus acyclic parameter access.\n- Deterministic timing for control.\n\n**I/O modules** gather discrete and analog signals. **Communication modules** plug into drives and PLCs to give them a network port. In a process control system, the PLC scans inputs, executes its program and updates outputs in a repeated cycle, typically in milliseconds.\n\nExample: a water treatment plant in Kaduna can place VFDs at each pump station, linked by a fieldbus to a central PLC, avoiding long runs of individual control cables."
+   "title": "Sensors and Drive Design",
+   "explanation": "A **sensor** converts a physical quantity (position, temperature, pressure, flow, light, proximity) into an electrical signal a controller can read. Sensors are classified by output: **digital** (on/off, e.g. a limit switch or proximity sensor detecting a bottle on a conveyor) and **analog** (continuous, e.g. a 4-20 mA pressure transmitter). They are also classified by principle: inductive, capacitive, photoelectric, ultrasonic, magnetic, resistive (RTD, thermistor) and thermocouple.\n\nChoosing a sensor means matching five things: what is measured, the range, the required accuracy and resolution, the environment (dust, heat, water, vibration), and the output type the controller accepts. A capacitive sensor detects both metal and non-metal, an inductive one only metal, and a photoelectric one detects anything that breaks its beam. In a dusty cement plant, an ultrasonic level sensor may beat an optical one because dust blocks light.\n\nThe **4-20 mA current loop** is standard in industry because current does not drop over long cables the way voltage does, and a live zero (4 mA at minimum) lets the controller detect a broken wire (0 mA). Signal conditioning converts raw sensor output into a clean standard signal, and analog-to-digital conversion gives the PLC a number; with a 12-bit converter over 4-20 mA, resolution is (20-4)/4096 mA per step.\n\nSensors feed back into **drive design**: an encoder on a motor shaft tells the drive the true speed, a proximity switch tells it when a carriage has reached its end position, and a pressure transmitter lets a pump drive keep constant pressure. Without correct sensor selection, even a well-sized drive behaves badly, so sensor choice and drive sizing are designed together.",
+   "workedExample": "A pressure transmitter has a 4-20 mA output for 0-10 bar. A 12-bit ADC reads the loop current. Find the pressure when the ADC value corresponds to 12 mA.\n\nStep 1: The span is 20 - 4 = 16 mA for 10 bar, so each mA represents 10/16 = 0.625 bar.\nStep 2: Current above the live zero = 12 - 4 = 8 mA.\nStep 3: Pressure = 8 x 0.625 = 5 bar.\nAnswer: 5 bar. Note the live zero: 4 mA means 0 bar, and 0 mA would signal a broken wire.",
+   "keyTerms": [
+    {
+     "term": "Transducer",
+     "definition": "A device that converts one form of energy (e.g. pressure) into another (e.g. an electrical signal)."
+    },
+    {
+     "term": "4-20 mA current loop",
+     "definition": "An analog signalling standard where 4 mA represents the minimum value and 20 mA the maximum, with 0 mA indicating a fault."
+    },
+    {
+     "term": "Resolution",
+     "definition": "The smallest change in a measured quantity that a sensor or converter can distinguish."
+    },
+    {
+     "term": "Proximity sensor",
+     "definition": "A non-contact sensor that detects the presence of an object near it, often using inductive or capacitive principles."
+    },
+    {
+     "term": "Encoder",
+     "definition": "A sensor that converts shaft rotation into digital pulses or codes for position and speed feedback."
+    }
+   ]
   },
   {
-   "title": "Networked Automation, HMI and Profinet/Ethernet Planning",
-   "notes": "**Networked automation** links controllers, drives, I/O and supervisory systems so data flows from the shop floor upward. A common hierarchy runs from field devices, to the control level (PLC), to **SCADA** (supervisory control and data acquisition) and management systems.\n\nA **Human Machine Interface (HMI)** is the screen/panel through which operators view process values, alarms and trends and issue commands. Good HMI design shows clear status, prioritises alarms and prevents accidental actions. **Service and monitoring systems** collect diagnostics and can support **remote diagnostics and maintenance**, letting engineers troubleshoot a plant from another location.\n\n**Profinet** is an industrial Ethernet standard. It carries real-time I/O data between a controller and devices over Ethernet, using switched networks, device names and IP addressing. Planning a Profinet/industrial Ethernet network involves:\n\n- Network topology (line, star, ring) and switch placement.\n- Unique device names and IP addresses, often assigned by the controller.\n- Segregating control traffic from office traffic and limiting cable lengths.\n- Update times and bandwidth budgeting.\n\nExample: an HMI in a control room in Port Harcourt displays tank levels from remote I/O over Profinet, and an alarm triggers when a level is high."
+   "title": "Decentralized Drive Systems and Automation Components",
+   "explanation": "In a **centralized** architecture one large control cabinet holds the PLC and all drives, and long cables run to every motor. In a **decentralized drive system** the drive electronics are mounted near the motor on the machine, and only a communication cable and power feed return to the control room. This shortens motor cables, reduces cabinet size, cuts wiring cost and makes maintenance easier because a faulty drive can be swapped at the machine.\n\nDecentralized drives usually have a high **IP rating** (e.g. IP65) so they survive dust and water on the factory floor, and they connect to the controller over a **fieldbus**. The trade-off is that electronics now live in a harsher environment and need proper cooling and sealing.\n\n**Automation components** include the PLC (programmable logic controller), remote I/O modules, drives, sensors, actuators, communication modules and process control systems. A **bus system** is a shared communication path with a defined protocol (Profibus, Modbus, Profinet) over which these devices exchange data. Each device on the bus has an address, and the master polls slaves or, in modern systems, devices exchange data cyclically.\n\nA useful mental model: the PLC is the brain, sensors are the senses, drives and actuators are the muscles, and the bus is the nervous system. In a typical Nigerian water-treatment plant, remote I/O at the intake, decentralized drives at the pumps and a PLC in the control room can all sit on one network, so the operator sees and commands the whole plant from one screen.",
+   "workedExample": "A plant has 24 motors spread over 300 m. Centralized drives need about 25 m of motor cable each; decentralized drives need about 3 m each, but each still needs a network drop of 20 m. Compare total cable length.\n\nStep 1: Centralized motor cable = 24 x 25 = 600 m, plus short network cable, say 24 x 2 = 48 m, total 648 m.\nStep 2: Decentralized motor cable = 24 x 3 = 72 m, network cable = 24 x 20 = 480 m, total 552 m.\nStep 3: Saving = 648 - 552 = 96 m of cable, plus a much smaller cabinet.\nAnswer: decentralized layout saves about 96 m of cable here and simplifies cabinet space, though network design and IP-rated hardware must be planned.",
+   "keyTerms": [
+    {
+     "term": "Decentralized drive",
+     "definition": "A drive mounted close to its motor on the machine rather than in a central cabinet, connected by a fieldbus."
+    },
+    {
+     "term": "Fieldbus",
+     "definition": "A digital communication network and protocol used to connect automation devices such as PLCs, drives and I/O."
+    },
+    {
+     "term": "Remote I/O",
+     "definition": "Input/output modules placed away from the PLC, near the sensors and actuators, communicating over the network."
+    },
+    {
+     "term": "IP rating",
+     "definition": "A standard code showing how well an enclosure resists dust and water ingress."
+    },
+    {
+     "term": "PLC",
+     "definition": "A programmable logic controller, an industrial computer that runs control logic and interfaces with I/O and networks."
+    }
+   ]
+  },
+  {
+   "title": "Networked Automation, HMI and Industrial Ethernet",
+   "explanation": "**Networked automation** links controllers, drives, I/O and supervisory systems so data and commands flow across the plant. Networks are described by **topology** (line, star, ring, tree), by protocol and by speed. A **star** topology through switches is common with Ethernet because a broken cable affects only one device; a **ring** gives redundancy because traffic can travel the other way if a link fails.\n\n**Industrial Ethernet** uses standard Ethernet frames but hardened cables, connectors and switches, and it adds real-time behaviour. **Profinet** is an industrial Ethernet standard with three classes: NRT (non-real-time, for configuration and diagnostics), RT (real-time, for cyclic I/O, using priority tagging) and IRT (isochronous real-time, for motion control with very tight jitter). Planning a Profinet network means: Step 1, list all devices and their data needs; Step 2, choose topology and switch placement; Step 3, assign unique device names and IP addresses; Step 4, calculate cable lengths and check the permitted limits; Step 5, plan segmentation between the office network and the plant network; Step 6, document everything and test.\n\nA **Human Machine Interface (HMI)** is the screen and controls through which an operator monitors and commands the process: start/stop, setpoints, alarms, trends and diagnostics. Good HMI design follows the same principles as any visual composition: hierarchy, so the most important information stands out; balance, so the screen feels stable; repetition, so similar items look similar; and restraint, because if everything is equal, nothing stands out. A cluttered HMI causes operator error, which in a plant can mean spoiled product or an accident.\n\n**Monitoring** systems log data and raise alarms, and remote diagnostics let an engineer in Lagos troubleshoot a plant in Kano over the network.",
+   "workedExample": "A Profinet line has 12 devices. Each cyclic RT frame carries 64 bytes of payload. Estimate the payload traffic if each device exchanges data every 1 ms.\n\nStep 1: Payload per exchange = 64 bytes = 512 bits.\nStep 2: Exchanges per second per device = 1 / 0.001 = 1000.\nStep 3: Bits per second per device = 512 x 1000 = 512,000 bit/s.\nStep 4: For 12 devices = 512,000 x 12 = 6,144,000 bit/s, about 6.1 Mbit/s of payload.\nAnswer: about 6.1 Mbit/s of payload, well within 100 Mbit/s Ethernet once protocol overhead is added, but the calculation shows why device count and cycle time must be planned.",
+   "keyTerms": [
+    {
+     "term": "Profinet",
+     "definition": "An industrial Ethernet standard for automation that supports non-real-time, real-time and isochronous real-time communication."
+    },
+    {
+     "term": "HMI",
+     "definition": "Human Machine Interface, the screen and controls an operator uses to monitor and command a process."
+    },
+    {
+     "term": "Topology",
+     "definition": "The physical or logical arrangement of devices on a network, such as star, line or ring."
+    },
+    {
+     "term": "Switch",
+     "definition": "A network device that forwards Ethernet frames only to the port where the destination device is connected."
+    },
+    {
+     "term": "Alarm",
+     "definition": "A signal raised by the control system when a measured value or event needs operator attention."
+    }
+   ]
   },
   {
    "title": "Safety Engineering in Automation",
-   "notes": "**Safety engineering** ensures that when something fails, people and equipment are protected. It is built on **risk assessment**: identify hazards, estimate severity and likelihood, and define required risk reduction. Machines use **fail-safe** principles: on loss of power or signal, outputs go to a safe state (for example a motor stops).\n\nAn **error-proof (fail-safe) automation system** uses certified safety components, such as emergency-stop circuits, safety relays, light curtains and safe drives, often communicating over **safety fieldbuses** (for example PROFIsafe over Profinet). Safety communication must detect errors like corruption, delay or loss of messages, using measures such as sequence numbers and time monitoring.\n\n**Safety programming** keeps safety functions separate from standard control logic so a normal program change cannot disable protection. Emergency stops must be hard-wired or implemented to safety standards, not merely through ordinary software.\n\n**Remote diagnostics and maintenance** let technicians read fault logs and reset faults from afar, but safety functions must remain locally effective. Example: a food-processing plant in Ibadan installs an emergency-stop loop and a light curtain at a guarded conveyor; if the curtain is broken, the drive is stopped safely and the HMI logs the event."
+   "explanation": "**Safety engineering** aims to reduce risk to people, equipment and the environment to a tolerable level. It starts with **risk assessment**: identify hazards (moving parts, high voltage, stored pressure, hot surfaces), estimate the severity and likelihood of harm, and decide what risk reduction is needed. The **hierarchy of control** is: eliminate the hazard, substitute something safer, use engineering controls (guards, interlocks), then administrative controls (procedures, training), and finally personal protective equipment. Engineering controls are preferred because they do not depend on people behaving correctly.\n\nA **fail-safe** design makes a system go to a safe state when something fails: an emergency stop button wired so that pressing it opens a circuit, a guard door switch that stops the drive when the door opens, and a watchdog that trips if communication is lost. **Error-proof communication** means the network must detect corruption and loss, using measures such as checksums, sequence numbers, timeouts and redundant paths, so a corrupted message cannot cause a dangerous action. **Error-proof programming** uses validated function blocks, forced test of every interlock, and separation of standard and safety code.\n\n**Remote diagnostics and remote maintenance** let engineers read fault logs and update programs over the network, which saves travel time across a large country, but they must be secured: only authorised users, logged sessions, and a way to disconnect remote access. In a Nigerian flour mill, a guard-door interlock on a roller mill and a correctly wired emergency stop are typical safety measures, and remote diagnostics help the maintenance team respond without a long journey.",
+   "workedExample": "A conveyor has a guard door. Design the safety logic and test it.\n\nStep 1: Risk assessment: the roller can crush a hand, severity high, so engineering control is required.\nStep 2: Fit a guard-door switch wired so the closed door holds the circuit closed; opening it breaks the circuit.\nStep 3: Wire the drive enable through this circuit and through the emergency stop, so loss of either removes drive power (fail-safe).\nStep 4: Program the PLC so a door-open event stops the drive, raises an alarm on the HMI and logs the event.\nStep 5: Test by opening the door while running, pressing emergency stop, and simulating a broken wire; the drive must stop in every case.\nAnswer: the design is fail-safe because any break in the safety circuit stops the drive, and testing proves it.",
+   "keyTerms": [
+    {
+     "term": "Risk assessment",
+     "definition": "The process of identifying hazards and estimating the severity and likelihood of harm to decide on risk reduction."
+    },
+    {
+     "term": "Fail-safe",
+     "definition": "A design principle in which a failure causes the system to move to a safe state rather than a dangerous one."
+    },
+    {
+     "term": "Interlock",
+     "definition": "A guard or control arrangement that prevents a machine from operating unless a safe condition is met."
+    },
+    {
+     "term": "Hierarchy of control",
+     "definition": "The order of preference for risk reduction: eliminate, substitute, engineer, administer, then protect the person."
+    },
+    {
+     "term": "Remote diagnostics",
+     "definition": "Reading fault data and testing a system over a network from a distant location."
+    }
+   ]
   },
   {
-   "title": "Automated Systems: Development and Economics",
-   "notes": "An **automated system** is designed through an integral methodology: specify requirements, assess the process, select sensors, drives and controllers, design the network, then implement, test and commission. The sequence is often: requirements, concept design, detailed design, build, test, install, commission, operate and maintain.\n\n**Economic development** of a project covers planning and **budgeting**. Costs include hardware (motors, drives, PLCs, sensors), cabling and network equipment, software and engineering time, installation, training and ongoing maintenance. Benefits include higher throughput, consistent quality, energy savings from VFDs and reduced labour. A simple payback is calculated as Payback = Initial cost / Annual savings; a project is attractive when payback is short relative to equipment life. Budgeting must include contingency for unforeseen work.\n\nExample: a small sachet-water factory in Enugu compares the cost of manual filling with an automated line using PLC control, sensors and VFD-driven conveyors; it estimates annual savings from reduced waste and labour, then computes payback to justify the investment.\n\nGood documentation, operator training and planned maintenance keep the automated system reliable after commissioning."
+   "title": "Integral Development, Economics and Applications",
+   "explanation": "An **integral development methodology** treats an automation project as one connected process rather than separate pieces. The usual phases are: requirements and feasibility, concept and risk assessment, detailed design (drives, sensors, network, safety), procurement, installation, commissioning and testing, operator training, and operation with maintenance. Each phase produces documentation that feeds the next, and safety and network planning are done early, not added at the end.\n\n**Economic development** of the project means planning and budgeting: estimate capital cost (hardware, cable, cabinets, software, installation), operating cost (energy, spares, maintenance, training), and benefits (less downtime, better quality, energy saving, fewer accidents). Simple payback = capital cost / annual saving. A VFD project that costs a certain amount and saves energy each year can be justified by its payback period, and a lifecycle view matters because cheap hardware with expensive spares may cost more over ten years.\n\n**Application examples** show the whole picture: a water-treatment plant with decentralized pump drives, level and pressure sensors, a Profinet network, an HMI in the control room and safety interlocks on chemical dosing; a bottling line with photo sensors counting bottles, servo drives for filling, and an HMI showing production counts; a solar mini-grid with motor-driven borehole pumps and remote monitoring. In each case the same questions arise: what must be measured, what must move, how do the parts talk, how is it kept safe, and what does it cost?\n\nGood documentation (network diagrams, I/O lists, safety test records) is part of the deliverable, because the plant must be maintained long after the project team leaves.",
+   "workedExample": "A pump VFD project costs 4,000,000 naira to install and saves 800,000 naira per year in energy and downtime. Calculate the simple payback and comment.\n\nStep 1: Simple payback = capital cost / annual saving.\nStep 2: Payback = 4,000,000 / 800,000 = 5 years.\nStep 3: Compare with the expected equipment life; if the drive lasts 10 years, the project returns its cost twice over.\nStep 4: Note that maintenance and spares costs would lengthen payback, so include them in a full budget.\nAnswer: 5-year simple payback; acceptable if the equipment life comfortably exceeds it and energy prices are stable or rising.",
+   "keyTerms": [
+    {
+     "term": "Commissioning",
+     "definition": "The phase of testing and bringing an installed automation system into correct operation."
+    },
+    {
+     "term": "Payback period",
+     "definition": "The time needed for annual savings to recover the capital cost of a project."
+    },
+    {
+     "term": "Lifecycle cost",
+     "definition": "The total cost of equipment over its whole life, including purchase, energy, maintenance and disposal."
+    },
+    {
+     "term": "I/O list",
+     "definition": "A document listing every input and output signal, its device, type and address, used for design and testing."
+    },
+    {
+     "term": "Feasibility study",
+     "definition": "An early assessment of whether a proposed automation project is technically and economically viable."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "An induction motor is supplied at 50 Hz and has 4 poles. What is its synchronous speed?",
+   "q": "A 6-pole induction motor runs from a 50 Hz supply. What is its synchronous speed?",
    "options": [
-    "750 rpm",
     "3000 rpm",
-    "1000 rpm",
-    "1500 rpm"
+    "1500 rpm",
+    "750 rpm",
+    "1000 rpm"
    ],
    "answer": 3,
-   "why": "Synchronous speed is Ns = 120f / p = 120 x 50 / 4 = 1500 rpm."
+   "why": "Ns = 120f/P = 120 x 50 / 6 = 1000 rpm."
   },
   {
-   "q": "What is the main purpose of a variable frequency drive (VFD)?",
+   "q": "Why is a 4-20 mA current loop preferred over a 0-10 V signal for long cable runs?",
    "options": [
-    "To convert AC directly to a fixed DC supply for lighting",
-    "To increase the number of poles in the motor",
-    "To measure the temperature of the motor windings",
-    "To adjust motor speed by changing the supply frequency"
+    "It uses less power than a voltage signal",
+    "It needs no signal conditioning at the controller",
+    "It can carry digital data as well as analog values",
+    "Current does not drop significantly along the cable and 0 mA indicates a fault"
    ],
    "answer": 3,
-   "why": "A VFD rectifies AC to DC and inverts it to adjustable-frequency AC, so motor speed can be controlled."
+   "why": "Current loops resist cable voltage drop and the live zero at 4 mA lets a broken wire be detected."
   },
   {
-   "q": "Which sensor type is best suited to detect a metal part approaching without physical contact?",
+   "q": "A capacitive proximity sensor differs from an inductive one because it can detect:",
    "options": [
-    "Resistance temperature detector",
-    "Photoelectric sensor",
-    "Capacitive sensor",
-    "Inductive proximity sensor"
+    "Only objects that reflect light",
+    "Only objects moving faster than 1 m/s",
+    "Objects only at temperatures above 100 degrees C",
+    "Non-metallic objects as well as metal"
    ],
    "answer": 3,
-   "why": "Inductive proximity sensors detect metallic targets through electromagnetic coupling without contact."
+   "why": "Capacitive sensors respond to changes in capacitance caused by many materials, while inductive sensors respond only to metals."
   },
   {
-   "q": "Why are decentralized drive systems often preferred over a single central cabinet?",
+   "q": "What is the main advantage of mounting drives near the motors on the machine?",
    "options": [
-    "They eliminate the need for any communication network",
-    "They make variable frequency drives unnecessary",
-    "Drives are mounted near their motors, shortening motor cables and reducing wiring cost",
-    "They remove the need for a controller or PLC"
+    "Higher motor voltage ratings",
+    "Elimination of the need for sensors",
+    "Shorter motor cables and smaller central cabinets",
+    "Removal of the need for any network"
    ],
    "answer": 2,
-   "why": "Mounting drives close to motors shortens power cables and cuts cabinet size and wiring, while devices communicate over the network."
+   "why": "Decentralized drives cut long motor cable runs and cabinet size, at the cost of needing a fieldbus and hardened hardware."
   },
   {
-   "q": "What is the role of an HMI in an automated plant?",
+   "q": "In Profinet, which communication class is intended for motion control with very tight timing?",
    "options": [
-    "It converts AC power to DC for the drive",
-    "It physically drives the motor shaft",
-    "It replaces the safety emergency-stop circuit",
-    "It lets operators view process values, alarms and trends and issue commands"
+    "RT",
+    "NRT",
+    "TCP",
+    "IRT"
    ],
    "answer": 3,
-   "why": "An HMI is the operator interface for monitoring status and entering commands; it does not drive motors or replace safety circuits."
+   "why": "Isochronous real-time (IRT) is the class designed for tightly synchronised motion control."
   },
   {
-   "q": "A project costs 4,000,000 naira and is expected to save 1,000,000 naira per year. What is the simple payback period?",
+   "q": "An HMI screen where every element is the same size and colour is poor because:",
    "options": [
-    "4 years",
-    "8 years",
-    "0.25 years",
-    "2 years"
+    "If everything is equal, nothing stands out",
+    "Alarms cannot be displayed on such screens",
+    "It uses too much network bandwidth",
+    "Screens must always use a star topology"
    ],
    "answer": 0,
-   "why": "Payback = Initial cost / Annual savings = 4,000,000 / 1,000,000 = 4 years."
+   "why": "Without hierarchy the operator cannot tell what matters most, which slows response and invites error."
+  },
+  {
+   "q": "Which measure sits highest in the hierarchy of control?",
+   "options": [
+    "Wearing personal protective equipment",
+    "Training operators",
+    "Eliminating the hazard",
+    "Posting warning signs"
+   ],
+   "answer": 2,
+   "why": "Elimination removes the hazard entirely and is preferred over administrative controls and PPE."
+  },
+  {
+   "q": "A safety circuit is fail-safe when:",
+   "options": [
+    "Any failure, such as a broken wire, causes the machine to stop",
+    "It never fails under any conditions",
+    "It uses the fastest available network",
+    "It depends on the operator pressing stop quickly"
+   ],
+   "answer": 0,
+   "why": "Fail-safe design ensures the safe state is reached on failure, for example by breaking a circuit to remove drive power."
+  },
+  {
+   "q": "A project costs 3,000,000 naira and saves 600,000 naira per year. What is the simple payback?",
+   "options": [
+    "3 years",
+    "2 years",
+    "5 years",
+    "10 years"
+   ],
+   "answer": 2,
+   "why": "Payback = 3,000,000 / 600,000 = 5 years."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why a variable frequency drive can save energy in a pump system.",
+   "modelAnswer": "A pump's power varies roughly with the cube of its speed, so reducing speed greatly reduces power. A VFD lowers the supply frequency and hence the motor speed to match demand instead of running the pump at full speed and throttling the flow with a valve. Running at 60% speed, for example, needs only about 22% of full-speed power.",
+   "why": "The marker looks for the cube relationship between speed and power, the idea of matching speed to demand, and the contrast with throttling."
+  },
+  {
+   "q": "Describe the steps you would follow to plan a Profinet network for a small plant.",
+   "modelAnswer": "List all devices and their data and timing needs, choose a topology and place switches, assign unique device names and IP addresses, check cable lengths against limits, segment the plant network from the office network, and document and test the result. Safety and diagnostics devices should be identified during the same exercise.",
+   "why": "The marker wants an ordered, practical procedure covering devices, topology, addressing, limits, segmentation and testing."
+  },
+  {
+   "q": "What does error-proof communication mean in a safety-related automation system?",
+   "modelAnswer": "It means the network must detect corruption, loss and delay of messages so that a bad message cannot cause a dangerous action. This is achieved with checksums, sequence numbers, timeouts, watchdogs and where needed redundant paths, so that on any detected fault the system goes to a safe state.",
+   "why": "The marker looks for detection mechanisms and the link to a safe state on failure, not just the word 'secure'."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas and use them: Ns = 120f/P for motor speed, 4-20 mA scaling for sensors, and payback = cost / annual saving; show each step, because method marks are easy to earn.",
+  "Distinguish clearly between related terms: sensor versus transducer, centralized versus decentralized drives, RT versus IRT in Profinet, and fail-safe versus interlock; examiners test these pairs often.",
+  "For design questions, answer in phases (requirements, risk assessment, design, installation, testing, documentation) and always mention safety and network planning early, not as an afterthought.",
+  "Use a concrete local example (water plant, bottling line, flour mill) to anchor application answers, but keep the technical principle in front of the example.",
+  "When asked about safety, apply the hierarchy of control and explain why engineering controls beat training and PPE; state that the system must go to a safe state on failure."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,323 @@
  "code": "CIT734",
  "school": "noun-ng",
  "title": "Object-Oriented Technology",
- "summary": "CIT734 introduces the object-oriented paradigm as a way of designing and building software, covering abstraction, encapsulation, inheritance and polymorphism, plus the modelling and implementation skills needed to apply them. It matters because these ideas underpin most modern software systems and give postgraduate students a disciplined route from requirements to working, maintainable code.",
- "keyTopics": [
+ "summary": "This postgraduate course introduces object-oriented technology: how programs are built from classes and objects rather than separate procedures and data. It covers the principles of encapsulation, inheritance, polymorphism and abstraction, the modelling of systems with UML, and the design patterns and testing practices that make object-oriented systems maintainable. The course matters because modern software in banking, e-government and mobile services across Nigeria and Africa is built on these ideas, and practitioners must be able to design and reason about such systems.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Objects, Classes and the Object-Oriented Paradigm",
-   "notes": "**Object-oriented technology** organises software around **objects**: self-contained units that bundle data (state) with the operations (behaviour) that act on that data. A **class** is the blueprint that defines the attributes and methods shared by a set of objects; an **object** is an instance of a class created at run time.\n\nKey ideas:\n- **Abstraction**: model only the features relevant to the problem, hiding the rest.\n- **Encapsulation**: keep state private and expose controlled operations, so internal details can change without breaking clients.\n- **Message passing**: objects interact by invoking each other's methods.\n\nCompared with procedural programming, which separates data from functions, OO keeps related data and behaviour together, which makes large systems easier to reason about and extend.\n\n**Example:** in a Nigerian university records system, a `Student` class might hold a matriculation number, name and level, with methods `registerCourse()` and `computeGPA()`. Each real student is an object of that class; the GPA logic lives with the data it uses."
+   "title": "From procedural to object-oriented thinking",
+   "explanation": "A **procedure** (or function) is a named block of code with a specific purpose: gathering input, performing calculations, displaying or manipulating data. In **procedural programming**, data and code are kept separate, and data is passed between procedures as arguments. This works well for small programs, but as a system grows to hundreds of files, a change to how data is stored forces edits to every function that touches it, which is slow and error-prone.\n\n**Object-oriented programming (OOP)** centres instead on **objects**. An object is an entity that contains both data and the procedures that operate on that data, bundled into one unit. Data held inside an object is called a **data attribute** (think of it as a variable that belongs to the object), and functions inside the object are called **methods** (think of them as procedures that belong to the object). Because the data travels with its methods, a change to internal storage stays inside the object instead of rippling through the whole program.\n\nA useful everyday picture is a bedroom light and its switch. The data attributes might be light_on (True or False), switch_position (Up or Down) and electricity_flow (True or False). The methods might be move_switch and change_electricity_flow. You cannot directly see or set electricity_flow, and you cannot directly force the bulb on; you change these attributes indirectly by using the methods. Some methods and attributes are **private**, meaning outside code cannot change them directly.\n\nIn Nigeria, consider a fintech wallet. A procedural version might keep a balance in a variable and pass it to separate deposit, withdraw and transfer functions. If the balance later becomes a ledger of transactions, every function must change. An object-oriented Wallet object keeps the balance and its deposit, withdraw and transfer methods together, so the change is local.\n\nKey contrast to remember: procedural design asks \"what steps happen?\"; object-oriented design asks \"what things exist, what do they know, and what can they do?\".",
+   "workedExample": "A campus hostel water-tank monitor is written procedurally: a variable level holds the tank level, and separate functions read_sensor(level), open_valve(level) and alarm(level) each receive it. The school decides to store not one level but a list of hourly readings. Every function must now be rewritten to accept and search a list.\n\nObject-oriented redesign: create a class WaterTank with attribute readings (a list) and methods read_sensor(), open_valve() and alarm(). Step 1: move the data into the object. Step 2: move each function into the object as a method that reads self.readings. Step 3: the calling program only calls tank.read_sensor() and tank.alarm(). When the storage changes again, only the class changes; callers are untouched. Answer: the OOP version localises change to one class instead of three functions.",
+   "keyTerms": [
+    {
+     "term": "Object",
+     "definition": "An entity that bundles data attributes together with the methods that operate on that data."
+    },
+    {
+     "term": "Data attribute",
+     "definition": "A variable that is stored inside an object and describes its state."
+    },
+    {
+     "term": "Method",
+     "definition": "A function or procedure defined inside a class that operates on an object's data."
+    },
+    {
+     "term": "Procedural programming",
+     "definition": "A style in which code is organised as separate functions and data is passed between them."
+    },
+    {
+     "term": "Private member",
+     "definition": "An attribute or method that outside code cannot access or change directly."
+    }
+   ]
   },
   {
-   "title": "Encapsulation, Information Hiding and Class Design",
-   "notes": "**Encapsulation** means grouping data and methods in one unit and restricting direct access to the data. **Information hiding** is the design principle behind it: clients see a stable **interface** (public methods) but not the **implementation** (private fields and helper methods).\n\nWhy it matters:\n- It prevents invalid states, because all changes go through methods that can validate them.\n- It allows the internal representation to change without affecting code that uses the class.\n- It reduces coupling between parts of a system.\n\nTypical practice is to declare attributes **private** and provide **public** accessors or, better, meaningful operations. A well-designed class has a clear **responsibility** and a small, coherent interface. **Constructors** establish a valid initial state.\n\n**Example:** a `BankAccount` class keeps `balance` private. A `withdraw(amount)` method checks that the amount is positive and does not exceed the balance before changing it, so no outside code can set the balance to an impossible value directly."
+   "title": "Classes, objects and encapsulation",
+   "explanation": "A **class** is a blueprint: a group of statements that defines an object's data attributes and methods. An **object** (or instance) is a concrete thing built from that blueprint. One class can produce many objects, each with its own attribute values. In Python a class is created with the class keyword followed by a name, and the common convention is to use CapWords, for example class NumChange: rather than class numchange:.\n\nMost languages provide a special method that runs when an object is created, often called the **constructor**. In Python it is __init__, and it typically sets initial attribute values. Methods receive the object itself as their first parameter, conventionally named self, so that they can read and write that object's attributes.\n\n**Encapsulation** is the principle of hiding an object's internal state and exposing only a controlled interface. Attributes that begin with two underscores (for example self.__number) are treated as private in Python: they are not meant to be touched from outside, and access goes through methods. Encapsulation protects invariants, such as \"a wallet balance never goes below zero\", because all changes pass through methods that can check the rule.\n\nA class definition on its own does nothing. A separate program must import it and create an instance. The class is the design; the object is the working entity at run time.\n\nIn an African context, think of a class MobileMoneyAccount with attributes __balance and __phone, and methods deposit, withdraw and get_balance. Many accounts (objects) can exist, each with its own balance, but all obey the same rules defined once in the class.",
+   "workedExample": "Define a class BankAccount with a private balance. Step 1: write class BankAccount: and a constructor __init__(self, owner) that sets self.__owner = owner and self.__balance = 0. Step 2: add deposit(self, amount) that sets self.__balance = self.__balance + amount. Step 3: add withdraw(self, amount) that first checks if amount > self.__balance, prints \"Insufficient funds\" and returns, otherwise subtracts. Step 4: add get_balance(self) returning self.__balance. Create an account for Ada: acc = BankAccount(\"Ada\"). Call acc.deposit(5000), then acc.withdraw(7000): the withdraw is refused because 7000 exceeds 5000, so get_balance() still returns 5000. Answer: the private balance can only change through checked methods, which is encapsulation in action.",
+   "keyTerms": [
+    {
+     "term": "Class",
+     "definition": "A blueprint that defines the data attributes and methods shared by a set of objects."
+    },
+    {
+     "term": "Instance",
+     "definition": "A single object created from a class, with its own attribute values."
+    },
+    {
+     "term": "Constructor",
+     "definition": "A special method, such as __init__ in Python, that initialises a new object."
+    },
+    {
+     "term": "Encapsulation",
+     "definition": "Hiding internal state behind methods so that it can only be changed in controlled ways."
+    },
+    {
+     "term": "self",
+     "definition": "The conventional name for the parameter through which a method refers to its own object."
+    }
+   ]
   },
   {
-   "title": "Inheritance, Polymorphism and Reuse",
-   "notes": "**Inheritance** lets a class (the **subclass** or derived class) acquire the attributes and methods of another (the **superclass** or base class), adding or overriding behaviour. It models an **is-a** relationship: a `SavingsAccount` is a `BankAccount`.\n\n**Polymorphism** means one interface can serve many types. Through **method overriding**, a subclass supplies its own version of an inherited method, and the correct version is chosen at run time (**dynamic binding**). **Method overloading** provides several methods with the same name but different parameter lists, resolved at compile time.\n\nBenefits and cautions:\n- Inheritance promotes reuse and a clean taxonomy of types.\n- Deep or inappropriate hierarchies create fragile code; **composition** (has-a) is often preferred.\n- Abstract classes and interfaces define contracts that subclasses must fulfil.\n\n**Example:** a `Payment` superclass with a `process()` method can have `CardPayment` and `TransferPayment` subclasses. A checkout routine calls `process()` on any payment object and the right behaviour runs without the routine knowing the specific type."
+   "title": "Inheritance and code reuse",
+   "explanation": "**Inheritance** lets a new class (the **subclass** or derived class) acquire the attributes and methods of an existing class (the **superclass** or base class), then add or override behaviour. This expresses an \"is-a\" relationship: a SavingsAccount is a BankAccount, so it inherits deposit and withdraw and adds interest logic. Inheritance reduces duplication, because shared behaviour is written once in the superclass.\n\nA subclass can **override** a method by defining a method with the same name, replacing the inherited version for its own objects. It can also **extend** the parent's version, for example by calling the superclass method and then doing extra work. Many languages let a subclass call the parent implementation explicitly (in Python, super().method(...)).\n\nInheritance brings risks. Deep hierarchies become rigid: a change high in the tree affects everything below. Where the relationship is really \"has-a\" rather than \"is-a\", **composition** (an object holding another object as an attribute) is usually better. A common design error is inheriting merely to reuse code when no true is-a relationship exists.\n\nMultiple inheritance, where a class inherits from more than one parent, is powerful but can create ambiguity when two parents define the same method; languages resolve this with rules such as method resolution order. At postgraduate level you should be able to justify a hierarchy, name the superclass and subclass, and explain which methods are inherited, overridden or new.\n\nExample: a Nigerian university portal might have a base class Person with attributes name and id and a method display(). Student and Lecturer inherit from Person; Student adds matric_no and overrides display() to include it, while Lecturer adds staff_no. Shared identity handling is written once.",
+   "workedExample": "Design a hierarchy for a ride-hailing app. Step 1: base class Vehicle with attributes plate and capacity and method describe() returning \"Vehicle \" + plate. Step 2: subclass Car(Vehicle) adding attribute seats and overriding describe() to return \"Car \" + plate + \" seats \" + str(seats). Step 3: subclass Bus(Vehicle) adding attribute route and overriding describe() similarly. Step 4: create Car(\"LAG-123-AA\", 4, 4) and Bus(\"ABJ-456-BB\", 18, \"Wuse-Maitama\"). Calling describe() on each returns the car text and the bus text respectively, while both inherit plate and capacity. Answer: each subclass reuses the base attributes and supplies its own version of describe(), demonstrating inheritance with overriding.",
+   "keyTerms": [
+    {
+     "term": "Inheritance",
+     "definition": "A mechanism by which a class acquires the attributes and methods of another class."
+    },
+    {
+     "term": "Superclass",
+     "definition": "The parent class whose members are inherited by a subclass."
+    },
+    {
+     "term": "Subclass",
+     "definition": "A class that inherits from another class and may add or override members."
+    },
+    {
+     "term": "Method overriding",
+     "definition": "Redefining an inherited method in a subclass to give it new behaviour."
+    },
+    {
+     "term": "Composition",
+     "definition": "Building a class by holding other objects as attributes, used where the relationship is has-a."
+    }
+   ]
   },
   {
-   "title": "Object-Oriented Analysis and Design with UML",
-   "notes": "**Object-oriented analysis** identifies the objects in the problem domain, while **object-oriented design** decides how they will be structured in software. The **Unified Modeling Language (UML)** is the standard notation for expressing these designs.\n\nCore UML diagrams:\n- **Class diagram**: classes, attributes, operations and relationships (association, aggregation, composition, inheritance), with multiplicities such as 1, 0..1 and *.\n- **Use case diagram**: actors and the system functions they use.\n- **Sequence diagram**: objects interacting over time for one scenario.\n- **State diagram**: the states an object passes through.\n\nA sound process moves from requirements to use cases, then to a class model, then to interaction models that check the design against scenarios. Good design aims for high **cohesion** within classes and low **coupling** between them.\n\n**Example:** for a campus library system, a class diagram shows `Member` borrowing `Book` through a `Loan` class with multiplicity 1 to *, capturing that one member may hold many loans over time."
+   "title": "Polymorphism and abstraction",
+   "explanation": "**Polymorphism** means \"many forms\": the same method call can behave differently depending on the actual object that receives it. If Car, Bus and Motorcycle each define describe(), a program can loop over a list of vehicles and call describe() on each without knowing which class it is; each object responds in its own way. This is often called dynamic dispatch, because the method chosen depends on the object's runtime type.\n\nPolymorphism usually rests on a shared superclass or an **interface**: a declared set of method signatures that implementing classes must provide. The caller depends only on the interface, so new classes can be added without changing calling code, which is the **open-closed principle** in practice: open for extension, closed for modification.\n\n**Abstraction** is the companion idea: expose what a thing does and hide how it does it. An abstract class or interface states required operations without full implementations; concrete subclasses fill them in. A well-abstracted design lets you reason at the level of \"a payment method can pay(amount)\" rather than the details of card, transfer or USSD processing.\n\nA frequent mistake is confusing overloading with overriding. Overloading provides several methods with the same name but different parameter lists in one class; overriding replaces an inherited method in a subclass with the same signature. Only overriding drives runtime polymorphism in the classic sense.\n\nAfrican example: a payment gateway defines an interface PaymentMethod with pay(amount). Classes CardPayment, BankTransfer and USSDPayment implement it. A checkout routine calls method.pay(total) and needs no change when a new method such as WalletPayment is added.",
+   "workedExample": "A Lagos e-commerce checkout must accept several payment types. Step 1: define an abstract PaymentMethod with method pay(amount) that raises NotImplementedError. Step 2: define CardPayment whose pay(amount) prints \"Charging card \" + str(amount). Step 3: define TransferPayment whose pay(amount) prints \"Requesting transfer of \" + str(amount). Step 4: the checkout holds a list methods = [CardPayment(), TransferPayment()] and loops: for m in methods: m.pay(2500). The same call m.pay(2500) produces two different messages. Step 5: add WalletPayment with its own pay() and append it to the list; the loop is unchanged. Answer: one call site, many behaviours, achieved through a shared interface, which is polymorphism supported by abstraction.",
+   "keyTerms": [
+    {
+     "term": "Polymorphism",
+     "definition": "The ability of one method call to behave differently depending on the object that receives it."
+    },
+    {
+     "term": "Dynamic dispatch",
+     "definition": "Selecting which method implementation to run based on the object's runtime type."
+    },
+    {
+     "term": "Interface",
+     "definition": "A declared set of method signatures that implementing classes must provide."
+    },
+    {
+     "term": "Abstract class",
+     "definition": "A class that cannot be instantiated and exists to be subclassed, often declaring methods without full bodies."
+    },
+    {
+     "term": "Overloading",
+     "definition": "Defining several methods with the same name but different parameter lists in one class."
+    }
+   ]
   },
   {
-   "title": "From Design to Code: Implementation, Testing and Reuse",
-   "notes": "Translating an OO design into code involves choosing a language (Java, C++, C# and Python are common), defining classes with appropriate access modifiers, and implementing associations and inheritance faithfully.\n\nPractical concerns:\n- **Constructors and destructors** manage object creation and cleanup; garbage-collected languages handle memory automatically.\n- **Exceptions** signal and handle errors without scattering return-code checks.\n- **Unit testing** verifies each class in isolation; test-driven development writes tests before code.\n- **Design patterns** such as Factory, Singleton and Observer are reusable solutions to recurring design problems.\n- **Refactoring** improves structure without changing behaviour.\n\nOO principles also support **reuse** through libraries and frameworks, and **maintainability** because changes tend to be localised within classes.\n\n**Example:** a Singleton pattern ensures a single configuration object supplies settings to every part of a payroll application, avoiding inconsistent copies of the same data."
+   "title": "Object-oriented analysis and design with UML",
+   "explanation": "Before coding comes **object-oriented analysis and design (OOAD)**: understanding the problem domain as objects, then specifying how they collaborate. Analysis identifies the **entities** (things the system must remember, such as Student, Course, Payment) and their relationships; design decides classes, attributes, methods and interactions.\n\nA standard notation is the **Unified Modeling Language (UML)**. The most used diagrams at this level are the **class diagram** and the **use case diagram**, with sequence diagrams for interactions. A class diagram shows each class as a box with three compartments: name, attributes, operations. Lines between boxes show relationships: association (they know each other), aggregation (a weak whole-part), composition (a strong whole-part), inheritance (a hollow triangle pointing to the parent) and dependency. **Multiplicity** markers such as 1, 0..1 and * state how many objects participate, for example one Student has many Enrollments.\n\nGood design follows principles often summarised as **SOLID**: single responsibility, open-closed, Liskov substitution, interface segregation and dependency inversion. The practical test is cohesion and coupling: each class should have one clear job (high cohesion) and depend on as few other classes as possible (low coupling).\n\nA typical method: Step 1: list nouns in the requirements as candidate classes and verbs as candidate methods. Step 2: remove duplicates and irrelevant nouns. Step 3: assign attributes and multiplicities. Step 4: draw the class diagram. Step 5: walk through a use case with a sequence diagram to check the design.\n\nExample: for a Nigerian school fees system, classes might be Student, FeeInvoice, Payment and Receipt, with one Student having many FeeInvoices and each Payment producing one Receipt.",
+   "workedExample": "Model a hospital appointment system. Step 1: nouns from the brief: Patient, Doctor, Appointment, Clinic. Step 2: attributes: Patient(name, phone), Doctor(name, speciality), Appointment(date, time, status). Step 3: relationships and multiplicities: a Patient has many Appointments (1 to *); a Doctor has many Appointments (1 to *); each Appointment links exactly one Patient and one Doctor. Step 4: methods: Appointment.cancel(), Appointment.reschedule(newDate), Doctor.availableSlots(date). Step 5: check a use case, \"patient books appointment\": Patient object calls Clinic.book(doctor, date), which creates an Appointment and returns it. Answer: the class diagram now shows four boxes, two association lines with multiplicities, and the operations needed by the use case, which is a complete, checkable design.",
+   "keyTerms": [
+    {
+     "term": "UML",
+     "definition": "The Unified Modeling Language, a standard notation for drawing software designs such as class and use case diagrams."
+    },
+    {
+     "term": "Class diagram",
+     "definition": "A UML diagram showing classes, their attributes and operations, and the relationships among them."
+    },
+    {
+     "term": "Multiplicity",
+     "definition": "A marker on a UML association stating how many objects may participate at each end."
+    },
+    {
+     "term": "Cohesion",
+     "definition": "The degree to which the responsibilities inside a single class belong together."
+    },
+    {
+     "term": "Coupling",
+     "definition": "The degree to which classes depend on one another; good design keeps it low."
+    }
+   ]
+  },
+  {
+   "title": "Design patterns, testing and quality in OOP",
+   "explanation": "A **design pattern** is a named, reusable solution to a recurring design problem. Patterns give designers a shared vocabulary. The classic catalogue groups them into creational, structural and behavioural families. You should know a few well rather than many vaguely: **Singleton** (exactly one instance, useful for a configuration registry), **Factory** (create objects without naming concrete classes at the call site), **Observer** (objects are notified when another changes, as in a price-alert service), **Strategy** (swap interchangeable algorithms behind one interface) and **Adapter** (make an incompatible interface usable).\n\nPatterns are not code to copy blindly; they are trade-offs. Singleton can hide global state and complicate testing, and Observer can cause memory leaks if listeners are never removed. A postgraduate answer should state the problem, the pattern, why it fits, and the cost.\n\nObject-oriented systems must be **tested** at several levels. **Unit testing** checks one class or method in isolation, often with test doubles (mocks and stubs) standing in for collaborators. **Integration testing** checks that objects collaborate correctly, and **system and acceptance testing** check end-to-end behaviour. **Refactoring** improves structure without changing behaviour, and a safety net of automated tests is what makes refactoring safe. Test-driven development writes a failing test first, then the code to pass it.\n\nQuality also depends on readable naming, small methods, clear interfaces and consistent exception handling. In Python, tools such as unittest or pytest run tests automatically, and a test for BankAccount.withdraw should assert both the successful case and the insufficient-funds case.\n\nExample: a Nigerian electricity-meter alert service uses Observer: meters publish readings, and registered SMS notifiers react when a threshold is crossed.",
+   "workedExample": "Problem: an exam-results portal must send SMS alerts when a student's result is published, and more channels may be added later. Step 1: choose the Observer pattern. Step 2: define a Subject class ResultBoard with methods attach(observer), detach(observer) and notify() that loops over observers calling update(result). Step 3: define observers SmsNotifier and EmailNotifier, each with update(result) that sends through its channel. Step 4: when a result is published, ResultBoard.notify() calls update on every attached observer. Step 5: to add a WhatsApp notifier, write a new class with update() and attach it; ResultBoard is unchanged. Answer: Observer decouples the publisher from the notifiers, so new channels extend the system without modifying it.",
+   "keyTerms": [
+    {
+     "term": "Design pattern",
+     "definition": "A named, reusable solution to a recurring software design problem."
+    },
+    {
+     "term": "Singleton",
+     "definition": "A creational pattern that ensures a class has exactly one instance and provides global access to it."
+    },
+    {
+     "term": "Observer",
+     "definition": "A behavioural pattern in which dependents are notified automatically when a subject changes."
+    },
+    {
+     "term": "Unit test",
+     "definition": "An automated test that checks one class or method in isolation."
+    },
+    {
+     "term": "Refactoring",
+     "definition": "Restructuring code to improve its design without changing its observable behaviour."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which feature of object orientation keeps an object's data private and reachable only through its methods?",
+   "q": "In object-oriented terminology, a function defined inside a class that operates on an object's data is called a:",
    "options": [
-    "Overloading",
-    "Polymorphism",
-    "Encapsulation",
-    "Inheritance"
-   ],
-   "answer": 2,
-   "why": "Encapsulation bundles state with behaviour and restricts direct access, exposing controlled operations instead."
-  },
-  {
-   "q": "A class SavingsAccount extends BankAccount and provides its own version of the method addInterest(). This is an example of:",
-   "options": [
-    "Abstraction",
-    "Composition",
-    "Method overloading",
-    "Method overriding"
+    "constructor parameter",
+    "module",
+    "data attribute",
+    "method"
    ],
    "answer": 3,
-   "why": "Overriding replaces an inherited method with a subclass-specific implementation chosen at run time."
+   "why": "Methods are the procedures that belong to an object, while data attributes are the variables stored in it."
   },
   {
-   "q": "In a UML class diagram, a multiplicity of 1 to * between Member and Loan most likely means:",
+   "q": "What is the main advantage of bundling data with its methods in an object?",
    "options": [
-    "Members and loans are unrelated classes",
-    "Each member has exactly one loan",
-    "A loan may have many members",
-    "Each loan belongs to exactly one member, and a member may have many loans"
+    "It allows the program to avoid using variables",
+    "It removes the need for any testing",
+    "Programs always run faster",
+    "Changes to internal data storage stay local to the class"
    ],
    "answer": 3,
-   "why": "The notation expresses a one-to-many association from member to loan, matching real borrowing behaviour."
+   "why": "Encapsulation means callers use methods, so changing how data is stored does not force edits throughout the program."
   },
   {
-   "q": "Why is composition often preferred to deep inheritance hierarchies?",
+   "q": "A Python attribute written as self.__balance is intended to be:",
    "options": [
-    "It reduces fragile coupling by building objects from other objects rather than inheriting behaviour",
-    "It avoids the need for classes",
-    "It makes all methods public",
-    "It removes the need for testing"
-   ],
-   "answer": 0,
-   "why": "Composition assembles behaviour through contained objects, avoiding the tight coupling that deep inheritance creates."
-  },
-  {
-   "q": "A checkout routine calls process() on a Payment reference and the correct subclass behaviour runs. This demonstrates:",
-   "options": [
-    "Information hiding",
-    "Dynamic binding through polymorphism",
-    "Static binding at compile time",
-    "Aggregation"
+    "visible only to the main program",
+    "private to the object and accessed through methods",
+    "automatically deleted after each method call",
+    "shared by all objects of the class"
    ],
    "answer": 1,
-   "why": "The method actually executed depends on the object's run-time type, which is dynamic binding."
+   "why": "The double underscore marks the attribute as private, so access should go through the class's own methods."
   },
   {
-   "q": "Which practice best supports maintainability in an object-oriented system?",
+   "q": "A class SavingsAccount inherits from BankAccount and defines its own version of withdraw(). This is an example of:",
    "options": [
-    "Avoiding unit tests to save time",
-    "Making all attributes public for easy access",
-    "Putting all logic in one large class",
-    "Designing classes with high cohesion and low coupling"
+    "method overriding",
+    "overloading",
+    "aggregation",
+    "composition"
    ],
-   "answer": 3,
-   "why": "Cohesive classes with few dependencies are easier to understand, test and change safely."
+   "answer": 0,
+   "why": "Redefining an inherited method in a subclass with the same signature is overriding; overloading uses different parameter lists in one class."
+  },
+  {
+   "q": "Which relationship is best modelled with composition rather than inheritance?",
+   "options": [
+    "An Engine is part of a Car",
+    "A Student is a Person",
+    "A Car is a Vehicle",
+    "A Lecturer is an Employee"
+   ],
+   "answer": 0,
+   "why": "Composition expresses a has-a or part-of relationship, while the other options are genuine is-a relationships suited to inheritance."
+  },
+  {
+   "q": "A checkout routine calls pay(total) on objects of several payment classes without knowing their exact types. This relies on:",
+   "options": [
+    "static typing only",
+    "polymorphism through a shared interface",
+    "encapsulation of private attributes",
+    "multiple inheritance"
+   ],
+   "answer": 1,
+   "why": "One call behaving differently according to the receiving object is polymorphism, usually supported by a common interface or superclass."
+  },
+  {
+   "q": "In a UML class diagram, the marker 1..* at the end of an association means:",
+   "options": [
+    "exactly one object participates",
+    "the association is an inheritance link",
+    "one or more objects participate",
+    "zero or one object participates"
+   ],
+   "answer": 2,
+   "why": "The notation 1..* states a minimum of one and no maximum, meaning one or more objects."
+  },
+  {
+   "q": "Which design pattern ensures a configuration registry has exactly one instance?",
+   "options": [
+    "Strategy",
+    "Observer",
+    "Singleton",
+    "Adapter"
+   ],
+   "answer": 2,
+   "why": "Singleton restricts a class to a single instance and provides a way to reach it."
+  },
+  {
+   "q": "Why are automated unit tests important before refactoring a class?",
+   "options": [
+    "They remove the need for integration testing",
+    "They confirm behaviour is preserved while structure changes",
+    "They prove the class has no private attributes",
+    "They make the class inherit from a base class"
+   ],
+   "answer": 1,
+   "why": "Refactoring must not change observable behaviour, and a test suite detects any accidental change."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between procedural and object-oriented programming, using one example of a problem that becomes hard to maintain in the procedural style.",
+   "modelAnswer": "In procedural programming, code is organised as separate functions and data is passed between them, so data and code are kept apart. In object-oriented programming, objects bundle data attributes with the methods that operate on them. If a program stores a product's details in variables and later switches to a list or dictionary, every function that accepted those variables must be edited, which is slow and error-prone in a large system. In an object-oriented version the storage change stays inside the class, and callers using its methods are unaffected.",
+   "why": "A marker looks for the separation of data and code in procedural style, the bundling of data and methods in objects, and a concrete maintenance scenario showing why the change is localised."
+  },
+  {
+   "q": "State the principle of encapsulation and explain how private attributes and methods enforce it.",
+   "modelAnswer": "Encapsulation hides an object's internal state and exposes only a controlled interface of methods. Attributes marked private, such as self.__balance in Python, are not meant to be accessed from outside the class, so all changes pass through methods. Those methods can check rules, for example refusing a withdrawal larger than the balance, which keeps the object in a valid state. Callers depend on the interface rather than on how the data is stored.",
+   "why": "The answer must define encapsulation, link private members to controlled access, and give a reason such as protecting invariants or allowing internal storage to change safely."
+  },
+  {
+   "q": "Describe how inheritance and polymorphism work together, and give one risk of using inheritance.",
+   "modelAnswer": "Inheritance lets a subclass acquire the attributes and methods of a superclass and add or override behaviour, expressing an is-a relationship. Polymorphism then allows a program to call the same method on objects of different subclasses, with each object responding according to its own implementation, so calling code depends only on the shared superclass or interface. A risk is that deep hierarchies become rigid, since a change high in the tree affects all subclasses; where the relationship is really has-a, composition is safer.",
+   "why": "A marker expects the is-a basis of inheritance, the shared call site responding differently under polymorphism, and a specific, justified risk such as rigidity or misuse for code reuse."
+  }
+ ],
+ "examTips": [
+  "Learn the precise vocabulary: object, class, instance, attribute, method, encapsulation, inheritance, overriding, overloading, polymorphism and abstraction. Many marks are lost through loose use of these words.",
+  "When asked to compare procedural and object-oriented approaches, always give a concrete maintenance scenario showing how a change ripples through procedural code but stays inside a class in OOP.",
+  "For design questions, draw the class diagram first: boxes with name, attributes and operations, then association lines with multiplicities. Walk one use case through the diagram to check it before writing prose.",
+  "Name design patterns together with the problem they solve and one cost, for example Singleton hiding global state. A pattern name alone earns little credit.",
+  "In code questions, remember self in Python methods, the __init__ constructor, and double-underscore private attributes; show a short class with a checked method rather than a long uncommented listing."
+ ],
+ "readings": [
+  {
+   "title": "Non-Programmer's Tutorial for Python 3: Intro to Object Oriented Programming in Python 3",
+   "url": "https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3/Intro_to_Object_Oriented_Programming_in_Python_3",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Procedural vs. Object Oriented Programming (OOP)",
+   "url": "https://www.youtube.com/watch?v=aI3cmQ6UOzg",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Non-Programmer's Tutorial for Python 3 (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

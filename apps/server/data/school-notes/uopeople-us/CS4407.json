@@ -2,88 +2,301 @@
  "code": "CS4407",
  "school": "uopeople-us",
  "title": "Data Mining and Machine Learning",
- "summary": "CS4407 introduces the core ideas of machine learning, knowledge discovery, and data mining: how useful patterns are extracted from large datasets and how predictive models are built and evaluated. It matters because modern systems in banking, health, agriculture, and commerce depend on turning raw data into reliable, actionable insight.",
- "keyTopics": [
+ "summary": "This course introduces the core ideas of machine learning, knowledge discovery, and data mining: how algorithms learn patterns from data, how those patterns are turned into useful knowledge, and how to judge whether a learning method actually performs well. It matters because African universities, businesses, and public agencies now sit on large datasets — mobile money records, crop yields, clinic logs — and need people who can extract trustworthy insight rather than guesswork.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Machine Learning Concepts",
-   "notes": "**Machine learning (ML)** is the study of algorithms that improve their performance on a task through experience (data) rather than through explicit hand-coded rules. The central idea is **generalisation**: a model should perform well on new, unseen examples, not just the training data.\n\nMain learning paradigms:\n- **Supervised learning**: the data includes labelled examples (input plus correct output). The model learns a mapping from inputs to outputs. If the output is a category, it is **classification** (e.g., spam vs. not spam); if a number, it is **regression** (e.g., predicting crop yield).\n- **Unsupervised learning**: no labels; the algorithm finds structure such as clusters or low-dimensional representations.\n- **Reinforcement learning**: an agent learns by interacting with an environment and receiving rewards.\n\nKey vocabulary: **features** (input variables), **labels/targets** (outputs), **training set** vs. **test set**, **model parameters** (learned from data) vs. **hyperparameters** (set before training). A model that fits training data too closely, including its noise, is **overfitting**; one too simple to capture the pattern is **underfitting**.\n\nExample: a Nigerian mobile-money provider can train a supervised classifier on past transactions (amount, time, location, device) labelled as fraudulent or genuine, then use it to flag suspicious new transactions."
+   "explanation": "**Machine learning** is the study of algorithms that improve their performance on a task through experience, rather than being explicitly programmed for every case. The task is defined by what the system must output (a label, a number, a grouping), the **experience** is the training data, and **performance** is measured by a metric on data the system has not seen. The central distinction is between **supervised learning**, where each training example carries a known target, and **unsupervised learning**, where no target is given and the algorithm must find structure. **Reinforcement learning** sits apart: an agent acts, receives rewards, and learns a policy.\n\nIn supervised learning the two main problem types are **classification** (predicting a discrete class, such as whether a loan applicant will default) and **regression** (predicting a continuous value, such as the expected size of a harvest). The workflow is consistent: Step 1: collect and clean data. Step 2: choose features that describe each example. Step 3: split data into training and test sets. Step 4: fit a model on the training set. Step 5: evaluate on the test set and iterate. The **features** (also called attributes or predictors) are the measurable inputs; the **label** is the target.\n\nThe deepest idea is the **generalisation** trade-off. A model that memorises its training data — for example, a very deep decision tree that splits until every training example is isolated — achieves perfect training accuracy but fails on new data. This is **overfitting**. The opposite, **underfitting**, happens when a model is too simple to capture the real pattern. The practical tools against overfitting are more data, simpler models, regularisation, and honest validation.\n\nA concrete African example: a Lagos microfinance lender wants to predict repayment. Features might include loan size, business type, years trading, and mobile-money transaction history; the label is repaid or defaulted. A model trained on past loans can flag high-risk applicants, but only if it is tested on applicants it has never seen — otherwise the lender mistakes memorisation for skill.",
+   "workedExample": "A clinic in Kano records 1,000 patient visits with features age, temperature, and cough duration, and a label of malaria or not. A model scores 95% accuracy on the training set but 62% on a held-out test set. Step 1: identify the gap — 95% versus 62% is a 33-point drop, a classic sign of overfitting. Step 2: check the cause — the model has many splits and the training set is small. Step 3: apply remedies — simplify the model, collect more visits, and use cross-validation instead of a single split. Step 4: re-evaluate. Answer: the model memorised the training visits; the test score is the honest estimate of future performance.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Learning from examples that each carry a known target value, so the model can predict that target for new examples."
+    },
+    {
+     "term": "Features",
+     "definition": "The measurable input variables that describe each example and are used by the model to make predictions."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model captures noise in the training data and therefore performs much worse on unseen data."
+    },
+    {
+     "term": "Generalisation",
+     "definition": "A model's ability to perform well on new, unseen examples rather than only on its training data."
+    },
+    {
+     "term": "Classification",
+     "definition": "A supervised task where the target is a discrete class label rather than a continuous number."
+    }
+   ]
   },
   {
-   "title": "Knowledge Discovery and the KDD Process",
-   "notes": "**Knowledge discovery in databases (KDD)** is the overall process of turning raw data into useful knowledge. Data mining is one step inside it, not the whole process. The standard stages are:\n\n1. **Data selection**: choose the relevant data sources.\n2. **Data cleaning and preprocessing**: handle missing values, duplicates, noise, and inconsistent formats.\n3. **Data transformation**: normalise or scale features, encode categories, and construct new features.\n4. **Data mining**: apply algorithms to find patterns or build models.\n5. **Pattern evaluation**: judge whether discovered patterns are interesting, valid, and useful, not just statistically present.\n6. **Knowledge presentation**: visualise and communicate results so people can act on them.\n\nA crucial lesson is that preprocessing often consumes most of the effort, and poor-quality data produces poor models (**garbage in, garbage out**). Discovered patterns must also be checked for **novelty** and **actionability**.\n\nExample: a state health ministry wanting to predict malaria outbreaks must first merge clinic records, rainfall data, and population figures, clean inconsistent facility names, then mine the combined dataset, and finally present findings to health planners."
+   "title": "The Knowledge Discovery Process",
+   "explanation": "**Knowledge discovery in databases (KDD)** is the full, end-to-end process of turning raw data into actionable knowledge. Data mining is only one step inside it, not the whole thing. The standard sequence is: Step 1: understand the domain and the goal. Step 2: select the relevant data. Step 3: clean and preprocess it. Step 4: transform it into suitable features. Step 5: apply a data mining algorithm. Step 6: interpret and evaluate the patterns found. Step 7: act on the knowledge, and feed lessons back.\n\n**Data preprocessing** usually consumes the largest share of effort and determines whether the mining step succeeds. It includes handling **missing values** (drop the record, fill with a mean or a model-based estimate), removing **noise** (erroneous or outlier values), resolving inconsistencies (the same customer entered as 'Lagos' and 'lagos'), and **normalisation** so that a feature measured in naira does not dominate one measured in years. **Feature selection** and **feature construction** reduce dimensionality and create more informative inputs.\n\nThe output of mining is a set of **patterns**: associations, classifications, clusters, or trends. A pattern becomes **knowledge** only when it is novel, valid on new data, potentially useful, and understandable to a human decision-maker. This is why interpretation is a formal step, not an afterthought — a rule that is statistically strong but trivial ('customers who buy rice also buy rice') adds nothing.\n\nExample: a cooperative in Oyo State wants to reduce post-harvest losses. Selection pulls three seasons of warehouse intake records. Preprocessing fixes inconsistent crop names and missing weights. Mining finds that losses spike for deliveries arriving after 4 p.m. Interpretation links this to staffing at the weighing bay, and the cooperative changes its schedule. The knowledge is the schedule change, not the rule itself.",
+   "workedExample": "A retailer's raw table has 10,000 rows. 1,200 rows are missing the customer's age, 300 rows list quantity as a negative number, and city names appear in four spellings. Step 1: drop or impute the missing ages — impute with the median if age is important, drop the column if not. Step 2: treat negative quantities as data-entry errors and correct or remove them. Step 3: standardise city spellings to one canonical list. Step 4: normalise income and quantity to a common scale. Step 5: only now run the mining algorithm. Answer: roughly 15% of the effort was mining; 85% was preparing data that the algorithm could trust.",
+   "keyTerms": [
+    {
+     "term": "KDD",
+     "definition": "The complete process from raw data through selection, cleaning, mining, and interpretation to actionable knowledge."
+    },
+    {
+     "term": "Data preprocessing",
+     "definition": "Cleaning, transforming, and normalising raw data so that mining algorithms can use it reliably."
+    },
+    {
+     "term": "Missing value imputation",
+     "definition": "Replacing an absent data value with an estimated one, such as the mean or median, instead of discarding the record."
+    },
+    {
+     "term": "Feature selection",
+     "definition": "Choosing the subset of input variables that carries the most useful information for the mining task."
+    },
+    {
+     "term": "Pattern evaluation",
+     "definition": "Judging whether a discovered pattern is valid, novel, useful, and understandable enough to count as knowledge."
+    }
+   ]
   },
   {
-   "title": "Data Mining Approaches",
-   "notes": "**Data mining** is the application of algorithms to large datasets to discover patterns. Major approaches include:\n\n- **Classification**: supervised prediction of a categorical label. Common algorithms: **decision trees** (split data by feature tests), **k-nearest neighbours** (vote among similar examples), **naive Bayes** (probabilistic, assumes feature independence given the class), and **logistic regression**.\n- **Regression**: supervised prediction of a numeric value, e.g., linear regression.\n- **Clustering**: unsupervised grouping of similar records. **k-means** assigns points to the nearest of k centroids and iteratively updates them; **hierarchical clustering** builds a tree of nested groups.\n- **Association rule mining**: finds co-occurrence patterns such as \"if A then B\". Rules are judged by **support** (how often the itemset appears) and **confidence** (how often B follows A). The **Apriori** principle states that a frequent itemset's subsets must also be frequent, which prunes the search.\n- **Anomaly detection**: finding rare, unusual records such as fraud or equipment faults.\n\nExample: a supermarket chain in Lagos can mine basket data and find that customers buying bread often also buy butter, then use that rule for shelf placement and promotions."
+   "title": "Data Mining Approaches: Association and Clustering",
+   "explanation": "**Association rule mining** finds items that co-occur frequently. The classic setting is market-basket analysis: each transaction is a set of items, and a rule X → Y says that transactions containing X tend also to contain Y. Two measures govern it. **Support** is the fraction of all transactions containing both X and Y; it filters out rare coincidences. **Confidence** is the fraction of transactions containing X that also contain Y; it measures how reliable the rule is. A third measure, **lift**, compares confidence with the baseline frequency of Y, so lift above 1 means the items are genuinely associated rather than merely common.\n\nThe **Apriori** algorithm exploits a simple principle: if an itemset is frequent, all its subsets are frequent; if a subset is infrequent, every superset is infrequent too. It therefore builds candidate itemsets level by level, discarding any whose subsets failed the support threshold. This pruning makes the search tractable, though it can still be expensive on dense data.\n\n**Clustering** is unsupervised grouping: partition examples so that members of a group are more similar to each other than to members of other groups. **k-means** is the standard algorithm. Step 1: choose k, the number of clusters. Step 2: place k initial centroids. Step 3: assign each point to its nearest centroid. Step 4: recompute each centroid as the mean of its assigned points. Step 5: repeat assignment and recomputation until the assignments stop changing. k-means minimises the within-cluster sum of squared distances, so it favours compact, roughly spherical clusters and is sensitive to the initial placement and to the choice of k.\n\nExample: a market trader in Onitsha records which goods each customer buys together. Association rules reveal that buyers of baby formula very often buy sachet water; support and confidence quantify how strong that is. Separately, clustering the trader's customers by purchase volume and frequency yields groups such as bulk buyers and daily top-up buyers, each deserving a different pricing strategy.",
+   "workedExample": "Five transactions: {bread, milk}, {bread, milk, sugar}, {bread, sugar}, {milk, sugar}, {bread, milk}. For the rule bread → milk: bread appears in 4 transactions, and bread with milk appears in 3. Support = 3/5 = 0.6. Confidence = 3/4 = 0.75. Milk alone appears in 4 transactions, so its baseline is 0.8; lift = 0.75/0.8 = 0.94, slightly below 1, meaning bread buyers are not more likely than average to buy milk. Answer: support 0.6, confidence 0.75, lift 0.94 — the rule is frequent but not a genuine positive association.",
+   "keyTerms": [
+    {
+     "term": "Support",
+     "definition": "The proportion of all transactions that contain both the antecedent and the consequent of a rule."
+    },
+    {
+     "term": "Confidence",
+     "definition": "The proportion of transactions containing the antecedent that also contain the consequent."
+    },
+    {
+     "term": "Lift",
+     "definition": "Confidence divided by the baseline frequency of the consequent; values above 1 indicate a real positive association."
+    },
+    {
+     "term": "Apriori principle",
+     "definition": "If an itemset is frequent then all its subsets are frequent, which allows infrequent supersets to be pruned early."
+    },
+    {
+     "term": "k-means",
+     "definition": "An unsupervised algorithm that iteratively assigns points to the nearest centroid and recomputes centroids until stable."
+    }
+   ]
+  },
+  {
+   "title": "Data Mining Approaches: Classification and Regression",
+   "explanation": "**Classification** predicts a discrete label; **regression** predicts a continuous value. Both are supervised and both follow the same pattern: learn a mapping from features to target on training data, then apply it to new examples. The choice of algorithm matters less than the quality of features and the honesty of evaluation.\n\n**Decision trees** split the data recursively on the feature that best separates the classes, using a purity measure such as **information gain** (reduction in entropy) or the Gini index. They are interpretable — you can read the path from root to leaf as a rule — but prone to overfitting unless pruned or depth-limited. **Naive Bayes** applies Bayes' theorem and assumes features are conditionally independent given the class; the assumption is rarely true but the classifier is fast and often surprisingly effective, especially for text. **k-nearest neighbours** classifies a new point by the majority label among its k closest training points; it needs a distance metric and a sensible k, and it stores the whole training set. **Logistic regression** models the probability of class membership with a sigmoid function and is a strong, transparent baseline for binary problems. **Linear regression** fits a line or hyperplane minimising squared error for continuous targets.\n\nThe **bias-variance trade-off** explains model behaviour. High-bias models (too simple) underfit; high-variance models (too flexible) overfit. Ensemble methods such as **random forests** and **boosting** reduce variance or bias by combining many weak models, and they are often the practical default.\n\nExample: a university in Accra wants to flag students at risk of failing. Features include attendance rate, assignment submission rate, and prior GPA. A decision tree might produce a readable rule: if attendance is below 60% and submissions are below half, the student is high risk. That rule can be acted on by an advisor, which a black-box model's probability score alone cannot easily support.",
+   "workedExample": "A small dataset of eight students has features attendance (high/low) and submissions (high/low) and a label pass/fail. Splitting on attendance: high attendance gives 4 pass and 0 fail; low attendance gives 1 pass and 3 fail. Before the split the set has 4 pass and 4 fail, entropy = 1.0 bit. After the split, the high branch has entropy 0 and the low branch has entropy about 0.811; weighted entropy = (4/8)(0) + (4/8)(0.811) = 0.406. Information gain = 1.0 − 0.406 = 0.594 bits. Answer: attendance is a strong split, and the tree would choose it first among competing features.",
+   "keyTerms": [
+    {
+     "term": "Decision tree",
+     "definition": "A model that recursively splits data on features to separate classes, readable as a set of if-then rules."
+    },
+    {
+     "term": "Information gain",
+     "definition": "The reduction in entropy achieved by splitting a dataset on a particular feature."
+    },
+    {
+     "term": "Naive Bayes",
+     "definition": "A probabilistic classifier applying Bayes' theorem while assuming features are independent given the class."
+    },
+    {
+     "term": "Bias-variance trade-off",
+     "definition": "The tension between models too simple to capture the pattern and models so flexible they fit noise."
+    },
+    {
+     "term": "Ensemble",
+     "definition": "A model that combines predictions from many base models, such as a random forest, to improve accuracy and stability."
+    }
+   ]
   },
   {
    "title": "Evaluating Learning Algorithm Performance",
-   "notes": "Evaluation tells us whether a model will generalise. The standard method is to hold out data: train on a **training set** and measure on a separate **test set**, or use **k-fold cross-validation**, where data is split into k parts and each part serves once as validation while the rest train.\n\nFor classification, the **confusion matrix** counts true positives (TP), true negatives (TN), false positives (FP), and false negatives (FN). From it:\n- Accuracy = (TP + TN) / (TP + TN + FP + FN)\n- Precision = TP / (TP + FP)\n- Recall (sensitivity) = TP / (TP + FN)\n- F1 = 2 x (precision x recall) / (precision + recall)\n\nAccuracy alone is misleading on **imbalanced data**: if only 1% of transactions are fraudulent, a model predicting \"never fraud\" is 99% accurate yet useless. Precision and recall expose that. For regression, common measures are **mean absolute error** and **root mean squared error**.\n\n**Overfitting** shows as high training performance but poor test performance; remedies include more data, simpler models, and regularisation. **Underfitting** shows as poor performance on both.\n\nExample: a fraud detector with high recall but low precision floods analysts with false alarms, so the choice of metric must match the real cost of errors."
+   "explanation": "A model's training score tells you almost nothing about its real usefulness. **Performance analysis** estimates how the model will behave on unseen data and compares candidate algorithms fairly. The foundation is the **confusion matrix** for binary classification, which counts **true positives**, **false positives**, **true negatives**, and **false negatives**. From it come **accuracy** (correct predictions over all predictions), **precision** (of those predicted positive, how many truly are), **recall** or sensitivity (of the truly positive, how many were found), and **F1** (the harmonic mean of precision and recall).\n\nAccuracy alone is misleading when classes are imbalanced. If only 2% of loan applicants default, a model that predicts 'no default' for everyone is 98% accurate and completely useless. Precision and recall expose this. Which one matters more depends on the cost of errors: for a disease screening test, missing a case (low recall) is usually worse than a false alarm; for spam filtering, false positives that delete real mail are costly.\n\n**Validation** protects against optimistic estimates. A single train-test split is noisy; **k-fold cross-validation** partitions the data into k folds, trains k times holding out a different fold each time, and averages the results. **Stratified** folds preserve class proportions. For time-ordered data, such as monthly sales, you must validate on later periods, not random folds, or you leak future information into training.\n\nFor regression, use **mean absolute error**, **root mean squared error**, and **R-squared**. RMSE penalises large errors more heavily. Beyond accuracy, consider **ROC curves and AUC**, which show performance across all thresholds, and **learning curves**, which plot training and validation error against training-set size to diagnose overfitting or underfitting.\n\nExample: a mobile-money fraud detector flags 100 transactions. Of these, 30 are truly fraudulent; the system missed 20 actual frauds. Precision is 0.30 and recall is 0.60 — a very different picture from whatever overall accuracy the system reports.",
+   "workedExample": "A classifier is tested on 200 transactions. Confusion matrix: true positives 30, false positives 70, false negatives 20, true negatives 80. Step 1: accuracy = (30 + 80)/200 = 0.55. Step 2: precision = 30/(30 + 70) = 0.30. Step 3: recall = 30/(30 + 20) = 0.60. Step 4: F1 = 2 × (0.30 × 0.60)/(0.30 + 0.60) = 0.36/0.90 = 0.40. Answer: accuracy 55%, precision 30%, recall 60%, F1 0.40. The low precision means most alerts are false alarms, which would exhaust a fraud team; the model needs threshold tuning or better features.",
+   "keyTerms": [
+    {
+     "term": "Confusion matrix",
+     "definition": "A table of true positives, false positives, true negatives, and false negatives summarising classifier outcomes."
+    },
+    {
+     "term": "Precision",
+     "definition": "The fraction of examples predicted positive that are actually positive."
+    },
+    {
+     "term": "Recall",
+     "definition": "The fraction of actual positive examples that the model correctly identifies."
+    },
+    {
+     "term": "Cross-validation",
+     "definition": "Repeatedly splitting data into training and held-out folds and averaging performance to get a more reliable estimate."
+    },
+    {
+     "term": "Class imbalance",
+     "definition": "When one class vastly outnumbers another, making plain accuracy a misleading performance measure."
+    }
+   ]
   },
   {
-   "title": "Model Selection, Bias, and Practical Pitfalls",
-   "notes": "Choosing among algorithms and settings is **model selection**. A **validation set** (or cross-validation) is used to tune **hyperparameters**, while the test set is touched only once for a final unbiased estimate. Comparing models on the same data with the same splits keeps comparisons fair.\n\nTwo error sources explain why models fail:\n- **Bias**: error from overly simple assumptions; the model misses real structure (underfitting).\n- **Variance**: error from sensitivity to the particular training sample; the model captures noise (overfitting).\n\nThe **bias-variance trade-off** says reducing one often raises the other; the goal is a balance that minimises total error.\n\nOther practical pitfalls:\n- **Data leakage**: information from the test set or the future sneaks into training, producing optimistic results that collapse in deployment.\n- **Class imbalance**: rare classes need resampling or class-weighted metrics.\n- **Distribution shift**: the real world changes, so models need monitoring and retraining.\n- **Interpretability**: in regulated settings, stakeholders may need to understand why a decision was made.\n\nExample: a microfinance lender building a credit-scoring model must avoid leakage from post-loan repayment data and must monitor the model as borrower behaviour and the economy change."
+   "title": "From Models to Responsible Practice",
+   "explanation": "Building a model is not the end of the work. A deployed model must be **interpretable** enough for its users to trust and act on it, **fair** across groups, and **maintained** as the world changes. These concerns are not optional extras; they decide whether data mining helps or harms.\n\n**Interpretability** ranges from fully transparent models (decision trees, linear regression) to opaque ones (deep neural networks, large ensembles). When a decision affects a person's life — a loan rejection, a scholarship shortlist — the ability to explain the reason is often a practical and ethical requirement. Techniques such as feature importance and partial dependence plots give partial insight into black-box models.\n\n**Fairness** asks whether a model performs equally well for different groups. A model trained mostly on urban data may perform poorly for rural users, and a model using a feature correlated with ethnicity or gender can encode discrimination even when that feature is never used directly. The remedy begins with disaggregated evaluation: compute precision and recall separately for each relevant group, not just overall.\n\n**Data drift** is the gradual change in the relationship between features and target. A model trained on pre-pandemic transaction patterns may fail afterwards. Monitoring live performance, retraining on fresh data, and keeping a human in the loop are standard defences. **Privacy** matters too: personal data should be minimised, anonymised where possible, and handled lawfully.\n\nExample: a Nigerian health insurer deploys a model to flag high-risk patients for follow-up. If the model was trained only on patients who could afford to visit clinics, it will under-flag poor patients. Disaggregating recall by income group reveals the gap, and reweighting the training data or collecting more representative records closes it. Responsible practice is therefore part of performance analysis, not a separate subject.",
+   "keyTerms": [
+    {
+     "term": "Interpretability",
+     "definition": "The degree to which a human can understand and explain why a model produced a particular prediction."
+    },
+    {
+     "term": "Fairness",
+     "definition": "The property that a model performs comparably well across relevant groups and does not encode unjust discrimination."
+    },
+    {
+     "term": "Data drift",
+     "definition": "A change over time in the data distribution or feature-target relationship that degrades a deployed model."
+    },
+    {
+     "term": "Disaggregated evaluation",
+     "definition": "Computing performance metrics separately for each subgroup rather than only for the whole dataset."
+    },
+    {
+     "term": "Human in the loop",
+     "definition": "A design where a person reviews or overrides model decisions before they take effect."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes supervised learning?",
+   "q": "A model achieves 99% accuracy on a dataset where 99% of cases belong to one class. What is the most likely explanation?",
    "options": [
-    "The algorithm stores data without building any model",
-    "The algorithm learns from labelled examples to map inputs to outputs",
-    "The algorithm groups unlabelled data into clusters",
-    "The algorithm learns only by receiving rewards from an environment"
+    "The test set was too large",
+    "The model simply predicts the majority class every time",
+    "The model has learned a genuine, strong pattern",
+    "The features are perfectly normalised"
    ],
    "answer": 1,
-   "why": "Supervised learning uses labelled examples so the model learns an input-to-output mapping; clustering is unsupervised and reward-based learning is reinforcement learning."
+   "why": "With such severe class imbalance, always predicting the majority class yields the same accuracy without learning anything, so accuracy alone is misleading."
   },
   {
-   "q": "In the KDD process, which stage comes immediately before data mining?",
+   "q": "In the KDD process, which step typically consumes the most effort and most strongly determines success?",
    "options": [
-    "Knowledge presentation",
-    "Data selection",
-    "Data transformation",
-    "Pattern evaluation"
+    "Choosing the programming language",
+    "Selecting the algorithm's name",
+    "Data preprocessing and cleaning",
+    "Printing the final report"
    ],
    "answer": 2,
-   "why": "The KDD stages run from selection through cleaning and transformation, then mining; transformation prepares the data before the mining algorithm is applied."
+   "why": "Cleaning, handling missing values, and transforming features usually take the largest share of effort and decide whether mining can find valid patterns."
   },
   {
-   "q": "A fraud dataset has 1% fraudulent transactions. A model that always predicts 'not fraud' achieves 99% accuracy. Why is this misleading?",
+   "q": "A rule has support 0.05, confidence 0.80, and lift 0.95. What does the lift value tell you?",
    "options": [
-    "Cross-validation always inflates accuracy",
-    "The confusion matrix cannot be computed for this data",
-    "Accuracy is only defined for regression problems",
-    "The data is imbalanced, so accuracy hides the failure to detect the rare class"
-   ],
-   "answer": 3,
-   "why": "With severe class imbalance, a trivial majority-class predictor scores high accuracy while having zero recall for the fraud class, so precision and recall are needed."
-  },
-  {
-   "q": "A model performs very well on training data but poorly on the test set. What does this indicate?",
-   "options": [
-    "Data leakage that made the test set too easy",
-    "Overfitting, where the model has captured noise in the training data",
-    "Underfitting caused by an overly simple model",
-    "That the test set is larger than the training set"
+    "The confidence calculation is wrong",
+    "The consequent is bought less often with the antecedent than on its own",
+    "The rule is extremely strong and should be deployed",
+    "The rule occurs in 95% of transactions"
    ],
    "answer": 1,
-   "why": "A large gap between high training performance and low test performance is the classic signature of overfitting, not underfitting."
+   "why": "Lift below 1 means the consequent is actually less likely given the antecedent than its baseline rate, so the apparent confidence is not a real association."
   },
   {
-   "q": "Why is k-fold cross-validation preferred over a single train/test split in many situations?",
+   "q": "Which statement best describes the Apriori principle?",
    "options": [
-    "It removes the need for any evaluation metric",
-    "It guarantees the model will not overfit",
-    "It eliminates the need to clean the data",
-    "It uses every data point for both training and validation across folds, giving a more stable estimate"
+    "Clusters must contain equal numbers of points",
+    "If an itemset is frequent, all its subsets are frequent",
+    "Every itemset with high confidence is frequent",
+    "A model must be pruned before training"
+   ],
+   "answer": 1,
+   "why": "Apriori prunes candidates by noting that any superset of an infrequent itemset must also be infrequent, so frequent itemsets have only frequent subsets."
+  },
+  {
+   "q": "A fraud detector has precision 0.30 and recall 0.60. What is the practical consequence of the precision value?",
+   "options": [
+    "The model cannot be evaluated",
+    "Most actual frauds are being missed",
+    "The model has perfect specificity",
+    "Most alerts raised are false alarms"
    ],
    "answer": 3,
-   "why": "By rotating which fold is held out, cross-validation averages performance over several splits, reducing the dependence of the estimate on one particular split."
+   "why": "Precision of 0.30 means only 30% of flagged cases are truly fraudulent, so 70% of alerts waste investigators' time."
+  },
+  {
+   "q": "Why is k-fold cross-validation preferred over a single train-test split?",
+   "options": [
+    "It averages over several held-out folds, giving a less noisy estimate",
+    "It removes the need for any test data",
+    "It guarantees zero overfitting",
+    "It makes the algorithm run faster"
+   ],
+   "answer": 0,
+   "why": "Averaging performance across multiple held-out folds reduces the variance of the estimate compared with one arbitrary split."
+  },
+  {
+   "q": "A decision tree splits until every training example is isolated and scores 100% on training data but 55% on test data. What is this called?",
+   "options": [
+    "Overfitting",
+    "Data drift",
+    "Underfitting",
+    "Class imbalance"
+   ],
+   "answer": 0,
+   "why": "The model has memorised the training data, including its noise, and therefore generalises poorly to unseen examples."
+  },
+  {
+   "q": "In k-means clustering, what happens in the assignment step?",
+   "options": [
+    "Each centroid is recomputed as a mean",
+    "Each point is assigned to its nearest centroid",
+    "The number of clusters is chosen",
+    "Outliers are deleted"
+   ],
+   "answer": 1,
+   "why": "The assignment step pairs every point with the closest centroid; recomputing centroids happens in the subsequent update step."
+  },
+  {
+   "q": "A model trained on urban transaction data is deployed nationally and performs poorly for rural users. Which practice best addresses this?",
+   "options": [
+    "Evaluating performance separately for each user group",
+    "Reporting only overall accuracy",
+    "Increasing the number of clusters",
+    "Removing all features"
+   ],
+   "answer": 0,
+   "why": "Disaggregated evaluation reveals where the model fails, which is the first step to collecting representative data or reweighting the training set."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between overfitting and underfitting, and describe two ways to reduce overfitting.",
+   "modelAnswer": "Overfitting occurs when a model captures noise in the training data and performs much worse on unseen data, while underfitting occurs when a model is too simple to capture the real pattern and performs poorly on both training and test data. Overfitting can be reduced by simplifying the model, such as limiting tree depth, by collecting more training data, and by using regularisation or cross-validation to select a model that generalises.",
+   "why": "The marker looks for a clear contrast between the two failure modes and for concrete, correct remedies rather than vague statements about 'better data'."
+  },
+  {
+   "q": "Why can accuracy be a misleading metric for imbalanced classification, and which metrics would you report instead?",
+   "modelAnswer": "When one class dominates, a model that always predicts the majority class achieves high accuracy while never identifying the minority class, which is often the class of interest, such as fraud or disease. Instead, report precision, recall, and F1, and consider ROC curves and AUC, all of which expose performance on the minority class.",
+   "why": "The marker wants the majority-class argument stated explicitly and a correct set of alternative metrics, ideally with a mention of why the minority class matters."
+  },
+  {
+   "q": "Outline the main steps of the knowledge discovery process and explain why preprocessing is critical.",
+   "modelAnswer": "The process runs from understanding the domain and goal, through data selection, cleaning and preprocessing, transformation and feature construction, data mining, and interpretation and evaluation, to acting on the knowledge. Preprocessing is critical because real data contains missing values, noise, and inconsistencies, and mining algorithms applied to dirty data produce patterns that are invalid or unusable.",
+   "why": "The marker looks for the ordered sequence of steps and a substantive reason for preprocessing, such as missing values and noise corrupting the discovered patterns."
+  }
+ ],
+ "examTips": [
+  "Memorise the formulas for precision, recall, F1, support, confidence, and lift, and practise computing them from a confusion matrix or a small transaction table — these calculations appear often and are easy marks.",
+  "When a question gives class-imbalanced data, do not accept accuracy as the answer; state why it misleads and switch to precision, recall, or F1.",
+  "Distinguish clearly between data mining and the full KDD process; examiners penalise answers that treat the two as identical.",
+  "For algorithm questions, describe the steps in order (for k-means: assign, recompute, repeat) and mention one limitation, such as sensitivity to initial centroids or to the choice of k.",
+  "In discussion questions on fairness or interpretability, tie the answer to a concrete decision context and to disaggregated evaluation rather than giving abstract ethical statements."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

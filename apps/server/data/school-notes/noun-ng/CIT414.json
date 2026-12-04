@@ -2,99 +2,302 @@
  "code": "CIT414",
  "school": "noun-ng",
  "title": "Computer System Performance and Evaluation",
- "summary": "This course teaches how to measure, model and predict the performance of computer systems, covering measurement, simulation and analytical techniques, plus how to characterise workloads and apply performance evaluation to selection, design and program optimisation. It matters because it lets engineers choose and build systems that meet real service needs rather than guessing, and it is a core skill for capacity planning, procurement and software tuning.",
- "keyTopics": [
+ "summary": "CIT414 teaches how to measure, model, and improve the performance of computer systems. It covers measurement, simulation, and analytical techniques, workload characterization, and how performance evaluation supports selection, design, and program-level decisions. The course matters because it gives you the evidence and methods to choose and build systems that meet real user demands, especially in resource-constrained settings.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Measurement Techniques",
-   "notes": "**Measurement** means collecting real performance data from a running system, usually with hardware or software tools. It is the most direct way to know how a system behaves, but it only describes the system as it is configured and loaded at the time of measurement.\n\nCommon approaches:\n- **Monitoring** records activity continuously (e.g., CPU utilisation, disk I/O counts, network throughput) using tools such as system counters or performance monitors.\n- **Benchmarking** runs a standard, repeatable workload and compares results, e.g., a disk benchmark reporting read throughput in MB/s.\n- **Profiling** attributes time or events to specific code regions to find hotspots.\n\nKey issues are **overhead** (the measuring tool itself consumes resources and can distort results), **intrusiveness**, and **representativeness** (the measured workload must resemble real use). Repeated runs are needed because results vary; report mean and variability, not a single number.\n\nExample: a Nigerian bank's IT team measures response time of its core banking application at branch peak hours using server logs before deciding whether to add capacity. If they measured only at 3 a.m. when load is low, the data would be unrepresentative."
+   "explanation": "**Measurement techniques** collect empirical data from a real system while it runs. They answer the question: what is actually happening? The main tools are **hardware monitors** (counters and timers built into the processor or board), **software monitors** (instrumented code, operating-system counters, profilers), and **benchmarks** (standardized programs run to compare systems). Measurement is direct and credible, but it can disturb the system being measured, and it only tells you about the configuration you tested.\n\nA good measurement study follows a procedure. Step 1: define the performance metric, such as throughput (jobs per second), response time (seconds per request), or utilization (percentage busy). Step 2: choose the measurement tool and its resolution. Step 3: control the workload so runs are comparable. Step 4: repeat runs and report variability, not a single number. Step 5: check for overhead introduced by the monitor itself.\n\n**Throughput** is the rate at which work is completed; **response time** is how long one job takes from arrival to completion; **utilization** is the fraction of time a resource is busy. These are related but not identical: a system can have high utilization and poor response time if a queue is building up.\n\nExample: a Nigerian university ICT centre wants to compare two servers for its student portal. Staff run the same login-and-results workload on each server for 30 minutes, recording average response time and requests per second. They repeat each run three times at the same time of day to reduce variation from network traffic. The server with lower average response time at equal throughput is preferred, but only if the measurement overhead and workload match real student behaviour.\n\nKey pitfalls: measuring an unrepresentative workload, ignoring warm-up effects, and reporting averages without spread. Always state the metric, the workload, the tool, and the number of repetitions.",
+   "workedExample": "A lab measures a web server. In a 60-second run it completes 1,800 requests and the CPU is busy for 42 seconds. Find throughput and CPU utilization. Step 1: throughput X = completed requests / time = 1,800 / 60 = 30 requests per second. Step 2: utilization U = busy time / total time = 42 / 60 = 0.70, or 70%. Step 3: interpret: the server handles 30 requests per second while the CPU is busy 70% of the time, leaving 30% headroom. Answer: throughput is 30 requests/s and CPU utilization is 70%.",
+   "keyTerms": [
+    {
+     "term": "Throughput",
+     "definition": "The rate at which a system completes work, usually jobs or requests per unit time."
+    },
+    {
+     "term": "Response time",
+     "definition": "The elapsed time from when a job arrives until it is completed."
+    },
+    {
+     "term": "Utilization",
+     "definition": "The fraction of time a resource such as the CPU is busy doing useful work."
+    },
+    {
+     "term": "Hardware monitor",
+     "definition": "A device or built-in counter that records events such as clock cycles or cache misses without changing the program."
+    },
+    {
+     "term": "Benchmark",
+     "definition": "A standardized program or workload used to compare the performance of systems under controlled conditions."
+    }
+   ]
   },
   {
-   "title": "Simulation and Analytical Techniques",
-   "notes": "When measuring the real system is impossible, too costly or not yet built, we use models.\n\n**Simulation** builds a software model of the system and executes it over time, generating events (arrivals, service completions) according to assumed distributions. It is flexible and can model complex behaviour, but it needs careful **validation** against real data and can be slow to run. Example: simulating a university's computer laboratory queue to decide how many helpdesk staff are needed at registration time.\n\n**Analytical techniques** use mathematical models, especially **queueing theory**, to compute performance measures directly. For a single server with arrival rate lambda and service rate mu, utilisation is rho = lambda / mu, and for an M/M/1 queue the mean number in system is L = rho / (1 - rho) and mean response time is W = 1 / (mu - lambda). These are fast and give insight, but rest on assumptions such as Poisson arrivals and exponential service times.\n\nThe three approaches are complementary: measure to get parameters, model analytically for quick estimates, simulate when assumptions fail, and validate models against measurements."
+   "title": "Workload Characterization",
+   "explanation": "**Workload characterization** describes the demands placed on a system so that measurements, simulations, and models reflect reality. Without it, performance numbers are meaningless because they describe the wrong job mix. The goal is to build a **workload model**: a compact description of the arrival pattern, service demands, and resource requirements of the real workload.\n\nThe main dimensions are: **arrival process** (how jobs arrive over time, often modelled as Poisson with rate lambda), **service demand** (how much CPU, disk, or network time each job class needs), **job mix** (the proportions of different request types), and **think time** (the pause between a user's requests). Workloads are often classified as **transaction-oriented** (short requests, many users) or **batch-oriented** (long jobs, few users).\n\nA practical procedure: Step 1: collect traces or logs from the real system. Step 2: summarize them into job classes with average demands and arrival rates. Step 3: test whether a simple model (for example, exponential inter-arrival times) fits the data. Step 4: validate the model by comparing its predictions with independent measurements. Step 5: use the model in simulation or analytical evaluation.\n\nExample: a Nigerian bank's core banking system logs show that 70% of requests are balance enquiries needing 0.05 s of CPU, 20% are transfers needing 0.20 s, and 10% are statement downloads needing 0.50 s. The average service demand is 0.7 x 0.05 + 0.2 x 0.20 + 0.1 x 0.50 = 0.035 + 0.04 + 0.05 = 0.125 s per request. If requests arrive at 40 per second, the CPU demand rate is 40 x 0.125 = 5.0, which exceeds one CPU, so at least five CPUs are needed before queueing is considered. This single calculation already guides capacity planning.\n\nCommon mistakes: using peak-hour data for average design, ignoring heavy-tailed jobs, and forgetting that user think time changes the effective arrival rate.",
+   "workedExample": "A portal has three request classes: 60% need 0.10 s CPU, 30% need 0.30 s, and 10% need 0.60 s. Arrivals total 20 requests per second. Find the average service demand and the CPU demand rate. Step 1: average demand D = 0.6 x 0.10 + 0.3 x 0.30 + 0.1 x 0.60 = 0.06 + 0.09 + 0.06 = 0.21 s. Step 2: demand rate = arrival rate x D = 20 x 0.21 = 4.2. Step 3: since 4.2 exceeds 1, a single CPU cannot cope; at least 5 CPUs are needed before queueing. Answer: average demand 0.21 s and demand rate 4.2.",
+   "keyTerms": [
+    {
+     "term": "Workload model",
+     "definition": "A simplified description of the arrival pattern and resource demands of real jobs used for performance evaluation."
+    },
+    {
+     "term": "Arrival rate",
+     "definition": "The average number of jobs arriving per unit time, often denoted lambda."
+    },
+    {
+     "term": "Service demand",
+     "definition": "The total amount of a resource, such as CPU seconds, that one job needs."
+    },
+    {
+     "term": "Think time",
+     "definition": "The pause between a user's successive requests, which reduces the effective arrival rate."
+    },
+    {
+     "term": "Job mix",
+     "definition": "The proportions of different request or job classes in the workload."
+    }
+   ]
   },
   {
-   "title": "Workload Characterisation",
-   "notes": "**Workload characterisation** is the systematic description of the demands placed on a system, so that performance results are meaningful and comparable.\n\nImportant workload properties:\n- **Arrival pattern**: how requests arrive over time (bursty, steady, seasonal).\n- **Resource demands**: CPU time, memory, I/O and network each request needs.\n- **Service-time distribution**: mean and variability of how long requests take.\n- **Mix and locality**: proportions of request types and how often data repeats.\n\nWorkloads are often summarised by averages, but averages hide variability, so distributions and peak-to-average ratios matter. A **representative workload** must match the real system in mix, intensity and timing; otherwise benchmark results mislead.\n\nExample: a Nigerian e-learning platform's workload is light during the day but spikes sharply when assignments are due at night, with many students downloading the same lecture files. Characterising this pattern (bursty arrivals, high file-read locality) tells the designers to plan for peak concurrency and to cache popular files, rather than sizing for the daily average."
+   "title": "Analytical Techniques",
+   "explanation": "**Analytical techniques** use mathematical models, especially **queueing theory**, to predict performance without building or running the system. They are fast and cheap, and they reveal bottlenecks, but they rely on assumptions such as Poisson arrivals and exponential service times that may not hold exactly.\n\nThe central result is **Little's Law**: N = X x R, where N is the average number of jobs in the system, X is throughput, and R is average response time. It holds for any stable system and lets you find the third quantity from two. For a single server with arrival rate lambda and mean service time S, the **utilization** is U = lambda x S, and the **response time** for an M/M/1 queue is R = S / (1 - U). As U approaches 1, response time rises sharply, which is why systems are designed to run below full utilization.\n\nA procedure for analytical evaluation: Step 1: characterize the workload (arrival rate, service demand). Step 2: choose a queueing model matching the system (single server, multiple servers, open or closed). Step 3: compute utilization and check stability (U < 1). Step 4: compute response time and queue length. Step 5: validate against measurement where possible.\n\nExample: a Lagos data centre runs a print server. Jobs arrive at 8 per minute and each takes 6 seconds of service on average. Utilization U = 8/60 x 6 = 0.8. Response time R = 6 / (1 - 0.8) = 30 seconds. If arrivals rise to 9 per minute, U = 0.9 and R = 60 seconds, showing how quickly performance degrades near saturation. This is why capacity planners keep utilization below about 70-80% for interactive systems.\n\nLimitations: analytical models assume steady state and often ignore burstiness, priority schemes, and complex resource interactions. Use them for quick estimates and design comparisons, then confirm with measurement or simulation.",
+   "workedExample": "A server receives 12 requests per second and each request needs 0.05 s of CPU on average. Find utilization and the M/M/1 response time. Step 1: U = lambda x S = 12 x 0.05 = 0.6. Step 2: since U < 1 the system is stable. Step 3: R = S / (1 - U) = 0.05 / (1 - 0.6) = 0.05 / 0.4 = 0.125 s. Step 4: by Little's Law, average number in system N = X x R = 12 x 0.125 = 1.5 requests. Answer: utilization 60%, response time 0.125 s, average 1.5 requests in the system.",
+   "keyTerms": [
+    {
+     "term": "Little's Law",
+     "definition": "The relation N = X x R linking average number in system, throughput, and response time."
+    },
+    {
+     "term": "Queueing model",
+     "definition": "A mathematical representation of arrivals, service, and waiting used to predict performance."
+    },
+    {
+     "term": "M/M/1 queue",
+     "definition": "A single-server model with Poisson arrivals and exponential service times."
+    },
+    {
+     "term": "Utilization",
+     "definition": "The fraction of time a server is busy, equal to arrival rate times mean service time for a single server."
+    },
+    {
+     "term": "Steady state",
+     "definition": "The condition in which average performance measures no longer change over time."
+    }
+   ]
+  },
+  {
+   "title": "Simulation Techniques",
+   "explanation": "**Simulation** builds a computer model of a system and runs it through time to observe performance. It sits between measurement (real but expensive) and analysis (fast but assumption-heavy). Simulation can handle complex, bursty, priority-based systems that queueing formulas cannot, at the cost of model-building effort and run time.\n\nThe main types are **discrete-event simulation**, where the model jumps from event to event (arrival, start service, departure), and **Monte Carlo simulation**, which samples random inputs repeatedly to estimate distributions. A discrete-event simulation needs: a workload model (arrival and service-time distributions), a system model (servers, queues, routing), a clock, an event list, and output statistics collectors.\n\nA procedure: Step 1: define objectives and metrics. Step 2: build the model and choose input distributions from measured data. Step 3: verify the model (does it run as intended?) and validate it (does it match real measurements?). Step 4: run a warm-up period to reach steady state, then collect statistics over many replications. Step 5: report confidence intervals, not single runs.\n\nExample: a Nigerian e-commerce site wants to test whether three or four checkout servers are needed during a flash sale. An analyst builds a discrete-event model with measured arrival rates and service times, runs 30 replications for each configuration, and compares average response time and the 95th percentile. The four-server design may cut the tail response time sharply even if the average improves only slightly, which matters for customer abandonment.\n\nPitfalls: using unrealistic input distributions, too short a run, ignoring warm-up, and failing to validate against real data. Simulation output is only as good as its inputs and assumptions.",
+   "workedExample": "An analyst simulates a single-server help desk. Over a 100-minute simulated run after a 10-minute warm-up, 240 jobs are completed and the total time jobs spent in the system is 360 minutes. Find throughput and average response time. Step 1: throughput X = 240 / 100 = 2.4 jobs per minute. Step 2: average number in system N = 360 / 100 = 3.6 jobs. Step 3: by Little's Law, R = N / X = 3.6 / 2.4 = 1.5 minutes. Answer: throughput 2.4 jobs/min and average response time 1.5 minutes.",
+   "keyTerms": [
+    {
+     "term": "Discrete-event simulation",
+     "definition": "A simulation that advances from one event to the next, updating system state at each event."
+    },
+    {
+     "term": "Warm-up period",
+     "definition": "The initial part of a simulation run discarded so that statistics reflect steady state."
+    },
+    {
+     "term": "Validation",
+     "definition": "Checking that a simulation model's outputs agree with measurements from the real system."
+    },
+    {
+     "term": "Replication",
+     "definition": "An independent run of a simulation with different random numbers, used to estimate variability."
+    },
+    {
+     "term": "Monte Carlo simulation",
+     "definition": "A method that repeatedly samples random inputs to estimate the distribution of outcomes."
+    }
+   ]
   },
   {
    "title": "Performance in Selection and Design Problems",
-   "notes": "Performance evaluation supports two broad decisions.\n\n**Selection problems** choose among existing alternatives, e.g., which server, database or cloud provider to buy. The method is to define **selection criteria** (throughput, response time, cost, reliability), run comparable benchmarks or measurements under a representative workload, and compare using a defensible metric. Beware of vendor benchmarks run on unrepresentative workloads, and of comparing on a single number when trade-offs exist.\n\n**Design problems** concern a system not yet built or being modified. Here evaluation predicts the effect of design choices: number of servers, buffer sizes, scheduling policy, caching. Analytical models and simulation are used because the system does not yet exist to measure; results guide the design, then measurement validates it after implementation.\n\nA useful idea is the **bottleneck**: the resource with the highest utilisation limits overall performance, so improving anything else gives little gain. Example: a Nigerian university's portal is slow; measurement shows the database server at 95% utilisation while web servers are idle. The bottleneck is the database, so the design fix is database scaling or query tuning, not more web servers. For selection, the same team might benchmark two database products under the portal's real workload before choosing."
+   "explanation": "Performance evaluation supports two kinds of decisions. **Selection problems** choose among existing alternatives, such as buying server A or server B, or choosing between two database engines. **Design problems** shape a new system, such as deciding how many servers, how much cache, or which architecture to use. Both need clear metrics, representative workloads, and fair comparison.\n\nFor selection, the standard approach is **benchmarking** under a workload that matches the intended use. Steps: Step 1: define the selection criteria and weights (throughput, response time, cost, power, support). Step 2: choose benchmarks representative of the real workload. Step 3: run each alternative under identical conditions, with repetitions. Step 4: normalize results and compare, considering cost-performance ratios. Step 5: check sensitivity: does the winner change if the workload or weights change? A system that wins on one benchmark may lose on another, so report the workload explicitly.\n\nFor design, evaluation is iterative. Steps: Step 1: state requirements as performance targets (for example, 95% of requests under 2 seconds at 500 concurrent users). Step 2: build an analytical or simulation model of candidate designs. Step 3: identify bottlenecks using utilization and queueing analysis. Step 4: compare designs on the targets and on cost. Step 5: validate the chosen design with a prototype measurement.\n\nExample: a Nigerian university choosing between two servers for its learning management system should not rely on a vendor's generic benchmark. It should run a workload of student logins, video views, and quiz submissions, measure response time at peak concurrency, and compute cost per request served. For design, the same university might model whether adding a caching layer reduces database load enough to meet the 2-second target during exam week.\n\nKey idea: selection compares given options; design explores options you can change. Both require the same discipline of explicit metrics, representative workload, and fair, repeated comparison.",
+   "workedExample": "A department must choose between two servers. Server A costs 900,000 naira and achieves 1,200 requests/s; Server B costs 1,500,000 naira and achieves 1,800 requests/s. Compare cost per request per second. Step 1: A = 900,000 / 1,200 = 750 naira per request/s. Step 2: B = 1,500,000 / 1,800 = 833 naira per request/s. Step 3: A is cheaper per unit of throughput, but B has higher absolute capacity. Answer: A wins on cost-performance (750 vs 833), while B wins on raw throughput; the choice depends on whether peak capacity or budget dominates.",
+   "keyTerms": [
+    {
+     "term": "Selection problem",
+     "definition": "A decision that chooses among existing system alternatives using comparative performance evidence."
+    },
+    {
+     "term": "Design problem",
+     "definition": "A decision that shapes a new system's configuration to meet stated performance targets."
+    },
+    {
+     "term": "Cost-performance ratio",
+     "definition": "A measure comparing the cost of a system with the performance it delivers."
+    },
+    {
+     "term": "Performance target",
+     "definition": "A stated requirement such as a response-time percentile at a given load."
+    },
+    {
+     "term": "Bottleneck",
+     "definition": "The resource whose saturation limits the performance of the whole system."
+    }
+   ]
   },
   {
    "title": "Program Performance Evaluation",
-   "notes": "**Program performance evaluation** asks how efficiently software uses resources and how to improve it.\n\nCore ideas:\n- **Time complexity** describes how running time grows with input size n; e.g., an O(n^2) sort becomes impractical on large inputs while an O(n log n) sort scales better.\n- **Profiling** measures where time is actually spent (functions, loops, I/O), so optimisation targets real hotspots rather than guesses.\n- **Amdahl's Law** bounds speedup: if a fraction f of the work is parallelisable, maximum speedup is 1 / ((1 - f) + f / p) with p processors. A program with 20% inherently sequential code cannot exceed 5x speedup however many processors are added.\n- **Measurement discipline**: use representative inputs, repeat runs, and separate algorithm choice from coding and compiler effects.\n\nExample: a Nigerian fintech's transaction-matching script slows as records grow. Profiling shows most time in a nested loop comparing every record with every other, an O(n^2) pattern. Replacing it with a hash-based lookup reduces it to near O(n), cutting runtime dramatically on the same hardware. This shows evaluation guiding a concrete program improvement."
+   "explanation": "**Program performance evaluation** focuses on how fast a single program runs and why. It uses **profiling** to find where time is spent, **benchmarking** to compare implementations or runtimes, and **complexity analysis** to predict how run time grows with input size. The goal is to find and remove the real bottlenecks rather than guessing.\n\nProfiling tools record function call counts and time per function (a **flat profile**) or the call relationships (a **call graph**). **Micro-benchmarks** measure small operations, while **application benchmarks** measure realistic programs. **Algorithmic complexity**, expressed in big-O notation, predicts scaling: an O(n^2) algorithm will eventually lose to an O(n log n) one as input grows, regardless of constant factors.\n\nA procedure: Step 1: define the metric (wall-clock time, CPU time, memory). Step 2: choose representative inputs, including large and typical cases. Step 3: profile to locate hot spots. Step 4: optimize the hot spots, not the whole program. Step 5: re-measure to confirm improvement and check for regressions. Step 6: repeat until targets are met.\n\nExample: a Nigerian fintech's transaction-reconciliation script takes 40 minutes on 1 million records. Profiling shows 80% of time in a nested loop that searches a list for each record, an O(n^2) pattern. Replacing the list with a hash map makes the lookup O(1), cutting run time to about 3 minutes. The lesson: measure first, then fix the dominant cost.\n\nCommon mistakes: optimizing code that is rarely executed, measuring with unrepresentative inputs, and ignoring memory or I/O costs. Also remember that language runtimes differ: the same algorithm can run much faster in a compiled language than in an interpreted one, so compare like with like and state the environment.",
+   "workedExample": "A program processes n = 10,000 records in 2 seconds. Profiling shows 90% of time is in an O(n^2) step. After replacing it with an O(n log n) step, estimate the new time. Step 1: time in the slow step = 0.9 x 2 = 1.8 s; other work = 0.2 s. Step 2: the O(n^2) step scales by (n log n)/n^2 = log n / n. For n = 10,000, log2 n is about 13.3, so the ratio is 13.3 / 10,000 = 0.00133. Step 3: new slow-step time = 1.8 x 0.00133 = 0.0024 s. Step 4: total = 0.2 + 0.0024 = about 0.202 s. Answer: roughly 0.2 s, a dramatic improvement from 2 s.",
+   "keyTerms": [
+    {
+     "term": "Profiling",
+     "definition": "Collecting data on where a program spends its time or how often functions are called."
+    },
+    {
+     "term": "Hot spot",
+     "definition": "A small part of a program that consumes a large share of total execution time."
+    },
+    {
+     "term": "Big-O complexity",
+     "definition": "A notation describing how an algorithm's cost grows with input size."
+    },
+    {
+     "term": "Micro-benchmark",
+     "definition": "A small test measuring the speed of a specific operation or code fragment."
+    },
+    {
+     "term": "Wall-clock time",
+     "definition": "The real elapsed time from start to finish of a program, including waiting."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes the main limitation of measurement as a performance technique?",
+   "q": "Which metric measures the rate at which a system completes work?",
    "options": [
-    "It can only be applied to systems that do not yet exist",
-    "It requires no representative workload to be meaningful",
-    "It describes the system only as configured and loaded at the time of measurement, and the tool may add overhead",
-    "It cannot produce numerical results of any kind"
+    "Response time",
+    "Think time",
+    "Throughput",
+    "Utilization"
    ],
    "answer": 2,
-   "why": "Measurement observes a real running system, so results depend on its current configuration and load, and the measuring tool itself can distort behaviour through overhead. It cannot evaluate a system that has not been built."
+   "why": "Throughput is completed jobs or requests per unit time; response time is the duration of one job."
   },
   {
-   "q": "For an M/M/1 queue with arrival rate lambda = 8 requests per second and service rate mu = 10 requests per second, what is the utilisation?",
+   "q": "Little's Law states that the average number in the system equals:",
    "options": [
-    "0.2",
+    "Throughput divided by response time",
+    "Response time divided by throughput",
+    "Utilization multiplied by service time",
+    "Throughput multiplied by response time"
+   ],
+   "answer": 3,
+   "why": "Little's Law is N = X x R, the product of throughput and average response time."
+  },
+  {
+   "q": "A server has arrival rate 10 requests/s and mean service time 0.08 s. Its utilization is:",
+   "options": [
+    "0.08",
     "0.8",
-    "18",
+    "8.0",
     "1.25"
    ],
    "answer": 1,
-   "why": "Utilisation is rho = lambda / mu = 8 / 10 = 0.8. The value 1.25 wrongly inverts the ratio, and 18 wrongly adds the rates."
+   "why": "Utilization U = lambda x S = 10 x 0.08 = 0.8."
   },
   {
-   "q": "A team wants quick approximate estimates of response time for a proposed system that does not yet exist, using standard assumptions about arrivals and service. Which approach fits best?",
+   "q": "Why is a warm-up period discarded in a discrete-event simulation?",
    "options": [
-    "Direct measurement with a profiler on the production server",
-    "Analytical queueing models",
-    "Running the existing system at 3 a.m. to avoid load",
-    "Characterising the workload only, without any model"
-   ],
-   "answer": 1,
-   "why": "Analytical models such as queueing formulas give fast estimates from parameters and assumptions, which suits a system not yet built. Measurement requires an existing running system."
-  },
-  {
-   "q": "Why is a workload that is bursty with sharp peaks poorly represented by its daily average?",
-   "options": [
-    "Averages hide variability, so peak concurrency and response times can be far worse than the average suggests",
-    "Bursty workloads cannot be measured at all",
-    "Averages only apply to simulation, not to real systems",
-    "Averages are always mathematically incorrect"
+    "To ensure statistics reflect steady state rather than initial conditions",
+    "To make the simulation run faster",
+    "To validate the model against measurements",
+    "To reduce the number of random numbers needed"
    ],
    "answer": 0,
-   "why": "Averages summarise central tendency but conceal timing and variability, so sizing for the mean can fail badly at peak load. Averages are valid statistics; the problem is that they omit the distribution."
+   "why": "Early simulation output is distorted by the starting state, so it is discarded to obtain steady-state statistics."
   },
   {
-   "q": "Measurement shows a system's database server at 95% utilisation while its web servers are near 10%. What does this indicate and what should be improved?",
+   "q": "Which task is a selection problem rather than a design problem?",
    "options": [
-    "No bottleneck exists because utilisation is below 100%",
-    "The web servers are the bottleneck and should be upgraded first",
-    "The measurement tool must be faulty because utilisations differ",
-    "The database is the bottleneck, so database capacity or efficiency should be improved"
+    "Setting a response-time target for a new portal",
+    "Deciding how many servers a new system should have",
+    "Adding a cache layer to meet a target",
+    "Choosing between two existing database engines"
    ],
    "answer": 3,
-   "why": "The resource with the highest utilisation limits overall performance, so the database is the bottleneck and improving it gives the largest gain. Upgrading idle web servers would yield little improvement."
+   "why": "Selection compares existing alternatives; the other options shape a new or modified system."
   },
   {
-   "q": "A program has 20% of its work that cannot be parallelised. According to Amdahl's Law, what is the maximum possible speedup regardless of the number of processors?",
+   "q": "A workload has 50% of jobs needing 0.2 s and 50% needing 0.6 s. The average service demand is:",
    "options": [
-    "5x",
-    "2x",
-    "20x",
-    "Unlimited"
+    "0.4 s",
+    "0.2 s",
+    "0.6 s",
+    "0.8 s"
    ],
    "answer": 0,
-   "why": "With a sequential fraction of 0.2, the speedup limit is 1 / 0.2 = 5x as processors increase without bound. Larger values wrongly assume the sequential portion can also be parallelised."
+   "why": "Average demand = 0.5 x 0.2 + 0.5 x 0.6 = 0.1 + 0.3 = 0.4 s."
+  },
+  {
+   "q": "Profiling a program is mainly used to:",
+   "options": [
+    "Reduce the input size",
+    "Prove the program is correct",
+    "Compile the program faster",
+    "Find where execution time is spent"
+   ],
+   "answer": 3,
+   "why": "Profiling identifies hot spots so optimization effort targets the dominant cost."
+  },
+  {
+   "q": "As utilization approaches 1 in an M/M/1 queue, response time:",
+   "options": [
+    "Rises sharply toward infinity",
+    "Decreases toward zero",
+    "Stays constant",
+    "Equals service time"
+   ],
+   "answer": 0,
+   "why": "R = S/(1 - U), so as U approaches 1 the denominator shrinks and response time grows without bound."
+  },
+  {
+   "q": "Which is a valid reason to prefer analytical models over simulation?",
+   "options": [
+    "They never require assumptions",
+    "They give quick estimates without building a detailed model",
+    "They handle arbitrary priority schemes exactly",
+    "They always match measured performance"
+   ],
+   "answer": 1,
+   "why": "Analytical models are fast and cheap for estimates, but they rely on assumptions and handle complexity less well than simulation."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between measurement, simulation, and analytical techniques, and give one situation where each is most appropriate.",
+   "modelAnswer": "Measurement collects data from a running real system and is best when the system exists and credible empirical evidence is needed. Simulation builds a time-stepping model and suits complex, bursty systems that formulas cannot capture. Analytical techniques use queueing models for fast estimates and are best for early design comparisons and bottleneck identification.",
+   "why": "The marker looks for correct definitions of all three, a clear contrast of cost and realism, and a sensible matching of each technique to a situation."
+  },
+  {
+   "q": "A workload has 70% of requests needing 0.1 s CPU and 30% needing 0.5 s CPU, with 15 requests per second. Compute the average service demand and the CPU demand rate, and state what it implies for the number of CPUs.",
+   "modelAnswer": "Average demand D = 0.7 x 0.1 + 0.3 x 0.5 = 0.07 + 0.15 = 0.22 s. Demand rate = 15 x 0.22 = 3.3. Since 3.3 exceeds 1, a single CPU cannot cope; at least 4 CPUs are needed before queueing is considered.",
+   "why": "The marker checks the weighted average, the multiplication by arrival rate, and the correct interpretation that demand rate above 1 requires multiple CPUs."
+  },
+  {
+   "q": "Describe how you would evaluate whether to choose Server A or Server B for a university portal, including the steps and the evidence you would report.",
+   "modelAnswer": "Define metrics and weights such as response time, throughput, and cost. Choose a workload matching student logins, video views, and quiz submissions. Run both servers under identical conditions with repetitions, then compare normalized results and cost-performance ratios. Report the workload, metric definitions, variability, and a sensitivity check showing whether the winner changes under different weights.",
+   "why": "The marker wants a structured selection procedure with representative workload, fair repeated comparison, cost-performance analysis, and explicit reporting of assumptions and sensitivity."
+  }
+ ],
+ "examTips": [
+  "Memorise Little's Law (N = X x R) and the M/M/1 formulas U = lambda x S and R = S/(1 - U); many calculation questions reduce to these.",
+  "Always state the metric, workload, and units in numerical answers; marks are lost for unlabelled numbers and for confusing throughput with response time.",
+  "When comparing techniques, structure answers as definition, strengths, limitations, and a suitable situation; examiners reward balanced contrasts.",
+  "In selection and design questions, separate the two: selection compares existing options, design explores changeable configurations; show the steps for each.",
+  "For program performance, mention profiling, hot spots, and big-O scaling, and warn against optimizing code that is rarely executed."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

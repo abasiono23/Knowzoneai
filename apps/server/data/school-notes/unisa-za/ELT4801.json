@@ -1,0 +1,303 @@
+{
+ "code": "ELT4801",
+ "school": "unisa-za",
+ "title": "LTE Communication Technology",
+ "summary": "ELT4801: LTE Communication Technology covers the architecture, radio interface, and link-budget engineering of Long Term Evolution networks, from the evolved packet core to OFDMA/SC-FDMA physical layers, MIMO, scheduling and radio planning. It matters because LTE is the dominant 4G access technology across Africa and underpins mobile broadband, IoT backhaul and the transition to 5G, so electronic engineers must be able to analyse and design its radio and transport links.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "LTE network architecture and the evolved packet core",
+   "explanation": "LTE is specified by 3GPP as a **flat, all-IP architecture** with two main parts: the **E-UTRAN** (radio access) and the **EPC** (evolved packet core). The E-UTRAN consists of **eNodeBs (eNBs)** that perform radio transmission, scheduling, radio resource management and header compression, and that interconnect with each other through the **X2 interface**. Each eNB connects to the core through the **S1 interface**: S1-MME to the **Mobility Management Entity (MME)** for signalling, and S1-U to the **Serving Gateway (S-GW)** for user data.\n\nThe EPC has four logical nodes. The **MME** handles attach, authentication, paging and bearer setup. The **S-GW** anchors user-plane packets and acts as the mobility anchor between eNBs. The **PDN Gateway (P-GW)** connects the network to external packet data networks and allocates IP addresses. The **HSS** is the subscriber database holding subscription and authentication data. A key design idea is **separation of control and user planes**, so signalling and data can scale independently.\n\n**Bearers** carry traffic: an **EPS bearer** is a logical channel with defined QoS between the UE and the P-GW. **QoS Class Identifiers (QCIs)** label bearers by priority, delay budget and loss tolerance, so voice and video get better treatment than bulk downloads. This matters in African deployments where backhaul is scarce and traffic must be managed carefully.\n\nExample: a mobile operator in Lagos deploys eNBs across the city, each linked by fibre or microwave backhaul to an MME and S-GW pool in a central data centre; when a subscriber moves between eNBs, the S-GW keeps the IP address stable while the MME updates the serving eNB.\n\n- E-UTRAN: eNBs and the X2 mesh\n- EPC: MME, S-GW, P-GW, HSS\n- Interfaces: S1-MME, S1-U, X2\n- EPS bearers and QCI-based QoS",
+   "workedExample": "A UE attaches to an LTE network. Trace the main signalling path. Step 1: the UE sends an attach request over the radio to the eNB. Step 2: the eNB forwards it on S1-MME to the MME. Step 3: the MME retrieves subscription data from the HSS and authenticates the UE. Step 4: the MME selects an S-GW and P-GW and requests default bearer setup. Step 5: the S-GW and P-GW establish the EPS bearer, and the P-GW allocates an IP address. Step 6: the MME confirms the attach to the UE through the eNB, and user data can now flow over S1-U to the S-GW. Answer: control signalling goes via MME and HSS, while user data goes via eNB, S-GW and P-GW.",
+   "keyTerms": [
+    {
+     "term": "eNodeB",
+     "definition": "The LTE base station that handles radio transmission, scheduling and radio resource management in the E-UTRAN."
+    },
+    {
+     "term": "MME",
+     "definition": "The EPC control-plane node that manages attach, authentication, paging and bearer establishment."
+    },
+    {
+     "term": "S-GW",
+     "definition": "The serving gateway that anchors user-plane packets and provides mobility between eNodeBs."
+    },
+    {
+     "term": "EPS bearer",
+     "definition": "A logical QoS-controlled channel carrying traffic between the UE and the packet gateway."
+    },
+    {
+     "term": "QCI",
+     "definition": "A QoS Class Identifier that labels a bearer by priority, delay budget and loss tolerance."
+    }
+   ]
+  },
+  {
+   "title": "OFDMA and SC-FDMA in the LTE radio interface",
+   "explanation": "LTE uses **OFDMA** (orthogonal frequency-division multiple access) on the downlink and **SC-FDMA** (single-carrier FDMA) on the uplink. Both divide the channel into many narrow **subcarriers** spaced so they are orthogonal, which avoids inter-carrier interference and allows efficient use of spectrum. A **resource element** is one subcarrier in one OFDM symbol; a **resource block (RB)** is 12 subcarriers over one slot (0.5 ms), i.e. 180 kHz wide in the standard 15 kHz subcarrier spacing.\n\nOFDMA assigns different sets of subcarriers to different users in each symbol period, giving fine granularity in both time and frequency and making **frequency-selective scheduling** possible. The downside is a high **peak-to-average power ratio (PAPR)**, which forces the power amplifier to back off and wastes energy. Uplink uses SC-FDMA because it spreads each user's symbols across the assigned subcarriers before transmission, lowering PAPR and saving handset battery and amplifier cost. This is why the uplink and downlink are not symmetric in implementation even though both use the same 15 kHz grid.\n\n**Cyclic prefix (CP)** insertion copies the tail of each OFDM symbol to its front, so multipath echoes fall inside the guard interval and the channel becomes easy to equalise in the frequency domain. The CP overhead is a few percent of the symbol time. **Frame structure type 1** (FDD) uses 10 ms radio frames of ten 1 ms subframes, each split into two 0.5 ms slots.\n\nExample: in a 20 MHz FDD cell there are 100 resource blocks; a scheduler can give a user in a deep fade only the RBs where its channel is strong, which raises cell throughput. In rural Nigeria with long delay spread, a longer CP configuration helps absorb multipath.\n\n- Downlink: OFDMA, flexible subcarrier allocation\n- Uplink: SC-FDMA, low PAPR\n- RB = 12 subcarriers x 0.5 ms slot\n- CP guards against multipath",
+   "workedExample": "A 20 MHz LTE FDD carrier uses 15 kHz subcarrier spacing and 100 resource blocks. Find the occupied bandwidth and the number of subcarriers. Step 1: each RB is 12 subcarriers, so total subcarriers = 100 x 12 = 1200. Step 2: occupied bandwidth = 1200 x 15 kHz = 18 MHz. Step 3: the remaining 2 MHz of the 20 MHz channel is guard band. Step 4: each subframe is 1 ms and contains two 0.5 ms slots, so one RB occupies 180 kHz for 0.5 ms. Answer: 1200 subcarriers over 18 MHz, with 100 RBs per slot.",
+   "keyTerms": [
+    {
+     "term": "OFDMA",
+     "definition": "A multi-access scheme that assigns orthogonal subcarriers to different users on the downlink."
+    },
+    {
+     "term": "SC-FDMA",
+     "definition": "A single-carrier variant of FDMA used on the LTE uplink to reduce peak-to-average power ratio."
+    },
+    {
+     "term": "Resource block",
+     "definition": "The basic scheduling unit of 12 subcarriers over one 0.5 ms slot."
+    },
+    {
+     "term": "Cyclic prefix",
+     "definition": "A copy of the symbol tail placed at the start of each OFDM symbol to absorb multipath delay spread."
+    },
+    {
+     "term": "PAPR",
+     "definition": "Peak-to-average power ratio, a measure of waveform peaks that affects amplifier efficiency."
+    }
+   ]
+  },
+  {
+   "title": "Modulation, coding and link adaptation",
+   "explanation": "LTE adapts its **modulation and coding scheme (MCS)** to the instantaneous channel quality. Downlink supports **QPSK, 16-QAM and 64-QAM**; uplink supports QPSK, 16-QAM and (in later releases) 64-QAM. Higher-order modulation carries more bits per symbol but needs a stronger signal. With **Gray coding**, adjacent constellation points differ by one bit, so a symbol error usually causes only one bit error. For QPSK, the bit error probability versus Eb/N0 is the same as for BPSK when Gray mapping is used, because each bit is effectively carried on one of two orthogonal dimensions; the symbol error rate differs, but the bit error rate does not.\n\n**Link adaptation** works through **channel quality indicators (CQI)** reported by the UE. The eNB picks an MCS whose predicted block error rate is around 10 percent, trading throughput against retransmissions. **Hybrid ARQ (HARQ)** combines forward error correction with retransmission: a failed transport block is retransmitted and soft-combined with the earlier copy, so even a corrupted first attempt contributes information. **Turbo coding** provides the forward error correction, with rates around 1/3 mother code and puncturing to reach higher rates.\n\n**Adaptive modulation and coding** is why LTE performs well over varying channels: a user near the cell edge gets robust QPSK with low-rate coding, while a user close to the eNB gets 64-QAM with high-rate coding. The scheduler and link adaptation must act fast, within a few milliseconds, because the channel changes as the user moves.\n\nExample: a cell-edge user in a rural South African town reports a low CQI, so the eNB assigns QPSK rate 1/3; a user beside the tower reports a high CQI and gets 64-QAM rate 5/6, giving several times the throughput on the same bandwidth.\n\n- Downlink MCS: QPSK, 16-QAM, 64-QAM\n- CQI drives MCS selection\n- HARQ soft-combines retransmissions\n- Turbo coding with rate matching",
+   "workedExample": "A transport block of 12 000 bits is sent with QPSK at code rate 1/2 over 6000 resource elements, each carrying 2 bits. Step 1: raw coded bits available = 6000 x 2 = 12 000 bits. Step 2: at rate 1/2 the information bits carried = 12 000 x 1/2 = 6000 bits, which is less than the 12 000-bit block, so the block cannot be sent in one attempt at this MCS. Step 3: the scheduler either raises the MCS to 16-QAM (4 bits per RE, giving 24 000 coded bits and 12 000 information bits at rate 1/2) or splits the block. Answer: 16-QAM rate 1/2 fits the block exactly in 6000 REs.",
+   "keyTerms": [
+    {
+     "term": "MCS",
+     "definition": "The modulation and coding scheme selected for a transmission according to channel quality."
+    },
+    {
+     "term": "CQI",
+     "definition": "Channel quality indicator reported by the UE to guide downlink link adaptation."
+    },
+    {
+     "term": "HARQ",
+     "definition": "Hybrid automatic repeat request that soft-combines retransmissions with earlier failed attempts."
+    },
+    {
+     "term": "Gray coding",
+     "definition": "Constellation mapping in which adjacent symbols differ by one bit, limiting bit errors per symbol error."
+    },
+    {
+     "term": "Turbo coding",
+     "definition": "A powerful forward error correction code used for LTE transport channels."
+    }
+   ]
+  },
+  {
+   "title": "MIMO, spatial multiplexing and beamforming",
+   "explanation": "LTE uses **MIMO** (multiple-input multiple-output) antenna systems to raise capacity and reliability. The two main gains are **spatial multiplexing**, which sends independent data streams on the same time-frequency resources using multiple transmit and receive antennas, and **transmit diversity**, which sends the same information over multiple paths to combat fading. A MIMO channel with Nt transmit and Nr receive antennas supports up to min(Nt, Nr) spatial layers, but only if the channel is sufficiently rich in scattering.\n\n**Precoding** applies a complex weight matrix to the layers before transmission so that the signals add constructively at the receiver. The eNB chooses a **precoding matrix indicator (PMI)** from a codebook based on UE feedback. **Rank indication (RI)** tells the eNB how many layers the channel can support. In **closed-loop** operation the UE reports RI, PMI and CQI; in **open-loop** operation, used at high mobility, the eNB applies fixed diversity or cycling schemes without fine feedback.\n\n**Beamforming** concentrates radiated power in a direction, improving coverage and reducing interference. With multiple antennas at the eNB, beamforming can be digital (per-antenna weights), analogue (phase shifters) or hybrid. Massive MIMO, with tens or hundreds of antenna elements, is the natural extension and is central to 5G, but the underlying channel estimation and precoding ideas are already present in LTE-Advanced.\n\nExample: an operator in Nairobi mounts 4x4 MIMO on urban eNBs; a stationary user with good scattering gets two or more spatial layers and roughly doubles throughput, while a fast-moving user on a highway falls back to transmit diversity because the channel changes too quickly for reliable PMI feedback.\n\n- Spatial multiplexing: parallel layers\n- Transmit diversity: robustness\n- Feedback: RI, PMI, CQI\n- Beamforming: directional gain",
+   "workedExample": "An eNB has 4 transmit antennas and a UE has 2 receive antennas. The UE reports rank 2 with a suitable PMI. Step 1: maximum layers = min(4, 2) = 2. Step 2: rank 2 means two independent spatial layers can be sent simultaneously on the same resource blocks. Step 3: each layer is precoded with a 4x2 weight matrix from the codebook. Step 4: if the channel correlation between the two receive branches is too high, rank 2 cannot be supported and the UE would report rank 1 instead. Answer: with rank 2 the peak throughput on those resources is doubled compared with a single-layer transmission, provided the channel supports two well-separated layers.",
+   "keyTerms": [
+    {
+     "term": "Spatial multiplexing",
+     "definition": "Transmitting independent data streams on the same resources using multiple antennas."
+    },
+    {
+     "term": "Precoding",
+     "definition": "Applying a weight matrix to MIMO layers before transmission to match the channel."
+    },
+    {
+     "term": "Rank indication",
+     "definition": "UE feedback telling the eNB how many spatial layers the channel can support."
+    },
+    {
+     "term": "Transmit diversity",
+     "definition": "Sending the same information over multiple antenna paths to improve reliability."
+    },
+    {
+     "term": "Beamforming",
+     "definition": "Directing antenna array energy toward a user to improve gain and reduce interference."
+    }
+   ]
+  },
+  {
+   "title": "Scheduling, radio resource management and mobility",
+   "explanation": "The eNB **scheduler** allocates resource blocks every 1 ms **transmission time interval (TTI)**. A **proportional fair** scheduler balances throughput and fairness: it ranks users by instantaneous rate divided by average rate, so users with good channels are served often but no one is starved. **Round-robin** scheduling is fair but inefficient; **maximum C/I** scheduling maximises throughput but ignores fairness. The scheduler also enforces **QoS** by prioritising bearers according to QCI, so a voice bearer with a tight delay budget is served before a background download.\n\n**Mobility** is handled by **handover**. The UE measures **reference signal received power (RSRP)** and **reference signal received quality (RSRQ)** of neighbouring cells and reports them. When a neighbour becomes sufficiently better than the serving cell, the network triggers an **X2-based handover**: the source eNB forwards the UE context to the target eNB, the target reserves resources, and the UE switches. Because LTE is all-IP, the S-GW keeps the same IP anchor, so the session survives the handover.\n\n**Interference coordination** matters in dense deployments. **ICIC** (inter-cell interference coordination) restricts resource blocks in neighbouring cells so cell-edge users avoid the worst interference. **Admission control** and **load balancing** prevent a cell from being overloaded. In African networks with uneven demand, from dense city centres to sparse rural areas, these mechanisms determine whether coverage and capacity targets are met economically.\n\n- TTI = 1 ms scheduling granularity\n- Proportional fair balances efficiency and fairness\n- Handover via RSRP/RSRQ measurement and X2 signalling\n- ICIC protects cell-edge users",
+   "workedExample": "Two users share one cell. User A can achieve 10 Mbit/s instantaneous and has an average of 5 Mbit/s; user B can achieve 2 Mbit/s and has an average of 1 Mbit/s. Using a proportional fair metric, compute each user's priority. Step 1: metric for A = 10 / 5 = 2. Step 2: metric for B = 2 / 1 = 2. Step 3: the metrics are equal, so the scheduler can serve either; if A's average rises to 6 Mbit/s, A's metric falls to 1.67 and B is served next. Answer: proportional fair scheduling equalises the ratio of instantaneous to average rate, protecting the weaker user from starvation.",
+   "keyTerms": [
+    {
+     "term": "Proportional fair",
+     "definition": "A scheduler that ranks users by instantaneous rate divided by average rate to balance throughput and fairness."
+    },
+    {
+     "term": "TTI",
+     "definition": "Transmission time interval, the 1 ms scheduling period in LTE."
+    },
+    {
+     "term": "RSRP",
+     "definition": "Reference signal received power, a UE measurement used for cell selection and handover."
+    },
+    {
+     "term": "Handover",
+     "definition": "The transfer of a UE connection from one eNB to another as the user moves."
+    },
+    {
+     "term": "ICIC",
+     "definition": "Inter-cell interference coordination that restricts resource use in neighbouring cells to protect edge users."
+    }
+   ]
+  },
+  {
+   "title": "Radio planning, link budget and capacity dimensioning",
+   "explanation": "**Radio planning** determines where to place eNBs, what antenna heights and tilts to use, and what transmit power and frequency reuse to adopt so that coverage and capacity targets are met at acceptable cost. The **link budget** sums gains and losses from transmitter to receiver to find the maximum allowable **path loss**, which is then converted into a cell radius using a propagation model such as **Okumura-Hata** or **COST 231-Hata**. The link budget equation in decibels is: received power = transmit power + antenna gains - cable losses - path loss - other margins.\n\nMargins matter. **Shadow fading margin** covers slow variations around buildings and terrain; **interference margin** accounts for load; **body loss** and **penetration loss** account for the user and the building. In dense African cities, penetration loss into concrete buildings can be 15-20 dB, which shrinks the effective cell radius sharply. **Frequency reuse** in LTE is typically 1, so all cells use the same carrier and rely on interference coordination and scheduling rather than planning a reuse pattern.\n\n**Capacity dimensioning** estimates how many eNBs are needed for a target traffic demand. It uses spectral efficiency in bit/s/Hz, available bandwidth, and the offered traffic per subscriber. A **capacity-limited** cell needs more sites as demand grows; a **coverage-limited** cell needs more sites as the radius shrinks. The planner must check both and take the larger site count.\n\nExample: a township outside Accra needs coverage over 25 square kilometres with a link budget allowing a 2 km radius; the coverage calculation gives about 2 sites, but traffic demand from 20 000 subscribers makes the cell capacity-limited and requires 6 sites.\n\n- Link budget gives maximum path loss\n- Propagation model converts loss to radius\n- Margins: shadowing, interference, penetration\n- Check coverage and capacity, take the larger",
+   "workedExample": "An eNB transmits 43 dBm. Antenna gain is 15 dBi, cable loss 2 dB, shadow fading margin 8 dB, interference margin 3 dB, and the receiver sensitivity is -100 dBm. Find the maximum allowable path loss. Step 1: effective isotropic radiated power = 43 + 15 - 2 = 56 dBm. Step 2: subtract margins: 56 - 8 - 3 = 45 dBm. Step 3: maximum path loss = 45 - (-100) = 145 dB. Step 4: using a Hata model for 1.8 GHz suburban, a 145 dB loss corresponds to roughly a 3-4 km radius. Answer: the link budget allows 145 dB of path loss, which sets the cell radius once the propagation model is applied.",
+   "keyTerms": [
+    {
+     "term": "Link budget",
+     "definition": "A sum of gains and losses from transmitter to receiver that gives the maximum allowable path loss."
+    },
+    {
+     "term": "Path loss",
+     "definition": "The attenuation of a radio signal as it travels between transmitter and receiver."
+    },
+    {
+     "term": "Shadow fading margin",
+     "definition": "A design allowance for slow signal variations caused by buildings and terrain."
+    },
+    {
+     "term": "Frequency reuse",
+     "definition": "The pattern in which frequencies are reused across cells; LTE typically uses reuse 1."
+    },
+    {
+     "term": "Capacity dimensioning",
+     "definition": "Estimating the number of sites needed to carry a target traffic demand."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which EPC node handles authentication and bearer setup for a UE?",
+   "options": [
+    "Serving Gateway",
+    "Home Subscriber Server",
+    "Mobility Management Entity",
+    "PDN Gateway"
+   ],
+   "answer": 2,
+   "why": "The MME is the control-plane node that manages attach, authentication and bearer establishment, while the HSS only stores subscription data."
+  },
+  {
+   "q": "Why does LTE use SC-FDMA on the uplink rather than OFDMA?",
+   "options": [
+    "It allows more subcarriers per resource block",
+    "It gives a lower peak-to-average power ratio and saves handset power",
+    "It removes the need for a cyclic prefix",
+    "It supports higher-order modulation than OFDMA"
+   ],
+   "answer": 1,
+   "why": "SC-FDMA spreads symbols across subcarriers, lowering PAPR so the handset amplifier can operate efficiently."
+  },
+  {
+   "q": "How many subcarriers are in one LTE resource block?",
+   "options": [
+    "12",
+    "15",
+    "24",
+    "6"
+   ],
+   "answer": 0,
+   "why": "A resource block is defined as 12 subcarriers over one 0.5 ms slot, giving 180 kHz at 15 kHz spacing."
+  },
+  {
+   "q": "With Gray coding, how does QPSK bit error probability versus Eb/N0 compare with BPSK?",
+   "options": [
+    "QPSK has a higher bit error probability at all Eb/N0 values",
+    "QPSK has the same bit error probability versus Eb/N0 as BPSK",
+    "QPSK cannot be compared with BPSK because it uses two dimensions",
+    "QPSK needs 3 dB more Eb/N0 for the same bit error probability"
+   ],
+   "answer": 1,
+   "why": "Gray-coded QPSK carries each bit on an orthogonal dimension, so its bit error probability versus Eb/N0 matches BPSK even though symbol error rates differ."
+  },
+  {
+   "q": "What does a rank indication of 2 tell the eNB?",
+   "options": [
+    "The UE is moving at 2 km/h",
+    "The UE needs two retransmissions",
+    "The UE can support two spatial layers",
+    "The channel has a signal-to-noise ratio of 2 dB"
+   ],
+   "answer": 2,
+   "why": "Rank indication reports how many independent spatial layers the channel can support, so rank 2 means two layers are feasible."
+  },
+  {
+   "q": "A proportional fair scheduler ranks users by which quantity?",
+   "options": [
+    "Average rate only",
+    "Instantaneous rate divided by average rate",
+    "Instantaneous rate only",
+    "Delay since last transmission only"
+   ],
+   "answer": 1,
+   "why": "The proportional fair metric is instantaneous rate over average rate, which balances efficiency with fairness."
+  },
+  {
+   "q": "In a link budget, which term reduces the maximum allowable path loss?",
+   "options": [
+    "Transmit power",
+    "Antenna gain",
+    "Receiver sensitivity improvement",
+    "Shadow fading margin"
+   ],
+   "answer": 3,
+   "why": "Margins such as shadow fading are subtracted from the available power, reducing the path loss the link can tolerate."
+  },
+  {
+   "q": "What is the main purpose of HARQ in LTE?",
+   "options": [
+    "To allocate resource blocks between users",
+    "To combine retransmissions with earlier failed attempts for reliable delivery",
+    "To encrypt user data",
+    "To perform handover between eNBs"
+   ],
+   "answer": 1,
+   "why": "HARQ soft-combines retransmitted blocks with earlier copies, improving decoding reliability without excessive overhead."
+  },
+  {
+   "q": "A 20 MHz LTE carrier has 100 resource blocks. What bandwidth do the resource blocks occupy?",
+   "options": [
+    "15 MHz",
+    "20 MHz",
+    "18 MHz",
+    "22 MHz"
+   ],
+   "answer": 2,
+   "why": "100 RBs times 12 subcarriers times 15 kHz gives 18 MHz, with the rest of the 20 MHz channel used as guard band."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why LTE separates the control plane and user plane in the EPC, and name the nodes involved.",
+   "modelAnswer": "The control plane handles signalling such as attach, authentication, paging and bearer setup, and is managed by the MME with subscription data from the HSS. The user plane carries actual subscriber traffic through the S-GW and P-GW. Separating them lets signalling and data scale independently and allows the user-plane anchor to stay stable during mobility while control functions are centralised.",
+   "why": "A good answer names MME and HSS for control, S-GW and P-GW for user data, and gives the scaling and mobility-anchor rationale."
+  },
+  {
+   "q": "Describe how link adaptation and HARQ work together to improve LTE downlink performance.",
+   "modelAnswer": "The UE reports CQI, and the eNB selects an MCS predicted to give about a 10 percent block error rate, so robust coding is used in poor channels and high-order modulation in good ones. When a transport block still fails, HARQ retransmits it and the receiver soft-combines the copies, recovering information from the failed attempt. Together they keep throughput high across varying channel conditions while maintaining reliability.",
+   "why": "The marker looks for the CQI-to-MCS loop, the target block error rate, and the soft-combining role of HARQ."
+  },
+  {
+   "q": "Outline the steps in an X2-based handover and explain why the IP session survives.",
+   "modelAnswer": "The UE measures RSRP and RSRQ of neighbouring cells and reports them; when a neighbour is sufficiently better, the source eNB sends a handover request over X2 to the target eNB. The target reserves resources and acknowledges, the source forwards the UE context, and the UE switches to the target. Because the S-GW remains the IP anchor and the bearer is not torn down, the session keeps its IP address and survives the move.",
+   "why": "A strong answer covers measurement, X2 request and context transfer, and the S-GW IP anchor as the reason the session persists."
+  }
+ ],
+ "examTips": [
+  "Memorise the EPC node roles and interfaces (S1-MME, S1-U, X2) as a diagram you can redraw quickly; architecture questions are common and easy marks.",
+  "Distinguish downlink OFDMA from uplink SC-FDMA and always give the PAPR reason, not just the names.",
+  "For link-budget questions, work in decibels, subtract every margin explicitly, and state the resulting maximum path loss before converting to radius.",
+  "When comparing modulation schemes, separate bit error probability from symbol error probability and mention Gray coding.",
+  "In radio planning answers, check both coverage and capacity and state which one governs the site count."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

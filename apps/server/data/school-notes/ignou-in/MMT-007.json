@@ -2,99 +2,275 @@
  "code": "MMT-007",
  "school": "ignou-in",
  "title": "Differential Equations and Numerical Solutions",
- "summary": "MMT-007 bridges classical analytical techniques for differential equations with the numerical methods needed when no closed form exists, and it ties both to hands-on C programming. It matters because most real engineering, physics and finance models — from cooling systems to groundwater flow — must be solved approximately on a computer, so a graduate needs to know when a series or exact method works and how to build a stable numerical scheme when it does not.",
- "keyTopics": [
+ "summary": "This course covers both analytical and numerical methods for solving ordinary and partial differential equations, including series solutions and C programming practicals. It matters because differential equations model real-world phenomena like population growth, heat flow, and motion, and numerical methods let us solve problems that have no closed-form solution.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Analytical solution methods for ODEs and PDEs",
-   "notes": "Analytical methods aim at an exact closed-form solution. For **first-order ODEs**, the standard tools are **separation of variables**, **integrating factors** for linear equations of the form dy/dx + P(x)y = Q(x), and **exact differential equations** where the condition dM/dy = dN/dx holds. For **second-order linear ODEs** with constant coefficients, you form the **auxiliary (characteristic) equation** and classify roots as real distinct, repeated, or complex conjugate, giving complementary functions plus a particular integral found by undetermined coefficients or variation of parameters.\n\nFor **PDEs**, the classical approach is **separation of variables**: assume u(x,t) = X(x)T(t), substitute, and split into two ODEs linked by a separation constant. Boundary conditions then select allowed values (eigenvalues), and an infinite series is assembled to match the initial condition — the basis of the heat and wave equation solutions.\n\nExample: the heat equation for a metal rod with ends held at zero temperature separates into X'' + k^2 X = 0 and T' + a^2 k^2 T = 0, giving decaying exponentials in time and sines in space — a model directly useful in studying cooling of metal components in workshops."
+   "title": "Analytical Solution Methods for ODEs",
+   "explanation": "Analytical methods aim to find exact formulas for solutions of ordinary differential equations (ODEs). For first-order ODEs, the main techniques are **separation of variables**, **integrating factors**, and **exact equations**. A separable equation can be written as dy/dx = f(x)g(y); you separate the variables and integrate both sides. For a linear first-order ODE of the form dy/dx + P(x)y = Q(x), you multiply by the integrating factor μ(x) = exp(∫P(x)dx), which turns the left side into the derivative of (μy), so you can integrate directly. Exact equations are those where the left side is the total differential of some function F(x,y); you check the condition ∂M/∂y = ∂N/∂x and then find F by integration.\n\nFor second-order linear ODEs with constant coefficients, you solve the characteristic equation ar^2 + br + c = 0. The form of the general solution depends on the roots: distinct real roots give y = C1 e^{r1 x} + C2 e^{r2 x}; repeated roots give y = (C1 + C2 x) e^{r x}; complex roots α ± iβ give y = e^{αx}(C1 cos βx + C2 sin βx). For non-homogeneous equations, you find a particular solution using **undetermined coefficients** or **variation of parameters**. The general solution is the sum of the complementary function (solution of the homogeneous equation) and a particular integral.\n\nThese methods are essential because they give exact solutions and insight into the behaviour of systems. For example, in modelling the spread of a disease in a Nigerian community, a simple model might lead to a separable ODE that can be solved analytically to predict the number of infected individuals over time. However, many real-world equations are nonlinear or have variable coefficients, so analytical methods may fail, which is why numerical methods are also needed.\n\nKey steps for solving a first-order linear ODE: Step 1: Write in standard form dy/dx + P(x)y = Q(x). Step 2: Compute the integrating factor μ = exp(∫P dx). Step 3: Multiply both sides by μ. Step 4: Rewrite as d/dx(μy) = μQ. Step 5: Integrate both sides and solve for y.",
+   "workedExample": "Solve the ODE dy/dx + 2y = 4, with y(0) = 1.\n\nStep 1: This is linear with P(x)=2, Q(x)=4. Integrating factor μ = exp(∫2 dx) = e^{2x}.\nStep 2: Multiply both sides: e^{2x} dy/dx + 2e^{2x} y = 4e^{2x}.\nStep 3: Left side is d/dx(e^{2x} y). So d/dx(e^{2x} y) = 4e^{2x}.\nStep 4: Integrate: e^{2x} y = 2e^{2x} + C.\nStep 5: Solve for y: y = 2 + C e^{-2x}.\nStep 6: Apply initial condition y(0)=1: 1 = 2 + C, so C = -1.\nThus y = 2 - e^{-2x}.",
+   "keyTerms": [
+    {
+     "term": "Separable equation",
+     "definition": "A first-order ODE that can be written as dy/dx = f(x)g(y), allowing variables to be separated and integrated."
+    },
+    {
+     "term": "Integrating factor",
+     "definition": "A function μ(x) = exp(∫P(x)dx) that makes a linear first-order ODE exact."
+    },
+    {
+     "term": "Characteristic equation",
+     "definition": "The algebraic equation ar^2 + br + c = 0 obtained from a second-order linear homogeneous ODE with constant coefficients."
+    },
+    {
+     "term": "Complementary function",
+     "definition": "The general solution of the homogeneous version of a linear ODE."
+    },
+    {
+     "term": "Particular integral",
+     "definition": "Any solution of the non-homogeneous ODE, often found by undetermined coefficients or variation of parameters."
+    }
+   ]
   },
   {
-   "title": "Series solutions of differential equations",
-   "notes": "When coefficients are variable, closed forms often fail, so we seek a **power series solution** y = sum of a_n (x - x0)^n. The method of **Frobenius** extends this to **regular singular points**, where the indicial equation determines possible exponents r and the recursion relation gives the coefficients.\n\nKey ideas:\n- A point x0 is **ordinary** if the coefficient functions are analytic there; otherwise it is **singular**.\n- A singular point is **regular** if (x - x0)P/Q and (x - x0)^2 R/Q are analytic.\n- The **indicial equation** comes from the lowest power of x after substitution; its roots may differ by a non-integer, giving two independent series, or by an integer, requiring a logarithmic second solution.\n\n**Legendre** and **Bessel** equations are the classic examples; their polynomial and oscillatory solutions appear in spherical and cylindrical geometries. Series methods also justify numerical schemes by showing how fast terms decay.\n\nExample: solving y'' - xy = 0 about x = 0 (an ordinary point) yields the recursion a_(n+2) = a_(n-1)/((n+2)(n+1)), producing the Airy-type series used in optics and in modelling beam deflection."
+   "title": "Series Solutions of Differential Equations",
+   "explanation": "When an ODE has variable coefficients, analytical solutions in terms of elementary functions may not exist. **Series solutions** provide a way to express the solution as a power series. The method assumes a solution of the form y = Σ a_n (x - x0)^n, where the sum is over n from 0 to infinity. You substitute this series into the ODE, shift indices to align powers of (x - x0), and equate coefficients of each power to zero. This yields a **recurrence relation** for the coefficients a_n. The series converges in some interval around x0, called the radius of convergence.\n\nA point x0 is called an **ordinary point** if the coefficient functions are analytic there; otherwise, it is a **singular point**. For equations with a regular singular point, the **Frobenius method** is used, assuming a solution of the form y = (x - x0)^r Σ a_n (x - x0)^n, where r is determined by the **indicial equation**. This method can produce one or two linearly independent solutions, depending on the roots of the indicial equation.\n\nSeries solutions are important because many special functions (like Bessel functions, Legendre polynomials) arise as series solutions of ODEs that model physical problems such as heat conduction in a cylindrical rod or vibrations of a circular membrane. In the context of African universities, series solutions are used in modelling groundwater flow in porous media, where the governing equations often have variable coefficients.\n\nSteps for the power series method: Step 1: Assume y = Σ a_n x^n. Step 2: Compute y' and y'' as series. Step 3: Substitute into the ODE. Step 4: Shift indices to get all series in powers of x^n. Step 5: Equate coefficients to zero to find recurrence relations. Step 6: Solve for coefficients in terms of a0 and a1 (for second-order). Step 7: Write the general solution as a linear combination of two series.",
+   "workedExample": "Find the series solution about x=0 for y' - y = 0.\n\nAssume y = Σ a_n x^n. Then y' = Σ n a_n x^{n-1} = Σ (n+1)a_{n+1} x^n (shifting index).\nSubstitute into y' - y = 0: Σ [(n+1)a_{n+1} - a_n] x^n = 0.\nSo (n+1)a_{n+1} - a_n = 0, giving a_{n+1} = a_n/(n+1).\nThis recurrence yields a_n = a_0 / n!.\nThus y = a_0 Σ x^n/n! = a_0 e^x, which is the known solution.",
+   "keyTerms": [
+    {
+     "term": "Power series solution",
+     "definition": "A solution expressed as an infinite series of the form Σ a_n (x - x0)^n."
+    },
+    {
+     "term": "Ordinary point",
+     "definition": "A point where the coefficient functions of the ODE are analytic, allowing a power series solution."
+    },
+    {
+     "term": "Frobenius method",
+     "definition": "A method for finding series solutions near a regular singular point, assuming y = (x - x0)^r Σ a_n (x - x0)^n."
+    },
+    {
+     "term": "Indicial equation",
+     "definition": "The equation that determines the exponent r in the Frobenius method."
+    },
+    {
+     "term": "Recurrence relation",
+     "definition": "An equation expressing a coefficient a_{n+1} in terms of previous coefficients."
+    }
+   ]
   },
   {
-   "title": "Numerical methods for ordinary differential equations",
-   "notes": "When an ODE cannot be solved in closed form, we march forward in steps of size h. The **Euler method** uses y_(n+1) = y_n + h f(x_n, y_n): simple but only first-order accurate, so errors shrink linearly with h. **Taylor series methods** add higher derivative terms for better accuracy.\n\n**Runge-Kutta methods** evaluate f at several points within a step; the classic **fourth-order RK (RK4)** achieves error of order h^4 without needing derivatives. **Predictor-corrector** schemes (Adam-Bashforth plus Adam-Moulton) use past values to predict and then refine.\n\nTwo properties matter most:\n- **Consistency**: the scheme reproduces the ODE as h tends to zero.\n- **Stability**: errors must not grow; stiff equations force very small h for explicit methods, so **implicit methods** (backward Euler, trapezoidal) are preferred.\n\nExample: modelling the spread of an epidemic in a Nigerian city with a simple SIR-type ODE system — RK4 with a small step gives smooth, accurate curves, while plain Euler with a large step can oscillate wildly."
+   "title": "Numerical Methods for ODEs",
+   "explanation": "Numerical methods for ODEs approximate solutions at discrete points when analytical solutions are difficult or impossible. The simplest is **Euler's method**, which uses the tangent line to approximate the next value: y_{n+1} = y_n + h f(t_n, y_n), where h is the step size. Euler's method is first-order accurate, meaning the error is proportional to h. **Improved Euler (Heun's) method** and the **modified Euler method** are second-order, using an average of slopes. The **Runge-Kutta methods**, especially the fourth-order (RK4), are widely used because they give high accuracy without needing derivatives. RK4 combines four slope estimates to compute the next value.\n\nFor a system of ODEs or higher-order ODEs, you convert them to a system of first-order ODEs and apply the same methods. **Stability** and **convergence** are crucial: a method is convergent if the numerical solution approaches the exact solution as h → 0. Stability ensures that errors do not grow uncontrollably. **Stiff equations** require implicit methods like backward Euler for stability.\n\nIn practice, numerical ODE solvers are used in modelling epidemics, weather forecasting, and engineering systems. For example, in Nigeria, predicting the spread of Lassa fever can be done by setting up an ODE model and solving it numerically with RK4. The choice of step size h is a trade-off between accuracy and computational cost.\n\nSteps for RK4: Given y' = f(t,y), y(t0)=y0, and step size h:\nStep 1: k1 = h f(t_n, y_n)\nStep 2: k2 = h f(t_n + h/2, y_n + k1/2)\nStep 3: k3 = h f(t_n + h/2, y_n + k2/2)\nStep 4: k4 = h f(t_n + h, y_n + k3)\nStep 5: y_{n+1} = y_n + (k1 + 2k2 + 2k3 + k4)/6",
+   "workedExample": "Use Euler's method with h=0.1 to approximate y(0.2) for y' = y - t, y(0)=1.\n\nStep 1: t0=0, y0=1. f(t,y)=y-t.\nStep 2: y1 = y0 + h f(t0,y0) = 1 + 0.1*(1-0) = 1.1.\nStep 3: t1=0.1, y1=1.1. f(0.1,1.1)=1.1-0.1=1.0.\nStep 4: y2 = 1.1 + 0.1*1.0 = 1.2.\nSo y(0.2) ≈ 1.2.",
+   "keyTerms": [
+    {
+     "term": "Euler's method",
+     "definition": "A first-order numerical method for ODEs using the tangent line approximation: y_{n+1} = y_n + h f(t_n, y_n)."
+    },
+    {
+     "term": "Runge-Kutta method",
+     "definition": "A family of numerical methods that use multiple slope estimates per step to achieve higher accuracy."
+    },
+    {
+     "term": "Step size",
+     "definition": "The increment h between successive points in a numerical solution."
+    },
+    {
+     "term": "Stability",
+     "definition": "A property ensuring that numerical errors do not grow unbounded as the computation proceeds."
+    },
+    {
+     "term": "Stiff equation",
+     "definition": "An ODE where the solution has components with vastly different rates of change, requiring implicit methods for stability."
+    }
+   ]
   },
   {
-   "title": "Numerical methods for partial differential equations",
-   "notes": "PDEs are discretised on a **grid**. For the **heat equation** u_t = alpha u_xx, the **explicit finite difference** scheme uses u_i^(n+1) = u_i^n + r(u_(i+1)^n - 2u_i^n + u_(i-1)^n) with r = alpha dt/dx^2. It is stable only when r <= 1/2; otherwise errors explode. The **implicit (Crank-Nicolson or backward-time)** schemes are unconditionally stable but require solving a tridiagonal system each step.\n\nFor the **wave equation**, the central-difference scheme needs the **Courant condition** c dt/dx <= 1. For **Laplace's equation**, **Gauss-Seidel** or **successive over-relaxation** iterates on the interior grid points until convergence.\n\nKey vocabulary: **truncation error**, **consistency**, **stability**, and **convergence** (Lax equivalence: consistency plus stability gives convergence for linear problems).\n\nExample: groundwater seepage under a dam near Kano can be modelled with Laplace's equation on a rectangular grid, solved by Gauss-Seidel to map the potential field and estimate flow."
+   "title": "C Programming for Numerical Methods",
+   "explanation": "Implementing numerical methods in C requires translating mathematical algorithms into code. Key programming constructs include loops (for, while), arrays, functions, and file I/O for input/output. For ODE solvers, you write functions for the derivative f(t,y) and the stepping method (Euler, RK4). For PDEs, you use two-dimensional arrays to store grid values and nested loops to update them. **Modular programming** is essential: separate functions for initialization, computation, and output make code readable and reusable.\n\nWhen coding numerical methods, pay attention to **floating-point precision** (use double), **error handling** (check for division by zero, convergence failures), and **efficiency** (avoid unnecessary computations inside loops). For example, in Euler's method, you need arrays to store t and y values, and a loop to iterate. In C, arrays are zero-indexed, so be careful with indices. **Debugging** is easier if you print intermediate values.\n\nPractical exercises often involve solving a specific ODE or PDE and comparing with analytical solutions. For instance, you might code RK4 to solve the logistic equation and plot results. In Nigerian universities, C programming is a core skill for computational mathematics, enabling students to simulate models like population dynamics or heat transfer in local contexts.\n\nSteps to implement Euler's method in C:\nStep 1: Define f(t,y) as a function.\nStep 2: Initialize t0, y0, h, and number of steps N.\nStep 3: Allocate arrays for t and y (size N+1).\nStep 4: Set t[0]=t0, y[0]=y0.\nStep 5: Loop i from 0 to N-1: y[i+1] = y[i] + h*f(t[i], y[i]); t[i+1] = t[i] + h.\nStep 6: Print or save results.",
+   "workedExample": "Write a C program snippet to perform two steps of Euler's method for y' = y - t, y(0)=1, h=0.1.\n\n```c\n#include <stdio.h>\ndouble f(double t, double y) { return y - t; }\nint main() {\n  double t=0, y=1, h=0.1;\n  for(int i=0; i<2; i++) {\n    y = y + h*f(t,y);\n    t = t + h;\n    printf(\"t=%.1f, y=%.4f\\n\", t, y);\n  }\n  return 0;\n}\n```\nOutput: t=0.1, y=1.1000; t=0.2, y=1.2000. This matches the hand calculation.",
+   "keyTerms": [
+    {
+     "term": "Function",
+     "definition": "A reusable block of code that performs a specific task, such as computing the derivative."
+    },
+    {
+     "term": "Array",
+     "definition": "A collection of elements of the same type stored contiguously, used to store grid or time-step values."
+    },
+    {
+     "term": "Loop",
+     "definition": "A programming construct (for, while) that repeats a block of code, essential for iterative numerical methods."
+    },
+    {
+     "term": "Floating-point precision",
+     "definition": "The accuracy of real-number representation in computer memory, typically using float or double."
+    },
+    {
+     "term": "Modular programming",
+     "definition": "A design approach that divides a program into separate, interchangeable functions or modules."
+    }
+   ]
   },
   {
-   "title": "C programming practicals for numerical schemes",
-   "notes": "The practical component turns the algorithms into working code. A typical program:\n- reads parameters (step size, number of steps, boundary values),\n- allocates arrays for the grid or the solution history,\n- loops over the scheme, and\n- prints or writes results for plotting.\n\nFor an ODE solver you write a function `double f(double x, double y)` and call it inside the RK4 loop. For a PDE you use a two-dimensional array, apply boundary conditions before each sweep, and loop until the change between iterations falls below a tolerance.\n\nGood practice: use **double** precision, keep step sizes in named constants, check for **division by zero** and array bounds, and validate against a known exact solution (for example, y' = y with y(0) = 1, whose solution is e^x).\n\nExample: a student can code Euler and RK4 for the decay of a radioactive tracer, compare both against the exact exponential, and tabulate the error as h halves — seeing the order of accuracy in practice rather than only in theory."
+   "title": "Error Analysis and Convergence",
+   "explanation": "In numerical solutions, **error** is the difference between the approximate and exact values. **Truncation error** arises from truncating a series (e.g., Taylor series) and depends on the step size and method order. **Round-off error** comes from finite-precision arithmetic. The **global error** accumulates over all steps. A method is **consistent** if the local truncation error tends to zero faster than the step size as h → 0. **Convergence** means the numerical solution approaches the exact solution as h → 0. The **order of a method** is the power of h in the leading term of the global error; Euler is first-order, RK4 is fourth-order.\n\n**Stability** is about error growth: a stable method keeps errors bounded. For ODEs, the **absolute stability region** determines which step sizes are allowed for a given problem. For PDEs, **von Neumann stability analysis** uses Fourier modes to check if errors amplify. **Adaptive step size** methods adjust h based on error estimates to maintain accuracy efficiently.\n\nError analysis is crucial in applications: an unstable numerical scheme can produce meaningless results, as might happen when modelling the spread of a pollutant in a river. Understanding convergence rates helps choose the right method and step size for a desired accuracy.\n\nKey concepts:\n- Local truncation error: error in one step.\n- Global error: accumulated error over all steps.\n- Consistency: local error → 0 as h → 0.\n- Stability: errors do not grow unbounded.\n- Convergence: consistency + stability.\n\nFor example, Euler's method has local truncation error O(h^2) and global error O(h). RK4 has global error O(h^4).",
+   "workedExample": "Estimate the global error of Euler's method for y' = -2y, y(0)=1, at t=1 with h=0.1. Exact solution: y=e^{-2t}, so y(1)=e^{-2}≈0.1353.\nEuler: y_{n+1}=y_n + h(-2y_n)=y_n(1-0.2)=0.8 y_n. After 10 steps: y_{10}=0.8^{10}≈0.1074.\nError = |0.1074 - 0.1353| = 0.0279. The error is O(h) ≈ 0.1, consistent with first-order accuracy.",
+   "keyTerms": [
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced by approximating a derivative or integral with a finite series or difference."
+    },
+    {
+     "term": "Global error",
+     "definition": "The total error accumulated over all steps of a numerical method."
+    },
+    {
+     "term": "Consistency",
+     "definition": "A property of a numerical scheme where the local truncation error goes to zero as the step size goes to zero."
+    },
+    {
+     "term": "Convergence",
+     "definition": "The property that the numerical solution approaches the exact solution as the step size tends to zero."
+    },
+    {
+     "term": "Order of a method",
+     "definition": "The exponent p such that the global error is proportional to h^p."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which condition identifies an exact first-order differential equation M dx + N dy = 0?",
+   "q": "Which method is used to solve a first-order linear ODE of the form dy/dx + P(x)y = Q(x)?",
    "options": [
-    "dM/dy = dN/dx",
-    "dM/dx = dN/dy",
-    "dM/dx + dN/dy = 0",
-    "M = N"
+    "Integrating factor",
+    "Separation of variables",
+    "Frobenius method",
+    "Characteristic equation"
    ],
    "answer": 0,
-   "why": "Exactness requires the mixed partial derivatives of the potential function to match, which is the condition that the partial of M with respect to y equals the partial of N with respect to x."
+   "why": "Multiplying by the integrating factor μ(x)=exp(∫P dx) makes the left side exact, allowing direct integration."
   },
   {
-   "q": "For a second-order linear ODE with constant coefficients, repeated roots of the auxiliary equation give a complementary function of which form?",
+   "q": "For a second-order linear ODE with constant coefficients, if the characteristic equation has repeated real roots r, the general solution is:",
    "options": [
-    "Ae^(rx) only",
-    "(A + Bx)e^(rx)",
-    "A cos(rx) + B sin(rx)",
-    "Ae^(rx) + Be^(-rx)"
+    "y = C1 e^{r1 x} + C2 e^{r2 x}",
+    "y = C1 e^{rx} + C2 e^{rx}",
+    "y = e^{αx}(C1 cos βx + C2 sin βx)",
+    "y = (C1 + C2 x) e^{rx}"
+   ],
+   "answer": 3,
+   "why": "Repeated roots require multiplying the second term by x to obtain two linearly independent solutions."
+  },
+  {
+   "q": "In the power series method, substituting y = Σ a_n x^n into an ODE leads to:",
+   "options": [
+    "An indicial equation",
+    "A recurrence relation for coefficients",
+    "A characteristic equation",
+    "A stability condition"
    ],
    "answer": 1,
-   "why": "A repeated root r needs a second independent solution x e^(rx), so the general solution multiplies the exponential by a linear polynomial."
+   "why": "Equating coefficients of each power of x to zero gives a recurrence relation that determines the coefficients a_n."
   },
   {
-   "q": "In the Frobenius method, the indicial equation is obtained by",
+   "q": "Euler's method for ODEs is based on:",
    "options": [
-    "differentiating the series twice",
-    "substituting the series into the ODE and equating the lowest power of x to zero",
-    "setting all coefficients a_n equal to zero",
-    "applying the boundary conditions first"
-   ],
-   "answer": 1,
-   "why": "Substitution produces a recursion; the coefficient of the lowest power of x must vanish, and that equation determines the exponent r."
-  },
-  {
-   "q": "The explicit finite difference scheme for the heat equation with r = alpha dt/dx^2 is stable only when",
-   "options": [
-    "r can be any positive value",
-    "r = 1 exactly",
-    "r <= 1/2",
-    "r >= 1"
+    "Fourier series expansion",
+    "Four slope estimates per step",
+    "The tangent line approximation",
+    "The average of slopes at two points"
    ],
    "answer": 2,
-   "why": "Von Neumann analysis shows the amplification factor stays within unity only if alpha dt/dx^2 does not exceed one half."
+   "why": "Euler's method uses the derivative at the current point to extrapolate linearly to the next point."
   },
   {
-   "q": "Why is the fourth-order Runge-Kutta method generally preferred over Euler's method?",
+   "q": "Which numerical method for ODEs is fourth-order accurate?",
    "options": [
-    "It is unconditionally stable for all equations",
-    "It needs no function evaluations",
-    "It achieves much smaller error for the same step size",
-    "It avoids the need to choose a step size"
+    "Improved Euler method",
+    "Euler's method",
+    "Runge-Kutta 4th order",
+    "Backward Euler method"
    ],
    "answer": 2,
-   "why": "RK4 has local truncation error of order h^5, so its global error is order h^4, far smaller than Euler's order h for the same h."
+   "why": "RK4 combines four slope estimates to achieve O(h^4) global error, while the others are lower order."
   },
   {
-   "q": "In a C program solving Laplace's equation by Gauss-Seidel iteration, what should be done before each sweep of the interior points?",
+   "q": "For the explicit finite difference method applied to the heat equation u_t = α u_xx, the stability condition is:",
    "options": [
-    "Reallocate the grid array",
-    "Apply the boundary values to the edge nodes",
-    "Reset all interior values to zero",
-    "Increase the step size"
+    "α Δt/(Δx)^2 ≤ 1/2",
+    "α Δt/(Δx)^2 ≥ 1/2",
+    "Δt/Δx ≤ 1",
+    "α Δt/Δx ≤ 1"
    ],
-   "answer": 1,
-   "why": "Boundary conditions are fixed data for the problem; they must be imposed on the edge nodes so the interior updates converge to the correct solution."
+   "answer": 0,
+   "why": "The explicit scheme is conditionally stable only if the mesh ratio α Δt/(Δx)^2 does not exceed 1/2."
+  },
+  {
+   "q": "In C programming, which construct is essential for iterating over time steps in a numerical method?",
+   "options": [
+    "Loop",
+    "Switch statement",
+    "Pointer",
+    "Structure"
+   ],
+   "answer": 0,
+   "why": "Loops (for or while) allow repeated execution of the update formula for each time step."
+  },
+  {
+   "q": "The global error of a numerical method of order p is proportional to:",
+   "options": [
+    "h^{p+1}",
+    "1/h",
+    "h",
+    "h^p"
+   ],
+   "answer": 3,
+   "why": "By definition, a method of order p has global error O(h^p)."
+  },
+  {
+   "q": "Which of the following is a singular point for the ODE y'' + (1/x) y' + y = 0?",
+   "options": [
+    "x = 2",
+    "x = -1",
+    "x = 1",
+    "x = 0"
+   ],
+   "answer": 3,
+   "why": "The coefficient 1/x is not analytic at x=0, so x=0 is a singular point."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between an ordinary point and a regular singular point in the context of series solutions of ODEs.",
+   "modelAnswer": "An ordinary point is a point where the coefficient functions of the ODE are analytic, so a power series solution can be assumed. A regular singular point is a point where the coefficients are not analytic, but after multiplying by (x-x0)^2 and (x-x0), the functions become analytic; the Frobenius method is used there.",
+   "why": "The marker looks for the definition of analyticity at ordinary points and the condition for regular singular points, plus mention of the appropriate solution method."
+  },
+  {
+   "q": "Describe the steps of the fourth-order Runge-Kutta method for solving an ODE y' = f(t,y).",
+   "modelAnswer": "Given step size h, compute k1 = h f(t_n, y_n), k2 = h f(t_n + h/2, y_n + k1/2), k3 = h f(t_n + h/2, y_n + k2/2), k4 = h f(t_n + h, y_n + k3). Then update y_{n+1} = y_n + (k1 + 2k2 + 2k3 + k4)/6 and t_{n+1} = t_n + h.",
+   "why": "The marker expects the four slope estimates and the weighted average update formula, showing understanding of the method's structure."
+  },
+  {
+   "q": "Why is stability important in numerical solutions of PDEs? Give an example of a stability condition.",
+   "modelAnswer": "Stability ensures that numerical errors do not grow uncontrollably as computation proceeds. For the explicit finite difference method for the heat equation, the stability condition is α Δt/(Δx)^2 ≤ 1/2, which restricts the time step relative to the spatial step.",
+   "why": "The marker looks for the definition of stability and a specific condition, demonstrating application to a common PDE."
+  }
+ ],
+ "examTips": [
+  "Memorise the standard forms of solutions for second-order linear ODEs (distinct, repeated, complex roots) and the integrating factor formula.",
+  "For numerical methods, know the update formulas for Euler, improved Euler, and RK4, and be able to perform two or three steps by hand.",
+  "In series solutions, practise deriving recurrence relations and identifying ordinary vs singular points; remember the indicial equation for Frobenius method.",
+  "When answering questions on PDEs, state the stability condition for explicit finite difference schemes and explain its meaning.",
+  "For C programming questions, write clean, modular code with comments and test with a simple example; show the expected output."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

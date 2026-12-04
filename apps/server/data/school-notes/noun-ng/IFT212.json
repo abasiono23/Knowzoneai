@@ -2,99 +2,291 @@
  "code": "IFT212",
  "school": "noun-ng",
  "title": "Computer Architecture and Organization",
- "summary": "This course introduces how a computer is built and how its parts work together, from logic gates and number systems up to the CPU, memory hierarchy and input/output. It matters because understanding the hardware underneath the software explains why programs run fast or slow, and it gives the foundation for later work in operating systems, embedded systems and computer engineering.",
- "keyTopics": [
+ "summary": "IFT212 introduces how computers are built and how their parts work together, from logic gates and number systems up to CPU instruction sets, memory hierarchies, pipelining and I/O. It matters because anyone designing, buying, troubleshooting or programming computer systems in Nigeria or anywhere else needs to understand the trade-offs between speed, cost, capacity and reliability that shape every machine, from a laptop to a banking server.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Basic Structure of a Computer and Number Systems",
-   "notes": "A computer is organised around five classic units: the **input unit**, the **output unit**, the **memory unit**, the **arithmetic logic unit (ALU)** and the **control unit**. The ALU and control unit together form the **central processing unit (CPU)**. Data and instructions travel between these units on **buses**: the address bus carries locations, the data bus carries values, and the control bus carries signals such as read and write.\n\nComputers store everything in **binary** (base 2), using bits (0 or 1). Because binary is long to write, we group bits into **octal** (base 8) and **hexadecimal** (base 16). To convert binary to hex, split the bits into groups of four from the right: 1101 0110 = D6 in hex.\n\nNegative numbers are usually held in **two's complement**: invert the bits and add 1. For an 8-bit word, -5 is 11111011. This representation makes subtraction the same operation as addition, which simplifies the ALU.\n\nExample: a simple Nigerian-made attendance terminal might count students in binary and display the total in decimal, but internally the counter and its memory all work in binary."
+   "title": "Computer Organisation and Architecture: Scope and Levels",
+   "explanation": "**Computer architecture** is the study of a computer system as seen by a programmer: the instruction set, registers, addressing modes and data types that software can rely on. **Computer organisation** is the study of how those architectural features are actually realised in hardware: the datapath, control unit, memory technology, clocking and bus structure. Two machines can share the same architecture (so the same program runs on both) yet have very different organisations, one cheap and slow, the other fast and expensive.\n\nA useful way to see the subject is as a set of **levels of abstraction**. At the bottom are transistors and logic gates; above them are functional units such as adders and registers; above those is the processor with its instruction set; then the memory hierarchy; then the operating system and compilers; and finally application software. Each level hides detail from the one above, which is what makes complex systems manageable. This is the same idea of managing complexity by separation of concerns that runs through all of computing.\n\nA second key idea is the **stored-program concept**: instructions and data live together in the same memory, so a computer can be reprogrammed simply by loading new instructions rather than rewiring it. This is the defining feature of the von Neumann machine, and it is why a single general-purpose computer can run a payroll system, a browser and a game.\n\nFinally, architecture is always a set of **trade-offs**. More registers make programming easier but cost silicon area; a larger cache speeds memory access but raises price; a deeper pipeline raises throughput but complicates hazards and branch handling. Designers choose a point in this space to suit a market, for example a low-power machine for a rural cybercafé versus a high-throughput server for a Lagos data centre.\n\nExample: a university buys two computers. One has an older processor but more RAM; the other has a newer processor but little RAM. The architecture of the processor may be identical, but the organisation and memory configuration differ, and the first machine may feel faster for large spreadsheets because it avoids swapping to disk.",
+   "workedExample": "A department must choose between two machines for student programming labs. Machine A has a 2.0 GHz clock and an average of 4 cycles per instruction (CPI). Machine B has a 1.5 GHz clock and an average CPI of 2.5. Both run the same instruction set and the same programs. Which is faster, and by how much?\n\nStep 1: Execution time = instruction count x CPI / clock rate. The instruction count is the same for both, so compare CPI / clock rate.\n\nStep 2: For A, CPI / clock rate = 4 / (2.0 x 10^9) = 2.0 x 10^-9 seconds per instruction.\n\nStep 3: For B, CPI / clock rate = 2.5 / (1.5 x 10^9) = 1.667 x 10^-9 seconds per instruction.\n\nStep 4: Ratio A/B = 2.0 / 1.667 = 1.2. Machine B is about 1.2 times faster, that is 20 percent faster, despite its lower clock rate.\n\nAnswer: Machine B is faster because its lower CPI more than compensates for the lower clock. Clock rate alone does not determine performance.",
+   "keyTerms": [
+    {
+     "term": "Computer architecture",
+     "definition": "The programmer-visible features of a computer, such as its instruction set, registers and addressing modes."
+    },
+    {
+     "term": "Computer organisation",
+     "definition": "The way architectural features are implemented in hardware, including datapath, control, memory technology and buses."
+    },
+    {
+     "term": "Stored-program concept",
+     "definition": "The principle that instructions and data are held together in memory so a machine can be reprogrammed by loading new code."
+    },
+    {
+     "term": "Levels of abstraction",
+     "definition": "Layered views of a system in which each layer hides lower-level detail from the layer above."
+    },
+    {
+     "term": "CPI",
+     "definition": "Cycles per instruction, the average number of clock cycles a processor takes to complete one instruction."
+    }
+   ]
   },
   {
-   "title": "Logic Gates, Boolean Algebra and Combinational Circuits",
-   "notes": "**Logic gates** are the physical building blocks of digital circuits. The basic gates are AND (output 1 only if all inputs are 1), OR (output 1 if any input is 1), NOT (inverts), NAND, NOR and XOR (output 1 if inputs differ).\n\n**Boolean algebra** lets us describe and simplify gate circuits. Key identities include A + A' = 1, A.A' = 0, A + AB = A, and De Morgan's laws: (A + B)' = A'.B' and (A.B)' = A' + B'. Simplifying a circuit reduces the number of gates, which lowers cost and power use.\n\n**Combinational circuits** have outputs that depend only on the present inputs. Standard examples are the **half adder** (adds two bits, producing sum and carry) and the **full adder** (adds three bits, including a carry-in). Chaining full adders gives a **ripple-carry adder** for multi-bit numbers. A **multiplexer** selects one of several inputs, and a **decoder** turns a binary code into one active output line.\n\nExample: a campus gate that opens only when a valid ID card is read AND the time is within working hours uses an AND gate in its control logic."
+   "title": "Number Systems, Data Representation and Arithmetic",
+   "explanation": "Computers store everything as binary digits, or **bits**, because two-state devices are cheap and reliable. A group of eight bits is a **byte**. Humans find binary long, so we use **hexadecimal** (base 16) as shorthand: each hex digit stands for exactly four bits. Converting between binary and hex is therefore a matter of grouping bits in fours.\n\n**Unsigned** integers use all bits for magnitude, so an n-bit word holds values from 0 to 2^n - 1. **Signed** integers usually use **two's complement**, in which the most significant bit has negative weight. To negate a number, invert all bits and add one. Two's complement is preferred because addition and subtraction need no special cases and there is only one representation of zero. **Overflow** occurs when a result falls outside the representable range, for example adding two large positive signed numbers and getting a negative result.\n\nReal numbers are represented in **floating point**, standardised by IEEE 754 as sign, exponent and mantissa (fraction). A single-precision float uses 32 bits: 1 sign, 8 exponent and 23 fraction bits. Floating point covers a huge range but cannot represent most decimals exactly, which is why 0.1 + 0.2 is not exactly 0.3 in a program. **Character data** is encoded with standards such as ASCII (7-bit, English-centric) and Unicode with UTF-8, which can encode Yoruba, Igbo, Hausa and other scripts alongside Latin letters.\n\nArithmetic circuits follow the same rules. A **half adder** adds two bits and produces sum and carry; a **full adder** also accepts a carry-in, and chaining full adders gives a ripple-carry adder. Subtraction is done by adding the two's complement of the subtrahend.",
+   "workedExample": "Represent -5 in 8-bit two's complement, then compute 7 + (-5) and check for overflow.\n\nStep 1: Write +5 in 8 bits: 0000 0101.\n\nStep 2: Invert all bits: 1111 1010.\n\nStep 3: Add 1: 1111 1011. So -5 is 1111 1011.\n\nStep 4: Add 7 (0000 0111) to -5 (1111 1011): 0000 0111 + 1111 1011 = 1 0000 0010. Discard the carry out of the 8-bit word, leaving 0000 0010, which is +2.\n\nStep 5: Check overflow: the operands have opposite signs, so overflow cannot occur. The result +2 is correct.\n\nAnswer: -5 is 1111 1011 and 7 + (-5) = 0000 0010, that is +2, with no overflow.",
+   "keyTerms": [
+    {
+     "term": "Two's complement",
+     "definition": "A signed binary representation in which the most significant bit has negative weight and negation is done by inverting bits and adding one."
+    },
+    {
+     "term": "Overflow",
+     "definition": "A condition where an arithmetic result is too large or too small to be represented in the available number of bits."
+    },
+    {
+     "term": "Floating point",
+     "definition": "A representation of real numbers as sign, exponent and fraction, standardised by IEEE 754."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "Base-16 notation in which each digit corresponds to four binary bits."
+    },
+    {
+     "term": "Full adder",
+     "definition": "A logic circuit that adds two bits plus a carry-in and produces a sum bit and a carry-out."
+    }
+   ]
   },
   {
-   "title": "Sequential Circuits, Flip-Flops and Registers",
-   "notes": "Unlike combinational circuits, **sequential circuits** have memory: their output depends on present inputs and past state. This memory is provided by **flip-flops**, which store one bit. The common types are the SR flip-flop, the D flip-flop (stores the input value on a clock edge) and the JK flip-flop (which can toggle).\n\nA **clock** synchronises operations; a signal that changes only on clock edges is **edge-triggered**. A group of flip-flops sharing a clock forms a **register**, which holds a whole word. Registers are central to the CPU: the program counter, instruction register and accumulator are all registers.\n\n**Counters** are registers wired to count clock pulses, and **shift registers** move bits left or right, useful for serial-to-parallel conversion.\n\nExample: a digital queue display in a Nigerian bank branch can use a counter to increment the ticket number and a register to hold the number currently being served, updating only when the teller presses the next button."
+   "title": "CPU Structure, Instruction Cycle and Addressing Modes",
+   "explanation": "The **central processing unit** executes programs by repeatedly fetching, decoding and executing instructions. The **program counter** holds the address of the next instruction, the **instruction register** holds the current one, and the **arithmetic logic unit** performs arithmetic and logic operations. General-purpose **registers** hold operands and intermediate results. The **control unit** decodes each instruction and generates the signals that steer data around the datapath.\n\nThe **instruction cycle** has phases: fetch the instruction from memory, decode it, fetch any operands, execute the operation, and store the result. In a simple machine these phases take several clock cycles; in a pipelined machine different instructions occupy different phases at once.\n\nAn **instruction set architecture** defines the available instructions, their formats and the **addressing modes** used to locate operands. Common modes include **immediate** (the operand is in the instruction), **direct** (the instruction gives the memory address), **indirect** (the instruction gives the address of the address), **register** (the operand is in a register) and **indexed** (an index register is added to a base address, useful for arrays). Addressing modes trade instruction length against flexibility.\n\nInstructions are commonly classified as data transfer (load, store, move), arithmetic and logic, control transfer (branch, jump, call, return) and input/output. **CISC** designs offer many complex instructions of variable length, while **RISC** designs favour a small set of simple, fixed-length instructions that pipeline well.\n\nExample: a loop summing an array of prices in naira uses indexed addressing so that one instruction can refer to successive elements as the index register increments.",
+   "workedExample": "A simple machine has a program counter, an accumulator and memory. Trace the instruction LOAD 200 followed by ADD 201, where memory 200 holds 15 and memory 201 holds 27.\n\nStep 1: Fetch. The program counter gives the address of LOAD 200; the instruction is copied to the instruction register and the program counter advances.\n\nStep 2: Decode. The control unit identifies a load with direct addressing, so the operand address is 200.\n\nStep 3: Execute. The value at address 200, which is 15, is copied into the accumulator.\n\nStep 4: Fetch and decode ADD 201. Direct addressing gives operand address 201.\n\nStep 5: Execute. The value at 201, which is 27, is added to the accumulator, giving 42, and the program counter advances to the next instruction.\n\nAnswer: after the two instructions the accumulator holds 42, and the sequence illustrates fetch, decode, operand fetch and execute phases with direct addressing.",
+   "keyTerms": [
+    {
+     "term": "Program counter",
+     "definition": "A register holding the address of the next instruction to be fetched."
+    },
+    {
+     "term": "Instruction register",
+     "definition": "A register that holds the instruction currently being decoded and executed."
+    },
+    {
+     "term": "Addressing mode",
+     "definition": "The rule that specifies how an instruction locates its operand, for example immediate, direct, indirect or indexed."
+    },
+    {
+     "term": "Control unit",
+     "definition": "The part of the CPU that decodes instructions and generates control signals for the datapath."
+    },
+    {
+     "term": "RISC",
+     "definition": "A design philosophy using a small set of simple, fixed-length instructions that suit pipelining."
+    }
+   ]
   },
   {
-   "title": "CPU Organisation: Instruction Cycle, Addressing and Control",
-   "notes": "The CPU executes programs in an **instruction cycle**: **fetch** the instruction from memory, **decode** it, **execute** it, and often **store** the result. The **program counter (PC)** holds the address of the next instruction, the **instruction register (IR)** holds the current one, and the **accumulator** or general registers hold operands.\n\nAn instruction has an **opcode** (what to do) and operands (what to do it to). **Addressing modes** describe how operands are found: immediate (value in the instruction), direct (address in the instruction), indirect (address points to the address), register, and indexed. Different modes trade off speed against flexibility.\n\n**RISC** designs use a small set of simple, fixed-length instructions that mostly complete in one cycle; **CISC** designs use many complex instructions of varying length. The **control unit** generates the signals that steer data through the datapath, either hardwired or microprogrammed.\n\nExample: adding two numbers held in memory requires fetching each operand using its addressing mode before the ALU adds them and the result is written back."
+   "title": "Memory Hierarchy, Cache and Performance",
+   "explanation": "No single memory technology is both fast and cheap and large, so computers use a **memory hierarchy**. Registers are fastest and smallest, then **cache** (levels L1, L2, L3), then main memory (RAM), then secondary storage such as solid-state drives and hard disks, and finally offline or network storage. As you move down the hierarchy, capacity and cost per bit improve while access time worsens. The hierarchy works because programs show **locality of reference**: **temporal locality** means recently used items are likely to be used again, and **spatial locality** means nearby addresses are likely to be used soon.\n\nA **cache** holds copies of recently used main-memory blocks. On a **hit** the processor gets data quickly; on a **miss** the block is fetched from a lower level and the access is slower. Cache performance is summarised by the **hit rate** and the **miss penalty**. Average access time can be estimated as hit time plus miss rate times miss penalty.\n\nCaches are organised in ways that determine where a block may be placed. **Direct mapping** gives each block exactly one cache line, which is simple but causes conflict misses. **Fully associative** mapping lets a block go anywhere, needing a search of all tags. **Set-associative** mapping is the compromise: a block goes into one of several ways within a set. **Replacement policies** such as least recently used decide which line to evict, and **write policies** decide whether writes go through to memory (write-through) or are deferred (write-back).\n\nExample: a student's laptop running a large database query repeatedly scans the same index pages, so those pages stay in cache and the query speeds up markedly, while a one-off scan of a huge file streams through memory with little reuse.",
+   "workedExample": "A processor has a cache with a hit time of 1 ns and a miss penalty of 50 ns. A program makes 1,000,000 memory accesses and 950,000 hit in the cache. Find the hit rate and the average memory access time.\n\nStep 1: Hit rate = hits / total accesses = 950,000 / 1,000,000 = 0.95, that is 95 percent.\n\nStep 2: Miss rate = 1 - 0.95 = 0.05.\n\nStep 3: Average access time = hit time + miss rate x miss penalty = 1 ns + 0.05 x 50 ns.\n\nStep 4: 0.05 x 50 = 2.5 ns, so average access time = 1 + 2.5 = 3.5 ns.\n\nStep 5: Check the logic: without a cache every access would cost 51 ns, so the cache reduces average cost by more than ten times.\n\nAnswer: the hit rate is 95 percent and the average memory access time is 3.5 ns.",
+   "keyTerms": [
+    {
+     "term": "Memory hierarchy",
+     "definition": "An arrangement of storage levels from fast small registers down to slow large secondary storage."
+    },
+    {
+     "term": "Locality of reference",
+     "definition": "The tendency of programs to reuse recently accessed items (temporal) or nearby addresses (spatial)."
+    },
+    {
+     "term": "Hit rate",
+     "definition": "The fraction of memory accesses that are satisfied by the cache."
+    },
+    {
+     "term": "Miss penalty",
+     "definition": "The extra time needed to fetch a block from a lower memory level when a cache miss occurs."
+    },
+    {
+     "term": "Set-associative cache",
+     "definition": "A cache organisation in which a block maps to one of several lines within a particular set."
+    }
+   ]
   },
   {
-   "title": "Memory Hierarchy, Cache and Input/Output",
-   "notes": "Memory is organised as a **hierarchy** balancing speed, size and cost: CPU **registers** are fastest and smallest, then **cache**, then **main memory (RAM)**, then secondary storage such as hard disks and flash, and finally offline storage. Higher levels are faster but costlier per byte.\n\n**Cache memory** holds recently used data close to the CPU. A **hit** means the data was found in cache; a **miss** means it must be fetched from main memory. Cache mapping schemes include direct mapping, fully associative and set associative, and replacement policies such as LRU decide what to evict. **Locality of reference** (temporal and spatial) is why caches work.\n\n**Input/output** connects the CPU to devices. **Programmed I/O** wastes CPU time polling; **interrupt-driven I/O** lets the CPU be notified when a device is ready; **DMA (direct memory access)** lets a controller move data to memory without the CPU copying each byte.\n\nExample: a university results server benefits from a large cache because many students request the same pages repeatedly, and DMA speeds up writing large result files to disk."
+   "title": "Pipelining, Parallelism and Instruction-Level Optimisation",
+   "explanation": "**Pipelining** overlaps the execution of several instructions, just as a car assembly line has several stations working at once. A classic five-stage pipeline is fetch, decode, execute, memory access and write-back. In the steady state one instruction completes per clock cycle, so throughput rises even though each instruction still takes five cycles of latency.\n\nPipelining introduces **hazards**. **Structural hazards** arise when two instructions need the same hardware resource in the same cycle. **Data hazards** arise when an instruction needs a result that an earlier instruction has not yet produced; **forwarding** (bypassing) can supply the value early, and where that fails the pipeline must **stall**. **Control hazards** arise from branches, because the next instruction address is unknown until the branch is resolved; techniques include branch prediction, delayed branching and fetching from the predicted path.\n\nBeyond pipelining, processors exploit **parallelism**. **Superscalar** designs issue several instructions per cycle. **Multicore** processors put several independent cores on one chip, which helps only when software is written with threads. **SIMD** instructions apply one operation to many data items at once, useful for graphics and scientific work. **Multithreading** lets one core switch between threads to hide memory latency.\n\nAmdahl's law reminds us that speeding up one part of a system gives limited overall gain: if a fraction f of the work is improved by a factor s, the overall speedup is bounded by 1 / ((1 - f) + f/s).\n\nExample: a university's results-processing server spends most of its time in a sort routine. Optimising the sort alone cannot make the whole job more than a few times faster if the rest of the pipeline is unchanged.",
+   "workedExample": "A program has 40 percent of its execution time in a routine that is sped up by a factor of 5. What is the overall speedup?\n\nStep 1: Use Amdahl's law: speedup = 1 / ((1 - f) + f/s), with f = 0.4 and s = 5.\n\nStep 2: Compute the unaffected fraction: 1 - 0.4 = 0.6.\n\nStep 3: Compute the improved fraction divided by the speedup: 0.4 / 5 = 0.08.\n\nStep 4: Add: 0.6 + 0.08 = 0.68.\n\nStep 5: Speedup = 1 / 0.68 = 1.47, approximately.\n\nAnswer: the overall speedup is about 1.47 times, even though the improved routine itself is five times faster. This shows that effort should go where the time is actually spent.",
+   "keyTerms": [
+    {
+     "term": "Pipelining",
+     "definition": "Overlapping the stages of instruction execution so that several instructions are in progress at once."
+    },
+    {
+     "term": "Data hazard",
+     "definition": "A situation where an instruction depends on a result not yet produced by an earlier instruction in the pipeline."
+    },
+    {
+     "term": "Forwarding",
+     "definition": "Supplying a result directly from a later pipeline stage to an earlier one to avoid a stall."
+    },
+    {
+     "term": "Superscalar",
+     "definition": "A processor design that can issue more than one instruction per clock cycle."
+    },
+    {
+     "term": "Amdahl's law",
+     "definition": "A formula bounding overall speedup from improving only part of a system."
+    }
+   ]
+  },
+  {
+   "title": "Input/Output, Buses and System Organisation",
+   "explanation": "A computer must communicate with the outside world, and **input/output** subsystems handle that. Devices range from keyboards and sensors to printers, network interfaces and disk controllers. They differ enormously in speed, so the processor should not waste time waiting on slow devices.\n\nThree classic techniques manage this. **Programmed I/O** has the processor poll a device status register in a loop, which is simple but wastes processor cycles. **Interrupt-driven I/O** lets the device signal the processor when it is ready, so the processor can do other work meanwhile; an **interrupt** saves the current state, runs a handler and returns. **Direct memory access** lets a controller transfer a block of data between a device and memory without the processor copying each byte, interrupting only when the whole transfer is done. This is essential for disks and network cards.\n\nDevices connect through **buses**, shared sets of wires carrying address, data and control signals. A typical system has a fast processor bus, a memory bus and slower I/O buses bridged together. Bus **arbitration** decides which device may use the bus when several request it, and bus **width** and **clock rate** determine bandwidth.\n\nSystem organisation also covers **motherboards**, chip sets, firmware and the boot process. On power-up the processor runs firmware that tests hardware and loads the operating system. Reliable systems add **error detection** such as parity and error-correcting codes on memory and buses.\n\nExample: a Nigerian bank's ATM reads a card, contacts a server over a network and prints a receipt. Interrupts and DMA keep the processor responsive while slow devices work, which is why the screen does not freeze during a transaction.",
+   "workedExample": "A disk controller using DMA transfers a 4 MB file to memory. The disk sustains 100 MB per second, and the processor is interrupted once at the end, taking 5 microseconds to handle the interrupt. Compare the processor time used with programmed I/O, where the processor copies each 4-byte word and each copy takes 0.1 microseconds.\n\nStep 1: DMA transfer time on the bus = 4 MB / 100 MB per second = 0.04 seconds, but the processor is free during this time.\n\nStep 2: Processor time under DMA = interrupt handling only = 5 microseconds = 0.000005 seconds.\n\nStep 3: Number of words under programmed I/O = 4 MB / 4 bytes = 1,048,576 words.\n\nStep 4: Processor time under programmed I/O = 1,048,576 x 0.1 microseconds = 104,857.6 microseconds, about 0.105 seconds.\n\nAnswer: DMA uses about 5 microseconds of processor time against about 105 milliseconds for programmed I/O, so DMA frees the processor almost entirely.",
+   "keyTerms": [
+    {
+     "term": "Interrupt",
+     "definition": "A signal from a device or software that causes the processor to suspend its current work and run a handler."
+    },
+    {
+     "term": "Direct memory access",
+     "definition": "A technique in which a controller moves data between a device and memory without per-byte processor involvement."
+    },
+    {
+     "term": "Bus",
+     "definition": "A shared set of wires carrying addresses, data and control signals between components."
+    },
+    {
+     "term": "Programmed I/O",
+     "definition": "A method in which the processor repeatedly polls a device and transfers data itself."
+    },
+    {
+     "term": "Bus arbitration",
+     "definition": "The process that decides which device gains control of a shared bus when several request it."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the decimal value of the binary number 1101?",
+   "q": "Which statement best distinguishes computer architecture from computer organisation?",
    "options": [
-    "11",
-    "15",
-    "14",
-    "13"
-   ],
-   "answer": 3,
-   "why": "1101 = 8 + 4 + 0 + 1 = 13."
-  },
-  {
-   "q": "In two's complement using 8 bits, how is -5 represented?",
-   "options": [
-    "11111011",
-    "00000101",
-    "10000101",
-    "11111010"
+    "Architecture concerns the programmer-visible instruction set, while organisation concerns how it is implemented in hardware",
+    "Architecture and organisation are two names for exactly the same thing",
+    "Architecture concerns only memory, while organisation concerns only the processor",
+    "Architecture concerns hardware circuits, while organisation concerns software design"
    ],
    "answer": 0,
-   "why": "Invert 00000101 to get 11111010, then add 1 to obtain 11111011."
+   "why": "Architecture is what the programmer sees, such as instructions and registers, while organisation is the hardware realisation of those features."
   },
   {
-   "q": "Which circuit adds two single bits and produces a sum and a carry?",
+   "q": "What is the 8-bit two's complement representation of -3?",
    "options": [
-    "Shift register",
-    "Half adder",
-    "Multiplexer",
-    "Decoder"
+    "1111 1100",
+    "1111 1101",
+    "0000 0011",
+    "1000 0011"
    ],
    "answer": 1,
-   "why": "A half adder takes two input bits and outputs their sum and carry; the other devices do selection, decoding or storage."
-  },
-  {
-   "q": "A D flip-flop is best described as a device that:",
-   "options": [
-    "adds two binary numbers",
-    "selects one of several input lines",
-    "converts binary to decimal",
-    "stores one bit, capturing its input on a clock edge"
-   ],
-   "answer": 3,
-   "why": "The D flip-flop is a one-bit memory element that samples its input at a clock edge."
+   "why": "Invert 0000 0011 to get 1111 1100 and add one, giving 1111 1101."
   },
   {
    "q": "Which addressing mode places the operand value directly inside the instruction?",
    "options": [
     "Indexed",
-    "Indirect",
+    "Immediate",
     "Direct",
-    "Immediate"
+    "Indirect"
    ],
-   "answer": 3,
+   "answer": 1,
    "why": "Immediate addressing embeds the operand itself in the instruction rather than an address."
   },
   {
-   "q": "A cache miss means that:",
+   "q": "A cache has a 90 percent hit rate, a 2 ns hit time and a 40 ns miss penalty. What is the average access time?",
    "options": [
-    "the CPU has executed an illegal instruction",
-    "the requested data was not found in cache and must be fetched from main memory",
-    "the data was found in a register instead",
-    "the cache has been permanently disabled"
+    "6 ns",
+    "20 ns",
+    "4 ns",
+    "42 ns"
+   ],
+   "answer": 0,
+   "why": "Average time is hit time plus miss rate times miss penalty: 2 + 0.1 x 40 = 6 ns."
+  },
+  {
+   "q": "Why does the memory hierarchy work effectively?",
+   "options": [
+    "Because secondary storage is faster than registers",
+    "Because all memory levels have identical speed and cost",
+    "Because programs exhibit temporal and spatial locality of reference",
+    "Because caches store every block of main memory permanently"
+   ],
+   "answer": 2,
+   "why": "Locality means recently used and nearby data are likely to be needed again, so small fast levels capture most accesses."
+  },
+  {
+   "q": "Two instructions in a pipeline both need the same arithmetic unit in the same cycle. What kind of hazard is this?",
+   "options": [
+    "Data hazard",
+    "Structural hazard",
+    "Branch hazard",
+    "Control hazard"
    ],
    "answer": 1,
-   "why": "A miss occurs when the needed data is absent from cache, so it is retrieved from a lower memory level."
+   "why": "A structural hazard occurs when instructions compete for the same hardware resource."
+  },
+  {
+   "q": "What is the main advantage of DMA over programmed I/O for a large disk transfer?",
+   "options": [
+    "It removes the need for any device controller",
+    "It makes the disk spin faster",
+    "The processor is freed from copying each word and is interrupted only at the end",
+    "It eliminates the need for a bus"
+   ],
+   "answer": 2,
+   "why": "DMA moves blocks directly between device and memory, so the processor is not tied up per word."
+  },
+  {
+   "q": "A program spends 50 percent of its time in a part improved by a factor of 4. Using Amdahl's law, the overall speedup is closest to",
+   "options": [
+    "4.0",
+    "2.0",
+    "1.2",
+    "1.6"
+   ],
+   "answer": 3,
+   "why": "Speedup is 1 / (0.5 + 0.5/4) = 1 / 0.625 = 1.6."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the stored-program concept and state one consequence for how computers are used.",
+   "modelAnswer": "The stored-program concept is the principle that instructions and data are held together in the same memory, so the machine can be reprogrammed by loading a new set of instructions rather than by changing its wiring. One consequence is that a single general-purpose computer can run many different applications, from payroll to browsing, simply by loading different programs.",
+   "why": "A marker looks for the idea of instructions and data sharing memory, reprogrammability without rewiring, and a sensible consequence."
+  },
+  {
+   "q": "Describe how a cache reduces average memory access time, using the ideas of hit rate and miss penalty.",
+   "modelAnswer": "A cache holds copies of recently used main-memory blocks. When the processor finds data in the cache it is a hit and access is fast; otherwise it is a miss and the block must be fetched from slower memory, costing the miss penalty. Average access time is hit time plus miss rate times miss penalty, so a high hit rate keeps the average close to the fast hit time.",
+   "why": "A marker looks for correct definitions of hit, miss, hit rate and miss penalty, and the average access time relationship."
+  },
+  {
+   "q": "State three types of pipeline hazard and give one way each can be reduced.",
+   "modelAnswer": "Structural hazards occur when instructions compete for the same hardware, and can be reduced by duplicating resources such as adding a separate memory port. Data hazards occur when an instruction needs a result not yet available, and can be reduced by forwarding or by stalling. Control hazards arise from branches, and can be reduced by branch prediction or delayed branching.",
+   "why": "A marker looks for all three hazard types correctly named and a plausible mitigation for each."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas and be ready to use them: execution time = instruction count x CPI / clock rate, average access time = hit time + miss rate x miss penalty, and Amdahl's law. Show the substitution, not just the final number.",
+  "Practise conversions until they are automatic: binary to hex by grouping four bits, decimal to two's complement by inverting and adding one, and checking overflow by comparing operand and result signs.",
+  "When asked to compare designs, structure the answer around trade-offs (speed, cost, capacity, complexity, power) rather than listing features. Examiners reward the reasoning, not just the vocabulary.",
+  "Draw simple diagrams for the instruction cycle, the memory hierarchy and a pipeline, and label the stages. A labelled sketch often earns marks that prose alone does not.",
+  "Watch common errors: confusing architecture with organisation, saying a higher clock always means a faster machine, and forgetting that two's complement has only one representation of zero."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

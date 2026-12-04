@@ -2,99 +2,312 @@
  "code": "PHY313",
  "school": "noun-ng",
  "title": "Mathematics Methods for Physics I",
- "summary": "PHY313 develops the mathematical tools physicists use to model continuous change and fields: complex numbers, vector calculus, ordinary and partial differential equations, Fourier and Laplace methods, and special functions. It matters because physical laws such as Maxwell's equations and the heat equation are written in this language, so fluency here lets you set up and solve real physics problems rather than just manipulate formulas.",
- "keyTopics": [
+ "summary": "This course builds the mathematical toolkit a physics student needs in year three: linear algebra and matrix transformations, eigenvalue problems, Hilbert space ideas, complex variables with the residue theorem and conformal mapping, and basic group theory applications. It matters because quantum mechanics, electromagnetism, waves and signal analysis all rest on these methods, and fluency here decides how well later physics courses go.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Complex Numbers and Functions",
-   "notes": "A **complex number** is z = x + iy, where i^2 = -1, x is the **real part** and y the **imaginary part**. Its **modulus** is |z| = sqrt(x^2 + y^2) and its **argument** is the angle theta with tan(theta) = y/x, so z = r(cos theta + i sin theta). **Euler's formula**, e^(i theta) = cos theta + i sin theta, is the central tool: it turns trigonometric identities into algebra and makes multiplication and powers easy (multiply moduli, add arguments).\n\n- **De Moivre's theorem**: (cos theta + i sin theta)^n = cos(n theta) + i sin(n theta).\n- The **complex conjugate** z* = x - iy gives |z|^2 = z z*.\n- A **complex function** f(z) can be differentiated; if it satisfies the **Cauchy-Riemann equations** (du/dx = dv/dy and du/dy = -dv/dx for f = u + iv) it is **analytic**, and analytic functions obey powerful integral theorems.\n\nExample: to expand cos 3 theta, take the real part of (cos theta + i sin theta)^3, giving cos^3 theta - 3 cos theta sin^2 theta. This shortcut is used constantly in AC circuit and wave analysis, where a voltage V = V0 e^(i omega t) encodes amplitude and phase together."
+   "title": "Linear Algebra: Vector Spaces, Rank and Nullity",
+   "explanation": "A **vector space** is a set of objects (arrows, polynomials, functions) that can be added and scaled, obeying the usual rules. In physics we constantly work inside such spaces: state vectors, force vectors, solutions of linear equations. A **subspace** is a subset that is itself a vector space, and the standard test is: it contains the zero vector, it is closed under addition, and it is closed under scalar multiplication.\n\nFor an m x n matrix A, the **null space** (kernel) is the set of all x with Ax = 0, a subspace of R^n. The **image** (column space) is the set of all Ax, a subspace of R^m. The **row space** is spanned by the rows. The **rank** is the dimension of the row space (equal to the dimension of the column space), and the **nullity** is the dimension of the null space.\n\nTo compute these: row-reduce A to reduced row-echelon form. The number of leading ones (pivots) is the rank. The nonzero rows of the reduced form give a basis of the row space. The columns of the original matrix in the pivot positions give a basis of the column space. To find the null space, solve Ax = 0 by back-substitution and write the solution as a span of parameter vectors.\n\nThe central result is the **Rank-Nullity Theorem**: rank(A) + nullity(A) = n, the number of columns. This says every input direction either survives into the image or is crushed to zero, and the two counts add up. A useful fact: rank(A) = rank(A^T), so row rank equals column rank.\n\nExample: in a Nigerian power-grid model, a set of node equations may have a one-dimensional null space, meaning one free parameter (an overall voltage offset) that the equations cannot fix; the rank tells you how many independent constraints you really have.",
+   "workedExample": "Let A = [[1,2,1],[0,-1,1],[2,3,3]]. Row-reduce: R2 -> -R2 gives [0,1,-1]; R3 - 2R1 gives [0,-1,1]; adding R2 to R3 gives a zero row. The reduced form is [[1,0,3],[0,1,-1],[0,0,0]]. There are two pivots, so rank(A) = 2. Solving Ax = 0: from row 2, x2 - x3 = 0 so x2 = x3; from row 1, x1 + 3x3 = 0 so x1 = -3x3. With x3 = t free, the null space is span{(-3,1,1)}, so nullity = 1. Check: 2 + 1 = 3, the number of columns, as the Rank-Nullity Theorem requires.",
+   "keyTerms": [
+    {
+     "term": "Null space (kernel)",
+     "definition": "The set of all vectors x such that Ax = 0; a subspace of the input space."
+    },
+    {
+     "term": "Rank",
+     "definition": "The dimension of the row space (equivalently the column space), equal to the number of pivots in the reduced row-echelon form."
+    },
+    {
+     "term": "Nullity",
+     "definition": "The dimension of the null space, i.e. the number of free parameters in the solution of Ax = 0."
+    },
+    {
+     "term": "Rank-Nullity Theorem",
+     "definition": "For an m x n matrix, rank(A) + nullity(A) = n."
+    },
+    {
+     "term": "Basis",
+     "definition": "A linearly independent set of vectors that spans a space, so every vector is a unique combination of them."
+    }
+   ]
   },
   {
-   "title": "Vector Calculus: Gradient, Divergence, Curl",
-   "notes": "**Vector calculus** extends differentiation and integration to scalar and vector fields. For a scalar field phi(x,y,z), the **gradient** grad phi = (dphi/dx, dphi/dy, dphi/dz) points in the direction of steepest increase and is normal to level surfaces. For a vector field F = (Fx, Fy, Fz), the **divergence** div F = dFx/dx + dFy/dy + dFz/dz measures net outflow per unit volume (source strength), and the **curl** curl F measures local rotation.\n\n- **Line integral** of F along a curve gives work; **surface integral** of F gives flux.\n- **Divergence theorem**: the flux of F through a closed surface equals the volume integral of div F.\n- **Stokes' theorem**: the circulation of F round a closed loop equals the surface integral of curl F.\n- A field with zero curl is **conservative** and can be written as grad phi; a field with zero divergence is **solenoidal**.\n\nExample: the electric field of a point charge, E = kQ r / r^3, has div E = 0 away from the charge but nonzero flux through any surface enclosing it, which is Gauss's law in differential form. These operators are the backbone of electromagnetism and fluid flow."
+   "title": "Matrix Transformations and Their Geometry",
+   "explanation": "An m x n matrix A defines a **linear transformation** T(x) = Ax from R^n to R^m. Linearity means T(x + y) = T(x) + T(y) and T(cx) = cT(x); geometrically, straight lines through the origin stay straight and the origin is fixed. Matrices therefore encode rotations, reflections, scalings, shears and projections.\n\nIn two dimensions the standard examples are worth memorising. A rotation by angle theta has matrix [[cos theta, -sin theta],[sin theta, cos theta]]. A reflection in the x-axis is [[1,0],[0,-1]]. A scaling by factors a and b is diagonal [[a,0],[0,b]]. A shear is [[1,k],[0,1]]. Composition of transformations corresponds to **matrix multiplication**, and order matters: AB generally differs from BA, which is why rotating then reflecting is not the same as reflecting then rotating.\n\nThe **determinant** measures how areas (or volumes) scale: |det A| is the factor by which areas change, and det A < 0 means orientation is reversed. A matrix is **invertible** exactly when det A is nonzero, and then A^{-1} undoes the transformation. Singular matrices squash space onto a lower-dimensional image, which is why they have a nontrivial null space.\n\nA change of basis is itself a transformation: if P has the new basis vectors as columns, then the same linear map in the new coordinates is P^{-1}AP. This **similarity transformation** preserves eigenvalues, determinant and trace, which is why we choose bases that make a matrix diagonal.\n\nIn physics, matrix transformations describe rotations of rigid bodies, changes of coordinate frame in mechanics, and the action of optical elements on ray vectors.",
+   "workedExample": "Rotate the vector v = (1, 0) by 90 degrees anticlockwise, then reflect in the x-axis. The rotation matrix is R = [[0,-1],[1,0]], giving Rv = (0,1). The reflection matrix is F = [[1,0],[0,-1]], giving F(0,1) = (0,-1). Now reverse the order: Fv = (1,0), then R(1,0) = (0,1). The two orders give (0,-1) and (0,1), confirming that matrix multiplication is not commutative. Note det R = 1 (rotation preserves area and orientation) while det F = -1 (reflection preserves area but reverses orientation).",
+   "keyTerms": [
+    {
+     "term": "Linear transformation",
+     "definition": "A map T with T(x+y) = T(x)+T(y) and T(cx) = cT(x), representable by a matrix once bases are chosen."
+    },
+    {
+     "term": "Determinant",
+     "definition": "A scalar computed from a square matrix giving the factor by which volumes scale and detecting invertibility."
+    },
+    {
+     "term": "Similarity transformation",
+     "definition": "The matrix P^{-1}AP, representing the same linear map in a new basis; it preserves eigenvalues, trace and determinant."
+    },
+    {
+     "term": "Singular matrix",
+     "definition": "A square matrix with zero determinant, hence not invertible and with a nontrivial null space."
+    }
+   ]
   },
   {
-   "title": "Ordinary Differential Equations",
-   "notes": "An **ordinary differential equation (ODE)** relates a function of one variable to its derivatives. Its **order** is the highest derivative present and its **degree** is the power of that derivative. First-order ODEs of the form dy/dx + P(x) y = Q(x) are **linear** and solved with an **integrating factor** mu = e^(integral P dx), giving y = (1/mu) integral mu Q dx.\n\nSecond-order **linear constant-coefficient** equations a y'' + b y' + c y = 0 are solved by trying y = e^(m x), leading to the **auxiliary equation** a m^2 + b m + c = 0:\n- distinct real roots give two exponentials;\n- a repeated root gives (A + Bx) e^(m x);\n- complex roots give e^(alpha x)(A cos beta x + B sin beta x).\n\nFor a **forced** equation with right-hand side f(x), add a **particular integral** to the complementary function. **Initial conditions** fix the constants.\n\nExample: a mass on a spring with damping obeys m x'' + b x' + k x = 0; light damping gives decaying oscillations, exactly the complex-root case. Such equations model circuits, pendulums and radioactive decay chains."
+   "title": "Eigenvalue Problems",
+   "explanation": "An **eigenvector** of a square matrix A is a nonzero vector v such that Av = lambda v for some scalar lambda, the **eigenvalue**. Geometrically, A stretches or shrinks v without changing its direction. This is the key to understanding vibrations, normal modes, principal axes and quantum observables.\n\nTo find eigenvalues, solve the **characteristic equation** det(A - lambda I) = 0. For a 2x2 matrix this gives a quadratic; for larger matrices a polynomial of degree n. Each eigenvalue then has eigenvectors found by solving (A - lambda I)v = 0, which is a null-space calculation. The **algebraic multiplicity** is the number of times a root repeats; the **geometric multiplicity** is the dimension of the eigenspace, and it never exceeds the algebraic multiplicity.\n\nA matrix is **diagonalisable** when it has n linearly independent eigenvectors; then A = PDP^{-1} with D diagonal. Symmetric real matrices are always diagonalisable by an orthogonal matrix, and their eigenvalues are real, a fact heavily used in physics. The **trace** equals the sum of eigenvalues and the **determinant** equals their product, which are quick checks on your answer.\n\nIn physics, eigenvalues give normal-mode frequencies of coupled oscillators, principal moments of inertia, energy levels of a quantum system, and stability of equilibrium points. A Nigerian engineering example: the sway modes of a multi-storey building under wind or tremor loading are eigenvector-eigenvalue pairs of its stiffness matrix.",
+   "workedExample": "Find the eigenvalues and eigenvectors of A = [[2,1],[1,2]]. The characteristic equation is det([[2-lambda,1],[1,2-lambda]]) = (2-lambda)^2 - 1 = 0, so (2-lambda) = plus or minus 1, giving lambda = 3 and lambda = 1. For lambda = 3, solve (A - 3I)v = 0: [[-1,1],[1,-1]]v = 0 gives v1 = v2, so v = (1,1). For lambda = 1, [[1,1],[1,1]]v = 0 gives v1 = -v2, so v = (1,-1). Check: trace = 4 = 3 + 1, determinant = 3 = 3 x 1. The eigenvectors are orthogonal, as expected for a symmetric matrix.",
+   "keyTerms": [
+    {
+     "term": "Eigenvalue",
+     "definition": "A scalar lambda for which Av = lambda v has a nonzero solution v."
+    },
+    {
+     "term": "Eigenvector",
+     "definition": "A nonzero vector whose direction is unchanged by the matrix, only scaled by the eigenvalue."
+    },
+    {
+     "term": "Characteristic equation",
+     "definition": "The equation det(A - lambda I) = 0 whose roots are the eigenvalues."
+    },
+    {
+     "term": "Diagonalisable",
+     "definition": "A matrix that can be written PDP^{-1} with D diagonal, possible exactly when it has a full set of independent eigenvectors."
+    }
+   ]
   },
   {
-   "title": "Fourier Series and Fourier Transforms",
-   "notes": "**Fourier series** express a periodic function f(x) with period 2L as a sum of sines and cosines: f(x) = a0/2 + sum over n of [a_n cos(n pi x / L) + b_n sin(n pi x / L)]. The **coefficients** come from orthogonality: a_n = (1/L) integral over one period of f(x) cos(n pi x / L) dx, and similarly for b_n. Even functions give only cosine terms; odd functions give only sine terms.\n\n- The series converges to f(x) at points of continuity and to the midpoint of a jump at a **discontinuity** (Gibbs phenomenon shows overshoot near jumps).\n- Letting L tend to infinity turns the series into the **Fourier transform** F(k) = integral f(x) e^(-i k x) dx, with inverse f(x) = (1/2 pi) integral F(k) e^(i k x) dk.\n- The transform converts differentiation into multiplication by i k, turning differential equations into algebra.\n\nExample: a square wave built from odd harmonics explains why a badly tuned radio or a plucked string carries a fundamental plus overtones. Fourier methods are standard in signal processing, optics and quantum mechanics."
+   "title": "Hilbert Space and Orthogonality",
+   "explanation": "A **Hilbert space** is a complete vector space equipped with an **inner product**, generalising the dot product to functions and infinite sequences. Completeness means every Cauchy sequence converges inside the space, so limits of approximations stay in the space, which is what makes expansions and series well behaved.\n\nThe inner product <f, g> gives a **norm** ||f|| = sqrt(<f, f>) and a notion of angle; f and g are **orthogonal** when <f, g> = 0. The Cauchy-Schwarz inequality |<f,g>| <= ||f|| ||g|| holds generally. An **orthonormal basis** consists of mutually orthogonal unit vectors, and any vector can be expanded in it with coefficients <e_i, f>.\n\nTwo examples dominate physics. First, R^n with the dot product. Second, the square-integrable functions on an interval with <f, g> = integral of f* g dx; the Fourier sine and cosine functions form an orthogonal set, which is why Fourier series work. In quantum mechanics, state vectors live in a Hilbert space, observables are Hermitian operators with real eigenvalues and orthogonal eigenvectors, and the expansion coefficients give probabilities.\n\nThe Gram-Schmidt procedure turns any independent set into an orthonormal one by subtracting projections step by step. **Parseval's relation** says the norm of a function equals the norm of its coefficient sequence, the infinite-dimensional Pythagoras theorem.",
+   "workedExample": "In the space of continuous functions on [-1, 1] with <f,g> = integral of f g dx, test whether f(x) = 1 and g(x) = x are orthogonal. Compute <f,g> = integral from -1 to 1 of x dx = [x^2/2] from -1 to 1 = 1/2 - 1/2 = 0. They are orthogonal. Now test h(x) = x^2 against f: <f,h> = integral of x^2 dx = [x^3/3] from -1 to 1 = 2/3, not zero, so x^2 is not orthogonal to 1. Gram-Schmidt would replace x^2 by x^2 - (2/3)(1)/<1,1>, and <1,1> = 2, giving x^2 - 1/3, which is orthogonal to 1.",
+   "keyTerms": [
+    {
+     "term": "Inner product",
+     "definition": "A rule assigning a scalar <f,g> to two vectors, generalising the dot product and giving length and angle."
+    },
+    {
+     "term": "Hilbert space",
+     "definition": "A complete inner-product space, so that limits of convergent sequences remain in the space."
+    },
+    {
+     "term": "Orthonormal basis",
+     "definition": "A basis of unit vectors that are mutually orthogonal, making expansion coefficients simple inner products."
+    },
+    {
+     "term": "Gram-Schmidt procedure",
+     "definition": "A step-by-step method that converts an independent set into an orthonormal set by subtracting projections."
+    }
+   ]
   },
   {
-   "title": "Partial Differential Equations and Special Functions",
-   "notes": "A **partial differential equation (PDE)** involves partial derivatives of a function of several variables. The three classical second-order linear PDEs are the **wave equation** (d^2u/dt^2 = c^2 d^2u/dx^2), the **heat/diffusion equation** (du/dt = alpha d^2u/dx^2) and **Laplace's equation** (d^2u/dx^2 + d^2u/dy^2 = 0). They are classified as hyperbolic, parabolic and elliptic respectively.\n\n**Separation of variables** writes u(x,t) = X(x)T(t), giving two ODEs linked by a separation constant. Boundary conditions select allowed values (**eigenvalues**) and shapes (**eigenfunctions**), and the general solution is a superposition (Fourier series) of these modes.\n\n- The **heat equation** smooths initial profiles; the **wave equation** propagates them.\n- **Laplace's equation** gives steady states, e.g. potential between plates.\n- **Special functions** such as **Legendre polynomials** and **Bessel functions** arise when separating in spherical or cylindrical coordinates.\n\nExample: the temperature along a metal rod with ends held at zero is a sum of sine modes each decaying as e^(-alpha n^2 pi^2 t / L^2), so high harmonics die fastest, matching how a hot rod cools to a smooth profile."
+   "title": "Complex Variables, the Residue Theorem and Conformal Mapping",
+   "explanation": "A function f(z) of a complex variable z = x + iy is **analytic** at a point if it has a complex derivative there, and analytic in a region if analytic at every point of it. Analyticity is strong: such functions satisfy the Cauchy-Riemann equations (u_x = v_y, u_y = -v_x) and have derivatives of all orders.\n\nA **singularity** is a point where f fails to be analytic. An **isolated singularity** can be expanded in a Laurent series about the point, and the **residue** is the coefficient of 1/(z - z0). For a simple pole the residue is lim (z - z0) f(z). The **Residue Theorem** states that the integral of f around a closed contour equals 2 pi i times the sum of residues of the poles inside the contour. This turns hard real integrals into bookkeeping: to evaluate an integral of a rational function over the whole real line, close the contour with a large semicircle, show the arc contributes nothing, and sum residues in the upper half-plane.\n\nA **conformal mapping** is an analytic map with nonzero derivative; it preserves angles between curves and locally rescales lengths. Standard maps include z -> z^2, z -> 1/z, the exponential and Mobius transformations (az + b)/(cz + d). They solve boundary-value problems: map a difficult region, such as the region around a charged strip, onto a simple half-plane where the potential is known, solve there, and map back.",
+   "workedExample": "Evaluate the integral over the real line of 1/(x^2 + 1) dx using residues. Consider f(z) = 1/(z^2 + 1) = 1/((z - i)(z + i)). The poles are at z = i and z = -i; only z = i lies in the upper half-plane. The residue at z = i is lim (z - i) f(z) as z tends to i, which equals 1/(i + i) = 1/(2i). By the Residue Theorem, the closed-contour integral is 2 pi i x 1/(2i) = pi. The large semicircle contributes zero as its radius grows, so the real integral equals pi. This matches the standard arctangent result.",
+   "keyTerms": [
+    {
+     "term": "Analytic function",
+     "definition": "A complex function that has a complex derivative at every point of a region."
+    },
+    {
+     "term": "Residue",
+     "definition": "The coefficient of 1/(z - z0) in the Laurent expansion of f about an isolated singularity z0."
+    },
+    {
+     "term": "Residue Theorem",
+     "definition": "The statement that a contour integral of an analytic function equals 2 pi i times the sum of residues of poles enclosed."
+    },
+    {
+     "term": "Conformal mapping",
+     "definition": "An analytic map with nonzero derivative, preserving angles between curves and useful for solving boundary-value problems."
+    }
+   ]
+  },
+  {
+   "title": "Group Theory Applications in Physics",
+   "explanation": "A **group** is a set G with a binary operation combining two elements into a third, satisfying four axioms: closure, associativity, an identity element e with eg = ge = g, and an inverse g^{-1} with gg^{-1} = e. If the operation also commutes, the group is **Abelian**. The number of elements is the **order** of the group.\n\nGroups describe symmetry, and symmetry is the deepest organising principle in physics. The rotations of a square form a group of order 8; the integers under addition form an infinite Abelian group; the nonzero complex numbers under multiplication form a group. A **representation** assigns matrices to group elements so that products are preserved, letting abstract symmetry act on physical vectors. **Irreducible representations** are the building blocks, and their dimensions label multiplets of degenerate states.\n\nApplications: crystal lattices are classified by their symmetry groups (point groups and space groups); conservation laws follow from continuous symmetries by Noether's theorem, so translation symmetry gives momentum conservation and rotation symmetry gives angular momentum conservation; particle physics organises quarks and hadrons into SU(2) and SU(3) multiplets; molecular vibrations are classified by the symmetry group of the molecule.\n\nA **subgroup** is a subset that is itself a group; a **homomorphism** is a map preserving the operation. Checking the axioms and identifying the group of symmetries of a physical system is the standard exam skill.",
+   "workedExample": "Show that the set {1, -1, i, -i} under complex multiplication is a group of order 4. Closure: products of these four numbers stay in the set (for example i x i = -1, i x (-i) = 1). Associativity holds because complex multiplication is associative. Identity: 1 works since 1 x z = z. Inverses: inverse of 1 is 1, of -1 is -1, of i is -i, of -i is i, all in the set. The group is Abelian because multiplication of complex numbers commutes. It is the cyclic group of order 4, generated by i, and it describes the rotational symmetry of a square by 90-degree steps.",
+   "keyTerms": [
+    {
+     "term": "Group",
+     "definition": "A set with an associative operation, an identity element and inverses for every element."
+    },
+    {
+     "term": "Abelian group",
+     "definition": "A group whose operation is commutative, so ab = ba for all elements."
+    },
+    {
+     "term": "Representation",
+     "definition": "An assignment of matrices to group elements that preserves the group multiplication."
+    },
+    {
+     "term": "Subgroup",
+     "definition": "A subset of a group that is itself a group under the same operation."
+    },
+    {
+     "term": "Homomorphism",
+     "definition": "A map between groups that preserves the operation, so f(ab) = f(a)f(b)."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "For a complex number z = x + iy, which expression gives its modulus?",
+   "q": "For an m x n matrix A with rank 2 and n = 5, what is the nullity?",
    "options": [
-    "x + y",
-    "sqrt(x^2 + y^2)",
-    "sqrt(x^2 - y^2)",
-    "x^2 + y^2"
+    "5",
+    "3",
+    "7",
+    "2"
    ],
    "answer": 1,
-   "why": "The modulus is the distance from the origin, so it is the square root of x squared plus y squared. The sum of squares without the root is the squared modulus, not the modulus."
+   "why": "Rank-Nullity gives rank + nullity = n, so nullity = 5 - 2 = 3."
   },
   {
-   "q": "A vector field has zero curl everywhere in a simply connected region. What does this imply?",
+   "q": "Which set of vectors forms a basis of the column space of a matrix?",
    "options": [
-    "The field is solenoidal and has zero divergence",
-    "The field has infinite flux through any closed surface",
-    "The field must be constant everywhere",
-    "The field is conservative and equals the gradient of a scalar potential"
+    "The nonzero rows of the reduced row-echelon form",
+    "The free-variable columns of the reduced form",
+    "All columns of the original matrix",
+    "The columns of the original matrix in the pivot positions"
    ],
    "answer": 3,
-   "why": "Zero curl means the line integral between two points is path-independent, so the field is conservative and can be written as a gradient. Zero divergence is a separate property describing solenoidal fields."
+   "why": "Pivot columns of the reduced form identify which original columns are independent and span the column space."
   },
   {
-   "q": "To solve dy/dx + P(x) y = Q(x), the standard first step is to multiply through by which factor?",
+   "q": "A 2x2 matrix has determinant zero. What must be true?",
    "options": [
-    "e^(integral P dx)",
-    "integral Q dx",
-    "e^(integral Q dx)",
-    "P(x) Q(x)"
+    "It has no eigenvalues",
+    "Its null space contains a nonzero vector",
+    "Its trace is zero",
+    "It represents a rotation"
+   ],
+   "answer": 1,
+   "why": "Zero determinant means the matrix is singular, so Ax = 0 has nonzero solutions and the null space is nontrivial."
+  },
+  {
+   "q": "The eigenvalues of [[4,1],[2,3]] are found from which equation?",
+   "options": [
+    "(4 - lambda)(3 - lambda) + 2 = 0",
+    "lambda^2 + 7 lambda + 10 = 0",
+    "4 + 3 - lambda = 0",
+    "(4 - lambda)(3 - lambda) - 2 = 0"
+   ],
+   "answer": 3,
+   "why": "The characteristic equation is det(A - lambda I) = (4-lambda)(3-lambda) - (1)(2) = 0."
+  },
+  {
+   "q": "Two functions f and g in an inner-product space are orthogonal when:",
+   "options": [
+    "Their inner product is zero",
+    "Their norms are equal",
+    "Their product is zero everywhere",
+    "One is a scalar multiple of the other"
    ],
    "answer": 0,
-   "why": "The integrating factor e^(integral P dx) makes the left side an exact derivative of the product mu times y. Multiplying by Q or P alone does not produce an exact derivative."
+   "why": "Orthogonality is defined by the vanishing of the inner product, not by pointwise products or equal lengths."
   },
   {
-   "q": "For a second-order linear ODE with constant coefficients whose auxiliary equation has complex roots alpha plus or minus i beta, the complementary function takes which form?",
+   "q": "The residue of f(z) = 1/(z - 2) at z = 2 is:",
    "options": [
-    "(A + Bx) e^(alpha x)",
-    "A cos(alpha x) + B sin(beta x)",
-    "e^(alpha x)(A cos beta x + B sin beta x)",
-    "A e^(alpha x) + B e^(beta x)"
+    "2 pi i",
+    "0",
+    "1",
+    "2"
    ],
    "answer": 2,
-   "why": "Complex roots produce oscillatory sines and cosines modulated by the real exponential e^(alpha x). The repeated-root case gives the (A + Bx) form, not the complex case."
+   "why": "For a simple pole, the residue is the limit of (z - 2)f(z) as z tends to 2, which is 1."
   },
   {
-   "q": "A periodic function is odd. Its Fourier series contains only which terms?",
+   "q": "A conformal mapping preserves:",
    "options": [
-    "Sine terms only",
-    "Both sine and cosine terms",
-    "Cosine terms only",
-    "A constant term only"
-   ],
-   "answer": 0,
-   "why": "Sine functions are odd, so an odd function expands purely in sines; the cosine coefficients vanish by symmetry. Even functions, by contrast, give only cosine terms."
-  },
-  {
-   "q": "In the heat equation for a rod with both ends held at zero temperature, how do the higher sine modes behave over time?",
-   "options": [
-    "They oscillate without decaying",
-    "They grow exponentially without limit",
-    "They decay faster than the lower modes",
-    "They remain constant in amplitude"
+    "Areas of regions exactly",
+    "The number of singularities",
+    "Angles between curves",
+    "The distance between every pair of points"
    ],
    "answer": 2,
-   "why": "Each mode decays as e^(-alpha n^2 pi^2 t / L^2), so larger n means a larger decay rate. The lowest mode therefore survives longest, smoothing the profile."
+   "why": "Conformal maps preserve angles locally, though they generally rescale lengths and areas."
+  },
+  {
+   "q": "Which property makes a set with an operation a group?",
+   "options": [
+    "Closure and commutativity only",
+    "Associativity and a zero element",
+    "Closure, associativity, identity and inverses",
+    "Having finitely many elements"
+   ],
+   "answer": 2,
+   "why": "The four group axioms are closure, associativity, identity and inverses; commutativity is extra and defines Abelian groups."
+  },
+  {
+   "q": "A real symmetric matrix is guaranteed to:",
+   "options": [
+    "Have only zero eigenvalues",
+    "Have determinant one",
+    "Be singular",
+    "Be diagonalisable by an orthogonal matrix with real eigenvalues"
+   ],
+   "answer": 3,
+   "why": "The spectral theorem for real symmetric matrices guarantees real eigenvalues and an orthonormal eigenvector basis."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "State the Rank-Nullity Theorem and explain what each term means physically for a linear system Ax = b.",
+   "modelAnswer": "For an m x n matrix A, rank(A) + nullity(A) = n. The rank is the dimension of the column space, the number of independent constraints the equations impose; the nullity is the dimension of the null space, the number of free parameters in the solutions. Physically, of the n input directions, rank many survive into the output and nullity many are annihilated, and the two counts exhaust the inputs.",
+   "why": "A marker looks for the correct statement with the sum equal to the number of columns, correct definitions of rank and nullity, and a sensible interpretation of independent constraints versus free parameters."
+  },
+  {
+   "q": "Explain why the Residue Theorem is useful for evaluating real integrals, outlining the standard semicircle method.",
+   "modelAnswer": "The Residue Theorem says a closed contour integral equals 2 pi i times the sum of residues of poles inside the contour. To evaluate an integral over the whole real line of a rational function, we close the contour with a large semicircle in the upper half-plane. As the radius grows, the arc contribution tends to zero for suitable functions, so the real integral equals 2 pi i times the sum of residues at poles in the upper half-plane.",
+   "why": "A marker looks for the residue statement, the closing-contour idea, the vanishing arc argument, and the correct factor 2 pi i with poles only in the upper half-plane."
+  },
+  {
+   "q": "List the four group axioms and give one example of a group relevant to the symmetry of a physical system.",
+   "modelAnswer": "The axioms are closure (the product of two elements is in the set), associativity, existence of an identity element, and existence of an inverse for every element. An example is the group of rotations of a square by multiples of 90 degrees, which has order 4 and describes part of the symmetry of a square lattice or molecule.",
+   "why": "A marker looks for all four axioms stated correctly and a concrete, correctly described symmetry group with its operation and order."
+  }
+ ],
+ "examTips": [
+  "For rank and nullity questions, always row-reduce first and count pivots; then state rank + nullity = n as a check before writing the final answer.",
+  "When finding eigenvectors, substitute each eigenvalue back into (A - lambda I)v = 0 and solve the null space explicitly; do not stop at the characteristic polynomial.",
+  "In residue calculations, sketch the contour and mark which poles lie inside; forgetting the 2 pi i factor or including a pole outside the contour are the most common lost marks.",
+  "For group theory, verify each axiom in order (closure, associativity, identity, inverse) with a short explicit check, and name the group and its order at the end.",
+  "Memorise the standard matrices (rotation, reflection, scaling, shear) and the Cauchy-Riemann equations, since short recall questions on them are frequent and quick marks."
+ ],
+ "readings": [
+  {
+   "title": "A First Course in Linear Algebra: 4: Rⁿ",
+   "url": "https://math.libretexts.org/Bookshelves/Linear_Algebra/A_First_Course_in_Linear_Algebra_(Kuttler)/04%3A_R",
+   "kind": "chapter",
+   "by": "LibreTexts (Ken Kuttler)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Interpreting trigonometric graphs in context | Trigonometry | Algebra || | Khan Academy",
+   "url": "https://www.youtube.com/watch?v=7q9eHwP2Smw",
+   "kind": "video",
+   "by": "Khan Academy"
+  },
+  {
+   "title": "A unified view of Vector Calculus (Stoke's Theorem, Divergence Theorem & Green's Theorem)",
+   "url": "https://www.youtube.com/watch?v=PIoqMNL7tV0",
+   "kind": "video",
+   "by": "Dr. Trefor Bazett"
+  }
+ ],
+ "sources": [
+  {
+   "title": "A First Course in Linear Algebra (LibreTexts (Ken Kuttler))",
+   "url": "https://math.libretexts.org/Bookshelves/Linear_Algebra/A_First_Course_in_Linear_Algebra_(Kuttler)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

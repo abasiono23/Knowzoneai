@@ -1,0 +1,303 @@
+{
+ "code": "DSC4825",
+ "school": "unisa-za",
+ "title": "Financial Modelling 1",
+ "summary": "DSC4825: Financial Modelling 1 introduces the core quantitative toolkit used to build spreadsheet-based models of financial decisions: the time value of money, valuation of bonds and equities, capital budgeting under uncertainty, cost of capital, and basic portfolio and risk analysis. It matters because analysts, bankers, treasurers and managers in South Africa and across Africa must translate financial data into defensible numbers that guide investment, funding and valuation decisions.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Time Value of Money and Discounted Cash Flow",
+   "explanation": "The foundation of all financial modelling is the idea that money has a **time value**: a rand received today is worth more than a rand received later, because today's rand can be invested to earn a return. Two mechanics follow. **Compounding** moves a present amount forward in time: FV = PV(1 + r)^n. **Discounting** moves a future amount back to today: PV = FV/(1 + r)^n. The rate r is the **discount rate** or required return, and n is the number of periods. When compounding happens more than once a year, use the periodic rate r/m and m times as many periods, or convert to an **effective annual rate**: EAR = (1 + r/m)^m - 1.\n\nA **cash flow stream** is a series of amounts at different dates. Its present value is the sum of each flow discounted by its own exponent: PV = CF1/(1+r) + CF2/(1+r)^2 + ... + CFn/(1+r)^n. An **annuity** is an equal flow every period; its present value is PV = C[1 - (1+r)^-n]/r, and a **perpetuity** paying C forever is worth C/r, growing at g it is C/(r - g). These shortcuts exist because summing long series by hand is impractical, and models rely on them constantly.\n\nWhy it matters: every later topic — bond pricing, project appraisal, equity valuation — is a special case of discounting. The choice of r encodes risk: riskier cash flows are discounted at higher rates and are therefore worth less today. A common modelling error is mixing nominal cash flows with a real rate, or annual rates with monthly periods; always match the rate to the period and the flow.\n\nExample from Africa: a South African firm weighing a solar installation expects savings of R250,000 at the end of each of the next five years. At a 12% required return, the present value of those savings is 250,000 times the five-year annuity factor, roughly 3.6048, giving about R901,200 — the amount the firm could justifiably pay today for that stream of savings.\n\nKey steps in any problem: Step 1: draw a timeline and label every cash flow with its date. Step 2: convert the rate to the period of the flows. Step 3: discount each flow or apply the correct annuity/perpetuity formula. Step 4: sum and interpret the result in money terms.",
+   "workedExample": "A project pays R250 at the end of year 1, R300 at the end of year 2, and R350 at the end of year 3, plus a terminal value of R3,640 at the end of year 3. The discount rate is 14%. Find the present value.\n\nStep 1: list flows by date: year 1 = 250; year 2 = 300; year 3 = 350 + 3,640 = 3,990.\nStep 2: discount each flow: 250/1.14 = 219.3; 300/1.14^2 = 300/1.2996 = 230.8; 3,990/1.14^3 = 3,990/1.4815 = 2,693.2.\nStep 3: sum: 219.3 + 230.8 + 2,693.2 = 3,143.3.\n\nAnswer: the present value is approximately R3,143.3.",
+   "keyTerms": [
+    {
+     "term": "Discount rate",
+     "definition": "The required rate of return used to convert future cash flows into present value, reflecting the time value of money and risk."
+    },
+    {
+     "term": "Compounding",
+     "definition": "The process of earning interest on interest, moving a present amount forward to a future value."
+    },
+    {
+     "term": "Annuity",
+     "definition": "A series of equal cash flows paid at regular intervals for a fixed number of periods."
+    },
+    {
+     "term": "Effective annual rate",
+     "definition": "The annual rate that accounts for compounding within the year, equal to (1 + r/m)^m - 1."
+    },
+    {
+     "term": "Perpetuity",
+     "definition": "An infinite series of equal cash flows, valued at C/r when the first flow arrives one period from now."
+    }
+   ]
+  },
+  {
+   "title": "Bond Valuation and Interest Rate Sensitivity",
+   "explanation": "A **bond** is a debt instrument that pays a fixed **coupon** each period and repays the **face value** (par) at maturity. Its price is the present value of those promised cash flows discounted at the market's required yield: Price = C[1 - (1+y)^-n]/y + F/(1+y)^n, where C is the coupon, F the face value, y the yield to maturity and n the number of periods. When the coupon rate equals the yield, the bond trades at par; when the yield rises above the coupon, the price falls below par (a discount); when the yield falls, the price rises above par (a premium). This inverse relationship is the single most important fact in bond modelling.\n\n**Yield to maturity (YTM)** is the internal rate of return on the bond's cash flows given its price; it is found by trial and error or a spreadsheet function, not by a closed formula. **Duration** measures the weighted average time until cash flows arrive and, more usefully, approximates price sensitivity: a modified duration of D means a 1% change in yield moves the price by roughly D%. Longer maturities and lower coupons give higher duration and greater price volatility. **Convexity** captures the curvature that duration misses, so the duration estimate is better for small yield changes.\n\nIn practice, modellers build a cash flow schedule, discount it, and then stress-test the price against parallel shifts in the yield curve. Accrued interest matters when a bond is bought between coupon dates: the buyer pays the clean price plus accrued interest, and the seller receives the coupon at the next date.\n\nAfrican example: a government bond with a 10% annual coupon, R1,000 face value and three years to maturity, priced at a 12% yield, is worth 100/1.12 + 100/1.12^2 + 1,100/1.12^3 = 89.29 + 79.72 + 782.96 = R951.97 — a discount, because the yield exceeds the coupon. If the yield fell to 8%, the same bond would trade at a premium above par.\n\nModelling steps: Step 1: lay out coupon and redemption flows by date. Step 2: discount at the stated yield. Step 3: compare price to par and explain the direction. Step 4: recompute at a shifted yield to show sensitivity.",
+   "workedExample": "A bond has a 10% annual coupon, R1,000 face value and three years to maturity. The market yield is 12%. Find the price and the approximate price change if the yield rises to 13%, given a modified duration of 2.5.\n\nStep 1: cash flows: year 1 = 100; year 2 = 100; year 3 = 1,100.\nStep 2: discount at 12%: 100/1.12 = 89.29; 100/1.2544 = 79.72; 1,100/1.4049 = 782.96.\nStep 3: sum: 89.29 + 79.72 + 782.96 = 951.97.\nStep 4: duration estimate: -2.5 x 1% = -2.5%, so price falls by about 2.5% to roughly R928.\n\nAnswer: price is about R952; a 1% yield rise cuts it by roughly 2.5%.",
+   "keyTerms": [
+    {
+     "term": "Coupon",
+     "definition": "The fixed interest payment a bond makes each period, usually a percentage of face value."
+    },
+    {
+     "term": "Yield to maturity",
+     "definition": "The discount rate that equates a bond's promised cash flows to its current market price."
+    },
+    {
+     "term": "Duration",
+     "definition": "A weighted average maturity of a bond's cash flows, used to approximate its price sensitivity to yield changes."
+    },
+    {
+     "term": "Convexity",
+     "definition": "A measure of the curvature of the price-yield relationship, improving on duration for larger yield moves."
+    },
+    {
+     "term": "Accrued interest",
+     "definition": "Interest earned since the last coupon date, paid by the buyer to the seller when a bond trades between coupon dates."
+    }
+   ]
+  },
+  {
+   "title": "Capital Budgeting and Project Appraisal",
+   "explanation": "**Capital budgeting** is the process of deciding which long-term investments to undertake. The model starts with **incremental cash flows**: only cash flows that change because of the project count. Sunk costs are excluded, financing costs are excluded (they are captured in the discount rate), and **opportunity costs** and working capital changes are included. Cash flow is not accounting profit: add back non-cash depreciation, and account for tax and capital allowances.\n\nThe main decision rules are **net present value (NPV)**, **internal rate of return (IRR)**, **payback** and **profitability index**. NPV = sum of discounted cash flows minus the initial outlay; accept if NPV > 0. IRR is the rate at which NPV = 0; accept if IRR exceeds the required return. NPV is preferred because it measures value added in rand and does not suffer IRR's problems with multiple sign changes or scale. Payback is simple but ignores the time value of money and cash flows after the cutoff; discounted payback fixes the first flaw.\n\nModellers build a schedule: initial outlay, operating cash flows, tax, working capital, terminal or salvage value. **Terminal value** is often estimated with a growing perpetuity, TV = CF(n+1)/(r - g). Sensitivity and scenario analysis then test how NPV responds to changes in price, volume, cost and discount rate — the heart of real-world modelling.\n\nAfrican example: a firm in Nairobi considers a cold-storage unit costing KES 5 million, generating KES 1.5 million of after-tax cash flow for five years, with a 15% required return. The annuity factor for five years at 15% is about 3.352, so PV of inflows is roughly KES 5.03 million and NPV is about KES 30,000 — marginally positive, so the project is barely acceptable and highly sensitive to assumptions.\n\nSteps: Step 1: forecast incremental after-tax cash flows. Step 2: choose a discount rate reflecting project risk. Step 3: compute NPV and IRR. Step 4: run sensitivity analysis and decide.",
+   "workedExample": "A project costs R1,000 now and returns R400 at the end of each year for four years. The required return is 10%. Compute NPV and IRR and decide.\n\nStep 1: annuity factor for four years at 10% = [1 - 1.10^-4]/0.10 = (1 - 0.6830)/0.10 = 3.1699.\nStep 2: PV of inflows = 400 x 3.1699 = 1,267.96.\nStep 3: NPV = 1,267.96 - 1,000 = 267.96.\nStep 4: IRR: try 20%: factor = 2.5887, PV = 1,035.5, NPV = +35.5; try 22%: factor = 2.4936, PV = 997.4, NPV = -2.6. IRR is about 21.8%.\n\nAnswer: NPV is about R268 and IRR about 21.8%, both above the 10% hurdle, so accept the project.",
+   "keyTerms": [
+    {
+     "term": "Net present value",
+     "definition": "The sum of a project's discounted incremental cash flows minus its initial outlay; positive NPV adds value."
+    },
+    {
+     "term": "Internal rate of return",
+     "definition": "The discount rate at which a project's NPV equals zero, compared against the required return."
+    },
+    {
+     "term": "Sunk cost",
+     "definition": "A cost already incurred that cannot be recovered and must be excluded from incremental project cash flows."
+    },
+    {
+     "term": "Opportunity cost",
+     "definition": "The value of the next best alternative forgone, which should be included as a project cost."
+    },
+    {
+     "term": "Terminal value",
+     "definition": "The estimated value of a project's cash flows beyond the explicit forecast horizon."
+    }
+   ]
+  },
+  {
+   "title": "Cost of Capital and Capital Structure",
+   "explanation": "A firm funds itself with **debt** and **equity**, and each has a cost. The **cost of debt** is the yield investors require, adjusted for tax because interest is deductible: after-tax cost = r_d(1 - T). The **cost of equity** is harder because equity has no contractual payment; it is estimated with the **capital asset pricing model (CAPM)**: r_e = r_f + beta(r_m - r_f), where r_f is the risk-free rate, beta measures systematic risk, and (r_m - r_f) is the market risk premium. An alternative is the **dividend growth model**: r_e = D1/P0 + g.\n\nThe **weighted average cost of capital (WACC)** blends these at market-value weights: WACC = (E/V)r_e + (D/V)r_d(1 - T), where V = D + E. WACC is the discount rate for projects of average risk; a riskier project should use a higher rate, a safer one a lower rate. WACC is also the hurdle rate in capital budgeting and the discount rate in firm valuation.\n\n**Capital structure** theory asks how much debt is optimal. Debt is cheaper and tax-shielded, but too much raises **financial risk**, agency costs and the chance of distress, so there is a trade-off. **Leverage** magnifies returns to shareholders in good years and losses in bad years. Modellers build a WACC schedule at different debt ratios to see the effect on value.\n\nSouth African example: a firm with 60% equity at a cost of 16% and 40% debt at a pre-tax cost of 10%, taxed at 27%, has WACC = 0.6(16%) + 0.4(10%)(0.73) = 9.6% + 2.92% = 12.52%. That rate would discount its average-risk projects.\n\nSteps: Step 1: estimate r_d from market yields. Step 2: estimate beta and apply CAPM for r_e. Step 3: weight at market values. Step 4: apply the tax shield to debt and compute WACC.",
+   "workedExample": "A company has market value of equity R600 million and debt R400 million. The cost of equity is 16%, the pre-tax cost of debt is 10%, and the tax rate is 27%. Compute WACC.\n\nStep 1: total value V = 600 + 400 = 1,000 million.\nStep 2: equity weight = 600/1,000 = 0.60; debt weight = 0.40.\nStep 3: after-tax cost of debt = 10% x (1 - 0.27) = 7.3%.\nStep 4: WACC = 0.60 x 16% + 0.40 x 7.3% = 9.6% + 2.92% = 12.52%.\n\nAnswer: the weighted average cost of capital is 12.52%, the rate to use for average-risk projects.",
+   "keyTerms": [
+    {
+     "term": "WACC",
+     "definition": "The market-value weighted average of after-tax debt cost and equity cost, used as the discount rate for average-risk projects."
+    },
+    {
+     "term": "Beta",
+     "definition": "A measure of a share's sensitivity to market movements, used in the CAPM to estimate the cost of equity."
+    },
+    {
+     "term": "CAPM",
+     "definition": "The capital asset pricing model, which sets required equity return as the risk-free rate plus beta times the market risk premium."
+    },
+    {
+     "term": "Financial leverage",
+     "definition": "The use of debt in the capital structure, which magnifies shareholder returns and risk."
+    },
+    {
+     "term": "Tax shield",
+     "definition": "The reduction in tax from deducting interest, which lowers the effective cost of debt."
+    }
+   ]
+  },
+  {
+   "title": "Equity Valuation and Financial Statement Modelling",
+   "explanation": "**Equity valuation** estimates what a share is worth. The **dividend discount model (DDM)** values a share as the present value of expected dividends: P0 = D1/(r - g) for a constant-growth firm, where g is the sustainable growth rate. The **free cash flow to firm (FCFF)** approach discounts cash available to all capital providers at WACC: Firm value = FCFF1/(WACC - g), then subtract debt to get equity value. **Free cash flow to equity (FCFE)** discounts cash to shareholders at the cost of equity. **Relative valuation** uses multiples such as price-earnings (P/E) and enterprise value to EBITDA, comparing a firm to peers.\n\nA **financial statement model** links the income statement, balance sheet and cash flow statement so that a change in one assumption flows through all three. Key drivers are revenue growth, margins, capital expenditure, working capital and financing. The model must **balance**: assets equal liabilities plus equity, and retained earnings roll forward with net income less dividends. Circular references (interest depends on debt, debt depends on cash, cash depends on interest) are handled with iterative calculation or by simplifying assumptions.\n\nAnalysts use the model to forecast, to test scenarios, and to feed valuation. Common errors are inconsistent units, hard-coded numbers instead of formulas, and a balance sheet that does not balance because a plug was forced.\n\nAfrican example: a Johannesburg-listed retailer pays a dividend of R2.20 next year, has a cost of equity of 14% and sustainable growth of 5%. The DDM value is 2.20/(0.14 - 0.05) = R24.44 per share. If the market price is R20, the model suggests the share is undervalued, subject to the growth assumption holding.\n\nSteps: Step 1: forecast drivers and build the three statements. Step 2: check the balance sheet balances. Step 3: compute free cash flow. Step 4: discount at WACC or cost of equity and compare to market price.",
+   "workedExample": "A firm expects FCFF of R150 million next year, growing at 4% forever. WACC is 12% and the firm has R400 million of debt. Find equity value.\n\nStep 1: firm value = FCFF1/(WACC - g) = 150/(0.12 - 0.04) = 150/0.08 = R1,875 million.\nStep 2: subtract debt: equity value = 1,875 - 400 = R1,475 million.\nStep 3: if there are 100 million shares, value per share = 1,475/100 = R14.75.\n\nAnswer: firm value is R1,875 million, equity value R1,475 million, or R14.75 per share.",
+   "keyTerms": [
+    {
+     "term": "Dividend discount model",
+     "definition": "A valuation method that prices a share as the present value of its expected future dividends."
+    },
+    {
+     "term": "Free cash flow to firm",
+     "definition": "Cash available to all capital providers after operating expenses and investment, discounted at WACC."
+    },
+    {
+     "term": "Sustainable growth rate",
+     "definition": "The growth a firm can sustain from retained earnings without raising new equity, approximately ROE times retention ratio."
+    },
+    {
+     "term": "Relative valuation",
+     "definition": "Valuing a firm by applying peer multiples such as P/E or EV/EBITDA to its earnings or cash flow."
+    },
+    {
+     "term": "Balancing model",
+     "definition": "A three-statement model in which assets equal liabilities plus equity after all forecast links are applied."
+    }
+   ]
+  },
+  {
+   "title": "Risk, Return and Portfolio Basics",
+   "explanation": "**Return** is the reward from an investment; **risk** is the uncertainty of that return. Historical return is (ending value - beginning value + income)/beginning value. **Expected return** is the probability-weighted average of possible returns: E(R) = sum of p_i R_i. **Variance** measures dispersion around the mean, and **standard deviation** is its square root, the standard measure of total risk. In finance, risk is often split into **systematic risk** (market-wide, captured by beta) and **unsystematic risk** (firm-specific, removable by diversification).\n\nA **portfolio** combines assets. Its expected return is the weighted average of asset returns, but its risk is not the weighted average of risks: **covariance** and **correlation** matter. Portfolio variance for two assets is w1^2 s1^2 + w2^2 s2^2 + 2 w1 w2 cov(1,2). When correlation is below one, diversification reduces risk without lowering expected return. The **efficient frontier** shows portfolios offering the highest return for each level of risk; adding a risk-free asset gives the **capital market line** and the **security market line** of the CAPM.\n\nModellers use these ideas to size positions, set hurdle rates and stress-test portfolios. A common error is treating standard deviation of a portfolio as the weighted average of component standard deviations, which ignores diversification.\n\nAfrican example: a pension fund holds 70% in equities with expected return 18% and standard deviation 25%, and 30% in bonds with expected return 10% and standard deviation 12%. If correlation is 0.2, portfolio expected return is 0.7(18%) + 0.3(10%) = 15.6%, and variance is 0.49(625) + 0.09(144) + 2(0.7)(0.3)(0.2)(25)(12) = 306.25 + 12.96 + 25.2 = 344.41, so standard deviation is about 18.6% — below the weighted average of 21.1% because of diversification.\n\nSteps: Step 1: compute expected returns and variances. Step 2: compute covariances. Step 3: apply portfolio weights. Step 4: interpret risk and return together.",
+   "workedExample": "Asset A has expected return 18% and standard deviation 25%; asset B has expected return 10% and standard deviation 12%. Correlation is 0.2. A portfolio holds 70% A and 30% B. Find expected return and standard deviation.\n\nStep 1: expected return = 0.7 x 18% + 0.3 x 10% = 12.6% + 3.0% = 15.6%.\nStep 2: variance = 0.7^2 x 25^2 + 0.3^2 x 12^2 + 2 x 0.7 x 0.3 x 0.2 x 25 x 12.\nStep 3: = 0.49 x 625 + 0.09 x 144 + 25.2 = 306.25 + 12.96 + 25.2 = 344.41.\nStep 4: standard deviation = square root of 344.41 = 18.6%.\n\nAnswer: expected return 15.6%, standard deviation 18.6%, lower than the weighted average risk of 21.1% thanks to diversification.",
+   "keyTerms": [
+    {
+     "term": "Expected return",
+     "definition": "The probability-weighted average of an investment's possible returns."
+    },
+    {
+     "term": "Standard deviation",
+     "definition": "The square root of variance, measuring the dispersion of returns around their mean."
+    },
+    {
+     "term": "Covariance",
+     "definition": "A measure of how two assets' returns move together, central to portfolio risk."
+    },
+    {
+     "term": "Diversification",
+     "definition": "Combining assets with imperfect correlation to reduce portfolio risk without sacrificing expected return."
+    },
+    {
+     "term": "Systematic risk",
+     "definition": "Market-wide risk that cannot be diversified away and is measured by beta."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What happens to the present value of a future cash flow when the discount rate increases?",
+   "options": [
+    "It stays the same",
+    "It increases",
+    "It becomes negative",
+    "It decreases"
+   ],
+   "answer": 3,
+   "why": "A higher discount rate makes each future rand worth less today, so present value falls."
+  },
+  {
+   "q": "A bond with a 10% coupon trades at a price below its face value. What does this imply about its yield to maturity?",
+   "options": [
+    "The yield is zero",
+    "The yield is below the coupon rate",
+    "The yield equals the coupon rate",
+    "The yield is above the coupon rate"
+   ],
+   "answer": 3,
+   "why": "A discount price means the market yield exceeds the coupon, which is why the bond sells below par."
+  },
+  {
+   "q": "Which cash flow should be excluded when appraising a new project?",
+   "options": [
+    "After-tax operating cash flows",
+    "Lost rental income from space the project uses",
+    "A sunk feasibility study already paid for",
+    "Incremental working capital"
+   ],
+   "answer": 2,
+   "why": "Sunk costs are already incurred and do not change with the decision, so they are excluded from incremental cash flows."
+  },
+  {
+   "q": "A project costs R1,000 and returns R400 per year for four years. At a 10% required return, its NPV is closest to:",
+   "options": [
+    "R600",
+    "R1,268",
+    "R268",
+    "-R268"
+   ],
+   "answer": 2,
+   "why": "The four-year annuity factor at 10% is 3.1699, so PV of inflows is R1,268 and NPV is about R268."
+  },
+  {
+   "q": "In the CAPM, what does beta measure?",
+   "options": [
+    "The risk-free rate",
+    "Systematic risk relative to the market",
+    "Total risk including firm-specific risk",
+    "The dividend growth rate"
+   ],
+   "answer": 1,
+   "why": "Beta captures how a share moves with the market, which is the systematic risk priced by the CAPM."
+  },
+  {
+   "q": "Why is WACC rather than the cost of equity used to discount free cash flow to firm?",
+   "options": [
+    "Because WACC ignores tax",
+    "Because equity is always cheaper than debt",
+    "Because FCFF excludes debt",
+    "Because FCFF is available to all capital providers, so it is discounted at the blended cost of all capital"
+   ],
+   "answer": 3,
+   "why": "FCFF belongs to both debt and equity holders, so the blended WACC is the matching discount rate."
+  },
+  {
+   "q": "A share pays a dividend of R2.20 next year, with cost of equity 14% and growth 5%. Using the constant-growth DDM, its value is:",
+   "options": [
+    "R15.71",
+    "R44.00",
+    "R24.44",
+    "R12.22"
+   ],
+   "answer": 2,
+   "why": "The DDM value is D1/(r - g) = 2.20/0.09 = R24.44."
+  },
+  {
+   "q": "Two assets have a correlation of 0.2. What is the main effect on a portfolio holding both?",
+   "options": [
+    "Portfolio risk equals the weighted average of the two standard deviations",
+    "Portfolio risk becomes zero",
+    "Portfolio expected return falls below the weighted average",
+    "Portfolio risk is reduced through diversification"
+   ],
+   "answer": 3,
+   "why": "Correlation below one means the assets do not move perfectly together, so combining them lowers risk."
+  },
+  {
+   "q": "Which statement about IRR is correct?",
+   "options": [
+    "IRR ignores the time value of money",
+    "IRR is the rate at which NPV equals zero",
+    "IRR is always the best rule for mutually exclusive projects",
+    "IRR equals the payback period"
+   ],
+   "answer": 1,
+   "why": "IRR is defined as the discount rate that sets a project's NPV to zero; NPV is preferred for ranking mutually exclusive projects."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the choice of discount rate matters in a discounted cash flow model, and how risk is reflected in that rate.",
+   "modelAnswer": "The discount rate converts future cash flows into today's value, so a higher rate reduces present value and a lower rate raises it. Risk is reflected because investors demand a higher return for riskier cash flows, so riskier projects or firms are discounted at higher rates. This means the same cash flow forecast can produce very different values depending on the rate chosen, making the rate a critical modelling assumption.",
+   "why": "A marker looks for the link between discounting and present value, the idea that risk raises the required return, and the consequence that valuation is sensitive to the rate."
+  },
+  {
+   "q": "Distinguish between NPV and IRR and explain why NPV is generally preferred for project appraisal.",
+   "modelAnswer": "NPV discounts incremental cash flows at the required return and reports the value added in rand; accept if positive. IRR is the rate at which NPV equals zero and is compared with the required return. NPV is preferred because it measures value in absolute terms, handles scale differences, and avoids IRR's problems with multiple sign changes and ranking of mutually exclusive projects.",
+   "why": "A marker looks for correct definitions of both rules, the accept criteria, and specific reasons NPV is superior rather than a vague preference."
+  },
+  {
+   "q": "Why does diversification reduce portfolio risk, and what limits the risk reduction?",
+   "modelAnswer": "Diversification reduces risk because assets with imperfect correlation do not move together, so gains in some offset losses in others, lowering portfolio variance below the weighted average of individual variances. The reduction is limited because systematic, market-wide risk remains regardless of how many assets are held; only unsystematic, firm-specific risk can be diversified away.",
+   "why": "A marker looks for the role of correlation and covariance, the distinction between systematic and unsystematic risk, and the recognition that market risk cannot be eliminated."
+  }
+ ],
+ "examTips": [
+  "Always draw a timeline and match the discount rate to the period of the cash flows; mixing annual rates with monthly flows is the most common calculation error.",
+  "Memorise the core formulas — PV and FV, annuity and perpetuity factors, bond price, WACC and CAPM — and show the substitution step so method marks are earned even if arithmetic slips.",
+  "When a question asks you to evaluate or decide, state the rule (for example, accept if NPV is positive), apply it to your number, and then interpret the result in money terms.",
+  "For bond and duration questions, explain the inverse price-yield relationship and check whether the bond should trade at a premium or discount before calculating.",
+  "In valuation and WACC questions, use market-value weights and the after-tax cost of debt, and comment on the sensitivity of your answer to the growth or discount-rate assumption."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

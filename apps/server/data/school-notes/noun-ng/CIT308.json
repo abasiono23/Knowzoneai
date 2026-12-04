@@ -2,99 +2,308 @@
  "code": "CIT308",
  "school": "noun-ng",
  "title": "Formal Methods and Software Development",
- "summary": "CIT308 introduces the mathematical foundations of how programming and natural languages are described and processed. It covers formal grammars, the Chomsky hierarchy, derivation and ambiguity, finite state automata, context-free grammar simplification and normal forms, and pushdown automata. These ideas underpin compiler design, parsing, and the specification of software, so they matter to anyone building or verifying language-processing software.",
- "keyTopics": [
+ "summary": "CIT308 introduces the mathematical foundations of software specification and language processing: formal languages, grammars, automata, and normal forms. It shows how these abstract tools let developers describe, analyse, and verify software behaviour precisely, which matters for safety-critical and security-critical systems where ambiguity is unacceptable.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Languages, Representations and Formal Grammars",
-   "notes": "A **language** is a set of strings over an **alphabet** (a finite set of symbols). For example, with alphabet {a, b}, one language is the set of all strings that start with a and end with b. Languages can be described by **representations** such as grammars, automata, or regular expressions.\n\nA **formal grammar** G is a 4-tuple (N, T, P, S): N is the set of non-terminal symbols, T the set of terminal symbols, P a set of production rules, and S the start symbol (in N). Each production has the form left side -> right side, where the left side contains at least one non-terminal.\n\n- **Terminals** are the actual characters of the language; **non-terminals** are placeholders that get rewritten.\n- A **derivation** starts from S and repeatedly replaces a non-terminal using a rule until only terminals remain.\n- Example: grammar S -> aSb, S -> ab generates {a^n b^n : n >= 1}, i.e. ab, aabb, aaabbb, ...\n\nGrammars are the standard way to specify the syntax of programming languages; a language like Python or Java is defined by a grammar whose terminals are keywords and symbols."
+   "title": "Language Structures and Representations",
+   "explanation": "A **formal language** is a set of strings built from a finite **alphabet** (a set of symbols). We use formal languages to model everything from programming-language syntax to communication protocols. An alphabet is usually written Sigma; a string is a finite sequence of symbols; the **empty string** is written epsilon. The set of all strings over Sigma is Sigma-star, and Sigma-plus is Sigma-star without epsilon.\n\nLanguages can be represented in several ways: by **enumerating** their strings (only practical for small or regular sets), by a **grammar** that generates them, by an **automaton** that recognises them, or by a **regular expression**. Each representation is a different lens on the same object. For example, the set of binary strings ending in 1 can be given by the regular expression (0|1)*1, by a finite automaton with two states, or by a grammar.\n\nOperations on languages mirror set operations: **union**, **concatenation**, and **Kleene star**. If L1 = {a, ab} and L2 = {b}, then L1L2 = {ab, abb}, and L1* contains epsilon, a, ab, aa, aab, and so on. Understanding these operations is essential before studying grammars and automata, because the classes in the Chomsky hierarchy are closed under different operations.\n\nA **modeling language** is an artificial language with consistent rules for expressing system information; it may be graphical (like UML or a flowchart) or textual (like pseudocode). Formal methods use mathematical notations such as Z, B-Method, or Object Constraint Language to specify requirements and designs precisely. In a Nigerian banking-software project, for instance, a formal specification of an ATM withdrawal could state the invariant that an account balance never goes below zero, which a plain English requirement might leave ambiguous.",
+   "workedExample": "Let Sigma = {a, b}. Let L1 = {a, ab} and L2 = {b, ba}. Compute L1L2 and L1*. Step 1: concatenate each string of L1 with each string of L2: a·b = ab, a·ba = aba, ab·b = abb, ab·ba = abba. So L1L2 = {ab, aba, abb, abba}. Step 2: L1* is the set of all finite concatenations of zero or more strings from L1. It includes epsilon, a, ab, aa, aab, aba, abab, and infinitely many more. Answer: L1L2 = {ab, aba, abb, abba}; L1* contains epsilon and all strings formed by concatenating copies of a and ab.",
+   "keyTerms": [
+    {
+     "term": "Alphabet",
+     "definition": "A finite non-empty set of symbols, usually denoted Sigma, from which strings are built."
+    },
+    {
+     "term": "String",
+     "definition": "A finite sequence of symbols drawn from an alphabet."
+    },
+    {
+     "term": "Formal language",
+     "definition": "A set of strings over a fixed alphabet."
+    },
+    {
+     "term": "Kleene star",
+     "definition": "The operation L* that forms the set of all finite concatenations of zero or more strings from L, including the empty string."
+    },
+    {
+     "term": "Modeling language",
+     "definition": "An artificial language with consistent rules for expressing information about a system, either graphically or textually."
+    }
+   ]
   },
   {
-   "title": "Chomsky Hierarchy and Sentence Generation",
-   "notes": "**Chomsky's hierarchy** classifies grammars by how restricted their production rules are. From most to least powerful:\n\n- **Type 0 (unrestricted)**: any rule, including ones that shrink strings. Recognised by a Turing machine.\n- **Type 1 (context-sensitive)**: rules where the right side is at least as long as the left, or of the form xAy -> xwy. Recognised by a linear-bounded automaton.\n- **Type 2 (context-free)**: every rule has a single non-terminal on the left, A -> w. Recognised by a pushdown automaton.\n- **Type 3 (regular)**: rules of the form A -> aB or A -> a (right-linear). Recognised by a finite state automaton.\n\nEach level strictly contains the one below it. **Sentence generation** works top-down: start at S and apply rules until a terminal string appears. **Sentence recognition** works the other way: given a string, decide whether the grammar can produce it.\n\nExample: the language of all strings over {a, b} ending in b is regular; the language {a^n b^n} is context-free but not regular; {a^n b^n c^n} is context-sensitive but not context-free."
+   "title": "Formal Grammars and Notations",
+   "explanation": "A **grammar** is a finite device for generating the strings of a language. Formally, a grammar G is a 4-tuple (V, T, P, S): V is the set of **non-terminal** symbols (variables), T is the set of **terminal** symbols (the alphabet of the language), P is a finite set of **productions** (rules), and S is the **start symbol**, a non-terminal. V and T are disjoint.\n\nA production has the form alpha -> beta, where alpha contains at least one non-terminal and beta is any string of symbols. The **language generated by G**, written L(G), is the set of all terminal strings derivable from S by repeatedly replacing the left side of a production with its right side. **Backus-Naur Form (BNF)** is the standard notation for writing grammars: non-terminals appear in angle brackets, ::= replaces the arrow, and alternatives are separated by |. For example, <digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9.\n\nGrammars matter because they give a finite description of a possibly infinite language, and because they are the basis of parsing in compilers, query languages, and protocol specifications. A grammar for Nigerian plate numbers, for instance, could be written as <plate> -> <letters><digits>, <letters> -> A | B | ... | Z, <digits> -> <digit><digits> | <digit>.\n\nGrammar classes are distinguished by the shape of their productions. **Context-free grammars** restrict the left side to a single non-terminal; **regular grammars** restrict productions to A -> aB or A -> a. These restrictions lead directly to the Chomsky hierarchy and to different recognition machines.",
+   "workedExample": "Consider G = ({S, A}, {a, b}, P, S) with productions S -> aS | bA and A -> bA | epsilon. Derive a string and describe L(G). Step 1: S => aS => aaS => aabA => aabbA => aabb. Step 2: every derivation produces some number of a's (possibly zero), then at least one b, then any number of b's. Step 3: the language is {a^m b^n | m >= 0, n >= 1}. Answer: L(G) = {a^m b^n | m >= 0, n >= 1}, and aabb is one member.",
+   "keyTerms": [
+    {
+     "term": "Grammar",
+     "definition": "A 4-tuple (V, T, P, S) of non-terminals, terminals, productions, and a start symbol that generates a language."
+    },
+    {
+     "term": "Production",
+     "definition": "A rewrite rule of the form alpha -> beta used to derive strings."
+    },
+    {
+     "term": "Non-terminal",
+     "definition": "A variable symbol that can be replaced by a production's right-hand side."
+    },
+    {
+     "term": "Terminal",
+     "definition": "A symbol that appears in the final strings of the language and cannot be rewritten."
+    },
+    {
+     "term": "BNF",
+     "definition": "Backus-Naur Form, a standard notation for writing grammar productions with ::= and |."
+    }
+   ]
   },
   {
-   "title": "Derivations and Ambiguity",
-   "notes": "A **derivation** is the sequence of rule applications that turns the start symbol into a sentence. In a **leftmost derivation**, the leftmost non-terminal is always expanded first; in a **rightmost derivation**, the rightmost one is.\n\nA **parse tree** shows the same information graphically: the root is S, internal nodes are non-terminals, and leaves are terminals. A grammar is **ambiguous** if some string has two or more distinct parse trees (equivalently, two distinct leftmost derivations).\n\n- Example: grammar E -> E + E | E * E | id. The string id + id * id has two parse trees, one treating + as the outer operation and one treating * as outer. This is why programming languages add precedence rules or use unambiguous grammars.\n- Ambiguity is a property of the grammar, not of the language: a language may have both ambiguous and unambiguous grammars.\n- Ambiguity matters in software because a compiler must assign exactly one meaning to each program.\n\nTo remove ambiguity, one rewrites the grammar to encode precedence and associativity explicitly, for instance by splitting E into separate levels for terms and factors."
+   "title": "Chomsky Language Hierarchy",
+   "explanation": "Noam Chomsky classified grammars into four types by the form of their productions. The **Chomsky hierarchy** is Type 0 (unrestricted or recursively enumerable), Type 1 (context-sensitive), Type 2 (context-free), and Type 3 (regular). Each class is strictly contained in the one before it: Type 3 languages are a proper subset of Type 2, which is a proper subset of Type 1, which is a proper subset of Type 0.\n\n**Type 0** grammars allow any production alpha -> beta with alpha non-empty. They generate the **recursively enumerable** languages, recognised by a **Turing machine**. **Type 1** (context-sensitive) productions have the form alpha A beta -> alpha gamma beta, so A may be replaced by gamma only in the context alpha ... beta; the language {a^n b^n c^n} is context-sensitive but not context-free. **Type 2** (context-free) productions have a single non-terminal on the left, A -> gamma, and are recognised by a **pushdown automaton**. **Type 3** (regular) productions are A -> aB, A -> a, or A -> epsilon, and are recognised by a **finite state automaton**.\n\nThe hierarchy matters in practice because it tells you which tool to use. Regular expressions and finite automata handle lexical scanning; context-free grammars and pushdown automata handle nested syntax such as balanced brackets; context-sensitive or unrestricted power is needed for semantic checks like \"a variable must be declared before use\".\n\nA useful mnemonic for the recognition machines is: regular -> finite automaton, context-free -> pushdown automaton, context-sensitive -> linear-bounded automaton, recursively enumerable -> Turing machine. In a compiler for a Nigerian university's student-records language, the tokenizer would use a regular grammar and the expression parser a context-free grammar.",
+   "workedExample": "Classify the language L = {a^n b^n | n >= 1}. Step 1: it is not regular, because a finite automaton cannot count arbitrarily many a's and then match the same number of b's (the pumping lemma proves this). Step 2: it is context-free: the grammar S -> aSb | ab generates exactly L. Step 3: it is therefore also context-sensitive and recursively enumerable, since the classes are nested. Answer: L is context-free (Type 2) but not regular (Type 3); its minimal class in the hierarchy is Type 2.",
+   "keyTerms": [
+    {
+     "term": "Chomsky hierarchy",
+     "definition": "The four-level classification of grammars and languages into regular, context-free, context-sensitive, and recursively enumerable classes."
+    },
+    {
+     "term": "Context-sensitive grammar",
+     "definition": "A Type 1 grammar whose productions replace a non-terminal only in a specified left and right context."
+    },
+    {
+     "term": "Recursively enumerable language",
+     "definition": "A Type 0 language generated by an unrestricted grammar and recognised by a Turing machine."
+    },
+    {
+     "term": "Regular language",
+     "definition": "A Type 3 language generated by a regular grammar and recognised by a finite automaton."
+    }
+   ]
+  },
+  {
+   "title": "Sentence Generation, Recognition, Derivations, and Ambiguity",
+   "explanation": "**Generation** is the process of starting from the start symbol and applying productions until a terminal string is produced; the sequence of rewrites is a **derivation**. **Recognition** is the reverse problem: given a string, decide whether it belongs to the language and, if so, produce a derivation or parse tree. A **leftmost derivation** always expands the leftmost non-terminal; a **rightmost derivation** expands the rightmost. A **parse tree** records the same information graphically, with the start symbol at the root and terminals at the leaves.\n\nA grammar is **ambiguous** if some string in its language has two or more distinct parse trees (equivalently, two distinct leftmost derivations). Ambiguity is a property of the grammar, not of the language: a language may be inherently ambiguous or may have an unambiguous grammar even if one grammar for it is ambiguous. The classic example is the expression grammar E -> E + E | E * E | id, where id + id * id has two parse trees, one respecting precedence and one not.\n\nAmbiguity matters because a compiler must assign exactly one meaning to a program. Ambiguity is usually removed by rewriting the grammar to encode precedence and associativity, for example E -> E + T | T, T -> T * F | F, F -> id. In requirements documents, ambiguity is equally dangerous: a phrase like \"the system shall process valid requests quickly\" can be read in several ways, which is why formal specification languages are used.\n\nDerivations also let us reason about grammar properties. If every sentential form in a derivation has at most one non-terminal, the grammar is **linear**; if every production has at most two symbols on the right, the grammar is in a binary form useful for parsing algorithms.",
+   "workedExample": "Show that G: E -> E + E | E * E | id is ambiguous using the string id + id * id. Step 1: leftmost derivation one: E => E + E => id + E => id + E * E => id + id * E => id + id * id, which groups as id + (id * id). Step 2: leftmost derivation two: E => E * E => E + E * E => id + E * E => id + id * E => id + id * id, which groups as (id + id) * id. Step 3: two distinct parse trees exist for the same string, so the grammar is ambiguous. Answer: the string id + id * id has two parse trees, proving ambiguity; rewriting with precedence levels removes it.",
+   "keyTerms": [
+    {
+     "term": "Derivation",
+     "definition": "A sequence of production applications that transforms the start symbol into a terminal string."
+    },
+    {
+     "term": "Parse tree",
+     "definition": "A tree showing the hierarchical application of productions that derives a string."
+    },
+    {
+     "term": "Ambiguous grammar",
+     "definition": "A grammar in which some string has two or more distinct parse trees."
+    },
+    {
+     "term": "Leftmost derivation",
+     "definition": "A derivation in which the leftmost non-terminal is always the one expanded next."
+    }
+   ]
   },
   {
    "title": "Finite State Automata",
-   "notes": "A **finite state automaton (FSA)** is a machine with a finite set of states, an input alphabet, a transition function, a start state, and a set of accepting states. It reads input one symbol at a time and changes state; the string is accepted if the machine ends in an accepting state.\n\n- A **deterministic** FSA (DFA) has exactly one transition per state-symbol pair. A **non-deterministic** FSA (NFA) may have several, or none, and can use epsilon transitions.\n- Every NFA can be converted to an equivalent DFA (subset construction), so DFAs and NFAs accept exactly the **regular languages** (Type 3).\n- Example: a DFA over {0, 1} that accepts strings ending in 1 needs two states: one meaning \"last symbol was not 1\" and one meaning \"last symbol was 1\".\n\nFSAs are used in software for lexical analysis (tokenising source code), text search, and simple protocol validation. Their limitation is that they have no memory beyond the current state, so they cannot count unboundedly, which is why {a^n b^n} is not regular."
+   "explanation": "A **finite state automaton (FSA)** is a five-tuple (Q, Sigma, delta, q0, F): a finite set of states Q, an alphabet Sigma, a transition function delta, a start state q0, and a set of accepting states F. A **deterministic finite automaton (DFA)** has exactly one transition from each state on each symbol; a **non-deterministic finite automaton (NFA)** may have zero, one, or several, and may have epsilon-transitions. DFAs and NFAs recognise exactly the **regular languages**, and every NFA can be converted to an equivalent DFA by the subset construction.\n\nAn automaton **accepts** a string if, starting at q0 and reading the string symbol by symbol, it ends in a state in F. It **rejects** the string otherwise. The **extended transition function** delta-hat computes the state reached after reading a whole string. FSAs are used in lexical analysers, text search, protocol validation, and control systems; the Lumen passage notes that finite state machines support executable software specification and can validate application behaviour.\n\nA DFA can be described by a **transition table** or a **transition diagram**. Minimisation merges equivalent states to produce the smallest DFA for a language. The **pumping lemma** for regular languages is the standard tool for proving that a language is not regular.\n\nIn practice, a simple Nigerian example is an automaton that accepts valid mobile numbers beginning with 080, 081, 070, or 090 followed by eight digits; the states track how many digits have been read and whether the prefix is valid.",
+   "workedExample": "Build a DFA over Sigma = {0, 1} that accepts binary strings ending in 1. Step 1: states q0 (last symbol was not 1, including the empty string) and q1 (last symbol was 1). Step 2: transitions: from q0 on 0 go to q0, on 1 go to q1; from q1 on 0 go to q0, on 1 go to q1. Step 3: start state q0, accepting state q1. Step 4: test 101: q0 -1-> q1 -0-> q0 -1-> q1, accepted. Test 100: ends in q0, rejected. Answer: the two-state DFA above accepts exactly the binary strings ending in 1.",
+   "keyTerms": [
+    {
+     "term": "Finite state automaton",
+     "definition": "A five-tuple (Q, Sigma, delta, q0, F) that reads input symbols and changes state, accepting if it ends in F."
+    },
+    {
+     "term": "DFA",
+     "definition": "A deterministic finite automaton with exactly one transition per state and symbol."
+    },
+    {
+     "term": "NFA",
+     "definition": "A non-deterministic finite automaton that may have multiple or epsilon transitions."
+    },
+    {
+     "term": "Regular language",
+     "definition": "A language accepted by some finite state automaton."
+    },
+    {
+     "term": "Pumping lemma",
+     "definition": "A theorem stating that sufficiently long strings in a regular language contain a repeatable section, used to prove non-regularity."
+    }
+   ]
   },
   {
-   "title": "CFG Simplification, Normal Forms and Pushdown Automata",
-   "notes": "**Context-free grammar simplification** removes useless parts without changing the language: eliminate non-productive non-terminals (those that can never derive a terminal string), unreachable non-terminals, epsilon productions (A -> epsilon, except possibly from the start symbol), and unit productions (A -> B).\n\n**Normal forms** standardise rule shapes:\n\n- **Chomsky Normal Form (CNF)**: every rule is A -> BC or A -> a. Any CFG without epsilon can be converted to CNF, which is used by the CYK parsing algorithm.\n- **Greibach Normal Form (GNF)**: every rule is A -> aX, where a is a terminal and X is a (possibly empty) string of non-terminals.\n\nA **pushdown automaton (PDA)** is a finite automaton plus a stack. It can push and pop symbols, giving it unbounded memory. PDAs accept exactly the context-free languages (Type 2).\n\n- Example: to accept {a^n b^n}, the PDA pushes a for each a read, then pops one a for each b read, accepting if the stack empties exactly at the end.\n- PDAs are the theoretical basis for parsers in compilers, just as FSAs underlie tokenisers."
+   "title": "Context-Free Grammar Simplification, Normal Forms, and Pushdown Automata",
+   "explanation": "A **context-free grammar (CFG)** has productions A -> gamma with a single non-terminal on the left. CFGs can contain **useless productions** (non-terminals that never derive terminals or are unreachable), **epsilon-productions** (A -> epsilon), and **unit productions** (A -> B). Simplification removes these in a standard order: Step 1: eliminate useless symbols; Step 2: eliminate epsilon-productions; Step 3: eliminate unit productions. The resulting grammar generates the same language without epsilon (unless epsilon is in the language).\n\n**Chomsky Normal Form (CNF)** requires every production to be A -> BC or A -> a, where B and C are non-terminals and a is a terminal; the only permitted epsilon-production is S -> epsilon if the language contains epsilon. Conversion steps: eliminate epsilon and unit productions, then replace terminals in long right-hand sides with new non-terminals, then break right-hand sides longer than two into binary productions. **Greibach Normal Form (GNF)** requires every production to be A -> a alpha, where a is a terminal and alpha is a string of non-terminals; GNF is useful for top-down parsing.\n\nA **pushdown automaton (PDA)** is an NFA plus a stack, and PDAs recognise exactly the context-free languages. A PDA is a 7-tuple (Q, Sigma, Gamma, delta, q0, Z0, F) where Gamma is the stack alphabet and Z0 the initial stack symbol. The stack provides unbounded memory, which is why PDAs can match nested structures such as brackets or a^n b^n but finite automata cannot.\n\n**LR(k) grammars** are a deterministic subclass of CFGs used in bottom-up parsing; LR parsers read input left to right and build a rightmost derivation in reverse, with k lookahead symbols. They are the basis of tools such as yacc and bison.",
+   "workedExample": "Convert G: S -> AB | a, A -> aA | a, B -> bB | b to Chomsky Normal Form. Step 1: there are no epsilon-productions and no unit productions, so none need removal. Step 2: the production S -> a has a single terminal on the right, which is already in CNF form A -> a. Step 3: introduce new non-terminals X -> a and Y -> b for the terminals appearing in longer right-hand sides. Step 4: rewrite A -> aA as A -> XA and A -> a stays A -> a; rewrite B -> bB as B -> YB and B -> b stays B -> b; rewrite S -> AB stays S -> AB. Answer: the CNF grammar has productions S -> AB | a, A -> XA | a, B -> YB | b, X -> a, Y -> b, all of which are A -> BC or A -> a form.",
+   "keyTerms": [
+    {
+     "term": "Chomsky Normal Form",
+     "definition": "A CFG form in which every production is A -> BC or A -> a, with at most one epsilon-production for the start symbol."
+    },
+    {
+     "term": "Greibach Normal Form",
+     "definition": "A CFG form in which every production is A -> a alpha, with a terminal first and only non-terminals after it."
+    },
+    {
+     "term": "Pushdown automaton",
+     "definition": "A finite automaton augmented with a stack, recognising exactly the context-free languages."
+    },
+    {
+     "term": "Unit production",
+     "definition": "A production of the form A -> B where both sides are single non-terminals."
+    },
+    {
+     "term": "LR(k) grammar",
+     "definition": "A deterministic context-free grammar parseable bottom-up with k symbols of lookahead."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which component of a formal grammar G = (N, T, P, S) contains the actual characters of the language?",
+   "q": "Which of the following is a formal language?",
    "options": [
-    "P, the productions",
-    "T, the terminals",
-    "N, the non-terminals",
-    "S, the start symbol"
+    "A collection of UML diagrams for a banking system",
+    "The set {a^n b^n | n >= 1} over Sigma = {a, b}",
+    "The set of all English sentences spoken in Lagos",
+    "The set of all Nigerian phone numbers in use"
    ],
    "answer": 1,
-   "why": "Terminals are the symbols that appear in finished strings of the language, while non-terminals are placeholders that are rewritten."
+   "why": "A formal language is a set of strings over a fixed alphabet defined by precise rules; {a^n b^n} is such a set, while the others are informal or not sets of strings over a fixed alphabet."
   },
   {
-   "q": "The language {a^n b^n c^n : n >= 1} belongs to which level of the Chomsky hierarchy?",
+   "q": "In a grammar G = (V, T, P, S), what does S denote?",
    "options": [
-    "Context-sensitive (Type 1)",
-    "Context-free (Type 2)",
-    "Unrestricted (Type 0) only",
-    "Regular (Type 3)"
+    "The start symbol",
+    "The set of productions",
+    "The set of all strings over the alphabet",
+    "The set of terminal symbols"
    ],
    "answer": 0,
-   "why": "It requires matching three counts, which a pushdown automaton's single stack cannot do, so it is context-sensitive but not context-free."
+   "why": "S is the start symbol from which every derivation begins; V and T are the non-terminal and terminal sets, and P is the production set."
+  },
+  {
+   "q": "Which class of the Chomsky hierarchy is recognised by a pushdown automaton?",
+   "options": [
+    "Type 0, recursively enumerable",
+    "Type 3, regular",
+    "Type 1, context-sensitive",
+    "Type 2, context-free"
+   ],
+   "answer": 3,
+   "why": "Pushdown automata recognise exactly the context-free (Type 2) languages; Type 3 needs a finite automaton and Type 0 needs a Turing machine."
   },
   {
    "q": "A grammar is ambiguous when:",
    "options": [
-    "some string has two or more distinct parse trees",
-    "every string has exactly one leftmost derivation",
-    "it contains epsilon productions",
-    "it has more non-terminals than terminals"
+    "Some string in its language has two or more distinct parse trees",
+    "It has more non-terminals than terminals",
+    "It cannot be converted to Chomsky Normal Form",
+    "It contains an epsilon-production"
    ],
    "answer": 0,
-   "why": "Ambiguity means at least one sentence can be derived in two structurally different ways, giving multiple parse trees."
+   "why": "Ambiguity is defined by multiple parse trees (or leftmost derivations) for the same string, not by the presence of epsilon-productions or by symbol counts."
   },
   {
-   "q": "A DFA that accepts all strings over {0, 1} ending in 1 needs at least how many states?",
+   "q": "Which language is NOT regular?",
    "options": [
-    "Two",
-    "Three",
-    "Four",
-    "One"
+    "Binary strings ending in 01",
+    "Strings over {a, b} with an even number of a's",
+    "Strings over {0, 1} containing the substring 101",
+    "The set {a^n b^n | n >= 1}"
    ],
-   "answer": 0,
-   "why": "It needs one state for 'last symbol was not 1' (the start state) and one accepting state for 'last symbol was 1'."
+   "answer": 3,
+   "why": "{a^n b^n} requires unbounded counting and is context-free but not regular; the other three are standard regular languages."
   },
   {
-   "q": "In Chomsky Normal Form, every production rule has which form?",
+   "q": "In Chomsky Normal Form, every production (apart from a possible S -> epsilon) has the form:",
    "options": [
-    "A -> aB or A -> a",
+    "alpha A beta -> alpha gamma beta",
+    "A -> alpha B beta",
     "A -> BC or A -> a",
-    "xAy -> xwy",
-    "A -> w for any string w"
-   ],
-   "answer": 1,
-   "why": "CNF restricts rules to either two non-terminals on the right or a single terminal, which enables algorithms such as CYK parsing."
-  },
-  {
-   "q": "A pushdown automaton can accept {a^n b^n} because:",
-   "options": [
-    "it uses epsilon transitions to skip unmatched symbols",
-    "it has a finite number of states that count the a's",
-    "it uses a stack to push for each a and pop for each b",
-    "it converts the input to Chomsky Normal Form first"
+    "A -> a alpha"
    ],
    "answer": 2,
-   "why": "The stack provides unbounded memory, letting the machine match each b against a previously pushed a."
+   "why": "CNF permits only binary non-terminal productions A -> BC or terminal productions A -> a; A -> a alpha is Greibach Normal Form and the last option is context-sensitive."
+  },
+  {
+   "q": "A DFA differs from an NFA mainly because a DFA:",
+   "options": [
+    "Uses a stack to store input",
+    "Has no accepting states",
+    "Cannot recognise regular languages",
+    "Has exactly one transition per state and input symbol"
+   ],
+   "answer": 3,
+   "why": "Determinism means a single next state for each state-symbol pair; NFAs may have several or epsilon transitions, and only PDAs use a stack."
+  },
+  {
+   "q": "Which sequence correctly simplifies a context-free grammar?",
+   "options": [
+    "Remove unit productions, then useless symbols, then epsilon-productions",
+    "Remove epsilon-productions, then useless symbols, then unit productions",
+    "Remove useless symbols, then epsilon-productions, then unit productions",
+    "Remove unit productions, then epsilon-productions, then useless symbols"
+   ],
+   "answer": 2,
+   "why": "The standard order is to eliminate useless symbols first, then epsilon-productions, then unit productions, so that later steps do not reintroduce removed symbols."
+  },
+  {
+   "q": "Formal methods are most likely to be applied to which kind of software?",
+   "options": [
+    "A simple calculator for primary school pupils",
+    "A student social-media feed",
+    "A small personal to-do list app",
+    "Safety-critical avionics software"
+   ],
+   "answer": 3,
+   "why": "Formal methods are used where failure is unacceptable, such as safety-critical or security-critical systems like avionics, as required by standards such as DO-178C."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between generating a sentence and recognising a sentence, using a simple grammar as an example.",
+   "modelAnswer": "Generation starts from the start symbol and applies productions until a terminal string is produced; for example, with S -> aS | b, the derivation S => aS => ab generates the string ab. Recognition goes the other way: given a string such as aab, it decides whether some derivation from S produces it, for instance S => aS => aaS => aab, and rejects strings that cannot be derived. Generation is a constructive process producing strings, while recognition is a decision process testing membership in the language.",
+   "why": "The marker looks for the two directions clearly distinguished, a correct derivation example, and the idea that recognition decides membership."
+  },
+  {
+   "q": "State the four levels of the Chomsky hierarchy and give the machine that recognises each level.",
+   "modelAnswer": "Type 0 (unrestricted, recursively enumerable) is recognised by a Turing machine; Type 1 (context-sensitive) by a linear-bounded automaton; Type 2 (context-free) by a pushdown automaton; and Type 3 (regular) by a finite state automaton. The classes are nested, so every regular language is context-free, every context-free language is context-sensitive, and every context-sensitive language is recursively enumerable.",
+   "why": "The marker checks all four types with their correct recognition machines and the nesting relationship."
+  },
+  {
+   "q": "Why is ambiguity a problem in a programming-language grammar, and how can it be removed?",
+   "modelAnswer": "Ambiguity means a string has two or more parse trees, so the compiler could assign different meanings to the same program, for example reading id + id * id as id + (id * id) or as (id + id) * id. It is removed by rewriting the grammar to encode precedence and associativity in separate levels, such as E -> E + T | T, T -> T * F | F, F -> id, so that each string has exactly one parse tree.",
+   "why": "The marker wants the link between ambiguity and inconsistent meaning, a concrete expression example, and a correct grammar rewrite showing precedence levels."
+  }
+ ],
+ "examTips": [
+  "Memorise the Chomsky hierarchy as a table in your head: type, production form, language class, and recognition machine, because questions often ask you to match them.",
+  "When converting a grammar to Chomsky Normal Form, always eliminate epsilon-productions and unit productions before introducing new non-terminals, and check that every final production is A -> BC or A -> a.",
+  "For ambiguity questions, produce two distinct leftmost derivations or two parse trees for the same string; a single derivation does not prove ambiguity.",
+  "For automata questions, draw the transition diagram and test at least one accepted and one rejected string, since markers award marks for correct transitions and a stated start and accepting state.",
+  "Define every symbol you use (Q, Sigma, delta, q0, F, V, T, P, S) when writing formal definitions, because unexplained notation loses marks even when the idea is right."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen): 6: Ethics and Software Development",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)/06%3A_Ethics_and_Software_Development",
+   "kind": "chapter",
+   "by": "LibreTexts",
+   "licence": "CC BY"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen) (LibreTexts)",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)",
+   "licence": "CC BY"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

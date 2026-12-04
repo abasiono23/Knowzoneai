@@ -2,88 +2,264 @@
  "code": "MMTE-003",
  "school": "ignou-in",
  "title": "Pattern Recognition and Image Processing",
- "summary": "This course introduces the mathematical foundations of digital image processing and pattern recognition: how images are represented as discrete arrays, enhanced for better visual quality, restored from degradation, compressed for storage and transmission, and analysed by recognition algorithms. It matters because images carry far more information than text, and automated extraction of that information underpins medical imaging, remote sensing, security and industrial inspection. Algorithms are simulated in SCILAB so that theory becomes working code.",
- "keyTopics": [
+ "summary": "This course introduces the mathematical foundations of digital image processing and pattern recognition, moving from how images are stored as arrays of numbers through enhancement, restoration and compression, and ending with the principles of classifying patterns and simulating the algorithms in SCILAB. It matters because these techniques underpin medical imaging, satellite mapping, security systems and industrial inspection, and give mathematics students a practical route into computer vision work.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Digital Image Representation",
-   "notes": "A **digital image** is a two-dimensional function f(x, y) where x and y are spatial coordinates and the value of f at any point is the intensity (brightness) at that point. To be processed by a computer, both coordinates and amplitude are discretised: sampling gives the spatial grid (rows and columns) and quantisation gives the intensity levels. A typical **8-bit grayscale image** stores each pixel as an integer from 0 (black) to 255 (white), so a 512 x 512 image holds 262,144 pixels and about 2 megabits of raw data.\n\nKey ideas:\n- **Pixel**: the smallest addressable picture element; its position is (row, column).\n- **Resolution**: spatial resolution (pixels per unit length) and intensity resolution (bits per pixel) both control fidelity.\n- **Colour models**: RGB stores three channels; converting to grayscale often uses a weighted sum such as 0.299R + 0.587G + 0.114B.\n- **Neighbours and connectivity**: 4-neighbours (up, down, left, right) and 8-neighbours (adding diagonals) define adjacency, which later underpins segmentation and labelling.\n\nExample: a satellite image of the Niger Delta is a grid of pixels whose values record reflected light; land, water and vegetation differ in intensity and colour, which is exactly what later recognition steps exploit. In SCILAB an image is read into a matrix, and operations act on that matrix element by element."
+   "explanation": "A **digital image** is a two-dimensional function f(x, y) where x and y are spatial coordinates and the value of f at any point is the intensity or brightness at that point. Because a computer cannot store a continuous function, the image is **sampled** (the plane is divided into a grid of picture elements, or **pixels**) and **quantised** (each pixel's brightness is rounded to one of a finite set of levels). The result is a matrix of numbers, and almost every operation in this course is a mathematical operation on that matrix.\n\nThe two parameters that control quality are **spatial resolution** (how many pixels per unit length) and **grey-level resolution** (how many bits per pixel). An 8-bit image has 256 levels, giving values 0 to 255; a binary image has only 0 and 1. A colour image is usually three matrices, one each for red, green and blue, or one luminance matrix plus two chrominance matrices. Storage size follows directly: an M x N image with k bits per pixel needs M x N x k bits before any compression.\n\nKey representations to know:\n\n- **Binary image**: one bit per pixel, used for text, silhouettes and masks.\n- **Grey-scale image**: one value per pixel, the workhorse of most algorithms.\n- **Colour image**: three channels, often converted to a luminance/chrominance space for processing.\n\nA useful African example is a satellite image of the Niger Delta: the same scene can be stored as a coarse 500 m resolution mosaic for regional land-use mapping or as a 10 m resolution image for detecting individual oil spill scars, and the storage and processing costs differ enormously. Pixel neighbourhoods (4-neighbours and 8-neighbours) and adjacency are also defined here, because they are the basis of connected-component analysis later.\n\nFinally, understand **sampling and quantisation error**: too few samples cause aliasing (jagged edges, moiré patterns), and too few grey levels cause false contouring, where smooth gradients appear as visible bands.",
+   "workedExample": "An uncompressed grey-scale photograph is 1024 x 1024 pixels with 8 bits per pixel. (a) How many bytes does it occupy? (b) How many bytes if it is stored as a binary image instead?\n\nStep 1: Total bits = 1024 x 1024 x 8 = 8,388,608 bits.\nStep 2: Divide by 8 to get bytes: 8,388,608 / 8 = 1,048,576 bytes, i.e. 1 MB.\nStep 3: For a binary image, bits = 1024 x 1024 x 1 = 1,048,576 bits.\nStep 4: Bytes = 1,048,576 / 8 = 131,072 bytes, i.e. 128 KB.\n\nAnswer: 1 MB as grey-scale, 128 KB as binary, an eight-fold reduction because each pixel uses one bit instead of eight.",
+   "keyTerms": [
+    {
+     "term": "Pixel",
+     "definition": "A single picture element, the smallest addressable unit of a digital image, holding one intensity or colour value."
+    },
+    {
+     "term": "Sampling",
+     "definition": "The process of dividing the continuous image plane into a grid and recording the brightness at each grid point."
+    },
+    {
+     "term": "Quantisation",
+     "definition": "The process of mapping a continuous range of brightness values onto a finite set of discrete levels."
+    },
+    {
+     "term": "Spatial resolution",
+     "definition": "The density of pixels per unit area of the scene, which determines how much fine detail the image can show."
+    },
+    {
+     "term": "Grey level",
+     "definition": "One of the discrete intensity values a pixel may take, typically 0 to 255 for an 8-bit image."
+    }
+   ]
   },
   {
    "title": "Image Quality Enhancement",
-   "notes": "**Enhancement** improves the appearance of an image for human viewing or for a later processing stage, without any model of how the image was degraded. It is subjective: what counts as better depends on the purpose.\n\nMain techniques:\n- **Point operations** change each pixel using only its own value. Contrast stretching maps an input range [a, b] linearly onto [0, 255]. Histogram equalisation uses the cumulative distribution of intensities to spread them evenly, boosting contrast in dark or washed-out images.\n- **Smoothing (low-pass) filters** average neighbouring pixels to suppress noise, e.g. a 3 x 3 mean filter, or a median filter that replaces a pixel by the median of its neighbourhood and removes salt-and-pepper noise while preserving edges.\n- **Sharpening (high-pass) filters** emphasise intensity changes; the Laplacian operator responds strongly to edges and is added back to the original to sharpen it.\n- **Frequency-domain methods** use the Fourier transform: low frequencies carry smooth structure, high frequencies carry edges and noise, so multiplying by a chosen transfer function filters the image.\n\nExample: a photograph of a land title document taken with a phone in dim light looks grey and unreadable; histogram equalisation makes the text stand out. Enhancement does not recover lost detail; it only redistributes what is present."
+   "explanation": "**Image enhancement** means processing an image so that it looks better to a human viewer or is more suitable for a later automated step. It is subjective: there is no single correct output, only outputs that make the relevant information more visible. Enhancement methods split into two families, **spatial domain** methods that work directly on pixel values and **frequency domain** methods that work on the Fourier transform of the image.\n\nThe core spatial tools are **point operations**, which change each pixel using only its own value, and **neighbourhood operations**, which use a small window around the pixel. Point operations include contrast stretching, where a linear map spreads a narrow input range over the full output range, and **histogram equalisation**, which redistributes intensities so the output histogram is approximately flat, giving the greatest possible contrast. Neighbourhood operations include **smoothing** (averaging or median filtering to suppress noise) and **sharpening** (using a Laplacian or unsharp mask to emphasise edges).\n\nHistogram equalisation is the standard examinable algorithm. The idea is that a cumulative distribution function (CDF) is a monotone map from input levels to the interval [0, 1], so using the CDF as the transformation makes the output levels uniformly spread. In practice you compute the histogram, the normalised CDF, then map each input level through the CDF scaled to the output range.\n\nA natural African application is enhancing a photograph taken under the harmattan haze or in poor light in a rural clinic, where a chest X-ray may have most of its pixels bunched in a narrow dark band. Contrast stretching or equalisation can reveal detail that is invisible in the original.\n\nRemember the trade-offs:\n\n- Smoothing reduces noise but blurs edges.\n- Sharpening enhances edges but also amplifies noise.\n- Aggressive equalisation can over-enhance noise in near-uniform regions.",
+   "workedExample": "Equalise a 4 x 4 image with 3-bit levels (0 to 7) whose histogram over 16 pixels is: level 0: 4 pixels, level 1: 4, level 2: 2, level 3: 2, level 4: 2, level 5: 2, levels 6 and 7: 0.\n\nStep 1: Compute the CDF: after level 0 it is 4, after 1 it is 8, after 2 it is 10, after 3 it is 12, after 4 it is 14, after 5 it is 16.\nStep 2: Map each level with s = round((L - 1) x cdf / N), where L - 1 = 7 and N = 16.\nStep 3: Level 0: 7 x 4/16 = 1.75, rounds to 2. Level 1: 7 x 8/16 = 3.5, rounds to 4. Level 2: 7 x 10/16 = 4.375, rounds to 4. Level 3: 7 x 12/16 = 5.25, rounds to 5. Level 4: 7 x 14/16 = 6.125, rounds to 6. Level 5: 7 x 16/16 = 7.\n\nAnswer: the mapping is 0 to 2, 1 to 4, 2 to 4, 3 to 5, 4 to 6, 5 to 7, so the output uses levels 2 to 7 and the dark cluster is spread out.",
+   "keyTerms": [
+    {
+     "term": "Histogram",
+     "definition": "A plot or table giving the number of pixels at each grey level in an image."
+    },
+    {
+     "term": "Histogram equalisation",
+     "definition": "A transformation that uses the cumulative distribution of grey levels to produce an output image with a nearly uniform histogram."
+    },
+    {
+     "term": "Contrast stretching",
+     "definition": "A linear point operation that maps a narrow input intensity range onto the full output range."
+    },
+    {
+     "term": "Spatial filter",
+     "definition": "A small mask applied to a neighbourhood of each pixel to smooth or sharpen the image."
+    },
+    {
+     "term": "Median filter",
+     "definition": "A non-linear smoother that replaces each pixel by the median of its neighbourhood, removing impulse noise while preserving edges."
+    }
+   ]
   },
   {
    "title": "Image Restoration",
-   "notes": "**Restoration** tries to recover the original image from a degraded observation using a mathematical model of the degradation, unlike enhancement which is model-free. A common model is g = H f + n, where f is the true image, H is a linear degradation operator (often blur), n is additive noise, and g is what we observe.\n\nDegradations and remedies:\n- **Noise**: Gaussian noise is handled by averaging filters; impulse (salt-and-pepper) noise by median filtering; periodic noise by notch filtering in the frequency domain.\n- **Blur**: motion blur and out-of-focus blur are modelled by convolution with a point spread function. **Inverse filtering** divides the Fourier transform of g by that of H, but it amplifies noise badly where H is small.\n- **Wiener filtering** balances deblurring against noise suppression using the noise-to-signal power ratio, giving a more stable result than plain inverse filtering.\n- **Geometric restoration** corrects distortion such as the keystone effect, using spatial transformations and interpolation.\n\nExample: images from a camera on a moving vehicle are blurred along the direction of motion; knowing the speed and exposure time gives the blur kernel, and Wiener filtering can partly undo it. Restoration quality is judged by how close the result is to the unknown original, often measured by mean squared error when a reference exists."
+   "explanation": "**Image restoration** differs from enhancement in an important way: it tries to recover the original image from a degraded observation using a model of how the degradation occurred, so it has an objective criterion (closeness to the true image) rather than a subjective one. The standard model is g(x, y) = h(x, y) * f(x, y) + n(x, y), where f is the true image, h is the **point spread function** describing the blur, n is additive noise, and * denotes convolution.\n\nThe two main degradation sources are **blur** (from defocus, motion during exposure, or atmospheric turbulence) and **noise** (from sensor electronics, low light, or transmission). Restoration therefore has two strands: noise removal and deblurring.\n\nFor noise, the choice of filter depends on the noise type. **Gaussian noise** is handled well by linear averaging; **impulse (salt-and-pepper) noise** is handled far better by a median filter, which removes isolated extreme values without blurring edges. **Adaptive filters** vary their strength according to local statistics, smoothing flat regions more than detailed ones.\n\nFor blur, the key operation is **inverse filtering**: in the frequency domain, divide the observed transform G(u, v) by the blur transform H(u, v) to estimate F(u, v). This works in principle but fails badly in practice because wherever H is small, noise is amplified enormously. The **Wiener filter** fixes this by adding a term proportional to the noise-to-signal ratio, so it damps the division where the signal is weak. A simple practical alternative is to estimate the blur parameters and apply a constrained least-squares restoration.\n\nA realistic African case is restoring archived aerial photographs of a city such as Lagos taken from a moving aircraft: motion blur has a known direction and length, so the point spread function can be modelled as a line, and Wiener filtering can recover readable building outlines.",
+   "workedExample": "A scanner introduces impulse noise: 5 percent of the pixels in a 10 x 10 image are set randomly to 0 or 255. Compare a 3 x 3 mean filter and a 3 x 3 median filter on a pixel whose true value is 120 and whose 3 x 3 neighbourhood contains eight values of 120 plus one corrupted value of 255.\n\nStep 1: Mean filter output = (8 x 120 + 255) / 9 = (960 + 255) / 9 = 1215 / 9 = 135.\nStep 2: The error is 135 - 120 = 15 grey levels, and the corrupted value has pulled the pixel noticeably brighter.\nStep 3: Median filter: sort the nine values, giving 120 eight times and 255 once. The fifth value in order is 120.\nStep 4: Output = 120, error = 0.\n\nAnswer: the median filter restores the pixel exactly while the mean filter is biased by the outlier, which is why median filtering is the standard remedy for salt-and-pepper noise.",
+   "keyTerms": [
+    {
+     "term": "Point spread function",
+     "definition": "The response of an imaging system to a point source, which mathematically describes the blur applied to the true image."
+    },
+    {
+     "term": "Inverse filter",
+     "definition": "A restoration method that divides the observed image transform by the degradation transform in the frequency domain."
+    },
+    {
+     "term": "Wiener filter",
+     "definition": "A restoration filter that balances deblurring against noise amplification using the noise-to-signal power ratio."
+    },
+    {
+     "term": "Salt-and-pepper noise",
+     "definition": "Impulse noise in which isolated pixels are set to the minimum or maximum grey level."
+    },
+    {
+     "term": "Convolution",
+     "definition": "The mathematical operation by which a blur kernel combines with an image to produce the degraded observation."
+    }
+   ]
   },
   {
    "title": "Image Data Compression",
-   "notes": "Raw images are large, so **compression** reduces the number of bits needed for storage and transmission while keeping acceptable quality. Compression is possible because images contain **redundancy**: spatial redundancy (neighbouring pixels are similar), spectral redundancy (colour channels correlate) and psychovisual redundancy (the eye ignores fine detail).\n\nTwo families:\n- **Lossless** compression reconstructs the image exactly. **Run-length encoding** replaces runs of identical values by a count and a value, which suits images with large flat areas. **Huffman coding** assigns short codes to frequent symbols and long codes to rare ones, and is optimal for a known symbol distribution. Lossless ratios are typically modest, around 2:1 to 3:1.\n- **Lossy** compression discards information the eye barely notices. The **discrete cosine transform (DCT)** concentrates energy into few coefficients, which are then coarsely quantised; this is the core of the JPEG standard. Higher compression gives smaller files but visible blocking artefacts.\n\nQuality is measured by the **compression ratio** (original size divided by compressed size) and by distortion measures such as mean squared error and peak signal-to-noise ratio. Example: transmitting medical scans from a rural clinic over a slow link demands high compression, but lossless methods are preferred because diagnostic detail must not be altered."
+   "explanation": "**Compression** reduces the number of bits needed to store or transmit an image. It matters because raw images are large: a single uncompressed 1024 x 1024 colour image needs about 3 MB, and a hospital or satellite archive may hold millions of them. Compression methods are classified as **lossless**, where the reconstructed image is bit-identical to the original, and **lossy**, where some information is discarded for a much higher compression ratio.\n\nThe measure of performance is the **compression ratio**, the ratio of original to compressed size, and for lossy methods the **mean square error** or **peak signal-to-noise ratio** between original and reconstruction.\n\nLossless techniques you should be able to describe:\n\n- **Run-length encoding**: sequences of identical values are stored as a value plus a count, very effective on binary images and line drawings.\n- **Huffman coding**: short codes are assigned to frequent symbols and long codes to rare ones, giving an average code length close to the entropy.\n- **Arithmetic coding**: encodes the whole message as a single fraction, usually beating Huffman slightly.\n\nLossy techniques rest on the fact that human vision is insensitive to fine detail and to certain colour variations. The **discrete cosine transform** (DCT) converts 8 x 8 blocks into frequency coefficients; low-frequency coefficients carry most of the visible information and are kept, while high-frequency coefficients are coarsely quantised or dropped. This is the basis of the JPEG standard. **Transform coding** in general, and wavelet coding, follow the same logic: concentrate energy into few coefficients, then quantise and entropy-code them.\n\nA practical African example is telemedicine: a clinic in a remote area sending ultrasound images over a slow link can use lossy compression at a high ratio for a preliminary view and lossless compression for the diagnostic copy.",
+   "workedExample": "A binary image row contains the pixel values 1 1 1 1 0 0 0 0 0 0 1 1 0 0 0 0. (a) How many bits does the raw row need? (b) How many pairs does run-length encoding produce, and what is the saving if each run is stored as one value bit plus a 4-bit count?\n\nStep 1: Raw row length = 16 pixels, so 16 bits.\nStep 2: Identify runs: four 1s, six 0s, two 1s, four 0s. That is 4 runs.\nStep 3: Each run costs 1 + 4 = 5 bits, so encoded size = 4 x 5 = 20 bits.\nStep 4: Compare: 20 bits is larger than 16 bits, so RLE has expanded this particular row.\n\nAnswer: 16 bits raw versus 20 bits encoded. The lesson is that run-length encoding only pays off when runs are long relative to the count field, which is typical of large binary images but not of short mixed rows.",
+   "keyTerms": [
+    {
+     "term": "Lossless compression",
+     "definition": "Compression after which the original image can be reconstructed exactly, bit for bit."
+    },
+    {
+     "term": "Lossy compression",
+     "definition": "Compression that discards some information, achieving higher ratios at the cost of exact reconstruction."
+    },
+    {
+     "term": "Compression ratio",
+     "definition": "The size of the original data divided by the size of the compressed data."
+    },
+    {
+     "term": "Discrete cosine transform",
+     "definition": "A transform that converts blocks of pixels into frequency coefficients, used as the core of JPEG compression."
+    },
+    {
+     "term": "Huffman coding",
+     "definition": "A variable-length entropy code that assigns shorter codewords to more frequent symbols."
+    }
+   ]
   },
   {
-   "title": "Pattern Recognition Basics and SCILAB Simulation",
-   "notes": "**Pattern recognition** assigns an object, described by a set of **features**, to one of several classes. In images, features may be intensity statistics, edges, textures, or shape descriptors such as area and perimeter.\n\nThe pipeline:\n- **Preprocessing and segmentation** isolate objects of interest, e.g. by thresholding or edge detection.\n- **Feature extraction** reduces each object to a compact vector; good features separate the classes.\n- **Classification** uses a decision rule. **Bayes decision theory** assigns a pattern to the class with the highest posterior probability; the **nearest-neighbour** rule assigns it to the class of the closest training sample under a distance such as Euclidean distance; **clustering** such as k-means groups unlabelled data.\n- **Evaluation** uses a confusion matrix, from which accuracy, and the trade-off between false positives and false negatives, are read.\n\nSCILAB is used to simulate these steps: an image is loaded as a matrix, filtered, thresholded, and features computed, then a simple classifier is applied and the labelled result displayed. Example: recognising whether a maize leaf is healthy or diseased from a photograph, using colour and texture features, mirrors real agricultural advisory tools used by farmers. The mathematics of matrices, probability and optimisation studied elsewhere in the programme is applied directly here."
+   "title": "Pattern Recognition Basics",
+   "explanation": "**Pattern recognition** is the automatic assignment of an object, described by a set of measurements, to one of a set of known categories. The pipeline is standard: acquire data, **preprocess** it (denoise, normalise), **extract features** that capture what distinguishes the classes, and then **classify** using a decision rule learned or designed from examples.\n\nThe central concept is the **feature vector**: a point x = (x1, x2, ..., xn) in an n-dimensional **feature space**. Classification partitions that space into regions, one per class. A **decision boundary** separates the regions, and a **discriminant function** gives a numerical score per class, with the object assigned to the class with the highest score.\n\nTwo broad approaches exist. In **supervised classification**, labelled training samples are used to estimate the class-conditional distributions or to fit a boundary. The **Bayes decision rule** assigns x to the class with the largest posterior probability, which for Gaussian classes with equal covariance reduces to the nearest-mean or minimum-distance classifier. In **unsupervised classification** or clustering, no labels are given and the algorithm groups similar points, for example by k-means.\n\nThe main performance measures are the **confusion matrix**, from which you read off overall accuracy, and the trade-off between false positives and false negatives, which matters enormously in medical screening. **Curse of dimensionality** is the warning that adding features without adding training data makes classifiers worse, so feature selection and reduction (for example by principal component analysis) are essential.\n\nA concrete African application is automated classification of cassava leaves as healthy or diseased from photographs: colour and texture features are extracted from each leaf image, and a nearest-mean or Bayes classifier trained on labelled examples assigns new leaves to a class, allowing a farmer with a phone to get a diagnosis.",
+   "workedExample": "A two-class classifier uses one feature, leaf spot count. Class A (healthy) has mean 4 and standard deviation 1; class B (diseased) has mean 10 and standard deviation 1. Both classes are equally likely and Gaussian with equal variance, so the Bayes boundary is the midpoint. A leaf has a spot count of 6. Classify it.\n\nStep 1: With equal priors and equal variances, the Bayes decision boundary is the midpoint of the means: (4 + 10) / 2 = 7.\nStep 2: The discriminant for class A is proportional to -(x - 4)^2 and for B to -(x - 10)^2.\nStep 3: At x = 6, distance to A is 2 and to B is 4, so the squared terms are 4 and 16.\nStep 4: The smaller squared distance wins, so class A has the higher score.\n\nAnswer: the leaf is classified as healthy. Note that the decision is made on distance to the class mean, which is exactly what the minimum-distance classifier does.",
+   "keyTerms": [
+    {
+     "term": "Feature vector",
+     "definition": "An ordered set of numerical measurements describing an object, represented as a point in feature space."
+    },
+    {
+     "term": "Decision boundary",
+     "definition": "The surface in feature space that separates the regions assigned to different classes."
+    },
+    {
+     "term": "Bayes decision rule",
+     "definition": "A classification rule that assigns an object to the class with the highest posterior probability given its features."
+    },
+    {
+     "term": "Confusion matrix",
+     "definition": "A table of predicted versus true classes that shows correct classifications and each type of error."
+    },
+    {
+     "term": "Supervised classification",
+     "definition": "Classification in which the decision rule is learned from labelled training examples."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "An 8-bit grayscale image of size 256 x 256 pixels is stored uncompressed. How many bits does the raw image occupy?",
+   "q": "Which operation is a point operation in the spatial domain?",
    "options": [
-    "2,097,152 bits",
-    "524,288 bits",
-    "16,777,216 bits",
-    "65,536 bits"
+    "Convolution with a Laplacian mask",
+    "Contrast stretching",
+    "Fourier-domain filtering",
+    "3 x 3 median filtering"
    ],
    "answer": 1,
-   "why": "There are 256 x 256 = 65,536 pixels, and at 8 bits each the total is 65,536 x 8 = 524,288 bits."
+   "why": "Contrast stretching changes each pixel using only its own value, which is the definition of a point operation."
   },
   {
-   "q": "Which operation is best suited to removing salt-and-pepper noise while keeping edges reasonably sharp?",
+   "q": "After histogram equalisation with the mapping s = round((L - 1) x cdf / N), an input level whose cumulative count equals N maps to which output level?",
    "options": [
-    "Mean filter",
-    "Histogram equalisation",
-    "Median filter",
-    "Laplacian sharpening"
+    "0",
+    "N - 1",
+    "L - 1",
+    "L / 2"
    ],
    "answer": 2,
-   "why": "The median filter replaces a pixel by the median of its neighbourhood, so isolated extreme values are discarded while edges are largely preserved, unlike averaging."
+   "why": "When the cumulative count reaches the total pixel count N, the ratio is 1, so the output is the maximum level L - 1."
   },
   {
-   "q": "In the degradation model g = H f + n, what does the term n represent?",
+   "q": "Salt-and-pepper noise is best removed by which filter?",
    "options": [
-    "The blur kernel",
-    "The additive noise",
-    "The restored image",
-    "The true image"
+    "Mean filter",
+    "Gaussian low-pass filter",
+    "Laplacian sharpening",
+    "Median filter"
+   ],
+   "answer": 3,
+   "why": "The median ignores extreme outlier values in the neighbourhood, so it removes impulses while preserving edges."
+  },
+  {
+   "q": "In the degradation model g = h * f + n, what does h represent?",
+   "options": [
+    "The compression kernel",
+    "The point spread function causing blur",
+    "The additive noise field",
+    "The restored image"
    ],
    "answer": 1,
-   "why": "H models the linear degradation such as blur, f is the original image, g the observation, and n the additive noise corrupting it."
+   "why": "Convolution with h models the blur, while n models the additive noise."
   },
   {
-   "q": "Why does plain inverse filtering often fail in practice?",
+   "q": "Why does a plain inverse filter often fail in practice?",
    "options": [
-    "It always produces excessive blur",
-    "It amplifies noise wherever the degradation transfer function is small",
+    "It amplifies noise wherever the blur transform is small",
+    "It requires labelled training data",
     "It cannot be computed in the frequency domain",
-    "It only works for colour images"
-   ],
-   "answer": 1,
-   "why": "Dividing by a transfer function that is near zero at some frequencies magnifies the noise present there, so the result is unstable; Wiener filtering addresses this."
-  },
-  {
-   "q": "A lossless compression method is required for a set of scanned legal documents. Which property must the method guarantee?",
-   "options": [
-    "Exact reconstruction of every pixel value",
-    "Removal of visible blocking artefacts",
-    "A compression ratio above 20:1",
-    "Conversion to the frequency domain"
+    "It only works on binary images"
    ],
    "answer": 0,
-   "why": "Lossless means the decompressed image is identical to the original, with no pixel value altered, which is essential when no detail may be lost."
+   "why": "Dividing by a small H magnifies the noise term, which is why the Wiener filter adds a damping term."
+  },
+  {
+   "q": "Run-length encoding is most effective on which kind of image?",
+   "options": [
+    "A large binary line drawing with long runs",
+    "A photograph with fine texture",
+    "An image with uniformly random pixel values",
+    "A colour photograph of a crowded market"
+   ],
+   "answer": 0,
+   "why": "Long runs of identical values compress well, whereas random or highly textured data produce short runs and little saving."
+  },
+  {
+   "q": "With equal priors and equal variances, the Bayes classifier for two Gaussian classes reduces to which rule?",
+   "options": [
+    "Assign to the class whose mean is nearest to the feature vector",
+    "Assign randomly when the feature lies between the means",
+    "Assign to the class with the smaller variance",
+    "Assign to the class with the larger mean regardless of the feature"
+   ],
+   "answer": 0,
+   "why": "Equal variances and priors make the quadratic terms cancel, leaving a boundary at the midpoint, equivalent to nearest-mean assignment."
+  },
+  {
+   "q": "In SCILAB, why convert an 8-bit image matrix to double before arithmetic?",
+   "options": [
+    "To reduce the file size on disk",
+    "To convert the image to binary",
+    "To avoid integer truncation and clipping during calculations",
+    "To display the image in colour"
+   ],
+   "answer": 2,
+   "why": "Integer types truncate fractional results and saturate at the type limits, so double precision preserves accuracy during processing."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between image enhancement and image restoration, giving one example of each.",
+   "modelAnswer": "Enhancement is subjective: it processes an image so that it looks better or is more useful to a viewer, with no model of how the image was formed, for example histogram equalisation to brighten a dark photograph. Restoration is objective: it uses a model of the degradation, such as blur plus noise, to recover an estimate of the original image, for example Wiener filtering to undo motion blur. Enhancement has no single correct output, whereas restoration is judged by closeness to the true image.",
+   "why": "The marker looks for the subjective versus objective distinction, an explicit reference to a degradation model for restoration, and one correct example of each."
+  },
+  {
+   "q": "Describe the steps of histogram equalisation for a digital image.",
+   "modelAnswer": "Compute the histogram of the input image, counting pixels at each grey level. Form the cumulative distribution by summing the histogram, then normalise it by the total number of pixels. Map each input level through the scaled cumulative value to obtain the output level, typically s = round((L - 1) x cdf / N). Finally replace every pixel by its mapped value, which spreads the intensities and increases contrast.",
+   "why": "The marker wants the ordered sequence histogram, cumulative sum, normalisation, mapping, and replacement, plus the idea that the output histogram is approximately uniform."
+  },
+  {
+   "q": "Outline the main stages of a pattern recognition system and state one measure of its performance.",
+   "modelAnswer": "The stages are data acquisition, preprocessing such as denoising and normalisation, feature extraction to form a feature vector, and classification by a decision rule that partitions feature space. The rule may be learned from labelled examples in supervised classification or discovered by clustering in unsupervised classification. Performance is measured using a confusion matrix, from which overall accuracy and the false positive and false negative rates are read.",
+   "why": "The marker looks for all four stages in order, the supervised versus unsupervised distinction, and a named performance measure with a brief indication of what it shows."
+  }
+ ],
+ "examTips": [
+  "Learn the standard formulas by name and be ready to apply them to small numbers: the equalisation mapping, the compression ratio, and the nearest-mean decision rule. Examiners often use tiny matrices so the arithmetic can be checked by hand.",
+  "When a question says compare two filters or two methods, structure the answer as a short table-like list of criteria (noise type handled, edge preservation, computational cost, whether a model is needed) rather than writing two separate paragraphs.",
+  "For restoration questions, always write the degradation model g = h * f + n first and then explain which term each method addresses; answers that never mention the model lose marks even if the filter is described correctly.",
+  "Distinguish enhancement from restoration explicitly in any question that mentions either word, since mixing them up is the most common conceptual error in this subject.",
+  "For SCILAB questions, trace the code on a small matrix and state the type of each intermediate result; mention conversion to double precision whenever arithmetic on image data is involved."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

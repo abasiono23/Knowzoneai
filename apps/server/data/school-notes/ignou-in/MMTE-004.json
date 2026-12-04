@@ -2,99 +2,298 @@
  "code": "MMTE-004",
  "school": "ignou-in",
  "title": "Computer Graphics",
- "summary": "This course introduces the mathematical and computational foundations of computer graphics, covering how real-world objects are modelled, transformed, imaged, coloured, rendered and animated. It matters because these principles underpin applications from industrial design and computer games to virtual reality, media and interactive visualisation, and they allow increasingly realistic synthesis of images and motion.",
- "keyTopics": [
+ "summary": "MMTE-004 introduces the mathematical and computational foundations of computer graphics: how real-world objects are modelled and represented, transformed in space, drawn with curves and surfaces, coloured as digital images, rendered with light and shading, and animated over time. It matters because these ideas underpin games, virtual reality, design software, visualisation and digital media, and the course shows how mathematics (geometry, optics, kinematics) is used to make synthetic images look convincingly real.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Object Modelling and Representation",
-   "notes": "Object modelling is the process of creating a mathematical or computational description of a 3D object so that a computer can store, manipulate and display it. Representation schemes trade off accuracy, memory and ease of manipulation.\n\nCommon representations include:\n- **Wireframe models**: lists of vertices and edges; simple and fast but give no surface information.\n- **Boundary representation (B-rep)**: describes an object by its enclosing surfaces (faces, edges, vertices).\n- **Constructive solid geometry (CSG)**: builds objects by combining simple primitives (blocks, cylinders, spheres) with Boolean operations such as union, intersection and difference.\n- **Polygon meshes**: approximate curved surfaces by many small flat polygons; widely used because graphics hardware renders triangles efficiently.\n- **Parametric surfaces and implicit surfaces**: define points satisfying equations, useful for smooth shapes.\n\nExample: a simple table can be modelled as a CSG tree: a rectangular top (a box) unioned with four cylindrical legs, each leg positioned by translation. Alternatively, the same table can be stored as a polygon mesh for rendering. The choice affects how easily the object can be edited, how much memory it uses, and how realistic it looks when rendered."
+   "title": "Object modelling and representation",
+   "explanation": "**Object modelling** is the process of building a computer-internal description of a real or imagined object; **representation** is the scheme used to store that description so a program can manipulate and draw it. Graphics systems rarely store every point of a surface. Instead they store a small amount of structured data plus rules for generating the rest, which saves memory and makes editing possible.\n\nThe main representation families are:\n\n- **Wireframe models**: vertices and edges only. Cheap, good for previews, but they say nothing about solidity or hidden surfaces.\n- **Boundary representations (B-rep)**: the object is described by its enclosing faces, each face bounded by edges and vertices. This is the natural way to store polyhedra and is common in CAD.\n- **Constructive solid geometry (CSG)**: a solid is a tree of primitive shapes (block, cylinder, sphere) combined with set operations such as union, intersection and difference. A machine part can be described as a cylinder minus a smaller cylinder.\n- **Spatial partitioning and volume representations**: octrees and voxel grids divide space into cells and record which cells are occupied. Useful for medical scans and collision tests.\n- **Parametric and procedural models**: the object is generated from a formula or a set of parameters, for example a terrain surface or a fractal.\n\nA useful everyday analogy is **object-oriented programming**, where an object bundles data attributes with methods that act on them. A graphics object similarly bundles geometry (the data) with operations such as transform, draw and test-for-intersection (the methods). Keeping geometry and behaviour together means that when the representation changes, the drawing code does not have to be rewritten everywhere, which is exactly the maintenance problem that procedural code suffers from when data is passed around between many separate functions.\n\n**Example:** a Lagos furniture workshop wants a catalogue of chairs that can be rotated and recoloured on screen. Storing each chair as a CSG tree of legs, seat and back lets the designer change one leg dimension and regenerate every view, instead of redrawing thousands of stored points.",
+   "workedExample": "A designer models a water tank as a CSG tree: a large cylinder C1 (radius 2 m, height 3 m) minus a smaller coaxial cylinder C2 (radius 1.8 m, height 2.8 m), then union with a flat disc D for the lid. Describe the solid and say how many primitives the tree contains.\n\nStep 1: Read the tree from the leaves up. Leaves are C1, C2 and D, so there are three primitives.\nStep 2: C1 minus C2 removes the inner material, leaving a hollow open-topped shell with wall thickness 2 - 1.8 = 0.2 m and base thickness 3 - 2.8 = 0.2 m.\nStep 3: The union with D closes the top, giving a sealed hollow tank.\nAnswer: a hollow cylindrical tank of wall and base thickness 0.2 m with a lid, built from three primitives using difference then union.",
+   "keyTerms": [
+    {
+     "term": "Boundary representation (B-rep)",
+     "definition": "A model that describes a solid by its enclosing faces, edges and vertices rather than by its interior."
+    },
+    {
+     "term": "Constructive solid geometry (CSG)",
+     "definition": "A representation in which solids are built by combining primitive shapes with union, intersection and difference operations."
+    },
+    {
+     "term": "Voxel",
+     "definition": "A small volume element in a regular 3D grid, used in volume representations of objects."
+    },
+    {
+     "term": "Wireframe model",
+     "definition": "A representation consisting only of vertices and the edges joining them, with no surface or solid information."
+    },
+    {
+     "term": "Data attribute",
+     "definition": "A piece of data stored inside an object, analogous to a variable, which methods of that object can read or change."
+    }
+   ]
   },
   {
-   "title": "Geometric Shapes and Transformations",
-   "notes": "Geometric transformations move, resize, rotate or distort objects in a coordinate system. They are represented by matrices so that many operations can be composed efficiently.\n\nIn 2D, a point (x, y) can be written in homogeneous coordinates as (x, y, 1). Then:\n- **Translation** by (tx, ty): matrix with 1s on the diagonal and tx, ty in the last column.\n- **Scaling** by sx, sy: diagonal entries sx and sy.\n- **Rotation** by angle theta: [[cos theta, -sin theta, 0], [sin theta, cos theta, 0], [0, 0, 1]].\n\nHomogeneous coordinates allow translation to be expressed as matrix multiplication, so a sequence of transformations can be combined into one matrix. In 3D, 4x4 matrices are used similarly, with rotation about the x, y or z axis.\n\nExample: to rotate a shape about a point other than the origin, first translate the point to the origin, rotate, then translate back. This composition is common in animation and modelling. Transformations are also used to position objects in a scene and to set up the virtual camera."
+   "title": "Geometric shapes and transformations",
+   "explanation": "Graphics work is done in **coordinate systems**: model coordinates describe an object locally, world coordinates place it in the scene, and screen (device) coordinates say where pixels light up. **Transformations** move objects or the camera between these systems.\n\nThe basic 2D transformations are **translation** (shift by tx, ty), **rotation** (turn by angle theta about a point) and **scaling** (stretch by sx, sy). In 3D there are three independent rotations, about the x, y and z axes. A rotation by theta about the origin maps (x, y) to (x cos theta - y sin theta, x sin theta + y cos theta); scaling maps (x, y) to (sx x, sy y); translation maps (x, y) to (x + tx, y + ty).\n\nThe clever trick is **homogeneous coordinates**: add a third coordinate (a fourth in 3D) so that translation also becomes a matrix multiplication. A 2D point (x, y) is written (x, y, 1), and all three transformations become 3x3 matrices. Then any sequence of transformations can be multiplied into a single **composite matrix**, and every vertex is transformed with one matrix-vector product. This is why graphics hardware is built around matrix multiplication.\n\nOrder matters. Matrices do not commute, so rotating then translating generally differs from translating then rotating. The convention is to read a composite matrix from right to left as applied to a point: the rightmost matrix acts first.\n\n**Example:** a map of Nigeria drawn in model coordinates can be scaled to fit a phone screen, rotated so north points up, and translated to the centre, all with one composite matrix computed once and applied to every boundary vertex of the states.",
+   "workedExample": "Rotate the point P = (2, 0) by 90 degrees anticlockwise about the origin, then translate it by (3, 1). Find the final point.\n\nStep 1: Apply the rotation formula with theta = 90 degrees, so cos theta = 0 and sin theta = 1. New x = 2(0) - 0(1) = 0; new y = 2(1) + 0(0) = 2. After rotation: (0, 2).\nStep 2: Apply the translation: (0 + 3, 2 + 1) = (3, 3).\nStep 3: Check the order. Translating first gives (5, 1), then rotating gives (5(0) - 1(1), 5(1) + 1(0)) = (-1, 5), which is different, confirming that order matters.\nAnswer: (3, 3).",
+   "keyTerms": [
+    {
+     "term": "Homogeneous coordinates",
+     "definition": "An extra-coordinate representation of points that turns translation, rotation and scaling into matrix multiplications."
+    },
+    {
+     "term": "Composite transformation",
+     "definition": "A single matrix formed by multiplying several transformation matrices so that a whole sequence is applied in one operation."
+    },
+    {
+     "term": "World coordinates",
+     "definition": "The common coordinate system in which all objects of a scene are placed relative to one another."
+    },
+    {
+     "term": "Scaling",
+     "definition": "A transformation that multiplies coordinates by factors sx and sy, enlarging or shrinking an object."
+    }
+   ]
   },
   {
-   "title": "Curves and Surfaces Mathematics",
-   "notes": "Curves and surfaces are defined by mathematical functions that allow smooth shapes to be represented compactly and manipulated with control points.\n\nKey ideas:\n- **Parametric curves**: a point is given as P(t) = (x(t), y(t), z(t)) for t in an interval. This avoids problems with vertical lines in implicit forms.\n- **Bezier curves**: defined by control points; the curve lies within the convex hull of the points and passes through the first and last. They are easy to evaluate using the Bernstein polynomial basis.\n- **B-spline curves**: piecewise polynomial curves with local control; moving one control point affects only a local region.\n- **Surfaces**: tensor-product surfaces extend curve ideas to two parameters, e.g. Bezier patches and B-spline surfaces.\n\nExample: the smooth body of a car or the curved roof of a stadium can be modelled with Bezier or B-spline surfaces rather than many tiny polygons. In African context, the curved outline of a traditional calabash or the smooth surface of a drum can be approximated by parametric surfaces for animation or product design. These representations support interactive design because designers adjust control points rather than individual vertices."
+   "title": "Curves and surfaces mathematics",
+   "explanation": "Storing a curve as thousands of points is wasteful and hard to edit. Instead graphics uses **parametric curves**: a point is a function of a parameter t in [0, 1], written P(t) = (x(t), y(t)). The curve is then smooth, compact and easy to evaluate at any resolution.\n\nThe two workhorses are **Bezier curves** and **B-spline curves**. A Bezier curve of degree n is defined by n + 1 **control points**; the curve is a weighted blend of them, and the weights are the Bernstein polynomials. A cubic Bezier has four control points P0, P1, P2, P3 and the formula\n\nB(t) = (1-t)^3 P0 + 3(1-t)^2 t P1 + 3(1-t) t^2 P2 + t^3 P3.\n\nKey properties: the curve starts at P0 and ends at P3, it is tangent at the ends to the lines P0P1 and P2P3, and it lies inside the convex hull of its control points. Moving one control point changes the shape predictably, which is why design software uses them.\n\n**B-splines** generalise this: a control point influences only a local stretch of the curve, so local edits do not disturb the whole shape, and the curve can be made continuous to a chosen order. **Surfaces** are obtained by taking a curve and sweeping it: a Bezier surface uses a grid of control points and two parameters, P(s, t), and a surface of revolution rotates a profile curve about an axis. A sphere is exactly a surface of revolution of a semicircle.\n\n**Example:** the outline of a traditional calabash bowl can be drawn as a profile Bezier curve and then revolved about a vertical axis to produce the full 3D bowl surface.",
+   "workedExample": "For the cubic Bezier with P0 = (0,0), P1 = (0,2), P2 = (2,2), P3 = (2,0), find the point at t = 0.5.\n\nStep 1: Compute the Bernstein weights at t = 0.5: (1-t)^3 = 0.125, 3(1-t)^2 t = 3(0.25)(0.5) = 0.375, 3(1-t)t^2 = 3(0.5)(0.25) = 0.375, t^3 = 0.125.\nStep 2: x = 0.125(0) + 0.375(0) + 0.375(2) + 0.125(2) = 0 + 0 + 0.75 + 0.25 = 1.\nStep 3: y = 0.125(0) + 0.375(2) + 0.375(2) + 0.125(0) = 0.75 + 0.75 = 1.5.\nAnswer: the midpoint of the curve is (1, 1.5), which lies below the straight line joining the endpoints, as expected for this arch shape.",
+   "keyTerms": [
+    {
+     "term": "Control point",
+     "definition": "A point that steers the shape of a parametric curve or surface without necessarily lying on it."
+    },
+    {
+     "term": "Bezier curve",
+     "definition": "A parametric curve defined as a Bernstein-weighted blend of control points, passing through its first and last control points."
+    },
+    {
+     "term": "B-spline",
+     "definition": "A piecewise polynomial curve where each control point affects only a local portion, giving local control and controlled continuity."
+    },
+    {
+     "term": "Surface of revolution",
+     "definition": "A surface generated by rotating a profile curve about an axis."
+    },
+    {
+     "term": "Parametric curve",
+     "definition": "A curve whose points are given as functions of a single parameter t."
+    }
+   ]
   },
   {
-   "title": "Digital Imaging and Colouring",
-   "notes": "Digital imaging concerns representing images as arrays of picture elements (pixels), each with colour values. Colour models map physical colour to numbers.\n\nImportant colour models:\n- **RGB**: red, green, blue additive primaries used by displays. Each channel often has 8 bits, giving 256 levels.\n- **CMY/CMYK**: subtractive primaries used in printing.\n- **HSV/HSB**: hue, saturation, value; intuitive for colour selection.\n\nImages can be raster (pixel grid) or vector (mathematical shapes). Raster images suffer aliasing when scaled; anti-aliasing smooths edges by averaging samples. Colour depth determines how many distinct colours can be shown.\n\nExample: a Nigerian flag image stored in RGB might use values such as (0, 135, 81) for green and (255, 255, 255) for white. When displayed on a screen, the RGB model adds light; when printed, a CMYK conversion is needed. Understanding colour models helps ensure consistent appearance across devices and is essential for rendering and animation."
+   "title": "Digital imaging and colouring",
+   "explanation": "A **digital image** is a rectangular grid of picture elements, or **pixels**, each holding a colour value. The two basic kinds are **raster** images (a stored grid of pixel values) and **vector** images (stored shapes and curves, rasterised at display time). Raster images lose quality when enlarged; vector images do not.\n\n**Resolution** is the number of pixels across and down; **colour depth** is the number of bits per pixel. With n bits per pixel you can represent 2^n distinct colours. A 24-bit true-colour pixel splits into 8 bits each for red, green and blue, giving 256 levels per channel and about 16.7 million colours.\n\n**Colour models** matter because different devices work differently:\n\n- **RGB** is additive: red, green and blue light add to white. It suits screens.\n- **CMY/CMYK** is subtractive: cyan, magenta and yellow inks remove light from white paper, and black is added for depth. It suits printing.\n- **HSV** separates hue, saturation and value, which is closer to how people describe colour and is convenient for colour pickers.\n\n**Colouring** also covers shading models. **Flat shading** gives each polygon one colour from its normal; **Gouraud shading** interpolates colours across the polygon from vertex values; **Phong shading** interpolates normals and computes lighting per pixel, giving smoother highlights. **Texture mapping** pastes an image onto a surface using texture coordinates, and **anti-aliasing** softens jagged edges by averaging samples within a pixel.\n\n**Example:** a Nigerian textile pattern photographed for an online shop is a raster image; the same pattern stored as repeated vector motifs can be printed at billboard size without blurring.",
+   "workedExample": "An image is 800 pixels wide and 600 pixels high with 24-bit colour. Find the number of pixels, the number of distinct colours, and the raw storage size in bytes.\n\nStep 1: Pixels = 800 x 600 = 480,000 pixels.\nStep 2: 24 bits per pixel gives 2^24 = 16,777,216 distinct colours.\nStep 3: Raw size = 480,000 x 24 bits = 11,520,000 bits. Divide by 8: 1,440,000 bytes, which is about 1.44 MB (about 1.37 MiB).\nAnswer: 480,000 pixels, about 16.7 million colours, and roughly 1.44 MB before compression.",
+   "keyTerms": [
+    {
+     "term": "Pixel",
+     "definition": "The smallest addressable element of a raster image, holding one colour value."
+    },
+    {
+     "term": "Colour depth",
+     "definition": "The number of bits used to store the colour of each pixel, giving 2^n possible colours for n bits."
+    },
+    {
+     "term": "RGB model",
+     "definition": "An additive colour model in which red, green and blue light combine to produce colours, used for displays."
+    },
+    {
+     "term": "Gouraud shading",
+     "definition": "A shading method that computes lighting at vertices and interpolates the resulting colours across each polygon."
+    },
+    {
+     "term": "Anti-aliasing",
+     "definition": "A technique that reduces jagged edges by blending colour values at pixel boundaries."
+    }
+   ]
   },
   {
-   "title": "Rendering Techniques, Animation Principles and Realism",
-   "notes": "Rendering is the process of generating a 2D image from a 3D scene description. It involves visibility, shading, lighting and texture.\n\nCore techniques:\n- **Hidden surface removal**: determine which surfaces are visible, e.g. the z-buffer algorithm stores the nearest depth per pixel.\n- **Shading models**: flat, Gouraud (interpolate vertex colours) and Phong (interpolate normals) shading approximate light interaction.\n- **Ray tracing**: trace rays from the eye through pixels to compute reflections and shadows, producing high realism at higher cost.\n- **Texture mapping**: apply images to surfaces to add detail.\n\nAnimation principles include keyframing, interpolation between key poses, and motion based on kinematics. Realism combines accurate geometry, physically based lighting, texture and motion.\n\nExample: an animation of a Lagos traffic scene could use polygon meshes for vehicles, texture mapping for road markings, z-buffer rendering for correct overlap, and keyframed motion for cars. Increasing realism requires balancing computation cost with visual quality, a central theme in graphics."
+   "title": "Rendering techniques",
+   "explanation": "**Rendering** is the process of turning a scene description (geometry, materials, lights, camera) into an image. The two classical families are **object-order** and **image-order** methods.\n\nThe **painter's algorithm** is object-order: draw polygons from back to front so nearer ones overwrite farther ones. It is simple but fails when polygons overlap cyclically. The **z-buffer** method solves this: every pixel keeps the depth of the nearest surface drawn so far, and a new fragment is written only if its depth is smaller. It is fast, works in any order, and is what graphics hardware uses.\n\n**Ray tracing** is image-order: for each pixel, shoot a ray from the eye through the pixel into the scene, find the nearest intersection, and shade it. Recursive ray tracing follows reflected and refracted rays, producing accurate mirrors and glass, at high computational cost.\n\n**Lighting models** decide the colour at a surface point. **Ambient** light is a constant background; **diffuse** reflection follows Lambert's law, where intensity is proportional to the cosine of the angle between the surface normal and the light direction; **specular** reflection gives highlights and depends on the viewing angle. The **Phong illumination model** adds these three terms.\n\n**Hidden-surface removal**, clipping, and the **viewing pipeline** (model transform, view transform, projection, clipping, rasterisation) organise the whole process. **Global illumination** methods such as radiosity account for light bouncing between surfaces, giving soft shadows and colour bleeding.\n\n**Example:** an architectural walkthrough of a proposed Abuja housing estate uses a z-buffer renderer for interactive speed, and ray tracing for a few marketing stills where reflections in glass matter.",
+   "workedExample": "A flat surface has normal pointing straight up, and a light shines at 60 degrees to the normal. Ambient intensity is 0.2, the diffuse coefficient is 0.8 and the light intensity is 1.0. Find the diffuse term and the total intensity using the simple ambient-plus-diffuse model.\n\nStep 1: Lambert's law: diffuse = kd x I x cos(theta), with cos 60 degrees = 0.5.\nStep 2: Diffuse = 0.8 x 1.0 x 0.5 = 0.4.\nStep 3: Total = ambient + diffuse = 0.2 + 0.4 = 0.6.\nAnswer: diffuse contribution 0.4, total intensity 0.6 (clamped to the display range).",
+   "keyTerms": [
+    {
+     "term": "Z-buffer",
+     "definition": "A depth buffer storing the nearest depth per pixel so that hidden surfaces are not drawn."
+    },
+    {
+     "term": "Ray tracing",
+     "definition": "An image-order rendering method that traces rays from the eye through pixels and follows reflections and refractions."
+    },
+    {
+     "term": "Lambert's law",
+     "definition": "The rule that diffuse reflected intensity is proportional to the cosine of the angle between the surface normal and the light direction."
+    },
+    {
+     "term": "Painter's algorithm",
+     "definition": "An object-order hidden-surface method that draws polygons from farthest to nearest."
+    },
+    {
+     "term": "Specular reflection",
+     "definition": "Mirror-like reflection that produces highlights depending on the viewing angle."
+    }
+   ]
+  },
+  {
+   "title": "Animation principles and realism in graphics",
+   "explanation": "**Animation** is the generation of a sequence of images whose differences create apparent motion, exploiting persistence of vision at rates of roughly 24 to 60 frames per second. In computer animation the frames are generated from a scene model plus a description of how it changes over time.\n\n**Kinematics** describes motion without regard to forces. **Keyframe animation** stores the scene at a few key times and interpolates between them, usually with smooth curves rather than straight lines so motion eases in and out. **Motion capture** records real movement and retargets it to a model. **Procedural animation** uses rules or physics, and **dynamics** adds forces, masses and constraints so that motion obeys Newton's laws.\n\nThe classical animation principles still apply: squash and stretch, anticipation, timing, follow-through and overlapping action, and staging. They make motion read as believable even when the geometry is simple.\n\n**Realism** is the overall goal: making synthetic images and motion look like the real thing. It is pursued through accurate geometry, physically based shading, texture, shadows, correct perspective projection, and attention to how light behaves (optics) and how bodies move (kinematics). Perfect realism is expensive, so real-time systems trade accuracy for speed, while offline rendering spends hours per frame.\n\n**Example:** a Nollywood-style animated short of a market scene uses keyframed character motion, a physics pass for cloth and falling objects, and ray-traced stills for the poster, balancing realism against render time.",
+   "workedExample": "A ball is keyframed at height 0 at frame 1, height 4 m at frame 13, and height 0 at frame 25, at 24 frames per second. Describe the motion and the time between keys.\n\nStep 1: Frames 1 to 13 span 12 frames, which at 24 fps is 0.5 s; frames 13 to 25 also span 0.5 s.\nStep 2: The ball rises 4 m in 0.5 s and falls back in 0.5 s, so the keyframes describe a symmetric bounce of total duration 1 s.\nStep 3: Linear interpolation would give constant speed, which looks unnatural; easing curves that slow near the top, plus squash on impact, give a believable bounce.\nAnswer: a 1-second symmetric bounce with keys every 0.5 s, animated with eased interpolation rather than straight lines.",
+   "keyTerms": [
+    {
+     "term": "Keyframe",
+     "definition": "A stored scene state at a particular time, between which the animation system interpolates."
+    },
+    {
+     "term": "Kinematics",
+     "definition": "The description of motion in terms of positions, velocities and accelerations, without reference to forces."
+    },
+    {
+     "term": "Interpolation",
+     "definition": "The generation of in-between values from known values at surrounding times or positions."
+    },
+    {
+     "term": "Persistence of vision",
+     "definition": "The tendency of the eye to retain an image briefly, which makes rapid successive frames appear as continuous motion."
+    },
+    {
+     "term": "Physically based rendering",
+     "definition": "Rendering that models light transport and material behaviour according to physical laws to achieve realism."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which representation builds objects by combining simple primitives with Boolean operations such as union and intersection?",
+   "q": "Which representation stores a solid as a tree of primitives combined with union, intersection and difference?",
    "options": [
     "Wireframe model",
-    "Constructive solid geometry (CSG)",
-    "Polygon mesh",
+    "Constructive solid geometry",
+    "Voxel grid",
     "Parametric surface"
    ],
    "answer": 1,
-   "why": "CSG uses Boolean operations on primitives to form complex solids, while the other options describe different representation schemes."
+   "why": "CSG builds solids by set operations on primitives, forming a tree."
   },
   {
-   "q": "In homogeneous coordinates, why is translation represented as a matrix multiplication?",
+   "q": "Why are homogeneous coordinates used in graphics?",
    "options": [
-    "Because rotation matrices cannot be composed otherwise",
-    "Because translation is a linear operation in ordinary coordinates",
-    "Because homogeneous coordinates reduce the number of dimensions",
-    "Because an extra coordinate allows translation to be expressed as a linear transformation"
+    "They make colours more accurate",
+    "They allow translation to be expressed as a matrix multiplication",
+    "They reduce the number of vertices needed",
+    "They remove the need for projection"
+   ],
+   "answer": 1,
+   "why": "Adding an extra coordinate lets translation join rotation and scaling as a matrix operation, so sequences compose into one matrix."
+  },
+  {
+   "q": "For a cubic Bezier curve, which statement is true?",
+   "options": [
+    "The curve never lies inside the convex hull of the control points",
+    "Moving one control point changes the entire curve unpredictably",
+    "The curve passes through all four control points",
+    "The curve starts at the first and ends at the last control point"
    ],
    "answer": 3,
-   "why": "Adding a third coordinate (for 2D) turns translation into a linear matrix operation, enabling composition with scaling and rotation."
+   "why": "A Bezier curve interpolates its end control points and is tangent there to the adjacent control polygon edges."
   },
   {
-   "q": "A Bezier curve is defined by four control points. Which statement is true?",
+   "q": "A 16-bit-per-pixel image can represent how many distinct colours?",
    "options": [
-    "The curve is a straight line regardless of control points",
-    "The curve cannot be evaluated without B-spline basis",
-    "The curve always passes through all four control points",
-    "The curve lies within the convex hull of the control points"
+    "16,384",
+    "256",
+    "16,777,216",
+    "65,536"
    ],
    "answer": 3,
-   "why": "A Bezier curve is contained in the convex hull of its control points and passes through the first and last, not all of them."
+   "why": "Colour count is 2^n, and 2^16 = 65,536."
   },
   {
-   "q": "Which colour model is additive and commonly used for displays?",
+   "q": "Which colour model is subtractive and used for printing?",
    "options": [
-    "HSV",
-    "CMYK",
-    "CMY",
-    "RGB"
+    "CMY/CMYK",
+    "Grayscale",
+    "RGB",
+    "HSV"
    ],
-   "answer": 3,
-   "why": "RGB is an additive model where red, green and blue light combine to produce colours on screens."
+   "answer": 0,
+   "why": "CMY/CMYK inks subtract light from white paper, unlike additive RGB light."
   },
   {
-   "q": "The z-buffer algorithm is used for which purpose?",
+   "q": "What does a z-buffer store for each pixel?",
    "options": [
-    "Converting RGB to CMYK",
-    "Generating Bezier curves from control points",
-    "Interpolating vertex normals for smooth shading",
-    "Removing hidden surfaces by storing the nearest depth per pixel"
-   ],
-   "answer": 3,
-   "why": "The z-buffer stores depth values to determine which surface is visible at each pixel, solving hidden surface removal."
-  },
-  {
-   "q": "In animation, keyframing primarily involves:",
-   "options": [
-    "Using ray tracing for every frame",
-    "Storing every frame explicitly without interpolation",
-    "Specifying key poses and interpolating between them",
-    "Rendering only the final frame"
+    "The normal of every polygon",
+    "The colour of the farthest surface",
+    "The depth of the nearest surface drawn so far",
+    "The texture coordinate of the surface"
    ],
    "answer": 2,
-   "why": "Keyframing defines important poses and uses interpolation to generate intermediate frames, reducing manual effort."
+   "why": "The z-buffer keeps the closest depth so farther fragments are rejected, solving hidden-surface removal."
+  },
+  {
+   "q": "In Lambert's law, diffuse intensity is proportional to which quantity?",
+   "options": [
+    "The cosine of the angle between normal and light",
+    "The square of the distance to the camera",
+    "The angle between the viewer and the light",
+    "The sine of the angle between normal and light"
+   ],
+   "answer": 0,
+   "why": "Diffuse reflection peaks when light is along the normal and falls as the cosine of the angle."
+  },
+  {
+   "q": "Which shading method interpolates normals and computes lighting per pixel?",
+   "options": [
+    "Flat shading",
+    "Wireframe shading",
+    "Gouraud shading",
+    "Phong shading"
+   ],
+   "answer": 3,
+   "why": "Phong shading interpolates normals across the polygon and evaluates the lighting model at each pixel, giving smoother highlights."
+  },
+  {
+   "q": "A ball is keyframed at height 0 at frame 1 and height 2 m at frame 25, at 24 fps. What is the elapsed time between the keys?",
+   "options": [
+    "0.5 s",
+    "1 s",
+    "24 s",
+    "2 s"
+   ],
+   "answer": 1,
+   "why": "Frames 1 to 25 span 24 frames, and 24 frames at 24 fps is 1 second."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a boundary representation and constructive solid geometry, and give one advantage of each.",
+   "modelAnswer": "A boundary representation describes a solid by its enclosing faces, edges and vertices, so it is convenient for direct display and for operations on surfaces. Constructive solid geometry describes a solid as a tree of primitives combined with union, intersection and difference, so it is compact and easy to edit parametrically, for example changing a cylinder radius regenerates the whole part. B-rep suits detailed surface work, while CSG suits design by combining simple shapes.",
+   "why": "The marker looks for correct definitions of both schemes, a clear statement that B-rep is surface-based and CSG is operation-based, and one genuine advantage for each."
+  },
+  {
+   "q": "Why does the order of transformations matter? Illustrate with rotation and translation.",
+   "modelAnswer": "Transformations are represented by matrices, and matrix multiplication is not commutative, so applying rotation then translation generally gives a different point from translation then rotation. For example, rotating (2, 0) by 90 degrees gives (0, 2), and translating by (3, 1) then gives (3, 3); translating first gives (5, 1), and rotating that gives (-1, 5). The composite matrix must therefore be built in the intended order.",
+   "why": "The marker wants the non-commutativity reason plus a concrete numerical illustration showing two different results."
+  },
+  {
+   "q": "Describe how ray tracing produces an image and state one cost of its realism.",
+   "modelAnswer": "For each pixel a ray is cast from the eye through the pixel into the scene, and the nearest surface intersection is found and shaded using the lighting model. Recursive rays are then spawned for reflection and refraction, so mirrors and glass appear accurate. The cost is computation: many rays per pixel, each tested against many objects, make it far slower than z-buffer rendering, so it is usually used offline.",
+   "why": "The marker looks for the per-pixel ray, nearest intersection, shading, recursive reflection/refraction, and an explicit performance cost."
+  }
+ ],
+ "examTips": [
+  "Memorise the transformation matrices and the cubic Bezier formula, and practise substituting numbers; transformation and curve questions are almost always computational.",
+  "When asked to compare representations or rendering methods, structure the answer as definition, how it works, advantage, disadvantage, and one suitable application.",
+  "Show the order of operations explicitly in transformation questions and state that matrices do not commute; markers award this reasoning separately from the final coordinates.",
+  "For shading and colour questions, keep the models distinct: RGB additive versus CMY subtractive, and flat versus Gouraud versus Phong in terms of what is interpolated.",
+  "In animation answers, always connect the technique to time: state the frame rate, the key times, and the interpolation used, because marks are lost when timing is left vague."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,304 @@
  "code": "RMTE-108",
  "school": "ignou-in",
  "title": "Graph Theory",
- "summary": "This course develops graph theory from first principles to research level, covering standard algorithms, connectivity, matching, colouring and spectral graph theory (eigenvalues). It builds the theoretical background and modelling skills needed to use graphs in real-world problems and to pursue original research in the area.",
- "keyTopics": [
+ "summary": "This course builds a research-level foundation in graph theory, covering graph fundamentals and standard algorithms, connectivity, matching theory, graph colouring, and the eigenvalues of graphs. It equips doctoral scholars to model real-world problems as graphs, prove structural theorems, and apply spectral and combinatorial techniques in their own research. The material matters because graph theory underpins network science, optimisation, scheduling, and modern algebraic combinatorics, all of which are active research areas across Africa and worldwide.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Graph fundamentals and standard algorithms",
-   "notes": "A **graph** G = (V, E) consists of a vertex set V and an edge set E of unordered pairs of vertices. A **simple graph** has no loops or multiple edges; a **multigraph** allows them. The **degree** deg(v) counts edges incident to v, and the **handshaking lemma** states that the sum of all degrees equals 2|E|, so the number of odd-degree vertices is even. A **walk** is a sequence of adjacent vertices; a **path** has distinct vertices; a **cycle** returns to its start. A graph is **connected** if every pair of vertices is joined by a path, and a **tree** is a connected acyclic graph on n vertices with exactly n - 1 edges.\n\nStandard algorithms include:\n- **Breadth-first search (BFS)**: explores level by level using a queue, giving shortest-path distances in unweighted graphs in O(V + E).\n- **Depth-first search (DFS)**: explores as deep as possible using a stack or recursion; it detects cycles and computes spanning trees.\n- **Dijkstra's algorithm**: finds shortest paths from a source with non-negative edge weights using a priority queue.\n- **Kruskal's and Prim's algorithms**: build a **minimum spanning tree** by adding cheapest edges that avoid cycles (Kruskal) or by growing a tree from one vertex (Prim).\n\nExample: a telecom planner connecting Nigerian towns by fibre can model towns as vertices and possible links as weighted edges; a minimum spanning tree gives the cheapest connected network, and Dijkstra gives the cheapest route between two towns."
+   "title": "Graph Fundamentals and Standard Algorithms",
+   "explanation": "A **graph** G = (V, E) consists of a set V of vertices and a set E of edges, where each edge joins two vertices. Graphs may be **simple** (no loops or multiple edges), **directed** (edges have orientation), or **weighted** (edges carry numerical values). The **degree** of a vertex is the number of edges incident to it, and the handshaking lemma states that the sum of all degrees equals twice the number of edges. A **path** is a sequence of distinct vertices connected by edges; a **cycle** is a closed path. A graph is **connected** if every pair of vertices is joined by a path, and a **tree** is a connected graph with no cycles.\n\nStandard algorithms form the computational backbone of the subject. **Breadth-first search (BFS)** explores a graph level by level from a source vertex, producing shortest paths in unweighted graphs and running in O(V + E) time. **Depth-first search (DFS)** explores as far as possible along each branch before backtracking, and it underlies topological sorting and cycle detection. For weighted graphs, **Dijkstra's algorithm** finds shortest paths from a source when all edge weights are non-negative, while the **Bellman-Ford algorithm** handles negative weights and detects negative cycles. **Kruskal's algorithm** and **Prim's algorithm** both compute a minimum spanning tree: Kruskal sorts edges by weight and adds them if they do not create a cycle, while Prim grows a tree from a starting vertex by repeatedly adding the cheapest edge leaving the tree.\n\nThese algorithms matter because many practical problems reduce to graph traversal or spanning-tree construction. Consider a Nigerian mobile network operator planning fibre links between cell towers in Lagos. Towers are vertices, possible links are weighted edges (cost of laying cable), and a minimum spanning tree gives the cheapest connected network. Kruskal's algorithm would sort all possible links by cost and add them one by one, skipping any link that would form a cycle, until all towers are connected.\n\nKey points to remember:\n- BFS gives shortest unweighted paths; DFS supports structure discovery and topological order.\n- Dijkstra requires non-negative weights; Bellman-Ford tolerates negative weights.\n- Kruskal is edge-centric; Prim is vertex-centric; both yield a minimum spanning tree.\n- Always state the running time and the data structure used (for example, a priority queue for Dijkstra).",
+   "workedExample": "Problem: A small network has vertices A, B, C, D and weighted edges AB = 4, AC = 1, BC = 2, BD = 5, CD = 3. Find a minimum spanning tree using Kruskal's algorithm and give its total weight.\n\nStep 1: Sort edges by weight: AC = 1, BC = 2, CD = 3, AB = 4, BD = 5.\nStep 2: Add AC (weight 1). No cycle.\nStep 3: Add BC (weight 2). No cycle; A, B, C are now connected.\nStep 4: Add CD (weight 3). No cycle; D joins the tree.\nStep 5: Consider AB (weight 4). Adding it would create cycle A-B-C-A, so skip it. Consider BD (weight 5). Adding it would create cycle B-C-D-B, so skip it.\n\nThe minimum spanning tree has edges AC, BC, CD and total weight 1 + 2 + 3 = 6. Answer: weight 6.",
+   "keyTerms": [
+    {
+     "term": "Degree",
+     "definition": "The number of edges incident to a vertex, counting a loop twice in the handshaking lemma."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A traversal that visits all vertices at distance k from the source before any at distance k+1, yielding shortest unweighted paths."
+    },
+    {
+     "term": "Minimum spanning tree",
+     "definition": "A spanning tree of a connected weighted graph whose total edge weight is as small as possible."
+    },
+    {
+     "term": "Dijkstra's algorithm",
+     "definition": "A greedy shortest-path algorithm for graphs with non-negative edge weights that repeatedly settles the closest unsettled vertex."
+    },
+    {
+     "term": "Tree",
+     "definition": "A connected graph with no cycles, equivalently a connected graph with exactly |V| - 1 edges."
+    }
+   ]
   },
   {
-   "title": "Graph connectivity",
-   "notes": "**Connectivity** measures how hard it is to disconnect a graph. A **cut vertex** (articulation point) is a vertex whose removal increases the number of components; a **bridge** is an edge with the same property. A graph is **k-connected** if it has more than k vertices and removing fewer than k vertices never disconnects it. The **vertex connectivity** kappa(G) is the minimum number of vertices whose removal disconnects G or leaves a single vertex; the **edge connectivity** lambda(G) is the analogous minimum for edges. **Menger's theorem** characterises these numbers: kappa(G) is at least k exactly when every pair of vertices is joined by k internally vertex-disjoint paths, and lambda(G) is at least k exactly when every pair is joined by k edge-disjoint paths.\n\nA standard inequality is kappa(G) <= lambda(G) <= delta(G), where delta(G) is the minimum degree. For a **complete graph** K_n, all three equal n - 1. For a **path** P_n with n at least 3, kappa = lambda = 1 because any internal vertex is a cut vertex.\n\nExample: in a network of Nigerian cities linked by roads, a bridge is a road whose closure splits the country into two disconnected parts, so planners identify bridges and cut vertices to design redundant routes."
+   "title": "Graph Connectivity",
+   "explanation": "**Connectivity** measures how well a graph holds together. A graph is **connected** if a path joins every pair of vertices; otherwise it splits into **connected components**. A **cut vertex** (or articulation point) is a vertex whose removal increases the number of components, and a **bridge** is an edge whose removal does the same. A **block** is a maximal connected subgraph with no cut vertex. These notions matter because real networks fail: identifying weak points helps engineers design resilient infrastructure.\n\nThe **vertex connectivity** kappa(G) is the minimum number of vertices whose removal disconnects G or leaves a single vertex; the **edge connectivity** lambda(G) is the minimum number of edges whose removal disconnects G. **Menger's theorem** is the central result: the minimum number of vertices separating two non-adjacent vertices s and t equals the maximum number of internally vertex-disjoint s-t paths. The edge version says the minimum edge cut between s and t equals the maximum number of edge-disjoint s-t paths. A corollary is the inequality kappa(G) <= lambda(G) <= delta(G), where delta(G) is the minimum degree.\n\nA graph is **k-connected** if kappa(G) >= k. **Whitney's theorem** characterises 2-connected graphs as those in which every pair of vertices lies on a common cycle. **Block decomposition** breaks a connected graph into its blocks arranged in a block-cut tree, which is useful for analysing failure propagation.\n\nExample: In a fibre-optic backbone linking Nigerian cities, a bridge edge represents a single cable whose failure isolates a whole region. Menger's theorem tells planners that to guarantee two independent routes between Lagos and Kano, they need at least two edge-disjoint paths, which can be checked by computing the maximum flow with unit capacities.\n\nSteps for a typical connectivity argument:\nStep 1: Identify whether the graph is connected and find components.\nStep 2: Locate cut vertices and bridges by testing removal or by DFS low-link values.\nStep 3: Bound kappa and lambda using Menger's theorem and degree bounds.\nStep 4: Construct disjoint paths or a separating set to prove equality in specific cases.",
+   "workedExample": "Problem: A graph has vertices s, a, b, t with edges s-a, s-b, a-t, b-t, and a-b. Find the maximum number of internally vertex-disjoint s-t paths and the minimum vertex cut separating s and t.\n\nStep 1: List s-t paths. Path 1: s-a-t. Path 2: s-b-t. These share no internal vertices, so there are at least 2 internally vertex-disjoint paths.\nStep 2: Can there be 3? Any s-t path must leave s through a or b and enter t through a or b, so internal vertices come only from {a, b}. Three disjoint paths would need three distinct internal vertices, which do not exist.\nStep 3: A vertex cut of size 2 is {a, b}, whose removal isolates s from t.\n\nBy Menger's theorem the maximum number of internally vertex-disjoint s-t paths equals the minimum vertex cut, and both equal 2. Answer: 2.",
+   "keyTerms": [
+    {
+     "term": "Cut vertex",
+     "definition": "A vertex whose removal increases the number of connected components of the graph."
+    },
+    {
+     "term": "Bridge",
+     "definition": "An edge whose removal increases the number of connected components."
+    },
+    {
+     "term": "Vertex connectivity",
+     "definition": "The minimum number of vertices whose removal disconnects the graph or reduces it to one vertex."
+    },
+    {
+     "term": "Menger's theorem",
+     "definition": "The minimum size of a vertex set separating two non-adjacent vertices equals the maximum number of internally vertex-disjoint paths between them."
+    },
+    {
+     "term": "k-connected",
+     "definition": "A graph whose vertex connectivity is at least k, so it remains connected after removing any k-1 vertices."
+    }
+   ]
   },
   {
-   "title": "Matching theory",
-   "notes": "A **matching** M in a graph is a set of edges no two of which share a vertex. A matching is **maximal** if no edge can be added, and **maximum** if it has the largest possible size; a **perfect matching** covers every vertex, which requires an even number of vertices. A vertex is **matched** if it is incident to an edge of M and **exposed** otherwise. An **alternating path** alternates between edges in M and edges not in M; an **augmenting path** is an alternating path whose endpoints are exposed. **Berge's theorem** states that a matching is maximum exactly when there is no augmenting path, which underlies augmenting-path algorithms for maximum matching.\n\n**Hall's marriage theorem** gives a necessary and sufficient condition for a perfect matching between two sides of a bipartite graph: every set S of vertices on one side must have at least |S| neighbours on the other side. **Kőnig's theorem** states that in a bipartite graph the maximum matching size equals the minimum vertex cover size.\n\nExample: assigning graduating students to internship places in Lagos can be modelled as a bipartite graph of students and firms; Hall's condition checks whether every group of students has enough distinct firms to be placed."
+   "title": "Matching Theory",
+   "explanation": "A **matching** M in a graph is a set of edges no two of which share a vertex. A matching is **maximal** if no edge can be added, and **maximum** if it has the largest possible size. A **perfect matching** covers every vertex, and a **near-perfect matching** covers all but one. Matchings model assignment problems: pairing students to projects, workers to tasks, or organs to transplant recipients.\n\n**Augmenting paths** are the key tool. Given a matching M, an M-augmenting path is a path that starts and ends at unmatched vertices and alternates between edges not in M and edges in M. **Berge's theorem** states that M is maximum if and only if there is no M-augmenting path. The standard algorithm for maximum cardinality matching repeatedly searches for an augmenting path and flips the matching along it, increasing its size by one each time. In bipartite graphs, this search is efficient and is often called the augmenting-path algorithm (Kuhn's algorithm); the Hopcroft-Karp algorithm speeds it up by finding several disjoint shortest augmenting paths per phase. The Hungarian algorithm (Kuhn-Munkres) is a different procedure, designed for the assignment problem of maximum-weight perfect matching in bipartite graphs, and should not be confused with the cardinality augmenting-path method.\n\n**Hall's marriage theorem** characterises when a bipartite graph with parts X and Y has a matching saturating X: for every subset S of X, the neighbourhood N(S) must satisfy |N(S)| >= |S|. **Tutte's theorem** gives the general condition for a perfect matching in any graph. **Konig's theorem** says that in a bipartite graph the maximum matching size equals the minimum vertex cover size.\n\nExample: A Nigerian university assigns final-year students to industry placements. Students form one part, companies the other, and an edge means the student is eligible for that company. A maximum matching places as many students as possible; Hall's condition diagnoses whether every student can be placed.\n\nProcedure for augmenting-path matching:\nStep 1: Start with M empty.\nStep 2: Search for an M-augmenting path using BFS or DFS from unmatched vertices.\nStep 3: If found, flip edges along the path to enlarge M.\nStep 4: Repeat until no augmenting path exists; by Berge's theorem M is then maximum.",
+   "workedExample": "Problem: Bipartite graph with X = {x1, x2, x3} and Y = {y1, y2, y3}; edges x1-y1, x1-y2, x2-y1, x3-y2, x3-y3. Find a maximum matching.\n\nStep 1: Start with M = {x1-y1}.\nStep 2: Vertex x2 is unmatched. Path x2-y1-x1-y2 is augmenting: x2-y1 not in M, y1-x1 in M, x1-y2 not in M. Flip: remove x1-y1, add x2-y1 and x1-y2. Now M = {x2-y1, x1-y2}.\nStep 3: Vertex x3 is unmatched. Path x3-y3 is augmenting (both unmatched). Add x3-y3. Now M = {x2-y1, x1-y2, x3-y3}.\nStep 4: All vertices matched, so no augmenting path exists.\n\nAnswer: a perfect matching of size 3, for example {x1-y2, x2-y1, x3-y3}.",
+   "keyTerms": [
+    {
+     "term": "Matching",
+     "definition": "A set of edges in a graph no two of which share a vertex."
+    },
+    {
+     "term": "Augmenting path",
+     "definition": "A path between two unmatched vertices that alternates between non-matching and matching edges, whose flip increases the matching size by one."
+    },
+    {
+     "term": "Hall's marriage theorem",
+     "definition": "A bipartite graph with parts X and Y has a matching saturating X if and only if every subset S of X has |N(S)| >= |S|."
+    },
+    {
+     "term": "Perfect matching",
+     "definition": "A matching that covers every vertex of the graph."
+    },
+    {
+     "term": "Konig's theorem",
+     "definition": "In a bipartite graph, the size of a maximum matching equals the size of a minimum vertex cover."
+    }
+   ]
   },
   {
-   "title": "Graph colouring",
-   "notes": "A **proper vertex colouring** assigns colours to vertices so that adjacent vertices get different colours. The **chromatic number** chi(G) is the least number of colours needed. A graph is **bipartite** exactly when chi(G) <= 2. A **clique** is a set of pairwise adjacent vertices; its size omega(G) gives the lower bound chi(G) >= omega(G), which is not always tight.\n\n**Greedy colouring** orders the vertices and colours each with the smallest colour not used by its earlier neighbours; it uses at most Delta + 1 colours, where Delta is the maximum degree, giving chi(G) <= Delta + 1. **Brooks' theorem** sharpens this: chi(G) <= Delta unless G is complete or an odd cycle. **Edge colouring** colours edges so that edges sharing a vertex differ; by **Vizing's theorem** the edge chromatic number is either Delta or Delta + 1. **Planar graphs** satisfy the **four colour theorem**: chi(G) <= 4.\n\nExample: scheduling examination slots at a Nigerian university so that no student sits two papers at once is a vertex-colouring problem, where papers are vertices and conflicts are edges; the chromatic number is the minimum number of slots needed."
+   "title": "Graph Colouring",
+   "explanation": "A **proper vertex colouring** assigns colours to vertices so that adjacent vertices receive different colours. The **chromatic number** chi(G) is the smallest number of colours needed. A graph is **k-colourable** if chi(G) <= k. Colouring models conflict problems: scheduling exams so no student has two at once, assigning radio frequencies so neighbouring transmitters do not interfere, or allocating registers in a compiler.\n\nBasic bounds are essential. A graph with maximum degree Delta satisfies chi(G) <= Delta + 1 by the greedy colouring argument: order the vertices arbitrarily and give each the smallest colour not used by its already-coloured neighbours. **Brooks' theorem** sharpens this: chi(G) <= Delta unless G is a complete graph or an odd cycle. **Cliques** give lower bounds, since a clique of size omega forces chi(G) >= omega; graphs where equality holds for every induced subgraph are **perfect**. **Mycielski's construction** shows that triangle-free graphs can have arbitrarily large chromatic number, so clique size alone does not determine chi.\n\n**Edge colouring** assigns colours to edges so that edges sharing a vertex differ. The **chromatic index** chi'(G) satisfies Delta <= chi'(G) <= Delta + 1 by **Vizing's theorem**, splitting graphs into Class 1 and Class 2. **List colouring** gives each vertex a list of allowed colours, and the **list chromatic number** can exceed the ordinary chromatic number. **Planar graphs** are 4-colourable (the Four Colour Theorem), and every planar graph is 5-colourable by a simple greedy argument using a vertex of degree at most 5.\n\nExample: A Nigerian exam timetabling problem treats courses as vertices and pairs with shared students as edges. The chromatic number is the minimum number of exam slots. A clique of mutually conflicting courses forces at least that many slots, and a greedy colouring in decreasing-degree order usually gives a good schedule.\n\nGreedy colouring procedure:\nStep 1: Order vertices, for example by non-increasing degree.\nStep 2: Colour each vertex with the smallest positive integer not used by its coloured neighbours.\nStep 3: Record the number of colours used as an upper bound on chi(G).\nStep 4: Compare with clique and degree lower bounds to judge how close the bound is.",
+   "workedExample": "Problem: A graph has vertices v1, v2, v3, v4, v5 with edges v1-v2, v1-v3, v2-v3, v3-v4, v4-v5, v2-v5. Find a greedy colouring in the order v1, v2, v3, v4, v5 and determine the chromatic number.\n\nStep 1: Colour v1 with colour 1.\nStep 2: v2 is adjacent to v1, so colour 2.\nStep 3: v3 is adjacent to v1 and v2, so colour 3.\nStep 4: v4 is adjacent only to v3, so colour 1.\nStep 5: v5 is adjacent to v2 (colour 2) and v4 (colour 1), so colour 3.\n\nThe greedy colouring uses 3 colours. Since v1, v2, v3 form a triangle, chi(G) >= 3. Therefore chi(G) = 3. Answer: 3 colours.",
+   "keyTerms": [
+    {
+     "term": "Chromatic number",
+     "definition": "The minimum number of colours needed for a proper vertex colouring of a graph."
+    },
+    {
+     "term": "Brooks' theorem",
+     "definition": "A connected graph with maximum degree Delta is Delta-colourable unless it is complete or an odd cycle."
+    },
+    {
+     "term": "Chromatic index",
+     "definition": "The minimum number of colours needed for a proper edge colouring of a graph."
+    },
+    {
+     "term": "Clique",
+     "definition": "A set of vertices in which every pair is adjacent, giving a lower bound on the chromatic number."
+    },
+    {
+     "term": "Vizing's theorem",
+     "definition": "The chromatic index of a simple graph is either Delta or Delta + 1."
+    }
+   ]
   },
   {
-   "title": "Eigenvalues of graphs",
-   "notes": "The **adjacency matrix** A of a graph has A_ij = 1 when vertices i and j are adjacent and 0 otherwise. Its eigenvalues, the **graph spectrum**, encode structural information. Because A is real and symmetric, all eigenvalues are real, and they satisfy trace(A) = 0, so the eigenvalues sum to zero. The largest eigenvalue rho is the **spectral radius**, and for a d-regular graph rho = d, with the all-ones vector as eigenvector. The number of walks of length k from i to j equals the (i, j) entry of A^k, which is why eigenvalues control walk counts and expansion.\n\nThe **Laplacian** L = D - A, where D is the diagonal degree matrix, is positive semidefinite; its smallest eigenvalue is 0 with multiplicity equal to the number of connected components. The second smallest Laplacian eigenvalue mu_2 is the **algebraic connectivity**; a graph is connected exactly when mu_2 > 0. A standard spectral bound is kappa(G) <= mu_2, linking algebraic connectivity to vertex connectivity.\n\nExample: the spectrum of a cycle C_n has eigenvalues 2 cos(2 pi k / n) for k = 0, ..., n - 1, so the largest is 2 and the second Laplacian eigenvalue is 2 - 2 cos(2 pi / n), which is small for long cycles, matching their weak connectivity."
+   "title": "Eigenvalues of Graphs",
+   "explanation": "**Spectral graph theory** studies graphs through the eigenvalues of associated matrices. The **adjacency matrix** A has A_ij = 1 when vertices i and j are adjacent and 0 otherwise. The **degree matrix** D is diagonal with D_ii = deg(i), and the **Laplacian** is L = D - A. Both A and L are real symmetric, so their eigenvalues are real and their eigenvectors can be chosen orthonormal. The **spectrum** of a graph is the multiset of eigenvalues of A, usually written lambda_1 >= lambda_2 >= ... >= lambda_n.\n\nKey facts anchor the theory. The largest eigenvalue lambda_1 satisfies average degree <= lambda_1 <= maximum degree, with equality conditions tied to regularity. The graph is **bipartite** if and only if its spectrum is symmetric about zero. The number of connected components equals the multiplicity of eigenvalue 0 of the Laplacian, and the **algebraic connectivity** lambda_2(L) (the second smallest Laplacian eigenvalue) measures how well connected the graph is: it is positive exactly when the graph is connected. **Cheeger-type inequalities** relate lambda_2(L) to edge expansion, making spectral methods central to network analysis.\n\n**Interlacing** describes how eigenvalues change when a vertex or edge is removed: the eigenvalues of an induced subgraph interlace those of the original graph. **Cospectral graphs** share a spectrum but are not isomorphic, showing that the spectrum does not determine the graph. The **Perron-Frobenius theorem** guarantees that for a connected graph the largest adjacency eigenvalue is simple and has a positive eigenvector.\n\nExample: In a Nigerian intercity transport network, the Laplacian's algebraic connectivity indicates how robustly the network stays connected; a very small lambda_2 signals a bottleneck, such as a single corridor linking two regions. Spectral clustering uses the eigenvectors of L to partition the network into communities.\n\nComputing a spectrum by hand:\nStep 1: Write the adjacency or Laplacian matrix.\nStep 2: Form the characteristic polynomial det(A - lambda I) = 0.\nStep 3: Solve for the eigenvalues, using symmetry or known formulas for small graphs.\nStep 4: Interpret: check bipartiteness, connectivity, and bounds on degree.",
+   "workedExample": "Problem: Find the adjacency spectrum of the path P3 with vertices 1-2-3 and determine whether it is bipartite.\n\nStep 1: The adjacency matrix is A = [[0,1,0],[1,0,1],[0,1,0]].\nStep 2: Compute det(A - lambda I) = (-lambda)(lambda^2 - 1) - 1(-lambda) = -lambda^3 + 2lambda = -lambda(lambda^2 - 2).\nStep 3: Setting this to zero gives lambda = 0, lambda = sqrt(2), lambda = -sqrt(2).\nStep 4: The spectrum {sqrt(2), 0, -sqrt(2)} is symmetric about zero, confirming that P3 is bipartite.\n\nAnswer: eigenvalues sqrt(2), 0, -sqrt(2); the graph is bipartite.",
+   "keyTerms": [
+    {
+     "term": "Adjacency matrix",
+     "definition": "The matrix A with A_ij = 1 when vertices i and j are adjacent and 0 otherwise."
+    },
+    {
+     "term": "Laplacian matrix",
+     "definition": "The matrix L = D - A, where D is the diagonal degree matrix and A is the adjacency matrix."
+    },
+    {
+     "term": "Algebraic connectivity",
+     "definition": "The second smallest eigenvalue of the Laplacian, positive exactly when the graph is connected and measuring how well connected it is."
+    },
+    {
+     "term": "Spectrum",
+     "definition": "The multiset of eigenvalues of the adjacency matrix of a graph."
+    },
+    {
+     "term": "Interlacing",
+     "definition": "The property that eigenvalues of an induced subgraph lie between consecutive eigenvalues of the original graph."
+    }
+   ]
+  },
+  {
+   "title": "Research Applications and Problem-Solving Synthesis",
+   "explanation": "This topic ties the five core areas together into research practice. Doctoral work in graph theory typically combines structural theorems with algorithmic and spectral tools, and the ability to move between these viewpoints is what distinguishes research-level work. A typical research question asks whether a structural property (connectivity, matching existence, colourability) can be characterised spectrally or decided efficiently.\n\nSeveral bridges connect the topics. **Menger's theorem** links connectivity to disjoint paths, which in turn supports matching arguments in bipartite graphs. **Konig's theorem** connects matching to vertex covers, and both connect to colouring through **perfect graph theory**, where clique number and chromatic number agree. The **Laplacian spectrum** encodes connectivity through algebraic connectivity, so spectral methods can certify or refute connectivity claims. **Expander graphs**, defined by a spectral gap, have both strong connectivity and good mixing properties, and they appear in derandomisation and network design.\n\nResearch methodology in this area follows a recognisable pattern:\n- Formulate the problem precisely, stating the class of graphs and the property of interest.\n- Search for small counterexamples before attempting a proof; many conjectures fail on small or structured graphs.\n- Use known theorems (Hall, Tutte, Menger, Brooks, Vizing, Perron-Frobenius) as tools rather than reproving them.\n- Combine invariants: degree bounds, clique number, spectrum, and connectivity often constrain each other.\n- Verify algorithmic claims with complexity analysis, not just correctness.\n\nA concrete African research context: modelling the spread of a disease or rumour through a contact network. Vertices are individuals, edges are contacts, and the spectral radius of the adjacency matrix bounds the epidemic threshold in mean-field models. Connectivity determines whether the process reaches the whole network, matching describes pairing interventions, and colouring can schedule awareness campaigns so that no community is overloaded. A researcher would state the graph model, derive bounds, and test them on synthetic networks resembling real contact patterns.\n\nWhen writing up, state definitions before theorems, give the exact hypotheses, and separate the proof idea from the technical details. A clear statement of what is new, and a small worked instance confirming the claim, greatly strengthen a research argument.",
+   "keyTerms": [
+    {
+     "term": "Expander graph",
+     "definition": "A sparse graph with a large spectral gap, giving strong connectivity and fast mixing of random walks."
+    },
+    {
+     "term": "Perfect graph",
+     "definition": "A graph in which the chromatic number equals the clique number for every induced subgraph."
+    },
+    {
+     "term": "Spectral radius",
+     "definition": "The largest eigenvalue of the adjacency matrix, often used to bound growth and epidemic thresholds."
+    },
+    {
+     "term": "Complexity analysis",
+     "definition": "The study of an algorithm's running time and memory as a function of input size, needed to judge practical feasibility."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "By the handshaking lemma, what can be said about the degrees in any graph?",
+   "q": "Which algorithm finds shortest paths from a source in a graph with non-negative edge weights?",
    "options": [
-    "The number of odd-degree vertices is even",
-    "The sum of degrees equals |E|",
-    "The number of even-degree vertices is odd",
-    "Every vertex has even degree"
-   ],
-   "answer": 0,
-   "why": "The degree sum equals 2|E|, an even number, so the odd degrees must pair up and their count is even."
-  },
-  {
-   "q": "A network of towns is connected and has 12 towns and 11 roads with no cycles. What is this graph?",
-   "options": [
-    "A bipartite cycle",
-    "A tree",
-    "A disconnected forest",
-    "A complete graph"
-   ],
-   "answer": 1,
-   "why": "A connected acyclic graph on n vertices has exactly n - 1 edges, which is the definition of a tree."
-  },
-  {
-   "q": "Which inequality correctly relates vertex connectivity, edge connectivity and minimum degree?",
-   "options": [
-    "lambda(G) <= kappa(G) <= delta(G)",
-    "kappa(G) <= delta(G) <= lambda(G)",
-    "delta(G) <= kappa(G) <= lambda(G)",
-    "kappa(G) <= lambda(G) <= delta(G)"
+    "Kruskal's algorithm",
+    "Prim's algorithm",
+    "Depth-first search",
+    "Dijkstra's algorithm"
    ],
    "answer": 3,
-   "why": "Removing a vertex can be simulated by removing its incident edges, so vertex connectivity never exceeds edge connectivity, which never exceeds the minimum degree."
+   "why": "Dijkstra's algorithm greedily settles the closest unsettled vertex and requires non-negative weights. The other options compute spanning trees or traverse without distance guarantees."
   },
   {
-   "q": "By Hall's marriage theorem, a perfect matching between the two sides of a bipartite graph exists exactly when which condition holds?",
+   "q": "A connected graph has 10 vertices. How many edges does any spanning tree of it have?",
    "options": [
-    "Every set S on one side has at least |S| neighbours on the other side",
-    "The graph contains no cycles",
-    "Every vertex has degree at least 1",
-    "The two sides have equal size"
+    "11",
+    "10",
+    "20",
+    "9"
+   ],
+   "answer": 3,
+   "why": "A tree on n vertices has exactly n - 1 edges, so a spanning tree on 10 vertices has 9 edges."
+  },
+  {
+   "q": "By Menger's theorem, the minimum number of vertices separating two non-adjacent vertices s and t equals which quantity?",
+   "options": [
+    "The maximum number of internally vertex-disjoint s-t paths",
+    "The number of connected components",
+    "The minimum degree of the graph",
+    "The maximum number of edge-disjoint s-t paths"
    ],
    "answer": 0,
-   "why": "Hall's condition on every subset is both necessary and sufficient for saturating one side, and equal side sizes then give a perfect matching."
+   "why": "Menger's vertex version equates the minimum vertex cut with the maximum number of internally vertex-disjoint paths. The edge version concerns edge-disjoint paths, and degree and component count are different invariants."
   },
   {
-   "q": "A graph has maximum degree Delta and is neither complete nor an odd cycle. What does Brooks' theorem guarantee?",
+   "q": "A matching M in a graph is maximum if and only if which condition holds?",
    "options": [
-    "chi(G) >= Delta",
-    "chi(G) = Delta + 1",
-    "chi(G) <= Delta",
-    "chi(G) = 4"
+    "M is maximal",
+    "Every edge of the graph is in M",
+    "M covers every vertex",
+    "There is no M-augmenting path"
+   ],
+   "answer": 3,
+   "why": "Berge's theorem states that a matching is maximum exactly when no augmenting path exists. Maximal matchings can be smaller than maximum ones, and perfect matchings need not exist."
+  },
+  {
+   "q": "Hall's marriage theorem gives a necessary and sufficient condition for a matching saturating one part X of a bipartite graph. That condition is:",
+   "options": [
+    "The graph has a perfect matching",
+    "Every vertex of X has degree at least 2",
+    "Every subset S of X has |N(S)| >= |S|",
+    "The two parts have equal size"
    ],
    "answer": 2,
-   "why": "Brooks' theorem states the chromatic number is at most Delta except for complete graphs and odd cycles, where it is Delta + 1."
+   "why": "Hall's condition requires every subset of X to have a neighbourhood at least as large as itself. Equal part sizes or minimum degree conditions are neither necessary nor sufficient."
   },
   {
-   "q": "For a connected graph, what is the multiplicity of the eigenvalue 0 of the Laplacian L = D - A?",
+   "q": "Brooks' theorem states that a connected graph with maximum degree Delta is Delta-colourable unless it is:",
    "options": [
-    "Exactly 1",
-    "Exactly 0",
-    "Equal to the number of edges",
-    "Equal to the maximum degree"
+    "Bipartite or planar",
+    "Regular or Eulerian",
+    "Complete or an odd cycle",
+    "A tree or a path"
+   ],
+   "answer": 2,
+   "why": "Brooks' theorem excludes complete graphs and odd cycles, which need Delta + 1 colours. Trees, paths, and bipartite graphs are already 2-colourable and do not form exceptions."
+  },
+  {
+   "q": "A graph is bipartite if and only if its adjacency spectrum has which property?",
+   "options": [
+    "Zero is an eigenvalue",
+    "All eigenvalues are positive",
+    "The spectrum is symmetric about zero",
+    "All eigenvalues are integers"
+   ],
+   "answer": 2,
+   "why": "Bipartiteness is equivalent to the spectrum being symmetric about zero. Integer spectra and zero eigenvalues occur in many non-bipartite graphs, and positive eigenvalues are impossible for nonempty graphs since traces vanish."
+  },
+  {
+   "q": "The algebraic connectivity of a graph is defined as:",
+   "options": [
+    "The second smallest eigenvalue of the Laplacian",
+    "The number of spanning trees",
+    "The largest eigenvalue of the adjacency matrix",
+    "The minimum degree of the graph"
    ],
    "answer": 0,
-   "why": "The multiplicity of the zero Laplacian eigenvalue equals the number of connected components, which is one for a connected graph."
+   "why": "Algebraic connectivity is the second smallest Laplacian eigenvalue and is positive exactly when the graph is connected. The largest adjacency eigenvalue is the spectral radius, a different invariant."
+  },
+  {
+   "q": "A greedy vertex colouring of a graph with maximum degree Delta uses at most how many colours?",
+   "options": [
+    "Delta + 1",
+    "Delta - 1",
+    "2Delta",
+    "Delta"
+   ],
+   "answer": 0,
+   "why": "Each vertex has at most Delta coloured neighbours, so one of Delta + 1 colours is always available. Delta colours are not always enough, as odd cycles show."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "State Berge's theorem and explain why it justifies the augmenting-path algorithm for maximum matching.",
+   "modelAnswer": "Berge's theorem says a matching M is maximum if and only if the graph contains no M-augmenting path, where an augmenting path starts and ends at unmatched vertices and alternates between non-matching and matching edges. Flipping the edges along such a path increases the matching size by one. Therefore, as long as an augmenting path exists, the current matching is not maximum, and repeatedly augmenting until none remains produces a maximum matching.",
+   "why": "The marker looks for the exact statement of the theorem, the definition of an augmenting path, and the link between the absence of augmenting paths and maximality of size."
+  },
+  {
+   "q": "Explain the difference between vertex connectivity and edge connectivity, and state the relationship between them and the minimum degree.",
+   "modelAnswer": "Vertex connectivity is the minimum number of vertices whose removal disconnects the graph, while edge connectivity is the minimum number of edges whose removal disconnects it. Removing all edges incident to a minimum-degree vertex disconnects that vertex, so edge connectivity is at most the minimum degree. Removing the neighbours of a minimum-degree vertex isolates it, so vertex connectivity is at most edge connectivity. Hence kappa(G) <= lambda(G) <= delta(G).",
+   "why": "The marker wants clear definitions, the isolating-vertex argument for each inequality, and the correct chain of inequalities."
+  },
+  {
+   "q": "How does the Laplacian spectrum detect connectivity, and what does a small second eigenvalue indicate?",
+   "modelAnswer": "The Laplacian L = D - A is positive semidefinite, and the multiplicity of eigenvalue 0 equals the number of connected components, so a graph is connected exactly when zero has multiplicity one. The second smallest eigenvalue, the algebraic connectivity, is then positive. A small value indicates a bottleneck or weak cut, meaning the graph can be split into two large parts with few edges between them.",
+   "why": "The marker looks for the multiplicity-of-zero criterion, the definition of algebraic connectivity, and the interpretation of a small value as a bottleneck."
+  }
+ ],
+ "examTips": [
+  "Memorise the exact hypotheses of the major theorems (Hall, Tutte, Menger, Brooks, Vizing, Berge) because marks are lost when a condition such as non-adjacency or connectedness is omitted.",
+  "Do not confuse the cardinality augmenting-path algorithm (Kuhn's algorithm, or Hopcroft-Karp for efficiency) with the Hungarian algorithm (Kuhn-Munkres), which solves the maximum-weight assignment problem; state which problem each solves.",
+  "For algorithmic questions, always give the running time and the data structure used, and show one small worked instance rather than only describing the method in words.",
+  "When asked for a bound on chromatic number or connectivity, justify both the upper and lower bound separately, using a clique or cut for the lower bound and a greedy or constructive argument for the upper bound.",
+  "For spectral questions, write the matrix explicitly for small graphs, compute the characteristic polynomial carefully, and interpret the eigenvalues (bipartiteness, connectivity, spectral radius) rather than stopping at the numbers."
+ ],
+ "readings": [
+  {
+   "title": "5.1 Graph Traversals - BFS & DFS -Breadth First Search and Depth First Search",
+   "url": "https://www.youtube.com/watch?v=pcKY4hjDrxk",
+   "kind": "video",
+   "by": "Abdul Bari"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

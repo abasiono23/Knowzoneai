@@ -2,99 +2,299 @@
  "code": "DAM344",
  "school": "noun-ng",
  "title": "Semantic Data Modelling",
- "summary": "This course introduces how data can be described, structured and given meaning so that people and software can share a consistent understanding of it. It moves from basic data modelling concepts and the main data models to semantic data modelling, its concepts, and its applications in computing and business. It matters because well-modelled, meaning-rich data is the foundation of reliable databases, information systems and data-driven decisions.",
- "keyTopics": [
+ "summary": "This course introduces semantic data modelling, the phase of database design that turns a community's information needs into a clear, implementation-independent description of data, relationships and rules. It covers the purpose and concepts of data modelling, the main data models, semantic models and their abstraction mechanisms, and how these ideas are applied in computing and business, especially in African organisations building integrated information systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Overview of Data Modelling",
-   "notes": "**Data modelling** is the process of creating an abstract representation of the data an organisation or system needs, showing what data exists, how it is structured, and how its parts relate. It happens before or alongside building databases and software, so that developers, analysts and business users agree on what is being stored and why.\n\nA model is not the data itself; it is a simplified description that leaves out irrelevant detail and keeps what matters for a purpose. Good models are **accurate** (they reflect real requirements), **understandable** to the people who use them, and **stable** enough to survive small changes.\n\nTypical steps include:\n- Identifying the entities or objects of interest (for example, students, courses, payments).\n- Defining their attributes (a student has a matriculation number, name, level).\n- Defining relationships (a student registers for courses).\n- Checking the model against real requirements and refining it.\n\nThe model is then used to design a database or information system. Example: a Nigerian university that wants to track course registration must first model students, courses and registration records, otherwise the resulting system will store inconsistent or missing information."
+   "explanation": "**Data modelling** is the first step in database design. It is a high-level, abstract phase, often called **conceptual design**, whose aim is to describe three things: the data the database will contain (for example entities such as students, lecturers, courses and subjects), the relationships between those data items (students are supervised by lecturers; lecturers teach courses), and the constraints on the data (a student number has exactly eight digits; a subject carries four or six credit units only).\n\nBecause the concepts used at this stage leave out implementation details, the result is a semi-formal representation of the database structure that is easy for users and designers to understand. It acts as a reference to confirm that all user requirements are met before any table is built. Data modelling sits inside a wider design process: conceptual design first, then logical design (mapping the model onto a specific DBMS), then physical design (storage structures, file organisation, indexing).\n\nA useful way to see the value is to consider a Nigerian university registry that keeps student records in separate spreadsheets for admissions, fees and results. A conceptual model shows that Student, Programme and Payment are distinct entities linked by relationships, and that a matriculation number must be unique. Fixing these facts on paper is far cheaper than fixing them after three incompatible databases have been built.\n\nKey points to remember:\n- Data modelling is about **what** the data means, not **how** it is stored.\n- It captures entities, relationships and constraints, including business rules.\n- It produces a **conceptual schema** that is independent of any particular database product.\n- It is the reference document for later logical and physical design.",
+   "workedExample": "A department stores course records in a spreadsheet with columns Course Code, Title, Units, Lecturer Name and Lecturer Phone. Identify entities, relationships and constraints for a conceptual model.\n\nStep 1: Entities. Course (Code, Title, Units) and Lecturer (Staff ID, Name, Phone).\nStep 2: Relationship. A lecturer teaches many courses; a course is taught by one lecturer, so the relationship is one-to-many from Lecturer to Course.\nStep 3: Constraints. Course Code is unique; Units is restricted to 4 or 6; a course must have exactly one assigned lecturer.\nStep 4: Check independence. The model names no tables, file formats or DBMS, so it can be implemented in any system.\n\nAnswer: the conceptual model has two entities, one one-to-many relationship and three constraints, and it removes the repetition of lecturer phone numbers that the spreadsheet allowed.",
+   "keyTerms": [
+    {
+     "term": "Data modelling",
+     "definition": "The first, high-level step in database design that describes the data, their relationships and their constraints."
+    },
+    {
+     "term": "Conceptual design",
+     "definition": "The abstract design phase that produces a community view of the database independent of any DBMS."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule that the data must satisfy, such as a student number having exactly eight digits."
+    },
+    {
+     "term": "Conceptual schema",
+     "definition": "The overall logical description of the database produced by conceptual design, also called the logical schema."
+    }
+   ]
   },
   {
-   "title": "Data Modelling Concepts",
-   "notes": "Several core concepts recur in every data model.\n\n**Entity**: a thing about which data is kept, such as a customer, a product or a hospital patient. An entity type is the general category; an entity instance is one particular occurrence (one specific customer).\n\n**Attribute**: a property of an entity, such as name, date of birth or price. A **key** is an attribute (or set of attributes) that uniquely identifies an entity instance, like a matriculation number for a student.\n\n**Relationship**: an association between entities, such as a customer placing an order. Relationships have **cardinality**, which states how many instances can take part: one-to-one, one-to-many, or many-to-many. A lecturer teaching many courses while each course has one lecturer is one-to-many.\n\n**Constraint**: a rule the data must obey, such as every order must belong to exactly one customer.\n\n**Schema** versus **instance**: the schema is the structure (the design); the instance is the actual data stored at a moment in time. Example: a market trader's records might model Customer, Order and Product, with a one-to-many relationship from Customer to Order and a many-to-many relationship between Order and Product."
+   "title": "Data Modelling Concepts and Data Models",
+   "explanation": "A **data model** is a collection of concepts or notations for describing data, data relationships, data semantics and data constraints. Most data models also include basic operations for manipulating data. Data models are the language in which a design is written, and different models suit different purposes.\n\nThe main families are:\n- **Record-based (traditional) models**: the relational model (data as tables of rows and columns), the hierarchical model (data as a tree) and the network model (data as records linked by pointers). These are close to implementation and are used in logical design.\n- **Object-based models**: the object-oriented and object-relational models, which treat data as objects with behaviour.\n- **Semantic models**: the entity relationship model and its richer relatives, which are used mainly for conceptual design because they express meaning directly.\n\nThree ideas recur across all models. **Entities** are objects of interest (Student, Course). **Attributes** are properties of entities (Name, Units). **Relationships** are associations between entities (a student enrols in a course). A model also states **constraints**: keys that uniquely identify entities, cardinality rules (one-to-many, many-to-many) and participation rules (must every course have a lecturer?).\n\nData models support **data independence**. **Logical data independence** is the ability to change the logical schema without changing the external schema (the user's view). **Physical data independence** is the immunity of the internal model to changes in the physical model, so that file organisation, storage devices or indexing can change while the logical schema stays the same. This is why applications do not need rewriting when a database moves to new storage.\n\nExample: a Lagos retail chain models Customer, Order and Product. The relational model stores them as three tables; an ER model draws them as boxes joined by lines labelled with cardinalities. Both describe the same facts, but the ER version is easier for business staff to check.",
+   "workedExample": "A clinic in Kano records visits on paper: patient name, patient phone, doctor name, doctor speciality, visit date and diagnosis. Design a small relational schema and state one constraint.\n\nStep 1: Identify entities. Patient (Patient ID, Name, Phone), Doctor (Doctor ID, Name, Speciality), Visit (Visit ID, Date, Diagnosis).\nStep 2: Add relationships. Visit references one Patient and one Doctor, so Visit carries Patient ID and Doctor ID as foreign keys.\nStep 3: Remove repetition. Doctor speciality is stored once in Doctor, not on every visit.\nStep 4: State a constraint. Every visit must have exactly one patient and one doctor; Visit ID is unique.\n\nAnswer: three tables linked by two foreign keys, with uniqueness and mandatory-participation constraints stated. This is a logical design derived from the conceptual model.",
+   "keyTerms": [
+    {
+     "term": "Data model",
+     "definition": "A collection of concepts or notations for describing data, relationships, semantics and constraints, usually with operations for manipulating data."
+    },
+    {
+     "term": "Relational model",
+     "definition": "A record-based model that represents data as tables of rows and columns."
+    },
+    {
+     "term": "Logical data independence",
+     "definition": "The ability to change the logical schema without changing the external schema."
+    },
+    {
+     "term": "Physical data independence",
+     "definition": "The immunity of the internal model to changes in the physical model, such as storage or indexing changes."
+    },
+    {
+     "term": "Entity",
+     "definition": "An object or thing of interest in the modelled domain, such as a student or a course."
+    }
+   ]
   },
   {
-   "title": "Data Models",
-   "notes": "A **data model** is a defined way of describing data, with its own notation and rules. The main families are:\n\n- **Hierarchical model**: data arranged as a tree, with parent and child records. Each child has exactly one parent. It suits strictly nested data but is rigid.\n- **Network model**: data arranged as a graph, where a record can have several parents. More flexible than hierarchical, but complex to navigate.\n- **Relational model**: data stored in tables (relations) of rows and columns, with keys linking tables. It is based on set theory and is the dominant model for business databases; it is queried with languages such as SQL.\n- **Object-oriented model**: data stored as objects that combine attributes and behaviour, matching object-oriented programming.\n- **Semantic models**: models that aim to capture meaning and relationships explicitly, going beyond structure (covered later in these notes).\n\nEach model trades off simplicity, flexibility and expressive power. The relational model became widespread because tables are easy to understand and query, while semantic models are chosen when meaning, classification and inference matter more than simple tabular storage. Example: a school's fee records fit naturally into relational tables (Students, Fees, Payments), while a knowledge base of research topics may need a semantic model."
+   "title": "Overview of Semantic Data Modelling",
+   "explanation": "**Semantic data modelling** is data modelling whose main purpose is to capture the *meaning* of data, not merely its structure. It grew out of the limits of early record-based models, which could store records and pointers but could not express that a Lecturer is a kind of Person, or that a Course belongs to a Programme. Semantic models make such facts explicit so that users, designers and application programs share one interpretation of the data.\n\nA semantic model is still a conceptual tool. It presents a **community view**: the logical structure of the entire database, showing relationships among data including constraints, semantic information such as business rules, and security and integrity information. It considers the database as a collection of entities of various kinds, gives a high-level description of the main data objects while avoiding detail, and remains independent of the database that will eventually be used.\n\nThe benefits follow from this. Because meaning is explicit, requirements can be validated with users early. Because the model is implementation-independent, it survives a change of DBMS. Because rules are recorded in the model, integrity checks and access restrictions can be designed deliberately rather than patched in later.\n\nConsider a Nigerian health insurance scheme. A semantic model can state that a Principal has zero or more Dependants, that a Dependant is covered only while the Principal's premium is active, and that claims above a threshold require an approver. A purely structural model would store the same rows but would not record the rule, leaving it to be rediscovered in code.\n\nKey points:\n- Semantic modelling targets **meaning and rules**, not storage.\n- It produces a community view that is DBMS-independent.\n- It supports early validation of requirements and later data independence.",
+   "workedExample": "A microfinance bank wants a model that records that a Group contains many Members, that a Member may belong to only one Group, and that a Loan is granted to a Group, not to an individual. Explain how semantic modelling captures this.\n\nStep 1: Identify entities. Group, Member, Loan.\nStep 2: State relationships with cardinality. Group contains Member (one-to-many); Group receives Loan (one-to-many).\nStep 3: State the rule that makes the meaning clear: no Loan may reference a Member directly; every Loan must reference a Group.\nStep 4: State an integrity rule: a Member's Group must exist before the Member is recorded.\n\nAnswer: the model records not just three boxes and two lines but the business rule that lending is group-based, which a structural table design alone would not make explicit.",
+   "keyTerms": [
+    {
+     "term": "Semantic data modelling",
+     "definition": "Data modelling that aims to capture the meaning of data and the rules that govern it, not just its structure."
+    },
+    {
+     "term": "Community view",
+     "definition": "The logical structure of the entire database as shared by all its users."
+    },
+    {
+     "term": "Business rule",
+     "definition": "A semantic constraint from the organisation's world, such as a loan being granted only to a group."
+    },
+    {
+     "term": "Data independence",
+     "definition": "The immunity of user applications to changes in the definition and organisation of data."
+    }
+   ]
   },
   {
-   "title": "Semantic Data Modelling and Its Concepts",
-   "notes": "**Semantic data modelling** is modelling data in a way that explicitly represents the meaning of the data and the relationships between concepts, so that both humans and machines can interpret it. Where a purely structural model says a table has columns, a semantic model says what the things are, what categories they belong to, and what logical rules apply.\n\nKey concepts:\n- **Concept (class)**: a category such as Person, Vehicle or Course.\n- **Instance**: an individual belonging to a concept, such as a particular student.\n- **Property (attribute/slot)**: a characteristic of a concept, such as age or colour.\n- **Relation**: a meaningful link between concepts, such as teaches or part-of.\n- **Taxonomy and inheritance**: concepts arranged in a hierarchy, where a sub-concept inherits properties of its parent (a Car is a Vehicle and inherits Vehicle properties).\n- **Ontology**: a formal, shared specification of the concepts and relations in a domain.\n- **Inference**: deriving new facts from stated facts and rules, for example concluding that a particular car is a vehicle because Car is a subclass of Vehicle.\n\nSemantic models are often associated with knowledge representation languages and standards such as RDF and OWL. Example: in a health system, a semantic model can state that a Nurse is a HealthWorker, so a query about health workers automatically includes nurses without listing them separately."
+   "title": "Semantic Data Models",
+   "explanation": "The best-known semantic data model is the **entity relationship (ER) model**, drawn as an **entity relationship diagram (ERD)** showing entities, attributes and relationships. Richer semantic models extend it with abstraction mechanisms that let a designer express general facts once instead of repeating them.\n\nThe main semantic models and mechanisms are:\n- **Entity relationship model**: entities, attributes, relationships, cardinalities and participation constraints.\n- **Extended ER and object-oriented semantic models**: add class hierarchies, methods and inheritance.\n- **Object-relational models**: combine relational tables with object features.\n\nThe abstraction mechanisms are the heart of the topic:\n- **Classification**: an entity is an instance of an entity type (Ada is a Student).\n- **Generalisation/specialisation**: a superclass shares attributes with subclasses (Person is generalised to Student and Lecturer, each with its own attributes).\n- **Aggregation**: a component object is part of a composite object (an Address is part of a Student record).\n- **Association**: a relationship set links entity types (Student enrols in Course).\n\nThese mechanisms matter because they remove redundancy and make rules visible. If Student and Lecturer both have Name and Phone, generalisation stores them once in Person. If a rule says every Lecturer must have a Staff ID, specialisation records it in one place.\n\nExample: a Nigerian university can model Person as a superclass with Name, Address and Phone; Student adds Matriculation Number and Programme; Lecturer adds Staff ID and Department. A relationship teaches links Lecturer to Course, and enrols links Student to Course. The ERD shows all of this without naming a single table.",
+   "workedExample": "Draw the structure for a model where Students and Lecturers share Name and Phone, Students have a Matriculation Number, Lecturers have a Staff ID, and Lecturers teach Courses.\n\nStep 1: Create superclass Person with attributes Name, Phone.\nStep 2: Specialise Person into Student (add Matriculation Number) and Lecturer (add Staff ID).\nStep 3: Add entity Course with Code, Title, Units.\nStep 4: Add relationship teaches between Lecturer and Course, many-to-many, because a lecturer may teach several courses and a course may have several lecturers.\n\nAnswer: one superclass, two subclasses, one further entity and one many-to-many relationship. Name and Phone are stored once, and the shared properties are inherited by both subclasses.",
+   "keyTerms": [
+    {
+     "term": "Entity relationship diagram (ERD)",
+     "definition": "A diagram of a data model showing entities, their attributes and the relationships between them."
+    },
+    {
+     "term": "Generalisation",
+     "definition": "The abstraction that combines common attributes of several entity types into a superclass."
+    },
+    {
+     "term": "Specialisation",
+     "definition": "The abstraction that divides a superclass into subclasses with their own attributes."
+    },
+    {
+     "term": "Aggregation",
+     "definition": "The abstraction that treats a component object as part of a composite object."
+    },
+    {
+     "term": "Association",
+     "definition": "A relationship set that links two or more entity types."
+    }
+   ]
+  },
+  {
+   "title": "Semantic Modelling Concepts",
+   "explanation": "The core concepts of semantic modelling are the vocabulary a designer uses to state meaning precisely. Learn them as a set, because exam questions often ask you to define and distinguish them.\n\n**Objects and classes.** An object is an individual thing in the domain; a class (entity type) is a set of objects with the same properties. A class has attributes, and one or more attributes form its identifier or key.\n\n**Relationships and cardinality.** A relationship associates objects. Cardinality states how many objects may participate: one-to-one, one-to-many or many-to-many. Participation may be total (every course must have a lecturer) or partial (a lecturer may supervise no students).\n\n**Abstraction mechanisms.** Classification, generalisation/specialisation, aggregation and association, as described under semantic data models, let the designer express general facts once.\n\n**Constraints and rules.** These include keys, domain constraints (Units is 4 or 6), referential constraints (a student's programme must exist), and business rules (a result is released only after fees are paid). Semantic models record these explicitly, together with security and integrity information.\n\n**Views.** The **external model** represents a user's view of the database and the **external schema** is that user view. The **conceptual model** is the logical structure of the entire database. The **internal model** is the representation of the database as seen by the DBMS, and the **physical model** is its physical representation. The database administrator works mainly with the internal and physical models; the end user works with the external model.\n\nExample: in a Nigerian payroll database, the external view for a staff member shows only their own payslip, while the conceptual model covers all employees, grades and deductions, and the internal model describes indexes and storage.",
+   "workedExample": "A course registration system must ensure that a student cannot register for a course without a valid programme, and that a course cannot exceed 100 registrations. Express these as semantic constraints.\n\nStep 1: Referential constraint. Every Student.ProgrammeCode must match an existing Programme.ProgrammeCode.\nStep 2: Cardinality constraint. The enrols relationship between Student and Course is many-to-many, but the Course side has a maximum of 100.\nStep 3: Participation constraint. Every Student must participate totally in a Programme; a Programme may have zero students in a given session.\nStep 4: State the business rule in words alongside the diagram so users can confirm it.\n\nAnswer: one referential constraint, one maximum-cardinality constraint of 100, and one total-participation constraint, all recorded in the conceptual model before any table is created.",
+   "keyTerms": [
+    {
+     "term": "Cardinality",
+     "definition": "The number of objects that may participate in a relationship, such as one-to-many."
+    },
+    {
+     "term": "External model",
+     "definition": "The model that represents a particular user's view of the database."
+    },
+    {
+     "term": "Internal model",
+     "definition": "A representation of the database as seen by the DBMS."
+    },
+    {
+     "term": "Physical model",
+     "definition": "The physical representation of the database, including storage and file organisation."
+    },
+    {
+     "term": "Identifier",
+     "definition": "An attribute or set of attributes that uniquely identifies each object of a class."
+    }
+   ]
   },
   {
    "title": "Applications in Computing and Business",
-   "notes": "Semantic data modelling is applied wherever meaning and shared understanding of data matter.\n\n**Applications in computing:**\n- **Data integration**: combining data from different systems by mapping them to shared concepts, so that one system's \"client\" and another's \"customer\" are recognised as the same thing.\n- **Knowledge representation and expert systems**: storing facts and rules so that software can reason and answer questions.\n- **Search and information retrieval**: improving search by matching meaning and related concepts, not just exact words.\n- **Web and linked data**: publishing data with shared vocabularies so that it can be linked and reused across sites.\n- **Database and software design**: producing schemas that are clearer and less ambiguous.\n\n**Applications in business:**\n- **Master data management**: keeping one consistent definition of customers, products and suppliers across an organisation.\n- **Business intelligence and analytics**: giving reports consistent definitions so that figures agree across departments.\n- **E-commerce and recommendation**: describing products with shared attributes so they can be compared and recommended.\n- **Regulatory reporting and records**: making sure terms mean the same thing in every report.\n\nExample: a Nigerian bank with separate systems for savings, loans and mobile banking can use a semantic model to define a single Customer concept, so that customer counts and reports are consistent across all systems."
+   "explanation": "Semantic data modelling is applied wherever an organisation needs a shared, precise understanding of its data before building systems. The applications divide conveniently into computing applications and business applications, though in practice they overlap.\n\n**Applications in computing:**\n- **Database design**: the conceptual model is the reference for logical and physical design, and for checking that requirements are met.\n- **Data integration**: when merging systems (for example admissions, fees and results in a university), a semantic model shows where the same entity is named differently and where rules conflict.\n- **Information systems and web applications**: ER models underpin the schemas of registration portals, e-commerce catalogues and content management systems.\n- **Knowledge representation and ontologies**: semantic modelling ideas feed into vocabularies that let systems share meaning, such as describing products or services consistently.\n- **Software engineering**: class models in object-oriented analysis use the same abstraction mechanisms.\n\n**Applications in business:**\n- **Requirements validation**: business staff can read an ERD and confirm rules before money is spent on development.\n- **Process and rule documentation**: business rules such as credit limits, approval thresholds and eligibility conditions are recorded in the model.\n- **Enterprise data management**: a community view supports consistent reporting across departments.\n- **Procurement and system replacement**: because the conceptual model is DBMS-independent, it survives a change of vendor.\n\nExample: a Nigerian state government integrating land registry, tax and utility records can use a semantic model to agree that a Property is identified by a plot number and has one owner, many valuations and many bills. That agreement, not any particular software, is what makes the integration possible.",
+   "workedExample": "A supermarket chain in Abuja wants one customer view across its loyalty app, online shop and in-store till. Explain how semantic modelling helps.\n\nStep 1: Agree entities. Customer, Order, Product, Store.\nStep 2: Agree identifiers. Customer is identified by a loyalty number that all three systems must use.\nStep 3: Agree relationships and rules. An Order is placed by one Customer at one Store and contains many Products; a Product may appear in many Orders.\nStep 4: Resolve conflicts. The till records cash customers with no loyalty number, so participation in Customer is partial for in-store orders.\n\nAnswer: the semantic model gives the three systems one agreed meaning for Customer and Order, so reports can be combined and the loyalty app, website and till can exchange data without redefining terms.",
+   "keyTerms": [
+    {
+     "term": "Data integration",
+     "definition": "Combining data from separate systems under one agreed meaning and structure."
+    },
+    {
+     "term": "Requirements validation",
+     "definition": "Checking a model with users to confirm it captures their real needs and rules."
+    },
+    {
+     "term": "Ontology",
+     "definition": "A formal vocabulary of concepts and their relationships used to share meaning between systems."
+    },
+    {
+     "term": "Enterprise data management",
+     "definition": "The organisation-wide coordination of data definitions, quality and use."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the main purpose of data modelling?",
+   "q": "What is the main aim of the conceptual design phase in database design?",
    "options": [
-    "To create an abstract representation of the data a system needs, showing structure and relationships",
-    "To write the final program code for an application",
-    "To delete unnecessary records from a database",
-    "To physically install a database server on a computer"
+    "To describe the data, their relationships and their constraints independently of any DBMS",
+    "To write the SQL statements that create the tables",
+    "To choose the database vendor and licence",
+    "To define the internal storage structure and indexing techniques"
    ],
    "answer": 0,
-   "why": "Data modelling produces a simplified description of what data exists, how it is structured and how it relates, before or alongside building systems."
+   "why": "Conceptual design is the high-level, abstract phase that describes data, relationships and constraints without implementation details."
   },
   {
-   "q": "A student's matriculation number, which uniquely identifies that student, is best described as what?",
+   "q": "A rule that a student number must have exactly eight digits is best described as:",
    "options": [
-    "A relationship",
-    "An instance",
-    "A key",
-    "A constraint"
-   ],
-   "answer": 2,
-   "why": "A key is an attribute or set of attributes that uniquely identifies an entity instance, and a matriculation number does exactly that for a student."
-  },
-  {
-   "q": "A lecturer teaches many courses, but each course is taught by one lecturer. What is this relationship's cardinality?",
-   "options": [
-    "Zero-to-many",
-    "One-to-one",
-    "One-to-many",
-    "Many-to-many"
-   ],
-   "answer": 2,
-   "why": "One lecturer is linked to many courses while each course links back to a single lecturer, which is the definition of one-to-many."
-  },
-  {
-   "q": "Which statement best distinguishes a semantic data model from a purely structural one?",
-   "options": [
-    "It explicitly represents the meaning of data, its concepts and the rules between them",
-    "It stores data only in tree structures with a single parent per record",
-    "It cannot be used with computers",
-    "It replaces tables with spreadsheets"
+    "A constraint on the data",
+    "A cardinality of a relationship",
+    "A physical storage detail",
+    "An external schema"
    ],
    "answer": 0,
-   "why": "Semantic modelling goes beyond structure to capture meaning, categories and logical relations so that humans and machines can interpret the data."
+   "why": "It restricts the values the data may take, which is a constraint, not a storage or view concept."
   },
   {
-   "q": "If a model states that Car is a subclass of Vehicle, and a particular Toyota is a Car, what can be inferred?",
+   "q": "Which statement about physical data independence is correct?",
    "options": [
-    "The Toyota has no properties",
-    "The Toyota is a Person",
-    "Vehicle is a subclass of Car",
-    "The Toyota is a Vehicle"
-   ],
-   "answer": 3,
-   "why": "Inheritance and inference allow a fact about a subclass instance to be concluded for its parent class, so the Toyota is also a Vehicle."
-  },
-  {
-   "q": "A Nigerian bank has separate systems for savings, loans and mobile banking and wants one consistent definition of Customer across all of them. Which application does this best illustrate?",
-   "options": [
-    "Deleting duplicate database servers",
-    "Master data management through shared semantic definitions",
-    "Hierarchical file storage",
-    "Writing object-oriented program code"
+    "It means the database has no physical model",
+    "Changes to file organisation or indexing do not require changes to the logical schema",
+    "It allows the logical schema to change without changing the external schema",
+    "The external schema must be rewritten whenever storage changes"
    ],
    "answer": 1,
-   "why": "Master data management uses shared semantic definitions so that the same concept, such as Customer, means the same thing consistently across systems."
+   "why": "Physical data independence is the immunity of the internal model to changes in the physical model, so the logical schema stays unchanged."
+  },
+  {
+   "q": "Which model does an end user normally work with?",
+   "options": [
+    "The physical model",
+    "The external model",
+    "The storage model",
+    "The internal model"
+   ],
+   "answer": 1,
+   "why": "The external model represents the user's view of the database; the internal and physical models concern the DBMS and administrator."
+  },
+  {
+   "q": "Combining Name and Phone from Student and Lecturer into a shared Person superclass is an example of:",
+   "options": [
+    "Physical design",
+    "Aggregation",
+    "Classification",
+    "Generalisation"
+   ],
+   "answer": 3,
+   "why": "Generalisation combines common attributes of several entity types into a superclass."
+  },
+  {
+   "q": "A semantic data model is best characterised as one that:",
+   "options": [
+    "Avoids recording any constraints",
+    "Stores data as a hierarchy of records with pointers",
+    "Makes the meaning of data and its business rules explicit",
+    "Describes only the physical storage of records"
+   ],
+   "answer": 2,
+   "why": "Semantic modelling targets meaning, rules and constraints, unlike purely structural record-based models."
+  },
+  {
+   "q": "A lecturer may teach many courses and a course may be taught by several lecturers. The cardinality of the teaches relationship is:",
+   "options": [
+    "Many-to-many",
+    "One-to-one",
+    "Zero-to-one",
+    "One-to-many"
+   ],
+   "answer": 0,
+   "why": "Both sides can participate many times, which is a many-to-many relationship."
+  },
+  {
+   "q": "Why is a conceptual model useful when an organisation replaces its database software?",
+   "options": [
+    "It records the file names used by the old system",
+    "It is independent of any particular database, so it can guide the new implementation",
+    "It removes the need for logical design",
+    "It fixes the indexing strategy for the new system"
+   ],
+   "answer": 1,
+   "why": "The conceptual model avoids implementation details, so it survives a change of DBMS and still describes the required structure."
+  },
+  {
+   "q": "A microfinance bank states that every loan must reference a group, never an individual member. In a semantic model this is recorded as:",
+   "options": [
+    "An external schema for tellers",
+    "A physical index on the loan table",
+    "A storage device specification",
+    "A business rule and participation constraint on the loan relationship"
+   ],
+   "answer": 3,
+   "why": "It is a rule about meaning and participation, which semantic models record explicitly rather than leaving to code."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a conceptual model and an internal model, and state who mainly works with each.",
+   "modelAnswer": "The conceptual model is the logical structure of the entire database, produced in the abstract design phase and independent of any DBMS. The internal model is the representation of the database as seen by the DBMS, covering how data are organised for the system. Designers and users work with the conceptual model to validate requirements, while the database administrator works with the internal model.",
+   "why": "The marker looks for the definition of each model, the contrast between community view and DBMS view, and the correct association of users with each."
+  },
+  {
+   "q": "Describe two abstraction mechanisms used in semantic data models and give an example of each.",
+   "modelAnswer": "Generalisation combines common attributes of several entity types into a superclass; for example, Student and Lecturer can both be generalised to Person with shared Name and Phone. Aggregation treats a component object as part of a composite object; for example, an Address is a component of a Student record. Both reduce redundancy and make the model's meaning clearer.",
+   "why": "The marker looks for correct naming of two mechanisms, a definition of each, and a concrete example that genuinely illustrates the mechanism."
+  }
+ ],
+ "examTips": [
+  "Memorise the three design phases and what each produces: conceptual design gives the conceptual schema, logical design maps it to a specific DBMS, physical design gives storage and indexing. Many questions test this sequence.",
+  "Keep the four models distinct: external model (user view), conceptual model (logical structure of the whole database), internal model (as seen by the DBMS) and physical model (physical representation). Do not merge conceptual and internal.",
+  "Learn the abstraction mechanisms by name with one example each: classification, generalisation/specialisation, aggregation and association. Definitions alone often earn only half marks.",
+  "When asked to distinguish logical and physical data independence, state what changes and what stays unchanged in each case, and give a short example such as moving to a new storage device.",
+  "For application questions, name the sector (computing or business), state the entity or rule involved, and explain the benefit; vague answers about 'organising data' score poorly."
+ ],
+ "readings": [
+  {
+   "title": "Database Design: Chapter 5 Data Modelling",
+   "url": "https://opentextbc.ca/dbdesign01/chapter/chapter-5-data-modelling/",
+   "kind": "chapter",
+   "by": "BCcampus (via Open Textbook Library)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Database Design (BCcampus (via Open Textbook Library))",
+   "url": "https://opentextbc.ca/dbdesign01/",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

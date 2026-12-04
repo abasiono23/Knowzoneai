@@ -2,99 +2,231 @@
  "code": "PHY408",
  "school": "noun-ng",
  "title": "Electronics I",
- "summary": "PHY408: Electronics I introduces the physical principles and circuit techniques used to analyse and design electronic circuits built around semiconductor devices. It covers diode and transistor operation, biasing, small-signal amplifiers, feedback and operational amplifiers, and the practical limits of real circuits. The course matters because almost every instrument, power supply and communication system a physics or engineering graduate meets is built from these blocks, and the ideas transfer directly to laboratory work and equipment repair.",
- "keyTopics": [
+ "summary": "PHY408: Electronics I focuses on advanced analog circuit design, specifically high-frequency oscillators and various modulation techniques essential for telecommunications. It bridges theoretical physics with practical engineering by analyzing how information is encoded onto carrier waves for efficient transmission. Mastery of these concepts is critical for designing radio systems, broadcast infrastructure, and communication networks relevant to the African telecommunications landscape.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Semiconductor Physics and the p-n Junction Diode",
-   "notes": "Semiconductors such as silicon and germanium have a valence band nearly filled and a conduction band nearly empty, separated by a small **energy gap** (about 1.1 eV for silicon). Thermal excitation and doping with donor (n-type) or acceptor (p-type) impurities control the available carriers. At a p-n junction, diffusion of holes and electrons leaves a **depletion region** with a built-in potential barrier (about 0.7 V for silicon, 0.3 V for germanium).\n\n- **Forward bias**: the barrier is lowered, current rises exponentially, I = I0(exp(V/nVT) - 1), where VT is about 26 mV at room temperature.\n- **Reverse bias**: only a small leakage current flows until **breakdown**, where the diode conducts heavily; Zener diodes exploit this deliberately for voltage regulation.\n- A **rectifier** uses the one-way conduction of a diode. In a half-wave rectifier with a 12 V peak input and a silicon diode, the output peaks at about 11.3 V because of the 0.7 V drop.\n\nDiodes also appear in clippers, clampers and voltage multipliers. A common African example is the bridge rectifier inside a phone charger or a solar home-system controller, converting AC to the DC needed to charge a battery."
+   "title": "Amplitude Modulation Fundamentals",
+   "explanation": "Amplitude Modulation (AM) is a technique where the amplitude of a high-frequency carrier wave is varied in proportion to the instantaneous amplitude of a baseband message signal. This method is widely used in broadcast radio because it is simple to generate and detect. The mathematical representation of an AM signal is s(t) = Ac[1 + m(t)]cos(2 * pi * fc * t), where Ac is the carrier amplitude, m(t) is the modulating signal, and fc is the carrier frequency. The term [1 + m(t)] ensures that the envelope of the carrier wave follows the shape of the message signal, allowing for simple **envelope detection** in the receiver.\n\nA critical parameter in AM is the **modulation index** (mu), defined as the ratio of the peak amplitude of the modulating signal to the peak amplitude of the carrier. For standard AM, mu must be less than or equal to 1 to avoid overmodulation, which causes distortion and spectral splatter. If mu exceeds 1, the envelope of the signal no longer accurately represents the message, and simple diode detectors fail to recover the audio correctly. This is a common pitfall in student calculations; always check if mu > 1 before assuming linear detection is possible.\n\nThe power distribution in an AM signal is inefficient. The total power is the sum of the carrier power and the sideband powers. The carrier itself contains no information but consumes the majority of the transmitted power. The information is contained entirely in the two sidebands (upper and lower). For a single-tone modulation, the power in each sideband is one-fourth of the carrier power when mu = 1. This inefficiency led to the development of suppressed-carrier techniques like DSBSC and SSB, which conserve power by eliminating the carrier or one sideband.\n\nIn the Nigerian context, AM broadcast radio remains popular in rural areas due to the long-range propagation characteristics of medium-frequency waves, which can travel hundreds of kilometers via ground wave and skywave propagation. This makes AM cost-effective for reaching dispersed populations where FM infrastructure might be sparse. However, AM is susceptible to noise and interference from atmospheric disturbances and electrical equipment, which affects audio quality. Despite this, its simplicity and range make it a vital component of the national communication infrastructure.",
+   "workedExample": "Problem: An AM transmitter has a carrier power of 100 W. It is modulated by a single tone with a modulation index of 0.8. Calculate the total transmitted power and the power in each sideband.\n\nSolution:\nStep 1: Identify the formula for total power in AM. P_total = P_carrier * (1 + mu^2 / 2).\nStep 2: Substitute the given values. P_carrier = 100 W, mu = 0.8.\nStep 3: Calculate mu^2. 0.8^2 = 0.64.\nStep 4: Calculate the sideband power factor. 0.64 / 2 = 0.32.\nStep 5: Calculate total power. P_total = 100 * (1 + 0.32) = 132 W.\nStep 6: Calculate power in each sideband. P_sideband = (P_total - P_carrier) / 2 = (132 - 100) / 2 = 16 W.\nAnswer: Total transmitted power is 132 W, and each sideband contains 16 W.",
+   "keyTerms": [
+    {
+     "term": "Modulation Index",
+     "definition": "The ratio of the amplitude of the modulating signal to the amplitude of the carrier signal, determining the depth of modulation."
+    },
+    {
+     "term": "Envelope Detection",
+     "definition": "A simple demodulation technique that extracts the message signal from the amplitude variations of the carrier."
+    },
+    {
+     "term": "Sidebands",
+     "definition": "Frequency components above and below the carrier frequency that contain the actual information in a modulated signal."
+    },
+    {
+     "term": "Overmodulation",
+     "definition": "A condition where the modulation index exceeds 1, causing distortion and loss of signal integrity."
+    }
+   ]
   },
   {
-   "title": "Bipolar Junction Transistor: Structure, Biasing and dc Analysis",
-   "notes": "A **bipolar junction transistor (BJT)** is two p-n junctions sharing a thin base: an npn or pnp sandwich of emitter, base and collector. In the active mode the emitter-base junction is forward biased and the collector-base junction reverse biased. A small base current controls a much larger collector current, with **current gain** beta = IC/IB typically 50 to 300.\n\nThe key relations are IC = beta IB, IE = IC + IB, and alpha = IC/IE = beta/(beta + 1). The base-emitter drop is about 0.7 V for silicon.\n\nBiasing sets a stable **quiescent point (Q-point)** so the transistor stays in the active region despite temperature and gain spread. In **fixed bias**, IB = (VCC - 0.7)/RB; the Q-point is found by drawing the dc load line IC = (VCC - VCE)/RC and locating where it meets the transistor characteristic curve.\n\nWorked example: with VCC = 12 V, RB = 470 kohms, RC = 2.2 kohms and beta = 150, IB is about 24 microamps, so IC is about 3.6 mA and VCE = 12 - (3.6 mA)(2.2 kohms) = about 4.1 V, comfortably in the active region. **Voltage-divider bias** with an emitter resistor is preferred in practice because it holds the Q-point far more steadily."
+   "title": "DSBSC and SSB Modulation",
+   "explanation": "Double Sideband Suppressed Carrier (DSBSC) modulation eliminates the carrier component from the standard AM signal, transmitting only the upper and lower sidebands. The mathematical expression is s(t) = Ac * m(t) * cos(2 * pi * fc * t). By removing the carrier, power efficiency is significantly improved because all transmitted power is used for information transfer. However, this comes at the cost of receiver complexity. Since the carrier is missing, the envelope of the DSBSC signal no longer resembles the message signal, making **envelope detection** impossible. Instead, **coherent detection** (synchronous detection) is required, where the receiver must generate a local carrier that is precisely synchronized in frequency and phase with the original transmitted carrier.\n\nSingle Sideband (SSB) modulation takes efficiency a step further by transmitting only one of the two sidebands. This halves the bandwidth required compared to AM or DSBSC, allowing more channels to fit into the same frequency spectrum. SSB is widely used in shortwave radio communications, including maritime and aviation bands, because of its spectral efficiency and better signal-to-noise ratio at long distances. The generation of SSB signals is more complex than AM, typically requiring either a **filter method** (using a high-Q bandpass filter to remove the unwanted sideband) or a **phase-shift method** (using Hilbert transforms to cancel out one sideband).\n\nIn the filter method, the DSBSC signal is passed through a filter that passes only the upper or lower sideband. This requires filters with very steep roll-off characteristics, especially when the modulating signal has low-frequency components close to the carrier. The phase-shift method avoids the need for sharp filters but requires precise 90-degree phase shifters over the entire bandwidth of the message signal, which is difficult to achieve accurately in analog circuits. Digital signal processing has simplified this, but analog techniques remain relevant in hardware design courses.\n\nSSB reception also requires coherent detection. The receiver must reinsert a carrier at the correct frequency and phase. If the reinserted carrier is out of phase, the demodulated audio will be distorted or faded. This sensitivity to phase error is a key limitation of SSB compared to AM. In practical applications, such as amateur radio operations in Nigeria, SSB is preferred for voice communication due to its bandwidth efficiency, allowing more users to share the limited HF spectrum. The trade-off is the need for more sophisticated receiver design and precise frequency stability.",
+   "workedExample": "Problem: A DSBSC signal is generated with a carrier frequency of 1 MHz and a modulating signal frequency of 10 kHz. Determine the frequencies of the upper and lower sidebands. If the carrier is suppressed, what is the total bandwidth required for transmission?\n\nSolution:\nStep 1: Identify the sideband frequencies. Upper Sideband (USB) = fc + fm = 1,000,000 + 10,000 = 1,010,000 Hz.\nStep 2: Identify the lower sideband. Lower Sideband (LSB) = fc - fm = 1,000,000 - 10,000 = 990,000 Hz.\nStep 3: Determine the bandwidth. Bandwidth = 2 * fm = 2 * 10,000 = 20,000 Hz.\nAnswer: The upper sideband is at 1.01 MHz, the lower sideband is at 0.99 MHz, and the total bandwidth is 20 kHz.",
+   "keyTerms": [
+    {
+     "term": "DSBSC",
+     "definition": "Double Sideband Suppressed Carrier modulation, which transmits both sidebands but no carrier."
+    },
+    {
+     "term": "Coherent Detection",
+     "definition": "Demodulation requiring a local oscillator synchronized in frequency and phase with the carrier."
+    },
+    {
+     "term": "SSB",
+     "definition": "Single Sideband modulation, which transmits only one sideband to save bandwidth and power."
+    },
+    {
+     "term": "Filter Method",
+     "definition": "A technique for generating SSB by filtering out the unwanted sideband from a DSBSC signal."
+    }
+   ]
   },
   {
-   "title": "Small-Signal Amplifiers and the Hybrid Model",
-   "notes": "Once the Q-point is set, a transistor can amplify a small varying signal. The **hybrid-pi (small-signal) model** replaces the device by a controlled current source gm vbe plus resistances. The **transconductance** is gm = IC/VT (about 38 mS per mA of collector current at room temperature), and the input resistance is rpi = beta/gm.\n\nAmplifier configurations differ sharply:\n\n- **Common emitter**: high voltage gain, moderate input resistance, inverted output; the workhorse voltage amplifier.\n- **Common collector (emitter follower)**: voltage gain just under 1, high input and low output resistance, used as a buffer.\n- **Common base**: low input resistance, current gain near 1, useful at high frequency.\n\nGain is found by replacing capacitors with shorts (mid-band) and using the load resistance at the collector: Av = -gm(RC parallel RL) for the common emitter. **Coupling and bypass capacitors** set the lower cutoff frequency, while device and stray capacitances set the upper cutoff; the gain falls by 3 dB at each.\n\nExample: a common-emitter stage with IC = 1 mA (gm = 38 mS) and a 2 kohm collector load gives a voltage gain magnitude of about 76, or roughly 38 dB."
+   "title": "Frequency Modulation Systems",
+   "explanation": "Frequency Modulation (FM) encodes information by varying the instantaneous frequency of the carrier wave in proportion to the amplitude of the message signal. Unlike AM, the amplitude of the FM signal remains constant, which makes it highly resistant to amplitude noise and interference, such as atmospheric static or electrical noise from power lines. This robustness makes FM ideal for high-fidelity audio broadcasting and mobile communications. The mathematical expression for an FM signal is s(t) = Ac * cos(2 * pi * fc * t + 2 * pi * kf * integral(m(t) dt)), where kf is the frequency sensitivity of the modulator.\n\nA key parameter in FM is the **modulation index** (beta), defined as the ratio of the peak frequency deviation (delta_f) to the modulating frequency (fm). Beta = delta_f / fm. Unlike AM, the modulation index in FM can be greater than 1. When beta is small (< 1), the system is called **Narrowband FM** (NBFM), and its bandwidth is approximately 2 * fm, similar to AM. When beta is large (> 1), it is **Wideband FM** (WBFM), and the bandwidth is determined by **Carson's Rule**: BW = 2 * (delta_f + fm). WBFM provides better signal-to-noise ratio but requires more bandwidth.\n\nFM generation can be achieved using direct methods, such as a **Varactor diode** in an LC oscillator, where the capacitance changes with the applied voltage, thus changing the frequency. Indirect methods involve generating NBFM and then using frequency multipliers to increase the frequency deviation to the desired level. Demodulation of FM is typically done using a **Phase-Locked Loop** (PLL) or a **Foster-Seeley discriminator**. These circuits convert frequency variations back into amplitude variations, which are then detected. The PLL is preferred in modern systems due to its linearity and ease of integration.\n\nIn Nigeria, FM radio is the dominant medium for music and news due to its superior audio quality and resistance to interference. The VHF band (88-108 MHz) is heavily utilized for commercial broadcasting. The constant amplitude of FM signals also allows the use of non-linear power amplifiers, which are more efficient than the linear amplifiers required for AM. This efficiency is crucial for battery-operated devices and high-power broadcast transmitters. Understanding FM systems is essential for designing robust communication links in environments with high levels of electrical noise.",
+   "workedExample": "Problem: An FM signal has a maximum frequency deviation of 75 kHz and is modulated by a 15 kHz audio tone. Calculate the modulation index and the approximate bandwidth using Carson's Rule.\n\nSolution:\nStep 1: Calculate the modulation index beta. Beta = delta_f / fm = 75,000 / 15,000 = 5.\nStep 2: Apply Carson's Rule for bandwidth. BW = 2 * (delta_f + fm).\nStep 3: Substitute values. BW = 2 * (75,000 + 15,000) = 2 * 90,000.\nStep 4: Calculate final bandwidth. BW = 180,000 Hz = 180 kHz.\nAnswer: The modulation index is 5, and the bandwidth is 180 kHz.",
+   "keyTerms": [
+    {
+     "term": "Frequency Deviation",
+     "definition": "The maximum shift in carrier frequency from its unmodulated value caused by the modulating signal."
+    },
+    {
+     "term": "Carson's Rule",
+     "definition": "An approximation for the bandwidth of an FM signal: BW = 2 * (delta_f + fm)."
+    },
+    {
+     "term": "Phase-Locked Loop",
+     "definition": "A control system that generates an output signal whose phase is related to the phase of an input reference signal, used for FM demodulation."
+    },
+    {
+     "term": "Wideband FM",
+     "definition": "FM with a modulation index greater than 1, offering better noise immunity but requiring more bandwidth."
+    }
+   ]
   },
   {
-   "title": "Field-Effect Transistors and Switching",
-   "notes": "The **junction field-effect transistor (JFET)** and the **metal-oxide-semiconductor FET (MOSFET)** are voltage-controlled devices: the gate voltage controls the conducting channel between source and drain, and gate current is negligible. For an n-channel JFET, drain current follows the **square law** ID = IDSS(1 - VGS/VP)^2 in the pinch-off region, where IDSS is the saturation current and VP the pinch-off voltage. The transfer characteristic is therefore curved, unlike the BJT's straight-line relation.\n\n- **Depletion MOSFETs** conduct at zero gate voltage and are turned off by gate voltage; **enhancement MOSFETs** are off at zero gate voltage and need a threshold VGS(th) to conduct.\n- **Biasing** uses self-bias (source resistor) for JFETs and a gate voltage divider for enhancement MOSFETs.\n- As a **switch**, the FET is driven fully on (low RDS(on)) or fully off; it has no offset voltage, unlike a saturated BJT, so it suits logic and power switching.\n\nExample: an n-channel JFET with IDSS = 10 mA and VP = -4 V, biased at VGS = -2 V, carries ID = 10(1 - 0.5)^2 = 2.5 mA. MOSFETs are the standard switch in solar charge controllers and inverter power stages widely used in Nigeria."
-  },
-  {
-   "title": "Feedback, Operational Amplifiers and Oscillators",
-   "notes": "**Negative feedback** returns a fraction beta of the output to subtract from the input. It reduces gain by the factor (1 + A beta), the **loop gain**, but in exchange improves gain stability, widens bandwidth, lowers distortion and changes input and output impedance. The **Barkhausen criterion** for oscillation is that loop gain magnitude equals 1 and loop phase shift is 360 degrees (or 0 degrees) at the oscillation frequency.\n\nThe **operational amplifier** is a high-gain differential amplifier treated as ideal: infinite open-loop gain and input resistance, zero output resistance. With negative feedback, two rules give quick designs: the input terminals are at nearly equal voltage (**virtual short**) and draw no current.\n\n- **Inverting amplifier**: gain = -Rf/Rin.\n- **Non-inverting amplifier**: gain = 1 + Rf/R1.\n- **Voltage follower**: gain = 1, used for buffering.\n- **Summing, integrator and differentiator** circuits follow from the same rules.\n\nExample: an inverting amplifier with Rin = 10 kohms and Rf = 100 kohms gives a gain of -10, so a 50 mV sensor signal becomes 0.5 V inverted. Practical limits are the **slew rate**, finite bandwidth and output saturation near the supply rails."
+   "title": "Modulation and Detection Principles",
+   "explanation": "Modulation is the process of impressing a low-frequency information signal onto a high-frequency carrier wave to facilitate efficient transmission. This is necessary because low-frequency signals cannot be radiated efficiently by antennas of practical size, and multiple signals would interfere if transmitted at baseband. Detection, or demodulation, is the reverse process, extracting the original message from the modulated carrier. The choice of modulation scheme depends on factors like bandwidth availability, power efficiency, noise immunity, and receiver complexity.\n\nThere are two main categories of modulation: analog and digital. This course focuses on analog modulation, specifically amplitude and frequency variations. **Analog modulation** includes AM, FM, and PM (Phase Modulation). Each has distinct characteristics. AM is simple but noisy; FM is noise-resistant but bandwidth-hungry; PM is similar to FM but varies phase instead of frequency. The fundamental principle behind all modulation is the variation of a parameter of the carrier (amplitude, frequency, or phase) by the message signal.\n\nDetection techniques vary by modulation type. **Envelope detection** is used for standard AM, where the carrier is present. It uses a diode and RC filter to track the peaks of the carrier. **Coherent detection** is required for DSBSC, SSB, and VSB, where the carrier is suppressed or modified. This requires a local oscillator synchronized with the transmitter. **Frequency discrimination** is used for FM, converting frequency changes to amplitude changes for detection. The complexity of the receiver increases with the sophistication of the modulation scheme.\n\nIn practical systems, the trade-off between bandwidth and power is central to design. For example, in a crowded spectrum like the one used in urban centers in Africa, bandwidth efficiency is critical, favoring SSB or digital schemes. However, for simple, low-cost receivers, AM remains viable. Understanding these principles allows engineers to select the appropriate modulation scheme for specific applications, balancing cost, performance, and regulatory constraints. This foundational knowledge is essential for any further study in telecommunications or signal processing.",
+   "keyTerms": [
+    {
+     "term": "Modulation",
+     "definition": "The process of varying a carrier signal's parameter to encode information."
+    },
+    {
+     "term": "Demodulation",
+     "definition": "The process of extracting the original message signal from the modulated carrier."
+    },
+    {
+     "term": "Carrier Wave",
+     "definition": "A high-frequency waveform that is modulated to carry information."
+    },
+    {
+     "term": "Baseband Signal",
+     "definition": "The original low-frequency information signal before modulation."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A silicon diode in forward bias carries a current. Which statement about the junction is correct?",
+   "q": "Which modulation scheme requires coherent detection because the carrier is suppressed and the envelope does not resemble the message signal?",
    "options": [
-    "The diode behaves as an open circuit until breakdown",
-    "Reverse leakage current dominates the forward current",
-    "The depletion region widens and the barrier rises",
-    "The barrier is lowered to about 0.7 V and current rises exponentially"
+    "VSB",
+    "FM",
+    "Standard AM",
+    "DSBSC"
    ],
    "answer": 3,
-   "why": "Forward bias reduces the potential barrier to roughly 0.7 V for silicon, after which current increases exponentially with voltage."
+   "why": "DSBSC suppresses the carrier, making the envelope non-proportional to the message, thus requiring coherent detection. Standard AM uses envelope detection. VSB also requires coherent detection, but DSBSC is the primary example of suppressed carrier without vestigial filtering complexities in this context. FM uses frequency discrimination."
   },
   {
-   "q": "For a BJT in the active region with beta = 120 and base current 20 microamps, what is the collector current?",
+   "q": "What is the primary advantage of FM over AM in noisy environments?",
    "options": [
-    "0.24 mA",
-    "1.2 mA",
-    "24 mA",
-    "2.4 mA"
+    "FM uses less bandwidth",
+    "FM is more power efficient",
+    "FM receivers are simpler",
+    "FM is less susceptible to amplitude noise"
    ],
    "answer": 3,
-   "why": "IC = beta times IB = 120 times 20 microamps = 2400 microamps = 2.4 mA."
+   "why": "FM encodes information in frequency, not amplitude, so amplitude noise can be clipped without affecting the signal. AM is directly affected by amplitude noise."
   },
   {
-   "q": "A common-emitter amplifier has IC = 1 mA and a collector load of 2 kohms (gm = 38 mS). What is the magnitude of its mid-band voltage gain?",
+   "q": "In VSB modulation, why is simple envelope detection not possible?",
    "options": [
-    "380",
-    "7.6",
-    "0.38",
-    "76"
-   ],
-   "answer": 3,
-   "why": "Gain magnitude is gm times load resistance = 38 mS times 2 kohms = 76."
-  },
-  {
-   "q": "Which property is a direct benefit of negative feedback in an amplifier?",
-   "options": [
-    "Guaranteed oscillation",
-    "Reduced distortion and wider bandwidth",
-    "Removal of the need for a dc supply",
-    "Increased open-loop gain"
+    "The frequency deviation is too high",
+    "The sidebands are asymmetric and carrier is suppressed",
+    "The carrier is too weak",
+    "The bandwidth is too narrow"
    ],
    "answer": 1,
-   "why": "Negative feedback trades excess gain for lower distortion, greater stability and wider bandwidth, not for higher gain."
+   "why": "VSB transmits one full sideband and a vestige of the other, often with a suppressed carrier. This asymmetry and lack of carrier prevent the envelope from tracking the message signal, requiring coherent detection."
   },
   {
-   "q": "An n-channel JFET has IDSS = 8 mA and VP = -4 V. What is the drain current at VGS = -2 V?",
+   "q": "According to Carson's Rule, what is the bandwidth of an FM signal with a frequency deviation of 50 kHz and a modulating frequency of 10 kHz?",
    "options": [
-    "8 mA",
-    "2 mA",
-    "1 mA",
-    "4 mA"
+    "120 kHz",
+    "100 kHz",
+    "200 kHz",
+    "60 kHz"
    ],
-   "answer": 1,
-   "why": "Using ID = IDSS(1 - VGS/VP)^2 = 8(1 - 0.5)^2 = 8 times 0.25 = 2 mA."
+   "answer": 0,
+   "why": "Carson's Rule states BW = 2 * (delta_f + fm). So, 2 * (50 + 10) = 120 kHz."
   },
   {
-   "q": "An inverting op-amp amplifier has Rin = 5 kohms and Rf = 50 kohms. A 20 mV input produces what output?",
+   "q": "Which component is commonly used in direct FM generation to vary the oscillator frequency?",
    "options": [
-    "+2 V",
-    "-2 V",
-    "-0.2 V",
-    "+0.2 V"
+    "Inductor",
+    "Capacitor",
+    "Resistor",
+    "Varactor diode"
+   ],
+   "answer": 3,
+   "why": "A varactor diode changes its capacitance with applied voltage, which varies the frequency of an LC oscillator, enabling direct FM generation."
+  },
+  {
+   "q": "What is the modulation index for an AM signal with a carrier amplitude of 10V and a modulating signal amplitude of 8V?",
+   "options": [
+    "80",
+    "0.2",
+    "0.8",
+    "1.25"
    ],
    "answer": 2,
-   "why": "Gain is -Rf/Rin = -10, so 20 mV becomes -0.2 V, inverted as expected for the inverting configuration."
+   "why": "Modulation index mu = Am / Ac = 8 / 10 = 0.8."
+  },
+  {
+   "q": "Why is SSB preferred over DSBSC for long-distance communication?",
+   "options": [
+    "SSB does not require coherent detection",
+    "SSB is easier to generate",
+    "SSB has better audio quality",
+    "SSB uses half the bandwidth of DSBSC"
+   ],
+   "answer": 3,
+   "why": "SSB transmits only one sideband, halving the bandwidth requirement compared to DSBSC, which transmits two. This allows more channels in a given spectrum."
+  },
+  {
+   "q": "Which condition must be met for sustained oscillation in a feedback oscillator?",
+   "options": [
+    "Loop gain > 1 and phase shift = 90 degrees",
+    "Loop gain = 1 and phase shift = 180 degrees",
+    "Loop gain >= 1 and phase shift = 0 or 360 degrees",
+    "Loop gain < 1 and phase shift = 180 degrees"
+   ],
+   "answer": 2,
+   "why": "The Barkhausen criterion requires loop gain >= 1 and total phase shift of 0 or 360 degrees for positive feedback and sustained oscillation."
+  },
+  {
+   "q": "In standard AM, where is the information contained?",
+   "options": [
+    "Only in the carrier",
+    "Only in the sidebands",
+    "Equally in the carrier and sidebands",
+    "In the phase of the carrier"
+   ],
+   "answer": 1,
+   "why": "The carrier amplitude is constant and carries no information; the information is encoded in the variations of the sidebands."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why VSB modulation requires coherent detection while standard AM does not.",
+   "modelAnswer": "VSB modulation suppresses the carrier and transmits an asymmetric sideband structure (one full sideband and a vestige of the other). This asymmetry means the signal envelope does not follow the message signal, making envelope detection impossible. Coherent detection is required to mix the signal with a synchronized carrier to recover the baseband. Standard AM retains the carrier, allowing the envelope to track the message for simple diode detection.",
+   "why": "The marker looks for the distinction between carrier presence/absence and sideband symmetry as the reason for detection method choice."
+  },
+  {
+   "q": "Compare the power efficiency of AM and DSBSC modulation.",
+   "modelAnswer": "AM is power inefficient because the carrier, which contains no information, consumes the majority of the transmitted power. DSBSC suppresses the carrier, directing all transmitted power to the sidebands which carry the information. Therefore, DSBSC is significantly more power-efficient than AM for the same information content.",
+   "why": "The answer must identify the carrier as the source of inefficiency in AM and its removal in DSBSC as the source of efficiency."
+  },
+  {
+   "q": "Describe the trade-off between bandwidth and signal-to-noise ratio in Wideband FM.",
+   "modelAnswer": "Wideband FM uses a large modulation index, which increases the bandwidth required for transmission according to Carson's Rule. However, this increased bandwidth provides a significant improvement in signal-to-noise ratio at the receiver output, making it more robust against noise compared to Narrowband FM or AM. The trade-off is accepting higher bandwidth usage for better audio quality and noise immunity.",
+   "why": "The marker expects an explanation of the inverse relationship between bandwidth usage and noise performance in FM."
+  }
+ ],
+ "examTips": [
+  "Always check the modulation index for AM problems. If mu > 1, state that overmodulation occurs and envelope detection fails, even if the question doesn't explicitly ask for it.",
+  "Memorize the detection requirements: AM uses envelope detection; DSBSC, SSB, and VSB require coherent detection; FM uses frequency discriminators or PLLs. Confusing VSB with AM detection is a common error.",
+  "For bandwidth calculations, clearly distinguish between AM (2*fm), SSB (fm), and FM (Carson's Rule). Show the formula and substitution steps to earn partial credit.",
+  "When explaining VSB, emphasize the 'vestige' concept and the Nyquist criterion for filter design. Do not claim VSB allows simple envelope detection.",
+  "In oscillator questions, explicitly state the Barkhausen criterion conditions (gain and phase) before analyzing the specific circuit type (Hartley/Colpitts)."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

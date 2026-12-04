@@ -66,6 +66,10 @@ const Programme = z.object({
   faculty: z.string().optional(),
   url: z.string().url().optional(),
   courses: z.array(Code),
+  /** The same courses by year of study and semester, where the school publishes a study plan. */
+  terms: z
+    .array(z.object({ year: z.number().int().positive().optional(), semester: z.number().int().positive().optional(), courses: z.array(Code) }))
+    .optional(),
 });
 const School = z.object({
   id: SchoolId,
@@ -424,6 +428,8 @@ export function programmePage(id: string, programmeId: string) {
       const c = found.byCode.get(code);
       return c ? courseRow(c) : { code, title: '' };
     }),
+    // Where the school sets out a study plan: which codes fall in which year and semester.
+    terms: p.terms ?? [],
   };
 }
 

@@ -1,0 +1,259 @@
+{
+ "code": "APM4808",
+ "school": "unisa-za",
+ "title": "Numerical Solutions to Partial Differential Equations",
+ "summary": "This course introduces numerical methods for solving partial differential equations (PDEs), focusing on finite difference schemes for elliptic, parabolic, and hyperbolic types. It emphasizes stability, convergence, and consistency analysis, which are critical for accurate scientific computing in engineering and physics applications across Africa.",
+ "generated": "2026-12-04",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Classification and Well-Posedness of PDEs",
+   "explanation": "Partial differential equations are classified into three primary types: **elliptic**, **parabolic**, and **hyperbolic**. This classification is not merely academic; it dictates the appropriate numerical method, boundary conditions, and stability requirements for solving the equation. For a second-order linear PDE in two variables, the classification depends on the discriminant of the principal part. If the discriminant is negative, the equation is elliptic, typically describing steady-state phenomena like heat distribution or electrostatic potential. If zero, it is parabolic, often modeling diffusion processes like heat flow over time. If positive, it is hyperbolic, describing wave propagation such as sound or vibrations.\n\n**Well-posedness** is a fundamental concept introduced by Jacques Hadamard. A problem is well-posed if it has a solution, that solution is unique, and the solution depends continuously on the initial and boundary data. If any of these conditions fail, the problem is ill-posed, and numerical solutions will likely diverge or become meaningless. For example, in the context of Nigerian power grid simulations, modeling voltage stability requires well-posed elliptic equations. If the boundary conditions are inconsistent, the numerical solver may produce non-physical oscillations, leading to incorrect grid management decisions.\n\nThe choice of boundary conditions is tightly linked to the PDE type. Elliptic problems generally require boundary conditions on the entire boundary of the domain. Parabolic problems require initial conditions at the start time and boundary conditions in space. Hyperbolic problems require initial conditions for the function and its first time derivative, along with appropriate boundary conditions. Understanding these distinctions ensures that students select the correct mathematical framework before attempting numerical discretization, preventing fundamental errors in simulation design.",
+   "keyTerms": [
+    {
+     "term": "Elliptic PDE",
+     "definition": "A type of PDE characterized by a negative discriminant, typically modeling steady-state phenomena requiring boundary conditions on all sides."
+    },
+    {
+     "term": "Parabolic PDE",
+     "definition": "A type of PDE with a zero discriminant, typically modeling time-dependent diffusion processes requiring initial and spatial boundary conditions."
+    },
+    {
+     "term": "Hyperbolic PDE",
+     "definition": "A type of PDE with a positive discriminant, typically modeling wave propagation requiring initial conditions for the function and its first time derivative."
+    },
+    {
+     "term": "Well-posedness",
+     "definition": "A property where a mathematical problem has a unique solution that depends continuously on the input data."
+    }
+   ]
+  },
+  {
+   "title": "Finite Difference Approximations",
+   "explanation": "The **finite difference method** replaces derivatives in a PDE with algebraic approximations using values at discrete grid points. This transforms the continuous PDE into a system of linear algebraic equations that can be solved computationally. The accuracy of these approximations is determined by the **truncation error**, which is the difference between the exact derivative and its finite difference approximation. Using Taylor series expansions, we derive formulas for first and second derivatives. For instance, the central difference approximation for the first derivative is (u(x+h) - u(x-h)) / 2h, which has a truncation error of order h squared. The central difference for the second derivative is (u(x+h) - 2u(x) + u(x-h)) / h squared, also with a second-order error.\n\nChoosing the grid spacing h is a trade-off between accuracy and computational cost. Smaller h reduces truncation error but increases the number of grid points, leading to larger systems of equations and higher computational time. In resource-constrained environments common in many African universities, students must learn to balance these factors. For example, when simulating groundwater flow in the Niger Delta, a coarse grid might be sufficient for preliminary analysis, while a fine grid is needed for final engineering reports. Understanding the order of accuracy helps in selecting the appropriate scheme for the desired precision.\n\nBoundary conditions must also be discretized. Dirichlet conditions specify the value of the function at the boundary, while Neumann conditions specify the derivative. For Neumann conditions, one-sided difference approximations are often used, which may lower the overall order of accuracy unless special care is taken. Consistency between the interior scheme and boundary scheme is crucial for global convergence.",
+   "workedExample": "Problem: Approximate the first derivative of u(x) = x^2 at x=2 using a central difference with h=0.1. Compare with the exact derivative.\n\nStep 1: Calculate the exact derivative. The derivative of x^2 is 2x. At x=2, the exact value is 2*2 = 4.\n\nStep 2: Apply the central difference formula: (u(x+h) - u(x-h)) / 2h.\n\nStep 3: Substitute values: u(2.1) = 2.1^2 = 4.41. u(1.9) = 1.9^2 = 3.61.\n\nStep 4: Compute the approximation: (4.41 - 3.61) / (2 * 0.1) = 0.8 / 0.2 = 4.\n\nAnswer: The approximation is 4, which matches the exact derivative exactly for this quadratic function due to the cancellation of higher-order terms.",
+   "keyTerms": [
+    {
+     "term": "Finite Difference Method",
+     "definition": "A numerical technique that approximates derivatives using differences between function values at discrete grid points."
+    },
+    {
+     "term": "Truncation Error",
+     "definition": "The error made by replacing a derivative with its finite difference approximation, typically expressed in terms of the grid spacing h."
+    },
+    {
+     "term": "Order of Accuracy",
+     "definition": "The power of the grid spacing h that determines how quickly the error decreases as h becomes smaller."
+    }
+   ]
+  },
+  {
+   "title": "Solving Elliptic Equations",
+   "explanation": "Elliptic PDEs, such as the **Laplace equation** (u_xx + u_yy = 0) and the **Poisson equation** (u_xx + u_yy = f), describe steady-state problems. Numerically, these are solved by discretizing the domain into a grid and replacing derivatives with finite differences. This results in a large, sparse system of linear equations, often represented as A*u = b. The matrix A typically has a block-tridiagonal structure. Solving this system directly using Gaussian elimination is computationally expensive for large grids, with complexity O(N^3). Therefore, iterative methods are preferred.\n\nThe **Jacobi method** and the **Gauss-Seidel method** are basic iterative solvers. In the Jacobi method, new values are computed using only old values from the previous iteration. In the Gauss-Seidel method, new values are used immediately as they are computed, which often leads to faster convergence. However, both methods can be slow for large problems. The **Successive Over-Relaxation (SOR)** method accelerates convergence by introducing a relaxation factor omega. Choosing the optimal omega is critical; if omega is too high, the method diverges, and if too low, it converges slowly. For a square grid, the optimal omega can be estimated theoretically.\n\nIn practical applications, such as modeling temperature distribution in a Lagos building, the grid size might be thousands of points. Using direct solvers would be infeasible due to memory constraints. Iterative methods allow for memory-efficient storage of the sparse matrix. Students must understand the convergence criteria, such as the residual norm falling below a specified tolerance, to determine when the numerical solution is sufficiently accurate.",
+   "keyTerms": [
+    {
+     "term": "Laplace Equation",
+     "definition": "A second-order elliptic PDE stating that the sum of second partial derivatives is zero, modeling steady-state potential fields."
+    },
+    {
+     "term": "Gauss-Seidel Method",
+     "definition": "An iterative algorithm for solving linear systems that uses the most recently computed values to update the current iteration."
+    },
+    {
+     "term": "Successive Over-Relaxation",
+     "definition": "An acceleration technique for iterative solvers that extrapolates the update step to speed up convergence."
+    }
+   ]
+  },
+  {
+   "title": "Solving Parabolic Equations",
+   "explanation": "Parabolic PDEs, such as the **heat equation** (u_t = k * u_xx), model diffusion processes. The numerical solution involves discretizing both space and time. The time derivative is typically approximated using a forward difference, while the spatial derivative uses a central difference. This leads to two main approaches: **explicit** and **implicit** methods. The explicit method calculates the solution at the next time step directly from the current time step. It is easy to implement but conditionally stable. The **von Neumann stability analysis** reveals that for the heat equation, the explicit method is stable only if the time step dt and space step dx satisfy the condition r = k*dt/dx^2 <= 0.5.\n\nIf this condition is violated, errors grow exponentially, rendering the solution useless. To overcome this restriction, implicit methods, such as the **Backward Euler** or **Crank-Nicolson** schemes, are used. These methods are unconditionally stable, meaning they remain stable for any time step size. However, they require solving a system of linear equations at each time step, which is computationally more expensive per step. The Crank-Nicolson method is particularly popular because it is second-order accurate in both time and space, offering a good balance between accuracy and stability.\n\nIn applications like modeling pollutant dispersion in the Niger Delta, stability is paramount. An unstable simulation could predict non-physical negative concentrations. Therefore, engineers often prefer implicit methods despite the higher computational cost per step, as they allow for larger time steps, potentially reducing the total number of steps needed for long-term simulations.",
+   "workedExample": "Problem: Determine the maximum stable time step dt for the heat equation with diffusivity k=0.1 and spatial step dx=0.05 using the explicit method.\n\nStep 1: Recall the stability condition for the explicit method: r = k*dt/dx^2 <= 0.5.\n\nStep 2: Rearrange the inequality to solve for dt: dt <= 0.5 * dx^2 / k.\n\nStep 3: Substitute the given values: dt <= 0.5 * (0.05)^2 / 0.1.\n\nStep 4: Calculate: (0.05)^2 = 0.0025. Then 0.5 * 0.0025 = 0.00125. Finally, 0.00125 / 0.1 = 0.0125.\n\nAnswer: The maximum stable time step is dt = 0.0125 seconds.",
+   "keyTerms": [
+    {
+     "term": "Heat Equation",
+     "definition": "A parabolic PDE describing the distribution of heat in a given region over time."
+    },
+    {
+     "term": "Explicit Method",
+     "definition": "A numerical scheme where the solution at the next time step is computed directly from known values at the current time step."
+    },
+    {
+     "term": "Implicit Method",
+     "definition": "A numerical scheme where the solution at the next time step is coupled with other unknowns, requiring the solution of a linear system."
+    },
+    {
+     "term": "von Neumann Stability Analysis",
+     "definition": "A technique for analyzing the stability of finite difference schemes by examining the growth of Fourier modes."
+    }
+   ]
+  },
+  {
+   "title": "Solving Hyperbolic Equations",
+   "explanation": "Hyperbolic PDEs, such as the **wave equation** (u_tt = c^2 * u_xx), describe wave propagation. Unlike parabolic equations, hyperbolic equations require initial conditions for both the function u and its first time derivative u_t. Numerical methods for hyperbolic equations must respect the **domain of dependence** and the **speed of propagation**. The **Courant-Friedrichs-Lewy (CFL) condition** is a necessary condition for stability in explicit schemes. It states that the numerical domain of dependence must contain the physical domain of dependence. For the wave equation, this translates to the Courant number C = c*dt/dx <= 1.\n\nIf the CFL condition is violated, information travels faster in the physical system than the numerical scheme can capture, leading to instability. Common methods include the **leapfrog scheme** and the **Lax-Wendroff scheme**. The leapfrog scheme is second-order accurate but can suffer from computational modes (odd-even decoupling). The Lax-Wendroff scheme is also second-order accurate and avoids some leapfrog issues but can introduce oscillations near discontinuities. For problems with shocks or sharp gradients, such as traffic flow models in Lagos, upwind schemes or flux limiters are often employed to maintain monotonicity and prevent non-physical oscillations.\n\nUnderstanding the characteristic lines of the PDE is essential. These lines represent the paths along which information propagates. Numerical schemes should align with these characteristics for optimal accuracy. Students must learn to derive the CFL condition for specific problems and choose schemes that balance accuracy, stability, and computational efficiency.",
+   "keyTerms": [
+    {
+     "term": "Wave Equation",
+     "definition": "A hyperbolic PDE describing the propagation of waves, requiring initial conditions for displacement and velocity."
+    },
+    {
+     "term": "CFL Condition",
+     "definition": "A stability condition requiring that the numerical time step be small enough so that the numerical domain of dependence includes the physical domain of dependence."
+    },
+    {
+     "term": "Lax-Wendroff Scheme",
+     "definition": "A second-order accurate finite difference method for hyperbolic PDEs that uses Taylor series expansion in time."
+    }
+   ]
+  },
+  {
+   "title": "Stability and Convergence Analysis",
+   "explanation": "**Stability** and **convergence** are the two pillars of numerical analysis for PDEs. Stability ensures that small errors (from rounding or initial data) do not grow unboundedly as the computation proceeds. Convergence ensures that the numerical solution approaches the true solution as the grid spacing h and time step dt approach zero. The **Lax Equivalence Theorem** states that for a consistent linear initial value problem, stability is necessary and sufficient for convergence. This theorem simplifies the analysis: if a scheme is consistent and stable, it will converge.\n\n**Consistency** means that the finite difference equation approximates the PDE correctly as h and dt go to zero. This is usually verified by examining the truncation error. If the truncation error goes to zero, the scheme is consistent. **Stability** is often analyzed using the von Neumann method, which assumes solutions of the form e^(i*k*x). By substituting this into the difference equation, one derives an amplification factor G. For stability, the magnitude of G must be less than or equal to 1 for all wave numbers k. If |G| > 1, errors grow exponentially.\n\nIn practical terms, students must learn to perform these analyses for standard schemes. For example, analyzing the explicit heat equation scheme shows that stability requires r <= 0.5. Failing to check stability can lead to wasted computational resources on unstable simulations. In research contexts, such as modeling seismic waves in East Africa, rigorous stability analysis is crucial before running expensive simulations on supercomputers.",
+   "keyTerms": [
+    {
+     "term": "Lax Equivalence Theorem",
+     "definition": "A theorem stating that for consistent linear initial value problems, stability is equivalent to convergence."
+    },
+    {
+     "term": "Consistency",
+     "definition": "The property that the finite difference approximation of the PDE becomes exact as the grid spacing approaches zero."
+    },
+    {
+     "term": "Amplification Factor",
+     "definition": "The factor by which a Fourier mode grows or decays in one time step, used to determine numerical stability."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which type of PDE is characterized by a negative discriminant and typically models steady-state phenomena?",
+   "options": [
+    "Hyperbolic",
+    "Elliptic",
+    "Parabolic",
+    "Nonlinear"
+   ],
+   "answer": 1,
+   "why": "Elliptic PDEs have a negative discriminant and describe steady-state systems like heat distribution at equilibrium."
+  },
+  {
+   "q": "What is the primary advantage of implicit methods over explicit methods for parabolic PDEs?",
+   "options": [
+    "They are unconditionally stable",
+    "They require less memory",
+    "They are always more accurate",
+    "They are easier to implement"
+   ],
+   "answer": 0,
+   "why": "Implicit methods are unconditionally stable, allowing larger time steps, whereas explicit methods have strict stability restrictions."
+  },
+  {
+   "q": "For the wave equation, what condition must the Courant number satisfy for stability in explicit schemes?",
+   "options": [
+    "C >= 1",
+    "C >= 0.5",
+    "C <= 1",
+    "C = 0.5"
+   ],
+   "answer": 2,
+   "why": "The CFL condition requires the Courant number to be less than or equal to 1 to ensure the numerical domain of dependence covers the physical one."
+  },
+  {
+   "q": "Which initial conditions are required for a second-order hyperbolic PDE like the wave equation?",
+   "options": [
+    "The function and its second time derivative",
+    "Only the function",
+    "The function and its first time derivative",
+    "Only the first time derivative"
+   ],
+   "answer": 2,
+   "why": "Second-order hyperbolic equations require initial values for the function itself and its first time derivative to determine the solution uniquely."
+  },
+  {
+   "q": "What does the Lax Equivalence Theorem state for linear initial value problems?",
+   "options": [
+    "Consistency and stability are equivalent to convergence",
+    "Convergence implies instability",
+    "Stability implies consistency",
+    "Consistency implies stability"
+   ],
+   "answer": 0,
+   "why": "The theorem states that for consistent linear problems, stability is necessary and sufficient for convergence."
+  },
+  {
+   "q": "In the Gauss-Seidel method, how are updated values used?",
+   "options": [
+    "They are used immediately in the current iteration",
+    "They are stored for the next iteration",
+    "They are discarded",
+    "They are averaged with old values"
+   ],
+   "answer": 0,
+   "why": "Gauss-Seidel uses the most recently computed values immediately, which often accelerates convergence compared to Jacobi."
+  },
+  {
+   "q": "What is the order of accuracy of the central difference approximation for the first derivative?",
+   "options": [
+    "Third order",
+    "Zero order",
+    "First order",
+    "Second order"
+   ],
+   "answer": 3,
+   "why": "The central difference formula for the first derivative has a truncation error proportional to h squared, making it second-order accurate."
+  },
+  {
+   "q": "Which method is commonly used to accelerate the convergence of iterative solvers for elliptic equations?",
+   "options": [
+    "Successive Over-Relaxation",
+    "Runge-Kutta",
+    "Explicit Euler",
+    "Lax-Wendroff"
+   ],
+   "answer": 0,
+   "why": "Successive Over-Relaxation (SOR) introduces a relaxation parameter to speed up the convergence of iterative methods like Gauss-Seidel."
+  },
+  {
+   "q": "If the amplification factor G in von Neumann analysis has magnitude greater than 1, what happens?",
+   "options": [
+    "The solution converges",
+    "The solution oscillates but stays bounded",
+    "The solution remains stable",
+    "The solution becomes unstable"
+   ],
+   "answer": 3,
+   "why": "An amplification factor with magnitude greater than 1 causes errors to grow exponentially, leading to numerical instability."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the explicit method for the heat equation is conditionally stable.",
+   "modelAnswer": "The explicit method calculates the next time step directly from the current one. Von Neumann analysis shows that errors grow if the time step is too large relative to the spatial step. Specifically, the stability condition r = k*dt/dx^2 <= 0.5 must be met. If violated, numerical errors amplify, causing the solution to diverge.",
+   "why": "The answer should mention the direct calculation nature, reference von Neumann analysis or error growth, and state the specific stability condition involving the diffusion number."
+  },
+  {
+   "q": "Describe the difference between Dirichlet and Neumann boundary conditions.",
+   "modelAnswer": "Dirichlet boundary conditions specify the value of the function itself at the boundary. Neumann boundary conditions specify the value of the derivative of the function at the boundary. For numerical schemes, Dirichlet conditions are applied directly to grid points, while Neumann conditions require difference approximations for the derivative.",
+   "why": "The answer must clearly distinguish between specifying the function value (Dirichlet) and the derivative value (Neumann) and briefly note the numerical implication."
+  },
+  {
+   "q": "Why is the CFL condition necessary for hyperbolic PDEs?",
+   "modelAnswer": "The CFL condition ensures that the numerical domain of dependence includes the physical domain of dependence. For hyperbolic equations, information travels at a finite speed. If the time step is too large, the numerical scheme cannot capture the information propagation, leading to instability and incorrect solutions.",
+   "why": "The answer should link the CFL condition to the concept of domain of dependence and explain that violating it prevents the scheme from capturing physical information flow."
+  }
+ ],
+ "examTips": [
+  "Always check the classification of the PDE first (elliptic, parabolic, or hyperbolic) as this dictates the required initial and boundary conditions and the appropriate numerical method.",
+  "Memorize the stability conditions for standard schemes: r <= 0.5 for explicit heat equation and C <= 1 for the wave equation. Deriving these via von Neumann analysis is a common exam task.",
+  "When asked to analyze convergence, remember the Lax Equivalence Theorem: for linear consistent problems, stability is equivalent to convergence. Do not confuse consistency with stability.",
+  "Be careful with boundary condition discretization. Neumann conditions often require one-sided differences which may reduce the global order of accuracy unless handled with care.",
+  "In worked examples, clearly define your grid points and time steps. Show the substitution into the finite difference formula step-by-step to avoid algebraic errors."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

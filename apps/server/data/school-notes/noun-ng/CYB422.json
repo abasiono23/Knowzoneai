@@ -1,0 +1,317 @@
+{
+ "code": "CYB422",
+ "school": "noun-ng",
+ "title": "Mobile Network Security",
+ "summary": "CYB422 examines the security of mobile networks and the devices that connect to them, from the radio access technologies (GSM, UMTS, LTE, 5G) through to the phones in users' hands and the policies that govern their use in organisations. It matters because African mobile penetration is high and mobile money, BYOD and cloud access have made the handset the main point of attack for both individuals and enterprises.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Mobile Network Architecture and the Attack Surface",
+   "explanation": "A mobile network is organised into three parts. The **User Equipment (UE)** is the phone or tablet with its SIM/USIM. The **Radio Access Network (RAN)** is the base stations (BTS in GSM, NodeB in UMTS, eNodeB in LTE, gNodeB in 5G) that talk to the phone over the air interface. The **Core Network** carries signalling and user traffic: in GSM/UMTS it includes the MSC, SGSN and GGSN; in LTE the MME handles signalling and the Serving/Packet Gateways carry data; the HLR/HSS is the database of subscribers and their keys.\n\nEach interface is a place where an attacker can stand. The **air interface** (Um, Uu, LTE-Uu) can be eavesdropped or jammed. The **backhaul** between base station and core can be tapped if it is microwave or poorly protected fibre. The **core** can be reached through roaming interconnects and, increasingly, through IP-based interfaces exposed to the Internet. The **UE itself** is a full computer with apps, Bluetooth, Wi-Fi and a browser, so it is attacked like any other endpoint.\n\nSecurity in mobile networks is layered: the SIM authenticates the subscriber to the network, the air interface is encrypted, and the core protects signalling. Because the phone is also a general-purpose device, network security alone is not enough; device security and organisational policy complete the picture.\n\nA concrete African example: mobile money services such as M-Pesa and similar platforms depend on the SIM as the root of trust. An attacker who clones or social-engineers a SIM can intercept the one-time password sent by SMS and drain a wallet, which is why operators invest in SIM-swap controls and why users are told never to read out SMS codes.",
+   "workedExample": "A bank runs mobile banking over USSD and SMS one-time passwords. A fraudster persuades a customer's network operator to issue a replacement SIM by claiming the phone was lost. The replacement SIM is inserted in the fraudster's handset, so all SMS OTPs now arrive there.\n\nStep 1: Identify the compromised layer. The radio and core are working normally; the failure is at subscriber identity, because the SIM is the root of trust.\n\nStep 2: Identify the control that failed. The operator's SIM-swap process relied on knowledge-based verification (date of birth, last recharge) rather than in-person or biometric proof.\n\nStep 3: Identify the compensating controls the bank could add. Bind the device to the account, require a PIN in addition to the SMS code, and flag a SIM-swap event as a risk signal.\n\nAnswer: the attack exploited identity-layer weakness, not encryption, so the fix is stronger subscriber verification plus a second factor that does not travel by SMS.",
+   "keyTerms": [
+    {
+     "term": "User Equipment (UE)",
+     "definition": "The mobile handset or tablet, including its SIM/USIM, that connects to the network and is itself an attack target."
+    },
+    {
+     "term": "Radio Access Network (RAN)",
+     "definition": "The base stations and radio links that connect user devices to the mobile core network."
+    },
+    {
+     "term": "HLR/HSS",
+     "definition": "The home subscriber database that stores identities, subscription data and authentication keys used to verify users."
+    },
+    {
+     "term": "Air interface",
+     "definition": "The radio link between the handset and the base station, which can be eavesdropped, jammed or spoofed."
+    },
+    {
+     "term": "SIM swap",
+     "definition": "Fraud in which an attacker obtains a replacement SIM for a victim's number so that calls and SMS codes go to the attacker."
+    }
+   ]
+  },
+  {
+   "title": "Cellular Security Standards: from GSM to 5G",
+   "explanation": "Each generation of mobile technology introduced its own security design, and each had weaknesses that the next generation tried to fix.\n\n**GSM** authenticates the subscriber with a challenge-response using the **A3** algorithm and the secret key Ki stored on the SIM and in the HLR. The session is encrypted with **A5/1** or A5/2 over the air. The weaknesses are well known: A5/2 was deliberately weak, A5/1 has been broken by cryptanalysis, and authentication is one-way, so the network proves itself to the phone only weakly. A fake base station (IMSI catcher) can therefore lure a handset and capture its identity.\n\n**UMTS (3G)** added mutual authentication with the **AKA** protocol, using a sequence number to prevent replay, and stronger algorithms (Kasumi/f8). **LTE (4G)** kept AKA but moved to a flat all-IP architecture, added integrity protection of signalling and stronger ciphers (SNOW 3G, AES). **5G** adds subscriber identity concealment (SUCI instead of sending the permanent IMSI in clear), stronger home-network control of authentication, and network slicing security.\n\nA key lesson is **backward compatibility**: a 5G phone may still fall back to 2G in a rural area, so an attacker can force a downgrade and then exploit GSM weaknesses. This is why operators are retiring 2G and why security must be assessed across all generations a device supports.\n\nIn Nigeria and across Africa, 2G remains important for coverage and for USSD-based services, so downgrade attacks are a live concern rather than a historical one.",
+   "workedExample": "An auditor is asked whether a network that supports 2G, 3G and 4G can be considered secure because it has deployed 4G AKA.\n\nStep 1: List the generations the device may use. A multi-mode handset can be pushed to the oldest supported generation by jamming the higher bands.\n\nStep 2: Assess the weakest generation. GSM offers one-way authentication and broken A5/1, so an IMSI catcher can capture identities and, with effort, decrypt traffic.\n\nStep 3: Decide the control. The operator should monitor for abnormal 2G fallback, disable 2G where possible, and require apps to use end-to-end encryption so that air-interface encryption is not the only protection.\n\nAnswer: the network is only as secure as its weakest supported generation, so the correct verdict is 'not secure by 4G alone' and the fix is to remove or monitor the 2G fallback path.",
+   "keyTerms": [
+    {
+     "term": "AKA (Authentication and Key Agreement)",
+     "definition": "The mutual authentication protocol used from 3G onwards, in which network and device prove their identities and derive session keys."
+    },
+    {
+     "term": "A5/1",
+     "definition": "The GSM air-interface encryption algorithm, now considered cryptographically weak."
+    },
+    {
+     "term": "IMSI catcher",
+     "definition": "A fake base station that tricks handsets into revealing their subscriber identity and can force downgrade to weaker security."
+    },
+    {
+     "term": "Downgrade attack",
+     "definition": "Forcing a device to use an older, weaker security mode than it is capable of."
+    },
+    {
+     "term": "SUCI",
+     "definition": "In 5G, the concealed subscriber identifier that replaces sending the permanent IMSI in clear text."
+    }
+   ]
+  },
+  {
+   "title": "Mobile Device Threats: Malware, Apps and the Mobile Web",
+   "explanation": "The handset is a general-purpose computer, so it faces the same families of threat as a PC, adapted to mobile. **Mobile malware** includes Trojans hidden in repackaged apps, premium-rate SMS fraud, banking overlays that draw a fake login screen over a real app, and ransomware that locks files. **Spyware** can read SMS messages, which is serious where SMS carries one-time passwords.\n\n**App permissions** are the main control surface. Android and iOS both require apps to declare access to contacts, location, camera, microphone and SMS. Over-permissioned apps are a common risk: a torch app that asks for SMS and contacts should be treated as suspicious. Sideloading apps from outside official stores greatly increases risk, and in many African markets third-party APK sites are popular because of data costs and device storage limits.\n\n**Phishing** moved to mobile: smishing (SMS phishing) and malicious links in WhatsApp or social media messages. Because mobile screens hide the full URL and users are often multitasking, detection is harder than on a desktop.\n\n**Physical threats** matter too: theft, shoulder surfing, and lost devices with no screen lock. **Jailbreaking** and **rooting** remove the platform's security guarantees and should be detected by enterprise tools.\n\nThe defensive pattern is: install only from official stores, review permissions, keep the OS updated, use a screen lock and device encryption, and never click unsolicited links. These are the same personal-security habits recommended for any computing device, applied to the phone.",
+   "workedExample": "A staff member receives a WhatsApp message: 'Your bank account is blocked, click here to reactivate.' The link opens a page that looks like the bank and asks for card number, PIN and the SMS code.\n\nStep 1: Identify the channel and technique. This is smishing delivered over a messaging app, using a lookalike page to harvest credentials.\n\nStep 2: Identify what the attacker wants. Card data plus the SMS one-time password, which together defeat the bank's two-factor authentication.\n\nStep 3: Identify the failure point. The user, not the network, is the target; the bank's OTP is only as strong as the user's willingness to share it.\n\nStep 4: State the control. Navigate to the bank by typing the address yourself, never share OTPs, and report the message; the organisation should run awareness campaigns and consider app-based authentication that resists phishing.\n\nAnswer: a social-engineering attack on the user, defeated by not clicking links and never disclosing one-time codes.",
+   "keyTerms": [
+    {
+     "term": "Smishing",
+     "definition": "Phishing conducted through SMS or messaging apps, usually with a malicious link or a request for credentials."
+    },
+    {
+     "term": "Over-permissioned app",
+     "definition": "An app that requests access to data or sensors far beyond what its stated function requires."
+    },
+    {
+     "term": "Sideloading",
+     "definition": "Installing apps from sources other than the official app store, bypassing store review."
+    },
+    {
+     "term": "Rooting/jailbreaking",
+     "definition": "Removing manufacturer restrictions on a phone, which weakens platform security guarantees."
+    },
+    {
+     "term": "Mobile banking Trojan",
+     "definition": "Malware that overlays fake screens on banking apps to steal login details and codes."
+    }
+   ]
+  },
+  {
+   "title": "Securing Mobile Access to Enterprise Systems: BYOD, VPNs and MDM",
+   "explanation": "Organisations must decide how phones connect to company systems. The first question is ownership. In a **BYOD (Bring Your Own Device)** model, employees use personal phones for work. This raises satisfaction and productivity and is often unavoidable, since staff already carry smartphones, but the organisation loses direct control of the device. In a **corporate-owned** model the organisation supplies and controls the device but bears cost and administrative burden. A middle path is **COPE** (corporate-owned, personally enabled).\n\nWhatever the model, a **mobile device management (MDM)** or unified endpoint management platform enforces controls: screen-lock and encryption requirements, remote wipe of corporate data, app allow-lists, and detection of rooted devices. **Containerisation** separates work apps and data from personal data so that a remote wipe removes only the work container.\n\nRemote access should go through a **VPN** or a zero-trust access gateway so that traffic is encrypted and the user and device are authenticated before reaching internal systems. Authentication should use **multi-factor authentication**, ideally an app-based push or hardware token rather than SMS, which is vulnerable to SIM swap.\n\nA written **mobile security policy** is the foundation. It should state which devices are allowed, what must be installed, what employees may not do (for example, sideload apps on a work profile), how lost devices are reported, and the consequences of violation. The policy must also reflect applicable regulation, such as data-protection law; Nigeria's Nigeria Data Protection Act and its predecessor regulation impose duties on how personal data on devices is handled.",
+   "workedExample": "A Nigerian university wants lecturers to read student records on their personal phones. Design the minimum control set.\n\nStep 1: Choose the ownership model. BYOD is chosen because lecturers already own smartphones and the institution cannot afford a handset for each.\n\nStep 2: Separate data. A container or work profile holds the student-records app; personal apps cannot read its data, and a wipe removes only the container.\n\nStep 3: Enforce device hygiene. The policy requires a screen lock, OS updates, encryption and no rooting; non-compliant devices are blocked from the app.\n\nStep 4: Protect access. Login uses the staff account plus an authenticator app, and traffic goes through the institution's VPN.\n\nStep 5: Address regulation. Because student records are personal data, access is logged and the policy states retention and breach-reporting duties.\n\nAnswer: BYOD plus containerisation, device compliance checks, MFA with VPN, and a written policy aligned to data-protection law.",
+   "keyTerms": [
+    {
+     "term": "BYOD",
+     "definition": "A policy that lets employees use their personally owned devices for work tasks."
+    },
+    {
+     "term": "MDM",
+     "definition": "Mobile device management software that enforces configuration, compliance and remote-wipe controls on phones."
+    },
+    {
+     "term": "Containerisation",
+     "definition": "Separating work apps and data from personal data on a device so each can be managed and wiped independently."
+    },
+    {
+     "term": "VPN",
+     "definition": "A virtual private network that encrypts traffic between a device and the organisation's network."
+    },
+    {
+     "term": "Multi-factor authentication",
+     "definition": "Logging in with two or more independent factors, such as a password plus a code or push approval."
+    }
+   ]
+  },
+  {
+   "title": "Security Policies and Mobile Governance",
+   "explanation": "Technical controls alone do not secure an organisation; **security policies** are the administrative controls that set the rules. A good policy is a formal, brief, high-level statement of the organisation's beliefs, goals and acceptable procedures for a subject area. It requires compliance, and failure to comply leads to disciplinary action. A policy does not spell out technical detail; it states the desired result and leaves procedures to standards and guidelines.\n\nA security policy should rest on the guiding principles of **confidentiality, integrity and availability**. For mobile security, a **mobile device or BYOD policy** and an **acceptable use policy** are the core documents. They should cover: which devices and operating systems are supported, mandatory controls (screen lock, encryption, updates, approved app sources), what data may be stored on the device, reporting of loss or theft, and the organisation's right to wipe corporate data.\n\nThe policy must also reflect external obligations. A university must be aware of rules restricting who may access student records, and health organisations face confidentiality obligations over patient data. In Nigeria, the Nigeria Data Protection Act and the Nigeria Data Protection Commission regulate the handling of personal data, so a mobile policy must say how personal data on phones is protected and how breaches are reported.\n\nPolicies fail when they are written once and never reviewed, when staff are not trained on them, and when there is no enforcement. A policy that is not monitored is only a wish. Review cycles, awareness training and clear sanctions turn it into a control.",
+   "workedExample": "A company with 200 staff issues a one-page BYOD policy. Staff must use a PIN, install the MDM agent, and report a lost phone within 24 hours. Six months later a laptop bag with a phone is stolen and reported after a week; the phone held client records and was not enrolled in MDM.\n\nStep 1: Identify the policy gaps. The policy lacked an enrolment deadline and a check that enrolment actually happened; reporting was too slow for the data involved.\n\nStep 2: Identify the control failure. Without MDM enrolment there was no remote wipe, so confidentiality was lost.\n\nStep 3: Recommend revisions. Require enrolment before email access is granted, shorten the reporting window, add automatic compliance checks, and add a sanction for non-reporting.\n\nStep 4: Add the regulatory dimension. Because client records are personal data, the incident triggers a breach-assessment and notification duty under data-protection law.\n\nAnswer: the policy existed but was not enforced or verified, so the fix is technical enforcement of enrolment plus tighter reporting rules.",
+   "keyTerms": [
+    {
+     "term": "Security policy",
+     "definition": "A formal, high-level statement of an organisation's security goals and required behaviour for a subject area, compliance with which is mandatory."
+    },
+    {
+     "term": "Acceptable use policy",
+     "definition": "A policy stating what employees may and may not do with organisational IT resources."
+    },
+    {
+     "term": "Confidentiality, integrity, availability (CIA)",
+     "definition": "The three guiding principles a security policy should be built on."
+    },
+    {
+     "term": "Administrative control",
+     "definition": "A management-level safeguard such as a policy, procedure or training programme, as opposed to a technical control."
+    },
+    {
+     "term": "Nigeria Data Protection Act",
+     "definition": "Nigerian legislation governing the processing and protection of personal data, enforced by the Nigeria Data Protection Commission."
+    }
+   ]
+  },
+  {
+   "title": "Cloud, Extranets and Secure Mobile Working",
+   "explanation": "Mobile workers rarely connect to a single office server; they reach **cloud services** and **extranets**. Cloud computing moves applications and data to a provider's infrastructure, and the advantages for mobility are real: staff can work wherever there is Internet access, collaboration is easier, and the organisation can shift some IT staffing needs to outside vendors with specialist skills.\n\nThe disadvantages matter for security. Because both applications and data are reached over the Internet, a **disruption in Internet service** can cut a business off from its operations. **Security** is a major concern: many organisations are reluctant to trust a provider with data that might become available to unauthorised individuals or criminals, especially where sensitive client information is stored. A **service provider system crash** can also leave the business without access to its data. These risks are acute where connectivity is intermittent or expensive.\n\nAn **extranet** extends part of an organisation's network to selected outside parties such as customers, suppliers and partners. It brings benefits: better customer relationships through timely information on availability, price and order history; a reduced margin of error in complex order processing; timely updates to price lists and inventory; reduced inventory through direct links to suppliers; and flexibility for remote and mobile staff to reach core information around the clock across time zones. The security implication is that the boundary is now porous: access must be authenticated, limited to the specific partner, and encrypted.\n\nThe practical rule for mobile access is to treat the network as untrusted. Use encrypted channels (VPN, HTTPS), require strong authentication, minimise what data is stored on the device, and keep backups so that loss of a provider or a link does not mean loss of the data.",
+   "workedExample": "A distributor gives suppliers extranet access to its inventory system so orders can be raised automatically. A supplier's staff account is shared among five people and protected by a weak password.\n\nStep 1: Identify the exposure. The extranet is reachable from the Internet, so a weak shared credential is a direct route into inventory and order data.\n\nStep 2: Identify the impact. An attacker could read price lists, alter orders and see customer account balances, harming integrity and confidentiality.\n\nStep 3: Apply extranet controls. Give each supplier user a named account with MFA, restrict access to that supplier's own records, encrypt the session, and log and alert on unusual order patterns.\n\nStep 4: Add resilience. Keep an offline backup of inventory data so a provider or link outage does not halt operations.\n\nAnswer: the extranet benefit is real but the boundary must be authenticated per user, least-privilege, encrypted and monitored.",
+   "keyTerms": [
+    {
+     "term": "Cloud computing",
+     "definition": "Provision of applications and data storage over the Internet from a provider's infrastructure rather than on local machines."
+    },
+    {
+     "term": "Extranet",
+     "definition": "An extension of an organisation's network that gives selected external parties such as customers or suppliers controlled access."
+    },
+    {
+     "term": "Intranet",
+     "definition": "An internal network accessible only to an organisation's own employees."
+    },
+    {
+     "term": "Least privilege",
+     "definition": "Giving each user only the access needed for their task, and no more."
+    },
+    {
+     "term": "Encrypted channel",
+     "definition": "A communication path such as HTTPS or a VPN in which traffic is protected against eavesdropping."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a mobile network, which component stores the subscriber's authentication key and subscription data?",
+   "options": [
+    "The HLR/HSS in the core network",
+    "The base station (BTS/eNodeB)",
+    "The GGSN",
+    "The handset's screen lock"
+   ],
+   "answer": 0,
+   "why": "The home subscriber database holds identities and keys used to authenticate users; base stations and gateways carry traffic but do not hold the subscription key."
+  },
+  {
+   "q": "Why is a 2G fallback path a security concern on a modern network?",
+   "options": [
+    "2G uses more battery than 4G",
+    "2G has no SIM authentication at all",
+    "2G cannot carry SMS",
+    "2G offers only weak one-way authentication and broken air-interface ciphers"
+   ],
+   "answer": 3,
+   "why": "GSM's one-way authentication and weak A5 algorithms let an attacker capture identities and potentially decrypt traffic after forcing a downgrade."
+  },
+  {
+   "q": "A phone app that is a simple flashlight requests access to SMS and contacts. What is the best interpretation?",
+   "options": [
+    "A sign of an over-permissioned or malicious app that should not be installed",
+    "Normal, because all apps need contacts",
+    "A requirement of the Android operating system",
+    "Proof the app is from the official store"
+   ],
+   "answer": 0,
+   "why": "Permissions should match function; a torch has no reason to read messages or contacts, which is a classic malware pattern."
+  },
+  {
+   "q": "Which control best protects corporate data when an employee's personal phone is lost under a BYOD policy?",
+   "options": [
+    "Asking the employee to change their personal password",
+    "Buying the employee a new phone",
+    "Remote wipe of the work container through MDM",
+    "Disabling the company's Wi-Fi"
+   ],
+   "answer": 2,
+   "why": "Containerisation plus MDM allows the organisation to erase only corporate data on a personal device, which is the point of BYOD management."
+  },
+  {
+   "q": "According to the principles of security policy, a policy should be:",
+   "options": [
+    "A detailed technical configuration file",
+    "A suggestion that staff may follow if convenient",
+    "A list of every app installed on staff phones",
+    "A formal, brief, high-level statement of goals and required behaviour"
+   ],
+   "answer": 3,
+   "why": "A policy states desired results and requires compliance; technical detail belongs in standards and procedures, and policies are mandatory, not optional."
+  },
+  {
+   "q": "A bank sends one-time passwords by SMS. Which attack most directly defeats this factor?",
+   "options": [
+    "Installing antivirus on the phone",
+    "Using a VPN",
+    "A SIM swap that redirects the victim's SMS to the attacker",
+    "Jamming the base station"
+   ],
+   "answer": 2,
+   "why": "If the attacker controls the SIM, the OTP arrives at the attacker's handset, so the second factor no longer proves the legitimate user."
+  },
+  {
+   "q": "Which is a genuine disadvantage of relying on cloud services for mobile staff?",
+   "options": [
+    "Staff can work from anywhere",
+    "Collaboration becomes easier",
+    "An Internet disruption or provider outage cuts users off from applications and data",
+    "IT staffing needs can be shifted to vendors"
+   ],
+   "answer": 2,
+   "why": "The first, second and fourth items are advantages; dependence on connectivity and provider availability is the recognised downside."
+  },
+  {
+   "q": "What distinguishes an extranet from an intranet?",
+   "options": [
+    "An extranet is only for internal employees",
+    "An extranet uses no encryption",
+    "An intranet is open to the public",
+    "An extranet gives selected external parties such as customers and suppliers controlled access"
+   ],
+   "answer": 3,
+   "why": "An intranet is internal-only, while an extranet extends controlled access to named outside partners, which is why authentication and least privilege matter."
+  },
+  {
+   "q": "Which practice best protects a mobile user on a public Wi-Fi hotspot?",
+   "options": [
+    "Disabling the screen lock to speed up use",
+    "Avoiding sensitive transactions and using encrypted connections such as a VPN",
+    "Connecting any nearby open network automatically",
+    "Accessing bank accounts immediately to save data"
+   ],
+   "answer": 1,
+   "why": "Public networks can be monitored by others sharing them, so sensitive activity should be avoided or tunnelled through encryption."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why mutual authentication in 3G and later generations is an improvement over GSM authentication.",
+   "modelAnswer": "In GSM the network challenges the SIM, but the subscriber does not strongly authenticate the network, so a fake base station can collect identities. AKA in 3G and later has both sides prove knowledge of the key and uses a sequence number to block replay, so a rogue base station cannot easily impersonate the real network. This raises the cost of IMSI-catching and downgrade attacks.",
+   "why": "A good answer names one-way versus mutual authentication, mentions the fake base station threat, and notes replay protection."
+  },
+  {
+   "q": "State three elements a BYOD policy should contain and justify each.",
+   "modelAnswer": "It should require a screen lock and device encryption so that a lost phone does not expose data. It should require enrolment in mobile device management so corporate data can be wiped remotely without touching personal files. It should set rules on approved app sources and require prompt reporting of loss or theft, with sanctions for non-compliance, so the controls are actually enforced.",
+   "why": "The marker looks for concrete, enforceable controls linked to a risk, not vague statements about being careful."
+  },
+  {
+   "q": "A company wants suppliers to check stock levels through an extranet. Outline the security measures you would require.",
+   "modelAnswer": "Each supplier user should have a named account with multi-factor authentication, and access should be limited to that supplier's own records under least privilege. The session must be encrypted, and activity should be logged and monitored for unusual order patterns. Data should be backed up so that a provider or connectivity outage does not halt operations.",
+   "why": "Look for authentication, authorisation scoping, encryption, monitoring and resilience, each tied to the extranet's open boundary."
+  }
+ ],
+ "examTips": [
+  "Learn the generation-by-generation story (GSM A3/A5, 3G AKA, 4G all-IP with integrity, 5G SUCI) as a chain of weaknesses and fixes; questions often ask what each generation added.",
+  "When a question describes an attack, first name the layer (device, air interface, core, identity/SIM, user) before naming controls; marks are usually for correct diagnosis, not for listing tools.",
+  "Distinguish policy from procedure and from technical control. If asked for a policy, give high-level mandatory statements; if asked for a procedure, give steps.",
+  "For BYOD and extranet questions, always pair each benefit with its matching risk and control, and mention containerisation, MFA and least privilege by name.",
+  "Revise the difference between intranet, extranet and cloud, and be ready to state both advantages and disadvantages with a short African or Nigerian example such as mobile money or USSD services."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business and Beyond (2014): Unit 1: What Is an Information System?",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)/Unit_1%3A_What_Is_an_Information_System",
+   "kind": "chapter",
+   "by": "LibreTexts (Bourgeois)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business and Beyond (2014) (LibreTexts (Bourgeois))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

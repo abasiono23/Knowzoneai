@@ -1,0 +1,335 @@
+{
+ "code": "STA4807",
+ "school": "unisa-za",
+ "title": "Time Series",
+ "summary": "STA4807: Time Series is an honours-level course on the theory and practice of modelling data observed sequentially over time: trend and seasonal decomposition, stationarity, autocorrelation, ARMA/ARIMA models, forecasting, and diagnostic checking. It matters because African economies, businesses and public agencies depend on reliable forecasts of prices, demand, rainfall, inflation and exchange rates, and because time-ordered data violate the independence assumptions of ordinary regression.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Time series data and exploratory displays",
+   "explanation": "A **time series** is a sequence of observations of a variable recorded at successive, usually equally spaced, points in time: monthly inflation in Ghana, daily rainfall in Kano, annual maize output in Zambia. What distinguishes it from cross-sectional data is the **chronological ordering**: each value is paired with a date, so neighbouring observations are generally dependent. Ignoring that dependence throws away information and invalidates standard inference.\n\nExploratory work comes first. A **time series graph** plots time on the horizontal axis and the measured variable on the vertical axis, joining consecutive points by straight lines. It reveals **trend** (long-run drift), **seasonality** (regular patterns repeating within a year), **cycles** (longer, irregular swings) and **irregular** or residual movement. The **histogram**, by contrast, ignores time: it groups values into contiguous class intervals and plots frequency or **relative frequency**, RF = f/n, where f is the count in a class and n the total number of observations. It shows shape, centre and spread but destroys the ordering, so it complements rather than replaces the time plot.\n\nTo build a histogram, choose a starting point slightly below the smallest value, carried to one more decimal place than the data, then a class width, often taken as the range divided by a chosen number of classes (five to fifteen is typical) and rounded up so no value falls on a boundary. For discrete counts, subtract 0.5 from the minimum and add 0.5 to the maximum. **Frequency polygons** plot class midpoints against frequency and join the points; overlaying two polygons compares distributions directly.\n\nIn practice, always plot the series before modelling. A plot of Nigerian consumer price inflation, for example, immediately shows a persistent upward trend and strong monthly seasonal movement, telling you that a model with both trend and seasonal terms is needed.",
+   "workedExample": "Monthly sales (in thousands of units) of a Lagos beverage firm are recorded for 60 months; the smallest value is 12.4 and the largest is 47.9. Construct a histogram with 7 classes.\n\nStep 1: Choose a starting point below 12.4, with one extra decimal place: 12.35.\nStep 2: Class width = (47.95 - 12.35)/7 = 35.6/7 = 5.09, rounded up to 6.\nStep 3: Boundaries: 12.35, 18.35, 24.35, 30.35, 36.35, 42.35, 48.35, 54.35.\nStep 4: Count observations in each class and divide by n = 60 to get relative frequencies.\n\nAnswer: seven contiguous bars of width 6 on the sales axis, with relative frequency on the vertical axis; the plot shows a right-skewed distribution with most months between 18 and 36 thousand units.",
+   "keyTerms": [
+    {
+     "term": "Time series",
+     "definition": "A set of observations on a variable recorded in chronological order at successive time points."
+    },
+    {
+     "term": "Relative frequency",
+     "definition": "The frequency of a class divided by the total number of observations, RF = f/n."
+    },
+    {
+     "term": "Seasonality",
+     "definition": "A pattern that repeats with a fixed period within the year, such as monthly or quarterly effects."
+    },
+    {
+     "term": "Trend",
+     "definition": "The long-run tendency of a series to rise, fall or stay level over time."
+    },
+    {
+     "term": "Frequency polygon",
+     "definition": "A line graph joining points plotted at class midpoints with heights equal to class frequencies."
+    }
+   ]
+  },
+  {
+   "title": "Classical decomposition and smoothing",
+   "explanation": "**Decomposition** splits a series into components that can be studied and forecast separately. The **additive model** writes Y_t = T_t + S_t + C_t + E_t, where T is trend, S seasonal, C cyclical and E irregular; it suits series whose seasonal swing is roughly constant in size. The **multiplicative model** writes Y_t = T_t x S_t x C_t x E_t and suits series whose seasonal amplitude grows with the level, as with many price and sales series. Cyclical and irregular parts are often merged into a single residual.\n\n**Moving averages** estimate the trend by averaging a window of consecutive observations, which cancels a seasonal pattern if the window length equals the seasonal period. For a quarterly series, a 4-term moving average is centred by averaging two successive 4-term averages, giving weights of 1/8, 1/4, 1/4, 1/4, 1/8. Subtracting (additive) or dividing (multiplicative) the trend from the original gives **seasonal-irregular** values, which are averaged by month or quarter to give **seasonal indices**. Additive indices should sum to about zero over the year; multiplicative indices should average about 1 (or 100 if expressed as percentages).\n\n**Exponential smoothing** forecasts by weighting recent observations more heavily. Simple exponential smoothing uses F_(t+1) = aY_t + (1-a)F_t with smoothing constant a between 0 and 1; small a gives a smooth, slow-reacting forecast, large a reacts quickly. **Holt's linear method** adds a trend equation, and **Holt-Winters** adds a seasonal equation, making it a practical workhorse for short-term operational forecasting.\n\nA useful African application is forecasting monthly electricity demand for a national grid: demand has a rising trend from population and industrial growth plus a seasonal component from heating, cooling and the rainy season, so Holt-Winters with an additive or multiplicative seasonal term is a natural first model.",
+   "workedExample": "Quarterly output of a Nigerian factory (thousand tonnes): 20, 24, 30, 26, 22, 26, 32, 28. Estimate the trend with a centred 4-term moving average.\n\nStep 1: First 4-term average: (20+24+30+26)/4 = 25.0, centred at period 2.5.\nStep 2: Second: (24+30+26+22)/4 = 25.5, centred at 3.5.\nStep 3: Third: (30+26+22+26)/4 = 26.0, centred at 4.5.\nStep 4: Fourth: (26+22+26+32)/4 = 26.5, centred at 5.5.\nStep 5: Fifth: (22+26+32+28)/4 = 27.0, centred at 6.5.\nStep 6: Centre the averages: (25.0+25.5)/2 = 25.25 at period 3; (25.5+26.0)/2 = 25.75 at period 4; (26.0+26.5)/2 = 26.25 at period 5; (26.5+27.0)/2 = 26.75 at period 6.\n\nAnswer: trend estimates 25.25, 25.75, 26.25, 26.75 for periods 3 to 6, a steady rise of about 0.5 per quarter.",
+   "keyTerms": [
+    {
+     "term": "Additive decomposition",
+     "definition": "A model in which the series is the sum of trend, seasonal, cyclical and irregular components."
+    },
+    {
+     "term": "Multiplicative decomposition",
+     "definition": "A model in which the components multiply the trend, appropriate when seasonal variation grows with the level."
+    },
+    {
+     "term": "Centred moving average",
+     "definition": "A moving average positioned exactly at a time point by averaging successive moving averages, used with even window lengths."
+    },
+    {
+     "term": "Seasonal index",
+     "definition": "A measure of the average seasonal effect for a given month or quarter, obtained by averaging seasonal-irregular values."
+    },
+    {
+     "term": "Exponential smoothing",
+     "definition": "A forecasting method that forms the next forecast as a weighted average of the latest observation and the previous forecast."
+    }
+   ]
+  },
+  {
+   "title": "Stationarity, autocorrelation and the correlogram",
+   "explanation": "A series is **strictly stationary** if its joint distribution is unchanged by shifts in time; it is **weakly (covariance) stationary** if its mean is constant, its variance is finite and constant, and its autocovariance depends only on the lag between observations, not on time itself. Stationarity matters because almost all standard time series theory and estimation assumes it: with a trending or seasonal series, sample autocorrelations are dominated by the trend and misleading.\n\nThe **autocovariance** at lag k is the covariance between Y_t and Y_(k+t); the **autocorrelation function** (ACF) is rho_k = gamma_k / gamma_0, so rho_0 = 1 and values lie between -1 and 1. The sample ACF, plotted against lag as the **correlogram**, is the basic diagnostic tool. For a stationary series, rho_k typically decays towards zero; for a trending series it decays very slowly; for a seasonal series it shows regular peaks at the seasonal lag.\n\n**White noise** is a sequence of uncorrelated random variables with constant mean and variance; its theoretical ACF is zero at every non-zero lag. A rough check is that sample autocorrelations of white noise lie mostly within plus or minus 2/sqrt(n), where n is the sample size. The **partial autocorrelation function** (PACF) measures correlation at lag k after removing the effect of intermediate lags and helps identify the model order.\n\n**Transformations** can induce stationarity. Differencing once, Z_t = Y_t - Y_(t-1), removes a linear trend; differencing at lag 12 removes an annual seasonal pattern; a log transform stabilises variance that grows with the level. Formal tests include the **augmented Dickey-Fuller** test, whose null hypothesis is a unit root (non-stationarity), and the Ljung-Box portmanteau test for residual autocorrelation.",
+   "workedExample": "A series of 100 monthly observations has sample autocorrelations rho_1 = 0.92, rho_2 = 0.85, rho_3 = 0.79, decaying very slowly, and a plot shows a clear upward drift. A first difference is taken and the new series has rho_1 = 0.35, rho_2 = -0.05, rho_3 = 0.08.\n\nStep 1: The slow, near-linear decay of the original ACF, together with the visible trend, signals non-stationarity.\nStep 2: The approximate white-noise band is 2/sqrt(100) = 0.20.\nStep 3: After differencing, only rho_1 = 0.35 exceeds 0.20, and the rest are small.\n\nAnswer: the original series is non-stationary in level and needed one regular difference; the differenced series is approximately stationary with mild first-order autocorrelation, suggesting an ARIMA(1,1,0) or similar model.",
+   "keyTerms": [
+    {
+     "term": "Weak stationarity",
+     "definition": "A property whereby the mean and variance are constant over time and autocovariance depends only on lag."
+    },
+    {
+     "term": "Autocorrelation function",
+     "definition": "The correlation between observations of a series separated by a given number of time steps, viewed as a function of lag."
+    },
+    {
+     "term": "Correlogram",
+     "definition": "A plot of sample autocorrelations against lag, used to identify dependence structure and stationarity."
+    },
+    {
+     "term": "White noise",
+     "definition": "A sequence of uncorrelated random variables with constant mean and constant variance."
+    },
+    {
+     "term": "Differencing",
+     "definition": "Subtracting a previous observation (or a seasonal lag) from the current one to remove trend or seasonality."
+    }
+   ]
+  },
+  {
+   "title": "AR, MA and ARMA models",
+   "explanation": "The **autoregressive** model of order p, AR(p), expresses the current value as a constant plus a weighted sum of the previous p values plus a random shock: Y_t = c + phi_1 Y_(t-1) + ... + phi_p Y_(t-p) + e_t. It captures persistence: today's value depends on recent history. The **moving average** model of order q, MA(q), expresses the current value as a constant plus a weighted sum of the current and previous q shocks: Y_t = c + e_t + theta_1 e_(t-1) + ... + theta_q e_(t-q). It captures short-lived shock effects. Combining them gives **ARMA(p,q)**.\n\nIdentification uses the ACF and PACF together. An AR(p) process has an ACF that decays gradually (exponentially or in damped waves) and a PACF that cuts off after lag p. An MA(q) process has an ACF that cuts off after lag q and a PACF that decays. Mixed ARMA processes show gradual decay in both. These patterns are guides, not rules, so several candidate models are usually estimated and compared.\n\n**Stationarity of an AR model** requires the roots of its characteristic equation to lie outside the unit circle; for AR(1), this means |phi_1| < 1. An MA model is always stationary, but is **invertible** only if its roots lie outside the unit circle, which lets the shocks be recovered from the data.\n\nEstimation is usually by **conditional least squares** or **maximum likelihood**, and models are compared using **information criteria** such as AIC = -2logL + 2k and BIC = -2logL + k log n, where k counts estimated parameters; lower values are preferred, and BIC penalises complexity more heavily. Always check that estimated parameters are significant and that residuals behave like white noise.",
+   "workedExample": "A monthly series of 120 observations has an ACF that cuts off sharply after lag 2 (rho_1 = 0.55, rho_2 = 0.40, rho_3 = 0.02) and a PACF that decays gradually. Two models are fitted: MA(2) with log-likelihood -210.4 and 3 parameters, and ARMA(1,1) with log-likelihood -212.9 and 3 parameters.\n\nStep 1: The ACF cutting off after lag 2 with a decaying PACF points to an MA(2).\nStep 2: AIC for MA(2) = -2(-210.4) + 2(3) = 426.8.\nStep 3: AIC for ARMA(1,1) = -2(-212.9) + 2(3) = 431.8.\nStep 4: The lower AIC favours MA(2), consistent with the identification.\n\nAnswer: select the MA(2) model, then confirm with residual diagnostics that no significant autocorrelation remains.",
+   "keyTerms": [
+    {
+     "term": "AR(p) model",
+     "definition": "A model in which the current value depends linearly on its own previous p values plus a random shock."
+    },
+    {
+     "term": "MA(q) model",
+     "definition": "A model in which the current value depends on the current shock and the previous q shocks."
+    },
+    {
+     "term": "Invertibility",
+     "definition": "The condition that an MA model can be rewritten as an infinite AR model, allowing shocks to be recovered from observations."
+    },
+    {
+     "term": "Partial autocorrelation",
+     "definition": "The correlation at a given lag after removing the linear effect of all shorter lags."
+    },
+    {
+     "term": "AIC",
+     "definition": "An information criterion, -2logL + 2k, used to compare models while penalising the number of parameters."
+    }
+   ]
+  },
+  {
+   "title": "ARIMA, seasonal models and Box-Jenkins",
+   "explanation": "**ARIMA(p,d,q)** combines differencing with ARMA modelling: difference the series d times to achieve stationarity, then fit an ARMA(p,q) to the differenced series. The **Box-Jenkins** approach formalises this in four iterative stages: identification, estimation, diagnostic checking, and forecasting. Identification uses plots, the ACF and PACF, and unit-root tests to choose d and provisional p and q. Estimation fits candidate models by maximum likelihood or least squares. Diagnostics examine residuals: they should look like white noise, with no significant spikes in the residual ACF and a non-significant **Ljung-Box** statistic. If diagnostics fail, return to identification.\n\nSeasonal series need **seasonal ARIMA**, written SARIMA(p,d,q)(P,D,Q)_s, where s is the seasonal period (12 for monthly, 4 for quarterly) and the capital letters are the seasonal orders applied at lag s. A common choice for a strongly seasonal monthly series is (0,1,1)(0,1,1)_12, which differences both regularly and seasonally and includes one regular and one seasonal moving average term.\n\n**Forecasting** from an ARIMA model uses the estimated equation recursively. The forecast error variance grows with horizon, so **prediction intervals** widen as you forecast further ahead. Forecasts converge towards the long-run mean (or towards a linear trend if the model was differenced once).\n\nModel selection should be parsimonious: prefer the simplest model whose residuals pass diagnostics. Over-fitting risks unstable forecasts, while under-fitting leaves structure in the residuals. In African applications, SARIMA models are widely used for monthly inflation, tourist arrivals, rainfall and electricity load, where both trend and a strong annual cycle are present.",
+   "workedExample": "Monthly tourist arrivals in Cape Town show a clear annual cycle and a slowly rising level. The series is differenced regularly and seasonally, and the ACF of the differenced series has a significant negative spike at lag 1 and at lag 12, with all other spikes small. A SARIMA(0,1,1)(0,1,1)_12 is fitted; its residuals have a Ljung-Box p-value of 0.42 and no significant ACF spikes.\n\nStep 1: Regular and seasonal differencing were needed because of trend and annual seasonality, giving d = 1 and D = 1.\nStep 2: Single negative spikes at lags 1 and 12 suggest one regular and one seasonal MA term, so q = 1 and Q = 1.\nStep 3: The Ljung-Box p-value of 0.42 exceeds 0.05, so there is no evidence of remaining autocorrelation.\n\nAnswer: the SARIMA(0,1,1)(0,1,1)_12 model is adequate; use it to produce forecasts with widening prediction intervals for the next twelve months.",
+   "keyTerms": [
+    {
+     "term": "ARIMA(p,d,q)",
+     "definition": "An ARMA model applied to a series that has been differenced d times to achieve stationarity."
+    },
+    {
+     "term": "SARIMA",
+     "definition": "A seasonal ARIMA model that includes AR and MA terms at the seasonal lag as well as the regular lags."
+    },
+    {
+     "term": "Ljung-Box test",
+     "definition": "A portmanteau test of whether a group of residual autocorrelations is jointly zero."
+    },
+    {
+     "term": "Box-Jenkins approach",
+     "definition": "An iterative cycle of identification, estimation, diagnostic checking and forecasting for ARIMA models."
+    },
+    {
+     "term": "Prediction interval",
+     "definition": "A range that is expected to contain the future value with a stated probability, widening with forecast horizon."
+    }
+   ]
+  },
+  {
+   "title": "Forecast evaluation and diagnostic checking",
+   "explanation": "Forecasts must be judged on data not used in fitting. **In-sample** fit can look excellent while forecasting poorly, so hold out a **test set** or use **rolling origin** evaluation, refitting the model as each new observation becomes available. Common accuracy measures are based on the forecast error e_t = Y_t - F_t: **ME** (mean error, which reveals bias), **MAE** (mean absolute error), **RMSE** (root mean squared error, which penalises large errors), and **MAPE** (mean absolute percentage error, which is scale-free but unstable when actuals are near zero). **Theil's U** compares the forecast against a naive benchmark; a value below 1 means the model beats the naive forecast.\n\n**Diagnostic checking** asks whether the model has extracted all systematic information. Residuals should have zero mean, roughly constant variance, and no significant autocorrelation. Plot the residual correlogram and apply the Ljung-Box test at several lags; inspect residuals for outliers and for **heteroscedasticity**, where variance changes over time (common in financial and price series). **Normality** of residuals matters for the validity of prediction intervals, and can be checked with a histogram, normal probability plot or a formal test.\n\n**Structural breaks** are a frequent practical problem: a change in policy, a currency reform, a drought or a pandemic can shift the level or the seasonal pattern. A model fitted across a break will forecast badly. Plotting residuals over time and applying **CUSUM** tests help detect instability; remedies include adding intervention dummy variables or estimating on the post-break period only.\n\nA sound workflow is: plot, transform if needed, difference, identify, estimate, check residuals, compare with information criteria and out-of-sample accuracy, then forecast with intervals and state the assumptions clearly.",
+   "workedExample": "A model is fitted to 48 months of data and forecast for the next 6 months. Actual and forecast values (thousand units) are: actual 50, 54, 58, 62, 66, 70; forecast 52, 53, 57, 60, 65, 68.\n\nStep 1: Errors e = actual - forecast: -2, 1, 1, 2, 1, 2.\nStep 2: ME = (-2+1+1+2+1+2)/6 = 5/6 = 0.83, a slight under-forecast.\nStep 3: MAE = (2+1+1+2+1+2)/6 = 9/6 = 1.50.\nStep 4: Squared errors: 4, 1, 1, 4, 1, 4; mean = 15/6 = 2.50; RMSE = 1.58.\nStep 5: Percentage errors: 4.0, 1.85, 1.72, 3.23, 1.52, 2.86; MAPE = 15.18/6 = 2.53%.\n\nAnswer: the model is accurate to about 2.5% on average with small positive bias; compare these figures against a naive forecast before declaring it superior.",
+   "keyTerms": [
+    {
+     "term": "RMSE",
+     "definition": "The square root of the mean of squared forecast errors, expressed in the units of the series."
+    },
+    {
+     "term": "MAPE",
+     "definition": "The average of absolute forecast errors expressed as a percentage of the actual values."
+    },
+    {
+     "term": "Rolling origin evaluation",
+     "definition": "Repeatedly re-estimating a model and forecasting one or more steps ahead as the data window moves forward."
+    },
+    {
+     "term": "Heteroscedasticity",
+     "definition": "A condition in which the variance of the errors is not constant over time."
+    },
+    {
+     "term": "Structural break",
+     "definition": "A change in the underlying data-generating process at a point in time, altering level, trend or seasonality."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A monthly series has an ACF that decays very slowly and a clear upward trend. What is the most appropriate first step?",
+   "options": [
+    "Average the series into annual totals",
+    "Compute a histogram of the values",
+    "Fit an MA(1) model to the original series",
+    "Difference the series and re-examine the ACF"
+   ],
+   "answer": 3,
+   "why": "Slow ACF decay with a trend indicates non-stationarity, so differencing is needed before identifying an ARMA model."
+  },
+  {
+   "q": "For an MA(q) process, the theoretical ACF:",
+   "options": [
+    "decays geometrically without ever reaching zero",
+    "is zero at every lag including lag 1",
+    "cuts off after lag q",
+    "oscillates with a fixed period equal to q"
+   ],
+   "answer": 2,
+   "why": "An MA(q) process has nonzero autocorrelation only up to lag q, then zero, which is its identifying signature."
+  },
+  {
+   "q": "In the multiplicative decomposition Y_t = T_t x S_t x C_t x E_t, seasonal indices should average approximately:",
+   "options": [
+    "0",
+    "the sample size",
+    "the trend value",
+    "1"
+   ],
+   "answer": 3,
+   "why": "Multiplicative seasonal factors are ratios around unity, so they average about 1 (or 100 as percentages)."
+  },
+  {
+   "q": "A quarterly series needs a centred moving average of length 4 because:",
+   "options": [
+    "four terms remove a linear trend exactly",
+    "quarterly data always have four observations per cycle",
+    "an even window leaves the average between two periods, so two successive averages are averaged",
+    "it reduces the sample size to a multiple of four"
+   ],
+   "answer": 2,
+   "why": "Even-length moving averages are not aligned with an observation, so centring by averaging two successive values places the trend estimate at a time point."
+  },
+  {
+   "q": "The Ljung-Box test applied to model residuals tests the null hypothesis that:",
+   "options": [
+    "the residuals have constant variance",
+    "the residuals are normally distributed",
+    "the model parameters are all equal to one",
+    "a set of residual autocorrelations is jointly zero"
+   ],
+   "answer": 3,
+   "why": "It is a portmanteau test for remaining autocorrelation, not for normality or variance constancy."
+  },
+  {
+   "q": "For an AR(1) model to be stationary, the autoregressive coefficient phi_1 must satisfy:",
+   "options": [
+    "phi_1 = 1",
+    "phi_1 > 1",
+    "phi_1 = 0 only",
+    "|phi_1| < 1"
+   ],
+   "answer": 3,
+   "why": "Stationarity requires the characteristic root to lie outside the unit circle, which for AR(1) means the coefficient is less than one in absolute value."
+  },
+  {
+   "q": "A forecast evaluation gives Theil's U of 0.85 relative to a naive forecast. This means:",
+   "options": [
+    "the model has 85 parameters",
+    "the model's forecasts are worse than the naive forecast",
+    "the model's forecasts are better than the naive forecast",
+    "the model is 85% accurate"
+   ],
+   "answer": 2,
+   "why": "Theil's U below 1 indicates the model outperforms the naive benchmark; above 1 would mean it is worse."
+  },
+  {
+   "q": "In a histogram of 200 observations, a class contains 25 values. Its relative frequency is:",
+   "options": [
+    "8",
+    "0.125",
+    "25",
+    "0.25"
+   ],
+   "answer": 1,
+   "why": "Relative frequency is f/n = 25/200 = 0.125, i.e. 12.5% of the observations."
+  },
+  {
+   "q": "A SARIMA(0,1,1)(0,1,1)_12 model applied to monthly data includes:",
+   "options": [
+    "one regular difference, one seasonal difference, one regular MA and one seasonal MA term",
+    "one seasonal AR term and no moving average terms",
+    "twelve autoregressive terms and no differencing",
+    "three differences and no seasonal terms"
+   ],
+   "answer": 0,
+   "why": "The orders read as p=0, d=1, q=1 and P=0, D=1, Q=1 with s=12, so both regular and seasonal differencing and one MA term at each level are present."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why a time series graph is more informative than a histogram for data collected monthly over several years.",
+   "modelAnswer": "A histogram groups values into classes and discards the order in which they occurred, so it shows shape, centre and spread but nothing about how the variable evolved. A time series graph plots each value against its date and joins consecutive points, revealing trend, seasonal patterns, cycles, abrupt level shifts and outliers. For monthly data spanning years, these features are usually the main object of interest and determine which model is appropriate.",
+   "why": "The marker looks for the contrast between preserving and destroying chronological order, and for naming the features (trend, seasonality, cycles, breaks) that only the time plot reveals."
+  },
+  {
+   "q": "State the conditions for weak stationarity and explain why stationarity is required before fitting an ARMA model.",
+   "modelAnswer": "Weak stationarity requires a constant mean, a finite constant variance, and an autocovariance that depends only on the lag between observations and not on time. ARMA theory, estimation and the standard ACF/PACF identification patterns are derived under these conditions. With a trend or changing variance, sample autocorrelations are dominated by the trend and decay slowly, so identification is misleading and estimated parameters are unreliable. Differencing or transformation is used to induce stationarity first.",
+   "why": "The marker wants all three conditions stated precisely, plus a clear link between non-stationarity and distorted autocorrelations and unreliable estimation."
+  },
+  {
+   "q": "A fitted model's residuals show a significant spike at lag 12 in the ACF. What does this suggest and what would you do?",
+   "modelAnswer": "A significant spike at lag 12 in monthly data indicates that the model has failed to capture the annual seasonal structure, so the residuals are not white noise and the model is misspecified. I would return to identification and consider adding seasonal terms, for example a seasonal MA or AR term, or applying a seasonal difference. I would then re-estimate, re-check the residual ACF and Ljung-Box statistic, and compare the revised model using information criteria and out-of-sample accuracy.",
+   "why": "The marker looks for correct interpretation of the lag-12 spike as unmodelled seasonality, a concrete remedy involving seasonal ARIMA terms or seasonal differencing, and re-checking diagnostics."
+  }
+ ],
+ "examTips": [
+  "Always plot the series and its ACF before choosing a model; examiners award marks for justified identification, not for guessing orders.",
+  "Memorise the identification signatures: AR has ACF decaying and PACF cutting off; MA has ACF cutting off and PACF decaying; state the lag at which the cut-off occurs.",
+  "Show every step of moving-average and seasonal-index calculations in a clear table, and check that additive indices sum to about zero or multiplicative indices average about one.",
+  "When asked to evaluate a forecast, compute more than one measure (ME for bias, RMSE or MAE for size, MAPE for scale-free comparison) and compare against a naive benchmark.",
+  "For diagnostic questions, always mention residual ACF inspection and the Ljung-Box test, and say what you would do if the test rejects white noise."
+ ],
+ "readings": [
+  {
+   "title": "Introductory Business Statistics: 2 Descriptive Statistics",
+   "url": "https://openstax.org/books/introductory-business-statistics/pages/2-introduction",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introductory Statistics: 2 Descriptive Statistics",
+   "url": "https://openstax.org/books/introductory-statistics/pages/2-introduction",
+   "kind": "chapter",
+   "by": "OpenStax",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Statistical Learning: 10.5 Time Series Forecasting",
+   "url": "https://www.youtube.com/watch?v=ogx1q2xBHkc",
+   "kind": "video",
+   "by": "Stanford Online"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introductory Business Statistics (OpenStax)",
+   "url": "https://openstax.org/details/books/introductory-business-statistics",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introductory Statistics (OpenStax)",
+   "url": "https://openstax.org/details/books/introductory-statistics",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

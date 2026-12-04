@@ -1,0 +1,324 @@
+{
+ "code": "CIT331",
+ "school": "noun-ng",
+ "title": "Theory of Computation",
+ "summary": "CIT331 introduces the theoretical foundations of computing: finite automata and regular languages, Turing machines, computability and decidability, the halting problem, recursively enumerable sets, predicate logic with deduction and Herbrand procedures, and program verification with formal semantics. It matters because it gives you the vocabulary and proof techniques to reason about what computers can and cannot do, and to specify and verify programs rigorously.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Finite Automata and Regular Languages",
+   "explanation": "A **finite automaton** (FA) is the simplest abstract machine: a finite set of states, an input alphabet, a transition function, a start state, and a set of accepting states. A **deterministic finite automaton (DFA)** has exactly one transition per state-symbol pair; a **nondeterministic finite automaton (NFA)** may have several (or none) and accepts if some path accepts. NFAs and DFAs are equivalent in power: every NFA can be converted to a DFA by the subset construction, where each DFA state is a set of NFA states.\n\nA language is **regular** if some FA accepts it. Regular languages are closed under union, concatenation, star, complement and intersection. They can be described by **regular expressions** built from symbols, concatenation, union (often written + or |) and Kleene star. For example, over {0,1}, the expression (0+1)*01(0+1)* describes all strings ending in 01.\n\nThe **pumping lemma** proves that a language is not regular: if L is regular, any sufficiently long string s in L can be split s = xyz with |xy| ≤ p, |y| > 0, and xy^k z in L for every k ≥ 0. The classic non-regular language is {0^n 1^n : n ≥ 0}: pumping y (which lies in the 0-block) breaks the balance of 0s and 1s.\n\nWhy it matters: finite automata model lexical analysers, protocol states, and simple controllers. In Nigeria, a DFA can model a campus gate turnstile: states {Locked, Unlocked}, input {coin, push}; pushing while locked stays locked, a coin unlocks it, and pushing while unlocked returns to locked. This is exactly the kind of finite-state behaviour found in vending machines and network handshakes.",
+   "workedExample": "Design a DFA over {0,1} that accepts strings containing an odd number of 1s. States: q0 (even count, start, non-accepting) and q1 (odd count, accepting). Transitions: on 0, stay in the same state; on 1, switch state. So q0 --0--> q0, q0 --1--> q1, q1 --0--> q1, q1 --1--> q0. Test input 101: q0 --1--> q1 --0--> q1 --1--> q0, which is non-accepting, so 101 is rejected (it has two 1s). Test 110: q0 --1--> q1 --1--> q0 --0--> q0, rejected. Test 1: q0 --1--> q1, accepted. The DFA has two states and correctly tracks parity.",
+   "keyTerms": [
+    {
+     "term": "Deterministic finite automaton (DFA)",
+     "definition": "A five-tuple (Q, Σ, δ, q0, F) where δ maps each state and symbol to exactly one next state."
+    },
+    {
+     "term": "Nondeterministic finite automaton (NFA)",
+     "definition": "An automaton whose transition relation may allow several next states (or none) for a state-symbol pair, accepting if any computation path accepts."
+    },
+    {
+     "term": "Regular expression",
+     "definition": "An expression built from symbols, concatenation, union and Kleene star that denotes a regular language."
+    },
+    {
+     "term": "Pumping lemma",
+     "definition": "A property of regular languages used to prove a language is not regular: long strings contain a pumpable middle segment."
+    },
+    {
+     "term": "Subset construction",
+     "definition": "The algorithm converting an NFA into an equivalent DFA whose states are sets of NFA states."
+    }
+   ]
+  },
+  {
+   "title": "Turing Machines and Recursively Enumerable Sets",
+   "explanation": "A **Turing machine (TM)** is the standard formal model of computation: a finite control, an infinite tape divided into cells, and a read/write head. Formally it is a tuple (Q, Σ, Γ, δ, q0, q_accept, q_reject) where Γ is the tape alphabet containing the blank symbol, and δ is a partial transition function mapping (state, tape symbol) to (new state, written symbol, head direction L or R). A TM accepts an input if it reaches q_accept, rejects if it reaches q_reject, and loops forever otherwise.\n\nA language is **Turing-recognisable** (also called **recursively enumerable**, r.e.) if some TM accepts exactly its strings, possibly looping on strings not in the language. It is **decidable** (recursive) if some TM halts on every input and accepts exactly the language. Every decidable language is r.e., but not conversely. The r.e. sets are closed under union and intersection but not under complement; decidable sets are closed under complement too.\n\nA **universal Turing machine** takes as input a description of a TM plus its input and simulates it. This shows that a single machine can run any algorithm, the theoretical basis of the stored-program computer. Encoding machines as strings also enables diagonalisation arguments.\n\nExample: the language {a^n b^n c^n : n ≥ 1} is decidable by a TM that crosses out one a, one b and one c repeatedly, accepting when all are crossed and rejecting on a mismatch. This language is not context-free, showing TMs are strictly more powerful than pushdown automata. In practice, TMs justify saying a problem is 'computable' when an algorithm exists, however slow.",
+   "workedExample": "Describe a TM deciding L = {0^n 1^n : n ≥ 1}. On input, scan right: if the first symbol is 0, replace it with X and move right past 0s and Ys to the first 1; if none, reject. Replace that 1 with Y and move left past 0s and Ys to the first 0. Repeat. If after replacing a 0 no 1 is found, reject; if after replacing a 1 no 0 remains to the left, check that all remaining symbols are Y and accept. For input 0011: mark 0, mark first 1, mark second 0, mark second 1, then all symbols are X or Y, so accept. For 001: after marking two 0s only one 1 is available, so reject.",
+   "keyTerms": [
+    {
+     "term": "Turing machine",
+     "definition": "An abstract machine with a finite control and an infinite tape whose head reads, writes and moves, defining what is computable."
+    },
+    {
+     "term": "Recursively enumerable set",
+     "definition": "A set whose members can be listed or accepted by a Turing machine, possibly with non-termination on non-members."
+    },
+    {
+     "term": "Decidable language",
+     "definition": "A language for which some Turing machine halts on every input and accepts exactly the language."
+    },
+    {
+     "term": "Universal Turing machine",
+     "definition": "A Turing machine that simulates any other Turing machine given its description and input."
+    },
+    {
+     "term": "Configuration",
+     "definition": "A complete snapshot of a Turing machine's state, tape contents and head position during a computation."
+    }
+   ]
+  },
+  {
+   "title": "Computability, Decidability and the Halting Problem",
+   "explanation": "**Computability** asks which problems can be solved by any algorithm at all. **Decidability** asks whether a problem has a Turing machine that always halts with a correct yes/no answer. A problem is **undecidable** if no such machine exists. Church's thesis and Turing's thesis state that the Turing machine captures exactly the intuitive notion of effective computation.\n\nThe **halting problem** is: given a description of a TM M and an input w, decide whether M halts on w. It is undecidable. Proof by contradiction: suppose a decider H exists with H(M, w) = 'halts' or 'loops'. Build a machine D that, on input M, runs H(M, M) and does the opposite: if H says M halts on M, D loops; if H says M loops on M, D halts. Now ask whether D halts on D. If it halts, H said it loops, contradiction; if it loops, H said it halts, contradiction. Hence H cannot exist.\n\nConsequences: many problems are undecidable, including whether a TM accepts any string, whether two TMs accept the same language, and whether a given program prints a particular output. Rice's theorem generalises: every non-trivial semantic property of programs is undecidable. This is why no perfect virus detector or general program-equivalence checker can exist.\n\nHowever, many practical problems are decidable even if expensive: reachability in finite graphs, regular language emptiness, and context-free parsing. The classification of algorithmic problems into computable and non-computable, and into tractable and intractable, guides what software engineers can promise. In Nigerian software practice, this explains why static analysers can catch some bugs but cannot prove every program correct automatically.",
+   "workedExample": "Show that the problem 'does TM M halt on the empty input?' is undecidable. Suppose a decider E exists for it. Then we could decide the general halting problem: given M and w, build M' that ignores its input, writes w on the tape, and simulates M on w. M' halts on the empty input exactly when M halts on w. Running E on M' would decide halting, contradicting the undecidability of the halting problem. Therefore E cannot exist. This reduction from the general halting problem to the empty-input halting problem is a standard technique: if the special case were decidable, the general case would be too.",
+   "keyTerms": [
+    {
+     "term": "Halting problem",
+     "definition": "The undecidable problem of deciding, from a program description and input, whether the program eventually halts."
+    },
+    {
+     "term": "Undecidable problem",
+     "definition": "A decision problem for which no Turing machine halts on all inputs with the correct yes/no answer."
+    },
+    {
+     "term": "Reduction",
+     "definition": "A transformation of one decision problem into another such that a solution to the second yields a solution to the first, used to prove undecidability."
+    },
+    {
+     "term": "Rice's theorem",
+     "definition": "Every non-trivial semantic property of Turing-recognisable languages is undecidable."
+    },
+    {
+     "term": "Church-Turing thesis",
+     "definition": "The claim that Turing machines capture exactly the functions that can be computed by any effective procedure."
+    }
+   ]
+  },
+  {
+   "title": "Predicate Logic and Deduction",
+   "explanation": "**Propositional logic** treats whole statements as atoms combined by connectives: not (¬), and (∧), or (∨), implies (→), iff (↔). **Predicate logic** (first-order logic) adds variables, predicates, functions and quantifiers: universal ∀ ('for all') and existential ∃ ('there exists'). A **term** is a variable or a function applied to terms; an **atomic formula** is a predicate applied to terms; formulas are built with connectives and quantifiers.\n\n**Semantics**: a structure (domain plus interpretations of predicates and functions) assigns truth values. A formula is **valid** if true in every structure, **satisfiable** if true in some structure. For example, ∀x (P(x) → Q(x)) ∧ ∃x P(x) implies ∃x Q(x). This is valid: the witness for P also satisfies Q.\n\n**Deduction** is syntactic derivation of formulas from axioms by inference rules. A standard system has rules such as modus ponens (from A and A → B infer B), universal instantiation (from ∀x P(x) infer P(t)), and existential generalisation. **Soundness** says every derivable formula is valid; **completeness** (Gödel) says every valid formula is derivable. **Herbrand procedures** (see next topic) turn validity checking into propositional unsatisfiability checking.\n\nExample from Nigerian life: let P(x) mean 'x is a registered student', Q(x) mean 'x has a matriculation number'. The premise ∀x (P(x) → Q(x)) and ∃x P(x) entail ∃x Q(x). Formal logic lets you check such arguments mechanically rather than by intuition.",
+   "workedExample": "Test the validity of: ∀x (P(x) → Q(x)), ¬Q(a) therefore ¬P(a). Step 1: from ∀x (P(x) → Q(x)), instantiate at a to get P(a) → Q(a). Step 2: the premise ¬Q(a) is the negation of the consequent. Step 3: by modus tollens (from A → B and ¬B infer ¬A), conclude ¬P(a). Since the conclusion follows by sound rules, the argument is valid. Any structure making both premises true must make ¬P(a) true, because if P(a) held, Q(a) would hold, contradicting ¬Q(a).",
+   "keyTerms": [
+    {
+     "term": "Predicate",
+     "definition": "A relation or property symbol applied to terms to form an atomic formula that is true or false in a structure."
+    },
+    {
+     "term": "Universal quantifier",
+     "definition": "The symbol ∀, meaning the following formula holds for every element of the domain."
+    },
+    {
+     "term": "Existential quantifier",
+     "definition": "The symbol ∃, meaning the following formula holds for at least one element of the domain."
+    },
+    {
+     "term": "Modus ponens",
+     "definition": "The inference rule: from A and A → B, conclude B."
+    },
+    {
+     "term": "Validity",
+     "definition": "A formula is valid when it is true in every structure for its vocabulary."
+    }
+   ]
+  },
+  {
+   "title": "Herbrand Procedures",
+   "explanation": "**Herbrand's theorem** links first-order validity to propositional unsatisfiability. To test whether a closed formula F is valid, negate it and test whether ¬F is unsatisfiable. Herbrand's theorem says ¬F is unsatisfiable iff some finite set of **ground instances** of its clauses (instances with no variables) is propositionally unsatisfiable. This gives a semi-decision procedure: enumerate ground instances over the **Herbrand universe** (all terms built from constants and function symbols in the formula) and test each finite set for propositional satisfiability.\n\nThe procedure: Step 1: put ¬F into **clause form** (Skolemise existentials, drop universals, convert to conjunctions of clauses). Step 2: generate the Herbrand universe; if no constant exists, add one. Step 3: form ground instances of the clauses by substituting terms for variables. Step 4: test the growing set of ground clauses for propositional unsatisfiability (truth-table or resolution). If unsatisfiable, F is valid; if F is invalid, the procedure may run forever, so it is only a **semi-decision procedure**.\n\n**Unification** improves efficiency: instead of enumerating all ground instances, resolution with unification computes most general substitutions that make literals identical. For example, resolving P(x) with ¬P(a) uses substitution {x/a}.\n\nWhy it matters: Herbrand procedures underlie automated theorem provers and logic programming (Prolog). They show that first-order validity is r.e. but undecidable: if a formula is valid, the procedure eventually finds a proof; if not, it may not halt. This connects logic to the computability theory of the earlier topics.",
+   "workedExample": "Test validity of F = (∀x P(x)) → P(a). Negate: ∀x P(x) ∧ ¬P(a). Clause form: {P(x)} and {¬P(a)}. Herbrand universe: {a}. Ground instances: P(a) and ¬P(a). The set {P(a), ¬P(a)} is propositionally unsatisfiable (a contradiction), so ¬F is unsatisfiable and F is valid. If instead F were (∃x P(x)) → P(a), the negation ∃x P(x) ∧ ¬P(a) Skolemises to P(b) ∧ ¬P(a) with a new constant b; the ground clauses {P(b)}, {¬P(a)} are satisfiable (set P(b) true, P(a) false), so F is not valid.",
+   "keyTerms": [
+    {
+     "term": "Herbrand universe",
+     "definition": "The set of all ground terms constructible from the constants and function symbols appearing in a formula."
+    },
+    {
+     "term": "Ground instance",
+     "definition": "A clause obtained by substituting ground terms for all its variables."
+    },
+    {
+     "term": "Clause form",
+     "definition": "A formula written as a conjunction of disjunctions of literals, obtained by Skolemisation and quantifier elimination."
+    },
+    {
+     "term": "Unification",
+     "definition": "The process of finding a substitution that makes two terms or literals identical."
+    },
+    {
+     "term": "Semi-decision procedure",
+     "definition": "A procedure that always answers correctly when it terminates with 'yes' but may not terminate on 'no' instances."
+    }
+   ]
+  },
+  {
+   "title": "Program Verification and Formal Semantics",
+   "explanation": "**Formal semantics** assigns mathematical meaning to programs so that reasoning is precise. Three main styles: **operational semantics** defines execution as transitions between configurations (state, control point); **denotational semantics** maps each program to a mathematical function from input states to output states; **axiomatic semantics** uses **Hoare logic** with triples {P} S {Q}, meaning if precondition P holds before statement S and S terminates, then postcondition Q holds afterwards.\n\nHoare logic rules: the assignment axiom {Q[x/e]} x := e {Q}; sequential composition: from {P} S1 {R} and {R} S2 {Q} infer {P} S1; S2 {Q}; conditional and loop rules, with the **loop invariant** for while loops. **Weakest precondition** calculation runs the rules backwards: wp(x := e, Q) = Q with e substituted for x; wp(S1; S2, Q) = wp(S1, wp(S2, Q)).\n\n**Program verification** proves a program meets its specification by deriving {P} S {Q}. Example: to verify {x = 0} x := x + 1 {x = 1}, the assignment axiom gives {x + 1 = 1} x := x + 1 {x = 1}, i.e. {x = 0}, which matches the precondition. For loops, the invariant must hold initially, be preserved by the body, and together with the exit condition imply the postcondition.\n\nLimits: verification is undecidable in general (Rice's theorem), and real languages have pointers and concurrency that complicate the rules. Still, verification is used in safety-critical systems, and the discipline of invariants improves ordinary testing and code review. In Nigerian fintech, specifying that a transfer preserves the sum of balances is a natural invariant to state and check.",
+   "workedExample": "Verify {n ≥ 0} with loop 'while i < n do i := i + 1' establishes {i = n}, starting with i = 0. Choose invariant I: 0 ≤ i ≤ n. Initially i = 0 and n ≥ 0, so I holds. Preservation: if I and i < n hold, after i := i + 1 we have 0 ≤ i ≤ n still (since old i < n implies new i ≤ n). Exit: when the loop ends, ¬(i < n), i.e. i ≥ n; combined with I (i ≤ n) gives i = n. Hence the postcondition holds. The three obligations, initialisation, preservation and exit, are exactly what a marker expects.",
+   "keyTerms": [
+    {
+     "term": "Hoare triple",
+     "definition": "A statement {P} S {Q} asserting that if precondition P holds before S and S terminates, then postcondition Q holds after."
+    },
+    {
+     "term": "Loop invariant",
+     "definition": "A condition true before and after every iteration of a loop, used to prove the loop's correctness."
+    },
+    {
+     "term": "Weakest precondition",
+     "definition": "The least restrictive condition on the initial state that guarantees the postcondition after executing a statement."
+    },
+    {
+     "term": "Operational semantics",
+     "definition": "A semantics that defines program meaning by rules describing step-by-step execution."
+    },
+    {
+     "term": "Denotational semantics",
+     "definition": "A semantics that maps each program to a mathematical function on states."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which machine model has a finite control and an unbounded tape that it can read, write and move along?",
+   "options": [
+    "Regular expression",
+    "Turing machine",
+    "Finite automaton",
+    "Pushdown automaton"
+   ],
+   "answer": 1,
+   "why": "A Turing machine is defined by its finite control plus an infinite read/write tape, unlike finite automata which have no tape memory."
+  },
+  {
+   "q": "The language {0^n 1^n : n ≥ 0} is a standard example of a language that is:",
+   "options": [
+    "Decidable but not context-free",
+    "Context-free but not regular",
+    "Regular",
+    "Undecidable"
+   ],
+   "answer": 1,
+   "why": "It can be recognised by a pushdown automaton (counting 0s on the stack) but the pumping lemma shows it is not regular."
+  },
+  {
+   "q": "If a language L is decidable, which statement must be true?",
+   "options": [
+    "L is not recursively enumerable",
+    "L is regular",
+    "L is recursively enumerable",
+    "L is finite"
+   ],
+   "answer": 2,
+   "why": "Every decidable language is accepted by a machine that always halts, so it is also recursively enumerable; the converse fails."
+  },
+  {
+   "q": "The proof that the halting problem is undecidable proceeds by:",
+   "options": [
+    "Constructing a DFA for it",
+    "Showing it is context-free",
+    "Applying the pumping lemma",
+    "Diagonalisation using a machine that contradicts the supposed decider"
+   ],
+   "answer": 3,
+   "why": "The contradiction machine D halts on D exactly when the supposed decider says it loops, so no decider can exist."
+  },
+  {
+   "q": "In first-order logic, the formula ∀x (P(x) → Q(x)) together with ∃x P(x) entails:",
+   "options": [
+    "∀x Q(x)",
+    "P(a) for every constant a",
+    "∃x Q(x)",
+    "¬∃x Q(x)"
+   ],
+   "answer": 2,
+   "why": "The witness for P must also satisfy Q by the universal implication, giving an existential Q; the universal Q does not follow."
+  },
+  {
+   "q": "Herbrand's theorem reduces first-order validity of F to:",
+   "options": [
+    "Checking whether F is regular",
+    "Simulating a Turing machine on F",
+    "Propositional unsatisfiability of a finite set of ground instances of ¬F",
+    "Finding a loop invariant for F"
+   ],
+   "answer": 2,
+   "why": "Herbrand's theorem states that ¬F is unsatisfiable iff some finite set of ground clause instances is propositionally unsatisfiable."
+  },
+  {
+   "q": "The Hoare triple {x = 0} x := x + 1 {x = 1} is valid because:",
+   "options": [
+    "The loop invariant is x = 1",
+    "The postcondition is weaker than the precondition",
+    "The assignment axiom gives precondition x + 1 = 1, which is x = 0",
+    "The program does not terminate"
+   ],
+   "answer": 2,
+   "why": "Substituting the assigned expression into the postcondition yields x + 1 = 1, equivalent to x = 0, matching the given precondition."
+  },
+  {
+   "q": "Which of these is NOT a component of a deterministic finite automaton?",
+   "options": [
+    "A set of accepting states",
+    "An infinite tape",
+    "A finite set of states",
+    "A transition function"
+   ],
+   "answer": 1,
+   "why": "An infinite tape belongs to Turing machines; a DFA has only states, alphabet, transition function, start state and accepting states."
+  },
+  {
+   "q": "Rice's theorem implies that:",
+   "options": [
+    "Every language is decidable",
+    "Non-trivial semantic properties of programs are undecidable",
+    "Every Turing machine halts",
+    "All regular languages are finite"
+   ],
+   "answer": 1,
+   "why": "Rice's theorem generalises the halting problem: any non-trivial property of the language a program recognises cannot be decided algorithmically."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the halting problem is undecidable, outlining the diagonalisation argument.",
+   "modelAnswer": "Suppose a decider H exists that, given a machine M and input w, correctly reports whether M halts on w. Construct D which, on input M, runs H(M, M) and does the opposite: it loops if H says M halts on M, and halts if H says M loops on M. Now ask whether D halts on D. If it halts, H said it loops, a contradiction; if it loops, H said it halts, also a contradiction. Hence H cannot exist, so the halting problem is undecidable.",
+   "why": "The marker looks for the assumption of a decider, the construction of the contradictory machine, and the explicit contradiction in both cases."
+  },
+  {
+   "q": "State the pumping lemma for regular languages and use it to show that {0^n 1^n : n ≥ 0} is not regular.",
+   "modelAnswer": "The pumping lemma says that if L is regular, there is a pumping length p such that every string s in L with |s| ≥ p can be written s = xyz with |xy| ≤ p, |y| > 0, and xy^k z in L for all k ≥ 0. Take s = 0^p 1^p. Since |xy| ≤ p, y consists only of 0s and is non-empty. Pumping y to y^2 gives a string with more 0s than 1s, which is not in L. This contradicts the lemma, so L is not regular.",
+   "why": "The marker expects the lemma stated with all three conditions, a suitable string choice, and the pumped string violating membership."
+  },
+  {
+   "q": "Define a loop invariant and explain the three conditions needed to use one to prove a while loop correct.",
+   "modelAnswer": "A loop invariant is a condition that is true before the loop starts and remains true after every iteration. To prove correctness: initialisation, the invariant must hold when the loop is entered; preservation, if the invariant and the loop guard hold before an iteration, the invariant holds after the body executes; exit, when the loop terminates the guard is false, and the invariant together with the negated guard must imply the postcondition.",
+   "why": "The marker looks for a clear definition and the three named obligations, with the role of the negated guard at exit."
+  }
+ ],
+ "examTips": [
+  "Memorise the formal definitions of DFA, NFA, Turing machine and Hoare triple, since definition questions are common and easy marks.",
+  "For undecidability proofs, always state the assumed decider, build the contradictory machine by reduction or diagonalisation, and show the contradiction explicitly.",
+  "When using the pumping lemma, choose the string carefully (usually 0^p 1^p), state why the pumped segment lies in one block, and show the resulting string is outside the language.",
+  "In Hoare logic questions, work backwards using weakest precondition and always name the loop invariant and check initialisation, preservation and exit.",
+  "Distinguish clearly between decidable, recursively enumerable and undecidable, and between regular, context-free and Turing-recognisable, as examiners test these boundaries."
+ ],
+ "readings": [
+  {
+   "title": "A-level Computing/AQA: Paper 1: Theory of computation",
+   "url": "https://en.wikibooks.org/wiki/A-level_Computing/AQA/Paper_1/Theory_of_computation",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Regular Languages & Finite Automata (Solved Problem 1)",
+   "url": "https://www.youtube.com/watch?v=_dfj__KOo8U",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "A-level Computing/AQA (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/A-level_Computing/AQA",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

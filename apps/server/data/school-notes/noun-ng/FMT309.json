@@ -2,99 +2,269 @@
  "code": "FMT309",
  "school": "noun-ng",
  "title": "Linear Programme 1",
- "summary": "FMT309 introduces linear programming, the branch of mathematical optimisation concerned with maximising or minimising a linear objective subject to linear constraints. Students learn to build models from word problems, solve two-variable problems graphically, and apply the simplex method to larger problems, including duality and sensitivity ideas. The tools matter because resource allocation, transport, blending and production planning in business, agriculture and public services are naturally linear-programming problems.",
- "keyTopics": [
+ "summary": "FMT309 introduces linear programming as a quantitative decision tool: how to build a model with a linear objective and linear constraints, how to solve two-variable models by the graphical method, and how to move to many-variable models using the simplex method and matrix row operations. It matters because the same handful of ideas underpin real planning problems in production, transport, scheduling, finance and even health care, where the aim is always to maximise profit or minimise cost subject to limited resources.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Formulating Linear Programming Models",
-   "notes": "A **linear programming (LP)** problem has three ingredients: **decision variables** (the quantities you choose), a **linear objective function** to maximise or minimise, and a set of **linear constraints** (equalities or inequalities) plus non-negativity restrictions.\n\n'Linear' means every term is a constant times a single variable: no products like x*y, no squares, no division by a variable. This matters because linear structure guarantees that the feasible region is a convex polygon (or polyhedron) and that an optimum, if it exists, lies at a corner.\n\nSteps in formulation:\n- Define variables precisely, including units.\n- Write the objective in the same units (naira, hours, tonnes).\n- Translate each limitation into an inequality; check the direction of the inequality.\n- Add non-negativity: x >= 0, y >= 0.\n\n**Example (Nigeria):** A small bakery in Ibadan makes meat pies and doughnuts. Each tray of pies uses 2 kg of flour and 1 hour of oven time; each tray of doughnuts uses 1 kg of flour and 2 hours. There are 40 kg of flour and 40 oven hours weekly. Profit is 300 naira per tray of pies and 200 naira per tray of doughnuts. Let x = trays of pies, y = trays of doughnuts. Maximise P = 300x + 200y subject to 2x + y <= 40, x + 2y <= 40, x >= 0, y >= 0."
+   "title": "Slack, Surplus and Standard Form",
+   "explanation": "The simplex method works on equations, not inequalities, so every LP must first be converted to **standard form**. The conversion introduces a new non-negative variable for each constraint.\n\nFor a <= constraint we add a **slack variable**, representing unused capacity. Thus 2x + 3y <= 12 becomes 2x + 3y + s1 = 12 with s1 >= 0; if x = 3 and y = 2 then s1 = 0 and the resource is fully used, while s1 > 0 means capacity is left over. For a >= constraint we subtract a **surplus variable**, representing the amount by which the requirement is exceeded: 4x + y >= 20 becomes 4x + y - s2 = 20. Because the surplus variable has a coefficient of -1, it cannot serve as an initial basic variable, which is why such problems need artificial variables or the two-phase/big-M approach.\n\nAn equality constraint is already in equation form but likewise needs an artificial variable to start the simplex tableau. The objective row is also written as an equation, for example Z - 40x - 25y = 0 for maximisation, so that the tableau is a consistent system.\n\nEach equation then has exactly one variable with coefficient 1 that appears in no other equation: these are the **basic variables**, and the rest are **non-basic** (set to zero). The starting **basic feasible solution** for a maximisation problem with all <= constraints is the origin: all real variables zero and every slack equal to its right-hand side. That single idea — start at a corner, then move to a better adjacent corner — is the whole logic of the simplex algorithm.\n\nIn a Nigerian production setting, a paint factory making emulsion and gloss paint might have a constraint on raw material in litres: 3x + 2y <= 600. The slack s tells the manager how many litres of material would be left unused under a given production plan, which is directly useful information, not just an algebraic device.",
+   "workedExample": "Write the model: maximise P = 60x + 80y subject to x + y <= 90, 6x + 18y <= 1080, x + 1.5y <= 99, x, y >= 0, in standard form. Add one slack per <= constraint: x + y + s1 = 90; 6x + 18y + s2 = 1080; x + 1.5y + s3 = 99. The objective becomes P - 60x - 80y = 0. The initial basic feasible solution is x = 0, y = 0, s1 = 90, s2 = 1080, s3 = 99, giving P = 0. The basic variables are s1, s2, s3; x and y are non-basic and set to zero. This is the corner (0,0) of the feasible region, from which simplex will move to a better corner.",
+   "keyTerms": [
+    {
+     "term": "Standard form",
+     "definition": "The rewriting of an LP so that all constraints are equations with non-negative right-hand sides and all variables are non-negative."
+    },
+    {
+     "term": "Slack variable",
+     "definition": "A non-negative variable added to a <= constraint to measure unused capacity."
+    },
+    {
+     "term": "Surplus variable",
+     "definition": "A non-negative variable subtracted from a >= constraint to measure the amount by which the requirement is exceeded."
+    },
+    {
+     "term": "Basic feasible solution",
+     "definition": "A corner-point solution in which the basic variables take the right-hand-side values and non-basic variables are zero."
+    },
+    {
+     "term": "Artificial variable",
+     "definition": "A temporary variable added to equality or >= constraints to provide an initial basis; it must be driven to zero in the final solution."
+    }
+   ]
   },
   {
-   "title": "Graphical Solution of Two-Variable Problems",
-   "notes": "With two decision variables the feasible region can be drawn. Each constraint becomes a straight **boundary line**; the inequality selects one side. The **feasible region** is the intersection of all these half-planes, and it is convex.\n\nMethod:\n- Plot each boundary line by finding two points (intercepts are easiest).\n- Shade or test a point to decide which side satisfies the inequality.\n- Identify the corner points (vertices) of the feasible region.\n- Evaluate the objective at every vertex; the best value is the optimum.\n\nWhy vertices? The **corner-point theorem**: a linear function on a bounded convex polygon attains its maximum and minimum at vertices (an edge of optimal solutions is possible when the objective is parallel to a constraint).\n\n**Example:** For the bakery model, maximise P = 300x + 200y subject to 2x + y <= 40, x + 2y <= 40, x, y >= 0. Vertices: (0,0) gives 0; (20,0) gives 6000; (0,20) gives 4000; solving 2x + y = 40 and x + 2y = 40 gives x = 40/3, y = 40/3, so P = 300(40/3) + 200(40/3) = 6666.67 naira. The optimum is about 6,666.67 naira at 13.33 trays of each. If whole trays are required, the integer answer must be checked among nearby feasible points."
+   "title": "The Simplex Method: Tableau and Pivoting",
+   "explanation": "The **simplex algorithm** is a numerical procedure that moves from one basic feasible solution to an adjacent, better one until no improvement is possible. It uses matrices and row operations, so it handles problems with many variables that cannot be drawn.\n\nStep 1: set up the initial **tableau** — one row per constraint (coefficients plus right-hand side) and an objective row written with the objective coefficients negated. Step 2: find the **entering variable**, the non-basic variable with the most negative entry in the objective row for a maximisation (this is the column with the largest per-unit improvement). If no entry is negative, the current solution is optimal. Step 3: find the **leaving variable** by the **ratio test** — divide each positive entry in the pivot column into its right-hand-side value and take the smallest non-negative ratio. This keeps the solution feasible; ignoring the positivity condition is the commonest error. Step 4: **pivot** on the intersection cell: divide the pivot row by the pivot element so the pivot becomes 1, then use row operations to make every other entry in the pivot column zero. Step 5: read the new solution and repeat from Step 2.\n\nWhen the algorithm stops, the optimal value of each variable is found in the right-hand-side column of the row where it is basic, and the objective value is read from the objective row's right-hand side. Degenerate cases (a tie in the ratio test, or a zero right-hand side) can cause cycling; Bland's rule — choose the lowest-indexed eligible variable — prevents it.\n\nFor minimisation, either convert to maximisation by negating the objective, or apply the rule that the entering variable is the one with the most positive objective-row entry. A worked tableau for a small bakery or a sachet-water producer is the best way to fix the mechanics: the arithmetic is simple, but the discipline of the ratio test is what examiners test.",
+   "workedExample": "Maximise P = 3x + 2y subject to x + y <= 4 and x + 3y <= 6, x, y >= 0. Standard form: x + y + s1 = 4; x + 3y + s2 = 6; P - 3x - 2y = 0. The most negative objective entry is -3, so x enters. Ratio test: 4/1 = 4 and 6/1 = 6, so s1 leaves. Pivoting on the 1 in the x column gives x + y + s1 = 4 and, subtracting the new first row from the second, 2y - s1 + s2 = 2; the objective row becomes P + y + 3s1 = 12. The only negative objective entry is now -1 in the y column, so y enters; ratios are 4/1 = 4 and 2/2 = 1, so s2 leaves. Pivoting gives y = 1, x = 3, P = 11. No negative entries remain, so the optimum is x = 3, y = 1, P = 11.",
+   "keyTerms": [
+    {
+     "term": "Tableau",
+     "definition": "A rectangular array holding the coefficients, slacks and right-hand sides of the LP in a form suited to row operations."
+    },
+    {
+     "term": "Pivot",
+     "definition": "The cell at the intersection of the entering column and leaving row; row operations are performed about it."
+    },
+    {
+     "term": "Ratio test",
+     "definition": "Dividing each positive pivot-column entry into its right-hand side and choosing the smallest ratio to select the leaving variable."
+    },
+    {
+     "term": "Entering variable",
+     "definition": "The non-basic variable chosen to increase because it offers the greatest improvement in the objective."
+    },
+    {
+     "term": "Optimality condition",
+     "definition": "The stopping rule: for maximisation, no negative entries remain in the objective row."
+    }
+   ]
   },
   {
-   "title": "The Simplex Method",
-   "notes": "The **simplex method** solves LP problems with any number of variables by moving from one basic feasible solution to a better neighbouring one. Standard form: maximise z = c1x1 + ... + cnxn subject to Ax <= b, x >= 0, with b >= 0.\n\nEach inequality gets a **slack variable** to make it an equation. The initial **basic feasible solution** sets the original variables to zero and the slacks to the right-hand sides.\n\nOne iteration:\n- **Entering variable:** in a maximisation problem, choose the column with the most negative value in the objective (z) row.\n- **Leaving variable:** use the **ratio test** — divide each positive entry of the pivot column into the corresponding right-hand-side value; the smallest ratio identifies the leaving row.\n- **Pivot:** make the pivot element 1 and clear its column, then rewrite the tableau.\n\nStop when the objective row has no negative entries: the current solution is optimal. If a ratio test has no positive entries, the problem is **unbounded**. If a zero appears on the right-hand side at optimum in a slack column, there may be **alternative optima**.\n\n**Example:** Maximise z = 3x + 2y subject to x + y <= 4, x + 3y <= 6, x, y >= 0. Adding slacks s1, s2, the first pivot enters x and leaves via the row giving ratio 4. Continuing the pivots leads to the optimum at x = 3, y = 1 with z = 11."
+   "title": "Duality and Sensitivity",
+   "explanation": "Every LP, called the **primal**, has a companion **dual** problem. If the primal maximises profit subject to resource limits, the dual minimises the total value of the resources subject to the requirement that each activity's resource consumption be worth at least its profit. The rules of conversion are mechanical: a primal maximisation becomes a dual minimisation; each primal constraint becomes a dual variable; each primal variable becomes a dual constraint; the constraint matrix is transposed; and the objective coefficients and right-hand sides swap roles.\n\nThe **dual variables** (also called shadow prices) have a direct managerial meaning: the shadow price of a resource is the rate at which the optimal objective value would improve if one more unit of that resource became available. In the simplex tableau, the shadow prices appear in the objective row under the slack columns. A resource that is not fully used (its slack is basic and positive) has a shadow price of zero — extra units of it are worthless.\n\n**Sensitivity analysis** asks how far the data can change before the current optimal solution stops being optimal. For an objective coefficient, there is a range within which the same corner stays optimal; for a right-hand side, there is a range within which the same set of basic variables stays feasible. This is what makes LP useful in practice: a manager wants to know how much a price rise or a supply cut can be absorbed before the plan must change.\n\n**Duality theory** also gives two useful facts. Weak duality says any feasible primal value is bounded by any feasible dual value; strong duality says that at the optimum the two objective values are equal. Complementary slackness links a resource with positive slack to a zero shadow price. A Nigerian cement distributor asking \"what is one extra tonne of clinker worth to me this week?\" is asking for a shadow price.",
+   "workedExample": "Primal: maximise P = 5x + 4y subject to 6x + 4y <= 24 and x + 2y <= 6, x, y >= 0. The dual is: minimise W = 24u + 6v subject to 6u + v >= 5 and 4u + 2v >= 4, u, v >= 0, where u and v are the shadow prices of the two resources. Solving the primal graphically gives corners (0,0), (4,0), (0,3) and the intersection of 6x + 4y = 24 with x + 2y = 6, which is x = 3, y = 1.5. Values of P are 0, 20, 12 and 21, so the optimum is P = 21 at x = 3, y = 1.5. By strong duality the dual optimum is also 21; solving the dual's two binding constraints gives u = 0.75 and v = 0.5, so one extra unit of the first resource is worth 0.75 to the objective.",
+   "keyTerms": [
+    {
+     "term": "Primal",
+     "definition": "The original LP as formulated from the problem statement."
+    },
+    {
+     "term": "Dual",
+     "definition": "The companion LP obtained by transposing the constraint matrix and swapping objective and right-hand sides."
+    },
+    {
+     "term": "Shadow price",
+     "definition": "The improvement in the optimal objective value from one extra unit of a resource; the value of the corresponding dual variable."
+    },
+    {
+     "term": "Sensitivity analysis",
+     "definition": "The study of how changes in coefficients or right-hand sides affect the optimal solution."
+    },
+    {
+     "term": "Strong duality",
+     "definition": "The theorem that the optimal primal and dual objective values are equal."
+    }
+   ]
   },
   {
-   "title": "Duality and the Dual Problem",
-   "notes": "Every LP (the **primal**) has an associated **dual**. For a primal in the form: maximise z = c^T x subject to Ax <= b, x >= 0, the dual is: minimise w = b^T y subject to A^T y >= c, y >= 0.\n\nRules for writing the dual:\n- Primal maximisation becomes dual minimisation.\n- Each primal constraint becomes a dual variable; each primal variable becomes a dual constraint.\n- The constraint matrix is transposed; objective coefficients and right-hand sides swap roles.\n- Inequality directions reverse (<= becomes >=).\n\n**Weak duality:** any feasible primal value is at most any feasible dual value. **Strong duality:** at optimum the two objective values are equal, provided both problems are feasible and bounded.\n\nEconomic reading: dual variables are **shadow prices** — the marginal value of relaxing a constraint by one unit. A zero shadow price means the resource is not fully used.\n\n**Example:** Primal: maximise 5x + 4y subject to 6x + 4y <= 24, x + 2y <= 6, x, y >= 0. Dual: minimise 24u + 6v subject to 6u + v >= 5, 4u + 2v >= 4, u, v >= 0. Both have the same optimal objective value."
-  },
-  {
-   "title": "Sensitivity Analysis and Special Cases",
-   "notes": "**Sensitivity analysis** asks how the optimal solution changes when data change: objective coefficients, right-hand sides, or a new constraint.\n\nKey ideas:\n- **Shadow price** of a constraint = improvement in the objective per unit increase in its right-hand side, valid within a range.\n- **Ranging** finds the interval over which a coefficient can vary without changing the optimal basis.\n- A **binding** (tight) constraint has no slack; a non-binding one has slack and usually zero shadow price.\n- Adding a constraint can only keep the optimum the same or make it worse (never better) in a maximisation problem.\n\nSpecial cases to recognise:\n- **Infeasible:** no point satisfies all constraints (e.g. x + y <= 2 together with x + y >= 5).\n- **Unbounded:** the objective can increase without limit because the region is open in a favourable direction.\n- **Alternative optima:** more than one optimal solution, usually when the objective is parallel to a binding constraint.\n- **Degenerate:** a basic variable equals zero, which can cause cycling in careless pivoting.\n\n**Example:** In the bakery model, if flour rises from 40 kg to 41 kg, the shadow price tells how much extra profit one more kilogram is worth, but only while the same two constraints remain binding."
+   "title": "Applications and Model Limitations",
+   "explanation": "Linear programming earns its place because the same model structure recurs across industries. In **production planning** a manufacturer decides the product mix that maximises contribution subject to machine hours, labour and materials. In **transportation and routing**, delivery firms and airlines decide how to move goods or aircraft to minimise cost or time. In **scheduling**, airlines assign aircraft and crews to flights, respecting crew rest rules, aircraft-airport compatibility and the need for each aircraft and crew to return to base. In **finance**, institutions choose a mix of products or schedule transfers between branches. In **health care**, LP has been used to coordinate kidney donation chains: patient-donor pairs are given compatibility scores and the model maximises total compatibility subject to pairing only acceptable matches.\n\nEach application follows the same modelling discipline, and each has limits worth stating. First, LP assumes **proportionality** (outputs and resource use scale linearly) and **additivity** (no interaction between activities), which fails when there are set-up costs or economies of scale. Second, it assumes **divisibility**; where units must be whole, an integer programme is needed, and these are harder to solve. Third, the data are treated as certain, so **non-linear** objectives or constraints require other techniques. Fourth, a model is only as good as its inputs: poorly estimated coefficients give a confidently wrong answer.\n\nIn an African context, LP is used by banks allocating loan portfolios across sectors, by agricultural cooperatives planning which crops to plant given land, water and labour, and by state transport authorities scheduling buses. The professional point is that large organisations employ analysts or consultants to build and interpret such models, so the graduate skill is not only solving but translating a messy situation into variables, an objective and constraints, then explaining the answer to a manager in plain language.",
+   "workedExample": "A cooperative in Kaduna has 100 hectares of land, 400 labour-days and 1,200 kg of fertiliser. Maize earns 40,000 naira per hectare and needs 3 labour-days and 10 kg of fertiliser; soya earns 30,000 naira per hectare and needs 5 labour-days and 6 kg. Let x and y be hectares. Maximise profit = 40,000x + 30,000y subject to x + y <= 100, 3x + 5y <= 400, 10x + 6y <= 1200, x, y >= 0. Corners: (0,0), (100,0), (0,80) from labour, (0,100) from land but infeasible against labour, and intersections. Solving x + y = 100 with 3x + 5y = 400 gives x = 50, y = 50, profit 3,500,000. Solving x + y = 100 with 10x + 6y = 1200 gives x = 150, y = -50, infeasible. Solving 3x + 5y = 400 with 10x + 6y = 1200 gives x = 85.7, y = 28.6, profit about 4,286,000. The best corner is therefore about 85.7 hectares of maize and 28.6 of soya, and the model also shows that land is not the binding resource.",
+   "keyTerms": [
+    {
+     "term": "Product mix problem",
+     "definition": "An LP that decides how much of each product to make in order to maximise contribution subject to shared resources."
+    },
+    {
+     "term": "Proportionality assumption",
+     "definition": "The assumption that each activity's resource use and contribution are constant per unit, so the relationships are linear."
+    },
+    {
+     "term": "Divisibility assumption",
+     "definition": "The assumption that decision variables may take fractional values, which fails when units must be whole."
+    },
+    {
+     "term": "Transportation problem",
+     "definition": "A special LP that minimises the cost of shipping goods from sources to destinations subject to supply and demand."
+    },
+    {
+     "term": "Shadow price",
+     "definition": "The marginal value of one more unit of a scarce resource, used to decide whether to buy extra capacity."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which of the following is NOT a requirement for a problem to be a linear programme?",
+   "q": "In a linear programme, the expression that is to be maximised or minimised is called the:",
    "options": [
-    "At least one decision variable must appear squared in a constraint",
-    "Decision variables must satisfy non-negativity restrictions",
-    "The objective function must be linear in the decision variables",
-    "The constraints must be linear inequalities or equations"
+    "slack variable",
+    "constraint set",
+    "feasible region",
+    "objective function"
    ],
-   "answer": 0,
-   "why": "Linearity forbids squared terms; a squared variable makes the model nonlinear, so it cannot be a linear programme."
+   "answer": 3,
+   "why": "The objective function is the linear expression in the decision variables that measures profit, cost or yield and is optimised."
   },
   {
-   "q": "In a maximisation LP, what does the corner-point theorem tell you?",
+   "q": "A constraint states that 4x + 2y must be at least 40. In standard form this becomes:",
    "options": [
-    "The optimum always occurs at a vertex of the feasible region, if it exists",
-    "Every constraint must be binding at the optimum",
-    "The feasible region must be unbounded",
-    "The optimum always occurs at the centre of the feasible region"
+    "4x + 2y + s = 40",
+    "4x + 2y + s = 40 with s <= 0",
+    "4x + 2y = 40 - s with s free",
+    "4x + 2y - s = 40 with s >= 0"
    ],
-   "answer": 0,
-   "why": "A linear objective on a convex polygon reaches its best value at a vertex, though an entire edge can be optimal when the objective is parallel to a constraint."
+   "answer": 3,
+   "why": "A >= constraint needs a surplus variable subtracted, and all variables in standard form must be non-negative."
   },
   {
-   "q": "A bakery model maximises P = 300x + 200y subject to 2x + y <= 40 and x + 2y <= 40. What is the value of P at the vertex where both constraints are binding?",
+   "q": "A graphical LP has feasible corner points (0,0), (6,0), (4,4) and (0,5). The objective is to maximise P = 5x + 4y. The optimal value is:",
    "options": [
-    "5000",
-    "6666.67",
-    "6000",
-    "4000"
+    "20",
+    "24",
+    "30",
+    "36"
    ],
-   "answer": 1,
-   "why": "Solving the two equations gives x = 40/3 and y = 40/3, so P = 300(40/3) + 200(40/3) = 6666.67."
+   "answer": 3,
+   "why": "Evaluating gives 0, 30, 36 and 20 respectively, so the largest value is 36 at the corner (4,4)."
   },
   {
-   "q": "In the simplex method for a maximisation problem, how is the leaving variable chosen?",
+   "q": "In the simplex method, the leaving variable is chosen by:",
    "options": [
-    "The row with the largest slack variable value",
-    "The row with the largest right-hand side value",
-    "The row giving the smallest non-negative ratio of right-hand side to positive pivot-column entry",
-    "The row with the most negative entry in the objective row"
+    "the variable with the largest current value",
+    "the largest coefficient in the pivot column",
+    "the smallest ratio of right-hand side to positive pivot-column entry",
+    "the largest negative entry in the objective row"
    ],
    "answer": 2,
-   "why": "The ratio test picks the smallest ratio among positive entries in the pivot column, which keeps the new basic solution feasible."
+   "why": "The ratio test keeps the new basic solution feasible; only positive pivot-column entries are used."
   },
   {
-   "q": "For the primal: maximise 5x + 4y subject to 6x + 4y <= 24, x + 2y <= 6, x, y >= 0, which is the correct dual?",
+   "q": "A slack variable that is basic and positive in the final tableau indicates that:",
    "options": [
-    "Maximise 24u + 6v subject to 6u + v <= 5, 4u + 2v <= 4, u, v >= 0",
-    "Minimise 24u + 6v subject to 6u + v >= 5, 4u + 2v >= 4, u, v >= 0",
-    "Minimise 5u + 4v subject to 6u + 4v >= 24, u + 2v >= 6, u, v >= 0",
-    "Minimise 24u + 6v subject to 6u + 4v >= 5, u + 2v >= 4, u, v >= 0"
+    "the corresponding resource has unused capacity and a zero shadow price",
+    "the corresponding resource is fully used",
+    "the problem is infeasible",
+    "the objective function is unbounded"
    ],
-   "answer": 1,
-   "why": "The dual minimises b^T y with the transposed constraint matrix A^T y >= c, so the coefficients 6 and 1 belong to the first dual constraint and 4 and 2 to the second."
+   "answer": 0,
+   "why": "Positive slack means capacity remains, so extra units of that resource add nothing and its shadow price is zero."
   },
   {
-   "q": "A maximisation LP has a constraint with slack remaining at the optimum. What is usually true of its shadow price?",
+   "q": "The dual of a primal maximisation problem is:",
    "options": [
-    "It equals the right-hand side of the constraint",
-    "It is negative and large",
-    "It is zero because the resource is not fully used",
-    "It equals the value of the objective function"
+    "the same problem written in standard form",
+    "a problem with no feasible solution",
+    "a minimisation whose objective coefficients are the primal right-hand sides",
+    "another maximisation with the same constraints"
    ],
    "answer": 2,
-   "why": "A non-binding constraint has unused capacity, so relaxing it further adds nothing to the objective and its shadow price is zero."
+   "why": "Forming the dual transposes the constraint matrix and swaps the roles of objective coefficients and right-hand sides, turning maximisation into minimisation."
+  },
+  {
+   "q": "A model requires the number of buses purchased to be a whole number. The appropriate refinement is:",
+   "options": [
+    "an integer programme",
+    "a sensitivity analysis",
+    "a non-linear programme",
+    "a transportation problem"
+   ],
+   "answer": 0,
+   "why": "When variables must take integer values the model becomes an integer programme, which is harder to solve than the LP relaxation."
+  },
+  {
+   "q": "An iso-profit line is slid across the feasible region and comes to rest exactly along one whole edge. This means:",
+   "options": [
+    "there are multiple optimal solutions",
+    "the problem is unbounded",
+    "the objective coefficients are wrong",
+    "the problem is infeasible"
+   ],
+   "answer": 0,
+   "why": "When the objective is parallel to an edge of the feasible region, every point on that edge gives the same optimal value."
+  },
+  {
+   "q": "An airline scheduling model minimises cost subject to constraints. Which of the following is a genuine constraint of such a model rather than part of the objective?",
+   "options": [
+    "maximising ticket revenue",
+    "minimising fuel cost",
+    "each aircraft must return to its point of origin",
+    "minimising total crew cost"
+   ],
+   "answer": 2,
+   "why": "The requirement that each aircraft completes a tour back to its origin is a restriction on the schedule, while the other items are objective terms."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why a linear programming problem with two variables can be solved by checking only the corner points of its feasible region.",
+   "modelAnswer": "The feasible region is the intersection of half-planes, so it is a convex polygon. A linear objective function has straight-line level sets, and moving such a line across a convex polygon, the last point of contact must be a vertex; if the line is parallel to an edge, the whole edge is optimal. Hence the optimum is attained at a corner point, and only finitely many points need to be tested.",
+   "why": "The marker looks for the convexity of the feasible region, the linearity of the objective, and the conclusion that an extreme value occurs at a vertex (or along an edge)."
+  },
+  {
+   "q": "Distinguish between a slack variable and a surplus variable, and state why the distinction matters for the simplex method.",
+   "modelAnswer": "A slack variable is added to a <= constraint and measures unused capacity; a surplus variable is subtracted from a >= constraint and measures how far the requirement is exceeded. Both are non-negative, but the surplus enters with a coefficient of -1, so it cannot be used as an initial basic variable, which is why >= constraints require artificial variables or a two-phase approach.",
+   "why": "The marker wants the correct direction of addition or subtraction, the meaning of each variable, and the consequence for obtaining an initial basic feasible solution."
+  },
+  {
+   "q": "A manager is told that the shadow price of machine hours in her optimal plan is zero. Explain what this means and what she should conclude about buying extra machine time.",
+   "modelAnswer": "A zero shadow price means machine hours are not binding: some capacity is unused at the optimum, so an extra hour would not improve the objective value. Buying additional machine time would therefore add cost without adding profit. The manager should look instead at the resources with positive shadow prices, since those are the ones whose expansion would improve the objective.",
+   "why": "The marker looks for the link between zero shadow price and non-binding (slack) resources, and the practical conclusion that extra capacity of that resource is worthless at the margin."
+  }
+ ],
+ "examTips": [
+  "Practise the translation step separately: underline every phrase such as \"at least\", \"at most\" and \"must not exceed\" and write the matching inequality sign before doing any algebra. Most lost marks come from a reversed inequality or a missing non-negativity condition.",
+  "For graphical questions, always tabulate the objective value at every corner, including (0,0), and state the final answer in the words of the problem with units. Show intercepts and intersection working, because method marks survive arithmetic slips.",
+  "Memorise the simplex rules as a checklist: most negative objective entry enters, smallest non-negative ratio leaves, pivot to make the pivot 1 and clear its column, stop when no negative objective entries remain. Then state the optimal values by reading the right-hand-side column.",
+  "Know the meaning of slack, shadow price and binding constraint, and be ready to interpret a final tableau in a sentence of plain English — questions often ask what the numbers mean for the manager rather than for more arithmetic.",
+  "When a question mentions whole units, set-up costs, or data that vary, say explicitly which LP assumption (divisibility, proportionality, certainty) is being strained and name the alternative technique, such as integer or non-linear programming."
+ ],
+ "readings": [
+  {
+   "title": "Applied Finite Mathematics: 4: Linear Programming - The Simplex Method",
+   "url": "https://math.libretexts.org/Bookshelves/Applied_Mathematics/Applied_Finite_Mathematics_(Sekhon_and_Bloom)/04%3A_Linear_Programming_The_Simplex_Method",
+   "kind": "chapter",
+   "by": "LibreTexts (Rupinder Sekhon and Roberta Bloom)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Applied Finite Mathematics: 3: Linear Programming - A Geometric Approach",
+   "url": "https://math.libretexts.org/Bookshelves/Applied_Mathematics/Applied_Finite_Mathematics_(Sekhon_and_Bloom)/03%3A_Linear_Programming_-_A_Geometric_Approach",
+   "kind": "chapter",
+   "by": "LibreTexts (Rupinder Sekhon and Roberta Bloom)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Applied Finite Mathematics (LibreTexts (Rupinder Sekhon and Roberta Bloom))",
+   "url": "https://math.libretexts.org/Bookshelves/Applied_Mathematics/Applied_Finite_Mathematics_(Sekhon_and_Bloom)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
 }

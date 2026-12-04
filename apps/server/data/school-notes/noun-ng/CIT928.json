@@ -1,0 +1,318 @@
+{
+ "code": "CIT928",
+ "school": "noun-ng",
+ "title": "Advanced Computer Architecture",
+ "summary": "CIT928 examines the organisation of modern computer systems at the doctoral level, moving from instruction-set principles and pipelining through memory hierarchies, ILP and data-level parallelism to multiprocessors, interconnection networks and warehouse-scale systems. It stresses quantitative reasoning: Amdahl's law, speedup, CPI stacks, cache and bandwidth calculations, and cost-performance trade-offs. The course matters because architects must justify design choices with numbers and understand how software structure (including architectural styles and patterns) interacts with hardware performance.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Performance Metrics and Quantitative Principles",
+   "explanation": "Advanced architecture is an engineering discipline judged by numbers, so the first task is to define what to measure. **Execution time** is the product of three factors: instruction count (IC), cycles per instruction (CPI), and clock cycle time (T): CPU time = IC x CPI x T. Since T = 1/f, where f is clock frequency, CPU time = IC x CPI / f. Average CPI is a weighted mean over instruction classes, so a program mixing loads, branches and arithmetic has CPI = sum over classes of (fraction of class x CPI of class).\n\n**MIPS** (millions of instructions per second) is a poor metric because it ignores what each instruction does; a machine with a high MIPS rating can be slower on real programs. **Speedup** is the ratio of old to new execution time. **Amdahl's law** bounds the gain from improving only part of a system: if a fraction f of the time is improved by a factor s, speedup = 1 / ((1 - f) + f/s). The lesson is that the unimproved fraction limits everything, so architects attack the common case.\n\nTwo further principles recur. **Locality** (temporal and spatial) makes caches work: programs reuse recently touched data and nearby addresses. **Make the common case fast** means optimising frequent operations rather than rare ones, which is why branch prediction and load-use handling dominate pipeline design. **Parallelism** is the main remaining lever, but Amdahl's law caps it.\n\nExample: a Nigerian fintech's transaction server spends 60 percent of its time in database queries and 40 percent in application logic. Engineers propose a new query engine that is four times faster on queries. By Amdahl's law the overall speedup is 1 / (0.4 + 0.6/4) = 1 / 0.55 = about 1.82, not 4. The team must also optimise the application layer to gain more.",
+   "workedExample": "A processor runs a program of 2.0 x 10^9 instructions at 2.5 GHz. Instruction mix and CPI: loads 30 percent at CPI 4, stores 10 percent at CPI 3, branches 20 percent at CPI 2, arithmetic 40 percent at CPI 1.\n\nStep 1: average CPI = 0.30x4 + 0.10x3 + 0.20x2 + 0.40x1 = 1.2 + 0.3 + 0.4 + 0.4 = 2.3.\nStep 2: CPU time = IC x CPI / f = (2.0 x 10^9 x 2.3) / (2.5 x 10^9) = 4.6 / 2.5 = 1.84 seconds.\nStep 3: a compiler change removes half the loads, cutting loads to 15 percent and raising arithmetic to 55 percent. New CPI = 0.15x4 + 0.10x3 + 0.20x2 + 0.55x1 = 0.6 + 0.3 + 0.4 + 0.55 = 1.85.\nStep 4: new time = (2.0 x 10^9 x 1.85) / (2.5 x 10^9) = 1.48 seconds, a speedup of 1.84/1.48 = about 1.24.\nAnswer: average CPI 2.3, original time 1.84 s, improved time 1.48 s.",
+   "keyTerms": [
+    {
+     "term": "CPI",
+     "definition": "Cycles per instruction, the average number of clock cycles each instruction takes, computed as a weighted mean over instruction classes."
+    },
+    {
+     "term": "Amdahl's law",
+     "definition": "A bound on speedup: with fraction f improved by factor s, speedup = 1/((1-f)+f/s), showing that the unimproved part limits gains."
+    },
+    {
+     "term": "MIPS",
+     "definition": "Millions of instructions per second, a frequency-based rate that ignores instruction complexity and is therefore a weak performance metric."
+    },
+    {
+     "term": "Locality",
+     "definition": "The tendency of programs to reuse recently accessed data (temporal) or nearby addresses (spatial), which makes caching effective."
+    }
+   ]
+  },
+  {
+   "title": "Instruction Set Architecture Principles",
+   "explanation": "The **instruction set architecture (ISA)** is the contract between hardware and software: the instructions, registers, addressing modes, data types and exception behaviour a machine exposes. Above it sits the microarchitecture (the implementation), and below it the compiler. A good ISA survives many implementations, which is why the same ISA can run on processors with very different pipelines.\n\n**RISC versus CISC** is the classic contrast. RISC designs use simple, fixed-length instructions, load-store addressing (only loads and stores touch memory), many registers, and rely on the compiler to schedule work. CISC designs offer complex, variable-length instructions and memory operands, aiming to close the semantic gap with high-level languages. In practice modern CISC processors decode complex instructions into simple internal operations, so the boundary has blurred; the enduring RISC insight is that simple instructions pipeline well.\n\nKey ISA dimensions include: **register file size** (more registers reduce memory traffic but cost encoding bits), **addressing modes** (immediate, register indirect, displacement), **operand types**, and **encoding density**. Encoding matters for embedded systems, where code size affects memory cost.\n\nExample: a Nigerian university's embedded-systems lab designs a sensor node for agricultural monitoring. A fixed-length 32-bit encoding wastes space on tiny programs, so a compressed 16-bit instruction subset is attractive; the trade-off is extra decode logic against lower flash-memory cost.",
+   "workedExample": "A designer must choose between two ISAs for a program of 1.0 x 10^9 operations. ISA A uses simple instructions averaging 1.5 instructions per operation at CPI 1.2. ISA B uses complex instructions averaging 0.8 instructions per operation at CPI 3.0. Both run at 2 GHz.\n\nStep 1: instructions for A = 1.5 x 10^9; time = (1.5 x 10^9 x 1.2)/(2 x 10^9) = 0.90 s.\nStep 2: instructions for B = 0.8 x 10^9; time = (0.8 x 10^9 x 3.0)/(2 x 10^9) = 1.20 s.\nStep 3: compare; A is faster despite executing more instructions, because its CPI is much lower.\nAnswer: ISA A wins (0.90 s versus 1.20 s), showing that instruction count alone does not determine performance.",
+   "keyTerms": [
+    {
+     "term": "ISA",
+     "definition": "Instruction set architecture, the programmer-visible contract of instructions, registers, addressing modes and data types."
+    },
+    {
+     "term": "RISC",
+     "definition": "Reduced instruction set computer, a design style with simple fixed-length load-store instructions and heavy reliance on compiler scheduling."
+    },
+    {
+     "term": "CISC",
+     "definition": "Complex instruction set computer, a design style with variable-length, memory-operand instructions that often decode into simpler internal operations."
+    },
+    {
+     "term": "Load-store architecture",
+     "definition": "An ISA in which only load and store instructions access memory, with all arithmetic done on registers."
+    }
+   ]
+  },
+  {
+   "title": "Pipelining and Hazards",
+   "explanation": "**Pipelining** overlaps the execution of several instructions by splitting work into stages, typically fetch, decode, execute, memory and write-back. In the ideal case a five-stage pipeline retires one instruction per cycle, giving a speedup approaching the number of stages over an unpipelined machine. The pipeline register between stages holds intermediate results, and the clock period is set by the slowest stage plus register overhead.\n\nThree **hazards** prevent ideal throughput. **Structural hazards** arise when two instructions need the same hardware, such as a single memory used for both fetch and data access. **Data hazards** arise from dependences: a read-after-write dependence means an instruction needs a value still in flight. Forwarding (bypassing) can supply results from pipeline registers, but a load-use hazard still needs one stall because the loaded value arrives late. **Control hazards** arise from branches: the pipeline may fetch the wrong path. Solutions include stalling, predicting (static or dynamic), and delayed branching.\n\n**Dynamic scheduling** with scoreboarding or Tomasulo's algorithm lets independent instructions proceed out of order, using reservation stations and register renaming to remove false dependences. **Speculation** executes past branches and discards wrong results, while **precise exceptions** ensure the machine state is consistent when an interrupt occurs.\n\nExample: in a Lagos data centre, a branch-heavy billing workload suffers frequent control stalls; adding a two-bit branch predictor that learns loop behaviour reduces mispredictions and raises throughput without changing the ISA.",
+   "workedExample": "A five-stage pipeline runs at 1 GHz with no stalls. A program has 1.0 x 10^9 instructions. A branch misprediction costs 2 cycles and occurs on 15 percent of instructions; load-use stalls add 0.2 cycles per instruction on average.\n\nStep 1: ideal cycles = 1.0 x 10^9 (one per instruction).\nStep 2: misprediction cycles = 0.15 x 2 = 0.30 per instruction, so 0.30 x 10^9 cycles.\nStep 3: load-use cycles = 0.2 x 10^9.\nStep 4: total cycles = 1.0 + 0.30 + 0.20 = 1.50 x 10^9. Time = 1.50 x 10^9 / 10^9 = 1.50 s.\nStep 5: ideal time would be 1.0 s, so stalls cost 50 percent.\nAnswer: 1.50 s, with CPI effectively 1.5 instead of 1.0.",
+   "keyTerms": [
+    {
+     "term": "Pipeline hazard",
+     "definition": "A condition (structural, data or control) that prevents the next instruction from executing in its designated cycle."
+    },
+    {
+     "term": "Forwarding",
+     "definition": "A technique that passes a result directly from a pipeline register to a dependent instruction, avoiding a stall."
+    },
+    {
+     "term": "Branch prediction",
+     "definition": "Hardware or compiler guessing of branch outcomes so fetching can continue without waiting for resolution."
+    },
+    {
+     "term": "Out-of-order execution",
+     "definition": "Dynamic scheduling that issues independent instructions ahead of stalled ones using reservation stations and renaming."
+    }
+   ]
+  },
+  {
+   "title": "Memory Hierarchy and Caches",
+   "explanation": "The **memory hierarchy** exploits locality: small, fast, expensive storage near the processor and large, slow, cheap storage farther away. Registers, L1 and L2 caches, main memory and disk form levels; each level is a cache for the one below. The goal is to give average access time close to the fastest level at a cost close to the cheapest.\n\nCache performance is captured by **average memory access time (AMAT)** = hit time + miss rate x miss penalty. Three **miss types** (the three Cs) are compulsory (first access), capacity (working set too large) and conflict (too few places for a mapping). Reducing miss rate uses larger blocks, higher associativity and better replacement; reducing miss penalty uses multilevel caches, critical-word-first fetch and write buffers; reducing hit time uses smaller, simpler caches.\n\n**Write policies** matter: write-through keeps memory consistent but costs bandwidth, while write-back defers writes and needs dirty bits. Write-allocate versus no-write-allocate determines whether a store miss fetches the block. **Virtual memory** extends the hierarchy to disk, using page tables and a **translation lookaside buffer (TLB)** to translate addresses quickly; the TLB itself is a cache of translations.\n\nExample: a Nigerian cloud provider serving university portals sees a working set that exceeds L2 capacity during exam-result release, causing capacity misses; increasing L3 associativity and block size reduces the miss rate at modest cost.",
+   "workedExample": "A processor has a 1 ns L1 hit time and a 10 ns L2 access time. L1 miss rate is 5 percent, and the L2 hit rate for L1 misses is 80 percent, with main memory taking 100 ns.\n\nStep 1: L2 miss rate = 1 - 0.80 = 0.20.\nStep 2: L2 miss penalty to memory = 100 ns.\nStep 3: AMAT = L1 hit time + L1 miss rate x (L2 hit time + L2 miss rate x memory time) = 1 + 0.05 x (10 + 0.20 x 100) = 1 + 0.05 x 30 = 1 + 1.5 = 2.5 ns.\nStep 4: check the contribution: the L1 miss adds 1.5 ns, more than the hit time itself.\nAnswer: AMAT = 2.5 ns; halving the L1 miss rate to 2.5 percent would give 1 + 0.025 x 30 = 1.75 ns.",
+   "keyTerms": [
+    {
+     "term": "AMAT",
+     "definition": "Average memory access time = hit time + miss rate x miss penalty, the standard summary of cache performance."
+    },
+    {
+     "term": "Three Cs",
+     "definition": "Compulsory, capacity and conflict misses, the standard classification of why a cache miss occurs."
+    },
+    {
+     "term": "TLB",
+     "definition": "Translation lookaside buffer, a small cache of virtual-to-physical page translations used on every memory access."
+    },
+    {
+     "term": "Write-back",
+     "definition": "A cache write policy that updates memory only when a dirty block is evicted, saving bandwidth."
+    }
+   ]
+  },
+  {
+   "title": "Instruction-Level and Data-Level Parallelism",
+   "explanation": "**Instruction-level parallelism (ILP)** is the potential overlap among independent instructions. Two levers exploit it: **superscalar** issue, where several instructions start per cycle, and **very long instruction word (VLIW)** designs, where the compiler bundles operations into one wide instruction. Both are limited by true dependences and by the **window** of instructions examined. **Loop unrolling** exposes more independent work, and **register renaming** removes name dependences.\n\nA key limit is the **data dependence chain**: if each operation needs the previous result, no amount of hardware helps. **Speculation** and **branch prediction** extend the window past branches, but mispredictions waste work. **Simultaneous multithreading (SMT)** fills idle issue slots with instructions from another thread, improving utilisation without duplicating the whole core.\n\n**Data-level parallelism (DLP)** applies one operation to many data items. **Vector architectures** add vector registers and instructions, so one instruction processes a whole array; **SIMD** extensions do the same at smaller width. **GPUs** push this further with thousands of threads executing in lockstep warps, hiding memory latency by massive multithreading. The programming model is single-instruction, multiple-thread, and performance depends on coalesced memory access.\n\nExample: a Nigerian genomics startup aligning DNA reads can vectorise the scoring inner loop, processing eight or sixteen bases per instruction instead of one, giving near-linear speedup on that loop.",
+   "workedExample": "A loop of 1000 iterations has a dependence chain of 4 cycles per iteration. A vector unit processes 8 iterations per vector instruction with a startup cost of 20 cycles and 1 cycle per vector instruction thereafter.\n\nStep 1: scalar time = 1000 x 4 = 4000 cycles.\nStep 2: vector instructions needed = 1000/8 = 125.\nStep 3: vector time = 20 + 125 x 1 = 145 cycles.\nStep 4: speedup = 4000/145 = about 27.6.\nStep 5: note the limit: speedup exceeds the vector width of 8 because the scalar chain was latency-bound, not throughput-bound; with a truly serial dependence the vector unit could not help.\nAnswer: about 27.6 times faster, valid only because iterations are independent.",
+   "keyTerms": [
+    {
+     "term": "Superscalar",
+     "definition": "A processor that can issue and execute more than one instruction per clock cycle using multiple functional units."
+    },
+    {
+     "term": "VLIW",
+     "definition": "Very long instruction word, an approach where the compiler packs independent operations into one wide instruction."
+    },
+    {
+     "term": "SIMD",
+     "definition": "Single instruction, multiple data, a style where one instruction operates on several data elements in parallel."
+    },
+    {
+     "term": "SMT",
+     "definition": "Simultaneous multithreading, sharing one core's issue slots among instructions from several threads to raise utilisation."
+    }
+   ]
+  },
+  {
+   "title": "Multiprocessors, Interconnection Networks and Software Architecture",
+   "explanation": "When single-core gains stall, architects scale out. **Shared-memory multiprocessors (SMPs)** let cores access one address space, but caches must stay coherent. **Snooping protocols** (MSI, MESI) track block states and broadcast invalidations on a bus; **directory protocols** keep per-block sharing information and scale better because they send point-to-point messages. **Memory consistency models** define what orderings programs may assume; sequential consistency is intuitive but restrictive, while weaker models allow reordering for performance.\n\n**Interconnection networks** determine scalability. Metrics are **latency**, **bandwidth** and **cost**; topologies include buses, crossbars, meshes, tori and fat trees. A crossbar gives full bandwidth but grows as the square of ports; a fat tree gives good bisection bandwidth at lower cost. **Cache coherence** and network topology together decide whether adding processors raises throughput or just contention.\n\nSoftware structure interacts with hardware. **Architectural styles** (layered, client-server, pipe-and-filter, event-driven) and **design patterns** shape communication patterns and therefore memory and network behaviour. The discipline's roots lie in Dijkstra's and Parnas's insistence that structure matters, and in the 1990s codification of styles, description languages and documentation. **Quality attributes** such as scalability, availability and maintainability are non-functional requirements that architecture must deliver.\n\nExample: a Nigerian bank's core-banking platform uses a fat-tree cluster with directory coherence; a poorly chosen chatty client-server style multiplies network traffic and erodes the hardware's advantage.",
+   "workedExample": "A shared-memory server has 8 cores. A workload spends 20 percent of its time in a serial section and 80 percent in perfectly parallel code. Predict the speedup on 8 cores and identify the ceiling.\n\nStep 1: apply Amdahl's law with f = 0.80, s = 8: speedup = 1/((1 - 0.80) + 0.80/8).\nStep 2: compute the denominator: 0.20 + 0.10 = 0.30.\nStep 3: speedup = 1/0.30 = 3.33.\nStep 4: as cores grow, the denominator tends to 0.20, so maximum speedup tends to 1/0.20 = 5.\nAnswer: about 3.33 times on 8 cores, with a hard ceiling of 5 times no matter how many cores are added; reducing the serial fraction is the only route past it.",
+   "keyTerms": [
+    {
+     "term": "Cache coherence",
+     "definition": "The property that all processors see a consistent value for each memory location despite private caches."
+    },
+    {
+     "term": "Snooping protocol",
+     "definition": "A coherence scheme where caches monitor a shared bus and invalidate or update copies on writes."
+    },
+    {
+     "term": "Directory protocol",
+     "definition": "A scalable coherence scheme that records which caches hold each block and sends targeted messages."
+    },
+    {
+     "term": "Bisection bandwidth",
+     "definition": "The bandwidth across the worst-case cut that splits a network into two equal halves, a key scalability metric."
+    },
+    {
+     "term": "Quality attribute",
+     "definition": "A non-functional requirement such as scalability, availability or security that shapes architectural decisions."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A program spends 50 percent of its time in code that is made 10 times faster. What is the overall speedup?",
+   "options": [
+    "1.82",
+    "10.0",
+    "2.5",
+    "5.0"
+   ],
+   "answer": 0,
+   "why": "Amdahl's law gives 1/(0.5 + 0.5/10) = 1/0.55, about 1.82; the unimproved half caps the gain."
+  },
+  {
+   "q": "Which metric is least reliable for comparing two processors with different ISAs?",
+   "options": [
+    "MIPS",
+    "Average CPI",
+    "Cycles per program",
+    "Execution time on a benchmark"
+   ],
+   "answer": 0,
+   "why": "MIPS counts instructions per second but ignores how much work each instruction does, so it misleads across different ISAs."
+  },
+  {
+   "q": "A load followed immediately by a use of the loaded value typically causes which hazard?",
+   "options": [
+    "Capacity miss",
+    "Structural hazard",
+    "Control hazard",
+    "Load-use data hazard"
+   ],
+   "answer": 3,
+   "why": "The value arrives only after the memory stage, so forwarding alone cannot supply it and one stall is needed."
+  },
+  {
+   "q": "Increasing cache associativity primarily reduces which type of miss?",
+   "options": [
+    "TLB miss",
+    "Capacity miss",
+    "Compulsory miss",
+    "Conflict miss"
+   ],
+   "answer": 3,
+   "why": "More places per set reduces collisions between blocks mapping to the same set, which are conflict misses."
+  },
+  {
+   "q": "In a directory-based coherence protocol, what replaces bus broadcast?",
+   "options": [
+    "Point-to-point messages to sharers recorded per block",
+    "Broadcasting invalidations to all caches",
+    "Disabling caches entirely",
+    "Using write-through for all blocks"
+   ],
+   "answer": 0,
+   "why": "A directory records sharers so invalidation messages go only to caches holding the block, which scales better than snooping."
+  },
+  {
+   "q": "A vector unit processing 4 elements per instruction on an independent loop of 400 iterations with no startup cost gives roughly what speedup over scalar execution at one element per cycle?",
+   "options": [
+    "2",
+    "16",
+    "1",
+    "4"
+   ],
+   "answer": 3,
+   "why": "With independent iterations and no overhead, speedup approaches the vector width, here 4."
+  },
+  {
+   "q": "Which change reduces miss penalty rather than miss rate?",
+   "options": [
+    "Using a better replacement policy",
+    "Raising associativity",
+    "Adding a second-level cache",
+    "Increasing block size"
+   ],
+   "answer": 2,
+   "why": "A second-level cache shortens the time to service an L1 miss; the others mainly affect how often misses occur."
+  },
+  {
+   "q": "A five-stage pipeline with a 20 percent branch rate and 2-cycle misprediction penalty adds how many cycles per instruction from branches alone?",
+   "options": [
+    "0.2",
+    "0.4",
+    "2.0",
+    "0.8"
+   ],
+   "answer": 1,
+   "why": "0.20 x 2 = 0.4 cycles per instruction on average from mispredictions."
+  },
+  {
+   "q": "Why can simultaneous multithreading improve throughput without duplicating the core?",
+   "options": [
+    "It eliminates the need for caches",
+    "It fills idle issue slots with instructions from another thread",
+    "It doubles the clock frequency",
+    "It removes all data hazards"
+   ],
+   "answer": 1,
+   "why": "SMT shares existing functional units and uses another thread's independent instructions when one thread stalls."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why average CPI must be computed as a weighted mean over instruction classes rather than as a simple average.",
+   "modelAnswer": "Different instruction classes take different numbers of cycles: a load may take four cycles while an arithmetic operation takes one. The processor executes each class in proportion to its frequency in the program, so the contribution of a class is its fraction multiplied by its CPI. Summing these products gives the true average cycles per instruction; a simple unweighted average would overstate rare slow instructions and misstate execution time.",
+   "why": "A marker looks for the idea of frequency weighting, the formula sum of fraction x CPI, and the link to execution time."
+  },
+  {
+   "q": "Distinguish between reducing miss rate and reducing miss penalty, giving one technique for each.",
+   "modelAnswer": "Miss rate is the fraction of accesses that miss; reducing it means making misses less frequent, for example by increasing associativity or block size to cut conflict and compulsory misses. Miss penalty is the extra time to service a miss; reducing it means making each miss cheaper, for example by adding a second-level cache or fetching the critical word first. The two are separate levers in AMAT = hit time + miss rate x miss penalty.",
+   "why": "A marker looks for correct definitions of both quantities, a valid technique for each, and reference to the AMAT relationship."
+  },
+  {
+   "q": "State Amdahl's law and explain its implication for adding processors to a parallel program.",
+   "modelAnswer": "Amdahl's law states that if a fraction f of execution time is improved by factor s, speedup = 1/((1-f) + f/s). For parallel processors, s is the number of processors applied to the parallel fraction. As the processor count grows, the term f/s vanishes and speedup tends to 1/(1-f), so any serial fraction places a hard ceiling on scaling. Reducing the serial portion is therefore as important as adding hardware.",
+   "why": "A marker looks for the correct formula, identification of s with processor count, and the limiting-ceiling conclusion."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas (CPU time = IC x CPI / f, AMAT, Amdahl's law) and always show units and intermediate steps; most marks in numerical questions are for method, not the final figure.",
+  "When comparing designs, never argue from instruction count or clock rate alone; state the CPI and time assumptions explicitly, because examiners test whether you know these metrics mislead in isolation.",
+  "For hazard and pipeline questions, draw the stage diagram and mark the stall cycles; a labelled diagram earns marks that prose alone does not.",
+  "Distinguish clearly between miss rate and miss penalty, and between coherence and consistency; conflating these pairs is the most common conceptual error.",
+  "In essay questions on architecture and software structure, name the quality attribute being served (scalability, availability, maintainability) and justify the design choice against it with a concrete scenario."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Software Engineering: Architecture",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Architecture",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Software Engineering: Architecture: Design",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Architecture/Design",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Software Engineering: Architecture: Design Patterns",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Architecture/Design_Patterns",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Memory & Storage: Crash Course Computer Science #19",
+   "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+   "kind": "video",
+   "by": "CrashCourse"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Software Engineering (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

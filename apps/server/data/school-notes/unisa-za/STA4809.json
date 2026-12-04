@@ -1,0 +1,317 @@
+{
+ "code": "STA4809",
+ "school": "unisa-za",
+ "title": "Nonparametric Regression",
+ "summary": "STA4809 Nonparametric Regression introduces methods for estimating regression functions without assuming a fixed parametric form such as a straight line. It covers smoothing techniques like kernel and local polynomial regression, splines, and additive models, together with the bias-variance trade-off, bandwidth and smoothing parameter selection, and inference. The course matters because real data — including many African economic and health datasets — often violate linearity and normality assumptions, so flexible, assumption-light tools are needed for honest analysis and prediction.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Why Nonparametric Regression? Parametric vs Nonparametric",
+   "explanation": "**Parametric regression** assumes a known functional form, for example a straight line y = a + bx + error, and estimates a small number of parameters. It is efficient when the form is correct but biased when it is wrong. **Nonparametric regression** assumes only that the mean of y is some smooth function m(x) of x, and lets the data determine the shape. This is the regression analogue of the nonparametric tests described in the source: methods that do not require distributional assumptions about the data, only assumptions about sampling (generally random) and about independence or dependence of observations. The term nonparametric applies to the method, not to the data.\n\nParametric methods commonly assume normally distributed errors with minimal skewness and kurtosis, and independent errors. When these fail — for example with skewed variables, small samples, or clearly curved relationships — nonparametric regression offers a safer alternative. It is also useful for exploring data before choosing a parametric model: a smooth fitted curve can reveal whether a linear term is adequate.\n\nThe price is the **bias-variance trade-off**. A very flexible fit (small bandwidth, many knots) has low bias but high variance and may chase noise (overfitting). A very rigid fit (large bandwidth, few knots) has low variance but high bias and may miss real curvature (underfitting). The central task of the course is choosing the amount of smoothing to balance these two.\n\nExample: an analyst studying how household expenditure changes with income might fit a straight line, but expenditure often rises steeply at low income and flattens at high income. A nonparametric curve can show this curvature without imposing a quadratic form in advance.\n\nKey ideas to remember:\n- Nonparametric regression estimates the curve, not a fixed set of parameters.\n- Fewer assumptions, but more data needed and more care in tuning.\n- The smoothing parameter controls the bias-variance trade-off.",
+   "workedExample": "A researcher has 60 observations of crop yield y against fertiliser amount x. A linear fit gives R-squared 0.41 but the residuals show a clear arch: positive at low and high x, negative in the middle. This pattern suggests the true relationship is curved. Rather than guessing a quadratic, the researcher fits a local linear smoother with a moderate bandwidth. The fitted curve rises, plateaus, then declines slightly at very high fertiliser, and residual plots no longer show the arch. Conclusion: the parametric straight line was misspecified; a nonparametric fit captured curvature that a linear model could not, at the cost of needing more data and a chosen bandwidth.",
+   "keyTerms": [
+    {
+     "term": "Parametric regression",
+     "definition": "Regression that assumes a fixed functional form with a small number of unknown parameters."
+    },
+    {
+     "term": "Nonparametric regression",
+     "definition": "Regression that assumes only smoothness of the mean function and lets the data determine its shape."
+    },
+    {
+     "term": "Bias-variance trade-off",
+     "definition": "The tension between a flexible fit (low bias, high variance) and a rigid fit (high variance reduced but bias increased)."
+    },
+    {
+     "term": "Smoothing parameter",
+     "definition": "A tuning quantity such as bandwidth or number of knots that controls how flexible the fitted curve is."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "Fitting noise as well as signal, producing a curve that varies too much and predicts poorly on new data."
+    }
+   ]
+  },
+  {
+   "title": "Kernel Smoothing and the Nadaraya-Watson Estimator",
+   "explanation": "**Kernel smoothing** estimates the regression curve at a point x by taking a weighted average of the observed y values, with weights that are largest for observations whose x values are close to x. The weights come from a **kernel function** K, usually a symmetric probability density such as the Gaussian, Epanechnikov, or uniform kernel. The **bandwidth** h sets the width of the window: small h means only very close points get weight (wiggly fit), large h means distant points also contribute (smooth fit).\n\nThe **Nadaraya-Watson estimator** is the classic form: m-hat(x) = sum over i of K((xi - x)/h) yi divided by sum over i of K((xi - x)/h). It is a local constant fit: within the window, the curve is approximated by a constant. Its bias is of order h squared times the second derivative of m, and its variance is of order 1/(n h). So increasing h reduces variance but increases bias, and the optimal h balances these, typically shrinking like n to the power minus one fifth.\n\nPractical points:\n- Standardise or scale x before choosing h, since h is in the units of x.\n- Kernel choice matters little for the fit; bandwidth choice matters a lot.\n- The estimator is simple but has **boundary bias**: near the edges of the x range the window is one-sided, so the fit can be poor there. Local linear regression reduces this.\n\nExample: with monthly rainfall x and malaria cases y across districts, a kernel smoother with a moderate bandwidth shows cases rising with rainfall up to a point and then levelling off, a shape a straight line would miss.",
+   "workedExample": "Suppose x values are 1, 2, 3, 4 and y values are 2, 4, 5, 9. Use a uniform kernel with bandwidth h = 1 and estimate m at x = 2.5. Points within 1 of 2.5 are x = 2 and x = 3, so weights are 1 for each and 0 otherwise. The estimate is (1*4 + 1*5)/(1 + 1) = 4.5. If h were increased to 1.5, all four points would fall in the window and the estimate would be (2+4+5+9)/4 = 5.0. This shows directly how a larger bandwidth smooths more and pulls the estimate toward the overall mean.",
+   "keyTerms": [
+    {
+     "term": "Kernel function",
+     "definition": "A symmetric weighting function that gives more weight to observations close to the target point."
+    },
+    {
+     "term": "Bandwidth",
+     "definition": "The window width h that controls how many nearby observations contribute to the local estimate."
+    },
+    {
+     "term": "Nadaraya-Watson estimator",
+     "definition": "A kernel-weighted local average of the response values used to estimate the regression curve."
+    },
+    {
+     "term": "Boundary bias",
+     "definition": "Extra bias near the ends of the x range because the smoothing window becomes one-sided."
+    },
+    {
+     "term": "Local constant fit",
+     "definition": "Approximating the curve by a constant within each window, as in Nadaraya-Watson smoothing."
+    }
+   ]
+  },
+  {
+   "title": "Local Polynomial Regression and LOESS",
+   "explanation": "**Local polynomial regression** improves on the local constant approach by fitting, at each target point x, a low-degree polynomial (usually degree 1, local linear, or degree 2, local quadratic) to nearby observations using kernel weights. The estimate of the curve at x is the fitted intercept of that local polynomial. Local linear fitting removes the worst of the boundary bias and has better bias properties than Nadaraya-Watson, at a small cost in variance.\n\nThe estimator can be written as a weighted least squares problem: minimise the sum over i of K((xi - x)/h) times (yi - b0 - b1(xi - x)) squared, and take b0-hat as m-hat(x). Because the fit is linear in y, the estimator is a linear smoother: m-hat = S y for a smoothing matrix S. The **effective degrees of freedom** of the smoother is the trace of S, a useful measure of flexibility analogous to the number of parameters in a parametric model.\n\n**LOESS** (locally weighted scatterplot smoothing) is a popular variant: it uses a nearest-neighbour fraction of the data (the span) rather than a fixed bandwidth, fits local linear or quadratic polynomials, and downweights outliers through robustness iterations. It is widely used for exploratory curves.\n\nPractical guidance:\n- Use local linear rather than local constant near boundaries.\n- Choose the span or bandwidth by cross-validation.\n- Report effective degrees of freedom so readers know how flexible the fit is.\n\nExample: modelling how child stunting prevalence changes with household wealth quintile across regions, a local linear fit avoids the edge distortion that a local constant fit would show at the poorest and richest quintiles.",
+   "workedExample": "At target x = 3, use local linear fitting with a uniform kernel and bandwidth h = 1.5 on points (1,2), (2,4), (3,5), (4,9). Points within 1.5 of 3 are x = 2, 3, 4. Centre the x values: -1, 0, 1. Fit y = b0 + b1 d by least squares to (d, y) = (-1,4), (0,5), (1,9). The mean d is 0 and mean y is 6, so b0 = 6. The slope is sum(d*y)/sum(d squared) = (-4 + 0 + 9)/2 = 2.5. The local linear estimate at x = 3 is the intercept, 6. A local constant fit would have given the simple average (4+5+9)/3 = 6 as well here, but the local linear fit also supplies a slope, 2.5, showing the curve is rising at that point.",
+   "keyTerms": [
+    {
+     "term": "Local linear regression",
+     "definition": "Fitting a straight line locally by weighted least squares and using its intercept as the curve estimate."
+    },
+    {
+     "term": "LOESS",
+     "definition": "A locally weighted smoothing method using a nearest-neighbour span and robust downweighting of outliers."
+    },
+    {
+     "term": "Effective degrees of freedom",
+     "definition": "The trace of the smoothing matrix, measuring how flexible the fitted curve is."
+    },
+    {
+     "term": "Linear smoother",
+     "definition": "An estimator whose fitted values are a linear combination of the observed responses."
+    },
+    {
+     "term": "Span",
+     "definition": "The fraction of observations used in each local LOESS fit."
+    }
+   ]
+  },
+  {
+   "title": "Regression Splines and Penalised Smoothing",
+   "explanation": "**Splines** represent the unknown curve as a combination of piecewise polynomials joined smoothly at points called **knots**. A cubic spline is a piecewise cubic polynomial that is continuous up to its second derivative at each knot. With a chosen set of knots, the spline is linear in its coefficients, so it can be fitted by ordinary least squares using a **basis** of spline functions (for example truncated power or B-spline bases). The number and position of knots control flexibility.\n\nA more elegant approach is **penalised smoothing splines**: use many knots but add a penalty on the roughness of the curve, typically the integral of the squared second derivative multiplied by a smoothing parameter lambda. Minimising the penalised residual sum of squares gives a curve that trades fit against wiggliness. Lambda near zero gives an interpolating wiggly curve; large lambda gives an almost linear fit. The fit is again a linear smoother with a smoothing matrix, and effective degrees of freedom decrease as lambda increases.\n\n**P-splines** use a B-spline basis with a difference penalty on adjacent coefficients, which is numerically stable and easy to implement. **Natural cubic splines** constrain the curve to be linear beyond the boundary knots, reducing erratic behaviour at the edges.\n\nKey points:\n- Knots set where the data are dense; too few knots underfit, too many overfit without a penalty.\n- The smoothing parameter lambda, not the number of knots, is the main tuning device in penalised splines.\n- Choose lambda by cross-validation or restricted maximum likelihood.\n\nExample: modelling the relationship between age and blood pressure in a national survey, a cubic spline with knots at ages 30, 45, 60 and 75 captures the steep rise in midlife and the plateau at older ages.",
+   "workedExample": "A cubic spline with knots at 30, 45, 60 and 75 is fitted to blood pressure against age using least squares. The fitted curve rises from about 110 at age 20 to 135 at age 55, then flattens near 140 at age 80. Because the spline is linear in its coefficients, the analyst can report the fitted values and their standard errors from the usual regression output. If the curve looked too wiggly between knots, the analyst would reduce the number of knots or switch to a penalised spline and increase lambda until the curve became smooth but still followed the main trend.",
+   "keyTerms": [
+    {
+     "term": "Knot",
+     "definition": "A point where two polynomial pieces of a spline are joined."
+    },
+    {
+     "term": "Cubic spline",
+     "definition": "A piecewise cubic polynomial that is continuous with continuous first and second derivatives at the knots."
+    },
+    {
+     "term": "Smoothing spline",
+     "definition": "A spline fitted with a roughness penalty controlled by a smoothing parameter."
+    },
+    {
+     "term": "P-spline",
+     "definition": "A B-spline basis with a difference penalty on adjacent coefficients to control smoothness."
+    },
+    {
+     "term": "Roughness penalty",
+     "definition": "A term, usually the integrated squared second derivative, added to the fit criterion to discourage wiggliness."
+    }
+   ]
+  },
+  {
+   "title": "Choosing the Smoothing Parameter: Cross-Validation",
+   "explanation": "The **smoothing parameter** — bandwidth h for kernel methods, span for LOESS, lambda or knot count for splines — is the most consequential choice in nonparametric regression. Too small and the fit is noisy; too large and real structure is erased. Because the training residual sum of squares always decreases as the fit becomes more flexible, it cannot be used to choose the smoothing parameter: it would always pick the wiggliest fit. We need an estimate of prediction error on unseen data.\n\n**Cross-validation** provides this. In **leave-one-out cross-validation (LOOCV)**, each observation is predicted from a fit using all the others, and the squared prediction errors are averaged. For linear smoothers with smoothing matrix S, LOOCV can be computed cheaply from a single fit using the hat-matrix diagonal: CV = average of ((yi - y-hat i)/(1 - Sii)) squared. **K-fold cross-validation** splits the data into K parts, fits on K minus one parts and predicts the held-out part, cycling through all parts; it is cheaper and often preferred with larger data.\n\nAlternatives include **generalised cross-validation (GCV)**, which replaces the individual leverages by their average, and information criteria such as AIC for smoother selection. Whatever the method, the chosen value should be reported and the sensitivity of conclusions to it checked.\n\nPractical steps:\n- Standardise x before tuning a bandwidth.\n- Use K-fold cross-validation with K around 5 or 10 for larger samples.\n- Plot the cross-validation score against the smoothing parameter and pick the minimum.\n- Refit on all data with the chosen value.\n\nExample: in a study of temperature and electricity demand across South African cities, cross-validation might select a bandwidth that smooths daily noise but preserves the seasonal peak.",
+   "workedExample": "A kernel smoother is fitted to 10 observations. For one observation, y = 8 and the leave-one-out fitted value is 6, with leverage Sii = 0.25. The leave-one-out residual is (8 - 6)/(1 - 0.25) = 2/0.75 = 2.667, and its squared value is about 7.11. Repeating this for all 10 observations and averaging the squared leave-one-out residuals gives the cross-validation score. The analyst computes this score for several bandwidths, say 0.5, 1.0, 1.5 and 2.0, and selects the bandwidth with the smallest score, then refits the smoother on all 10 observations using that bandwidth.",
+   "keyTerms": [
+    {
+     "term": "Cross-validation",
+     "definition": "Estimating prediction error by fitting on part of the data and predicting the held-out part."
+    },
+    {
+     "term": "Leave-one-out cross-validation",
+     "definition": "Predicting each observation from a fit that excludes it, then averaging the squared errors."
+    },
+    {
+     "term": "K-fold cross-validation",
+     "definition": "Splitting data into K parts, fitting on K minus one and predicting the remaining part in turn."
+    },
+    {
+     "term": "Generalised cross-validation",
+     "definition": "A computationally convenient approximation to leave-one-out cross-validation using average leverage."
+    },
+    {
+     "term": "Leverage",
+     "definition": "The diagonal element of the smoothing matrix showing how much an observation influences its own fitted value."
+    }
+   ]
+  },
+  {
+   "title": "Inference, Additive Models and Diagnostics",
+   "explanation": "Fitting a curve is only part of the job; the course also covers **inference** and extension to several predictors. For a linear smoother, an approximate variance of the fitted value at x is sigma squared times the sum of squared smoothing weights at x, where sigma squared is estimated from the residuals with effective degrees of freedom subtracted. This allows **pointwise confidence bands** around the curve. These bands are pointwise, not simultaneous: they do not give a joint coverage statement for the whole curve, and readers often misinterpret them.\n\n**Hypothesis testing** in nonparametric regression usually compares a simpler model with a more complex one. For example, to test whether the curve is linear, compare the residual sum of squares of the linear fit with that of a smoother, using an approximate F statistic based on effective degrees of freedom. Another approach tests whether a covariate has any effect at all by comparing fits with and without it.\n\n**Additive models** extend smoothing to several predictors: m(x1, x2, ...) = f1(x1) + f2(x2) + ..., with each f fitted by a smoother, usually through backfitting. This avoids the curse of dimensionality that afflicts full multidimensional smoothing while retaining flexibility. Interactions can be added selectively.\n\n**Diagnostics** include residual plots, checking that the smoother has not overfit, and examining influence. Because nonparametric fits are flexible, residual patterns are less informative than in parametric regression; cross-validation and effective degrees of freedom are the main safeguards.\n\nExample: an additive model of child malnutrition with smooth terms for maternal education, household wealth and distance to a health facility lets each predictor have a flexible shape while keeping the model interpretable.",
+   "workedExample": "An additive model is fitted to child weight-for-age z-score with smooth terms for maternal education and household wealth. The fitted curve for education is steep between zero and six years of schooling and flat thereafter, while the wealth curve is close to linear. A test comparing the additive model with a model in which the education term is forced to be linear gives an approximate F statistic of 4.2 on about 3 effective degrees of freedom, with a small p-value, supporting the flexible education term. The analyst reports pointwise confidence bands and notes that the bands are not simultaneous.",
+   "keyTerms": [
+    {
+     "term": "Pointwise confidence band",
+     "definition": "A band around the fitted curve giving coverage at each x separately, not jointly for the whole curve."
+    },
+    {
+     "term": "Additive model",
+     "definition": "A model in which the mean is a sum of smooth functions, one per predictor."
+    },
+    {
+     "term": "Backfitting",
+     "definition": "An iterative algorithm that fits each smooth term in turn while holding the others fixed."
+    },
+    {
+     "term": "Effective degrees of freedom",
+     "definition": "A measure of model flexibility used to form approximate tests and variance estimates."
+    },
+    {
+     "term": "Curse of dimensionality",
+     "definition": "The rapid loss of data density as the number of predictors grows, making full multidimensional smoothing impractical."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes nonparametric regression?",
+   "options": [
+    "It estimates a fixed number of parameters chosen before seeing the data.",
+    "It requires the response to be measured on a categorical scale only.",
+    "It assumes the errors are exactly normally distributed with constant variance.",
+    "It assumes the mean of the response is a smooth but otherwise unspecified function of the predictors."
+   ],
+   "answer": 3,
+   "why": "Nonparametric regression assumes only smoothness of the mean function, not a fixed parametric form or a specific error distribution."
+  },
+  {
+   "q": "In kernel smoothing, what happens when the bandwidth is made very large?",
+   "options": [
+    "The fitted curve becomes more wiggly and follows the noise.",
+    "The estimator becomes exactly unbiased at every point.",
+    "The fitted curve becomes smoother and approaches a constant or simple shape.",
+    "The effective degrees of freedom increase sharply."
+   ],
+   "answer": 2,
+   "why": "A large bandwidth includes distant observations, increasing bias and reducing variance, so the fit becomes smoother and flatter."
+  },
+  {
+   "q": "Why is the training residual sum of squares unsuitable for choosing the smoothing parameter?",
+   "options": [
+    "It always decreases with flexibility, so it would select an overfitted curve.",
+    "It always increases as the fit becomes more flexible.",
+    "It is only defined for parametric regression models.",
+    "It cannot be computed for linear smoothers."
+   ],
+   "answer": 0,
+   "why": "Training error falls as flexibility rises, so minimising it would choose the wiggliest fit rather than the best predictor."
+  },
+  {
+   "q": "What is the main advantage of local linear over Nadaraya-Watson local constant smoothing?",
+   "options": [
+    "It requires no bandwidth at all.",
+    "It always produces a straight-line fit.",
+    "It guarantees normally distributed residuals.",
+    "It reduces boundary bias and has better bias properties."
+   ],
+   "answer": 3,
+   "why": "Local linear fitting corrects the one-sided window problem near the edges, reducing boundary bias compared with local constant smoothing."
+  },
+  {
+   "q": "In a penalised smoothing spline, what does a very large value of the smoothing parameter lambda produce?",
+   "options": [
+    "A curve with many sharp knots and high effective degrees of freedom.",
+    "A curve that interpolates every observation exactly.",
+    "A curve that is close to a straight line.",
+    "An error, because lambda must lie between zero and one."
+   ],
+   "answer": 2,
+   "why": "A large roughness penalty heavily discourages curvature, so the fitted curve becomes nearly linear with low effective degrees of freedom."
+  },
+  {
+   "q": "A researcher uses leave-one-out cross-validation for a linear smoother. Which quantity makes the computation cheap from a single fit?",
+   "options": [
+    "The skewness of the response variable.",
+    "The diagonal elements of the smoothing matrix.",
+    "The number of knots in the spline basis.",
+    "The correlation between the predictors."
+   ],
+   "answer": 1,
+   "why": "For linear smoothers, leave-one-out residuals can be obtained from the hat-matrix diagonal, avoiding repeated refits."
+  },
+  {
+   "q": "What does an additive model assume?",
+   "options": [
+    "That the number of predictors cannot exceed two.",
+    "That the response is a sum of smooth functions of each predictor, with no automatic interactions.",
+    "That the regression curve must be a straight line in every predictor.",
+    "That all predictors enter the model only through their product."
+   ],
+   "answer": 1,
+   "why": "Additive models sum one smooth term per predictor, which avoids full multidimensional smoothing while allowing flexible shapes."
+  },
+  {
+   "q": "A pointwise confidence band around a nonparametric curve is interpreted as:",
+   "options": [
+    "A band giving coverage at each x separately, not jointly for the whole curve.",
+    "A band that covers the entire true curve with the stated probability.",
+    "A prediction interval for a single future observation.",
+    "A band that is valid only when the errors are exactly normal."
+   ],
+   "answer": 0,
+   "why": "Pointwise bands give coverage at each point individually; simultaneous coverage for the whole curve requires a different construction."
+  },
+  {
+   "q": "Which situation most strongly motivates using nonparametric rather than parametric regression?",
+   "options": [
+    "A small sample with a strongly curved relationship and skewed errors.",
+    "A dataset with no response variable.",
+    "A large sample with a clearly linear relationship and normal errors.",
+    "A dataset where all predictors are categorical and the response is binary."
+   ],
+   "answer": 0,
+   "why": "Curvature and violated distributional assumptions are exactly where a flexible, assumption-light method adds value."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the bias-variance trade-off in nonparametric regression and how the smoothing parameter controls it.",
+   "modelAnswer": "A flexible fit with a small bandwidth or large lambda-free flexibility has low bias but high variance, because it follows noise in the sample. A rigid fit with a large bandwidth or strong penalty has low variance but high bias, because it may smooth away real curvature. The smoothing parameter moves the fit along this trade-off, and cross-validation is used to choose the value that minimises estimated prediction error.",
+   "why": "The marker looks for the two components of the trade-off, the direction in which the smoothing parameter moves the fit, and the role of cross-validation in choosing it."
+  },
+  {
+   "q": "Describe how leave-one-out cross-validation can be computed cheaply for a linear smoother.",
+   "modelAnswer": "For a linear smoother with fitted values Sy, the leave-one-out residual for observation i equals (yi minus y-hat i) divided by (1 minus Sii), where Sii is the leverage. Squaring and averaging these adjusted residuals over all observations gives the leave-one-out cross-validation score from a single fit, without refitting the model n times.",
+   "why": "The marker wants the adjusted residual formula using the hat-matrix diagonal and the point that only one fit is needed."
+  },
+  {
+   "q": "Give two reasons why local linear smoothing is often preferred to Nadaraya-Watson smoothing near the edges of the data.",
+   "modelAnswer": "Near the boundary the smoothing window is one-sided, so a local constant fit is pulled toward the interior values and suffers boundary bias. A local linear fit estimates a slope as well as a level, which corrects much of this distortion and gives better bias behaviour at the edges, at a modest cost in variance.",
+   "why": "The marker looks for the one-sided window explanation, the concept of boundary bias, and the correction provided by fitting a local slope."
+  }
+ ],
+ "examTips": [
+  "Memorise the direction of the bias-variance trade-off for each tuning quantity: bandwidth, span, lambda and number of knots. Questions often ask what happens when one is increased or decreased.",
+  "Be able to write the Nadaraya-Watson formula and the local linear weighted least squares criterion from memory, and to explain each symbol in words.",
+  "Distinguish clearly between pointwise and simultaneous confidence bands; this is a common source of lost marks.",
+  "When a question asks you to choose a smoothing parameter, state the criterion (cross-validation, GCV or REML), the procedure, and why training error cannot be used.",
+  "For applied questions, describe the shape of the fitted curve and its practical interpretation, not just the method name; markers reward linking the statistical result to the subject-matter question."
+ ],
+ "readings": [
+  {
+   "title": "Statistics for Research Students: 9: Nonparametric Statistics",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Statistics_for_Research_Students_(Fein_Gilmour_Machin_and_Liam_Hendry)/09%3A_Nonparametric_Statistics",
+   "kind": "chapter",
+   "by": "LibreTexts (Erich C Fein, John Gilmour, Tayna Machin, and Liam Hendry)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Statistics for Research Students (LibreTexts (Erich C Fein, John Gilmour, Tayna Machin, and Liam Hendry))",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Statistics_for_Research_Students_(Fein_Gilmour_Machin_and_Liam_Hendry)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

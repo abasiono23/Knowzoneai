@@ -2,99 +2,309 @@
  "code": "MSEI-023",
  "school": "ignou-in",
  "title": "Cyber Security",
- "summary": "This course covers the fundamentals of cyber security from an attacker's and defender's perspective: how information is gathered, how databases and web applications are built and attacked, and how the Internet works and is secured. It matters because African students and professionals increasingly build and defend digital systems, and understanding these core mechanisms is essential for protecting data and services.",
- "keyTopics": [
+ "summary": "This course covers the practical foundations of cyber security: how attackers gather information about a target, how databases and web applications are built and where their weaknesses lie, and how the Internet itself works and can be secured. It matters because most real attacks exploit weak configuration, poor input handling or exposed services rather than exotic mathematics, and graduates who understand these layers can both defend systems and test them responsibly.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Information Gathering Techniques",
-   "notes": "Information gathering (also called reconnaissance or footprinting) is the first phase of an attack or a security assessment. The goal is to collect as much data as possible about a target — its systems, people, and exposed services — before attempting any exploitation.\n\n**Passive gathering** collects information without directly touching the target. Examples include searching public websites, social media, WHOIS records, DNS records, and search engines (Google dorking). **Active gathering** sends traffic directly to the target, such as port scanning with tools like Nmap, banner grabbing, or ping sweeps.\n\nCommon techniques include:\n- **WHOIS lookup**: reveals domain registration details (owner, registrar, contact emails).\n- **DNS enumeration**: finds subdomains and mail servers using records like A, MX, and TXT.\n- **Social engineering**: gathering human information through phishing or pretexting.\n- **Network scanning**: identifying open ports and services on live hosts.\n\n*Example:* A security team at a Lagos-based fintech uses passive DNS and WHOIS lookups to map their own public footprint before an audit, discovering an old staging server still exposed to the Internet.\n\nDefenders counter these techniques by minimising public information, using privacy protection on domain registration, and monitoring for scanning activity."
+   "explanation": "**Information gathering** (also called reconnaissance or footprinting) is the first phase of any security assessment or attack. The goal is to build a picture of the target: its domains, IP addresses, staff, technologies, and exposed services. Attackers do this to find entry points; defenders do it to discover what they are exposing without knowing it.\n\nGathering is split into **passive** and **active** techniques. Passive gathering never touches the target directly, so it is hard to detect. Examples include searching public records, company websites, social media, job adverts (which often name the firewalls and software in use), WHOIS records for domain registration details, and DNS records that reveal mail servers. **OSINT** (open-source intelligence) is the umbrella term for intelligence from publicly available sources. Active gathering sends traffic to the target: port scanning, banner grabbing, and probing web paths. Active techniques are detectable and may be illegal without written authorisation.\n\nA useful framework is to gather in layers: organisational information (people, email formats, partners), network information (IP ranges, DNS, subdomains), and system information (operating systems, service versions, web technologies). Each layer narrows the attack surface.\n\nConcrete example: a Nigerian fintech startup posts a job advert asking for someone experienced with a particular VPN appliance. A tester notes the vendor, checks the vendor's known default configurations, and then passively enumerates subdomains of the company's domain to find a staging server that was never meant to be public. No attack has happened yet, but the tester now knows exactly where to look.\n\nKey defensive lesson: **minimise what you expose**. Remove verbose error pages, restrict DNS zone transfers, avoid publishing internal hostnames, and train staff not to reveal technology stacks publicly. You cannot stop someone reading public information, but you can stop it from helping them.",
+   "workedExample": "**Problem:** A tester is authorised to assess a university's public presence. She finds the main domain, a staff directory, and a job advert mentioning a particular web server. Classify each finding as passive or active, and state the next safe step.\n\n**Solution:**\nStep 1: The main domain and staff directory are **passive** — they come from public sources without touching university systems.\nStep 2: The job advert is also passive; it reveals technology but involves no interaction.\nStep 3: The next step should stay passive first: check DNS records and search for related subdomains in public certificate logs.\nStep 4: Only after written authorisation should she move to **active** scanning of the discovered hosts.\n\n**Answer:** All three findings are passive; active scanning requires explicit permission and should come after passive mapping is complete.",
+   "keyTerms": [
+    {
+     "term": "Reconnaissance",
+     "definition": "The systematic collection of information about a target before an attack or assessment."
+    },
+    {
+     "term": "OSINT",
+     "definition": "Open-source intelligence: information gathered from publicly available sources such as websites, records and social media."
+    },
+    {
+     "term": "Passive gathering",
+     "definition": "Collecting information without directly interacting with the target's systems, making it hard to detect."
+    },
+    {
+     "term": "Active gathering",
+     "definition": "Probing the target directly, for example by port scanning, which is detectable and needs authorisation."
+    },
+    {
+     "term": "Attack surface",
+     "definition": "The total set of points where an attacker could try to enter or extract data from a system."
+    }
+   ]
   },
   {
-   "title": "Database Concepts and Database Security",
-   "notes": "A **database** is an organised collection of data managed by a **Database Management System (DBMS)**. The most common model is the **relational database**, where data is stored in tables (relations) with rows (records) and columns (attributes). **SQL** (Structured Query Language) is used to create, read, update, and delete data.\n\nKey concepts:\n- **Primary key**: uniquely identifies each row.\n- **Foreign key**: links rows across tables.\n- **Normalisation**: organising tables to reduce redundancy.\n- **ACID properties**: Atomicity, Consistency, Isolation, Durability — guarantee reliable transactions.\n\n**Database security** protects data from unauthorised access, modification, or loss. Threats include SQL injection, privilege escalation, insider misuse, and backup theft. Controls include:\n- **Authentication and authorisation**: strong passwords, role-based access control (RBAC).\n- **Encryption**: at rest (stored data) and in transit (network).\n- **Input validation and parameterised queries**: prevent SQL injection.\n- **Auditing and logging**: track who did what.\n- **Backups and recovery plans**: protect availability.\n\n*Example:* A university in Nigeria stores student records in a relational database. If an application builds SQL queries by concatenating user input, an attacker can inject `' OR '1'='1` to bypass login. Using parameterised queries prevents this."
+   "title": "Database Concepts",
+   "explanation": "A **database** is an organised collection of data managed so that it can be stored, retrieved and updated reliably. Most modern systems use a **relational database**, where data sits in tables of rows (records) and columns (attributes), and tables are linked by **keys**. A **primary key** uniquely identifies each row; a **foreign key** in one table refers to a primary key in another, enforcing relationships.\n\nThe software that manages the data is the **Database Management System (DBMS)**. Users and applications rarely touch files directly; they send queries, usually in **SQL** (Structured Query Language). SQL has data definition commands (CREATE, ALTER), data manipulation commands (SELECT, INSERT, UPDATE, DELETE) and access control commands (GRANT, REVOKE).\n\nTwo properties matter for security. First, **ACID** properties — atomicity, consistency, isolation, durability — ensure that transactions either complete fully or not at all, which protects integrity during failures. Second, **normalisation** reduces duplication by splitting data into related tables, which also reduces the chance of inconsistent records.\n\nExample: a Lagos-based retail chain keeps a Customers table keyed on customer ID and an Orders table whose rows carry that customer ID as a foreign key. A query joining the two tables can list every order for one customer without storing the customer's name repeatedly.\n\nUnderstanding the schema is a security prerequisite: you cannot protect data you cannot describe. Know which tables hold personal or payment data, who can read them, and how applications connect to the database.",
+   "workedExample": "**Problem:** A clinic stores patient visits in one large table that repeats the patient's name, address and phone number on every visit row. Identify the design problem and propose a fix.\n\n**Solution:**\nStep 1: The repeated columns are redundant — the same patient's details are copied many times.\nStep 2: This creates update anomalies: changing a phone number means editing many rows, and missing one leaves inconsistent data.\nStep 3: Split into a Patients table with a primary key PatientID holding name, address and phone, and a Visits table holding VisitID, PatientID as a foreign key, date and diagnosis.\nStep 4: A join on PatientID reconstructs any report.\n\n**Answer:** Normalise into two related tables linked by a foreign key, removing duplication and update anomalies.",
+   "keyTerms": [
+    {
+     "term": "DBMS",
+     "definition": "Database Management System: software that stores, queries and controls access to a database."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A column or set of columns that uniquely identifies each row in a table."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column that references a primary key in another table to enforce a relationship."
+    },
+    {
+     "term": "SQL",
+     "definition": "Structured Query Language, the standard language for defining and manipulating relational data."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "Organising tables to reduce redundancy and prevent inconsistent data."
+    }
+   ]
   },
   {
-   "title": "Web Architecture and Web Application Attacks",
-   "notes": "**Web architecture** describes how web applications are structured. A typical three-tier architecture has:\n- **Presentation tier**: the browser (client) rendering HTML, CSS, and JavaScript.\n- **Application tier**: the web server and application logic (e.g., PHP, Python, Node.js).\n- **Data tier**: the database storing persistent data.\n\nCommunication uses **HTTP/HTTPS**. HTTP is stateless, so **cookies** and **sessions** maintain state. HTTPS adds **TLS** encryption for confidentiality and integrity.\n\n**Web application attacks** exploit weaknesses in this architecture:\n- **SQL injection (SQLi)**: malicious SQL inserted through input fields to read or alter the database.\n- **Cross-site scripting (XSS)**: injecting JavaScript that runs in another user's browser, stealing cookies or session tokens.\n- **Cross-site request forgery (CSRF)**: tricking a logged-in user's browser into sending an unwanted request.\n- **Broken authentication**: weak session management or credential handling.\n- **Directory traversal**: accessing files outside the web root using `../` sequences.\n\n*Example:* A Kenyan e-commerce site with a search box that reflects user input without encoding is vulnerable to reflected XSS; an attacker sends a crafted link that steals a victim's session cookie.\n\nDefences include input validation, output encoding, parameterised queries, HTTPS, secure cookie flags (HttpOnly, Secure), and a **Web Application Firewall (WAF)**."
+   "title": "Database Security",
+   "explanation": "**Database security** means protecting the confidentiality, integrity and availability of stored data. Threats come from outsiders (injection attacks, stolen credentials), insiders (misuse of legitimate access), and accidents (misconfiguration, lost backups).\n\nThe core controls are:\n\n- **Authentication**: prove who is connecting. Weak or shared accounts are a common breach route.\n- **Authorisation and least privilege**: each account gets only the rights it needs. An application account should not be able to drop tables.\n- **Access control models**: role-based access control assigns permissions to roles rather than individuals.\n- **Encryption**: data at rest (on disk) and in transit (between application and server) should be encrypted so stolen files are useless.\n- **Auditing**: logging who ran which query and when, so misuse can be detected.\n- **Backups**: regular, tested, and stored separately, because ransomware and hardware failure both destroy data.\n\nA frequent mistake is granting the web application's database account full administrator rights. If an attacker exploits the application, they inherit those rights. The fix is a dedicated account limited to the specific tables and operations the application needs.\n\nExample: a Nigerian microfinance bank stores customer records in a database reachable only from the application server, with the application account restricted to SELECT, INSERT and UPDATE on specific tables. Nightly encrypted backups go to a separate location, and failed logins are alerted. When a phishing email steals one employee's credentials, the limited role stops the attacker from exporting the whole customer table.\n\nRemember that database security is layered: network isolation, strong authentication, least privilege, encryption and monitoring each catch what the others miss.",
+   "workedExample": "**Problem:** An online store's application connects to its database as the root user. Explain the risk and give two concrete changes.\n\n**Solution:**\nStep 1: The root account can read, modify or delete every database and change permissions.\nStep 2: If an attacker exploits a flaw in the web application, they execute queries with root rights, so a small bug becomes a total data compromise.\nStep 3: Create a dedicated account limited to SELECT, INSERT and UPDATE on the store's own tables.\nStep 4: Change the application's connection settings to use that account, and remove remote root login.\n\n**Answer:** The root connection turns any application flaw into full database control; least-privilege accounts and disabled remote root access contain the damage.",
+   "keyTerms": [
+    {
+     "term": "Least privilege",
+     "definition": "Giving each user or process only the minimum access needed to do its job."
+    },
+    {
+     "term": "Role-based access control",
+     "definition": "Assigning permissions to roles and then assigning users to roles, rather than granting rights individually."
+    },
+    {
+     "term": "Encryption at rest",
+     "definition": "Encrypting stored data so that stolen disks or backups cannot be read."
+    },
+    {
+     "term": "Audit log",
+     "definition": "A record of database activity used to detect and investigate misuse."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack that inserts malicious SQL through application input to manipulate the database."
+    }
+   ]
   },
   {
-   "title": "Internet Architecture",
-   "notes": "The **Internet** is a global network of networks that communicate using the **TCP/IP** protocol suite. It is decentralised: no single entity owns it, though organisations like ICANN coordinate names and addresses.\n\nKey layers (TCP/IP model):\n- **Application layer**: HTTP, DNS, SMTP, FTP.\n- **Transport layer**: TCP (reliable, connection-oriented) and UDP (fast, connectionless).\n- **Internet layer**: IP addressing and routing (IPv4 and IPv6).\n- **Link layer**: Ethernet, Wi-Fi, and physical transmission.\n\nCore concepts:\n- **IP addresses**: identify hosts; **DNS** maps domain names to IP addresses.\n- **Routers** forward packets between networks using routing tables.\n- **Packets** are units of data that may take different paths and be reassembled at the destination.\n- **NAT** (Network Address Translation) lets many devices share one public IP.\n\n*Example:* When a student in Accra opens a website, their device queries a DNS resolver, gets the server's IP, and TCP packets travel through ISP routers to the destination, with HTTPS encrypting the content.\n\nUnderstanding this architecture is essential for security because attacks like DNS spoofing, IP spoofing, and routing attacks exploit these layers."
+   "title": "Web Architecture",
+   "explanation": "**Web architecture** describes how a browser request becomes a rendered page. The main parts are the **client** (browser), the **web server** (which handles HTTP requests), the **application server** (which runs business logic), and the **database** (which stores data). A **URL** identifies a resource; HTTP methods such as GET and POST describe the action; and **cookies** or tokens carry session state because HTTP itself is stateless.\n\nA typical flow: the browser resolves the domain via DNS, opens a connection (secured with TLS for HTTPS), sends an HTTP request, and the server returns a response with a status code and content. Static files may be served directly; dynamic pages are generated by server-side code that queries the database.\n\nModern designs add layers: **reverse proxies** and load balancers, **CDNs** for static content, and APIs that return data rather than pages. Each layer is both a control point and a potential weakness.\n\nSecurity-relevant architecture decisions include: terminating TLS properly, separating the public web tier from the database tier, validating input at every boundary, and keeping secrets (API keys, database passwords) out of client-side code.\n\nExample: a Kenyan e-learning platform serves course pages from a web server, runs quiz logic on an application server, and stores results in a database on a private network. Students authenticate once and receive a session cookie. If the cookie is not marked secure and HttpOnly, a cross-site scripting flaw could steal it and let an attacker act as the student.\n\nKnowing the architecture tells you where to place controls and where trust boundaries lie.",
+   "workedExample": "**Problem:** A small business runs its website and database on one public server, with the database listening on the same network interface. Identify the architectural weakness and propose a safer layout.\n\n**Solution:**\nStep 1: The database is reachable from the Internet, so a firewall mistake or weak password exposes data directly.\nStep 2: Web and data tiers share one host, so a web compromise gives immediate database access.\nStep 3: Move the database to a private network segment reachable only from the application server, and block its port at the firewall.\nStep 4: Add a reverse proxy in front of the web server and keep backups off the host.\n\n**Answer:** Separate the tiers, restrict database access to the application server, and place a proxy in front of the public service.",
+   "keyTerms": [
+    {
+     "term": "HTTP",
+     "definition": "The request-response protocol browsers and servers use to exchange web content."
+    },
+    {
+     "term": "Web server",
+     "definition": "Software that accepts HTTP requests and returns responses, such as static pages or forwarded requests."
+    },
+    {
+     "term": "Session cookie",
+     "definition": "A small piece of data stored by the browser that lets a stateless server recognise a logged-in user."
+    },
+    {
+     "term": "TLS",
+     "definition": "Transport Layer Security, the protocol that encrypts and authenticates HTTPS connections."
+    },
+    {
+     "term": "Trust boundary",
+     "definition": "A point in an architecture where data passes between components with different levels of trust."
+    }
+   ]
   },
   {
-   "title": "Internet Security Aspects",
-   "notes": "Internet security protects data and systems as they communicate across networks. Because the Internet is open and decentralised, threats are diverse and constant.\n\nMajor threats:\n- **Malware**: viruses, worms, trojans, ransomware.\n- **Phishing**: deceptive messages that steal credentials.\n- **Denial of Service (DoS/DDoS)**: flooding a service so legitimate users cannot access it.\n- **Man-in-the-middle (MITM)**: intercepting communications.\n- **DNS spoofing**: returning false IP addresses.\n- **Botnets**: networks of compromised devices used for attacks.\n\nKey defences:\n- **Encryption**: TLS for web traffic, VPNs for remote access, IPsec for network-layer security.\n- **Firewalls**: filter traffic by rules.\n- **Intrusion Detection/Prevention Systems (IDS/IPS)**: monitor and block suspicious activity.\n- **Multi-factor authentication (MFA)**: adds a second verification step.\n- **Patch management**: fixing known vulnerabilities promptly.\n- **Security awareness training**: reduces human error.\n\n*Example:* A South African bank uses TLS on its website, MFA for online banking, and DDoS mitigation services to keep services available during attack attempts.\n\nSecurity is layered (**defence in depth**): no single control is sufficient, so multiple controls are combined across people, processes, and technology."
+   "title": "Web Application Attacks",
+   "explanation": "Web applications are attractive targets because they are public, handle valuable data, and are written by developers who focus on features rather than abuse cases. The most important attack classes are well documented and largely preventable.\n\n**Injection** happens when untrusted input is interpreted as code. In **SQL injection**, input such as a quote character alters the query, letting an attacker read or modify data. The defence is **parameterised queries** (prepared statements) plus input validation — never string concatenation.\n\n**Cross-site scripting (XSS)** occurs when an application echoes user input into a page without encoding, so attacker-supplied JavaScript runs in victims' browsers. Stored XSS persists in the database; reflected XSS comes back in a single response. Defences: output encoding, input validation, and a Content Security Policy.\n\n**Broken authentication and session management** includes weak passwords, missing lockouts, and session tokens that are predictable or not invalidated at logout. **Broken access control** means users can reach pages or records they should not, for example by changing an ID in the URL — an **insecure direct object reference**.\n\nOther common issues: **cross-site request forgery** (forcing a logged-in user's browser to submit a request), **file upload flaws** (uploading a script instead of an image), and **security misconfiguration** (default accounts, verbose errors, directory listing).\n\nExample: a Nigerian university portal shows results at a URL ending in a student number. Changing the number displays another student's results — a classic access control failure. The fix is to check on the server that the logged-in user owns the requested record, not to hide the link.",
+   "workedExample": "**Problem:** A login form builds the query \"SELECT * FROM users WHERE name = '\" + input + \"'\". An attacker enters the input ' OR '1'='1. Explain the result and the fix.\n\n**Solution:**\nStep 1: The input is inserted literally, producing WHERE name = '' OR '1'='1'.\nStep 2: The condition '1'='1' is always true, so the query returns every user row instead of none.\nStep 3: Depending on the code, the attacker may be logged in as the first returned user or can enumerate accounts.\nStep 4: Replace concatenation with a parameterised query so the input is treated purely as data, and validate input length and characters.\n\n**Answer:** The injected condition bypasses the check; prepared statements prevent the input from changing the query's structure.",
+   "keyTerms": [
+    {
+     "term": "SQL injection",
+     "definition": "Inserting SQL syntax through application input so the database executes attacker-controlled queries."
+    },
+    {
+     "term": "Cross-site scripting",
+     "definition": "Injecting script into pages viewed by other users so it runs in their browsers."
+    },
+    {
+     "term": "Parameterised query",
+     "definition": "A query where input is passed as data separately from the SQL text, preventing injection."
+    },
+    {
+     "term": "Insecure direct object reference",
+     "definition": "An access flaw where changing an identifier in a request exposes another user's data."
+    },
+    {
+     "term": "Cross-site request forgery",
+     "definition": "Tricking a logged-in user's browser into sending an unwanted authenticated request."
+    }
+   ]
+  },
+  {
+   "title": "Internet Architecture and Security",
+   "explanation": "The **Internet** is a network of networks that communicate using the **TCP/IP** protocol suite. Data is split into **packets**, each carrying source and destination IP addresses. **IP** handles addressing and routing; **TCP** provides reliable, ordered delivery with a three-way handshake; **UDP** is faster but unreliable. **DNS** translates names to IP addresses, and **BGP** lets networks (autonomous systems) exchange routes.\n\nSecurity is complicated by the design: the original protocols assumed trust, so addresses can be spoofed and traffic can be intercepted. Key protections include:\n\n- **TLS/HTTPS** for confidentiality and integrity of web traffic.\n- **Firewalls** filtering traffic by address, port and protocol.\n- **Intrusion detection and prevention systems** watching for known attack patterns.\n- **DNSSEC** to authenticate DNS answers, and **VPNs** to protect traffic over untrusted networks.\n- **Segmentation** so a compromise in one part of a network does not spread.\n\nCommon Internet-level attacks include **denial of service** (flooding a service until it fails), **DNS spoofing** (returning false addresses), **man-in-the-middle** interception, and **IP spoofing**. Defences combine filtering, rate limiting, encryption and monitoring.\n\nExample: a Nigerian bank's online portal is hit by a volumetric attack from many sources. A scrubbing service absorbs the flood and passes only clean traffic to the bank, while rate limiting protects the login endpoint. Without such controls, genuine customers cannot reach the service.\n\nUnderstand the layers: an attack at the network layer may be stopped by filtering, while an application-layer attack needs application-aware defences.",
+   "workedExample": "**Problem:** Users on a campus Wi-Fi report being sent to a fake banking login page even though they typed the correct address. Explain the likely attack and two defences.\n\n**Solution:**\nStep 1: The correct address resolving to a fake page suggests DNS spoofing — false DNS answers redirect users.\nStep 2: On an untrusted network, an attacker can intercept DNS queries and reply with their own address.\nStep 3: Defence one: use DNSSEC and trusted DNS resolvers so answers can be authenticated.\nStep 4: Defence two: enforce HTTPS with certificate validation, so a fake site cannot present a valid certificate for the bank's domain.\n\n**Answer:** DNS spoofing redirected users; DNSSEC plus strict HTTPS certificate checking prevents the fake page from being trusted.",
+   "keyTerms": [
+    {
+     "term": "TCP/IP",
+     "definition": "The protocol suite that governs addressing, routing and reliable delivery on the Internet."
+    },
+    {
+     "term": "DNS",
+     "definition": "The system that maps human-readable domain names to IP addresses."
+    },
+    {
+     "term": "Denial of service",
+     "definition": "An attack that exhausts a service's resources so legitimate users cannot access it."
+    },
+    {
+     "term": "Firewall",
+     "definition": "A device or software that permits or blocks network traffic according to rules."
+    },
+    {
+     "term": "Man-in-the-middle",
+     "definition": "An attacker who secretly intercepts and possibly alters traffic between two parties."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which of the following is an example of passive information gathering?",
+   "q": "Which of the following is a passive information gathering technique?",
    "options": [
-    "Performing a ping sweep of a network range",
-    "Querying public WHOIS records for a domain",
-    "Running a port scan against a target server",
-    "Sending crafted packets to test for open services"
+    "Brute-forcing a login page",
+    "Reading a company's job adverts for technology names",
+    "Port scanning a target server",
+    "Sending crafted requests to a web application"
    ],
    "answer": 1,
-   "why": "Passive gathering collects information without directly interacting with the target, such as looking up public WHOIS data. Port scanning, packet crafting, and ping sweeps all send traffic directly to the target."
+   "why": "Reading public adverts does not touch the target's systems, so it is passive; the other options all interact directly with the target."
   },
   {
-   "q": "In a relational database, what is the main purpose of a primary key?",
+   "q": "In a relational database, what is the role of a foreign key?",
    "options": [
-    "To link rows in one table to rows in another table",
-    "To encrypt sensitive columns automatically",
-    "To uniquely identify each row in a table",
-    "To speed up all queries by default"
+    "It encrypts sensitive columns automatically",
+    "It uniquely identifies each row in its own table",
+    "It references a primary key in another table to enforce a relationship",
+    "It stores the database administrator's password"
    ],
    "answer": 2,
-   "why": "A primary key uniquely identifies each record in a table. Foreign keys, not primary keys, link tables; encryption and query speed are separate concerns."
+   "why": "A foreign key links rows across tables by pointing to another table's primary key; uniqueness within a table is the job of the primary key."
   },
   {
-   "q": "Which practice best prevents SQL injection in a web application?",
+   "q": "Why is it dangerous for a web application to connect to its database as an administrator account?",
    "options": [
-    "Disabling HTTPS to reduce processing overhead",
-    "Using parameterised queries with input validation",
-    "Relying only on client-side JavaScript validation",
-    "Storing passwords in plain text for easier recovery"
+    "It makes the application run more slowly",
+    "Any application flaw then gives the attacker full control of the database",
+    "It prevents the use of parameterised queries",
+    "Administrator accounts cannot run SELECT queries"
    ],
    "answer": 1,
-   "why": "Parameterised queries separate SQL code from data, so user input cannot alter query structure. Client-side validation can be bypassed, and disabling HTTPS weakens security."
+   "why": "Least privilege limits damage; an administrator connection turns a small application bug into complete database compromise."
   },
   {
-   "q": "A web application reflects user input into the page without encoding it. Which attack is most directly enabled?",
+   "q": "Which practice best prevents SQL injection?",
    "options": [
-    "Directory traversal",
-    "IP spoofing",
-    "Denial of service (DoS)",
-    "Cross-site scripting (XSS)"
+    "Storing passwords in plain text",
+    "Renaming the database tables",
+    "Using parameterised queries with input validation",
+    "Hiding the login page from search engines"
    ],
-   "answer": 3,
-   "why": "Unencoded reflected input lets an attacker inject JavaScript that executes in a victim's browser, which is XSS. DoS, directory traversal, and IP spoofing involve different mechanisms."
+   "answer": 2,
+   "why": "Parameterised queries keep input separate from SQL structure, so injected syntax cannot alter the query."
   },
   {
-   "q": "Which protocol operates at the transport layer of the TCP/IP model and provides reliable, connection-oriented delivery?",
+   "q": "A student changes a number in a results-page URL and sees another student's grades. This is best described as:",
    "options": [
-    "TCP",
-    "UDP",
-    "DNS",
-    "HTTP"
+    "An insecure direct object reference",
+    "A denial of service attack",
+    "DNS spoofing",
+    "Cross-site scripting"
    ],
    "answer": 0,
-   "why": "TCP provides reliable, connection-oriented transport. HTTP and DNS are application-layer protocols, and UDP is connectionless and unreliable."
+   "why": "The flaw is missing server-side authorisation on an object identifier, allowing access to another user's record."
   },
   {
-   "q": "A company wants to reduce the risk of credential theft from phishing while keeping its web traffic confidential. Which combination of controls is most appropriate?",
+   "q": "What does TCP provide that UDP does not?",
    "options": [
-    "Disabling firewalls and using only antivirus software",
-    "Relying on NAT alone and removing all logging",
-    "Using UDP for all web traffic and sharing passwords",
-    "Using multi-factor authentication and TLS encryption"
+    "IP addressing",
+    "Domain name resolution",
+    "Encryption of packets",
+    "Reliable, ordered delivery of data"
    ],
    "answer": 3,
-   "why": "MFA makes stolen credentials harder to misuse, and TLS encrypts web traffic. Disabling firewalls, removing logging, or sharing passwords weakens security."
+   "why": "TCP's handshake and acknowledgements give reliable ordered delivery; addressing is IP's job and encryption is provided by TLS."
+  },
+  {
+   "q": "Which control most directly limits the damage an insider can do in a database?",
+   "options": [
+    "Disabling audit logging to save space",
+    "Granting every employee read access to all tables",
+    "Sharing one administrator password among the team",
+    "Applying least privilege through role-based access control"
+   ],
+   "answer": 3,
+   "why": "Roles with minimal rights restrict what any single account can reach, while shared or broad access increases risk."
+  },
+  {
+   "q": "A volumetric flood overwhelms a bank's public website. Which defence is most appropriate?",
+   "options": [
+    "Normalising the database schema",
+    "A scrubbing service with rate limiting",
+    "Disabling HTTPS",
+    "Adding more foreign keys"
+   ],
+   "answer": 1,
+   "why": "Denial of service is a traffic problem, so absorbing and filtering traffic addresses it; schema changes and disabling encryption do not."
+  },
+  {
+   "q": "Why does a session cookie need the HttpOnly and Secure attributes?",
+   "options": [
+    "To encrypt the database",
+    "To assign the user a primary key",
+    "To make the cookie load faster",
+    "To stop script access to it and restrict it to encrypted connections"
+   ],
+   "answer": 3,
+   "why": "HttpOnly blocks JavaScript from reading the cookie and Secure keeps it off plain HTTP, reducing theft through scripting or interception."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between passive and active information gathering, and why authorisation matters for one of them.",
+   "modelAnswer": "Passive gathering collects information from public sources such as websites, records and social media without touching the target's systems, so it is hard to detect. Active gathering sends traffic to the target, for example port scanning or probing web paths, which is detectable and can disrupt services. Because active techniques interact with systems the tester does not own, written authorisation is required to stay legal and avoid causing harm.",
+   "why": "A marker looks for a clear definition of both categories, a correct example of each, and the link between active probing, detectability and the need for permission."
+  },
+  {
+   "q": "Describe two database security controls and the specific risk each one reduces.",
+   "modelAnswer": "Least privilege reduces the risk that a compromised application or careless user can read or destroy unrelated data, because each account holds only the rights it needs. Encryption at rest reduces the risk of data exposure when disks, backups or files are stolen, since the data is unreadable without the key. Auditing complements both by recording who did what so misuse can be detected.",
+   "why": "A marker wants named controls paired with the concrete threat they mitigate, not a list of controls without explanation."
+  },
+  {
+   "q": "A login form is vulnerable to SQL injection. Explain how the attack works and state the main defence.",
+   "modelAnswer": "The application builds its query by joining user input directly into the SQL text, so input containing a quote and a condition such as ' OR '1'='1 changes the query's logic and can bypass the password check. The main defence is parameterised queries, which send input as data separate from the query structure, combined with input validation.",
+   "why": "A marker looks for the mechanism (input altering query structure), a plausible example of injected input, and the correct primary defence."
+  }
+ ],
+ "examTips": [
+  "Learn the attack-defence pairs as a set: for each attack (SQL injection, XSS, CSRF, DoS, DNS spoofing) be ready to state how it works and the specific control that stops it.",
+  "When asked to classify a technique, decide first whether the tester interacts with the target's systems; that single question separates passive from active gathering.",
+  "In architecture questions, draw the tiers (client, web server, application server, database) and mark the trust boundaries; most marks come from placing controls at the right boundary.",
+  "Do not confuse authentication with authorisation, or a primary key with a foreign key; define both terms explicitly in your answer before applying them.",
+  "For scenario questions, name the flaw, explain the consequence, then give the fix in that order — examiners award marks for each part separately."
+ ],
+ "readings": [
+  {
+   "title": "Vulnerabilities, Threat Vectors, and Probability - CompTIA Security+ SY0-401: 2.1",
+   "url": "https://www.youtube.com/watch?v=VO7u_kol__s",
+   "kind": "video",
+   "by": "Professor Messer"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

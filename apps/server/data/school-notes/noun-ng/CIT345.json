@@ -2,99 +2,302 @@
  "code": "CIT345",
  "school": "noun-ng",
  "title": "Introduction to Computer Design",
- "summary": "This course introduces the digital foundations of computing: how numbers and codes are represented in binary, how combinational and sequential logic circuits are built and analysed, and how these building blocks form memory, CPUs and simple assembly programs. It matters because every computer, phone and embedded controller is ultimately a network of logic gates, and understanding that layer lets you reason about performance, hardware design and low-level programming.",
- "keyTopics": [
+ "summary": "CIT345 introduces the digital foundations of computing: how numbers and codes are represented, how combinational and sequential logic circuits are designed, and how those circuits build adders, decoders, multiplexers, registers and finite state machines. It then moves upward to memory devices, CPU architecture, addressing modes and assembly language programming, so you can see how gates become a working processor. The course matters because every programmer and every hardware engineer in Nigeria and beyond needs to understand what the machine actually does with data and instructions.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Numbers, Codes and Data Representation",
-   "notes": "Digital systems store everything as binary digits (**bits**), each 0 or 1. A group of 8 bits is a **byte**. Positional notation works in base 2: the binary number 1011 equals 1x8 + 0x4 + 1x2 + 1x1 = 11 in decimal. **Hexadecimal** (base 16) is used as shorthand because one hex digit maps exactly to four bits: 1011 1100 = BC in hex.\n\nCommon codes:\n- **BCD (binary-coded decimal)**: each decimal digit is encoded in 4 bits, e.g. 47 = 0100 0111. Simple for displays but wasteful.\n- **ASCII**: 7-bit code for characters; 'A' = 65, 'a' = 97, '0' = 48.\n- **Parity bit**: an extra bit added so the total number of 1s is even (even parity) or odd, giving simple error detection.\n\nNegative numbers are usually held in **two's complement**: invert all bits and add 1. In 8 bits, -5 is 11111011. This lets the same adder circuit handle subtraction. **Overflow** occurs when a result needs more bits than the register holds, e.g. adding 100 + 100 in 8-bit signed form gives a negative value.\n\nExample: a Lagos-based vending machine might store prices in BCD so each decimal digit can drive a seven-segment display directly."
+   "title": "Numbers and Codes",
+   "explanation": "Digital systems store everything as patterns of bits, so you must be fluent in converting between **number systems** and in the **codes** used to represent characters and data. The main systems are **binary** (base 2, digits 0 and 1), **octal** (base 8) and **hexadecimal** (base 16, digits 0-9 and A-F). Hexadecimal is popular because one hex digit maps exactly to four bits, so 1011 1110 becomes BE. To convert binary to decimal, multiply each bit by its place value (1, 2, 4, 8, ...) and add; to convert decimal to binary, divide repeatedly by 2 and read the remainders upward.\n\n**Signed numbers** need a convention. In **sign-magnitude**, the leftmost bit is the sign and the rest is the magnitude, which gives two zeros (+0 and -0). In **two's complement**, the most widely used scheme, a negative number is formed by inverting all bits of its positive form and adding 1. An n-bit two's complement number ranges from -2^(n-1) to +2^(n-1) - 1, so 8 bits cover -128 to +127. Two's complement makes subtraction simple: A - B is performed as A + (two's complement of B), and any carry out of the top bit is discarded.\n\n**Codes** assign bit patterns to non-numeric data. **BCD** (binary-coded decimal) uses four bits per decimal digit, so 47 is 0100 0111; it is convenient for displays but wasteful. **ASCII** uses 7 bits (usually stored in 8) for English letters, digits and control characters, while **Unicode** extends this to cover scripts worldwide. **Parity** adds an extra bit to detect single-bit errors, and **Gray code** changes only one bit between successive values, which is useful in position encoders.\n\nExample: a Nigerian bank's ATM keypad sends each pressed digit as BCD to the processor, which converts it to binary for arithmetic before displaying the balance.\n\nKey skills: convert fluently in both directions, state the range of an n-bit signed format, and perform two's complement addition and subtraction with overflow checking.",
+   "workedExample": "Represent -100 in 8-bit two's complement and verify it.\n\nStep 1: Write +100 in 8-bit binary. 100 = 64 + 32 + 4, so 0110 0100.\nStep 2: Invert all bits: 1001 1011.\nStep 3: Add 1: 1001 1100. This is -100.\nStep 4: Check the range. 8-bit two's complement runs from -128 to +127, and -100 lies inside it, so the representation is valid.\nStep 5: Verify by adding: 0110 0100 (+100) + 1001 1100 (-100) = 1 0000 0000. The carry out of the 8th bit is discarded, leaving 0000 0000, which is zero. Correct.\n\nNote that -156 cannot be represented in 8 bits at all, because it is below -128; you would need at least 9 bits.",
+   "keyTerms": [
+    {
+     "term": "Two's complement",
+     "definition": "A signed binary representation in which a negative number is the bitwise inverse of its positive form plus one, allowing subtraction to be done by addition."
+    },
+    {
+     "term": "BCD",
+     "definition": "Binary-coded decimal, a code that stores each decimal digit in its own 4-bit group."
+    },
+    {
+     "term": "Overflow",
+     "definition": "The condition where a result falls outside the range representable in the fixed number of bits available."
+    },
+    {
+     "term": "ASCII",
+     "definition": "A 7-bit character code that assigns patterns to letters, digits and control characters."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "Base-16 notation in which each digit represents exactly four binary bits."
+    }
+   ]
   },
   {
    "title": "Combinational Logic Design",
-   "notes": "**Combinational logic** produces outputs that depend only on the present inputs, with no memory. The basic gates are AND, OR, NOT, NAND, NOR and XOR. Any Boolean function can be built from NAND gates alone, which is why NAND is called a universal gate.\n\nDesign follows a standard flow:\n1. Write the truth table from the word problem.\n2. Derive a Boolean expression (sum of minterms).\n3. Simplify using **Boolean algebra** or a **Karnaugh map (K-map)**.\n4. Implement with gates.\n\nKey identities: A + A' = 1, A.A' = 0, A + AB = A (absorption), and De Morgan's laws: (A.B)' = A' + B' and (A + B)' = A'.B'.\n\nExample: a security light that turns on when it is dark OR when the motion sensor is triggered, but only if the master switch is on, gives L = S.(D + M). A K-map would confirm this is already minimal.\n\nSimplification matters in practice: fewer gates mean lower cost, less power and shorter propagation delay. **Propagation delay** is the time a signal takes to pass through a gate, and it limits how fast a circuit can run."
+   "explanation": "**Combinational logic** is logic whose outputs depend only on the present inputs, with no memory of past values. The building blocks are **logic gates**: NOT (inverter), AND, OR, NAND, NOR, XOR and XNOR. Any Boolean function can be built from NAND gates alone, or from NOR gates alone, which is why they are called universal gates and why chip manufacturers favour them.\n\nDesign follows a standard procedure. Step 1: state the problem and list the inputs and outputs. Step 2: build a **truth table** listing the output for every input combination. Step 3: write the Boolean expression in **sum-of-products** (SOP) form, taking one product term for each row where the output is 1. Step 4: simplify using **Boolean algebra** identities (A + A'B = A + B, A + AB = A, De Morgan's laws (AB)' = A' + B' and (A + B)' = A'B') or a **Karnaugh map**, which groups adjacent 1s in powers of two to remove variables. Step 5: draw the circuit and, if required, convert to NAND-only form by double inversion.\n\nExample: a department wants a lamp that lights when at least two of three switches (A, B, C) are on. The truth table has 1s for 011, 101, 110 and 111, giving F = A'BC + AB'C + ABC' + ABC. Grouping in a Karnaugh map simplifies this to F = AB + AC + BC, a majority circuit built from three AND gates and one OR gate.\n\nRemember that simplification saves gates, cost and propagation delay, and that a **don't-care** condition can be treated as 0 or 1 to make groups larger. Always check your simplified expression against the original truth table before committing to hardware.",
+   "workedExample": "Simplify F = A'B'C + A'BC + AB'C + ABC using Boolean algebra.\n\nStep 1: Factor the first two terms: A'C(B' + B) = A'C(1) = A'C.\nStep 2: Factor the last two terms: AC(B' + B) = AC(1) = AC.\nStep 3: Combine: F = A'C + AC.\nStep 4: Factor again: C(A' + A) = C(1) = C.\n\nSo F = C. The output depends only on input C, and the circuit reduces to a single wire from C. A Karnaugh map confirms this: all four 1s sit in the two cells where C = 1, forming one group of four that eliminates A and B.",
+   "keyTerms": [
+    {
+     "term": "Truth table",
+     "definition": "A table listing the output of a logic circuit for every possible combination of inputs."
+    },
+    {
+     "term": "Karnaugh map",
+     "definition": "A grid arrangement of truth-table values used to group adjacent 1s and read off a simplified Boolean expression."
+    },
+    {
+     "term": "Sum of products",
+     "definition": "A Boolean expression written as an OR of AND terms, one term for each input combination that makes the output 1."
+    },
+    {
+     "term": "Universal gate",
+     "definition": "A gate such as NAND or NOR from which any other logic function can be constructed."
+    },
+    {
+     "term": "De Morgan's laws",
+     "definition": "Rules stating that (AB)' = A' + B' and (A + B)' = A'B', used to transform and simplify expressions."
+    }
+   ]
   },
   {
    "title": "Adders, Decoders and Multiplexers",
-   "notes": "These are standard combinational building blocks.\n\n**Adders**: a **half adder** adds two bits, giving Sum = A XOR B and Carry = A AND B. A **full adder** adds A, B and a carry-in, giving Sum = A XOR B XOR Cin and Cout = A.B + Cin.(A XOR B). Chaining n full adders with the carry rippling through gives a **ripple-carry adder**, simple but slow because each stage waits for the previous carry. **Carry look-ahead** computes carries in parallel to speed this up.\n\n**Decoders**: an n-to-2^n decoder activates exactly one output line for each input code. A 2-to-4 decoder with inputs A,B activates output 0 when AB = 00, output 1 when AB = 01, and so on. Decoders are used in memory addressing and to select one device among many.\n\n**Multiplexers (MUX)**: a 2^n-to-1 MUX selects one of many inputs and routes it to a single output, controlled by n select lines. A 4-to-1 MUX with select lines S1 S0 outputs input 0 when S1S0 = 00, input 1 when 01, etc. A MUX can also implement any Boolean function by tying inputs to 0 or 1.\n\nExample: a campus bell system could use a decoder to ring one of eight bells based on a 3-bit time-slot code."
+   "explanation": "These are the standard combinational building blocks from which larger digital systems are assembled.\n\nA **half adder** adds two bits and produces a sum S = A XOR B and a carry C = AB. A **full adder** adds three bits (A, B and a carry-in) and produces S = A XOR B XOR Cin and Cout = AB + Cin(A XOR B). Cascading n full adders gives a **ripple-carry adder**, where each carry feeds the next stage; it is simple but slow because the carry must propagate through every stage. **Carry-lookahead** logic computes carries in parallel to reduce delay. Subtraction is done by adding the two's complement of the subtrahend, so one adder circuit serves both operations.\n\nA **decoder** takes an n-bit input and activates exactly one of 2^n outputs. A 2-to-4 decoder with inputs A and B activates output 0 when AB = 00, output 1 when AB = 01, and so on. Decoders are used for memory address selection and for driving seven-segment displays. An **encoder** performs the reverse, converting an active line into a binary code, and a **priority encoder** outputs the code of the highest-priority active input.\n\nA **multiplexer** (MUX) is a digital selector: it has 2^n data inputs, n select lines and one output, and it routes the selected input to the output. A 4-to-1 MUX with select lines S1 S0 outputs D0 when S1S0 = 00, D1 when 01, and so on. A **demultiplexer** does the opposite, routing one input to one of several outputs. Multiplexers are widely used for data routing and can even implement Boolean functions directly: tie the function's truth-table values to the data inputs and use the variables as select lines.\n\nExample: a campus network switch uses multiplexers to share one backbone line among several departmental links, and a decoder to select which memory chip in a bank is being addressed.",
+   "workedExample": "Implement the function F = A'B + AB' (XOR) using a 4-to-1 multiplexer.\n\nStep 1: Use A and B as the select lines S1 and S0, so the four select combinations are 00, 01, 10, 11.\nStep 2: Evaluate F for each combination: A=0,B=0 gives 0; A=0,B=1 gives 1; A=1,B=0 gives 1; A=1,B=1 gives 0.\nStep 3: Connect these values to the data inputs: D0 = 0, D1 = 1, D2 = 1, D3 = 0 (D0 and D3 tied to logic 0, D1 and D2 tied to logic 1).\n\nWhen the select lines present 01, the MUX routes D1 = 1 to the output, matching the truth table. The MUX therefore realises XOR with no gates beyond the selector itself.",
+   "keyTerms": [
+    {
+     "term": "Full adder",
+     "definition": "A combinational circuit that adds three input bits, including a carry-in, and produces a sum and a carry-out."
+    },
+    {
+     "term": "Ripple-carry adder",
+     "definition": "A multi-bit adder formed by chaining full adders so that each carry-out feeds the next carry-in."
+    },
+    {
+     "term": "Decoder",
+     "definition": "A circuit that converts an n-bit binary input into one active output among 2^n lines."
+    },
+    {
+     "term": "Multiplexer",
+     "definition": "A circuit that selects one of several data inputs and routes it to a single output under the control of select lines."
+    },
+    {
+     "term": "Carry-lookahead",
+     "definition": "Adder logic that computes carries in parallel from generate and propagate signals to reduce propagation delay."
+    }
+   ]
   },
   {
-   "title": "Sequential Logic, Flip-Flops and Finite State Machines",
-   "notes": "**Sequential logic** has memory: outputs depend on present inputs and past state. The storage element is the **flip-flop**, which changes state on a clock edge.\n\n- **SR latch**: set and reset inputs; S=1 sets, R=1 resets, S=R=1 is invalid.\n- **D flip-flop**: output Q takes the value of D at the clock edge; the workhorse of registers.\n- **JK flip-flop**: like SR but J=K=1 toggles.\n- **T flip-flop**: toggles when T=1.\n\nA **register** is a group of D flip-flops sharing a clock, storing a word. A **shift register** moves bits one position per clock, useful for serial-to-parallel conversion.\n\nA **finite state machine (FSM)** has a fixed set of states, transitions on inputs, and outputs. In a **Moore** machine outputs depend only on state; in a **Mealy** machine they depend on state and input. Design steps: draw the state diagram, build the state table, assign binary codes, derive next-state and output logic, then implement with flip-flops.\n\nExample: a traffic-light controller cycles Red, Green, Yellow on a timer, a classic Moore FSM. A counter built from T flip-flops is a simple FSM with no external input."
+   "title": "Sequential Logic and Flip-Flops",
+   "explanation": "**Sequential logic** has memory: its outputs depend on present inputs and on the stored state. The storage element is the **flip-flop**, a bistable circuit that holds one bit until told to change. The basic **SR latch** built from cross-coupled NOR gates sets when S = 1 and resets when R = 1, but S = R = 1 is an invalid input, so practical designs use clocked versions.\n\nThe **D flip-flop** stores the value on the D input when the clock edge arrives, making it the workhorse of registers and memory. The **JK flip-flop** removes the SR invalid state by toggling when J = K = 1, and the **T flip-flop** toggles whenever T = 1, which makes it ideal for counters. Flip-flops are either **level-triggered** (transparent while the clock is high) or **edge-triggered** (sample only on the rising or falling edge); edge triggering avoids race problems in large circuits.\n\nSequential circuits come in two styles. In a **synchronous** design, all flip-flops share one clock, so changes happen together at clock edges and timing is predictable. In an **asynchronous** design, state changes ripple through the circuit without a common clock, which is simpler but harder to analyse.\n\n**Registers** are groups of flip-flops that store a whole word; a 4-bit register holds a nibble and a shift register moves bits one position per clock. **Counters** are registers wired to count clock pulses, either upward (ripple or synchronous) or in arbitrary sequences.\n\nExample: a Lagos toll gate uses a synchronous counter driven by a sensor pulse to count vehicles passing per hour, and a shift register to serialise the count for transmission to a central office.",
+   "workedExample": "Design a 2-bit synchronous binary counter using T flip-flops.\n\nStep 1: List the states in order: 00, 01, 10, 11, then back to 00.\nStep 2: Note which bits toggle at each transition. Bit Q0 (least significant) toggles on every clock, so T0 = 1 always. Bit Q1 toggles only when Q0 = 1, so T1 = Q0.\nStep 3: Connect T0 to logic 1 and T1 to the Q0 output.\nStep 4: Check: from 00, Q0 toggles to 1 giving 01; next clock Q0 toggles to 0 and Q1 toggles to 1 giving 10; next clock Q0 toggles to 1 giving 11; next clock both toggle giving 00. The sequence is correct.",
+   "keyTerms": [
+    {
+     "term": "Flip-flop",
+     "definition": "A bistable storage circuit that holds one bit of state and changes only when clocked or triggered."
+    },
+    {
+     "term": "Edge-triggered",
+     "definition": "A flip-flop behaviour in which the input is sampled only at a rising or falling clock transition."
+    },
+    {
+     "term": "Register",
+     "definition": "A group of flip-flops that stores a multi-bit word and may include shifting or loading control."
+    },
+    {
+     "term": "Synchronous circuit",
+     "definition": "A sequential circuit in which all state elements are driven by a common clock signal."
+    },
+    {
+     "term": "Counter",
+     "definition": "A sequential circuit, built from flip-flops, that advances through a defined sequence of states on each clock pulse."
+    }
+   ]
+  },
+  {
+   "title": "Finite State Machines",
+   "explanation": "A **finite state machine** (FSM) is an abstract model of a sequential system with a finite set of states, a set of inputs, a set of outputs, a transition function and an initial state. FSMs are the bridge between a word problem and a working sequential circuit: once you can draw the state diagram, the hardware design follows almost mechanically.\n\nThere are two flavours. A **Moore machine** produces outputs that depend only on the current state, so outputs are stable for the whole state period. A **Mealy machine** produces outputs that depend on the current state and the current input, so it can react faster but its output may glitch when inputs change. Both can describe the same behaviour; Moore machines usually need more states.\n\nDesign procedure. Step 1: understand the specification and list the inputs and outputs. Step 2: draw the **state diagram**, with one circle per state and labelled arrows for transitions. Step 3: build the **state table** showing next state and output for every state-input pair. Step 4: assign binary codes to states. Step 5: derive the next-state and output logic, often with Karnaugh maps. Step 6: implement with flip-flops (usually D type) and gates, then verify by tracing inputs.\n\nExample: a vending machine that dispenses a sachet of water when 100 naira has been inserted, accepting 50-naira coins. States: S0 (0 naira), S1 (50 naira), S2 (100 naira, dispense). Input 50 moves S0 to S1 and S1 to S2; in S2 the machine dispenses and returns to S0. This is a Moore machine if the dispense output depends only on being in S2.\n\nFSMs also model software behaviour: a traffic-light controller, a protocol handler or a bank-card PIN entry sequence can each be drawn as an FSM before coding.",
+   "workedExample": "Design a Moore FSM that detects the sequence 101 on a serial input, overlapping allowed.\n\nStep 1: Define states by how much of the pattern has been matched. S0: nothing matched. S1: matched '1'. S2: matched '10'. S3: matched '101' (output 1).\nStep 2: Transitions. From S0, input 1 goes to S1, input 0 stays in S0. From S1, input 0 goes to S2, input 1 stays in S1 (a new '1' restarts the match). From S2, input 1 goes to S3, input 0 goes to S0. From S3, input 1 goes to S1 (overlap: the last '1' starts a new match), input 0 goes to S2.\nStep 3: Output is 1 only in S3, 0 elsewhere.\nStep 4: Assign codes S0=00, S1=01, S2=10, S3=11 and derive next-state logic from the table.\n\nTracing input 1011 gives S0, S1, S2, S3 (output 1), then S1, confirming detection with overlap.",
+   "keyTerms": [
+    {
+     "term": "Finite state machine",
+     "definition": "A model of a sequential system defined by a finite set of states, inputs, outputs, transitions and an initial state."
+    },
+    {
+     "term": "Moore machine",
+     "definition": "An FSM whose output depends only on the current state."
+    },
+    {
+     "term": "Mealy machine",
+     "definition": "An FSM whose output depends on both the current state and the current input."
+    },
+    {
+     "term": "State diagram",
+     "definition": "A drawing of an FSM with states as circles and labelled arrows for transitions."
+    },
+    {
+     "term": "State table",
+     "definition": "A tabular listing of next state and output for every combination of current state and input."
+    }
+   ]
   },
   {
    "title": "Memory Devices, CPU Architecture and Assembly Programming",
-   "notes": "**Memory**: **ROM** is non-volatile and read-only in normal operation; it stores firmware such as a router's boot code. **RAM** is volatile and read/write; **SRAM** uses flip-flops (fast, costly, used for cache) while **DRAM** uses capacitors needing refresh (dense, cheap, used for main memory). Memory is organised as words at addresses; a chip with 10 address lines holds 2^10 = 1024 locations.\n\n**CPU architecture**: the **ALU** performs arithmetic and logic; **registers** hold operands; the **control unit** decodes instructions and sequences operations. The **program counter (PC)** holds the next instruction address, the **instruction register (IR)** holds the current one. Execution cycles through fetch, decode, execute. **Addressing modes** include immediate (operand in the instruction), direct (address in the instruction), indirect (address points to the address) and register.\n\n**Assembly language** uses mnemonics: MOV, ADD, SUB, CMP, JMP, JZ, CALL, RET. **Branching** changes the PC conditionally, **loops** repeat a block until a counter or condition ends, and **subroutines** are reusable blocks called with CALL and returned from with RET. Example: a loop that adds the numbers 1 to 10 uses a counter register, a compare, and a conditional jump back to the loop label."
+   "explanation": "**Memory devices** fall into two families. **ROM** (read-only memory) is non-volatile: it keeps its contents when power is removed, so it stores firmware such as a phone's boot code. Variants include mask ROM (programmed at manufacture), PROM (programmed once by the user), EPROM (erased by ultraviolet light) and EEPROM or flash (erased electrically). **RAM** (random-access memory) is volatile and read-write; **SRAM** uses flip-flops and is fast but bulky, while **DRAM** uses capacitors and needs periodic refresh, so it is cheaper and denser. Memory is organised as an array of words, each with an address, and a decoder selects the addressed word.\n\nThe **CPU** executes the fetch-decode-execute cycle. The **program counter** holds the address of the next instruction, the **instruction register** holds the current one, the **ALU** performs arithmetic and logic, and registers hold operands and results. **Addressing modes** describe how an instruction finds its operand: **immediate** (the operand is in the instruction itself), **direct** (the instruction gives the memory address), **indirect** (the instruction gives an address that holds the address), **register** (the operand is in a register) and **indexed** (an index register is added to a base address).\n\n**Assembly language** is a human-readable form of machine code, with mnemonics such as MOV, ADD, JMP and CALL. Programs use **branching** (conditional jumps for decisions), **loops** (a counter and a backward jump) and **subroutines** (CALL and RET, with the return address pushed on the stack).\n\nExample: a Nigerian POS terminal's firmware sits in flash ROM, its working data in RAM, and its low-level driver code is written in assembly to meet strict timing.",
+   "workedExample": "Suppose the instruction LOAD #500 is at address 200, memory[200] holds the opcode and operand, and memory[500] holds the value 77. Determine the operand fetched under immediate, direct and indirect addressing.\n\nStep 1: Immediate mode. The operand is the value encoded in the instruction itself, so the operand is 500. The CPU does not go to memory for the data.\nStep 2: Direct mode. The instruction field 500 is treated as a memory address, so the operand is memory[500] = 77.\nStep 3: Indirect mode. The instruction field 500 points to a location holding an address; if memory[500] = 77 and memory[77] = 9, the operand is memory[77] = 9.\n\nThe same numeric field therefore yields three different operands depending on the addressing mode.",
+   "keyTerms": [
+    {
+     "term": "ROM",
+     "definition": "Non-volatile memory whose contents are retained without power and are normally only read during operation."
+    },
+    {
+     "term": "DRAM",
+     "definition": "Dynamic RAM, a volatile memory that stores bits as charge on capacitors and must be refreshed periodically."
+    },
+    {
+     "term": "Addressing mode",
+     "definition": "The rule that specifies how an instruction determines the location or value of its operand."
+    },
+    {
+     "term": "Program counter",
+     "definition": "A CPU register holding the address of the next instruction to be fetched."
+    },
+    {
+     "term": "Subroutine",
+     "definition": "A reusable block of code called with a CALL-type instruction and returned from with a RET-type instruction."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the decimal value of the binary number 1101?",
+   "q": "What is the 8-bit two's complement representation of -45?",
    "options": [
-    "13",
-    "11",
-    "9",
-    "14"
+    "1101 0011",
+    "1101 0010",
+    "0010 1101",
+    "1010 1101"
    ],
    "answer": 0,
-   "why": "1x8 + 1x4 + 0x2 + 1x1 = 13."
+   "why": "+45 is 0010 1101; inverting gives 1101 0010 and adding 1 gives 1101 0011. The other patterns are the inverted form without the plus one, a sign-magnitude variant, or the positive value itself."
   },
   {
-   "q": "Why is two's complement widely used for negative numbers?",
+   "q": "An 8-bit two's complement system can represent which range of values?",
    "options": [
-    "It allows subtraction to be done with the same adder circuit used for addition",
-    "It doubles the range of positive numbers",
-    "It removes the need for a carry bit",
-    "It stores negative numbers as plain sign-and-magnitude bits"
+    "-128 to +127",
+    "-128 to +128",
+    "0 to 255",
+    "-127 to +127"
    ],
    "answer": 0,
-   "why": "In two's complement, adding a negative value is equivalent to subtracting, so one adder handles both operations."
+   "why": "With one bit reserved for sign, the range is -2^7 to 2^7 - 1, that is -128 to +127. The other ranges either double-count zero or ignore the sign bit."
   },
   {
-   "q": "A 3-to-8 decoder has how many output lines, and how many are active for any given input?",
+   "q": "A Boolean function has 1s only for minterms A'BC and ABC. Its simplest form is:",
    "options": [
-    "8 outputs, exactly 1 active",
-    "16 outputs, exactly 1 active",
-    "3 outputs, exactly 1 active",
-    "8 outputs, all active"
+    "BC",
+    "A + BC",
+    "AC",
+    "AB"
    ],
    "answer": 0,
-   "why": "An n-to-2^n decoder has 2^3 = 8 outputs and activates the single line matching the input code."
+   "why": "The two terms differ only in A, so A'BC + ABC = BC(A' + A) = BC. The other options introduce variables that are not needed."
   },
   {
-   "q": "Which statement correctly distinguishes a Moore machine from a Mealy machine?",
+   "q": "How many select lines does a 16-to-1 multiplexer require?",
    "options": [
-    "Mealy machines cannot use flip-flops",
-    "Moore machines have no states, while Mealy machines do",
-    "Moore machines always run faster than Mealy machines",
-    "Moore outputs depend only on the current state, while Mealy outputs depend on state and input"
+    "16",
+    "8",
+    "2",
+    "4"
    ],
    "answer": 3,
-   "why": "By definition, Moore outputs are a function of state alone; Mealy outputs also depend on the present input."
+   "why": "A multiplexer with 2^n data inputs needs n select lines, and 16 = 2^4, so four select lines are needed. Eight or sixteen would be far more than necessary."
   },
   {
-   "q": "Which type of memory is volatile and commonly used as main memory because it is dense and inexpensive?",
+   "q": "Which flip-flop toggles its output whenever its single control input is 1?",
    "options": [
-    "ROM",
-    "Flash memory",
-    "DRAM",
-    "Mask-programmed ROM"
+    "D flip-flop",
+    "SR latch",
+    "T flip-flop",
+    "JK flip-flop with J = K = 0"
    ],
    "answer": 2,
-   "why": "DRAM stores bits as charge on capacitors, needs refreshing, and is volatile, making it the standard for main memory."
+   "why": "The T (toggle) flip-flop is defined to change state whenever T is high. The D type copies its input, the SR latch sets or resets, and a JK with both inputs low holds state."
   },
   {
-   "q": "In assembly language, what is the role of a CALL instruction paired with RET?",
+   "q": "In a Moore finite state machine, the output depends on:",
    "options": [
-    "It transfers control to a subroutine and later returns to the instruction after the call",
-    "It loads an immediate value into a register",
-    "It compares two registers and sets flags",
-    "It jumps unconditionally and never returns"
+    "the current state only",
+    "the previous output only",
+    "the current state and current input",
+    "the current input only"
    ],
    "answer": 0,
-   "why": "CALL saves the return address and jumps to a subroutine; RET uses that address to resume the main program."
+   "why": "A Moore machine associates outputs with states, so the output is fixed once the state is known. Dependence on state and input together defines a Mealy machine."
+  },
+  {
+   "q": "Which memory type is volatile and must be refreshed periodically?",
+   "options": [
+    "ROM",
+    "EEPROM",
+    "DRAM",
+    "Flash memory"
+   ],
+   "answer": 2,
+   "why": "DRAM stores bits as capacitor charge that leaks away, so it needs refresh. ROM, flash and EEPROM are all non-volatile."
+  },
+  {
+   "q": "In the instruction LOAD 500, where 500 is a memory address whose content is the operand, the addressing mode is:",
+   "options": [
+    "direct",
+    "register",
+    "immediate",
+    "indirect"
+   ],
+   "answer": 0,
+   "why": "Direct addressing puts the operand's memory address in the instruction. Immediate would embed the operand value itself, register would name a register, and indirect would use a location holding the address."
+  },
+  {
+   "q": "A subroutine call differs from a simple jump mainly because it:",
+   "options": [
+    "cannot be conditional",
+    "executes faster than a jump",
+    "saves a return address so execution can resume after the call",
+    "always changes the addressing mode"
+   ],
+   "answer": 2,
+   "why": "CALL pushes the return address on the stack so RET can resume the calling code. Jumps do not save a return address, and speed or conditionality are not the defining difference."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why two's complement is preferred over sign-magnitude for representing signed integers in computer arithmetic.",
+   "modelAnswer": "In two's complement there is only one representation of zero, whereas sign-magnitude has both +0 and -0, which complicates comparisons. Subtraction can be performed by adding the two's complement of the subtrahend, so one adder circuit handles both addition and subtraction. The range is also asymmetric but continuous, from -2^(n-1) to +2^(n-1) - 1, and overflow can be detected simply from the carry into and out of the sign bit.",
+   "why": "The marker looks for the single zero, the addition-based subtraction, and the range or overflow argument, not just a statement that two's complement is common."
+  },
+  {
+   "q": "Describe the steps you would follow to design a combinational circuit from a word problem.",
+   "modelAnswer": "First identify the inputs and outputs and assign variable names. Then construct a truth table covering every input combination. Write the sum-of-products expression from the rows where the output is 1, simplify it with Boolean algebra or a Karnaugh map, and draw the resulting gate circuit. Finally verify the simplified expression against the truth table before implementation.",
+   "why": "The marker wants an ordered method: truth table, expression, simplification, circuit and verification. Omitting verification or skipping the truth table loses marks."
+  },
+  {
+   "q": "State the difference between immediate, direct and indirect addressing, using an instruction field of 500 as an illustration.",
+   "modelAnswer": "In immediate addressing the operand is the value 500 itself, encoded in the instruction. In direct addressing 500 is a memory address and the operand is the contents of location 500. In indirect addressing location 500 holds another address, and the operand is the contents of that second location.",
+   "why": "The marker checks that the same field is interpreted differently in each mode and that indirect involves two memory accesses, not one."
+  }
+ ],
+ "examTips": [
+  "Memorise the two's complement procedure and the n-bit range formula, and always check whether a value fits before converting; a value like -156 simply cannot fit in 8 bits.",
+  "For logic design questions, show the truth table and the simplification steps even if you know the answer, because method marks are usually awarded separately from the final expression.",
+  "In FSM questions, draw the state diagram first and label every transition with input and output; then derive the state table, since most lost marks come from incomplete transition labels.",
+  "Distinguish carefully between Moore and Mealy outputs and between immediate, direct and indirect addressing; these pairs are the most commonly confused definitions in this subject.",
+  "When writing assembly answers, comment each instruction and show the loop counter and branch condition explicitly, so the marker can follow the control flow."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

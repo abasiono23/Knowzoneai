@@ -1,0 +1,322 @@
+{
+ "code": "RBT4801",
+ "school": "unisa-za",
+ "title": "Robotics",
+ "summary": "RBT4801 introduces the engineering foundations of robotics: how robots are described kinematically and dynamically, how sensors and actuators let them perceive and act, how controllers plan and execute motion, and how such systems are designed, programmed and deployed safely. For power engineering honours students it matters because robotics increasingly underpins automation in generation, transmission, distribution, mining and manufacturing, and because the same modelling and control tools apply to mechatronic and power-electronic systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Robot anatomy, classification and applications",
+   "explanation": "A **robot** is a programmable, multi-functional manipulator designed to move material, parts, tools or specialised devices through variable programmed motions for the performance of a variety of tasks. An **industrial robot** is usually an arm with joints, a wrist and an end-effector, driven by actuators and supervised by a controller. Robots are classified by their **workspace geometry**: Cartesian (three linear axes), cylindrical, spherical, SCARA (two parallel rotary joints plus a vertical prismatic axis) and articulated (revolute joints, the most common six-axis form). They are also classified by drive (electric, hydraulic, pneumatic), by control architecture (open-loop, closed-loop, adaptive) and by application (welding, painting, pick-and-place, assembly, inspection).\n\nThe **degrees of freedom (DOF)** are the independent motions of the joint set; a six-DOF arm can in principle place a rigid body at any position and orientation in its reachable workspace. The **workspace** is the set of points the end-effector can reach. The **end-effector** is the tool: gripper, welding torch, spray gun or sensor head. The **payload** is the mass the arm can carry at rated speed without exceeding actuator or structural limits, and it falls as the arm extends because the gravitational and inertial moments rise.\n\nKey structural ideas:\n\n- The **kinematic chain** runs from base to end-effector; each joint adds one DOF.\n- **Reach** and **payload** trade off: a longer arm needs stiffer links and larger actuators.\n- **Repeatability** (spread of repeated returns to the same point) is usually much better than **accuracy** (closeness to the commanded point).\n- **Redundancy** exists when DOF exceed the task requirement, allowing obstacle or joint-limit avoidance.\n\nA concrete African example: automated pick-and-place cells in a Lagos or Ogun State food-packaging plant use SCARA arms because their stiff vertical axis suits inserting items into cartons, while six-axis articulated arms are chosen for welding chassis frames in South African automotive plants, where complex orientations are needed.",
+   "workedExample": "A six-axis articulated robot is rated at 20 kg payload at 1.5 m reach. A task needs the arm to hold a 25 kg part at 1.6 m. Estimate whether the robot is suitable, and state the engineering reasoning.\n\nStep 1: Compare payload with the rated value at the required reach. The rating is given at 1.5 m, and the required reach is 1.6 m, so the moment arm is larger.\n\nStep 2: The gravitational moment scales roughly with mass times distance. At the rated point the moment is about 20 x 1.5 = 30 kg·m. The task needs 25 x 1.6 = 40 kg·m.\n\nStep 3: Since 40 kg·m exceeds 30 kg·m, the arm would be overloaded even before dynamic effects from acceleration are added.\n\nAnswer: the robot is not suitable; either reduce the part mass, shorten the reach, or select a larger robot with a payload-reach curve that covers 25 kg at 1.6 m.",
+   "keyTerms": [
+    {
+     "term": "Degrees of freedom",
+     "definition": "The number of independent joint motions that determine the pose of the robot's end-effector."
+    },
+    {
+     "term": "Workspace",
+     "definition": "The volume of space within which the robot's end-effector can be positioned."
+    },
+    {
+     "term": "End-effector",
+     "definition": "The tool or gripper mounted at the end of the robot arm that performs the task."
+    },
+    {
+     "term": "Payload",
+     "definition": "The maximum mass the robot can carry at its rated speed and reach without exceeding design limits."
+    },
+    {
+     "term": "Repeatability",
+     "definition": "The closeness of agreement among repeated visits of the end-effector to the same commanded point."
+    }
+   ]
+  },
+  {
+   "title": "Spatial description: frames, rotations and homogeneous transforms",
+   "explanation": "Robotics needs a precise language for where things are and how they are oriented. A **frame** is a coordinate system attached to a body, such as the base, a link or the tool. A **position vector** gives the location of a point in a frame, and a **rotation matrix** R describes the orientation of one frame relative to another. For a rotation by angle theta about the z-axis, R = [[cos theta, -sin theta, 0],[sin theta, cos theta, 0],[0,0,1]]. Rotation matrices are **orthonormal**: their columns are unit vectors and mutually perpendicular, and their inverse equals their transpose.\n\nA **homogeneous transformation matrix** T combines rotation and translation in one 4x4 matrix: T = [[R, p],[0 0 0, 1]], where p is the position of the origin of the new frame expressed in the old frame. The power of T is that a sequence of frame changes is just matrix multiplication. If frame 1 is described relative to frame 0 by T01 and frame 2 relative to frame 1 by T12, then T02 = T01 * T12. This composition rule is the backbone of robot kinematics.\n\nUseful operations:\n\n- **Translation** by vector d is a transform with R = identity.\n- **Rotation** about x, y or z uses the standard elementary rotation matrices.\n- **Inverse transform**: T inverse = [[R transpose, -R transpose * p],[0 0 0, 1]].\n- **Pose** means position plus orientation; six numbers (three position, three orientation) specify it.\n\nExample: a mobile inspection robot in a substation yard has a camera frame offset 0.5 m forward and 1.2 m up from its base, and the base is rotated 30 degrees relative to the yard frame. Composing the base rotation with the camera offset gives the camera pose in the yard frame, which the planner then uses to aim the camera at a transformer bushing.",
+   "workedExample": "A point P is at (1, 0, 0) in frame 1. Frame 1 is rotated 90 degrees about the z-axis relative to frame 0 and its origin is at (2, 3, 0) in frame 0. Find P in frame 0.\n\nStep 1: Write the rotation matrix for 90 degrees about z: R = [[cos 90, -sin 90, 0],[sin 90, cos 90, 0],[0,0,1]] = [[0, -1, 0],[1, 0, 0],[0,0,1]].\n\nStep 2: Rotate the point: R * P = [[0,-1,0],[1,0,0],[0,0,1]] * (1,0,0) = (0, 1, 0).\n\nStep 3: Add the translation p = (2, 3, 0): (0+2, 1+3, 0+0) = (2, 4, 0).\n\nAnswer: P is at (2, 4, 0) in frame 0.",
+   "keyTerms": [
+    {
+     "term": "Frame",
+     "definition": "A coordinate system attached to a body or reference point, used to express positions and orientations."
+    },
+    {
+     "term": "Rotation matrix",
+     "definition": "A 3x3 orthonormal matrix whose columns give the axes of one frame expressed in another."
+    },
+    {
+     "term": "Homogeneous transform",
+     "definition": "A 4x4 matrix that combines a rotation and a translation so that frame changes can be composed by multiplication."
+    },
+    {
+     "term": "Pose",
+     "definition": "The position and orientation of a body, requiring six independent quantities in space."
+    },
+    {
+     "term": "Orthonormal",
+     "definition": "Having mutually perpendicular unit vectors, so that the matrix transpose equals its inverse."
+    }
+   ]
+  },
+  {
+   "title": "Forward kinematics: Denavit-Hartenberg and the arm equation",
+   "explanation": "**Forward kinematics** answers the question: given the joint variables, where is the end-effector? For a serial arm with n joints, the pose is obtained by multiplying n link transforms. The **Denavit-Hartenberg (D-H) convention** standardises each link transform using four parameters: link length a, link twist alpha, joint offset d and joint angle theta. For a revolute joint theta is the variable; for a prismatic joint d is the variable. Each link transform has the form T = Rz(theta) * Tz(d) * Tx(a) * Rx(alpha), which expands to a 4x4 matrix with cos and sin terms of theta and alpha.\n\nProcedure for forward kinematics:\n\nStep 1: Assign z-axes along joint axes and x-axes along common normals between consecutive z-axes.\n\nStep 2: Build the D-H parameter table (a, alpha, d, theta) for each link.\n\nStep 3: Write each link transform Ti from its four parameters.\n\nStep 4: Multiply T = T1 * T2 * ... * Tn to get the base-to-tool transform.\n\nStep 5: Read position from the last column and orientation from the rotation block.\n\nThe **arm equation** for a planar two-link arm is a useful check: x = l1 cos(theta1) + l2 cos(theta1 + theta2) and y = l1 sin(theta1) + l2 sin(theta1 + theta2). This shows the non-linear coupling between joints: changing theta2 moves the end-effector along a circle centred on the elbow.\n\nWhy it matters: forward kinematics is exact and always solvable, unlike inverse kinematics. It is used to verify robot programs, to compute the tool path from joint readings, and to check that a commanded pose lies inside the workspace. A South African mine drilling rig, for example, uses forward kinematics to convert measured boom joint angles into the actual hole position so the blast pattern can be corrected.",
+   "workedExample": "A planar two-link arm has l1 = 0.4 m, l2 = 0.3 m, theta1 = 30 degrees and theta2 = 60 degrees. Find the end-effector position.\n\nStep 1: Compute theta1 + theta2 = 90 degrees.\n\nStep 2: x = l1 cos 30 + l2 cos 90 = 0.4 x 0.866 + 0.3 x 0 = 0.346 m.\n\nStep 3: y = l1 sin 30 + l2 sin 90 = 0.4 x 0.5 + 0.3 x 1 = 0.2 + 0.3 = 0.5 m.\n\nAnswer: the end-effector is at (0.346, 0.5) m in the base frame.",
+   "keyTerms": [
+    {
+     "term": "Forward kinematics",
+     "definition": "The computation of end-effector pose from known joint variables."
+    },
+    {
+     "term": "Denavit-Hartenberg parameters",
+     "definition": "Four standard link parameters (a, alpha, d, theta) that define each link transform in a serial arm."
+    },
+    {
+     "term": "Joint variable",
+     "definition": "The measured or commanded value of a joint, an angle for revolute joints or a displacement for prismatic joints."
+    },
+    {
+     "term": "Link transform",
+     "definition": "The homogeneous matrix relating one link frame to the next."
+    },
+    {
+     "term": "Arm equation",
+     "definition": "The closed-form expression giving end-effector position as a function of joint angles for a given arm geometry."
+    }
+   ]
+  },
+  {
+   "title": "Inverse kinematics and trajectory planning",
+   "explanation": "**Inverse kinematics (IK)** asks: which joint values place the end-effector at a desired pose? It is harder than forward kinematics because the equations are non-linear, may have multiple solutions, and may have none if the pose is outside the workspace. For a planar two-link arm, the **law of cosines** gives cos(theta2) = (x^2 + y^2 - l1^2 - l2^2) / (2 l1 l2), and theta1 follows from geometry with an arctangent. The two signs of theta2 correspond to **elbow-up** and **elbow-down** configurations.\n\nGeneral solution approaches:\n\n- **Closed-form (analytic)** solutions exist for simple geometries and are fast and exact.\n- **Numerical** methods such as Newton-Raphson or the Jacobian pseudo-inverse iterate toward a solution and handle general arms.\n- **Jacobian** J relates joint rates to end-effector velocity: v = J * qdot. Its determinant indicates **singularities**, where the arm loses a degree of freedom and joint rates blow up.\n\n**Trajectory planning** converts a sequence of IK solutions into smooth motion. **Joint-space** planning interpolates joint variables, typically with cubic or quintic polynomials so that velocity and acceleration are continuous. **Cartesian-space** planning interpolates the tool pose and then solves IK at each step, which keeps the path straight but risks singularities and joint limits. **Trapezoidal velocity profiles** accelerate, cruise and decelerate, limiting jerk and actuator stress.\n\nExample: a KUKA arm on a Gauteng assembly line must move a spot-welding gun between two points. The planner picks the elbow-down IK solution to stay clear of the fixture, then generates a quintic joint trajectory so the gun arrives with zero velocity and acceleration, avoiding weld spatter from vibration.",
+   "workedExample": "A planar two-link arm has l1 = l2 = 0.5 m. Find the joint angles that place the end-effector at (0.6, 0.3) m.\n\nStep 1: Compute r^2 = 0.6^2 + 0.3^2 = 0.36 + 0.09 = 0.45.\n\nStep 2: cos(theta2) = (r^2 - l1^2 - l2^2) / (2 l1 l2) = (0.45 - 0.25 - 0.25) / (2 x 0.5 x 0.5) = (-0.05) / 0.5 = -0.1.\n\nStep 3: theta2 = arccos(-0.1) = 95.7 degrees (elbow-down) or -95.7 degrees (elbow-up).\n\nStep 4: With theta2 = 95.7 degrees, the geometry gives theta1 = atan2(0.3, 0.6) - atan2(l2 sin theta2, l1 + l2 cos theta2) = 26.6 - 43.6 = -17.0 degrees.\n\nAnswer: theta1 = -17.0 degrees and theta2 = 95.7 degrees is one valid solution; the mirrored elbow-up pair is the other.",
+   "keyTerms": [
+    {
+     "term": "Inverse kinematics",
+     "definition": "The computation of joint variables that achieve a desired end-effector pose."
+    },
+    {
+     "term": "Singularity",
+     "definition": "A configuration in which the Jacobian loses rank, so some end-effector motions cannot be produced and joint rates may become unbounded."
+    },
+    {
+     "term": "Jacobian",
+     "definition": "The matrix relating joint velocities to end-effector linear and angular velocities."
+    },
+    {
+     "term": "Joint-space trajectory",
+     "definition": "A planned motion specified as time functions of the joint variables."
+    },
+    {
+     "term": "Trapezoidal profile",
+     "definition": "A velocity profile with constant acceleration, constant cruise speed and constant deceleration phases."
+    }
+   ]
+  },
+  {
+   "title": "Sensors, actuators and robot control",
+   "explanation": "A robot closes the loop between sensing and actuation. **Sensors** are either **proprioceptive** (internal: encoders, resolvers, tachometers, strain gauges, IMUs) or **exteroceptive** (external: cameras, laser scanners, ultrasonic and infrared range finders, force-torque sensors). **Encoders** measure joint angle digitally; **resolvers** give an analogue sine/cosine pair; **tachometers** give joint speed. **Force-torque sensors** at the wrist allow compliant assembly and grinding.\n\n**Actuators** convert control signals into motion. **DC servo motors** with gearboxes and **brushless DC motors** dominate; **stepper motors** suit open-loop positioning; **hydraulic** actuators give high force for heavy arms; **pneumatic** actuators are cheap and fast but hard to position precisely. Motor selection depends on torque, speed, inertia and duty cycle.\n\n**Control** architectures range from **open-loop** (no feedback, relies on calibration) to **closed-loop PID** at each joint, to **computed-torque** control that uses the dynamic model, to **adaptive** and **robust** schemes for uncertain loads. The **PID** law is u = Kp e + Ki integral(e) + Kd de/dt, where e is the joint error. Tuning sets the trade-off between speed of response and overshoot. **Gravity compensation** is essential for arms: the controller must supply the steady torque needed to hold the arm against gravity.\n\nExample: a Nigerian bottling plant retrofits a Cartesian gantry with optical encoders and a PID loop per axis. Without feedback the gantry drifts under varying bottle weight; with closed-loop control the position error stays within a fraction of a millimetre, so labels are applied squarely.",
+   "workedExample": "A joint has a proportional controller with Kp = 20 N·m/rad. The commanded angle is 1.0 rad and the measured angle is 0.9 rad. Find the control torque, and state the steady-state error if only P control is used against a constant gravity load of 2 N·m.\n\nStep 1: Error e = 1.0 - 0.9 = 0.1 rad.\n\nStep 2: Torque u = Kp e = 20 x 0.1 = 2.0 N·m.\n\nStep 3: At steady state with pure P control, the torque must equal the load: Kp e_ss = 2, so e_ss = 2/20 = 0.1 rad.\n\nAnswer: the instantaneous torque is 2.0 N·m, and pure P control leaves a steady-state error of 0.1 rad under a 2 N·m gravity load; adding integral action removes it.",
+   "keyTerms": [
+    {
+     "term": "Encoder",
+     "definition": "A sensor that converts joint rotation into a digital count used to measure angle."
+    },
+    {
+     "term": "Proprioceptive sensor",
+     "definition": "A sensor that measures the robot's own internal state, such as joint angle or speed."
+    },
+    {
+     "term": "PID control",
+     "definition": "A feedback law combining proportional, integral and derivative action on the error signal."
+    },
+    {
+     "term": "Gravity compensation",
+     "definition": "The control torque added to hold the arm against gravity so the feedback loop only corrects residual error."
+    },
+    {
+     "term": "Servo motor",
+     "definition": "A motor with feedback and a controller that tracks a commanded position or speed."
+    }
+   ]
+  },
+  {
+   "title": "Robot programming, safety and industrial integration",
+   "explanation": "Robots must be programmed and integrated safely into a plant. **Programming methods** are **teach pendant** (manual lead-through or jogging and recording points), **offline programming** (simulating the cell and downloading the program) and **textual languages** such as VAL or KRL. **Simulation** checks reach, cycle time and collisions before the robot is installed, which matters where production downtime is costly.\n\nA robot program typically contains **motion instructions** (joint, linear, circular), **I/O instructions** (open gripper, start weld), **logic** (wait, branch) and **speed and zone** settings. **Coordinate frames** used in programming include the world, base, tool and user frames; choosing the right frame simplifies re-teaching when a fixture moves.\n\n**Safety** is governed by standards such as ISO 10218 and ISO/TS 15066 for collaborative robots. Key measures:\n\n- **Guards and fences** with **interlocks** that stop the robot when a gate opens.\n- **Light curtains and safety scanners** for presence sensing.\n- **Emergency stop** circuits that remove drive power.\n- **Speed and separation monitoring** and **power and force limiting** in cobots.\n- **Risk assessment** before commissioning, covering pinch points, dropped payloads and unexpected motion.\n\nExample: a South African platinum smelter installs a robot to sample molten metal. Because of heat and fume, the cell is fenced with an interlocked gate and a light curtain, the robot is programmed offline to avoid the ladle path, and a risk assessment identifies the drop zone beneath the gripper as the main hazard, leading to a reinforced catch tray.",
+   "workedExample": "A cell has a robot cycle of 40 s, a load/unload time of 10 s and a mean time between failures of 800 h with a mean repair time of 2 h. Estimate availability and the effective cycle time.\n\nStep 1: Availability A = MTBF / (MTBF + MTTR) = 800 / (800 + 2) = 0.9975.\n\nStep 2: Ideal cycle time = 40 + 10 = 50 s.\n\nStep 3: Effective cycle time = 50 / 0.9975 = 50.13 s.\n\nAnswer: availability is about 99.75 percent and the effective cycle time is about 50.1 s, so failures add only a small penalty; the dominant loss is the load/unload time, which should be targeted first.",
+   "keyTerms": [
+    {
+     "term": "Teach pendant",
+     "definition": "A handheld device used to jog the robot and record program points."
+    },
+    {
+     "term": "Offline programming",
+     "definition": "Generating and verifying robot programs in a simulation model before downloading them to the real controller."
+    },
+    {
+     "term": "Interlock",
+     "definition": "A safety device that prevents robot motion when a guard or gate is open."
+    },
+    {
+     "term": "Risk assessment",
+     "definition": "A structured evaluation of hazards and the measures needed to reduce risk to an acceptable level."
+    },
+    {
+     "term": "Collaborative robot",
+     "definition": "A robot designed to share workspace with humans under power and force or speed and separation limits."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A six-axis articulated robot is described as having six degrees of freedom. What does this mean?",
+   "options": [
+    "It can reach six metres from its base",
+    "It can carry six different payloads at once",
+    "It has six separate controllers",
+    "It has six independent joint motions that set the end-effector pose"
+   ],
+   "answer": 3,
+   "why": "Degrees of freedom count the independent joint motions, and six are enough to set position and orientation of a rigid body."
+  },
+  {
+   "q": "Which robot geometry uses two parallel rotary joints plus a vertical prismatic axis and is common in pick-and-place?",
+   "options": [
+    "Cartesian",
+    "SCARA",
+    "Spherical",
+    "Cylindrical"
+   ],
+   "answer": 1,
+   "why": "SCARA combines two parallel revolute joints with a stiff vertical prismatic axis, suiting fast insertion tasks."
+  },
+  {
+   "q": "Why is repeatability usually better than accuracy on an industrial robot?",
+   "options": [
+    "Because the controller ignores the commanded point",
+    "Because repeated returns to the same taught point are consistent even if the absolute calibration is slightly off",
+    "Because encoders measure force rather than angle",
+    "Because payload is always below the rating"
+   ],
+   "answer": 1,
+   "why": "Repeatability measures spread of repeated visits, which is tight, while accuracy depends on calibration of the whole chain."
+  },
+  {
+   "q": "A rotation matrix has the property that its transpose equals its inverse. What is this property called?",
+   "options": [
+    "Homogeneous",
+    "Singular",
+    "Orthonormal",
+    "Prismatic"
+   ],
+   "answer": 2,
+   "why": "Orthonormal matrices have perpendicular unit columns, so the transpose is the inverse."
+  },
+  {
+   "q": "A point is at (1, 0, 0) in a frame rotated 90 degrees about z relative to the base, with origin at (2, 3, 0). Where is it in the base frame?",
+   "options": [
+    "(2, 2, 0)",
+    "(2, 4, 0)",
+    "(1, 3, 0)",
+    "(3, 3, 0)"
+   ],
+   "answer": 1,
+   "why": "Rotating (1,0,0) by 90 degrees about z gives (0,1,0), and adding (2,3,0) gives (2,4,0)."
+  },
+  {
+   "q": "In the Denavit-Hartenberg convention, which parameter is the variable for a revolute joint?",
+   "options": [
+    "Link twist alpha",
+    "Joint offset d",
+    "Joint angle theta",
+    "Link length a"
+   ],
+   "answer": 2,
+   "why": "For a revolute joint the angle theta changes, while a, alpha and d are fixed link parameters."
+  },
+  {
+   "q": "A planar two-link arm has l1 = l2 = 0.5 m. For an end-effector at (0.6, 0.3) m, what is cos(theta2)?",
+   "options": [
+    "0.5",
+    "-0.1",
+    "0.9",
+    "-0.9"
+   ],
+   "answer": 1,
+   "why": "Using the law of cosines, (0.45 - 0.25 - 0.25)/0.5 = -0.1."
+  },
+  {
+   "q": "What happens at a kinematic singularity?",
+   "options": [
+    "The robot automatically returns to the home position",
+    "The encoders stop measuring angle",
+    "The Jacobian loses rank and some end-effector motions cannot be produced",
+    "The payload rating doubles"
+   ],
+   "answer": 2,
+   "why": "At a singularity the Jacobian is rank deficient, so certain velocities are unattainable and joint rates may blow up."
+  },
+  {
+   "q": "A joint uses pure proportional control with Kp = 20 N·m/rad against a constant 2 N·m gravity load. What steady-state error results?",
+   "options": [
+    "0 rad",
+    "0.2 rad",
+    "2 rad",
+    "0.1 rad"
+   ],
+   "answer": 3,
+   "why": "At steady state Kp times the error equals the load, so the error is 2/20 = 0.1 rad."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why inverse kinematics is generally harder than forward kinematics, and name two issues that arise in solving it.",
+   "modelAnswer": "Forward kinematics is a direct product of link transforms and always has a unique answer for given joint values. Inverse kinematics requires solving non-linear equations, which may have multiple solutions such as elbow-up and elbow-down, or no solution when the pose lies outside the workspace. Singularities and joint limits further complicate numerical solution.",
+   "why": "A marker looks for the contrast between direct and inverse computation, plus at least two named difficulties such as multiple solutions, no solution, singularities or joint limits."
+  },
+  {
+   "q": "Describe the difference between joint-space and Cartesian-space trajectory planning and give one advantage of each.",
+   "modelAnswer": "Joint-space planning interpolates the joint variables directly, typically with polynomial or trapezoidal profiles, so it is simple and avoids singularities. Cartesian-space planning interpolates the tool pose and solves inverse kinematics at each step, so the tool follows a straight line, which suits welding and dispensing, but it risks singularities and joint limits.",
+   "why": "A marker looks for the correct definition of each method and a genuine advantage tied to the method, not a generic statement."
+  },
+  {
+   "q": "Outline the main safety measures used when integrating an industrial robot into a cell.",
+   "modelAnswer": "Physical guards or fences with interlocks stop the robot when a gate opens, and light curtains or safety scanners detect intrusion. Emergency stop circuits remove drive power, and a risk assessment identifies hazards such as pinch points and dropped payloads before commissioning. Collaborative robots add speed and separation monitoring or power and force limiting.",
+   "why": "A marker looks for a structured list covering guarding and interlocks, presence sensing, emergency stop, risk assessment and collaborative safeguards."
+  }
+ ],
+ "examTips": [
+  "Memorise the D-H parameter table procedure and be able to write a link transform from a, alpha, d and theta; exam questions often give a simple arm and expect the full transform product.",
+  "For inverse kinematics, always state the number of solutions and check whether the target lies inside the workspace before computing; markers award method marks for this reasoning.",
+  "Distinguish repeatability from accuracy and payload from reach in definitions; these are common sources of lost marks in short-answer questions.",
+  "When analysing control, write the PID law explicitly and show how integral action removes steady-state error under a constant load such as gravity.",
+  "In safety and integration questions, structure the answer as hazard, measure and verification, and mention risk assessment and interlocks by name."
+ ],
+ "readings": [
+  {
+   "title": "Defining Robotics | Lesson 1 | Robotics | FuseSchool",
+   "url": "https://www.youtube.com/watch?v=ROQHEdODnBw",
+   "kind": "video",
+   "by": "FuseSchool - Global Education"
+  },
+  {
+   "title": "What is ROBOTICS | Robotics Explained | Robotics Technology | What are Robots",
+   "url": "https://www.youtube.com/watch?v=htjRUL3neMg",
+   "kind": "video",
+   "by": "Tech Might"
+  },
+  {
+   "title": "An Introduction To Robotics 🤖 By Teach Kids Robotics (Full Lesson)",
+   "url": "https://www.youtube.com/watch?v=HvMQONnCXbE",
+   "kind": "video",
+   "by": "TeachKidsRobotics"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

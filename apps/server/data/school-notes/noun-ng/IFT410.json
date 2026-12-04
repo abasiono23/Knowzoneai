@@ -1,0 +1,340 @@
+{
+ "code": "IFT410",
+ "school": "noun-ng",
+ "title": "System Integration and Architecture",
+ "summary": "This course examines how large software systems are assembled from components and how operating system kernels are structured to manage hardware and software resources. It covers system integration principles, architecture design, and the major kernel architectures—monolithic, microkernel, exokernel, and hybrid—with their trade-offs in performance, reliability, and flexibility. These ideas matter because African IT graduates must design and integrate reliable, efficient systems for banking, telecoms, government and embedded applications where resources and reliability are critical.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "System Integration Fundamentals",
+   "explanation": "**System integration** is the process of combining separate software components, subsystems or legacy applications into one functioning system that meets a defined requirement. In large organisations, integration is often the hardest part of a project because components were built at different times, by different vendors, with different data models and interfaces. The goal is to make them exchange data and coordinate behaviour without rewriting everything.\n\nIntegration can happen at several levels. **Data-level integration** shares or synchronises databases. **Interface-level integration** connects components through APIs, message queues or web services. **Process-level integration** coordinates business workflows across systems, often using an enterprise service bus or middleware. **Presentation-level integration** combines screens or portals. Each level has different costs and risks.\n\nA standard integration project follows these steps. Step 1: define the business requirement and the systems involved. Step 2: document each component's interfaces, data formats and dependencies. Step 3: choose an integration style (point-to-point, hub-and-spoke, or bus) and middleware. Step 4: design the architecture, including data mapping and error handling. Step 5: implement adapters and test end-to-end. Step 6: deploy and monitor. Poorly planned integration creates tight coupling, where a change in one system breaks others.\n\n**Example:** A Nigerian commercial bank integrates its core banking system with mobile money, NIBSS instant payment, and a fraud-check service. Rather than point-to-point links, it uses an integration layer that translates and routes messages, so adding a new payment channel does not require changes to the core system. This illustrates loose coupling and reuse.",
+   "workedExample": "A university wants to integrate its student records system (SRS) with a library system and a fees payment gateway. The SRS stores student IDs and status; the library needs daily enrolment lists; the gateway sends payment confirmations.\n\nStep 1: Requirement — library must know current students; fees must update SRS balances.\nStep 2: Interfaces — SRS exposes a read-only API for enrolment; gateway sends a webhook on payment.\nStep 3: Style — use a central integration hub to avoid point-to-point links.\nStep 4: Design — nightly batch export of enrolment to library; real-time webhook to update fees.\nStep 5: Test — simulate a payment and confirm the balance updates and the library list refreshes.\nStep 6: Deploy and monitor error logs.\n\nAnswer: a hub-based integration with batch and real-time flows meets the requirement with loose coupling.",
+   "keyTerms": [
+    {
+     "term": "System integration",
+     "definition": "The process of combining separate components or subsystems into one functioning system that meets a requirement."
+    },
+    {
+     "term": "Loose coupling",
+     "definition": "A design where components depend on each other as little as possible, so changes in one do not break others."
+    },
+    {
+     "term": "Middleware",
+     "definition": "Software that sits between systems to translate messages, route data and manage communication."
+    },
+    {
+     "term": "API",
+     "definition": "Application Programming Interface: a defined set of operations through which one component requests services from another."
+    },
+    {
+     "term": "Enterprise service bus",
+     "definition": "An integration infrastructure that routes and transforms messages between many systems in a hub-and-spoke pattern."
+    }
+   ]
+  },
+  {
+   "title": "Architecture Design and the V-Model",
+   "explanation": "**Software architecture** is the high-level structure of a system: its modules, their responsibilities, their interfaces, dependencies, data stores and technology choices. Architecture design, also called **high-level design**, is the phase where these decisions are made before detailed coding. The baseline for selecting an architecture is that it must realise all the requirements, and it is typically documented as a list of modules, a brief statement of each module's functionality, interface relationships, dependencies, database tables, architecture diagrams and technology details.\n\nThe **V-Model** is a process model that emphasises verification and validation at every stage. The left side of the V represents decomposition and design: requirements analysis, system design, architecture design, module design, and coding at the bottom. The right side represents integration and testing: unit testing, integration testing, system testing and acceptance testing. Each design stage on the left has a corresponding test stage on the right, so test planning begins early.\n\nIn the V-Model, **integration testing design** is carried out during the architecture design phase. This is important because the interfaces and dependencies defined in the architecture determine how components will be combined and tested. If integration points are poorly specified, integration testing becomes guesswork.\n\n**Example:** A Nigerian e-government portal is designed with modules for identity verification, payment, and service requests. During architecture design, the team also designs integration tests that check the identity module correctly passes verified users to the payment module. This early test design catches interface mismatches before coding.",
+   "workedExample": "A team is building a hospital management system with modules: patient registration, appointments, pharmacy and billing. Using the V-Model, map the design stages to test stages.\n\nStep 1: Requirements analysis — produces acceptance test plan (e.g., a patient can book and pay).\nStep 2: System design — produces system test plan (end-to-end flows).\nStep 3: Architecture design — produces integration test design (registration passes patient ID to appointments and billing).\nStep 4: Module design — produces unit test design (e.g., validate appointment date function).\nStep 5: Coding — unit tests executed.\nStep 6: Integration testing — verify interfaces between modules.\nStep 7: System and acceptance testing.\n\nAnswer: each left-side stage has a matching right-side test, with integration test design done at architecture design.",
+   "keyTerms": [
+    {
+     "term": "Software architecture",
+     "definition": "The high-level structure of a system, including modules, interfaces, dependencies and technology choices."
+    },
+    {
+     "term": "High-level design",
+     "definition": "The design phase that defines modules, their functionality, interfaces and data structures before detailed coding."
+    },
+    {
+     "term": "V-Model",
+     "definition": "A process model where each design stage on the left has a corresponding test stage on the right."
+    },
+    {
+     "term": "Integration testing",
+     "definition": "Testing that verifies that combined components work together correctly across their interfaces."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking that a product meets its specified requirements (building the product right)."
+    }
+   ]
+  },
+  {
+   "title": "Operating System Kernel Fundamentals",
+   "explanation": "The **kernel** is the core of an operating system. It is the software responsible for running programs and providing secure access to the machine's hardware. Because many programs compete for limited resources, the kernel decides when and how long a program should run; this is called **scheduling**. The kernel also manages memory, handles interrupts, and enforces protection between processes.\n\nAccessing hardware directly is complex because many different hardware designs exist for the same type of component. Kernels therefore implement **hardware abstraction**: a set of instructions universal to all devices of a certain type, hiding underlying complexity and providing a clean, uniform interface. This helps application programmers develop programs without knowing how to program specific devices. The kernel relies on **software drivers** that translate generic commands into instructions specific to a device.\n\nA kernel is not strictly needed to run a computer. Programs can be loaded and executed on the **bare metal**, provided their authors accept no hardware abstraction or OS support. Early computers worked this way, reset and reloaded between programs. Small ancillary programs such as loaders and debuggers were later left in memory, forming the basis of early kernels. The bare-metal approach survives in video game consoles and embedded systems, but most systems now use kernels.\n\n**Example:** A Nigerian ATM runs an embedded OS whose kernel schedules the card reader, cash dispenser and network driver. The kernel's hardware abstraction lets the bank's application software work across different ATM hardware models without rewriting device code.",
+   "keyTerms": [
+    {
+     "term": "Kernel",
+     "definition": "The core of an operating system that runs programs and provides secure access to hardware."
+    },
+    {
+     "term": "Scheduling",
+     "definition": "The kernel's decision about when and for how long a program runs."
+    },
+    {
+     "term": "Hardware abstraction",
+     "definition": "A uniform interface that hides device-specific complexity from applications."
+    },
+    {
+     "term": "Device driver",
+     "definition": "Software that translates generic kernel commands into instructions for a specific device."
+    },
+    {
+     "term": "Bare metal",
+     "definition": "Running programs directly on hardware without an operating system kernel."
+    }
+   ]
+  },
+  {
+   "title": "Monolithic Kernel Architecture",
+   "explanation": "The **monolithic** approach defines a high-level virtual interface over the hardware, with a set of primitives or **system calls** that implement operating system services such as process management, concurrency and memory management in several modules that run in **supervisor mode**. Every component of the operating system is contained in the kernel and can communicate directly with any other by simple function calls. The kernel typically executes with unrestricted access to the computer system.\n\nMonolithic kernels are the earliest and most common architecture. Examples include OS/360, VMS and Linux. Because components communicate directly, monolithic kernels are **highly efficient** and can effectively utilise low-level hardware features. Modern monolithic kernels such as Linux, FreeBSD and Solaris can load executable **modules at runtime**, allowing easy extension while keeping code in kernel space to a minimum.\n\nThe main drawback is that code integration is very tight and difficult to do correctly. Since all modules run in the same address space, a bug in one module can bring down the whole system. It is also difficult to isolate the source of bugs, and because all code executes with unrestricted access, the system is particularly susceptible to damage from errant or malicious code. Proponents argue that incorrect code does not belong in a kernel at all, so the microkernel advantage is small.\n\n**Example:** A Linux-based point-of-sale terminal in a Lagos supermarket runs device drivers for the receipt printer and card reader as loadable kernel modules. If the printer driver has a bug, it can crash the whole terminal, showing the monolithic risk.",
+   "keyTerms": [
+    {
+     "term": "Monolithic kernel",
+     "definition": "A kernel where all OS services run together in supervisor mode in one address space."
+    },
+    {
+     "term": "System call",
+     "definition": "A primitive through which a program requests a service from the kernel."
+    },
+    {
+     "term": "Supervisor mode",
+     "definition": "A privileged CPU mode with unrestricted access to hardware and memory."
+    },
+    {
+     "term": "Loadable kernel module",
+     "definition": "Code that can be added to a running monolithic kernel to extend its capabilities."
+    },
+    {
+     "term": "Address space",
+     "definition": "The range of memory addresses a process or kernel module can use."
+    }
+   ]
+  },
+  {
+   "title": "Microkernel Architecture",
+   "explanation": "The **microkernel** approach defines a very simple abstraction over the hardware, with system calls implementing only minimal OS services such as **thread management**, **address spaces** and **interprocess communication (IPC)**. All other services normally provided by the kernel, such as networking, are implemented in user-space programs called **servers**. Servers are programs like any others, so the operating system can be modified simply by starting and stopping them.\n\nThis gives flexibility. For a small machine without networking, the networking server is simply not started; under a traditional system this would require recompiling the kernel, beyond most end users. In theory the system is also more stable, because a failing server stops a single program rather than crashing the kernel. However, part of the system state is lost with the failing server, and it is generally difficult to continue execution of applications or other servers with a fresh copy. For example, if a TCP/IP server restarts, applications can be told the connection was lost and reconnect, but files do not have such convenient semantics and must remain reliable. Database techniques such as transactions, replication and checkpointing are needed to preserve essential state across server restarts.\n\nMicrokernels generally **underperform** traditional designs, sometimes dramatically, largely due to the overhead of **context switching** in and out of the kernel to move data between applications and servers. Careful tuning was expected to reduce this, but by the mid-1990s most researchers had given up. Newer performance-first microkernels have addressed this to a large degree, but the market for existing systems is entrenched. GNU Hurd is an example.\n\n**Example:** A secure government messaging appliance might use a microkernel so that the encryption server can be restarted without rebooting the whole device, but it must checkpoint keys to avoid losing state.",
+   "keyTerms": [
+    {
+     "term": "Microkernel",
+     "definition": "A kernel providing only minimal services such as thread management, address spaces and IPC, with other services in user-space servers."
+    },
+    {
+     "term": "Server",
+     "definition": "A user-space program that provides an OS service such as networking in a microkernel system."
+    },
+    {
+     "term": "Interprocess communication",
+     "definition": "The mechanism by which processes exchange data and coordinate actions."
+    },
+    {
+     "term": "Context switch",
+     "definition": "The overhead of moving execution in and out of the kernel or between processes."
+    },
+    {
+     "term": "Checkpointing",
+     "definition": "Periodically saving system state so it can be recovered after a failure."
+    }
+   ]
+  },
+  {
+   "title": "Exokernel and Hybrid Architectures",
+   "explanation": "An **exokernel** is a type of operating system where the kernel is limited to extending resources to sub operating systems called **LibOSes**, resulting in a very small, fast kernel environment. The theory is that by providing as few abstractions as possible, programs can do exactly what they want in a controlled environment, similar to how MS-DOS achieved through real mode, but with paging and other modern features. The exokernel's job is mainly to allocate and protect resources, not to abstract them.\n\n**LibOSes** provide a way for programmers of an exokernel system to easily write cross-platform programs using familiar interfaces instead of writing their own. They also give an advantage over monolithic kernels: by running multiple LibOSes at the same time, one can theoretically run programs from Linux, Windows and Mac simultaneously on the same OS with no performance loss, provided a LibOS exists for that system.\n\n**Hybrid kernels** (modified microkernels) are much like pure microkernels, except that they include some additional code in kernel space to increase performance. The idea is to keep the microkernel's modularity and stability while moving performance-critical services back into the kernel. Many commercial systems described as microkernels are really hybrids.\n\nThe four broad categories are therefore: monolithic kernels, which provide rich and powerful abstractions of the hardware; microkernels, which provide a small set of simple abstractions and use servers for more functionality; exokernels, which provide minimal abstractions and allow low-level hardware access, with library operating systems providing the usual abstractions; and hybrid kernels.\n\n**Example:** A research testbed at an African university might use an exokernel to run a Linux LibOS for teaching and a specialised LibOS for a network experiment at the same time on one machine.",
+   "keyTerms": [
+    {
+     "term": "Exokernel",
+     "definition": "A minimal kernel that allocates and protects resources, leaving abstractions to library operating systems."
+    },
+    {
+     "term": "LibOS",
+     "definition": "A library operating system that provides familiar OS abstractions on top of an exokernel."
+    },
+    {
+     "term": "Hybrid kernel",
+     "definition": "A modified microkernel that includes some additional code in kernel space to improve performance."
+    },
+    {
+     "term": "Real mode",
+     "definition": "An early x86 processor mode giving programs direct low-level access to memory and hardware."
+    },
+    {
+     "term": "Resource protection",
+     "definition": "Ensuring that one program cannot improperly access resources allocated to another."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In a monolithic kernel, why can a bug in one module bring down the whole system?",
+   "options": [
+    "The kernel runs entirely in user space with limited privileges",
+    "Each module communicates through message passing with the kernel",
+    "All modules run in the same address space in supervisor mode",
+    "Modules are loaded only at runtime as separate processes"
+   ],
+   "answer": 2,
+   "why": "Monolithic modules share one address space and privileged mode, so a fault in one can corrupt or crash the entire kernel."
+  },
+  {
+   "q": "Which service is provided by a microkernel itself rather than by a user-space server?",
+   "options": [
+    "File system management",
+    "Interprocess communication",
+    "Device driver execution",
+    "Network protocol handling"
+   ],
+   "answer": 1,
+   "why": "Microkernels implement only minimal services such as thread management, address spaces and IPC; networking and file systems are typically servers."
+  },
+  {
+   "q": "What is the main theoretical advantage of an exokernel?",
+   "options": [
+    "It provides rich, powerful abstractions of the hardware",
+    "It eliminates the need for any library operating system",
+    "It moves all services into kernel space for speed",
+    "It gives programs minimal abstraction and controlled low-level access"
+   ],
+   "answer": 3,
+   "why": "The exokernel provides as few abstractions as possible so programs can control resources directly in a protected environment."
+  },
+  {
+   "q": "In the V-Model, integration testing design is carried out during which phase?",
+   "options": [
+    "Acceptance testing",
+    "Unit testing",
+    "Requirements analysis",
+    "Architecture design"
+   ],
+   "answer": 3,
+   "why": "The V-Model pairs architecture design with integration testing, so integration test design happens during architecture design."
+  },
+  {
+   "q": "A bank wants to add a new payment channel without changing its core banking system. Which integration approach best supports this?",
+   "options": [
+    "Rewriting the core banking system for each channel",
+    "A central integration hub that routes and translates messages",
+    "Point-to-point links from each channel directly to the core",
+    "Sharing the core database directly with each channel"
+   ],
+   "answer": 1,
+   "why": "A hub with translation provides loose coupling, so new channels connect through the hub rather than modifying the core."
+  },
+  {
+   "q": "Why do microkernels often underperform monolithic kernels?",
+   "options": [
+    "They run all services in supervisor mode",
+    "They incur context-switch overhead moving data between servers",
+    "They lack hardware abstraction entirely",
+    "They cannot load any modules at runtime"
+   ],
+   "answer": 1,
+   "why": "Microkernels require frequent context switches between applications and user-space servers, adding overhead."
+  },
+  {
+   "q": "What is the role of a device driver in kernel design?",
+   "options": [
+    "To translate generic commands into device-specific instructions",
+    "To provide interprocess communication between servers",
+    "To schedule processes according to priority",
+    "To manage the file system's directory structure"
+   ],
+   "answer": 0,
+   "why": "Drivers translate the kernel's generic hardware commands into instructions specific to a particular device."
+  },
+  {
+   "q": "A microkernel's TCP/IP server restarts after a crash. Why is preserving file state harder than reconnecting a network application?",
+   "options": [
+    "File servers do not run in user space in a microkernel",
+    "The microkernel automatically restores all server state",
+    "Network applications can simply be told the connection was lost and reconnect",
+    "Files are stored in kernel space and cannot be checkpointed"
+   ],
+   "answer": 2,
+   "why": "Applications can be told a connection was lost and reconnect, but files are expected to remain reliable and retain all written data."
+  },
+  {
+   "q": "Which statement best describes a hybrid kernel?",
+   "options": [
+    "An exokernel that runs only one LibOS",
+    "A monolithic kernel with all drivers in user space",
+    "A pure microkernel with no code in kernel space",
+    "A modified microkernel with some additional code in kernel space for performance"
+   ],
+   "answer": 3,
+   "why": "Hybrid kernels resemble microkernels but move some performance-critical code into kernel space."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain two advantages and two disadvantages of a monolithic kernel compared with a microkernel.",
+   "modelAnswer": "Monolithic kernels are highly efficient because components communicate by direct function calls and can use low-level hardware features effectively; they are also easy to extend at runtime with loadable modules. However, because all modules share one address space in supervisor mode, a bug in one module can crash the whole system, and it is difficult to isolate the source of errors. Microkernels, by contrast, isolate services in user-space servers, improving stability and flexibility at the cost of context-switch overhead.",
+   "why": "The marker looks for a balanced comparison: efficiency and modular extension versus crash risk and debugging difficulty, with correct use of terms like address space and supervisor mode."
+  },
+  {
+   "q": "Describe how the V-Model links architecture design to testing.",
+   "modelAnswer": "In the V-Model, each design stage on the left side has a corresponding test stage on the right. Requirements analysis corresponds to acceptance testing, system design to system testing, architecture design to integration testing, and module design to unit testing. Integration testing design is therefore carried out during architecture design, because the module interfaces and dependencies defined there determine how components will be combined and verified.",
+   "why": "The marker expects the pairing of stages and the specific point that integration test design happens at architecture design."
+  },
+  {
+   "q": "What is an exokernel, and how do LibOSes make it usable?",
+   "modelAnswer": "An exokernel is a minimal kernel that only allocates and protects hardware resources, providing as few abstractions as possible so programs can control resources directly in a safe environment. LibOSes are library operating systems that run on top of the exokernel and provide familiar interfaces, so programmers can write cross-platform programs easily. Multiple LibOSes can run at once, potentially allowing programs from different systems to run on the same machine.",
+   "why": "The marker looks for the minimal-abstraction definition of the exokernel and the role of LibOSes in supplying familiar interfaces and cross-platform support."
+  }
+ ],
+ "examTips": [
+  "Memorise the four kernel categories and one defining feature of each; exam questions often ask you to classify or compare them.",
+  "When comparing architectures, always address performance, reliability, flexibility and complexity—markers reward balanced trade-off answers.",
+  "For V-Model questions, draw the V and label each left-side stage with its matching right-side test; state explicitly where integration test design occurs.",
+  "Use concrete examples (bank integration, ATM, e-government portal) to illustrate abstract points; they show understanding and earn application marks.",
+  "Avoid saying a microkernel is always more stable without qualification—mention lost server state and context-switch overhead to show depth."
+ ],
+ "readings": [
+  {
+   "title": "Operating System Design: Kernel Architecture: Monolithic Kernel",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Kernel_Architecture/Monolithic_Kernel",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Software Engineering: Process: V-Model",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Process/V-Model",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Operating System Design: Kernel Architecture",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Kernel_Architecture",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Operating System Design: Kernel Architecture: Microkernel",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Kernel_Architecture/Microkernel",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Operating System Design (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Software Engineering (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

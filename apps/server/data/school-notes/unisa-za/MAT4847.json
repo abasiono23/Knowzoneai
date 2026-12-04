@@ -1,0 +1,342 @@
+{
+ "code": "MAT4847",
+ "school": "unisa-za",
+ "title": "Partial Differential Equations I",
+ "summary": "MAT4847 introduces first-order partial differential equations and their solution by the method of characteristics, then develops the classical second-order theory: classification, canonical forms, and the wave, heat and Laplace equations solved by separation of variables and Fourier series. It matters because these equations model transport, diffusion, vibration and potential fields across applied mathematics, physics and engineering, and the course builds the analytical technique Honours-level applied mathematicians need before numerical or advanced PDE work.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "First-order PDEs and arbitrary functions",
+   "explanation": "A **partial differential equation (PDE)** relates an unknown function of two or more variables to its partial derivatives. The simplest first-order equations can be solved by treating all but one variable as parameters. For u_z(x, y, z) = u(x, y, z), fix x and y and solve the ordinary differential equation du/dz = u, giving u = c e^z where c is the value of u at z = 0 for that fixed pair (x, y). Since x and y were held fixed but can vary freely, c is not a constant but an **arbitrary function** of x and y: u(x, y, z) = u(x, y, 0) e^z.\n\nThe key idea is that the general solution of a first-order PDE contains an arbitrary function, not merely a constant of integration. The arbitrary function is carried on surfaces normal to the direction of differentiation, while the dependence along that direction is fixed by an ODE.\n\nThis extends to constant-coefficient equations of the form a_x u_x + a_y u_y + a_z u_z = h(u). The left side is the directional derivative a·grad(u), so the equation says the rate of change of u in the direction of the constant vector a equals h(u). Split the position vector r into a component parallel to a and a component perpendicular to it: r = r_perp + s a with s = (r·a)/(a·a). Because differentiation is only along a, the solution is an arbitrary function of r_perp combined with the solution of the ODE du/ds = h(u).\n\nFor example, u_x = u_t has a = (1, -1), so s = x - t and the perpendicular coordinate is x + t. The reduced ODE is du/ds = 0, so u is constant along lines x + t = constant and the general solution is u = f(x + t) with f arbitrary.\n\nA practical caution: initial data must be prescribed on a curve that the characteristic lines meet exactly once and never touch tangentially. Data on u(-t, t) gives f(0), which either contradicts a non-constant datum or leaves the solution undetermined away from the line.",
+   "workedExample": "Solve u_x + 2u_y = 0 subject to u(x, 0) = x^2.\n\nStep 1: Identify the coefficient vector a = (1, 2). The equation says the directional derivative of u along a is zero, so u is constant along lines parallel to (1, 2).\n\nStep 2: These lines satisfy dy/dx = 2, so y = 2x + c, or equivalently y - 2x = c. The general solution is u = f(y - 2x) for an arbitrary function f.\n\nStep 3: Apply the data on y = 0: u(x, 0) = f(-2x) = x^2. Put w = -2x, so x = -w/2 and f(w) = w^2/4.\n\nStep 4: Substitute back: u(x, y) = (y - 2x)^2/4.\n\nCheck: u_x = -(y - 2x) and u_y = (y - 2x)/2, so u_x + 2u_y = -(y - 2x) + (y - 2x) = 0, and at y = 0, u = 4x^2/4 = x^2. The answer is u = (y - 2x)^2/4.",
+   "keyTerms": [
+    {
+     "term": "Partial differential equation",
+     "definition": "An equation relating an unknown function of several variables to one or more of its partial derivatives."
+    },
+    {
+     "term": "Arbitrary function",
+     "definition": "The free function of the perpendicular coordinates that appears in the general solution of a first-order PDE in place of a constant of integration."
+    },
+    {
+     "term": "Directional derivative",
+     "definition": "The rate of change of a function in a specified direction, written a·grad(u) for direction a."
+    },
+    {
+     "term": "Characteristic direction",
+     "definition": "The direction of the coefficient vector a, along which the PDE reduces to an ODE."
+    },
+    {
+     "term": "Initial curve",
+     "definition": "The curve or surface on which data are prescribed; it must be met transversely, exactly once, by each characteristic."
+    }
+   ]
+  },
+  {
+   "title": "The method of characteristics for quasilinear equations",
+   "explanation": "The **method of characteristics** solves a general first-order quasilinear equation a_1(u, x) u_x1 + ... + a_n(u, x) u_xn = b(u, x), where the coefficients may depend on both u and the coordinates. The idea is to convert the PDE into a system of ODEs along special curves called **characteristics**.\n\nThe recipe: Step 1: write the characteristic system dx_i/ds = a_i and du/ds = b. Step 2: impose initial conditions on a parametrised initial surface, x_i(0) = x_i(r_1, ..., r_(n-1)) and u(0) = f(r_1, ..., r_(n-1)). Step 3: solve the ODEs for x_i and u in terms of s and the parameters r. Step 4: invert to express s and r in terms of the x_i. Step 5: substitute into u to get the solution.\n\nThe inversion in Step 4 requires a nonzero Jacobian of the map from (r, s) to x. If the Jacobian vanishes, the characteristics have become tangent to the surface of constant s, forming an envelope, and the classical solution breaks down (a shock or caustic forms). The condition can hold at s = 0 yet fail later as the ODEs are integrated.\n\nA standard example is y u_x = x u_y with u = f(x) on y = 0, x ≥ 0. The characteristic ODEs are dx/ds = y, dy/ds = -x, du/ds = 0, with x(0) = r, y(0) = 0, u(0) = f(r). Solving gives x = r cos s, y = r sin s, u = f(r), so the characteristics are concentric circles about the origin and, in polar coordinates, u(r, θ) = f(r).\n\nIn Africa this method describes steady transport of a quantity carried by a flow, for instance pollutant concentration advected by a river current or along a coastal current: the concentration is constant along the flow lines, and the characteristics are exactly those streamlines.",
+   "workedExample": "Solve u u_x + u_y + u_t = 0 with u = f(x, y) on t = 0.\n\nStep 1: Write the characteristic system with parameter τ: dx/dτ = u, dy/dτ = 1, dt/dτ = 1, du/dτ = 0.\n\nStep 2: Initial data at τ = 0: x = r, y = s, t = 0, u = f(r, s).\n\nStep 3: Solve: u = f(r, s) is constant along each characteristic, so x = r + f(r, s) τ, y = s + τ, t = τ.\n\nStep 4: Invert using τ = t and s = y - t, giving r = x - t u. Substituting into u = f(r, s) gives the implicit solution u = f(x - t u, y - t).\n\nStep 5: The Jacobian determinant is 1 + τ f_r, which equals 1 at t = 0 but vanishes where f_r = -1, signalling breakdown of the smooth solution. For f(x, y) = a x the implicit relation u = a(x - t u) gives u = a x/(1 + a t), valid until 1 + a t = 0.",
+   "keyTerms": [
+    {
+     "term": "Characteristic",
+     "definition": "A curve in space along which a first-order PDE reduces to an ordinary differential equation."
+    },
+    {
+     "term": "Quasilinear equation",
+     "definition": "A first-order PDE linear in the highest derivatives, with coefficients that may depend on the unknown function and the independent variables."
+    },
+    {
+     "term": "Characteristic system",
+     "definition": "The set of ODEs dx_i/ds = a_i, du/ds = b obtained from the PDE."
+    },
+    {
+     "term": "Jacobian condition",
+     "definition": "The requirement that the Jacobian of the transformation from characteristic parameters to coordinates is nonzero, so the inversion step is possible."
+    },
+    {
+     "term": "Implicit solution",
+     "definition": "A relation such as u = f(x - t u, y - t) that determines u without isolating it explicitly."
+    }
+   ]
+  },
+  {
+   "title": "Classification and canonical forms of second-order PDEs",
+   "explanation": "Second-order linear PDEs in two independent variables have the general form A u_xx + B u_xy + C u_yy + D u_x + E u_y + F u = G, where A, B, C, D, E, F, G may depend on x and y. The **discriminant** B^2 - 4AC classifies the equation at each point, exactly as it classifies conic sections.\n\nIf B^2 - 4AC < 0 the equation is **elliptic**; Laplace's equation u_xx + u_yy = 0 is the model. If B^2 - 4AC = 0 it is **parabolic**; the heat equation u_t = k u_xx is the model. If B^2 - 4AC > 0 it is **hyperbolic**; the wave equation u_tt = c^2 u_xx is the model. When the coefficients vary, the type can change from region to region.\n\nThe classification is not cosmetic: it fixes what data are appropriate and how solutions behave. Elliptic problems are boundary-value problems with smooth interior solutions (maximum principle, no propagation direction). Parabolic problems are initial-boundary problems with smoothing and infinite propagation speed. Hyperbolic problems are initial-value problems with finite propagation speed along characteristics and possible discontinuities.\n\n**Canonical forms** are obtained by a change of variables ξ = ξ(x, y), η = η(x, y) chosen so the principal part simplifies. For the hyperbolic case choose ξ and η constant along the two families of characteristic curves, reducing the equation to u_ξη = lower-order terms. For the parabolic case take one characteristic coordinate and any independent second coordinate, giving u_ηη = lower-order terms. For the elliptic case use complex characteristic coordinates and then real combinations, giving u_ξξ + u_ηη = lower-order terms.\n\nThe characteristic curves solve A (dy)^2 - B dx dy + C (dx)^2 = 0. A concrete African illustration: groundwater flow through a homogeneous aquifer is governed by Laplace's equation (elliptic), so it is solved as a boundary-value problem with data on the aquifer boundaries, not as an initial-value problem.",
+   "workedExample": "Classify u_xx + 4u_xy + 3u_yy = 0 and reduce it to canonical form.\n\nStep 1: Here A = 1, B = 4, C = 3, so B^2 - 4AC = 16 - 12 = 4 > 0. The equation is hyperbolic everywhere.\n\nStep 2: The characteristic equation is (dy)^2 - 4 dx dy + 3 (dx)^2 = 0, i.e. (dy - dx)(dy - 3dx) = 0. So dy/dx = 1 or dy/dx = 3, giving characteristics y - x = constant and y - 3x = constant.\n\nStep 3: Set ξ = y - x and η = y - 3x. Compute u_x = -u_ξ - 3u_η, u_y = u_ξ + u_η, u_xx = u_ξξ + 6u_ξη + 9u_ηη, u_xy = -u_ξξ - 4u_ξη - 3u_ηη, u_yy = u_ξξ + 2u_ξη + u_ηη.\n\nStep 4: Substituting, the u_ξξ and u_ηη terms cancel and the u_ξη coefficient is 6 - 16 + 6 = -4, so the equation becomes -4 u_ξη = 0, i.e. u_ξη = 0.\n\nStep 5: Integrate: u = F(ξ) + G(η) = F(y - x) + G(y - 3x) for arbitrary functions F and G.",
+   "keyTerms": [
+    {
+     "term": "Discriminant",
+     "definition": "The quantity B^2 - 4AC that classifies a second-order linear PDE as elliptic, parabolic or hyperbolic."
+    },
+    {
+     "term": "Elliptic equation",
+     "definition": "A PDE with B^2 - 4AC < 0, modelled by Laplace's equation and solved as a boundary-value problem."
+    },
+    {
+     "term": "Parabolic equation",
+     "definition": "A PDE with B^2 - 4AC = 0, modelled by the heat equation and solved as an initial-boundary problem."
+    },
+    {
+     "term": "Hyperbolic equation",
+     "definition": "A PDE with B^2 - 4AC > 0, modelled by the wave equation with finite signal speed along characteristics."
+    },
+    {
+     "term": "Canonical form",
+     "definition": "The simplified form of a second-order PDE obtained by a characteristic coordinate change, such as u_ξη = 0."
+    }
+   ]
+  },
+  {
+   "title": "The wave equation and d'Alembert's solution",
+   "explanation": "The one-dimensional **wave equation** u_tt = c^2 u_xx models small transverse vibrations of a stretched string, longitudinal vibrations of a rod, and pressure waves in a tube; c is the wave speed. It is hyperbolic, and its characteristics are the lines x - ct = constant and x + ct = constant.\n\nUsing the characteristic coordinates ξ = x - ct and η = x + ct, the equation reduces to u_ξη = 0, whose general solution is u = F(x - ct) + G(x + ct). The term F(x - ct) is a wave travelling to the right without change of shape, and G(x + ct) travels to the left. This is **d'Alembert's solution**.\n\nFor the pure initial-value problem on the whole line with u(x, 0) = f(x) and u_t(x, 0) = g(x), d'Alembert's formula is u(x, t) = [f(x - ct) + f(x + ct)]/2 + (1/(2c)) times the integral of g from x - ct to x + ct. The first bracket is the average of the initial displacement carried along the two characteristics through (x, t); the integral term accumulates the effect of the initial velocity.\n\nTwo consequences follow. First, disturbances travel at finite speed c, so the value of u at (x, t) depends only on data in the interval [x - ct, x + ct], the **domain of dependence**. Second, the solution can lose smoothness: a kink in f persists along characteristics, unlike the heat equation where data are instantly smoothed.\n\nFor a finite string 0 < x < L, boundary conditions u(0, t) = u(L, t) = 0 are imposed and separation of variables gives normal modes sin(nπx/L) cos(nπct/L), superposed into a Fourier series. A familiar African example is the vibrating membrane of a talking drum or a kora string: the pitch is set by tension, length and mass density through c = sqrt(T/μ).",
+   "workedExample": "A string is released from rest with initial displacement u(x, 0) = f(x) = sin(x) for 0 ≤ x ≤ π and zero outside, and u_t(x, 0) = 0. Find u(x, t).\n\nStep 1: Since the initial velocity is zero, d'Alembert's formula reduces to u(x, t) = [f(x - ct) + f(x + ct)]/2.\n\nStep 2: Substitute f: u(x, t) = [sin(x - ct) + sin(x + ct)]/2, valid where both arguments lie in [0, π].\n\nStep 3: Use the identity sin A + sin B = 2 sin((A + B)/2) cos((A - B)/2) with A = x + ct and B = x - ct. Then (A + B)/2 = x and (A - B)/2 = ct.\n\nStep 4: Therefore u(x, t) = sin(x) cos(ct).\n\nCheck: u_tt = -c^2 sin(x) cos(ct) and c^2 u_xx = -c^2 sin(x) cos(ct), so the equation holds; u(x, 0) = sin(x) and u_t(x, 0) = 0. The answer is u = sin(x) cos(ct), a standing wave.",
+   "keyTerms": [
+    {
+     "term": "Wave equation",
+     "definition": "The hyperbolic equation u_tt = c^2 u_xx describing propagation of disturbances at speed c."
+    },
+    {
+     "term": "d'Alembert's solution",
+     "definition": "The general solution F(x - ct) + G(x + ct) of the one-dimensional wave equation, and the formula built from initial displacement and velocity."
+    },
+    {
+     "term": "Domain of dependence",
+     "definition": "The interval of initial data that determines the solution at a given point (x, t)."
+    },
+    {
+     "term": "Characteristic lines",
+     "definition": "The lines x - ct = constant and x + ct = constant along which wave signals travel."
+    },
+    {
+     "term": "Standing wave",
+     "definition": "A solution of the form sin(nπx/L) cos(ωt) in which the spatial shape oscillates without travelling."
+    }
+   ]
+  },
+  {
+   "title": "The heat equation and separation of variables",
+   "explanation": "The **heat equation** u_t = k u_xx (in one space dimension) models diffusion of heat, and equally the diffusion of a solute, of moisture in soil, or of a pollutant in still water; k is the thermal diffusivity or diffusion coefficient. It is parabolic. The equation says the rate of change of temperature at a point is proportional to the concavity of the temperature profile: peaks cool and troughs warm, so the profile flattens.\n\nFor a rod 0 < x < L with ends held at zero temperature, u(0, t) = u(L, t) = 0, and initial temperature u(x, 0) = f(x), the method of **separation of variables** sets u(x, t) = X(x) T(t). Substituting gives X T' = k X'' T, so T'/(kT) = X''/X = -λ, a constant. The spatial problem is X'' + λX = 0 with X(0) = X(L) = 0, an eigenvalue problem whose solutions are X_n = sin(nπx/L) with λ_n = (nπ/L)^2. The time factors are T_n = exp(-k (nπ/L)^2 t).\n\nThe general solution is the **Fourier sine series** u(x, t) = sum over n of b_n sin(nπx/L) exp(-k (nπ/L)^2 t), where the coefficients b_n = (2/L) times the integral of f(x) sin(nπx/L) from 0 to L. Each mode decays exponentially, and higher modes decay faster because of the n^2 in the exponent. This explains why a rough initial profile becomes smooth almost immediately and why the long-time behaviour is dominated by the slowest-decaying first mode.\n\nSteady-state problems with nonzero end temperatures are handled by writing u = v(x) + w(x, t), where v is the linear steady profile and w satisfies the homogeneous problem. The same technique applies to the two- and three-dimensional heat equation with a Laplacian in space.",
+   "workedExample": "Solve u_t = u_xx on 0 < x < 1 with u(0, t) = u(1, t) = 0 and u(x, 0) = sin(πx) + 3 sin(2πx).\n\nStep 1: With L = 1 and k = 1, the general solution is u = sum b_n sin(nπx) exp(-n^2 π^2 t).\n\nStep 2: Match the initial condition: sin(πx) + 3 sin(2πx) = sum b_n sin(nπx). By orthogonality, b_1 = 1, b_2 = 3, and all other b_n = 0.\n\nStep 3: Write the solution term by term: u(x, t) = sin(πx) exp(-π^2 t) + 3 sin(2πx) exp(-4π^2 t).\n\nStep 4: Check the boundary conditions: each sine vanishes at x = 0 and x = 1, so u does too. Check the initial condition at t = 0: the exponentials equal 1 and the series reduces to the given data.\n\nStep 5: Observe that the second mode decays four times faster than the first, so for large t the solution is essentially sin(πx) exp(-π^2 t). The answer is u = sin(πx) e^(-π^2 t) + 3 sin(2πx) e^(-4π^2 t).",
+   "keyTerms": [
+    {
+     "term": "Heat equation",
+     "definition": "The parabolic equation u_t = k u_xx describing diffusion of heat or concentration."
+    },
+    {
+     "term": "Separation of variables",
+     "definition": "A method that assumes a product solution u = X(x)T(t) and reduces the PDE to two ODEs linked by a separation constant."
+    },
+    {
+     "term": "Eigenvalue problem",
+     "definition": "The boundary-value problem X'' + λX = 0 with homogeneous end conditions, whose eigenvalues fix the allowed modes."
+    },
+    {
+     "term": "Fourier sine series",
+     "definition": "The expansion of the initial data in the eigenfunctions sin(nπx/L), whose coefficients are found by orthogonality."
+    },
+    {
+     "term": "Steady state",
+     "definition": "The time-independent solution approached as t tends to infinity, obtained by solving the spatial equation alone."
+    }
+   ]
+  },
+  {
+   "title": "Laplace's equation, harmonic functions and the Schrödinger equation",
+   "explanation": "**Laplace's equation** u_xx + u_yy = 0 (and its three-dimensional form with the Laplacian) is the model elliptic equation. Its solutions are called **harmonic functions**. They satisfy a **maximum principle**: a non-constant harmonic function attains its maximum and minimum on the boundary of the region, never in the interior. This is why the natural problem is a boundary-value problem: Dirichlet data (u prescribed on the boundary) determine a unique solution.\n\nSeparation of variables in a rectangle 0 < x < a, 0 < y < b with u = 0 on three sides and u = f(x) on the fourth gives u = sum b_n sin(nπx/a) sinh(nπ(b - y)/a) / sinh(nπb/a), with b_n the Fourier sine coefficients of f. The hyperbolic sine factors replace the decaying exponentials of the heat equation because Laplace's equation has no preferred time direction.\n\nLaplace's equation also governs steady groundwater flow in a homogeneous aquifer, electrostatic potential in a charge-free region, and steady heat conduction. In many African settings, borehole and well-field design uses such potential models to estimate drawdown between recharge and discharge boundaries.\n\nA major application of PDEs at this level is the **Schrödinger equation** of nonrelativistic quantum mechanics, a linear PDE solved by separation of variables. The heuristic derivation starts from the classical energy relation p^2/(2m) + V(x, t) = E. Using the Planck-Einstein relations E = ħω and p = ħk, and replacing k^2 by -∂^2/∂x^2 and ω by i∂/∂t acting on a complex wavefunction Ψ, one obtains -（ħ^2/2m) Ψ_xx + V Ψ = iħ Ψ_t, and in three dimensions -(ħ^2/2m) ∇^2 Ψ + V Ψ = iħ Ψ_t. The hydrogen atom is one of the cases solvable analytically by separation of variables, and the Born interpretation assigns |Ψ|^2 the meaning of probability density.",
+   "workedExample": "Find the harmonic function in the square 0 < x < π, 0 < y < π with u = 0 on x = 0, x = π and y = π, and u(x, 0) = sin(x).\n\nStep 1: Separate variables: u = X(x)Y(y) with X''/X = -Y''/Y = -λ. The conditions X(0) = X(π) = 0 give X_n = sin(nx) with λ_n = n^2.\n\nStep 2: The y-equation is Y'' - n^2 Y = 0, so Y_n = A_n cosh(ny) + B_n sinh(ny). The condition u = 0 at y = π forces B_n = -A_n coth(nπ), so Y_n is proportional to sinh(n(π - y)).\n\nStep 3: The solution is u = sum b_n sin(nx) sinh(n(π - y))/sinh(nπ).\n\nStep 4: At y = 0, u = sum b_n sin(nx) = sin(x), so b_1 = 1 and all other b_n = 0.\n\nStep 5: Therefore u(x, y) = sin(x) sinh(π - y)/sinh(π). It vanishes on the three zero sides and equals sin(x) at y = 0, as required.",
+   "keyTerms": [
+    {
+     "term": "Laplace's equation",
+     "definition": "The elliptic equation ∇^2 u = 0, whose solutions are harmonic functions."
+    },
+    {
+     "term": "Harmonic function",
+     "definition": "A solution of Laplace's equation, characterised by the mean-value property and the maximum principle."
+    },
+    {
+     "term": "Dirichlet problem",
+     "definition": "The boundary-value problem of finding a harmonic function with prescribed values on the boundary."
+    },
+    {
+     "term": "Maximum principle",
+     "definition": "The result that a non-constant harmonic function takes its extreme values only on the boundary."
+    },
+    {
+     "term": "Schrödinger equation",
+     "definition": "The linear PDE -(ħ^2/2m)∇^2Ψ + VΨ = iħ ∂Ψ/∂t governing the quantum wavefunction."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What replaces the constant of integration in the general solution of a first-order PDE?",
+   "options": [
+    "A fixed boundary value",
+    "A Fourier series with unknown coefficients",
+    "A single arbitrary constant",
+    "An arbitrary function of the coordinates perpendicular to the differentiation direction"
+   ],
+   "answer": 3,
+   "why": "Holding the other variables fixed gives an ODE whose constant may vary with those variables, so it becomes an arbitrary function of the perpendicular coordinates."
+  },
+  {
+   "q": "For u_x = u_t, the characteristics are the lines:",
+   "options": [
+    "x = constant",
+    "x + t = constant",
+    "x - t = constant",
+    "t = constant"
+   ],
+   "answer": 1,
+   "why": "The coefficient vector is (1, -1), so the characteristic coordinate is s = x - t and u is constant where x + t is constant."
+  },
+  {
+   "q": "The equation u_xx + 4u_xy + 3u_yy = 0 is:",
+   "options": [
+    "Elliptic",
+    "Parabolic",
+    "Hyperbolic",
+    "Of variable type"
+   ],
+   "answer": 2,
+   "why": "The discriminant is 16 - 12 = 4, which is positive, so the equation is hyperbolic everywhere."
+  },
+  {
+   "q": "In the characteristic system for a quasilinear PDE, the equation du/ds = b means:",
+   "options": [
+    "u depends only on the initial surface",
+    "u is harmonic",
+    "u is constant along every characteristic",
+    "u changes along a characteristic according to the source term b"
+   ],
+   "answer": 3,
+   "why": "The ODE du/ds = b governs how u varies as the characteristic parameter s advances, integrating the effect of b."
+  },
+  {
+   "q": "The general solution of the one-dimensional wave equation u_tt = c^2 u_xx is:",
+   "options": [
+    "F(x - ct) + G(x + ct)",
+    "F(x + ct) only",
+    "A Fourier sine series in x times exponentials in t",
+    "F(x) G(t)"
+   ],
+   "answer": 0,
+   "why": "Reducing to characteristic coordinates gives u_ξη = 0, whose integral is a sum of a right-moving and a left-moving wave."
+  },
+  {
+   "q": "In the heat equation solution for a rod with zero end temperatures, higher modes decay faster because:",
+   "options": [
+    "The decay rate contains n^2",
+    "Their Fourier coefficients are larger",
+    "The thermal diffusivity increases with n",
+    "The boundary conditions remove them"
+   ],
+   "answer": 0,
+   "why": "The time factor is exp(-k(nπ/L)^2 t), so the exponent grows with n^2 and higher modes die out sooner."
+  },
+  {
+   "q": "A non-constant harmonic function on a bounded region attains its maximum:",
+   "options": [
+    "At an interior critical point",
+    "Along an interior curve",
+    "On the boundary",
+    "Only at infinity"
+   ],
+   "answer": 2,
+   "why": "The maximum principle states that extreme values of a non-constant harmonic function occur on the boundary."
+  },
+  {
+   "q": "In the Schrödinger equation, the replacement ω → i∂/∂t is needed because:",
+   "options": [
+    "The potential is time dependent",
+    "The wavefunction must be real",
+    "The momentum operator is real",
+    "The equation is intrinsically complex and requires the imaginary unit"
+   ],
+   "answer": 3,
+   "why": "Matching the free-wave form requires introducing i so that the time derivative reproduces the angular frequency."
+  },
+  {
+   "q": "If the Jacobian of the characteristic transformation vanishes at some positive s, the classical solution:",
+   "options": [
+    "Becomes harmonic",
+    "Satisfies Laplace's equation",
+    "Breaks down because characteristics form an envelope",
+    "Becomes smoother"
+   ],
+   "answer": 2,
+   "why": "A vanishing Jacobian means characteristics have become tangent to the constant-s surface, so the inversion fails and a shock or caustic forms."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the general solution of a first-order PDE contains an arbitrary function rather than a single constant.",
+   "modelAnswer": "Fixing all variables except one turns the PDE into an ODE in that variable, whose solution contains a constant of integration. Since the fixed values of the other variables can vary, that constant is free to depend on them, so it becomes an arbitrary function of the perpendicular coordinates. The dependence along the differentiation direction is fixed by the ODE, while the transverse dependence is carried by the arbitrary function.",
+   "why": "A marker looks for the reduction to an ODE, the observation that the constant may vary with the held-fixed variables, and the contrast between fixed longitudinal dependence and free transverse dependence."
+  },
+  {
+   "q": "State the classification of second-order linear PDEs in two variables and give the model equation for each class.",
+   "modelAnswer": "The classification uses the discriminant B^2 - 4AC. If it is negative the equation is elliptic, modelled by Laplace's equation u_xx + u_yy = 0. If it is zero the equation is parabolic, modelled by the heat equation u_t = k u_xx. If it is positive the equation is hyperbolic, modelled by the wave equation u_tt = c^2 u_xx. The type determines whether the natural problem is a boundary-value or an initial-value problem.",
+   "why": "A marker checks the discriminant, all three cases with correct inequalities, and the correct model equation for each class."
+  },
+  {
+   "q": "Why does the heat equation smooth initial data while the wave equation can preserve kinks?",
+   "modelAnswer": "In the heat equation every Fourier mode decays like exp(-k(nπ/L)^2 t), with higher modes decaying faster, so sharp features are quickly washed out and the solution becomes smooth for any t > 0. In the wave equation the solution is F(x - ct) + G(x + ct), so the initial profile is transported unchanged along characteristics; a kink in the data persists as a kink travelling at speed c. The difference reflects parabolic smoothing versus hyperbolic finite-speed propagation.",
+   "why": "A marker looks for the mode-decay argument for the heat equation, the travelling-wave argument for the wave equation, and the link to parabolic versus hyperbolic behaviour."
+  }
+ ],
+ "examTips": [
+  "Memorise the characteristic system recipe and the Jacobian condition, and always state the initial curve before solving; marks are lost when the parametrisation is not set up explicitly.",
+  "For classification questions, compute B^2 - 4AC and state the type before attempting any reduction; then find the characteristic coordinates from A(dy)^2 - B dx dy + C(dx)^2 = 0 and verify by substitution.",
+  "In separation of variables, derive the eigenvalue problem and apply the boundary conditions before writing the series; then use orthogonality to find coefficients, and check the initial condition at t = 0 as a final line.",
+  "Know d'Alembert's formula and the domain of dependence by heart, and be ready to simplify the sum of two travelling waves into a standing wave using trigonometric identities.",
+  "Watch the common errors: treating the arbitrary function as a constant, forgetting the sinh or exponential factor in the transverse direction, and mixing up which modes decay fastest in the heat equation."
+ ],
+ "readings": [
+  {
+   "title": "Calculus: Partial differential equations",
+   "url": "https://en.wikibooks.org/wiki/Calculus/Partial_differential_equations",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Differential Equations: 9: Partial Differential Equations",
+   "url": "https://math.libretexts.org/Bookshelves/Differential_Equations/Differential_Equations_(Chasnov)/09%3A_Partial_Differential_Equations",
+   "kind": "chapter",
+   "by": "LibreTexts (Jeffrey R. Chasnov)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Partial Differential Equations: Classification and Differential Operators",
+   "url": "https://www.youtube.com/watch?v=4Ou2FtsD8X8",
+   "kind": "video",
+   "by": "Professor Dave Explains"
+  },
+  {
+   "title": "First Order Linear Differential Equations",
+   "url": "https://www.youtube.com/watch?v=gd1FYn86P0c",
+   "kind": "video",
+   "by": "The Organic Chemistry Tutor"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Calculus (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Calculus",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Differential Equations (LibreTexts (Jeffrey R. Chasnov))",
+   "url": "https://math.libretexts.org/Bookshelves/Differential_Equations/Differential_Equations_(Chasnov)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

@@ -2,99 +2,313 @@
  "code": "CIT401",
  "school": "noun-ng",
  "title": "Organization Programming Language",
- "summary": "This course introduces the principles behind how programming languages are designed, defined, and processed by computers. It moves from the formal structure of language definitions through data types and structures, control flow, and run-time behaviour, then into how interpreters and compilers analyse and parse source code. Understanding these ideas helps you reason about why languages behave as they do, choose the right constructs for a problem, and appreciate the machinery that turns text into executable programs.",
- "keyTopics": [
+ "summary": "CIT401 introduces the theory and practice of programming languages: how languages are defined, the basic data types and structures they provide (especially lists and trees), how control structures direct data flow, and what happens at run time. It also covers interpretive execution and the front-end processes of lexical analysis and parsing, giving students the vocabulary to compare languages and understand how source code becomes executable behaviour.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Language Definition Structure",
-   "notes": "A programming language is defined at several levels. **Syntax** describes which sequences of symbols are well-formed programs; **semantics** describes what those programs mean; **pragmatics** covers practical usage and implementation concerns.\n\nSyntax is usually specified with a **grammar**, often in **Backus-Naur Form (BNF)**. A BNF rule such as\n\n<digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9\n\nsays a digit is any one of those characters. Non-terminals like <digit> are defined by rules; terminals are the actual symbols. A grammar generates a **language**: the set of all strings derivable from the start symbol.\n\nSemantics can be given informally in prose, or formally through **operational**, **denotational**, or **axiomatic** approaches. Operational semantics defines meaning by the steps a machine takes; denotational maps constructs to mathematical objects; axiomatic semantics uses logical assertions about program states.\n\n- A **lexical** level defines tokens (identifiers, numbers, keywords).\n- A **syntactic** level defines how tokens combine.\n- A **semantic** level defines meaning and constraints, such as type rules.\n\nExample: in a simple calculator language, the grammar might be <expr> ::= <expr> + <term> | <term>, which lets us derive 2 + 3 + 4 by repeated application. The grammar alone does not say that + means addition; that is semantics. Separating syntax from semantics is why the same grammar can underlie languages with different meanings, and why tools like parser generators can be built from grammar specifications."
+   "explanation": "A programming language is not just syntax; it is a formally defined system. Its **definition structure** normally has three parts: **syntax** (which programs are well formed), **semantics** (what well-formed programs mean), and **pragmatics** (how the language is used and implemented). Syntax is described by a **grammar**, usually in BNF or EBNF notation, made of production rules such as `<expr> ::= <term> | <expr> + <term>`. Semantics can be given operationally (by an abstract machine), denotationally (by mathematical functions), or axiomatically (by logical assertions).\n\nThe **lexical structure** defines the smallest units, called **tokens**: identifiers, keywords, literals, operators and separators. The **phrase structure** then says how tokens combine into statements and expressions. A language definition also fixes its **type system**, its **scope rules** (where a name is visible) and its **evaluation rules** (for example, left-to-right argument evaluation).\n\nLanguages are also classified by **generation** and level. First-generation languages are **machine code**, written directly in binary ones and zeroes. Second-generation languages are **assembly language**, which gives English-like mnemonics to machine instructions and must be translated by an **assembler**. Third-generation languages such as BASIC, C, Pascal and Java are hardware-independent and are usually compiled. Fourth-generation languages such as SQL, FoxPro and SPSS are high-productivity, often special-purpose tools for database and report work. Lower-level languages give finer hardware control and greater efficiency; higher-level languages give portability and programmer productivity.\n\nExample: a Nigerian bank's core ledger might be written in C for speed, its reporting layer in SQL, and a small device driver in assembly for an ATM card reader. Each choice reflects the definition and level of the language used.",
+   "workedExample": "Classify these three fragments by language generation: (a) 10111001 00000000, (b) MOV CX,1234, (c) SELECT * FROM accounts WHERE balance > 0.\n\nStep 1: Fragment (a) is raw binary that sets bits directly, so it is machine code, a first-generation language.\nStep 2: Fragment (b) uses an English-like mnemonic (MOV) with a register and a value; it must pass through an assembler, so it is assembly language, second generation.\nStep 3: Fragment (c) is a declarative database query in SQL, a special-purpose high-productivity tool, so it is a fourth-generation language.\n\nAnswer: (a) first generation, (b) second generation, (c) fourth generation. Note that a third-generation language such as C or Java would look like an algorithmic program with variables and control statements.",
+   "keyTerms": [
+    {
+     "term": "Syntax",
+     "definition": "The set of rules that decides whether a sequence of tokens forms a valid program in the language."
+    },
+    {
+     "term": "Semantics",
+     "definition": "The meaning of a syntactically valid program, i.e. what it computes or does when executed."
+    },
+    {
+     "term": "Token",
+     "definition": "The smallest meaningful lexical unit of a program, such as an identifier, keyword, literal or operator."
+    },
+    {
+     "term": "Grammar (BNF/EBNF)",
+     "definition": "A formal set of production rules that generates all syntactically correct sentences of a language."
+    },
+    {
+     "term": "Assembler",
+     "definition": "A translator that converts assembly-language mnemonics into machine code."
+    }
+   ]
   },
   {
    "title": "Basic Data Types",
-   "notes": "A **data type** is a set of values together with the operations allowed on them. Types give meaning to bit patterns and let compilers check that operations make sense.\n\nCommon **primitive types** include:\n\n- **Integer**: whole numbers, often with fixed width (for example 32-bit), so overflow is possible.\n- **Floating point**: real numbers stored approximately as sign, mantissa and exponent; rounding error is inherent.\n- **Boolean**: true/false values used in conditions.\n- **Character**: a single symbol, often encoded with ASCII or Unicode.\n- **String**: a sequence of characters; in some languages a primitive, in others an array or object.\n\nKey distinctions:\n\n- **Strong vs weak typing**: strong typing restricts implicit mixing of incompatible types; weak typing allows more conversions.\n- **Static vs dynamic typing**: static typing checks types before execution (compile time); dynamic typing checks during execution (run time).\n- **Type equivalence**: two types are the same either by **name** (same declared name) or by **structure** (same layout and operations).\n\nExample: adding an integer and a float in many languages promotes the integer to float, producing an approximate result. In a language with strict typing, the programmer must convert explicitly. Understanding these rules prevents subtle bugs such as integer division truncating 7/2 to 3, or floating-point comparisons failing because 0.1 + 0.2 is not exactly 0.3."
+   "explanation": "A **data type** is a set of values together with the operations allowed on them. The **basic (primitive) types** found in almost every language are integers, floating-point (real) numbers, characters, booleans and sometimes fixed-point decimals. Each type has a **representation** in memory: for example, an 8-bit signed integer holds values from -128 to 127, and a 32-bit IEEE floating-point number stores a sign, an exponent and a fraction. The choice of representation determines **range**, **precision** and the cost of arithmetic.\n\nTypes matter because they support **type checking**. In a **strongly typed** language the compiler rejects operations that mix incompatible types; in a **weakly typed** language implicit conversions are common. **Static typing** checks types before execution (C, Java), while **dynamic typing** checks them at run time (Python, JavaScript). **Coercion** is an automatic conversion, such as integer to float in `3 + 4.5`; a **cast** is an explicit programmer conversion.\n\nA crucial distinction is **value versus reference** semantics. A value variable holds the data itself; a reference variable holds an address pointing to the data. This explains why assigning one list to another in many languages makes both names refer to the same object.\n\nExample: in a Nigerian mobile-money system, account balances should be stored as integer kobo or as a fixed-point decimal, never as binary floating point, because 0.1 cannot be represented exactly in binary and repeated additions would create rounding errors in customers' balances.",
+   "workedExample": "An 8-bit signed integer uses two's complement. What range can it hold, and what happens on 127 + 1?\n\nStep 1: With 8 bits, there are 2^8 = 256 distinct patterns. Two's complement splits them as -128 to +127, so the range is -128 to 127.\nStep 2: 127 is 01111111 in binary. Adding 1 gives 10000000.\nStep 3: In two's complement the leading 1 marks a negative number, and 10000000 equals -128.\n\nAnswer: the range is -128 to 127, and 127 + 1 overflows to -128. This is why a program that stores a bank balance in a small integer type can silently wrap around; a wider type or an explicit overflow check is needed.",
+   "keyTerms": [
+    {
+     "term": "Primitive type",
+     "definition": "A built-in basic type such as integer, float, character or boolean that is not composed of other types."
+    },
+    {
+     "term": "Type checking",
+     "definition": "The process of verifying that operations are applied to values of compatible types, either before or during execution."
+    },
+    {
+     "term": "Coercion",
+     "definition": "An implicit automatic conversion of a value from one type to another, such as int to float."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "The standard binary representation of signed integers in which the most significant bit carries a negative weight."
+    },
+    {
+     "term": "Reference",
+     "definition": "A value that stores the address of an object rather than the object's data itself."
+    }
+   ]
   },
   {
    "title": "Lists and Trees",
-   "notes": "**Data structures** organise values so operations are efficient. Two fundamental structures are lists and trees.\n\nA **list** is a finite sequence of elements. In an **array**, elements sit in contiguous memory and are accessed by index in constant time, but insertion in the middle requires shifting. In a **linked list**, each node holds a value and a pointer to the next node; insertion and deletion are cheap once the position is known, but access is sequential. Variants include singly linked, doubly linked, and circular lists. A **stack** (last-in, first-out) and a **queue** (first-in, first-out) are restricted lists used widely in program execution and scheduling.\n\nA **tree** is a hierarchical structure of nodes with one **root** and no cycles. Each node has children; a node with no children is a **leaf**. A **binary tree** has at most two children per node. A **binary search tree** keeps left-subtree values smaller and right-subtree values larger than the node, giving fast search when balanced. **Traversal** orders include pre-order (node, left, right), in-order (left, node, right, which yields sorted order in a search tree), and post-order (left, right, node).\n\nExample: a university department's course prerequisites form a tree or directed acyclic graph; a file system is a tree of folders and files. In parsing, the **parse tree** represents the grammatical structure of a program, which is exactly why trees matter in language processing. Lists and trees also underpin symbol tables and abstract syntax trees in compilers and interpreters."
+   "explanation": "**Data structures** organise values so that operations such as insertion, search and traversal are efficient. The two foundational structures in this course are the **list** and the **tree**.\n\nA **list** is a finite sequence of elements. In an **array**, elements sit in consecutive memory locations, so access by index is constant time but insertion in the middle requires shifting. In a **linked list**, each node holds a value and a pointer to the next node (and in a doubly linked list, to the previous one), so insertion and deletion are cheap once the position is known, but access is sequential. A **stack** (last-in, first-out) and a **queue** (first-in, first-out) are restricted lists; a stack is exactly what a parser or an interpreter uses to manage nested calls.\n\nA **tree** is a set of nodes where one node is the **root** and every other node has exactly one **parent**, with no cycles. A **binary tree** restricts each node to at most two children. A **binary search tree** keeps all smaller keys in the left subtree and larger keys in the right, giving search time proportional to height: O(log n) when balanced, O(n) when degenerate. **Traversals** are pre-order (node, left, right), in-order (left, node, right, which yields sorted order in a BST) and post-order (left, right, node).\n\nExample: a Nigerian university's course-registration system can store each student's registered courses as a linked list, and the faculty hierarchy (University, Faculty, Department, Programme) as a tree.",
+   "workedExample": "Insert 50, 30, 70, 20, 40 into an empty binary search tree, then list the in-order traversal.\n\nStep 1: 50 becomes the root.\nStep 2: 30 is less than 50, so it becomes the left child of 50.\nStep 3: 70 is greater than 50, so it becomes the right child of 50.\nStep 4: 20 is less than 50 and less than 30, so it becomes the left child of 30.\nStep 5: 40 is less than 50, greater than 30, so it becomes the right child of 30.\n\nIn-order traversal visits left subtree, node, right subtree: 20, 30, 40, 50, 70. The keys come out in ascending sorted order, which is the defining property of an in-order traversal of a binary search tree.",
+   "keyTerms": [
+    {
+     "term": "Linked list",
+     "definition": "A sequence of nodes, each holding a value and a pointer to the next node, allowing cheap insertion and deletion."
+    },
+    {
+     "term": "Stack",
+     "definition": "A last-in, first-out list in which insertion and removal both happen at one end."
+    },
+    {
+     "term": "Binary search tree",
+     "definition": "A binary tree in which every left descendant key is smaller and every right descendant key is larger than the node's key."
+    },
+    {
+     "term": "In-order traversal",
+     "definition": "A tree traversal that visits the left subtree, then the node, then the right subtree, producing sorted output for a BST."
+    },
+    {
+     "term": "Root",
+     "definition": "The unique top node of a tree, which has no parent."
+    }
+   ]
   },
   {
    "title": "Control Structures and Data Flow",
-   "notes": "**Control structures** determine the order in which statements execute. They are the backbone of program logic.\n\n- **Sequence**: statements execute one after another.\n- **Selection**: if/else and switch/case choose among alternatives.\n- **Iteration**: while, for, and do-while repeat statements. A loop needs an initialisation, a condition, and an update to terminate.\n- **Recursion**: a function calls itself on a smaller subproblem, with a **base case** to stop.\n\n**Data flow** concerns how values move between statements and variables. Important concepts:\n\n- **Scope** is the region where a name is visible; **lifetime** is how long a variable exists.\n- **Binding** associates a name with a value or storage location; it may be static (fixed at compile time) or dynamic (at run time).\n- **Parameter passing**: **by value** copies the argument; **by reference** passes an alias to the caller's variable; **by value-result** copies in and out.\n- **Side effects** occur when a function changes state outside its local scope, which complicates reasoning.\n\nExample: computing a factorial with a for loop versus recursion shows iteration and recursion solving the same problem. In a loop that sums marks for a class, the accumulator is a variable whose value flows and changes each iteration; forgetting to reset it between classes gives wrong totals. Understanding control flow and data flow is essential for tracing programs, proving termination, and optimising code."
+   "explanation": "**Control structures** determine the order in which statements execute, and therefore how data flows through a program. **Structured programming** showed that any algorithm can be built from three constructs: **sequence** (statements in order), **selection** (if, if-else, if-else-if-else, switch) and **iteration** (while, for, do-while). Each has a single entry and a single exit, which keeps programs readable and analysable.\n\nAt the machine level, control is achieved by changing the **program counter** (the register holding the address of the next instruction). Assembly languages provide **branch** instructions: unconditional jumps, conditional branches that test a flag, and **subroutine calls** that save a return address. A branch is essentially a **goto**. Unrestricted gotos were blamed for **spaghetti code**, but the real problem was undisciplined program design; branches confined to implementing structured constructs are perfectly sound. The practical rule is to design in pseudo-code first, then translate each construct into a defined branch pattern.\n\nThe main loop patterns are the **counter-controlled loop** (a fixed number of iterations tracked by a counter) and the **sentinel-controlled loop** (repeats until a special data value, the sentinel, appears). **Short-circuit evaluation** of boolean expressions also affects data flow: in `A and B`, B is not evaluated if A is false.\n\nExample: a Nigerian POS terminal reads transaction amounts in a sentinel-controlled loop until the cashier enters 0, then prints a total.",
+   "workedExample": "Write pseudo-code that sums amounts until a sentinel of 0 is entered, then translate the loop condition into an assembly-style branch pattern.\n\nStep 1: Initialise total = 0. Read amount.\nStep 2: While amount is not equal to 0: total = total + amount; read the next amount.\nStep 3: Print total.\n\nAssembly-style translation: label LOOP; compare amount with 0; branch-if-equal to END; add amount to total; read amount; jump to LOOP; label END; print total.\n\nThe single conditional branch plus one unconditional jump implements the while construct with one entry and one exit. The sentinel 0 is never added to the total, which is exactly the required behaviour.",
+   "keyTerms": [
+    {
+     "term": "Control structure",
+     "definition": "A construct such as sequence, selection or iteration that determines the order in which statements execute."
+    },
+    {
+     "term": "Program counter",
+     "definition": "The register that holds the address of the next instruction to be executed, and whose change implements branching."
+    },
+    {
+     "term": "Sentinel-controlled loop",
+     "definition": "A loop that repeats until a special data value, the sentinel, is read."
+    },
+    {
+     "term": "Short-circuit evaluation",
+     "definition": "Evaluation of a boolean expression that stops as soon as the result is determined, skipping later operands."
+    },
+    {
+     "term": "Spaghetti code",
+     "definition": "Badly organised code with tangled, unrestricted jumps that is hard to follow and maintain."
+    }
+   ]
   },
   {
-   "title": "Run-time Considerations, Interpretive Languages, Lexical Analysis and Parsing",
-   "notes": "At **run time**, a program needs memory management, a call stack, and support for name resolution. **Storage allocation** may be static (fixed before execution), stack-based (for procedure calls and local variables), or heap-based (dynamic allocation). **Garbage collection** automatically reclaims unreachable heap memory, while manual schemes require explicit free operations and risk leaks or dangling references. The **activation record** (stack frame) holds parameters, locals, and the return address for each call.\n\nAn **interpreted language** executes instructions directly from source or intermediate code rather than compiling to native machine code first. An interpreter reads, analyses, and executes, often repeatedly, which aids portability and interactive development but can be slower. Many systems use a hybrid: compile to **bytecode**, then interpret or just-in-time compile it.\n\nLanguage processing has two front-end stages:\n\n- **Lexical analysis** converts a character stream into **tokens** (identifiers, literals, operators, keywords), discarding whitespace and comments. Tools such as finite automata and regular expressions describe tokens.\n- **Parsing** (syntactic analysis) checks that the token sequence conforms to the grammar and builds a **parse tree** or abstract syntax tree. Techniques include top-down parsing (recursive descent, LL) and bottom-up parsing (LR, shift-reduce).\n\nExample: for the input `total = price * 2;`, the lexer emits tokens such as ID(total), ASSIGN, ID(price), TIMES, NUM(2), SEMI. The parser then groups them according to expression grammar, respecting operator precedence, so multiplication binds before assignment. Errors at each stage are reported differently: a stray character is a lexical error, while a missing parenthesis is a syntax error."
+   "title": "Run-time Considerations",
+   "explanation": "**Run-time considerations** are what happens after a program is translated. The **run-time environment** manages memory, registers and the interaction with the operating system. Its central structure is the **run-time stack**, which holds **activation records** (stack frames). Each call pushes a frame containing parameters, the return address and local variables; returning pops it. **Recursion** works because each call gets its own frame, which is why deep recursion can cause a **stack overflow**.\n\nMemory is usually divided into **static (global) storage**, the **stack** for call frames, and the **heap** for dynamically allocated objects. **Garbage collection** reclaims heap memory no longer reachable by the program; manual management (as in C with malloc and free) risks **memory leaks** and **dangling pointers**.\n\n**Binding** is the association of a name with a value or location. It can happen at compile time (**static binding**) or at run time (**dynamic binding**), which is the basis of polymorphism. **Scope** rules decide which declaration a name refers to: lexical (static) scoping resolves it from the program text, while dynamic scoping resolves it from the call chain. **Parameter passing** also matters: **call by value** copies the argument, **call by reference** passes the address so the callee can modify the caller's variable, and **call by value-result** copies in and out.\n\nExample: a Lagos e-commerce site that recurses over a category tree without a depth limit can crash under load when the stack overflows; an iterative version with an explicit stack avoids this.",
+   "workedExample": "Trace the frames for factorial(3), defined as 1 if n = 0, otherwise n * factorial(n - 1).\n\nStep 1: Call factorial(3) pushes a frame with n = 3; it must wait for factorial(2).\nStep 2: factorial(2) pushes a frame with n = 2; it waits for factorial(1).\nStep 3: factorial(1) pushes a frame with n = 1; it waits for factorial(0).\nStep 4: factorial(0) returns 1 without further calls, so its frame is popped.\nStep 5: factorial(1) computes 1 * 1 = 1 and returns; factorial(2) computes 2 * 1 = 2; factorial(3) computes 3 * 2 = 6.\n\nAnswer: 6. At the deepest point four activation records are live simultaneously, which shows why recursion consumes stack space proportional to the depth of calls.",
+   "keyTerms": [
+    {
+     "term": "Activation record",
+     "definition": "The block of memory holding a procedure call's parameters, return address and local variables."
+    },
+    {
+     "term": "Heap",
+     "definition": "The region of memory used for dynamically allocated objects whose lifetime is not tied to a single procedure call."
+    },
+    {
+     "term": "Garbage collection",
+     "definition": "Automatic reclamation of heap memory that the program can no longer reach."
+    },
+    {
+     "term": "Static binding",
+     "definition": "Association of a name with a value, type or location at compile time rather than at run time."
+    },
+    {
+     "term": "Call by reference",
+     "definition": "A parameter-passing method in which the callee receives the address of the argument and can modify the caller's variable."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which level of language definition specifies the meaning of constructs rather than their form?",
+   "q": "Which part of a language definition states what a syntactically valid program actually computes?",
    "options": [
-    "Semantics",
-    "Lexical structure",
-    "Syntax",
-    "Pragmatics"
+    "The semantics",
+    "The lexical rules",
+    "The grammar",
+    "The pragmatics"
    ],
    "answer": 0,
-   "why": "Semantics deals with what programs mean, while syntax concerns well-formed structure and lexical structure concerns tokens."
+   "why": "Semantics assigns meaning to valid programs, whereas the grammar only decides which programs are well formed."
   },
   {
-   "q": "A variable declared as a 32-bit signed integer holds a value beyond its maximum range. What is this called?",
+   "q": "Assembly language is best described as which generation of language, and what translates it?",
    "options": [
-    "Type coercion",
-    "Garbage collection",
-    "Rounding error",
-    "Overflow"
+    "Second generation, translated by an assembler",
+    "Fourth generation, translated by a code generator",
+    "First generation, translated by a compiler",
+    "Third generation, translated by an interpreter"
    ],
-   "answer": 3,
-   "why": "Fixed-width integers cannot represent values outside their range, so exceeding the maximum causes overflow; rounding error relates to floating point."
+   "answer": 0,
+   "why": "Assembly gives English-like mnemonics to machine instructions and is converted to machine code by an assembler."
   },
   {
-   "q": "In a binary search tree, which traversal visits nodes in ascending sorted order?",
+   "q": "A programmer stores a customer's money balance as a 32-bit binary floating-point number and notices tiny errors after many additions. The best explanation is that:",
+   "options": [
+    "the variable was passed by reference",
+    "the compiler applied a cast to character",
+    "binary floating point cannot represent values such as 0.1 exactly",
+    "the integer range of the type was exceeded"
+   ],
+   "answer": 2,
+   "why": "Many decimal fractions have no exact binary representation, so repeated floating-point arithmetic accumulates rounding error."
+  },
+  {
+   "q": "In a binary search tree containing the keys 50, 30, 70, 20, 40, which traversal outputs the keys in ascending order?",
    "options": [
     "In-order",
-    "Level-order",
     "Post-order",
-    "Pre-order"
+    "Pre-order",
+    "Level-order"
    ],
    "answer": 0,
-   "why": "In-order traversal visits the left subtree, then the node, then the right subtree, which yields sorted order for a binary search tree."
+   "why": "In-order traversal visits the left subtree, then the node, then the right subtree, which yields sorted keys in a BST."
   },
   {
-   "q": "A function receives a copy of an argument, so changes inside the function do not affect the caller's variable. Which parameter-passing method is used?",
+   "q": "Which construct is NOT one of the three basic structured-programming control constructs?",
    "options": [
-    "By name",
-    "By value",
-    "By reference",
-    "By value-result"
-   ],
-   "answer": 1,
-   "why": "Passing by value copies the argument, isolating the caller's variable; by reference would let the function modify the original."
-  },
-  {
-   "q": "What is the main output of lexical analysis?",
-   "options": [
-    "Machine code",
-    "A stream of tokens",
-    "A parse tree",
-    "An activation record"
-   ],
-   "answer": 1,
-   "why": "The lexer groups characters into tokens; building a parse tree is the parser's job, and machine code comes from code generation."
-  },
-  {
-   "q": "Why can an interpreted program be slower than a compiled one?",
-   "options": [
-    "It stores all data on the stack",
-    "It always lacks a grammar",
-    "It cannot use variables",
-    "Its source or intermediate code is analysed and executed repeatedly at run time"
+    "Iteration",
+    "Selection",
+    "Sequence",
+    "Unrestricted goto"
    ],
    "answer": 3,
-   "why": "Interpreters perform analysis and dispatch during execution rather than once ahead of time, adding overhead; the other statements are false generalisations."
+   "why": "Structured programming is built from sequence, selection and iteration; unrestricted branching is what it sought to eliminate."
+  },
+  {
+   "q": "A loop reads transaction amounts and stops when the cashier enters 0. This is an example of:",
+   "options": [
+    "a short-circuit evaluation",
+    "a recursive call",
+    "a counter-controlled loop",
+    "a sentinel-controlled loop"
+   ],
+   "answer": 3,
+   "why": "The loop terminates on a special data value, the sentinel, rather than after a fixed number of iterations."
+  },
+  {
+   "q": "What is stored in an activation record on the run-time stack?",
+   "options": [
+    "Parameters, the return address and local variables of a call",
+    "Only the program's global variables",
+    "The complete source code of the procedure",
+    "Only the heap objects created by the call"
+   ],
+   "answer": 0,
+   "why": "Each call pushes a frame holding its parameters, return address and locals, which is why recursion consumes stack space."
+  },
+  {
+   "q": "Which statement about interpreters compared with compilers is correct?",
+   "options": [
+    "Interpreters cannot report syntax errors",
+    "Interpreters translate the whole program to machine code before it runs",
+    "Interpreters execute source statement by statement and are usually slower at run time",
+    "Interpreters remove the need for lexical analysis"
+   ],
+   "answer": 2,
+   "why": "An interpreter translates and executes during the run, which aids development but generally costs speed compared with precompiled code."
+  },
+  {
+   "q": "During lexical analysis of `count = 10;`, which sequence of tokens is produced?",
+   "options": [
+    "ASSIGN, ID(count), SEMI, NUM(10)",
+    "ID(count), NUM(10), ASSIGN, SEMI",
+    "NUM(10), ID(count), ASSIGN, SEMI",
+    "ID(count), ASSIGN, NUM(10), SEMI"
+   ],
+   "answer": 3,
+   "why": "The scanner emits tokens in the order the characters appear: identifier, assignment operator, number, then separator."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between syntax and semantics in a language definition, and give one example of a program that is syntactically valid but semantically wrong.",
+   "modelAnswer": "Syntax is the set of grammar rules that decide whether a program is well formed, while semantics defines what a well-formed program means when executed. A program can satisfy every grammar rule yet still be meaningless or erroneous, for example adding a string to an integer in a strongly typed language, or dividing by zero. The compiler's parser accepts it, but type checking or execution reveals the semantic problem.",
+   "why": "The marker looks for a clear separation of form from meaning, plus a concrete example that is grammatically legal but fails in meaning or type."
+  },
+  {
+   "q": "Why is recursion said to consume run-time stack space, and what can happen if recursion is too deep?",
+   "modelAnswer": "Each recursive call pushes a new activation record containing its parameters, return address and local variables, and the record is only popped when the call returns. The stack therefore grows with the depth of recursion, not with the number of statements. If the depth exceeds the stack space allocated, a stack overflow occurs and the program crashes.",
+   "why": "The marker wants the link between activation records and call depth, and the consequence of exceeding the stack limit."
+  },
+  {
+   "q": "Describe the roles of lexical analysis and parsing in translating a program, and state how they differ.",
+   "modelAnswer": "Lexical analysis scans the character stream and groups characters into tokens such as identifiers, keywords, numbers and operators, discarding whitespace and comments. Parsing then takes the token stream and checks it against the grammar, building a parse or syntax tree. The lexer works on characters using patterns such as regular expressions, while the parser works on tokens using grammar rules.",
+   "why": "The marker looks for the input and output of each phase and a clear statement that one operates on characters and the other on tokens."
+  }
+ ],
+ "examTips": [
+  "Memorise the three parts of a language definition (syntax, semantics, pragmatics) and be ready to classify a code fragment by language generation, since classification questions are common.",
+  "For data-structure questions, practise drawing the tree or list and then tracing the traversal or insertion step by step; marks are usually awarded for the intermediate states, not just the final answer.",
+  "When asked about control structures, always name sequence, selection and iteration, and be prepared to translate a while or if construct into a branch pattern with one entry and one exit.",
+  "Distinguish carefully between compile-time and run-time concepts (static versus dynamic binding, stack versus heap, compiler versus interpreter); mixing them up is the most frequent error.",
+  "In lexical analysis and parsing questions, show the token stream before the parse tree, and state the grammar rule being applied, so the marker can follow your reasoning."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business and Beyond (2014): Unit 2: Information Systems for Strategic Advantage",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)/Unit_2%3A_Information_Systems_for_Strategic_Advantage",
+   "kind": "chapter",
+   "by": "LibreTexts (Bourgeois)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Assembly Language Programming: From Soup to Nuts - ARM Edition: 7: Program Control Flow and Functions",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_to_Assembly_Language_Programming%3A_From_Soup_to_Nuts%3A_ARM_Edition_(Kann)/07%3A_New_Page",
+   "kind": "chapter",
+   "by": "LibreTexts (Charles W. Kann III)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introduction To MIPS Assembly Language Programming: 7: Assembly Language Program Control Structures",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_To_MIPS_Assembly_Language_Programming_(Kann)/07%3A_Assembly_Language_Program_Control_Structures",
+   "kind": "chapter",
+   "by": "LibreTexts (Charles W. Kann III)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business and Beyond (2014) (LibreTexts (Bourgeois))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Introduction to Assembly Language Programming: From Soup to Nuts - ARM Edition (LibreTexts (Charles W. Kann III))",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_to_Assembly_Language_Programming%3A_From_Soup_to_Nuts%3A_ARM_Edition_(Kann)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introduction To MIPS Assembly Language Programming (LibreTexts (Charles W. Kann III))",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_To_MIPS_Assembly_Language_Programming_(Kann)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

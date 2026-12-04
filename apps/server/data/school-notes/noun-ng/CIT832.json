@@ -2,103 +2,309 @@
  "code": "CIT832",
  "school": "noun-ng",
  "title": "Operating Systems Concepts and Networking Management",
- "summary": "This course examines how operating systems manage hardware and software resources, and how those resources are shared across networks. It links core OS mechanisms — processes, memory, files and scheduling — to practical network management tasks such as addressing, routing, protocol layering and security. The material matters because most modern systems are distributed: an administrator who understands only the network, or only the local OS, cannot diagnose performance, reliability or security problems where the two interact.",
- "keyTopics": [
+ "summary": "CIT832 examines how operating systems manage hardware, processes, memory, files and, above all, communication across networks, and how those functions are administered at scale. It connects classical OS theory (scheduling, virtual memory, resource accounting) with practical network management: protocols, client/server services, ports, daemons and network operating systems. This matters because African enterprises, banks, universities and government agencies now run distributed systems where an OS failure or misconfiguration is a business failure.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Operating System Structure and Functions",
-   "notes": "An **operating system (OS)** is the system software that manages hardware resources and provides services to application programs. It sits between user programs and the hardware, acting as both a **resource manager** and an **extended machine** that hides hardware complexity behind clean abstractions.\n\nCore functions include process management, memory management, file and storage management, device (I/O) management, and protection and security. A **kernel** is the privileged core that runs in supervisor mode; user programs run in user mode and request kernel services through **system calls** (for example, open, read, write, fork).\n\nCommon structures:\n- **Monolithic kernel**: all services in one address space, fast but harder to isolate faults (classic UNIX, Linux).\n- **Microkernel**: only minimal services in the kernel, others as user processes, more robust but with message-passing overhead.\n- **Layered and modular** designs, and **virtual machines**, which abstract an entire machine so several OS instances share one physical host.\n\nExample: a Nigerian bank's core banking server runs Linux; its teller applications reach disk and network hardware only through system calls, so the kernel enforces that one application cannot corrupt another's data."
+   "title": "Operating System Functions and Evolution",
+   "explanation": "An **operating system (OS)** is the system software that manages a computer's hardware resources, provides the user-interface components, and provides a platform on which developers write applications. Every computing device runs one: Windows, macOS and Linux on personal computers; iOS, Android, Windows Mobile and BlackBerry on phones and tablets. Without an OS, each application would have to talk directly to disks, memory and network cards, which is wasteful and unsafe.\n\nThe history of the OS explains its present shape. Through the 1950s, features such as batch processing, input/output interrupts, buffering, multitasking, spooling, runtime libraries and link-loading were pioneered but were included in application software at the programmer's option rather than in a separate system used by all applications. In 1959 the SHARE Operating System was released as an integrated utility for the IBM 704 and later 709/7090 machines, soon supplanted by IBSYS/IBJOB. In the 1960s IBM's **OS/360** introduced the idea of a single OS spanning an entire product line, and pioneered the OS keeping track of all system resources used — program and data space in main memory, file space in secondary storage, and file locking during update — reclaiming them all when a process terminates. The alternative CP-67 on the S/360-67 began IBM's virtual-machine line; other systems included DOS/360, TSS/360, TOS/360, BOS/360 and ACP, plus non-IBM systems MTS, MUSIC and ORVYL.\n\nControl Data's SCOPE handled batch processing in the 1960s; Kronos and later NOS, developed with the University of Minnesota in the 1970s, supported simultaneous batch and timesharing, and the PLATO system used plasma displays and long-distance timesharing networks with real-time chat and multi-user graphical games. In 1961 Burroughs introduced the B5000 with its **MCP** (Master Control Program), the first OS written exclusively in a high-level language (ESPOL, an ALGOL dialect) and the first commercial implementation of virtual memory.\n\nOn personal computers, early systems were simple: no multitasking, command-line initiation of actions, and limited memory. IBM's **DOS**, developed by Microsoft, dominated; Apple's 1984 Macintosh brought the first commercially successful graphical user interface; Microsoft's 1985 Windows was an application running on top of DOS, and only Windows 3.0 in 1990 brought graphical computing to business. Multitasking, virtual memory and voice input are now standard. In Nigeria, a ministry still running a DOS-era payroll alongside a modern Linux server illustrates why OS generations coexist.",
+   "workedExample": "A department has an old payroll program that must run alongside a modern accounting package on one server. Explain, using OS history, why a virtual-machine approach is appropriate.\n\nStep 1: Identify the constraint. The payroll program expects a legacy environment (single-tasking, specific memory layout), while the accounting package needs a modern multitasking OS.\nStep 2: Recall the precedent. CP-67 on the IBM S/360-67 started a line of IBM systems focused on virtual machines, letting several environments coexist on one machine.\nStep 3: Apply it. Run a hypervisor or virtual-machine monitor; host the legacy payroll inside a virtual machine configured like the old environment, and the accounting package in another.\nStep 4: Note the resource-accounting benefit. As OS/360 established, the OS tracks memory and file space per process and reclaims it on termination, so a crashed legacy job does not strand resources.\nAnswer: virtualisation isolates the legacy workload while the modern OS continues to manage hardware, interfaces and the application platform.",
+   "keyTerms": [
+    {
+     "term": "Operating system",
+     "definition": "System software that manages hardware resources, provides the user interface, and provides a platform for application developers."
+    },
+    {
+     "term": "Multitasking",
+     "definition": "The ability of an OS to run several tasks apparently at once by switching the processor among them."
+    },
+    {
+     "term": "Virtual memory",
+     "definition": "A technique giving programs more addressable memory than physically installed, first commercially implemented in Burroughs' MCP."
+    },
+    {
+     "term": "Spooling",
+     "definition": "Buffering of input or output jobs (for example to disk) so slow devices do not idle the processor."
+    },
+    {
+     "term": "Virtual machine",
+     "definition": "A software-created computer on which a guest OS runs, a line of development begun by IBM's CP-67."
+    }
+   ]
   },
   {
-   "title": "Processes, Threads and CPU Scheduling",
-   "notes": "A **process** is a program in execution, with its own address space, program counter, registers and state. Processes move through states: new, ready, running, waiting and terminated. A **thread** is a lighter unit of execution within a process; threads of one process share memory but have separate stacks and registers, so they communicate cheaply but can interfere with each other.\n\nThe OS keeps a **Process Control Block (PCB)** per process holding its state, and a **context switch** saves one process's state and restores another's. Context switches are pure overhead, so scheduling matters.\n\n**CPU scheduling** decides which ready process runs next. Key criteria are CPU utilisation, throughput, turnaround time, waiting time and response time.\n- **First-Come-First-Served (FCFS)**: simple, but suffers the convoy effect.\n- **Shortest Job First (SJF)**: optimal average waiting time but needs burst estimates.\n- **Round Robin (RR)**: each process gets a time quantum; good response time for interactive users.\n- **Priority scheduling** and **multilevel feedback queues** adapt to mixed workloads.\n\nExample: a university portal server running Round Robin with a small quantum keeps many students' page requests responsive, whereas strict FCFS would let one long report job delay everyone."
+   "title": "Process, Memory and Resource Management",
+   "explanation": "The core of OS work is allocating finite resources among competing processes. A **process** is a program in execution together with its state: registers, stack, open files and allocated memory. The OS keeps a **process control block** for each, and the **scheduler** decides which runnable process gets the CPU. Scheduling policies trade off throughput, latency and fairness: first-come-first-served is simple but suffers convoy effects; shortest-job-first minimises average waiting time but requires knowing run times; round-robin gives each process a time slice for responsiveness; priority schemes need ageing to prevent starvation.\n\n**Memory management** divides physical memory into frames and gives processes virtual pages, translating addresses through page tables. **Paging** allows non-contiguous allocation; **demand paging** loads pages only when referenced; a page fault occurs when a referenced page is not resident. If the working set exceeds available frames, the system **thrashes** — spending more time swapping than computing. Replacement policies (FIFO, LRU, optimal) determine which page is evicted. OS/360 pioneered the principle that the OS tracks all resources used — main-memory and file space, and file locking during update — and reclaims them when a process terminates, which is the foundation of clean multi-user operation.\n\n**File systems** organise secondary storage into directories and files, maintain metadata (permissions, timestamps, size), and provide locking so concurrent updates do not corrupt data. **Device management** uses interrupts, buffering and spooling to decouple fast processors from slow peripherals; spooling lets a print job be queued on disk while the CPU continues.\n\nConcrete example: a Nigerian university's results-processing server runs a batch job computing grades overnight while staff query records online. The OS gives the interactive queries higher priority and small time slices, runs the batch job at low priority, and uses spooling for the print queue of result sheets. When a batch process crashes, the OS reclaims its memory and releases its file locks so the database is not left locked.",
+   "workedExample": "Three processes arrive at time 0 with CPU bursts of 8, 4 and 2 ms. Compare average waiting time under first-come-first-served (in arrival order) and shortest-job-first.\n\nStep 1: FCFS. P1 waits 0, P2 waits 8, P3 waits 8+4=12. Total = 20, average = 20/3 = 6.67 ms.\nStep 2: SJF. Order by burst: P3 (2), P2 (4), P1 (8). P3 waits 0, P2 waits 2, P1 waits 2+4=6. Total = 8, average = 8/3 = 2.67 ms.\nStep 3: Compare. SJF reduces average waiting time from about 6.67 ms to about 2.67 ms.\nAnswer: SJF is better on average waiting time here, but it needs burst-time knowledge and can starve long jobs.",
+   "keyTerms": [
+    {
+     "term": "Process",
+     "definition": "A program in execution, including its code, data, registers, stack and allocated resources."
+    },
+    {
+     "term": "Scheduler",
+     "definition": "The OS component that selects which runnable process is given the processor next."
+    },
+    {
+     "term": "Page fault",
+     "definition": "An interrupt raised when a process references a virtual page not currently in physical memory."
+    },
+    {
+     "term": "Thrashing",
+     "definition": "A condition where excessive paging leaves the system spending most time swapping rather than executing."
+    },
+    {
+     "term": "Spooling",
+     "definition": "Queuing of jobs or output on secondary storage so slow devices do not block the processor."
+    }
+   ]
   },
   {
-   "title": "Memory Management and Virtual Memory",
-   "notes": "**Memory management** allocates main memory among processes and protects them from one another. Early systems used fixed or variable **partitions**, which caused **fragmentation** — external fragmentation leaves scattered free holes, internal fragmentation wastes space inside an allocation.\n\n**Paging** divides logical memory into fixed-size pages and physical memory into frames, mapped through a **page table**. Paging removes external fragmentation but adds translation cost, reduced by a **Translation Lookaside Buffer (TLB)**. **Segmentation** uses variable logical segments matching program structure (code, data, stack).\n\n**Virtual memory** lets a process use more address space than physical RAM by keeping only active pages resident; others sit on disk in the **swap area**. A reference to a non-resident page causes a **page fault**, and the OS loads the page, possibly evicting another using a replacement policy:\n- **FIFO** — simple but can suffer Belady's anomaly.\n- **LRU (Least Recently Used)** — good approximation of future use, costly to implement exactly.\n- **Clock/second-chance** — practical LRU approximation.\n\n**Thrashing** occurs when processes spend most time paging rather than computing; it is controlled by working-set or page-fault-frequency strategies.\n\nExample: a Lagos data-centre host running many virtual machines must size RAM so that each guest's working set fits, or swapping degrades every service."
+   "title": "Communications Management in the Operating System",
+   "explanation": "**Communications software** allows a computer to recognise the presence of other machines on a network and to grant or restrict access to local files. It also manages network traffic by monitoring communications lines and diagnosing problems, and it sends and receives data to and from remote devices. This is a core OS function, not an add-on: without it a machine is an isolated island.\n\nPC operating systems include basic networking and communications facilities, but **network operating systems (NOS)** such as Novell and Unix provide sophisticated management tools for large networks. The distinction matters: a peer-to-peer workgroup of five office PCs needs only basic facilities, while a bank with hundreds of branches needs centralised user accounts, access control, traffic monitoring and fault diagnosis.\n\nAccess control is the security face of communications management. The OS decides, per user and per resource, whether a remote request to read or write a local file is granted. This is enforced through authentication (who are you), authorisation (what may you do) and auditing (what did you do). Traffic management means monitoring links, measuring utilisation, and diagnosing problems — a link that is saturated, a card with errors, or a route that has failed.\n\nConcrete Nigerian example: a Lagos-based microfinance bank runs a branch network. Its NOS authenticates tellers at each branch, restricts access so a teller can read only their branch's customer files, monitors the leased lines to headquarters, and logs failed login attempts. When a branch link degrades, the monitoring tools flag the line before customers notice, and the diagnosis distinguishes a failed modem from a congested link.\n\nKey management tasks: define users and groups; set file and directory permissions; monitor link utilisation and error counters; diagnose connectivity faults layer by layer; and keep logs for audit. These tasks are what separates an administrator's job from a user's.",
+   "workedExample": "A branch office reports that staff cannot reach the head-office file server, though local printing works. Outline the communications-management diagnosis.\n\nStep 1: Confirm scope. Local printing works, so the local OS and printer subsystem are fine; the fault is in communications.\nStep 2: Check presence. Can the branch machine recognise other machines on the network (ping the local gateway, then the head-office server)? If the gateway responds but the server does not, the fault is beyond the branch.\nStep 3: Check access. If the server responds but file access is denied, the issue is authentication or permissions rather than connectivity.\nStep 4: Check traffic and lines. Inspect link utilisation and error counters on the branch router; a saturated or error-heavy line points to the WAN link.\nAnswer: work from local to remote, separating reachability from authorisation, then use traffic monitoring to localise the fault.",
+   "keyTerms": [
+    {
+     "term": "Communications software",
+     "definition": "OS software that detects other machines on a network, controls access to local files, manages traffic and exchanges data with remote devices."
+    },
+    {
+     "term": "Network operating system",
+     "definition": "An OS such as Novell or Unix that provides sophisticated management tools for large networks."
+    },
+    {
+     "term": "Access control",
+     "definition": "The mechanism deciding whether a user or remote host may read, write or execute a given resource."
+    },
+    {
+     "term": "Traffic monitoring",
+     "definition": "Observing communications lines for utilisation and errors in order to manage and diagnose the network."
+    }
+   ]
   },
   {
-   "title": "File Systems and I/O Management",
-   "notes": "A **file system** provides persistent, named storage: it maps files and directories onto disk blocks and tracks free space and metadata. A **file** is a named collection of related data; a **directory** organises files hierarchically. The OS stores per-file metadata (size, owner, permissions, timestamps, block locations) in structures such as **inodes** or file control blocks.\n\nAllocation methods include **contiguous** (fast, suffers external fragmentation), **linked** (no fragmentation, poor random access) and **indexed** (an index block points to data blocks, supporting direct access). **Free-space management** uses bitmaps or linked lists of free blocks. **Disk scheduling** orders requests to cut seek time: FCFS, SSTF, SCAN (elevator) and C-SCAN.\n\n**I/O management** hides device differences behind a device-driver interface. **Buffering** smooths speed mismatches, **caching** keeps recently used data, and **spooling** queues jobs for slow character devices such as printers. **RAID** levels combine disks for redundancy or speed; RAID 1 mirrors and RAID 5 stripes with parity.\n\nExample: a Nigerian university's file server uses indexed allocation so students can open a large lecture video without reading the whole file sequentially, and RAID 1 mirrors the disk so a single drive failure does not lose coursework."
+   "title": "Networking in the Operating System: Protocols and Client/Server",
+   "explanation": "Most operating systems support a variety of **networking protocols**, hardware and applications. This means computers running dissimilar operating systems can participate in a common network to share computing, files, printers and scanners over wired or wireless connections. Networks let an OS access a remote computer's resources as if they were local — from simple communication, to networked file systems, to sharing another computer's graphics or sound hardware. Some services are **transparent**: SSH gives networked users direct access to a remote command-line interface as though seated at the machine.\n\n**Client/server networking** lets a program on one computer (the client) connect over a network to another (the server). Servers host services for other computers and users. Services are usually provided through **ports** — numbered access points beyond the server's network address. Each port number is usually associated with at most one running program, which handles requests to that port. A **daemon**, a user program, can then access the local hardware by passing requests to the OS **kernel**.\n\nMany OSs also support vendor-specific or open protocols: SNA on IBM systems, DECnet on Digital Equipment systems, Microsoft's SMB on Windows, and task-specific protocols such as NFS for file access. Protocols like ESound (esd) can be extended over the network to deliver sound from local applications on a remote system's sound hardware.\n\nConcrete example: a Nigerian university library runs a Linux server hosting a catalogue daemon on a well-known port. Staff laptops (Windows) and students' Android devices connect as clients; the server's NFS export lets cataloguers edit records as if on local disk, while SSH lets the administrator fix problems from home. Because the protocols are standard, dissimilar OSs interoperate.",
+   "workedExample": "A server runs a web daemon on port 80 and a database daemon on port 3306. A client can reach port 80 but not 3306. Explain the likely cause and the check.\n\nStep 1: Interpret the ports. Each port is associated with at most one running program handling requests to it; port 80 is the web daemon, port 3306 the database daemon.\nStep 2: Separate reachability from service. The host is reachable because port 80 answers, so routing and the server's network stack are working.\nStep 3: Localise. Either the database daemon is not running, or a firewall or access rule blocks that port, or the client is not authorised.\nStep 4: Check in order. Confirm the daemon process is running, then check the firewall rule for the port, then the database's own user permissions.\nAnswer: the fault lies with the database service or its access rules, not with general connectivity.",
+   "keyTerms": [
+    {
+     "term": "Protocol",
+     "definition": "An agreed set of rules for exchanging data, allowing dissimilar operating systems to interoperate on a network."
+    },
+    {
+     "term": "Client/server",
+     "definition": "A model in which a client program connects over a network to a server that hosts services for other computers and users."
+    },
+    {
+     "term": "Port",
+     "definition": "A numbered access point beyond a server's network address, usually associated with at most one running program."
+    },
+    {
+     "term": "Daemon",
+     "definition": "A user program that runs in the background and handles requests to a port, accessing hardware through the OS kernel."
+    },
+    {
+     "term": "SSH",
+     "definition": "A transparent network service giving users direct access to a remote computer's command-line interface."
+    }
+   ]
   },
   {
-   "title": "Networking Fundamentals and Network Management",
-   "notes": "**Computer networking** connects hosts so they can exchange data. The **OSI reference model** has seven layers — physical, data link, network, transport, session, presentation, application — while the **TCP/IP model** collapses these into link, internet, transport and application layers. Layering lets each layer rely on the services below it without knowing their internals.\n\nKey concepts:\n- **IP addressing**: IPv4 addresses identify interfaces; **subnetting** and **CIDR** divide address space, and **routing** forwards packets between networks. IPv6 expands the address space.\n- **Transport protocols**: TCP provides reliable, ordered, connection-oriented delivery with flow and congestion control; UDP is connectionless and low-overhead.\n- **Ethernet and switching** handle local delivery using MAC addresses; **ARP** maps IP addresses to MAC addresses.\n\n**Network management** covers configuration, fault, performance, accounting and security management. The **FCAPS** model names these five functional areas. Tools include **SNMP** for polling device statistics, network monitoring, and traffic analysis. **Network Address Translation (NAT)** lets many private hosts share one public address.\n\nExample: a Nigerian campus network uses private IPv4 ranges behind NAT, subnets each faculty separately, and monitors switches with SNMP so a failed uplink is detected before staff report it."
+   "title": "Network Operating Systems and Administration",
+   "explanation": "A **network operating system (NOS)** centralises the management of users, resources and services across many machines. Unix and Novell are the classic examples cited for large networks, and modern Windows Server and Linux distributions continue the tradition. The NOS provides directory services (a single logical view of users and resources), authentication, file and print sharing, and management tools for monitoring and diagnosis.\n\nAdministration covers several duties. **User and group management**: create accounts, assign group membership, enforce password policy. **Resource sharing**: export file systems and printers, set permissions at share and file level. **Service management**: run daemons for file, print, web, mail and database services, and ensure each listens on the correct port. **Monitoring and diagnosis**: watch link utilisation, error counters, disk space and service availability. **Backup and recovery**: schedule backups and test restores. **Security**: patch systems, restrict ports, and audit access.\n\nWhy centralise? Without a NOS, each PC holds its own accounts, so a user who changes department needs accounts recreated everywhere, and a leaver may retain access. With a NOS, one account serves all resources, revocation is immediate, and audit logs are in one place. The trade-off is a single point of failure: the directory server must be replicated and backed up.\n\nConcrete example: a Nigerian state government network connects ministries. A NOS directory holds one account per civil servant; permissions are set by ministry group, so a transfer is a group change, not a rebuild. File servers export departmental shares, print daemons queue jobs, and monitoring alerts the administrator when a ministry's link saturates. When an officer leaves, disabling one account removes access everywhere the same day.",
+   "workedExample": "A 200-user organisation with five departments runs standalone PCs, each with local accounts. A staff member transfers from Finance to Works. Analyse the administrative problem and the NOS remedy.\n\nStep 1: Current state. Each PC holds its own accounts, so the transfer requires creating a Works account on Works machines and removing the Finance account from Finance machines — slow and error-prone.\nStep 2: Risk. If the old account is missed on one machine, the officer retains access to Finance files after transfer, an audit failure.\nStep 3: NOS remedy. Create one directory account; place it in the Works group and remove it from the Finance group. Permissions are attached to groups, so access changes everywhere at once.\nStep 4: Add resilience. Replicate the directory server and back it up, since centralisation creates a single point of failure.\nAnswer: centralised identity and group-based permissions make the transfer one change instead of many, and revocation is immediate.",
+   "keyTerms": [
+    {
+     "term": "Network operating system",
+     "definition": "An OS providing centralised management of users, resources and services across a network."
+    },
+    {
+     "term": "Directory service",
+     "definition": "A centralised store of users, groups and resources used to authenticate and authorise access."
+    },
+    {
+     "term": "Group-based permission",
+     "definition": "Assigning access rights to a group so that membership changes alter access everywhere at once."
+    },
+    {
+     "term": "Audit log",
+     "definition": "A record of access and administrative events used to detect and investigate misuse."
+    }
+   ]
   },
   {
-   "title": "Network Security and Distributed System Administration",
-   "notes": "Once systems are networked, the OS must protect data in transit and control access to shared resources. **Confidentiality**, **integrity** and **availability** (the CIA triad) frame security goals.\n\nCore mechanisms:\n- **Authentication** verifies identity (passwords, tokens, certificates); **authorisation** decides what an authenticated principal may do, often via **access control lists (ACLs)** or role-based access control.\n- **Encryption** protects data; **symmetric** ciphers such as AES use one shared key, **asymmetric** ciphers such as RSA use public/private key pairs, and **TLS** combines them to secure web traffic.\n- **Firewalls** filter traffic by rules; **intrusion detection systems** watch for suspicious patterns.\n\nIn distributed administration, **remote access** protocols (SSH, remote desktop) must be secured, and **logging and auditing** support incident investigation. **Backups** and **disaster recovery** protect availability. Common threats include malware, phishing, denial-of-service attacks and misconfiguration.\n\nExample: a Nigerian fintech runs its servers behind a firewall, requires SSH key-based login rather than passwords, encrypts customer traffic with TLS, and keeps off-site backups so a ransomware attack cannot halt operations."
+   "title": "Virtualisation, Mainframes and Platform Choice",
+   "explanation": "**Virtualisation** lets one physical machine host several isolated virtual machines, each running its own OS. IBM's CP-67 for the S/360-67 began a whole line of IBM operating systems focused on virtual machines, and Burroughs' MCP was the first commercial implementation of virtual memory — both ancestors of today's hypervisors. Virtualisation improves utilisation, isolates workloads, and supports legacy software alongside modern systems.\n\n**Mainframes** remain relevant. IBM's current mainframe operating systems are distant descendants of OS/360, and applications written for OS/360 can still run on modern machines — an extraordinary record of compatibility. OS/360 also established resource accounting: the OS tracks program and data space in main memory, file space in secondary storage, and file locking during update, reclaiming all of it when a process terminates. Mainframes excel at high-volume transaction processing with strong reliability, which is why banking and government systems still use them.\n\n**Platform choice** is a management decision as much as a technical one. Almost all businesses used IBM mainframes in the 1960s and 1970s and shied away from personal computers until IBM released the PC in 1981. Executives chose the safe route and bought IBM — \"No one ever got fired for buying IBM.\" Companies then bought IBM-compatible PCs running DOS, created by Microsoft; when Microsoft released Windows as the next iteration of DOS, companies again took the safe route. As networked PCs replaced the mainframe as the primary way of computing, Microsoft developed business-level server products so it could offer a complete business solution with administration and security for networks.\n\nConcrete example: a Nigerian bank runs core banking on a mainframe-class system while branches use Windows PCs and Linux servers. Virtualisation on the servers isolates test from production, and the compatibility tradition means decades-old transaction formats still settle correctly.",
+   "workedExample": "An organisation must run a 20-year-old transaction program that only works on an old OS, alongside new analytics software. Recommend an approach and justify it.\n\nStep 1: Identify the conflict. The legacy program needs an old OS environment; analytics needs a current OS with modern libraries.\nStep 2: Recall precedent. CP-67 established virtual machines as a way to run multiple OS environments on one machine; OS/360 established that the OS accounts for and reclaims each process's resources.\nStep 3: Design. Install a hypervisor on a modern server; run the legacy OS and program in one virtual machine, analytics in another; allocate memory and storage per machine.\nStep 4: Justify. Isolation prevents the legacy program's crashes from affecting analytics; utilisation improves because both share one physical server; the legacy program keeps its required environment unchanged.\nAnswer: virtualise both workloads on one host, with per-machine resource allocation and backups.",
+   "keyTerms": [
+    {
+     "term": "Virtual machine",
+     "definition": "A software-created computer running its own guest OS, isolated from other virtual machines on the same host."
+    },
+    {
+     "term": "Hypervisor",
+     "definition": "Software that creates and runs virtual machines and allocates physical resources among them."
+    },
+    {
+     "term": "Mainframe",
+     "definition": "A large, highly reliable computer used for high-volume transaction processing; modern IBM mainframe OSs descend from OS/360."
+    },
+    {
+     "term": "Resource accounting",
+     "definition": "The OS practice of tracking memory, file space and locks per process and reclaiming them on termination."
+    },
+    {
+     "term": "Compatibility",
+     "definition": "The ability of a newer system to run applications written for an older one, as modern IBM mainframes run OS/360 applications."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which OS structure places only minimal services in the kernel and runs most services as user processes?",
+   "q": "Which of the following is NOT one of the essential functions of an operating system?",
    "options": [
-    "Microkernel",
-    "Virtual machine",
-    "Monolithic kernel",
-    "Layered design"
+    "Providing the user-interface components",
+    "Compiling source code into machine instructions",
+    "Managing the hardware resources of the computer",
+    "Providing a platform for software developers to write applications"
+   ],
+   "answer": 1,
+   "why": "Compilation is the job of a compiler, which is application software; the OS provides the platform on which the compiler runs."
+  },
+  {
+   "q": "OS/360 is significant in OS history because it introduced which concept?",
+   "options": [
+    "The first graphical user interface on a personal computer",
+    "The first commercial implementation of virtual memory",
+    "The first operating system written in a high-level language",
+    "A single OS spanning an entire product line, with tracking of all system resources used"
+   ],
+   "answer": 3,
+   "why": "OS/360 spanned a product line and tracked memory, file space and file locks, reclaiming them when a process ended. The other achievements belong to the Macintosh, MCP and MCP respectively."
+  },
+  {
+   "q": "In client/server networking, what is a port?",
+   "options": [
+    "A numbered access point beyond the server's network address, usually tied to at most one running program",
+    "A protocol used exclusively by IBM mainframes",
+    "A physical socket on the network card where cables are inserted",
+    "A user account that grants access to shared files"
    ],
    "answer": 0,
-   "why": "A microkernel keeps only essential functions in privileged mode and runs other services in user space, trading some performance for robustness."
+   "why": "Services are provided through numbered access points beyond the server address, each usually handled by one running program."
   },
   {
-   "q": "A process that is waiting for disk I/O to complete is in which state?",
+   "q": "A daemon is best described as:",
    "options": [
-    "Running",
-    "Waiting",
-    "Terminated",
-    "Ready"
+    "A type of firewall that blocks unauthorised ports",
+    "A protocol for sharing sound hardware over a network",
+    "A hardware device that monitors network traffic",
+    "A user program that handles requests to a port and accesses hardware through the OS kernel"
+   ],
+   "answer": 3,
+   "why": "The daemon is a user program serving requests on a port; it reaches hardware by passing requests to the kernel."
+  },
+  {
+   "q": "Which statement about network operating systems is correct?",
+   "options": [
+    "They provide sophisticated management tools for large networks, as Novell and Unix do",
+    "They replace the need for any communications software on client machines",
+    "They eliminate the need for user authentication",
+    "They are only needed for peer-to-peer workgroups of a few PCs"
+   ],
+   "answer": 0,
+   "why": "NOSs such as Novell and Unix supply sophisticated management tools for large networks; basic facilities suffice for small workgroups."
+  },
+  {
+   "q": "What does communications software in an operating system do?",
+   "options": [
+    "Recognises other machines on the network, controls access to local files, manages traffic and exchanges data with remote devices",
+    "Only sends email on behalf of the user",
+    "Replaces the need for any network protocols",
+    "Manages only the local printer queue"
+   ],
+   "answer": 0,
+   "why": "Communications software detects other machines, grants or restricts access to local files, monitors lines and diagnoses problems, and exchanges data remotely."
+  },
+  {
+   "q": "Why did Microsoft come to dominate business personal-computer operating systems?",
+   "options": [
+    "It was the only vendor supporting networking protocols",
+    "Businesses had bought IBM PCs running DOS, created by Microsoft, and continued with Windows as the safe choice",
+    "It invented the first graphical user interface",
+    "Its systems were the first to implement virtual memory"
    ],
    "answer": 1,
-   "why": "A process blocked on an I/O operation is in the waiting (blocked) state until the event completes and it becomes ready again."
+   "why": "Companies bought IBM and IBM-compatible PCs running DOS, made by Microsoft, and took the safe route again when Windows followed."
   },
   {
-   "q": "Which CPU scheduling algorithm gives each process a fixed time quantum in rotation?",
+   "q": "A server's web service on port 80 responds, but its database service on another port does not. What is the most reasonable first conclusion?",
    "options": [
-    "Shortest Job First",
-    "Round Robin",
-    "First-Come-First-Served",
-    "Priority scheduling"
+    "General connectivity is working, so the fault lies with the database service, its port rule, or its permissions",
+    "The client's operating system does not support networking",
+    "The web daemon has crashed",
+    "The server is completely unreachable from the network"
    ],
-   "answer": 1,
-   "why": "Round Robin allocates a fixed time quantum to each ready process in turn, which improves response time for interactive workloads."
-  },
-  {
-   "q": "What is the purpose of a Translation Lookaside Buffer (TLB)?",
-   "options": [
-    "To schedule processes on the CPU",
-    "To map IP addresses to MAC addresses",
-    "To store recently used page-table entries and speed address translation",
-    "To hold the contents of recently written files"
-   ],
-   "answer": 2,
-   "why": "The TLB is a small cache of page-table entries that avoids a full page-table lookup on every memory reference."
-  },
-  {
-   "q": "Which file allocation method uses an index block pointing to data blocks, allowing efficient direct access?",
-   "options": [
-    "Linked allocation",
-    "Indexed allocation",
-    "Bitmap allocation",
-    "Contiguous allocation"
-   ],
-   "answer": 1,
-   "why": "Indexed allocation stores pointers to data blocks in an index block, so any block can be reached directly without following a chain."
-  },
-  {
-   "q": "Which protocol provides reliable, ordered, connection-oriented delivery with flow and congestion control?",
-   "options": [
-    "IP",
-    "UDP",
-    "TCP",
-    "ARP"
-   ],
-   "answer": 2,
-   "why": "TCP establishes a connection and uses acknowledgements, sequencing and congestion control to deliver data reliably and in order."
+   "answer": 0,
+   "why": "A response on one port proves reachability; the failure is specific to the other service, its port access rule, or authorisation."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between the basic networking facilities of a PC operating system and a network operating system, and give a scenario where the difference matters.",
+   "modelAnswer": "A PC operating system includes basic networking and communications facilities sufficient for small workgroups, letting machines recognise each other and share files and printers. A network operating system such as Novell or Unix adds sophisticated management tools for large networks: centralised accounts, access control, traffic monitoring and fault diagnosis. The difference matters in, for example, a multi-branch bank, where one account must serve all branches, access must be restricted by role, and links must be monitored centrally.",
+   "why": "A marker looks for the basic-versus-sophisticated distinction, named examples of NOSs, and a scenario where scale or central control makes the NOS necessary."
+  },
+  {
+   "q": "Describe how client/server networking uses ports and daemons, and why dissimilar operating systems can still interoperate.",
+   "modelAnswer": "A client program connects over the network to a server that hosts services. Each service is reached through a port, a numbered access point beyond the server's address, usually associated with at most one running program. That program, a daemon, handles requests and accesses local hardware by passing requests to the OS kernel. Dissimilar operating systems interoperate because they support common networking protocols, so Windows, Linux and other systems can share files, printers and services on one network.",
+   "why": "A marker looks for the client/server definition, the port-to-program relationship, the daemon-to-kernel path, and the role of shared protocols in interoperability."
+  },
+  {
+   "q": "Why is centralised identity management both an advantage and a risk in a network operating system?",
+   "modelAnswer": "Centralised identity means one account serves all resources, so permissions can be attached to groups and a transfer or departure is handled by one change, with audit logs in one place. The risk is that the directory server becomes a single point of failure: if it is unavailable, authentication across the network fails. Mitigation is replication and backup of the directory, plus tested recovery procedures.",
+   "why": "A marker looks for both sides — immediate revocation and simpler administration versus single point of failure — and for a concrete mitigation such as replication or backup."
+  }
+ ],
+ "examTips": [
+  "Memorise the three essential OS functions and the OS/360 and MCP firsts precisely; questions often test which system achieved which first, and mixing up virtual memory (MCP) with virtual machines (CP-67) is a common error.",
+  "For scheduling and waiting-time questions, always write the order of execution and each process's waiting time before dividing; most lost marks come from arithmetic slips, not from choosing the wrong policy.",
+  "When asked about networking, separate reachability from authorisation: state whether the host is reachable, then whether the service or port is available, then whether the user is permitted. This structure earns marks even if the diagnosis is incomplete.",
+  "Distinguish PC operating system facilities from network operating system facilities explicitly, naming Novell and Unix, and give a scale-based reason why the NOS is needed.",
+  "For virtualisation or legacy-system questions, justify with isolation, utilisation and compatibility, and mention resource accounting and reclamation on process termination as the OS/360 legacy."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen): 3: System Software",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)/03%3A_System_Software",
+   "kind": "chapter",
+   "by": "LibreTexts",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Information Systems for Business and Beyond (2014): Unit 1: What Is an Information System?",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)/Unit_1%3A_What_Is_an_Information_System",
+   "kind": "chapter",
+   "by": "LibreTexts (Bourgeois)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Computer Applications and Concepts (Lumen) (LibreTexts)",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Computer_Applications/Introduction_to_Computer_Applications_and_Concepts_(Lumen)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Information Systems for Business and Beyond (2014) (LibreTexts (Bourgeois))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
 }

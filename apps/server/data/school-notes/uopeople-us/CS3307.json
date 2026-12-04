@@ -2,99 +2,358 @@
  "code": "CS3307",
  "school": "uopeople-us",
  "title": "Operating Systems 2",
- "summary": "CS3307 extends Operating Systems 1 into distributed and concurrent systems: how machines communicate over networks, run work in parallel, and coordinate shared state safely. It covers remote procedure calls, concurrency control, transactions, shared memory, message passing, naming and security. These ideas matter because modern software rarely runs on one machine, and correctness under concurrency and across networks is where real systems fail.",
- "keyTopics": [
+ "summary": "CS3307 extends Operating Systems 1 into the distributed and concurrent side of OS design: how processes cooperate across networks through shared memory, message passing and remote procedure calls, how concurrency is controlled with transactions and deadlock handling, and how distributed systems handle naming, scale and security. The material matters because modern services — banking apps, mobile money, cloud platforms — are built from many machines that must agree, communicate and stay safe under load.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Computer Networks and Layered Communication",
-   "notes": "A **computer network** connects hosts so they can exchange data. Most networks follow a layered model: the **application layer** (HTTP, DNS), **transport layer** (TCP, UDP), **network layer** (IP addressing and routing), and **link layer** (Ethernet, Wi-Fi). Layering lets each layer use the services of the one below without knowing its internals.\n\n**TCP** provides reliable, ordered byte streams using acknowledgements and retransmission; **UDP** is connectionless and unreliable but has lower overhead, which suits streaming and DNS queries. Each host is identified by an **IP address**, and a **port number** selects a process on that host, so a socket is identified by (IP, port) pairs.\n\n*Example:* A student in Lagos loading a website sends a DNS query (often over UDP) to resolve the domain to an IP address, then opens a TCP connection to port 443 on the server. Packets cross several routers, each forwarding based on the destination IP. If a packet is lost, TCP detects the missing acknowledgement and retransmits, so the browser still receives a complete, ordered response."
+   "title": "Computer Networks and Distributed Systems Foundations",
+   "explanation": "A **computer network** is a set of autonomous computers connected by communication links so that they can exchange data. From the operating system's point of view, the network is just another I/O device managed through a **protocol stack**: the application layer produces messages, the transport layer (TCP or UDP) breaks them into segments and handles reliability, the network layer (IP) routes packets between hosts, and the link and physical layers move bits over a medium. The OS exposes this through **sockets**, an abstraction that looks like a file: a process writes bytes to a socket and the kernel delivers them to a peer process, possibly on another continent.\n\nA **distributed system** is a collection of independent computers that appears to its users as a single coherent system. The OS-level challenges are the ones this course keeps returning to: no shared clock, partial failure (some machines die while others run), latency far higher than local memory access, and the need for naming, security and concurrency control across machine boundaries. **Scale** adds another dimension: algorithms that work for ten processes may collapse for ten thousand, so designers prefer decentralised schemes without a single bottleneck.\n\nA concrete African example: a Nigerian fintech processing transfers across three data centres (Lagos, Johannesburg, London) is a distributed system. When a customer taps \"send\", the request travels over the network to a server, which must coordinate with replicas before confirming. If the Lagos link fails mid-transfer, the system must decide whether the transaction happened — a partial-failure problem that simply does not arise on a single machine.\n\nKey design goals are **transparency** (hiding distribution from users), **openness** (well-defined interfaces), **scalability**, and **fault tolerance**. Every later topic — RPC, transactions, naming, security — is a tool for achieving one of these goals.",
+   "workedExample": "A campus app on a single server handles 200 requests per second. Each request needs 5 ms of CPU. Utilisation is 200 x 0.005 = 1.0, so the server is saturated. The team adds a second server behind a load balancer, splitting traffic evenly. Now each server handles 100 requests per second, using 100 x 0.005 = 0.5, i.e. 50% CPU. But the two servers must now share session state: if a user's first request goes to server A and the second to server B, B must fetch the session from A over the network, adding roughly 1-2 ms of latency per cross-server request. The lesson: distribution buys capacity at the price of coordination, which is exactly why shared memory, message passing and naming services exist.",
+   "keyTerms": [
+    {
+     "term": "Protocol stack",
+     "definition": "The layered set of protocols (application, transport, network, link, physical) that lets two hosts exchange data."
+    },
+    {
+     "term": "Socket",
+     "definition": "An OS abstraction, usually identified by an IP address and port, through which a process sends and receives network data."
+    },
+    {
+     "term": "Distributed system",
+     "definition": "A set of independent computers that appears to users as one coherent system."
+    },
+    {
+     "term": "Partial failure",
+     "definition": "A failure mode of distributed systems in which some components fail while others continue running, so the system must decide what state the whole is in."
+    },
+    {
+     "term": "Scalability",
+     "definition": "The ability of a system to keep working well as load or the number of nodes grows."
+    }
+   ]
   },
   {
-   "title": "Parallel Computing and Concurrency Fundamentals",
-   "notes": "**Parallel computing** executes multiple computations at the same time, typically on multiple cores or machines, to reduce wall-clock time or increase throughput. **Concurrency** is the broader idea that multiple activities are in progress and must be coordinated, even if they interleave on one core.\n\nSpeedup is bounded by **Amdahl's law**: if a fraction p of the work can be parallelised across N processors, speedup is at most 1 / ((1 - p) + p/N). A program with 10 percent serial work cannot exceed about 10x speedup no matter how many cores are added.\n\nConcurrent access to shared data creates **race conditions**, where the result depends on timing. Mutual exclusion is enforced with **locks** or **semaphores**; a **critical section** is code that must run for only one thread at a time. Deadlock occurs when processes wait on each other's held resources in a cycle.\n\n*Example:* A banking backend in Nairobi updating account balances from many threads must lock each account record; without a lock, two simultaneous withdrawals could both read the same balance and overdraw the account."
+   "title": "Concurrency, Deadlock and Transactions",
+   "explanation": "**Concurrency** means multiple activities making progress during overlapping time periods. On one machine they interleave on the CPU; across machines they truly run in parallel. Whenever concurrent processes share resources, two hazards appear: **race conditions** (outcome depends on timing) and **deadlock** (each process waits forever for a resource another holds).\n\nThe classic deadlock example from database products: client A locks table 1 and asks for table 2; client B locks table 2 and asks for table 1. Neither can proceed. Deadlock needs four conditions at once — mutual exclusion, hold-and-wait, no preemption, and circular wait — so breaking any one prevents it. A simple prevention is **all-or-none allocation**: a process must acquire all its locks at once or none. A second example is the text editor and formatter: the editor sends a partial block and waits for output, while the formatter waits for \"enough\" text that will never come. The fix is a forcing message such as **EOF** so the formatter flushes its partial block. This two-party case is a **deadly embrace**.\n\nWhen prevention is impractical, systems use **deadlock detection**: the OS tracks which process holds and requests which resource, builds a **wait-for graph**, and looks for a cycle. On finding one it rolls back and restarts a victim. Detecting deadlock before it happens is generally undecidable, because the halting problem can be rephrased as a deadlock scenario; in restricted settings it is decidable. In distributed systems, deadlock is detected with a **global wait-for graph** assembled from local graphs, or by **edge chasing**, and detectors must cope with **phantom deadlocks** — cycles reported that no longer exist because a process released a resource meanwhile.\n\n**Transactions** package several operations into one atomic unit: either all take effect or none do. They give the ACID properties — atomicity, consistency, isolation, durability — and are the standard answer to concurrency in databases and distributed systems.",
+   "workedExample": "Two bank transfers run concurrently: T1 moves 5,000 naira from account X to Y; T2 moves 3,000 naira from Y to X. X has 20,000 and Y has 10,000. Without isolation, T1 reads X = 20,000, T2 reads Y = 10,000, T1 writes X = 15,000 and Y = 15,000, then T2 writes Y = 7,000 and X = 23,000. Final total is 30,000, which is correct, but Y's intermediate value of 15,000 was overwritten, so a concurrent audit could read a wrong balance. With transactions, the database serialises them: T1 commits first (X = 15,000, Y = 15,000), then T2 (Y = 12,000, X = 18,000). Total stays 30,000 and every intermediate state seen by other transactions is consistent.",
+   "keyTerms": [
+    {
+     "term": "Deadlock",
+     "definition": "A state in which a set of processes each wait for a resource held by another in the set, so none can proceed."
+    },
+    {
+     "term": "Wait-for graph",
+     "definition": "A graph with processes as nodes and an edge from P to Q when P is waiting for a resource Q holds; a cycle means deadlock."
+    },
+    {
+     "term": "Deadly embrace",
+     "definition": "A deadlock involving exactly two processes, each waiting for a resource the other holds."
+    },
+    {
+     "term": "Edge chasing",
+     "definition": "A distributed deadlock-detection technique that forwards probe messages along wait-for edges until a cycle is found."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A group of operations executed as a single atomic unit that either commits entirely or aborts entirely."
+    },
+    {
+     "term": "Phantom deadlock",
+     "definition": "A deadlock reported by a detector that has already been resolved, typically because of message delays in a distributed system."
+    }
+   ]
   },
   {
-   "title": "Remote Procedure Calls, Shared Memory and Message Passing",
-   "notes": "A **remote procedure call (RPC)** lets a program call a procedure on another machine as if it were local. A **stub** on the client marshals arguments into a message, the server stub unmarshals them, invokes the real procedure, and returns the result. RPC hides network details but is not identical to local calls: calls can fail, be duplicated, or arrive out of order, so **at-most-once** or **at-least-once** semantics must be chosen.\n\nProcesses can communicate in two main ways. **Shared memory** gives processes a common region they read and write directly; it is fast but requires explicit synchronisation. **Message passing** sends discrete messages through a channel or queue; it avoids shared state and works naturally across machines, at the cost of copying and latency.\n\n*Example:* A mobile-money service might use RPC for a client app to request a transfer, shared memory between threads inside the transaction server for speed, and message passing to notify a separate fraud-detection service asynchronously."
+   "title": "Remote Procedure Calls and Message Passing",
+   "explanation": "**Message passing** is the primitive on which distributed coordination is built: one process sends a message to another through the kernel, and the kernel routes it. In a **microkernel** such as QNX, message passing is not an add-on but the core mechanism. The QNX microkernel is deliberately tiny and handles only two essential functions: routing all messages among processes, and scheduling, which is invoked whenever a process changes state because of a message or interrupt. The kernel itself is never scheduled; it is entered only through kernel calls. Everything else — file systems, device drivers, network stacks — runs as ordinary cooperating processes of equal rank around the kernel, which is why QNX is efficient, modular and suited to realtime work with priority-driven preemptive scheduling and fast context switching.\n\n**Remote procedure call (RPC)** raises message passing to a familiar abstraction: a client calls a procedure on a remote server as if it were local. The client stub marshals arguments into a message, the transport delivers it, the server stub unmarshals them, invokes the real procedure, and returns results the same way. RPC hides the network but not its consequences: calls can fail after the server executed them, so the client must decide between at-most-once and at-least-once semantics, and **idempotent** operations are far safer to retry.\n\nA Nigerian example: a mobile-money API call `debit(account, amount)` is an RPC. If the network drops after the server debited but before the reply arrives, a naive retry debits twice. The fix is an idempotency key: the server records the key and returns the stored result on a repeat, so retries are safe.\n\nCompare the two: message passing is explicit, asynchronous and flexible; RPC is synchronous-looking and easier to program but hides failure.",
+   "workedExample": "A client calls `transfer(from, to, amount)` by RPC. Step 1: the client stub packs the three arguments into a request message with a unique request ID 4471. Step 2: the message is sent; the server executes the transfer and replies \"OK, ID 4471\". Step 3: the reply is lost in transit. The client times out and retries with the same ID 4471. Step 4: the server sees ID 4471 in its completed-request table and returns the cached \"OK\" without transferring again. Result: the operation is effectively at-most-once despite the retry. Without the ID, the retry would perform a second transfer and the customer would lose the amount twice.",
+   "keyTerms": [
+    {
+     "term": "Message passing",
+     "definition": "Interprocess communication in which a sender explicitly transmits a message that the kernel routes to a receiver."
+    },
+    {
+     "term": "Microkernel",
+     "definition": "An OS kernel kept minimal, providing only essential services such as message routing and scheduling, with other services running as user processes."
+    },
+    {
+     "term": "Remote procedure call",
+     "definition": "A call that lets a program invoke a procedure on another machine as though it were local, using client and server stubs."
+    },
+    {
+     "term": "Marshalling",
+     "definition": "Converting arguments and results into a byte stream for transmission and back again."
+    },
+    {
+     "term": "Idempotent operation",
+     "definition": "An operation that produces the same result whether executed once or repeated, making retries safe."
+    }
+   ]
   },
   {
-   "title": "Transactions and Concurrency Control",
-   "notes": "A **transaction** groups operations so they behave as one atomic unit. The standard properties are **ACID**: Atomicity (all or nothing), Consistency (moves between valid states), Isolation (concurrent transactions do not see each other's partial work), and Durability (committed results survive crashes, usually via a write-ahead log).\n\nConcurrency control enforces isolation. **Two-phase locking** acquires locks before use and releases them only after all are acquired, preventing some anomalies but risking deadlock. **Timestamp ordering** and **optimistic concurrency control** validate at commit instead. Isolation levels trade correctness for speed: read committed permits non-repeatable reads, while serialisable forbids them.\n\n*Example:* Transferring money between two accounts must debit and credit atomically. If the system crashes after the debit but before the credit, the log lets recovery roll back, so no money disappears. Under two-phase locking, a second transfer touching the same accounts waits until the first commits."
+   "title": "Shared Memory and Memory Management",
+   "explanation": "**Shared memory** is the fastest form of interprocess communication: the OS maps the same physical pages into the address spaces of several processes, so a write by one is immediately visible to the others. No copying through the kernel is needed, which is why it beats message passing for large data. The cost is synchronisation: processes must use locks, semaphores or monitors to avoid races, and the OS must define consistency rules for when writes become visible.\n\nUnderneath sits **memory management**. At the base is **physical memory**, the sum of installed RAM modules — two 512 MiB modules give 1 GiB. Above it, **segmented memory** uses the **memory management unit (MMU)** to translate a logical address, given as a segment plus an offset, into a physical address; segmentation let early machines address more than 64 KiB. Most modern systems prefer paging, but the translation idea is the same.\n\nMany languages and some OSes also provide a **heap**, one large pool from which memory is allocated and reused. The heap suffers **fragmentation**: as records of different sizes come and go, small unusable gaps spread through it. **Garbage collection** reclaims and consolidates space. One technique moves an allocated block to a new location; to keep this transparent, the public address is not the allocation address but a reference into a look-up table, so the collector copies the data, updates the table, then frees the old block. Another technique tags each block's start and end and, on release, merges it with free neighbours into one larger contiguous block. Allocation typically scans the free list for an exact-size fit first, then the next largest. Collection may run continuously or at low-use times, but if no idle time appears it slows the machine while it works.\n\nIn distributed settings, **distributed shared memory** extends the illusion across machines, trading the speed of local shared memory for network latency.",
+   "workedExample": "A heap has free blocks of 40 KB, 100 KB and 25 KB. A request for 90 KB arrives. Step 1: scan for an exact fit — none. Step 2: take the smallest block that fits — the 100 KB block. Step 3: allocate 90 KB and leave a 10 KB fragment. Later a 30 KB request arrives: it fits none of 40, 10 or 25, so allocation fails even though 75 KB is free in total. This is external fragmentation. A garbage collector that merges adjacent free blocks, or a compactor that moves live data together, would combine the fragments and let the 30 KB request succeed.",
+   "keyTerms": [
+    {
+     "term": "Shared memory",
+     "definition": "A region of physical memory mapped into multiple processes so they can read and write it directly."
+    },
+    {
+     "term": "MMU",
+     "definition": "The memory management unit, hardware that translates logical addresses into physical addresses."
+    },
+    {
+     "term": "Heap",
+     "definition": "A pool of memory from which blocks are dynamically allocated and reused at run time."
+    },
+    {
+     "term": "Fragmentation",
+     "definition": "The scattering of many small unusable free gaps through memory as blocks of differing sizes are allocated and freed."
+    },
+    {
+     "term": "Garbage collection",
+     "definition": "Automatic reclamation and consolidation of memory no longer in use, often by moving blocks and updating a look-up table."
+    }
+   ]
   },
   {
-   "title": "Naming, Scale and Security in Distributed Systems",
-   "notes": "**Naming** maps human-friendly names to addresses and resources. A **name space** is organised hierarchically, as in DNS, where a resolver walks from root servers down to authoritative servers for a domain. Names must be resolved efficiently and consistently even as hosts move, which is why indirection through directories is common.\n\nAs systems **scale**, centralised components become bottlenecks, so designs partition data, replicate it, and use caching. Replication improves availability but raises consistency questions.\n\n**Security** protects confidentiality, integrity and availability. **Authentication** verifies identity (passwords, tokens, certificates); **authorisation** decides what an identity may do. **Encryption** protects data in transit (TLS) and at rest. Distributed systems must also resist replay attacks and man-in-the-middle interception, which is why TLS authenticates the server with a certificate before any data is sent.\n\n*Example:* A Nigerian bank's app resolves its API hostname via DNS, connects over TLS so credentials are encrypted, and issues short-lived tokens so a stolen token expires quickly. Replicated servers behind a load balancer keep the service available during peak traffic."
+   "title": "Naming and Security in Distributed Systems",
+   "explanation": "**Naming** is how a system maps a human-friendly name to the entity it denotes: a file name to an inode, a hostname to an IP address, a username to a set of permissions. In a distributed system, names must resolve consistently across machines, so systems use **name servers** and directories. Resolution can be **iterative** (the client is told the next server to ask) or **recursive** (the server does the chasing). Names may be **flat** (random identifiers with no structure, needing a lookup table) or **structured** (hierarchical, like a URL, so resolution can be distributed). A key problem is keeping bindings fresh when machines move or fail: caching improves speed but risks stale entries, so entries carry leases or time-to-live values.\n\n**Security** protects the system against unauthorised access and against tampering in transit. The three goals are **confidentiality** (only intended parties read data), **integrity** (data is not altered undetected) and **availability** (the service keeps working). Mechanisms include authentication of principals, encryption, message authentication codes, and access control. In distributed systems, authentication is harder because there is no single trusted machine: protocols such as Kerberos use a trusted third party to issue time-limited tickets.\n\nNaming and security are tightly coupled. A name that can be spoofed defeats authentication: if an attacker can make their server answer to a bank's hostname, encryption alone will not help, because the client will happily encrypt to the wrong party. This is why secure systems bind names to cryptographic identities through certificates signed by a trusted authority.\n\nA practical African example: a university portal that resolves `portal.university.edu.ng` must ensure the name resolves to the genuine server, not an attacker's. Without a signed certificate bound to that name, students entering passwords could be handing them to a phishing host.",
+   "workedExample": "A student types the address of a payment portal. Step 1: the resolver asks the root, which refers it to the .ng servers; the .ng servers refer it to the university's name server; that server returns the portal's IP. Step 2: the client opens a TLS connection and the server presents a certificate naming the portal. Step 3: the client checks the certificate was signed by a trusted authority and that the name matches exactly. Step 4: keys are exchanged and the session is encrypted. If the name resolved to an attacker's IP, the certificate check would fail because the attacker cannot produce a valid certificate for that name — which is why name integrity and authentication must work together.",
+   "keyTerms": [
+    {
+     "term": "Name server",
+     "definition": "A service that maps names to the entities, such as addresses, that they denote."
+    },
+    {
+     "term": "Recursive resolution",
+     "definition": "A resolution mode in which the contacted server performs the remaining lookups itself and returns the final answer."
+    },
+    {
+     "term": "Authentication",
+     "definition": "The process of verifying that a principal is who it claims to be."
+    },
+    {
+     "term": "Confidentiality",
+     "definition": "The security goal that data is readable only by authorised parties."
+    },
+    {
+     "term": "Certificate",
+     "definition": "A signed statement binding a name to a public key, issued by a trusted authority."
+    }
+   ]
+  },
+  {
+   "title": "Parallel Computing and Scale",
+   "explanation": "**Parallel computing** uses multiple processors to solve a problem faster. Two broad forms matter here. **Shared-memory parallelism** runs threads inside one address space on one machine, communicating through shared variables and synchronised with locks; it is simple to program but limited by the number of cores. **Distributed parallelism** runs processes on many machines communicating by message passing; it scales further but pays network latency and partial-failure costs.\n\n**Speedup** measures the benefit: S = T(1) / T(N) for N processors. Speedup is never perfect because of the serial fraction of the work and coordination overhead. **Amdahl's law** captures this: if a fraction f of the work is inherently serial, the maximum speedup is 1 / (f + (1 - f)/N), which tends to 1/f as N grows. So a program that is 10% serial can never exceed tenfold speedup, no matter how many cores are added. **Gustafson's law** offers the optimistic view: with a fixed time budget, larger problems can be solved as machines grow.\n\n**Scale** is the systems side of the same coin. As nodes increase, centralised structures — one lock server, one name server, one coordinator — become bottlenecks and single points of failure. Scalable designs partition data, replicate for read throughput, and use gossip or hierarchical aggregation instead of a global broadcast.\n\nA Nigerian example: a ride-hailing platform matching drivers in Lagos, Abuja and Port Harcourt can partition by city, so each city's matching service runs independently and the system grows by adding partitions rather than enlarging one machine.",
+   "workedExample": "A program spends 20% of its single-core time on work that cannot be parallelised. Amdahl's law gives maximum speedup 1 / (0.2 + 0.8/N). With N = 4: 1 / (0.2 + 0.2) = 2.5. With N = 16: 1 / (0.2 + 0.05) = 4. With N = 1000: 1 / (0.2 + 0.0008) ≈ 4.98. So even with a thousand cores the program runs at best about five times faster. The answer: to gain more, the team must reduce the serial fraction — for instance by parallelising the initial data load — not simply buy more machines.",
+   "keyTerms": [
+    {
+     "term": "Speedup",
+     "definition": "The ratio of execution time on one processor to execution time on N processors."
+    },
+    {
+     "term": "Amdahl's law",
+     "definition": "A formula giving the maximum speedup from parallelism when a fraction of the work is inherently serial."
+    },
+    {
+     "term": "Shared-memory parallelism",
+     "definition": "Parallel execution of threads within one address space, coordinating through shared variables and locks."
+    },
+    {
+     "term": "Partitioning",
+     "definition": "Splitting data or work across nodes so that each handles an independent slice, improving scalability."
+    },
+    {
+     "term": "Bottleneck",
+     "definition": "A component whose limited capacity constrains the performance of the whole system."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A program has 20 percent of its work that cannot be parallelised. According to Amdahl's law, what is the maximum speedup with unlimited processors?",
+   "q": "Which two functions does the QNX microkernel perform?",
    "options": [
-    "4x",
-    "20x",
-    "1.2x",
-    "5x"
-   ],
-   "answer": 3,
-   "why": "With 20 percent serial work, the limit is 1 / 0.2 = 5, regardless of how many processors are added."
-  },
-  {
-   "q": "Which transport protocol provides reliable, ordered delivery by using acknowledgements and retransmission?",
-   "options": [
-    "Ethernet",
-    "IP",
-    "UDP",
-    "TCP"
-   ],
-   "answer": 3,
-   "why": "TCP tracks acknowledgements and retransmits lost segments to deliver an ordered byte stream, while UDP offers no such guarantees."
-  },
-  {
-   "q": "In a remote procedure call, what is the main role of the client stub?",
-   "options": [
-    "It schedules the server's CPU",
-    "It encrypts the entire network link",
-    "It marshals arguments into a message and sends it",
-    "It stores the server's database"
-   ],
-   "answer": 2,
-   "why": "The stub converts arguments into a transmittable message and handles the reply, hiding network details from the caller."
-  },
-  {
-   "q": "Two threads read the same account balance and both write back a new value, producing an incorrect result. What is this failure called?",
-   "options": [
-    "Race condition",
-    "Deadlock",
-    "Paging",
-    "Starvation"
-   ],
-   "answer": 0,
-   "why": "A race condition occurs when the outcome depends on the timing of unsynchronised accesses to shared data."
-  },
-  {
-   "q": "Which ACID property guarantees that a committed transaction's effects survive a system crash?",
-   "options": [
-    "Durability",
-    "Consistency",
-    "Atomicity",
-    "Isolation"
-   ],
-   "answer": 0,
-   "why": "Durability ensures committed changes persist, typically through logging to stable storage before the commit is acknowledged."
-  },
-  {
-   "q": "A service must send notifications to a separate fraud-detection process running on another machine. Which communication approach fits best?",
-   "options": [
-    "Shared memory",
-    "Message passing",
-    "Directly reading the other process's stack",
-    "A single global lock"
+    "Memory paging and garbage collection",
+    "Message passing and scheduling",
+    "Name resolution and authentication",
+    "File system management and device drivers"
    ],
    "answer": 1,
-   "why": "Shared memory and stack access require processes on the same machine; message passing works across machines without shared state."
+   "why": "The microkernel is deliberately minimal and handles only routing of messages among processes and scheduling when process state changes."
+  },
+  {
+   "q": "A deadlock requires several conditions to hold at once. Which set of processes is described by a cycle in the wait-for graph?",
+   "options": [
+    "Processes sharing a read-only file",
+    "Processes that have terminated without releasing resources",
+    "Processes that are all runnable but starved of CPU",
+    "Processes each waiting for a resource held by the next in the cycle"
+   ],
+   "answer": 3,
+   "why": "An edge P to Q means P waits for a resource Q holds; a cycle therefore means each waits on another in the cycle, which is deadlock."
+  },
+  {
+   "q": "A text editor sends a partial block to a formatter and waits for output, while the formatter waits for more text. What is the standard fix?",
+   "options": [
+    "Have the editor send a forcing message such as EOF with its last block",
+    "Increase the formatter's buffer size permanently",
+    "Restart the formatter process periodically",
+    "Give the formatter higher priority than the editor"
+   ],
+   "answer": 0,
+   "why": "A forcing message tells the formatter no more text is coming, so it flushes the partial block and replies instead of waiting."
+  },
+  {
+   "q": "Why is detecting the possibility of deadlock before it occurs generally undecidable?",
+   "options": [
+    "Because the OS cannot record which process holds which resource",
+    "Because resource requests are always random",
+    "Because deadlocks only occur in distributed systems",
+    "Because the halting problem can be rephrased as a deadlock scenario"
+   ],
+   "answer": 3,
+   "why": "The general problem reduces to the halting problem, so no algorithm can decide it for all programs, though restricted settings may be decidable."
+  },
+  {
+   "q": "A client retries an RPC after a timeout, and the server executes the operation a second time. Which property would have prevented the double effect?",
+   "options": [
+    "The operation using a flat name",
+    "The operation using shared memory",
+    "The operation being idempotent",
+    "The operation being scheduled preemptively"
+   ],
+   "answer": 2,
+   "why": "An idempotent operation yields the same result when repeated, so a retry causes no additional effect."
+  },
+  {
+   "q": "Two 512 MiB RAM modules are installed. What is the physical memory available to the OS, and what does the MMU do with a logical address?",
+   "options": [
+    "512 MiB; it stores the address on disk",
+    "1 GiB; it translates segment plus offset into a physical address",
+    "2 GiB; it schedules the address for garbage collection",
+    "1 GiB; it encrypts the address before use"
+   ],
+   "answer": 1,
+   "why": "Physical memory is the sum of module capacities, 1 GiB, and the MMU performs logical-to-physical translation."
+  },
+  {
+   "q": "A heap has free blocks of 40 KB, 100 KB and 25 KB, and a 90 KB request arrives. Which allocation policy and outcome follow the described approach?",
+   "options": [
+    "Merge all blocks first, then allocate 90 KB",
+    "Take the 40 KB block and split it",
+    "Take the 100 KB block, leaving a 10 KB fragment",
+    "Reject the request because no exact fit exists"
+   ],
+   "answer": 2,
+   "why": "The policy scans for an exact fit first, then takes the smallest block that fits, which is the 100 KB block."
+  },
+  {
+   "q": "A program is 20% serial. Using Amdahl's law, what is the maximum speedup with 16 processors?",
+   "options": [
+    "About 16",
+    "About 5",
+    "About 4",
+    "About 2.5"
+   ],
+   "answer": 2,
+   "why": "1 / (0.2 + 0.8/16) = 1 / (0.2 + 0.05) = 4, so the serial fraction caps the gain far below 16."
+  },
+  {
+   "q": "Why must naming and security work together in a distributed system?",
+   "options": [
+    "Because name servers store passwords in plain text",
+    "Because a spoofed name can direct a client to an attacker even if traffic is encrypted",
+    "Because certificates remove the need for authentication",
+    "Because encryption makes names shorter"
+   ],
+   "answer": 1,
+   "why": "If a name resolves to the wrong party, the client may securely encrypt to the attacker, so names must be bound to authenticated identities."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain how a global wait-for graph and edge chasing are used to detect deadlock in a distributed system, and what a phantom deadlock is.",
+   "modelAnswer": "Each node keeps a local wait-for graph of its processes and the resources they hold and request. A detector combines these local graphs into a global wait-for graph and looks for a cycle; alternatively, edge-chasing probes are forwarded along wait-for edges until a probe returns to its origin, proving a cycle. A phantom deadlock is a cycle reported by the detector that has already been resolved, typically because a process released a resource while the detection messages were in transit.",
+   "why": "A marker looks for the two detection methods, the role of cycles as evidence of deadlock, and a correct explanation of phantom deadlocks as stale reports caused by delay."
+  },
+  {
+   "q": "Compare shared memory and message passing as interprocess communication mechanisms, giving one advantage and one drawback of each.",
+   "modelAnswer": "Shared memory maps the same physical pages into several processes, so data is exchanged without kernel copying and is very fast for large volumes, but processes must synchronise with locks and the OS must define visibility rules, so races are easy to introduce. Message passing sends explicit messages routed by the kernel, which works across machine boundaries and avoids shared-state races, but it involves copying and, in distributed cases, network latency and partial-failure handling.",
+   "why": "A marker wants both mechanisms defined, a genuine advantage and drawback for each, and awareness that message passing extends across machines while shared memory is fastest locally."
+  },
+  {
+   "q": "State Amdahl's law and explain why adding processors eventually yields diminishing returns.",
+   "modelAnswer": "Amdahl's law says the maximum speedup with N processors is 1 / (f + (1 - f)/N), where f is the serial fraction of the work. As N grows, the term (1 - f)/N shrinks toward zero, so speedup approaches 1/f. The serial part cannot be parallelised, so it dominates once the parallel part becomes fast, and coordination overheads make real gains even smaller.",
+   "why": "A marker looks for the correct formula, identification of f as the serial fraction, and the limit 1/f as N grows, with a clear statement of why the serial part dominates."
+  }
+ ],
+ "examTips": [
+  "Memorise the four deadlock conditions and be ready to break any one of them in a scenario question; also memorise the difference between prevention, avoidance and detection-and-restart, since questions often ask which is being used.",
+  "For RPC questions, always discuss failure semantics: state whether the operation is at-most-once or at-least-once and why idempotency or request IDs matter, rather than only describing stubs and marshalling.",
+  "When a question involves numbers of processors, write Amdahl's formula explicitly and substitute the values before concluding; state the limit 1/f so the marker sees you understand why speedup saturates.",
+  "Distinguish shared memory from message passing in every comparison answer by naming the trade-off: speed and synchronisation burden versus explicit communication and distribution across machines.",
+  "In naming and security answers, link the two: explain that authentication of names (certificates) is required before encryption is meaningful, as spoofed names defeat confidentiality alone."
+ ],
+ "readings": [
+  {
+   "title": "Operating System Design: Concurrency: Deadlock",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Concurrency/Deadlock",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Operating System Design: Case Studies: QNX",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design/Case_Studies/QNX",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Memory & Storage: Crash Course Computer Science #19",
+   "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "38. OCR GCSE (J277) 1.5 The purpose of operating systems",
+   "url": "https://www.youtube.com/watch?v=tArQQD4SZ7Q",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "Operating Systems: Crash Course Computer Science #18",
+   "url": "https://www.youtube.com/watch?v=26QPDBe-NB8",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "39. OCR GCSE (J277) 1.5 Operating systems 1",
+   "url": "https://www.youtube.com/watch?v=dX9zhaBLJ7w",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "Operating System Functions 1: User Interface",
+   "url": "https://www.youtube.com/watch?v=65szLDXZI28",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Operating System Design (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Operating_System_Design",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

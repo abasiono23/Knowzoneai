@@ -2,99 +2,351 @@
  "code": "MST-026",
  "school": "ignou-in",
  "title": "Introduction to Machine Learning",
- "summary": "This course introduces the core ideas and algorithms of machine learning, covering supervised, unsupervised and reinforcement learning, with a focus on regression, classification and neural network fundamentals. It explains how computers learn from data and past experience to make predictions or decisions, and illustrates these ideas with real-world examples such as Google's search neural network. The course matters because machine learning underpins modern search engines, recommendation systems, medical diagnosis and many other data-driven technologies that statisticians and data scientists must understand.",
- "keyTopics": [
+ "summary": "This course introduces machine learning as the study of algorithms that learn from past data rather than being explicitly programmed, covering the three broad families (supervised, unsupervised and reinforcement learning), the regression and classification algorithms within supervised learning, and the fundamentals of neural networks, illustrated by the Google search example. It matters because these methods now drive spam filtering, medical diagnosis, recommendation systems, credit scoring and search engines, and a statistics student needs both the concepts and the practical judgement to choose and evaluate them.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Supervised Learning Methods",
-   "notes": "**Supervised learning** is a type of machine learning where a model is trained on a **labelled dataset** — that is, input–output pairs. The goal is to learn a mapping from inputs (features) to outputs (labels) so that the model can predict the output for new, unseen inputs. The two main tasks are **regression** (predicting a continuous value) and **classification** (predicting a discrete class).\n\nCommon supervised algorithms include **linear regression**, **logistic regression**, **decision trees**, **k-nearest neighbours** and **support vector machines**. Training involves minimising a **loss function** that measures the difference between predicted and true outputs, often using **gradient descent**.\n\n**Example:** A Nigerian bank could use supervised learning to predict whether a loan applicant will default. Past data on applicants (income, age, loan amount) labelled as 'defaulted' or 'repaid' trains a classifier; the model then flags high-risk new applicants."
+   "title": "What machine learning is and how it is classified",
+   "explanation": "**Machine learning** is the branch of computing and statistics in which a computer is trained on past experience (data) so that it can make decisions or predictions on new cases, instead of being given hand-written rules. The classical definition is that a program learns from experience E with respect to task T and performance measure P if its performance at T, measured by P, improves with E. In practice, learning means fitting a model whose **parameters** are adjusted so that its output matches known answers or reproduces the structure of the data.\n\nThe field is usually divided by the kind of feedback available during training. In **supervised learning** every training example carries the correct answer (a label or a numeric value), and the computer maps inputs to outputs. In **unsupervised learning** the correct answers are unknown and the goal is to discover structure in the data, which is also called **data mining**: the computer looks at data to find trends that assist decision making. In **reinforcement learning** an agent takes actions in an environment and learns from rewards and penalties rather than from labelled examples.\n\nA second, statistical way to cut the same cake is by the type of output. **Regression** predicts a continuous quantity such as rainfall, price or yield. **Classification** predicts a category such as species, spam or not spam, or a credit class. Many algorithms (trees, neural networks, k-nearest neighbours) can do both, differing only in the output layer and the loss function.\n\nA concrete African example: a Lagos microfinance lender wants to decide whether to approve a loan. Supervised classification learns from past loans with known repayment outcomes; unsupervised clustering might first segment applicants into behavioural groups with no outcome labels at all; reinforcement learning would suit an agent that adjusts interest offers over time from the profit it earns.\n\nKey practical ideas that run through the whole course are **training data** versus **test data**, **overfitting** (memorising the training set and failing on new cases), and the **misclassification rate** as a simple performance measure.",
+   "workedExample": "A clinic in Ibadan records 1,000 patients with age, blood pressure and body mass index, and whether each was later diagnosed diabetic (yes/no). A student must say which learning setting applies and how performance would be judged.\n\nStep 1: The output is a category (diabetic or not), so the task is classification, not regression.\nStep 2: Each patient carries the correct answer, so the setting is supervised learning.\nStep 3: Split the records, say 800 for training and 200 held back for testing.\nStep 4: Train the classifier on the 800 and predict the 200, then count errors: if 30 of 200 are wrong, the misclassification rate is 30/200 = 0.15, i.e. 85% accuracy.\n\nAnswer: supervised classification, evaluated by misclassification rate on held-out data.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Learning in which every training example is given with its correct output so the computer maps inputs to outputs."
+    },
+    {
+     "term": "Unsupervised learning",
+     "definition": "Learning in which correct answers are unknown and the aim is to discover structure or trends in the data."
+    },
+    {
+     "term": "Reinforcement learning",
+     "definition": "Learning in which an agent improves by taking actions and receiving rewards or penalties from its environment."
+    },
+    {
+     "term": "Regression",
+     "definition": "Prediction of a continuous numeric output, such as a price or a rainfall amount."
+    },
+    {
+     "term": "Classification",
+     "definition": "Prediction of a categorical output, assigning each case to one of a set of classes."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "Fitting a model so closely to training data that it performs poorly on new, unseen cases."
+    }
+   ]
   },
   {
-   "title": "Unsupervised Learning Methods",
-   "notes": "**Unsupervised learning** works with **unlabelled data** — there are no target outputs. The aim is to discover hidden structure, patterns or groupings in the data. Two major tasks are **clustering** (grouping similar items) and **dimensionality reduction** (compressing many features into fewer informative ones).\n\nKey algorithms include **k-means clustering**, **hierarchical clustering**, **principal component analysis (PCA)** and **association rule mining**. K-means partitions data into k clusters by iteratively assigning points to the nearest centroid and updating centroids. PCA finds new axes (principal components) that capture maximum variance.\n\n**Example:** A telecom company in Kenya might apply clustering to call-record data to segment customers into groups such as heavy data users, voice-only users and low-usage users, enabling targeted marketing without any pre-existing labels."
+   "title": "Supervised learning methods: trees, forests and support vector machines",
+   "explanation": "Supervised methods differ in the shape of the decision boundary they can express. Three families are central.\n\n**Recursive partitioning**, or **decision trees** (classification trees and regression trees), repeatedly splits the objects into two groups so that each step produces a discrimination key that can be drawn and read. With the iris data, a tree finds that all plants with petal length below 2.45 cm are setosa; among the rest, those with petal width below 1.75 cm and petal length above 4.95 cm are versicolor, and all others are virginica. Trees are fitted with functions such as tree() or rpart(), and prediction with type=\"class\" returns the class of each new case. Their great strength is interpretability; their weakness is instability, since a small change in data can change the splits.\n\n**Random Forest** answers that weakness. It is a **bagging ensemble** method: it uses the **bootstrap** (repeated random resampling with replacement) to grow many trees, hence a forest, and combines their votes. It can report the **importance** of each variable and the **proximities** (classification distances) between training objects, which can themselves feed clustering or a multidimensional scaling plot. A faster implementation is available in the ranger package.\n\n**Support Vector Machines (SVM)** are a kernel technique that calculates the parameters of hyper-planes dividing groups in the multidimensional space of characters. The best separating hyper-plane is the one with the widest margin between classes; kernels let the method handle curved boundaries. In R the e1071 package provides svm() and predict(). A useful visual device is a **prediction grid**: reduce the data to two dimensions with principal component analysis, then let the classifier label every point of an artificial grid and shade the regions, so the decision boundary becomes visible.\n\nGood practice in all of these: split into a training set and an unknown test set, fit on the training part only, predict the test part, and compare predictions with the true labels using a misclassification count.",
+   "workedExample": "Using the iris data, every fifth row is taken as training data and the rest as unknown cases. An SVM is fitted with svm(Species ~ ., data = iris.train) and used to predict the species of the unknown rows. Suppose the unknown set has 120 flowers and 4 are wrongly labelled.\n\nStep 1: Fit the model on training rows only, so the test rows are genuinely unseen.\nStep 2: Predict classes for the 120 unknown rows.\nStep 3: Compare predicted with true species and count mismatches: 4.\nStep 4: Misclassification rate = 4/120 = 0.033, about 3.3% error, or 96.7% correct.\n\nAnswer: the SVM classifies the held-out irises with roughly 3% misclassification, and the same procedure (fit, predict, count errors) is used for trees and forests.",
+   "keyTerms": [
+    {
+     "term": "Decision tree",
+     "definition": "A recursive partitioning model that splits data into two groups at each step to form a readable classification or regression rule."
+    },
+    {
+     "term": "Random Forest",
+     "definition": "A bagging ensemble that grows many decision trees on bootstrap samples and combines their predictions."
+    },
+    {
+     "term": "Bootstrap",
+     "definition": "Repeated random resampling with replacement used to create many training sets from one."
+    },
+    {
+     "term": "Support Vector Machine",
+     "definition": "A kernel method that finds the hyper-plane giving the widest margin of separation between groups."
+    },
+    {
+     "term": "Prediction grid",
+     "definition": "An artificial grid of points labelled by a classifier to display its decision regions."
+    },
+    {
+     "term": "Misclassification rate",
+     "definition": "The proportion of cases whose predicted class differs from the true class."
+    }
+   ]
   },
   {
-   "title": "Reinforcement Learning Basics",
-   "notes": "**Reinforcement learning (RL)** is learning by interacting with an environment to maximise a **reward signal**. An **agent** takes **actions** in a **state**, receives a **reward**, and transitions to a new state. The goal is to learn a **policy** — a mapping from states to actions — that maximises cumulative reward over time.\n\nKey concepts:\n- **Exploration vs exploitation**: trying new actions versus using known good ones.\n- **Markov Decision Process (MDP)**: formal framework with states, actions, rewards and transition probabilities.\n- **Q-learning**: learns the value of state–action pairs without a model of the environment.\n\nUnlike supervised learning, RL receives delayed, evaluative feedback rather than correct labels.\n\n**Example:** An RL agent can learn to control traffic lights in Lagos by rewarding reductions in average waiting time; it experiments with different signal timings and gradually learns a policy that minimises congestion."
+   "title": "Regression and classification algorithms in practice",
+   "explanation": "The course outline pairs regression and classification because they share a workflow and differ mainly in output and loss.\n\nIn **regression** the target is numeric and the standard baseline is **linear regression**: y = b0 + b1x1 + ... + bpxp, with coefficients estimated by **least squares**, which minimises the sum of squared errors. The fit is judged by residuals, R-squared and, above all, prediction error on held-out data. **Logistic regression** is the classification cousin: it models the log-odds of class membership as a linear function, log(p/(1-p)) = b0 + b1x1 + ..., and converts the result to a probability, with a cut-off (often 0.5) turning probability into a class. It is the natural benchmark for two-class problems such as loan default or disease presence.\n\nOther classifiers worth knowing: **k-nearest neighbours**, which assigns the majority class among the k closest training points and therefore needs scaling of variables; **linear and quadratic discriminant analysis**, which model class-conditional distributions; and the tree, forest and SVM methods already met. **Naive Bayes** applies Bayes' theorem assuming conditional independence of features, and is popular for text.\n\nWhatever the algorithm, the practical steps are the same:\n\n- Clean and scale the variables; encode categorical variables (for a neural network, as dummy 0/1 columns).\n- Split into training and test sets, or use cross-validation.\n- Fit the model on training data only.\n- Predict the test cases and compute the misclassification rate or the prediction error.\n- Compare competing models on that held-out measure, not on training fit.\n\nA Nigerian example: a telecoms analyst predicts monthly data usage (regression) from call patterns, and separately classifies subscribers as likely to churn or stay (classification). The same split-and-evaluate discipline applies to both.",
+   "workedExample": "A logistic regression for loan default gives, for an applicant, log-odds = -1.2 + 0.9(income shortfall in units) with shortfall = 1.\n\nStep 1: Compute the log-odds: -1.2 + 0.9(1) = -0.3.\nStep 2: Convert to probability: p = 1/(1 + e^0.3). Since e^0.3 is about 1.35, p = 1/2.35 = 0.426.\nStep 3: Apply the 0.5 cut-off: 0.426 < 0.5, so predict \"no default\".\nStep 4: Note the probability is close to the boundary, so the case is uncertain and a larger validation sample should be checked before relying on the rule.\n\nAnswer: predicted probability of default 0.43, classified as no default.",
+   "keyTerms": [
+    {
+     "term": "Least squares",
+     "definition": "Estimation that chooses coefficients minimising the sum of squared differences between observed and predicted values."
+    },
+    {
+     "term": "Logistic regression",
+     "definition": "A classification model that makes the log-odds of class membership a linear function of the predictors."
+    },
+    {
+     "term": "k-nearest neighbours",
+     "definition": "A classifier that assigns the majority class among the k closest training cases."
+    },
+    {
+     "term": "Cross-validation",
+     "definition": "Repeatedly splitting data into training and validation parts to estimate out-of-sample performance."
+    },
+    {
+     "term": "Dummy variable",
+     "definition": "A 0/1 column encoding membership of a category so that categorical variables can enter a numeric model."
+    }
+   ]
   },
   {
-   "title": "Regression and Classification Algorithms",
-   "notes": "**Regression** predicts continuous outputs; **classification** predicts discrete classes. Both are supervised tasks.\n\n**Regression algorithms:**\n- **Linear regression**: fits a straight line y = b0 + b1x by minimising squared error.\n- **Polynomial regression**: fits curves for non-linear relationships.\n- **Regularised regression** (ridge, lasso): adds penalty terms to reduce overfitting.\n\n**Classification algorithms:**\n- **Logistic regression**: models the probability of class membership using the logistic function.\n- **Decision trees**: split data by feature thresholds to maximise purity.\n- **k-Nearest Neighbours (k-NN)**: assigns the majority class of the k closest training points.\n- **Support Vector Machines (SVM)**: find a maximum-margin separating hyperplane.\n\n**Evaluation:** regression uses **mean squared error (MSE)** and **R-squared**; classification uses **accuracy**, **precision**, **recall** and **confusion matrices**.\n\n**Example:** A South African health insurer may use logistic regression to classify claims as fraudulent or genuine, and linear regression to predict claim amounts."
+   "title": "Unsupervised learning methods",
+   "explanation": "In **unsupervised learning** the correct answers are unknown; the computer looks at data to find trends that make or assist decisions, an activity also called **data mining**. There is no label to predict, so success is judged by whether the discovered structure is coherent, stable and useful.\n\n**Clustering** is the core method: it finds patterns in a dataset and groups the data into coherent clusters so that objects within a cluster are more similar to each other than to objects elsewhere. Common algorithms are k-means (partition into k groups, minimising within-cluster squared distances), hierarchical clustering (builds a tree of merges, visualised as a dendrogram) and fuzzy clustering (objects get membership degrees rather than a hard assignment). Because distances drive everything, variables must be scaled first.\n\nApplications named in the field include:\n\n- **Market segmentation**: targeting customers by region, likes and dislikes, and purchase timing, i.e. targeted marketing.\n- **Recommendation systems**: software that suggests items from a consumer's preferences, as Netflix or Hulu do.\n- **Statistical natural language processing**: guessing the next word, auto-completion, suggesting news stories or translating text.\n\nTwo further ideas belong here. **Dimensionality reduction** methods such as principal component analysis compress many variables into a few informative components, and are often used before clustering or to draw a two-dimensional picture of a multidimensional dataset. **Genetic programming** is the idea of using an evolutionary process (selection, variation, retention of good solutions) to improve algorithms.\n\nAn African example: a supermarket chain clusters loyalty-card holders by basket composition and shopping time, then targets each segment with different promotions; no outcome label is needed, only the structure of the purchase data.",
+   "workedExample": "A Nairobi retailer records for each of 6 customers the monthly spend on staples and on fresh produce (in thousands of shillings): A(1,1), B(1,2), C(2,1), D(8,8), E(9,8), F(8,9). Apply k-means with k = 2, starting with centres at A and D.\n\nStep 1: Assign each point to the nearer centre. A, B, C are close to A; D, E, F are close to D.\nStep 2: Recompute centres: cluster 1 mean = ((1+1+2)/3, (1+2+1)/3) = (1.33, 1.33); cluster 2 mean = ((8+9+8)/3, (8+8+9)/3) = (8.33, 8.33).\nStep 3: Reassign; nothing changes, so the algorithm has converged.\n\nAnswer: two clusters, {A, B, C} (small baskets) and {D, E, F} (large baskets), which the retailer can treat as two customer segments.",
+   "keyTerms": [
+    {
+     "term": "Clustering",
+     "definition": "Grouping data so that objects in the same group are more similar than objects in different groups, without using labels."
+    },
+    {
+     "term": "Data mining",
+     "definition": "Discovering structure and trends in data to assist decision making."
+    },
+    {
+     "term": "Market segmentation",
+     "definition": "Dividing customers into groups by region, preferences or purchase behaviour for targeted marketing."
+    },
+    {
+     "term": "Recommendation system",
+     "definition": "Software that suggests items to a consumer from that consumer's preferences."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "A dimensionality reduction method that replaces many correlated variables by a few components."
+    },
+    {
+     "term": "Genetic programming",
+     "definition": "Using an evolutionary process of selection and variation to improve algorithms."
+    }
+   ]
   },
   {
-   "title": "Neural Network Fundamentals and Google Search Example",
-   "notes": "**Artificial neural networks (ANNs)** are computing systems inspired by biological neurons. A basic network has an **input layer**, one or more **hidden layers**, and an **output layer**. Each neuron computes a weighted sum of inputs plus a bias, then applies an **activation function** (e.g., sigmoid, ReLU).\n\nTraining uses **backpropagation**: forward pass computes output, loss is calculated, and gradients are propagated backward to update weights via **gradient descent**. Deep networks with many hidden layers enable **deep learning**.\n\n**Google search** uses neural networks for ranking and understanding queries. A well-known example is **RankBrain**, which uses neural networks to interpret unfamiliar search queries and match them to relevant results, improving search quality beyond keyword matching.\n\n**Example:** When a user in Nigeria types an ambiguous query, Google's neural models map the query into a semantic vector space and retrieve pages whose embeddings are close, even if exact keywords differ."
+   "title": "Reinforcement learning basics",
+   "explanation": "**Reinforcement learning** is the third broad category. There is no dataset of correct answers; instead an **agent** interacts with an **environment**, takes **actions**, and receives a **reward** (or penalty) together with a new **state**. The agent's aim is to choose actions that maximise the total reward over time, so learning happens through trial and error and through the consequences of actions.\n\nThe vocabulary to master:\n\n- **State**: the situation the agent is in.\n- **Action**: a choice available in that state.\n- **Reward**: a numeric signal of how good the last action was.\n- **Policy**: the rule mapping states to actions, which is what is being learned.\n- **Value**: the expected total future reward from a state or state-action pair.\n\nThe central tension is **exploration versus exploitation**: the agent must exploit actions known to give reward while occasionally exploring untried actions that might be better. A standard formal setting is the Markov decision process, and classic solution ideas are learning value functions from experience and updating them after each reward (temporal-difference learning), with Q-learning as the best-known example.\n\nContrast with the other two families: supervised learning is told the right answer for each example; unsupervised learning is told nothing and looks for structure; reinforcement learning is told only a delayed, often sparse, score. This makes it suited to control problems: a robot arm, a game-playing program, or dynamic pricing and inventory decisions where each choice changes the future.\n\nA practical African illustration: a solar mini-grid operator must decide each hour how much energy to store versus sell. Every decision earns revenue now but changes the battery state later; the operator learns a policy from the rewards actually received rather than from a table of correct decisions.",
+   "workedExample": "A delivery rider learns which of two routes to take from a depot. Route A earns 10 naira per trip with certainty. Route B earns 30 naira when traffic is light but 0 when heavy. The rider has tried B twice: once light, once heavy, so its observed average is 15.\n\nStep 1: Exploitation says take B, since 15 > 10.\nStep 2: Exploration says try B again, because two trials are too few to trust the average; the true probability of light traffic might be high.\nStep 3: Suppose B is tried a third time and earns 30. The running average becomes (30+0+30)/3 = 20.\nStep 4: With more evidence the estimate stabilises and the rider can exploit it confidently.\n\nAnswer: the example shows why early rewards must be balanced against the need for more experience, the exploration-exploitation trade-off.",
+   "keyTerms": [
+    {
+     "term": "Agent",
+     "definition": "The learner or decision maker that takes actions in an environment."
+    },
+    {
+     "term": "Reward",
+     "definition": "A numeric signal received after an action indicating how good that action was."
+    },
+    {
+     "term": "Policy",
+     "definition": "The rule that maps states to actions and is what reinforcement learning seeks to improve."
+    },
+    {
+     "term": "Exploration versus exploitation",
+     "definition": "The choice between trying untested actions to gain information and using actions already known to give reward."
+    },
+    {
+     "term": "State",
+     "definition": "The representation of the current situation of the environment as seen by the agent."
+    }
+   ]
+  },
+  {
+   "title": "Neural network fundamentals and the Google search example",
+   "explanation": "A **neural network** is a statistical technique based on features of neural cells, the **neurons**. The building block is a unit that takes several inputs, multiplies each by a **weight**, adds a **bias**, and passes the sum through an **activation function** (such as a sigmoid or a rectified linear unit) to produce an output. Units are arranged in layers: an **input layer**, one or more **hidden layers**, and an **output layer**. A network with several hidden layers is loosely called **deep learning**, a branch of artificial intelligence that aims to create algorithms able to acquire complex patterns.\n\nTraining works in two directions. In the **forward pass** inputs are propagated through the network to produce outputs. A **loss function** measures the gap between outputs and the true targets, and **backpropagation** computes how each weight contributed to the loss, after which **gradient descent** nudges every weight a little in the direction that reduces the loss. Repeating this over many examples is how the network learns.\n\nPractical points from the worked R example with iris data:\n\n- Categorical targets must be converted into **dummy variables** (three 0/1 columns for the three species), because the model needs numeric outputs.\n- All terms must be written explicitly in the formula, and the number of **hidden units** is set by the analyst (hidden = 3 in the example).\n- A random seed is set so results are reproducible.\n- Network outputs are **fuzzy** probabilities, so the class is taken as the largest output (which.max) per row.\n- The fitted network can be plotted to show its weights and structure.\n\nWhy Google search is the flagship example: a search engine must map a typed query to relevant pages, a task with an enormous input space and no simple rule. Learned networks rank and match text at scale, which is why the outline treats the Google search neural network as the motivating case for the whole neural-network half of the course.",
+   "workedExample": "A small network has one input x, one hidden unit with weight w = 2 and bias b = -1 using a rectified linear activation (output = max(0, wx + b)), and an output unit with weight v = 3 on the hidden value. Find the output for x = 2, then for x = 0.2, and comment.\n\nStep 1: Hidden pre-activation for x = 2: 2(2) - 1 = 3; rectified value = 3.\nStep 2: Output = 3 x 3 = 9.\nStep 3: For x = 0.2: 2(0.2) - 1 = -0.6; rectified value = 0.\nStep 4: Output = 3 x 0 = 0.\n\nAnswer: outputs 9 and 0. The second case shows the rectifier switching the unit off for small inputs, the kind of non-linearity that lets networks model curved relationships.",
+   "keyTerms": [
+    {
+     "term": "Neuron",
+     "definition": "A network unit that weights its inputs, adds a bias and applies an activation function to produce an output."
+    },
+    {
+     "term": "Weight",
+     "definition": "A learned multiplier applied to an input or to a connection between units."
+    },
+    {
+     "term": "Activation function",
+     "definition": "A function applied to a unit's weighted sum to give its output, introducing non-linearity."
+    },
+    {
+     "term": "Backpropagation",
+     "definition": "The procedure that propagates output errors backwards to compute how each weight should change."
+    },
+    {
+     "term": "Hidden layer",
+     "definition": "A layer of units between the input and output layers that builds intermediate features."
+    },
+    {
+     "term": "Deep learning",
+     "definition": "Neural network modelling with many layers, aimed at acquiring complex patterns from data."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which of the following best describes supervised learning?",
+   "q": "A bank wants to predict whether each applicant will repay a loan, using records of past applicants whose outcomes are known. Which setting and output type is this?",
    "options": [
-    "Compressing data into fewer dimensions without labels",
-    "Discovering hidden structure in unlabelled data",
-    "Learning from labelled input–output pairs to predict outputs for new inputs",
-    "Learning through trial and error using reward signals"
+    "Unsupervised learning with a categorical output",
+    "Supervised learning with a categorical output",
+    "Unsupervised learning with a continuous output",
+    "Reinforcement learning with a reward signal"
    ],
-   "answer": 2,
-   "why": "Supervised learning uses labelled data to learn a mapping from inputs to outputs, enabling prediction on new data."
+   "answer": 1,
+   "why": "The past outcomes supply the correct answers, so learning is supervised, and repayment versus default is a category, so the task is classification."
   },
   {
-   "q": "K-means clustering is an example of which type of learning?",
+   "q": "In the iris decision tree, plants with petal length below 2.45 cm are classified as setosa. What does this illustrate about recursive partitioning?",
    "options": [
-    "Supervised learning",
+    "It splits objects into groups at each step to form a readable discrimination key",
+    "It requires the correct labels to be unknown during training",
+    "It always uses bootstrap samples to grow many trees",
+    "It reduces dimensionality with principal components before splitting"
+   ],
+   "answer": 0,
+   "why": "A decision tree repeatedly partitions the data into two groups, producing an interpretable set of splitting rules."
+  },
+  {
+   "q": "What is the role of the bootstrap in a Random Forest?",
+   "options": [
+    "It computes the margin of a separating hyper-plane",
+    "It converts categorical variables into dummy columns",
+    "It creates many resampled training sets so that many trees can be grown",
+    "It selects the single best tree and discards the rest"
+   ],
+   "answer": 2,
+   "why": "Bagging methods resample the data with replacement many times, and a tree is grown on each resample before the results are combined."
+  },
+  {
+   "q": "A k-means analysis of supermarket loyalty data produces groups of customers with similar baskets, using no outcome labels. This is an example of:",
+   "options": [
     "Reinforcement learning",
-    "Unsupervised learning",
-    "Semi-supervised learning"
+    "Supervised classification",
+    "Regression",
+    "Unsupervised clustering"
+   ],
+   "answer": 3,
+   "why": "No correct answers are used; the aim is to discover coherent groups in the data, which is clustering within unsupervised learning."
+  },
+  {
+   "q": "In logistic regression, an applicant has log-odds of class 1 equal to -0.3. Using a 0.5 probability cut-off, the predicted class is:",
+   "options": [
+    "Cannot be decided without the sample size",
+    "Class 1, because the log-odds are negative",
+    "Class 1, because the probability exceeds 0.5",
+    "Class 0, because the probability is about 0.43"
+   ],
+   "answer": 3,
+   "why": "The probability is 1/(1 + e^0.3), about 0.43, which falls below the 0.5 threshold, so class 0 is predicted."
+  },
+  {
+   "q": "Which statement best captures the difference between reinforcement learning and supervised learning?",
+   "options": [
+    "Reinforcement learning receives only rewards and states from interaction, not a correct answer for each example",
+    "Reinforcement learning requires no environment",
+    "Supervised learning always predicts continuous values",
+    "Reinforcement learning never uses any data"
+   ],
+   "answer": 0,
+   "why": "The reinforcement agent learns from delayed rewards obtained by acting, whereas supervised learning is given the correct output for each training case."
+  },
+  {
+   "q": "Before fitting a neural network to the iris data, the species variable is converted into three 0/1 columns. Why?",
+   "options": [
+    "To convert the task into unsupervised learning",
+    "To increase the number of hidden units",
+    "To make the network output numeric targets it can fit",
+    "To remove the need for a random seed"
    ],
    "answer": 2,
-   "why": "K-means groups unlabelled data into clusters, which is a core unsupervised learning task."
+   "why": "Networks compute with numbers, so a categorical target must be encoded as dummy indicator columns, one per class."
   },
   {
-   "q": "In reinforcement learning, what does the agent aim to maximise?",
+   "q": "A model scores 99% on its training data but only 62% on held-out data. What is the most likely problem?",
    "options": [
-    "Cumulative reward over time",
-    "The number of states visited",
-    "The size of the action space",
-    "The number of training examples"
+    "The model is overfitted to the training data",
+    "The output should have been continuous",
+    "The misclassification rate was computed wrongly",
+    "The test set is too large"
    ],
    "answer": 0,
-   "why": "The agent learns a policy that maximises the total reward accumulated through interactions with the environment."
+   "why": "A large gap between training and test performance is the classic sign of overfitting, where the model has memorised training noise."
   },
   {
-   "q": "Which algorithm is specifically designed for classification rather than regression?",
+   "q": "Which of these is an application of unsupervised learning named in the field?",
    "options": [
-    "Logistic regression",
-    "Linear regression",
-    "Polynomial regression",
-    "Ridge regression"
+    "Recommending items to a consumer from that consumer's preferences",
+    "Filtering spam from email",
+    "Predicting a numeric rainfall amount from labelled records",
+    "Sorting handwritten zip codes on envelopes"
    ],
    "answer": 0,
-   "why": "Logistic regression models class probabilities and is used for classification, while the others predict continuous values."
-  },
-  {
-   "q": "What is the role of backpropagation in neural network training?",
-   "options": [
-    "To select the activation function",
-    "To initialise the weights randomly",
-    "To add more hidden layers to the network",
-    "To compute gradients and update weights to reduce loss"
-   ],
-   "answer": 3,
-   "why": "Backpropagation propagates the error backward through the network to compute gradients used for weight updates."
-  },
-  {
-   "q": "Google's RankBrain is an example of a neural network used for:",
-   "options": [
-    "Clustering customers into segments",
-    "Detecting fraudulent insurance claims",
-    "Controlling traffic lights in real time",
-    "Interpreting search queries and improving result ranking"
-   ],
-   "answer": 3,
-   "why": "RankBrain uses neural networks to understand search queries and rank results more effectively."
+   "why": "Recommendation systems discover preference structure without labelled correct answers, whereas the other options are supervised tasks."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between supervised and unsupervised learning, giving one example of each from an African context.",
+   "modelAnswer": "Supervised learning uses training examples that each carry the correct answer, and the computer learns a mapping from inputs to outputs; for example, a Ghanaian mobile-money provider trains a classifier on past transactions labelled fraudulent or genuine to flag new suspicious transfers. Unsupervised learning has no correct answers and instead discovers structure in the data, such as clustering market women's purchasing records into segments with similar baskets so that promotions can be targeted. The key distinction is the presence or absence of labels during training.",
+   "why": "A marker looks for a correct definition of both settings, the role of labelled versus unlabelled data, and two genuinely different concrete examples."
+  },
+  {
+   "q": "Describe the steps you would follow to evaluate a classification algorithm fairly, and name the performance measure you would report.",
+   "modelAnswer": "Split the data into a training set and a held-out test set, or use cross-validation. Fit the model on the training data only, then predict the classes of the test cases. Compare predictions with the true labels and count the mismatches, reporting the misclassification rate (the proportion wrong) or equivalently the accuracy. The essential point is that the test cases must not be used in fitting, otherwise the estimate is optimistic.",
+   "why": "A marker looks for the train/test separation, the fit-predict-compare sequence, and correct naming of the misclassification rate or accuracy."
+  },
+  {
+   "q": "What is a neural network, and why are its outputs sometimes described as fuzzy?",
+   "modelAnswer": "A neural network is a statistical model built from units modelled on neurons: each unit weights its inputs, adds a bias and applies an activation function, and units are arranged in input, hidden and output layers trained by backpropagation. Its outputs are usually continuous values such as probabilities or scores rather than hard classes, so a rule such as taking the largest output per row is needed to assign a class. That is why the predictions are called fuzzy.",
+   "why": "A marker looks for the neuron/weight/activation structure, the idea of layers and training, and the reason outputs are continuous scores needing a decision rule."
+  }
+ ],
+ "examTips": [
+  "Learn the three-way classification of machine learning (supervised, unsupervised, reinforcement) with one defining sentence and one application each; examiners often open with this and it anchors later answers.",
+  "For any algorithm question, write the workflow explicitly: prepare and scale data, split into training and test, fit on training only, predict, compute misclassification rate. Marks are usually given for the evaluation discipline, not just the algorithm name.",
+  "Memorise the small numeric facts that make answers concrete: for the iris tree, petal length 2.45 cm separates setosa, and petal width 1.75 cm with petal length 4.95 cm separates versicolor from virginica.",
+  "Distinguish regression from classification by the output type, and be ready to explain logistic regression as a linear model for log-odds that produces a probability, with a stated cut-off.",
+  "When describing neural networks, use the correct vocabulary (weights, bias, activation, hidden layer, forward pass, backpropagation, gradient descent, dummy variables) and explain why categorical targets are encoded as 0/1 columns."
+ ],
+ "readings": [
+  {
+   "title": "Visual Statistics Use R!: 7: Multidimensional Data - Analysis of Structure",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)/07%3A_Multidimensional_Data_-_Analysis_of_Structure",
+   "kind": "chapter",
+   "by": "LibreTexts (Alexey Shipunov)",
+   "licence": "Public domain"
+  },
+  {
+   "title": "Foundations of Computer Science: Artificial Intelligence",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science/Artificial_Intelligence",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Machine Learning Fundamentals: Cross Validation",
+   "url": "https://www.youtube.com/watch?v=fSytzGwwBVw",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Visual Statistics Use R! (LibreTexts (Alexey Shipunov))",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)",
+   "licence": "Public domain"
+  },
+  {
+   "title": "Foundations of Computer Science (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Foundations_of_Computer_Science",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

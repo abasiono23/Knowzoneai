@@ -2,99 +2,214 @@
  "code": "MTH213",
  "school": "noun-ng",
  "title": "Numerical Analysis I",
- "summary": "MTH213 Numerical Analysis I introduces the core numerical techniques used to solve mathematical problems that have no easy closed-form answer: interpolating and approximating functions, integrating numerically, finding roots of equations, and solving eigenvalue and linear systems. The course matters because engineers, scientists, economists and data analysts across Nigeria and Africa routinely rely on these methods, implemented on computers, to turn messy real-world data and equations into usable numbers.",
- "keyTopics": [
+ "summary": "MTH213 introduces the computational techniques required to solve mathematical problems that lack exact analytical solutions, focusing on interpolation, approximation, numerical integration, and the solution of equations and eigenvalue problems. It is essential for IT and Computer Science students because these algorithms form the backbone of simulation software, data analysis tools, and engineering calculations used in industries across Nigeria and Africa.",
+ "generated": "2026-12-04",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Interpolation: Lagrange, Hermite and Divided Differences",
-   "notes": "**Interpolation** means constructing a polynomial that passes exactly through a set of given data points (x0,y0), (x1,y1), ..., (xn,yn).\n\nThe **Lagrange form** writes the interpolating polynomial as a sum of basis polynomials:\nP(x) = sum over i of yi * Li(x), where Li(x) = product over j not equal to i of (x - xj)/(xi - xj).\nEach Li is 1 at its own node and 0 at all others, so the formula automatically fits every point. Its weakness is that adding a new point forces you to recompute everything.\n\n**Divided differences** avoid this. The Newton form is\nP(x) = f[x0] + f[x0,x1](x - x0) + f[x0,x1,x2](x - x0)(x - x1) + ...\nwhere f[x0] = y0 and each higher divided difference is built recursively from two lower ones: f[xi,...,xi+k] = (f[xi+1,...,xi+k] - f[xi,...,xi+k-1])/(xi+k - xi). New points simply extend the table.\n\n**Hermite interpolation** fits both function values and derivatives at the nodes, giving a smoother fit; it is useful when slopes are known, for example in modelling a road's vertical profile where gradients at survey points are recorded.\n\nExample: with points (0,1), (1,2), (2,5), the divided-difference table gives P(x) = 1 + 1*x + 1*x(x-1) = x^2 + 1, which indeed passes through all three points."
-  },
-  {
-   "title": "Least-Squares and Chebyshev Approximation",
-   "notes": "When data are noisy or numerous, forcing a curve through every point is unwise. **Least-squares polynomial approximation** instead chooses the polynomial of a fixed degree m that minimises the sum of squared errors S = sum over i of (yi - P(xi))^2. Setting the partial derivatives of S with respect to each coefficient to zero gives the **normal equations**, a small linear system that is solved for the coefficients. This is the mathematical basis of linear regression, widely used in Nigeria for fitting trends to agricultural yields or rainfall data.\n\n**Chebyshev polynomials** are defined by T0(x) = 1, T1(x) = x and the recurrence Tk+1(x) = 2x*Tk(x) - Tk-1(x). On [-1,1] they oscillate evenly between -1 and 1 and have the **minimax** property: among all monic polynomials of a given degree, the scaled Chebyshev polynomial has the smallest maximum absolute value. This makes them excellent for approximating functions with small, evenly spread error, and their roots are ideal interpolation nodes because they reduce Runge-type oscillation at the ends of an interval.\n\n**Orthogonal polynomials** (Chebyshev, Legendre, and others) satisfy an inner-product condition such as the integral of Pi(x)Pj(x)w(x) over the interval being zero when i is not j. Using them in least-squares fitting makes the normal equations diagonal, so each coefficient can be computed independently.\n\nExample: fitting a straight line y = a + bx to points (1,2), (2,3), (3,5) via the normal equations gives a = 0.333 and b = 1.5, the line of best fit."
+   "title": "Least-Squares and Orthogonal Approximation",
+   "explanation": "When data is noisy or when we want to approximate a function with a simpler one, we use **approximation** rather than interpolation. **Least-Squares Polynomial Approximation** finds the polynomial that minimizes the sum of the squares of the errors between the data points and the polynomial. Unlike interpolation, the curve does not necessarily pass through any data points. This method is standard in regression analysis. However, it is important to note that Ordinary Least Squares (OLS) is highly sensitive to outliers because squaring the errors gives disproportionate weight to large deviations. If the data contains extreme outliers, OLS results can be significantly distorted, leading to misleading conclusions.\n\nTo improve stability and efficiency, we use **Orthogonal Polynomials**. Standard monomials (1, x, x^2...) are not orthogonal, which leads to ill-conditioned systems when solving for coefficients. **Chebyshev Polynomials** are a famous family of orthogonal polynomials defined on the interval [-1, 1]. They have the property of minimizing the maximum error (minimax property), making them ideal for function approximation. When using Chebyshev polynomials, the approximation error is distributed more evenly across the interval, avoiding the large oscillations at the edges known as Runge's phenomenon.\n\n**Orthogonality** means that the integral of the product of two different polynomials from the family over the interval is zero. This property allows us to compute coefficients independently, simplifying the calculation and improving numerical stability. In practical applications, such as signal processing in telecommunications, Chebyshev approximations are used to design filters that approximate ideal frequency responses with minimal ripple.\n\nFor example, a Nigerian telecommunications company analyzing signal strength data might use least-squares fitting to model signal decay over distance. If the data has outliers due to temporary interference, a robust regression method or a Chebyshev approximation might be preferred to avoid skewing the model by the noise.",
+   "keyTerms": [
+    {
+     "term": "Least-Squares Approximation",
+     "definition": "A method that finds the best-fit curve by minimizing the sum of the squared differences between observed and predicted values."
+    },
+    {
+     "term": "Chebyshev Polynomials",
+     "definition": "A sequence of orthogonal polynomials that provide near-minimax approximations, minimizing the maximum error over an interval."
+    },
+    {
+     "term": "Orthogonal Polynomials",
+     "definition": "Polynomials that are orthogonal with respect to a weight function, meaning their inner product (integral of their product) is zero."
+    }
+   ]
   },
   {
    "title": "Numerical Integration: Newton-Cotes and Gaussian Quadrature",
-   "notes": "**Numerical integration (quadrature)** approximates the definite integral of f over [a,b] by a weighted sum of function values: integral of f(x) dx is approximately sum of wi*f(xi).\n\n**Newton-Cotes formulas** use equally spaced nodes. The **trapezoidal rule** uses two nodes and approximates the area by a trapezium: (h/2)(f0 + f1), with h = b - a. **Simpson's 1/3 rule** uses three nodes and fits a parabola: (h/3)(f0 + 4f1 + f2). Composite versions divide [a,b] into many subintervals and add the pieces, greatly improving accuracy. Simpson's rule is exact for polynomials up to degree 3.\n\n**Gaussian quadrature** chooses both the nodes and the weights optimally rather than fixing nodes equally. The n-point Gauss-Legendre rule is exact for polynomials up to degree 2n - 1, so it needs far fewer evaluations than Newton-Cotes for the same accuracy. For n = 2 on [-1,1], the nodes are plus or minus 1/sqrt(3) and both weights are 1.\n\nWhy it matters: integrals of measured data, such as estimating the total volume of water flowing through a channel from spot velocity readings along a cross-section, are computed this way.\n\nExample: integrating f(x) = x^2 from 0 to 2 by Simpson's rule with h = 1 gives (1/3)(0 + 4*1 + 4) = 8/3, the exact answer."
+   "explanation": "**Numerical Integration** is the process of approximating the definite integral of a function when an analytical solution is difficult or impossible to find. The most basic methods are **Newton-Cotes formulas**, which approximate the integrand by a polynomial at equally spaced points. The **Trapezoidal Rule** uses linear polynomials, while **Simpson's Rule** uses quadratic polynomials. These methods are easy to understand and implement but may require many intervals to achieve high accuracy, especially for functions with rapid changes.\n\n**Gaussian Quadrature** is a more advanced method that chooses both the weights and the nodes (evaluation points) to maximize accuracy. Unlike Newton-Cotes, which uses fixed equally spaced points, Gaussian quadrature selects optimal points based on orthogonal polynomials (such as Legendre polynomials). For an n-point Gaussian quadrature rule, the approximation is exact for polynomials of degree up to 2n-1. This makes it significantly more efficient than Newton-Cotes methods for the same number of function evaluations.\n\nThe choice between methods depends on the smoothness of the function and the required precision. Newton-Cotes methods are sufficient for smooth functions where simplicity is preferred. Gaussian quadrature is preferred in scientific computing and engineering simulations where high precision is needed with minimal computational cost. For instance, calculating the total energy consumption of a power plant over a day, where the load curve is complex, Gaussian quadrature can provide accurate results with fewer calculations than the Trapezoidal Rule.\n\nIn practice, adaptive quadrature algorithms are often used, which automatically adjust the step size or number of nodes based on the estimated error. This ensures efficiency and accuracy without requiring the user to manually tune parameters, a common requirement in software libraries used by IT professionals.",
+   "workedExample": "Problem: Approximate the integral of f(x) = x^2 from 0 to 2 using the Trapezoidal Rule with n=2 intervals.\n\nSolution: Step 1: Determine step size h = (2-0)/2 = 1. Step 2: Identify nodes x0=0, x1=1, x2=2. Step 3: Calculate function values f(0)=0, f(1)=1, f(2)=4. Step 4: Apply formula: Integral ≈ h/2 * [f(0) + 2f(1) + f(2)] = 1/2 * [0 + 2(1) + 4] = 1/2 * 6 = 3. The answer is 3.",
+   "keyTerms": [
+    {
+     "term": "Newton-Cotes Formulas",
+     "definition": "Numerical integration methods that use equally spaced points to approximate the integral by fitting polynomials to the function."
+    },
+    {
+     "term": "Gaussian Quadrature",
+     "definition": "A high-precision integration method that selects optimal non-equally spaced nodes and weights to maximize accuracy for polynomial approximations."
+    },
+    {
+     "term": "Trapezoidal Rule",
+     "definition": "A simple Newton-Cotes method that approximates the area under a curve as a series of trapezoids."
+    }
+   ]
   },
   {
-   "title": "Root-Finding: Graeffe, Bernoulli, Newton and Bairstow Methods",
-   "notes": "These methods locate the roots of polynomial equations P(x) = 0, including complex roots.\n\n**Graeffe's method** repeatedly squares the roots by forming a new polynomial whose roots are the squares of the old ones, using the relation between coefficients and power sums. After several squarings the roots separate sharply, and each root can be read off from ratios of successive coefficients. It finds all roots at once but is sensitive to rounding.\n\n**Bernoulli's method** generates the sequence of coefficients of the power-series solution of a linear recurrence linked to the polynomial. The ratio of successive terms converges to the **dominant root** (largest modulus); modified versions extract other roots.\n\n**Newton's method** (Newton-Raphson) iterates x(n+1) = x(n) - f(x(n))/f'(x(n)). It converges quadratically near a simple root but needs a good starting guess and can fail where the derivative is zero. Example: solving x^2 - 2 = 0 from x0 = 1 gives 1.5, then 1.4167, rapidly approaching sqrt(2).\n\n**Bairstow's method** extracts a quadratic factor x^2 + px + q from a polynomial by iterating on p and q using partial derivatives; once a quadratic factor is found, its two roots (real or complex) follow from the quadratic formula, and deflation reduces the polynomial's degree."
+   "title": "Root Finding: Newton, Bairstow, and Graeffe Methods",
+   "explanation": "Solving equations of the form f(x) = 0 is a fundamental task in numerical analysis. **Newton's Method** (or Newton-Raphson) is an iterative technique that uses the tangent line to approximate the root. Starting with an initial guess x0, the next approximation is x1 = x0 - f(x0)/f'(x0). It converges quadratically if the initial guess is close to the root and the derivative is non-zero. However, it can fail if the derivative is zero or if the initial guess is poor, leading to divergence or convergence to the wrong root.\n\nFor polynomial equations, **Bairstow's Method** is used to find quadratic factors of the form x^2 + rx + s. It is particularly useful for finding complex roots of real polynomials. The method uses Newton's method on the coefficients r and s to minimize the remainder when dividing the polynomial by the quadratic factor. Once a quadratic factor is found, its roots can be calculated using the quadratic formula. This method is efficient for finding all roots of a polynomial, including complex conjugate pairs.\n\n**Graeffe's Method** is an older technique that squares the roots of a polynomial repeatedly. By applying the method multiple times, the roots are separated by magnitude, making them easier to estimate. While less commonly used today due to numerical instability and the availability of better algorithms, it provides insight into the distribution of roots. **Bernoulli's Method** is used to find the root of largest magnitude by iterating a linear recurrence relation derived from the polynomial coefficients.\n\nIn engineering contexts, such as designing control systems for Nigerian power grids, finding the roots of characteristic equations is crucial for stability analysis. Newton's method is often used for its speed, while Bairstow's method is preferred for polynomials where complex roots are expected.",
+   "workedExample": "Problem: Use Newton's Method to find the root of f(x) = x^2 - 2, starting with x0 = 1.5.\n\nSolution: Step 1: Calculate f(1.5) = 1.5^2 - 2 = 0.25. Step 2: Calculate f'(x) = 2x, so f'(1.5) = 3. Step 3: Update x1 = 1.5 - 0.25/3 = 1.5 - 0.0833 = 1.4167. The next approximation is 1.4167.",
+   "keyTerms": [
+    {
+     "term": "Newton's Method",
+     "definition": "An iterative root-finding algorithm that uses the function value and its derivative to approximate the root."
+    },
+    {
+     "term": "Bairstow's Method",
+     "definition": "An algorithm for finding quadratic factors of a polynomial, useful for determining complex roots."
+    },
+    {
+     "term": "Graeffe's Method",
+     "definition": "A root-finding technique that separates roots by magnitude through repeated squaring of the polynomial's roots."
+    }
+   ]
   },
   {
-   "title": "Eigenvalues and Linear Systems: Power, Jacobi and Iterative Methods",
-   "notes": "An **eigenvalue** lambda and **eigenvector** v of a square matrix A satisfy A*v = lambda*v; the eigenvector is a direction that A only stretches, not rotates.\n\nThe **power method** finds the dominant eigenvalue: start with a nonzero vector, repeatedly multiply by A and normalise, and the scaling factor converges to the eigenvalue of largest modulus. It is simple and is used, for instance, in ranking and network analysis.\n\nThe **Jacobi method** for symmetric matrices repeatedly applies plane rotations that zero out off-diagonal entries, driving the matrix towards diagonal form; the diagonal entries then are the eigenvalues. It is reliable but slower than the power method when only the dominant eigenvalue is needed.\n\nFor **systems of linear equations** A*x = b, **Gauss elimination** reduces A to upper-triangular form by row operations and then back-substitutes; **Gauss-Jordan** continues to reduced form, giving the solution directly. **Jacobi iteration** and **Gauss-Seidel iteration** solve the system by updating each variable from the others repeatedly. Gauss-Seidel usually converges faster because it uses updated values immediately. Both converge when the matrix is diagonally dominant.\n\nExample: for A = [[4,1],[2,3]], the power method starting from (1,1) converges to eigenvalue 5 with eigenvector proportional to (1,1)."
+   "title": "Systems of Linear Equations: Direct and Iterative Methods",
+   "explanation": "Solving systems of linear equations Ax = b is a core task in numerical analysis. **Direct methods** like **Gaussian Elimination** and **Gauss-Jordan Elimination** transform the system into an upper triangular or diagonal form through row operations. Gaussian Elimination uses forward elimination and back substitution, while Gauss-Jordan continues elimination to reduce the matrix to reduced row echelon form. These methods are exact (up to rounding errors) and efficient for small to medium-sized dense matrices. However, they can be computationally expensive for very large systems.\n\n**Iterative methods** like the **Jacobi Method** and **Gauss-Seidel Method** start with an initial guess and iteratively improve the solution. The Jacobi Method updates all variables simultaneously using values from the previous iteration, while Gauss-Seidel updates variables sequentially, using the most recent values. These methods are preferred for large sparse systems, where storing and manipulating the full matrix is impractical. Convergence is guaranteed if the matrix is diagonally dominant or symmetric positive definite.\n\nIn practical applications, such as simulating traffic flow in Lagos or modeling electrical networks, systems of linear equations arise frequently. For small systems, Gaussian Elimination is straightforward. For large networks, iterative methods are more memory-efficient and faster. Choosing the right method depends on the size, structure, and properties of the matrix.\n\nIt is crucial to check for convergence in iterative methods. If the spectral radius of the iteration matrix is greater than or equal to 1, the method may diverge. Preconditioning techniques can be used to improve convergence rates for difficult systems.",
+   "keyTerms": [
+    {
+     "term": "Gaussian Elimination",
+     "definition": "A direct method for solving linear systems by transforming the matrix into upper triangular form."
+    },
+    {
+     "term": "Jacobi Iterative Method",
+     "definition": "An iterative method for solving linear systems that updates all variables simultaneously using values from the previous iteration."
+    },
+    {
+     "term": "Gauss-Seidel Method",
+     "definition": "An iterative method that updates variables sequentially, using the most recently computed values."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which interpolation method fits both function values and derivative values at the nodes?",
+   "q": "Which interpolation method matches both function values and first derivatives at the given nodes?",
    "options": [
-    "Bernoulli's method",
-    "Lagrange interpolation",
-    "Hermite interpolation",
-    "Newton-Cotes quadrature"
+    "Least-Squares Approximation",
+    "Lagrange Interpolation",
+    "Hermite Interpolation",
+    "Newton's Divided Differences"
    ],
    "answer": 2,
-   "why": "Hermite interpolation matches function values and derivatives, giving a smoother fit than methods that match values only."
+   "why": "Hermite interpolation specifically incorporates derivative information to ensure smoothness, unlike Lagrange which only matches function values."
   },
   {
-   "q": "In the Newton divided-difference form, what does the coefficient f[x0,x1] represent?",
+   "q": "Why is Ordinary Least Squares (OLS) considered sensitive to outliers?",
    "options": [
-    "The second derivative at x0",
-    "The error of the interpolation",
-    "The average of y0 and y1",
-    "The slope of the secant line through the first two data points"
+    "It uses orthogonal polynomials which amplify noise.",
+    "It requires equally spaced data points.",
+    "It minimizes the sum of absolute errors.",
+    "It squares the errors, giving large deviations disproportionate weight."
    ],
    "answer": 3,
-   "why": "The first divided difference equals (y1 - y0)/(x1 - x0), which is the slope of the secant through those two points."
+   "why": "OLS minimizes the sum of squared errors, meaning a large error contributes much more to the total than a small error, making the fit sensitive to outliers."
   },
   {
-   "q": "Simpson's 1/3 rule applied to f(x) = x^2 on [0,2] with h = 1 gives which value?",
+   "q": "What is the primary advantage of Gaussian Quadrature over Newton-Cotes formulas?",
    "options": [
-    "2",
-    "4",
-    "16/3",
-    "8/3"
+    "It uses equally spaced points.",
+    "It achieves higher accuracy for the same number of function evaluations.",
+    "It only works for linear functions.",
+    "It is simpler to implement."
+   ],
+   "answer": 1,
+   "why": "Gaussian Quadrature optimizes both nodes and weights, allowing it to integrate polynomials of higher degree exactly with fewer points than Newton-Cotes."
+  },
+  {
+   "q": "Which method is best suited for finding the dominant eigenvalue of a large sparse matrix?",
+   "options": [
+    "Gaussian Elimination",
+    "Power Method",
+    "Jacobi Method",
+    "Bairstow's Method"
+   ],
+   "answer": 1,
+   "why": "The Power Method is efficient for large sparse matrices and specifically targets the eigenvalue with the largest magnitude."
+  },
+  {
+   "q": "In Newton's Method for root finding, what happens if the derivative f'(x) is zero at the current approximation?",
+   "options": [
+    "The method fails or diverges.",
+    "The method converges faster.",
+    "The method finds the complex root.",
+    "The method switches to Bisection."
+   ],
+   "answer": 0,
+   "why": "Newton's Method involves division by the derivative; if the derivative is zero, the calculation is undefined, leading to failure."
+  },
+  {
+   "q": "What is the main drawback of Lagrange Interpolation when adding new data points?",
+   "options": [
+    "It ignores derivative information.",
+    "It is unstable for small datasets.",
+    "It cannot handle complex numbers.",
+    "It requires re-computing the entire polynomial."
    ],
    "answer": 3,
-   "why": "The rule gives (h/3)(f0 + 4f1 + f2) = (1/3)(0 + 4 + 4) = 8/3, which is exact for this quadratic."
+   "why": "Unlike Newton's form, Lagrange interpolation does not allow incremental updates; adding a point requires recalculating all basis polynomials."
   },
   {
-   "q": "Why does an n-point Gauss-Legendre rule need fewer evaluations than a composite Newton-Cotes rule for the same accuracy?",
+   "q": "Which iterative method for linear systems updates variables sequentially using the most recent values?",
    "options": [
-    "It avoids evaluating the function at the endpoints only",
-    "Its nodes and weights are chosen so it is exact for polynomials up to degree 2n - 1",
-    "It uses equally spaced nodes with larger weights",
-    "It always integrates any function exactly"
+    "Jacobi Method",
+    "Gauss-Seidel Method",
+    "Power Method",
+    "Newton-Raphson Method"
    ],
    "answer": 1,
-   "why": "Optimally chosen nodes and weights raise the polynomial exactness to degree 2n - 1, so fewer points achieve a given accuracy."
+   "why": "Gauss-Seidel uses updated values immediately in the same iteration, whereas Jacobi uses values from the previous iteration."
   },
   {
-   "q": "Newton's method for solving f(x) = 0 uses which iteration formula?",
+   "q": "Chebyshev polynomials are preferred for approximation because they:",
    "options": [
-    "x(n+1) = x(n) + f(x(n))*f'(x(n))",
-    "x(n+1) = x(n) - f(x(n))/f'(x(n))",
-    "x(n+1) = x(n) - f'(x(n))/f(x(n))",
-    "x(n+1) = (x(n) + f(x(n)))/2"
+    "Minimize the maximum error over the interval.",
+    "Have integer coefficients.",
+    "Pass through all data points.",
+    "Are always orthogonal to monomials."
    ],
-   "answer": 1,
-   "why": "Newton-Raphson subtracts the function value divided by its derivative, which converges quadratically near a simple root."
+   "answer": 0,
+   "why": "Chebyshev polynomials have the minimax property, distributing error evenly and avoiding large oscillations at the edges."
   },
   {
-   "q": "The power method applied to a matrix converges to which quantity?",
+   "q": "Bairstow's Method is primarily used to find:",
    "options": [
-    "The sum of all eigenvalues",
-    "The eigenvalue of largest modulus",
-    "The determinant of the matrix",
-    "The smallest eigenvalue"
+    "The derivative of a polynomial.",
+    "The largest eigenvalue.",
+    "The integral of a function.",
+    "Quadratic factors of a polynomial."
    ],
-   "answer": 1,
-   "why": "Repeated multiplication and normalisation amplify the component along the dominant eigenvector, so the scaling factor approaches the eigenvalue of largest modulus."
+   "answer": 3,
+   "why": "Bairstow's Method finds quadratic factors (x^2 + rx + s), which allows for the calculation of complex roots of real polynomials."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why Least-Squares approximation is not suitable for datasets with significant outliers.",
+   "modelAnswer": "Least-Squares minimizes the sum of squared errors. Squaring the errors gives large deviations (outliers) disproportionate weight compared to smaller errors. This causes the fitted curve to be pulled towards the outliers, distorting the overall trend and leading to misleading results.",
+   "why": "The marker looks for the explanation of the squaring effect and its consequence on the fit's sensitivity to extreme values."
+  },
+  {
+   "q": "Compare the convergence speed of the Jacobi and Gauss-Seidel iterative methods.",
+   "modelAnswer": "Gauss-Seidel generally converges faster than Jacobi because it uses the most recently updated values for variables in the current iteration. Jacobi uses values from the previous iteration for all variables, which slows down the propagation of information through the system.",
+   "why": "The marker looks for the distinction between using previous iteration values (Jacobi) versus current updated values (Gauss-Seidel) and the resulting speed difference."
+  },
+  {
+   "q": "Why is Gaussian Quadrature more efficient than the Trapezoidal Rule for smooth functions?",
+   "modelAnswer": "Gaussian Quadrature selects optimal non-equally spaced nodes and weights, allowing it to integrate polynomials of degree 2n-1 exactly with n points. The Trapezoidal Rule uses fixed equally spaced points and only integrates linear functions exactly, requiring many more points for the same accuracy.",
+   "why": "The marker looks for the mention of optimal nodes/weights and the higher degree of exactness for Gaussian Quadrature."
+  }
+ ],
+ "examTips": [
+  "Memorize the formula for Newton's Method (x_new = x_old - f/f') and understand the condition for convergence (f' != 0).",
+  "Know the difference between interpolation (passing through points) and approximation (minimizing error), and why OLS is sensitive to outliers.",
+  "For iterative methods like Jacobi and Gauss-Seidel, be able to write the update equations and explain why Gauss-Seidel is usually faster.",
+  "Understand that Gaussian Quadrature uses optimal nodes, not equally spaced ones, which is key to its efficiency.",
+  "Practice calculating divided differences manually, as this is a common exam question for Newton's interpolation form."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

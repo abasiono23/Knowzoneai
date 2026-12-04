@@ -2,99 +2,291 @@
  "code": "MGY-005",
  "school": "ignou-in",
  "title": "Techniques in Remote Sensing and Digital Image Processing",
- "summary": "This course builds on introductory remote sensing to develop practical skills in acquiring, correcting, enhancing, and interpreting remotely sensed imagery, with a strong emphasis on digital image processing workflows. It covers sensor and platform techniques, radiometric and geometric correction, enhancement and classification methods, and advanced approaches such as hyperspectral and radar remote sensing. These skills matter because they underpin mapping, agriculture, forestry, disaster assessment, and environmental monitoring across Africa and beyond.",
- "keyTopics": [
+ "summary": "This course takes you beyond first-semester remote sensing into the practical techniques that turn raw satellite and airborne data into usable geoinformation: sensor and platform choices, radiometric and geometric correction, enhancement, classification, and advanced methods such as hyperspectral and SAR analysis. It matters because African planners, surveyors and environmental scientists increasingly depend on satellite data for land-use mapping, agriculture, flood monitoring and urban growth, and they need to know how images are processed and where errors creep in.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Remote Sensing Platforms, Sensors and Data Acquisition",
-   "notes": "**Remote sensing** is the acquisition of information about the Earth's surface without direct contact, using sensors that record electromagnetic radiation reflected or emitted by targets. The **electromagnetic spectrum** matters because different materials reflect and emit differently across wavelengths, giving each surface a distinctive **spectral signature**.\n\nPlatforms range from satellites (geostationary and polar-orbiting) to aircraft and drones. Sensors are classed as **passive** (relying on sunlight or emitted thermal energy, e.g. optical multispectral sensors) or **active** (supplying their own energy, e.g. radar and lidar). Key sensor characteristics include **spatial resolution** (ground area per pixel), **spectral resolution** (number and width of bands), **radiometric resolution** (bit depth, i.e. number of grey levels) and **temporal resolution** (revisit interval).\n\n- **Multispectral** sensors record a few broad bands; **hyperspectral** sensors record many narrow contiguous bands.\n- **Swath width** and **revisit time** trade off against resolution: finer detail usually means narrower coverage or less frequent observation.\n- **Orbit type** shapes coverage: polar orbits give global, repeatable passes; geostationary orbits give frequent views of one region.\n\nExample: a Nigerian agency mapping flood-prone areas along the Niger River would choose a sensor with frequent revisit and moderate spatial resolution, because timely repeat coverage matters more than fine detail for tracking a moving flood front."
+   "title": "Remote Sensing Techniques: Platforms, Sensors and Resolution",
+   "explanation": "**Remote sensing** is the acquisition of information about the Earth's surface without physical contact, using sensors that record **electromagnetic radiation** reflected or emitted by targets. The course builds on the basics by treating sensor choice as an engineering decision: every mission trades off spatial, spectral, radiometric and temporal resolution, and you must match the sensor to the question being asked.\n\n**Platforms** range from ground-based and drone systems through aircraft to satellites. Satellites are further divided by orbit: **polar-orbiting** (sun-synchronous) platforms such as Landsat and Sentinel-2 give moderate resolution with repeat coverage every few days, while **geostationary** platforms such as Meteosat give frequent, coarse views suited to weather and fire monitoring. **Spatial resolution** is the ground size of one pixel; **spectral resolution** describes how many narrow bands are recorded; **radiometric resolution** is the number of bits used to store brightness; **temporal resolution** is the revisit interval.\n\n**Passive sensors** rely on sunlight (optical multispectral, thermal) and cannot see through cloud, which is a serious constraint in humid West Africa. **Active sensors** such as radar and lidar supply their own energy, so they work at night and through cloud. This is why Sentinel-1 radar is heavily used for flood mapping along the Niger and Benue floodplains, where optical images are often cloudy during the rainy season.\n\nKey steps in planning an acquisition:\n- Define the phenomenon and its minimum mapping unit.\n- Choose the resolution combination that resolves it without wasting storage.\n- Check revisit frequency against how fast the phenomenon changes.\n- Check cloud statistics for the season and consider radar as a fallback.\n\nA common error is assuming that finer spatial resolution is always better; it increases cost and data volume and may reduce the swath width, so fewer scenes cover the study area.",
+   "workedExample": "A flood-monitoring team needs to map inundation across a 100 km by 100 km river basin within two days of peak flow. A Sentinel-2 optical scene has 10 m pixels and a 290 km swath but the forecast is heavy cloud. A Sentinel-1 radar scene has 10 m pixels, a 250 km swath, and sees through cloud. Step 1: the area is 10,000 sq km; both sensors cover it in one or two swaths, so swath is not limiting. Step 2: temporal resolution and cloud penetration decide the choice, since the event lasts days. Step 3: radar is selected for the emergency map, with optical used later for validation in clear patches. Answer: Sentinel-1 radar, because active sensing removes the cloud risk that would make the optical scene unusable.",
+   "keyTerms": [
+    {
+     "term": "Spatial resolution",
+     "definition": "The ground area represented by a single pixel in an image."
+    },
+    {
+     "term": "Temporal resolution",
+     "definition": "The time interval between successive acquisitions of the same area by a sensor."
+    },
+    {
+     "term": "Active sensor",
+     "definition": "A sensor that emits its own energy and measures the returned signal, such as radar or lidar."
+    },
+    {
+     "term": "Sun-synchronous orbit",
+     "definition": "A near-polar orbit in which the satellite crosses each latitude at roughly the same local solar time, giving consistent illumination."
+    },
+    {
+     "term": "Radiometric resolution",
+     "definition": "The number of discrete brightness levels, usually expressed in bits, that a sensor can record."
+    }
+   ]
   },
   {
-   "title": "Digital Image Fundamentals and Pre-processing",
-   "notes": "A digital image is a grid of **pixels**, each holding a **digital number (DN)** that represents radiance in one or more bands. Image **pre-processing** prepares raw data for analysis by removing sensor and atmospheric effects.\n\n**Radiometric correction** converts DNs to physically meaningful values and removes sensor artefacts such as striping and detector noise. **Atmospheric correction** removes scattering and absorption effects; simple methods use **dark object subtraction**, while physically based models use radiative transfer. **Geometric correction** removes distortions from Earth rotation, terrain, and sensor geometry, using **ground control points (GCPs)** and a transformation model, followed by **resampling** (nearest neighbour, bilinear, or cubic convolution).\n\n- **Nearest neighbour** preserves original DN values but gives blocky output; **bilinear** and **cubic** give smoother images but alter values.\n- **Image registration** aligns two or more images to a common coordinate system.\n- **Layer stacking** combines bands into a multiband file; **subsetting** extracts an area of interest.\n\nExample: before classifying land cover around Lake Chad, an analyst geometrically corrects the scene to a map projection and applies atmospheric correction so that dark water and bright sand are not misread because of haze."
+   "title": "Digital Image Fundamentals and Radiometric Processing",
+   "explanation": "A digital image is a grid of **pixels**, each holding a digital number (DN) that records brightness in one or more bands. Understanding the **histogram** — the frequency distribution of DNs — is the foundation of most processing, because it reveals whether an image is dark, washed out or bimodal.\n\nRaw DNs are not physical quantities. **Radiometric correction** converts them towards surface reflectance or radiance by removing sensor gain and offset, **atmospheric effects** (scattering and absorption), and illumination differences caused by sun angle and topography. Without this step, the same vegetation type in two dates or two scenes will show different values, and change detection becomes meaningless.\n\n**Radiometric enhancement** improves interpretability without changing geometry. **Contrast stretching** maps the input range onto the full display range: linear stretch, percentage clip and **histogram equalisation**, which redistributes values to use all levels evenly. **Band combinations** assign three bands to red, green and blue; a standard false-colour composite of near-infrared, red and green makes vegetation appear red because healthy leaves reflect strongly in the near infrared.\n\n**Image arithmetic** produces indices. The **NDVI** is (NIR - Red) / (NIR + Red), ranging from about -1 to +1, with dense vegetation near +0.7 and bare soil or water near zero or negative. Similar normalised differences exist for water (NDWI) and built-up areas (NDBI).\n\nPractical sequence:\n- Inspect the histogram and identify saturation or no-data values.\n- Apply radiometric calibration and, where needed, atmospheric correction.\n- Stretch contrast for visual interpretation.\n- Compute indices and mask clouds and shadows before analysis.\n\nIn the Sahel, NDVI time series from coarse sensors are used to track the greening that follows the rains, and the same index computed on uncorrected DNs would confuse seasonal change with sensor drift.",
+   "workedExample": "Two pixels are sampled from a Sentinel-2 image. Pixel A: red = 0.10, NIR = 0.50. Pixel B: red = 0.25, NIR = 0.30. Compute NDVI for each and interpret. Step 1: NDVI A = (0.50 - 0.10) / (0.50 + 0.10) = 0.40 / 0.60 = 0.67. Step 2: NDVI B = (0.30 - 0.25) / (0.30 + 0.25) = 0.05 / 0.55 = 0.09. Step 3: values near 0.7 indicate dense, healthy vegetation, while values near 0.1 indicate sparse cover, bare soil or a stressed surface. Answer: pixel A is well vegetated and pixel B is largely non-vegetated; the index compresses the two-band information into one interpretable number.",
+   "keyTerms": [
+    {
+     "term": "Digital number",
+     "definition": "The integer value stored for a pixel, representing measured brightness before calibration."
+    },
+    {
+     "term": "Histogram",
+     "definition": "A graph of the frequency of each pixel value in an image or band."
+    },
+    {
+     "term": "Radiometric correction",
+     "definition": "Processing that removes sensor, atmospheric and illumination effects so pixel values represent the target more faithfully."
+    },
+    {
+     "term": "NDVI",
+     "definition": "Normalised Difference Vegetation Index, (NIR - Red)/(NIR + Red), a measure of vegetation vigour."
+    },
+    {
+     "term": "Histogram equalisation",
+     "definition": "A contrast enhancement that redistributes pixel values so the histogram is spread more evenly."
+    }
+   ]
   },
   {
-   "title": "Image Enhancement, Transformation and Visual Interpretation",
-   "notes": "**Image enhancement** improves the visual interpretability of imagery without changing the underlying information content. **Contrast stretching** maps input DNs to a wider output range: **linear stretch**, **histogram equalisation** (which spreads frequently used values), and **piecewise** or **Gaussian** stretches. **Histogram matching** forces one image's distribution to resemble another's.\n\n**Spatial filtering** works on neighbourhoods of pixels. **Low-pass filters** smooth and reduce noise; **high-pass filters** sharpen edges. **Band algebra** combines bands: **ratios** reduce illumination differences, and the **Normalised Difference Vegetation Index (NDVI)** is computed as NDVI = (NIR - Red) / (NIR + Red), giving high values for vigorous vegetation.\n\n**Principal component analysis (PCA)** transforms correlated bands into uncorrelated components, concentrating variance in the first components and often separating noise into later ones. **Image fusion (pan-sharpening)** combines high-resolution panchromatic data with coarser multispectral bands.\n\n- **False-colour composites** assign bands to red, green and blue to highlight features such as vegetation or water.\n- **Visual interpretation** uses tone, texture, pattern, shape, size and association to identify features.\n\nExample: an analyst monitoring vegetation recovery after bush burning in northern Ghana computes NDVI and applies a contrast stretch, making greening patterns visible that are hard to see in raw bands."
+   "title": "Geometric Correction and Image Registration",
+   "explanation": "Raw satellite images are distorted because the platform moves, the Earth curves and rotates, the sensor has a viewing geometry, and the terrain is not flat. **Geometric correction** transforms image coordinates into a map coordinate system so that pixels line up with the ground and with other layers.\n\n**Systematic distortions** are predictable from orbit and sensor parameters and are removed by model-based correction using ephemeris data. **Non-systematic distortions** depend on terrain and require **ground control points (GCPs)** — identifiable features such as road junctions or bridge ends whose coordinates are known from a GPS survey or a reference map. A transformation (affine, polynomial or rational polynomial) is fitted to the GCPs, and the image is resampled.\n\n**Resampling** methods differ in how they assign values to the new grid. **Nearest neighbour** copies the closest original pixel, preserving original values and suiting classification; **bilinear interpolation** averages four neighbours and gives smoother images; **cubic convolution** uses sixteen neighbours for the smoothest result but alters radiometry. The choice matters: resampling before classification with bilinear interpolation creates mixed pixel values that were never measured.\n\n**Registration** aligns two or more images of the same area, for example a 2015 and a 2023 scene, so they can be compared pixel by pixel. **Orthorectification** additionally removes terrain displacement using a digital elevation model, producing an **orthoimage** with map accuracy.\n\nQuality is judged by the **root mean square error (RMSE)** of the GCP residuals. A common rule is to keep RMSE below half a pixel for good registration.\n\nIn Nigeria, registering Landsat scenes of the Lagos coastline requires GCPs on stable features such as major road intersections, because the shoreline itself moves and would bias the fit.",
+   "workedExample": "Six GCPs give residuals (in pixels) of 0.4, 0.6, 0.5, 0.3, 0.7 and 0.5. Compute the RMSE and judge whether the registration is acceptable for a 30 m image. Step 1: square each residual: 0.16, 0.36, 0.25, 0.09, 0.49, 0.25. Step 2: sum them: 1.60. Step 3: divide by the number of points: 1.60 / 6 = 0.267. Step 4: take the square root: about 0.52 pixels. Answer: RMSE is about 0.52 pixels, slightly above the half-pixel guideline, so the registration is borderline and one high-residual point should be checked or replaced before use.",
+   "keyTerms": [
+    {
+     "term": "Ground control point",
+     "definition": "A feature with known ground coordinates used to fit a geometric transformation."
+    },
+    {
+     "term": "Resampling",
+     "definition": "The process of assigning pixel values to a new grid during geometric correction."
+    },
+    {
+     "term": "Orthorectification",
+     "definition": "Geometric correction that removes terrain displacement using a digital elevation model."
+    },
+    {
+     "term": "RMSE",
+     "definition": "Root mean square error, a summary measure of the residuals between fitted and true positions."
+    },
+    {
+     "term": "Image registration",
+     "definition": "Aligning two or more images so corresponding pixels refer to the same ground location."
+    }
+   ]
+  },
+  {
+   "title": "Image Enhancement, Filtering and Transformation",
+   "explanation": "**Image enhancement** makes features more visible without adding information. It is split into **spectral** enhancement (band ratios, indices, principal components) and **spatial** enhancement (filters and edge detection).\n\n**Spatial filtering** moves a small kernel over the image and computes a new value from the neighbourhood. **Low-pass filters** (averaging, median) smooth noise; the median is preferred because it removes salt-and-pepper noise without blurring edges as much. **High-pass filters** sharpen edges and fine detail. **Edge detectors** such as the Sobel operator highlight boundaries, useful for lineaments and roads.\n\n**Principal component analysis (PCA)** is a linear transformation that converts correlated bands into uncorrelated components ordered by variance. The first component carries most brightness information, while later components often isolate subtle features such as geological boundaries or moisture. PCA is a standard tool for compressing many bands before classification.\n\n**Tasselled cap** transformation rotates bands into brightness, greenness and wetness, which are physically interpretable and useful for monitoring vegetation and soil moisture over time.\n\n**Image fusion** (pan-sharpening) combines a high-resolution panchromatic band with lower-resolution multispectral bands to produce a sharp colour image, using methods such as Brovey, intensity-hue-saturation or Gram-Schmidt.\n\nA practical enhancement workflow:\n- Examine the histogram and stretch.\n- Apply a median filter if noise is present.\n- Run PCA or indices to isolate the feature of interest.\n- Fuse with panchromatic data if fine boundaries matter.\n\nIn mapping informal settlements around Accra or Kano, edge enhancement and PCA on high-resolution imagery help separate dense housing from bare ground where simple visual inspection is ambiguous.",
+   "workedExample": "A 3x3 median filter is applied to a neighbourhood with values 10, 12, 11, 90, 13, 12, 11, 10, 12, where 90 is an obvious spike. Step 1: sort the nine values: 10, 10, 11, 11, 12, 12, 12, 13, 90. Step 2: the median is the fifth value: 12. Step 3: replace the centre pixel with 12. Answer: the spike of 90 is removed while the surrounding values, which are all near 11 to 13, are preserved; an averaging filter would instead have produced about 20, still contaminated by the spike.",
+   "keyTerms": [
+    {
+     "term": "Kernel",
+     "definition": "A small matrix of weights applied to a pixel neighbourhood during filtering."
+    },
+    {
+     "term": "Median filter",
+     "definition": "A non-linear smoothing filter that replaces a pixel with the median of its neighbourhood, removing impulse noise."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "A transformation that produces uncorrelated components ordered by the variance they explain."
+    },
+    {
+     "term": "Pan-sharpening",
+     "definition": "Fusion of a high-resolution panchromatic band with multispectral bands to obtain a sharp colour image."
+    },
+    {
+     "term": "Tasselled cap",
+     "definition": "A fixed linear transformation of bands into brightness, greenness and wetness components."
+    }
+   ]
   },
   {
    "title": "Image Classification and Accuracy Assessment",
-   "notes": "**Image classification** assigns pixels or objects to land-cover classes. **Supervised classification** uses training samples of known classes with algorithms such as **maximum likelihood**, **minimum distance**, and **support vector machines**. **Unsupervised classification** groups pixels by spectral similarity using clustering such as **k-means** or **ISODATA**, after which the analyst labels the clusters.\n\n**Object-based image analysis (OBIA)** first segments the image into homogeneous objects using shape, size and spectral criteria, then classifies them; this reduces the salt-and-pepper effect common in pixel-based maps. **Rule-based classification** applies thresholds and logical conditions, for example on NDVI or band ratios.\n\nAccuracy must be assessed with independent **reference data** and a **confusion matrix**, from which **overall accuracy**, **producer's accuracy**, **user's accuracy** and the **kappa coefficient** are derived. Overall accuracy is the proportion of correctly classified samples; kappa corrects for agreement expected by chance.\n\n- Training samples must be representative, numerous, and spatially spread.\n- Class definitions should be mutually exclusive and clearly described.\n- Errors of omission (missed class) and commission (wrongly assigned class) should be reported separately.\n\nExample: a land-cover map of the Lagos periphery might reach high overall accuracy but low user's accuracy for wetlands, warning users that mapped wetlands may include misclassified dark surfaces."
+   "explanation": "**Image classification** assigns each pixel or object to a land-cover class. **Supervised classification** uses training samples of known class to teach a classifier; **unsupervised classification** groups pixels by statistical similarity and the analyst labels the resulting clusters afterwards.\n\nCommon supervised algorithms include **maximum likelihood**, which assumes each class has a Gaussian distribution and assigns the pixel to the most probable class, and **minimum distance**, which uses the nearest class mean. **Machine learning** classifiers such as random forests and support vector machines handle non-Gaussian, multimodal data better and are now standard.\n\n**Object-based image analysis** first segments the image into homogeneous objects using shape and spectral similarity, then classifies objects. It reduces the salt-and-pepper effect that plagues pixel classifiers on high-resolution imagery.\n\nAccuracy must be assessed with an independent sample, not the training data. The **confusion matrix** cross-tabulates mapped classes against reference classes. From it come **overall accuracy**, **producer's accuracy** (errors of omission) and **user's accuracy** (errors of commission), and the **kappa coefficient**, which measures agreement beyond chance. A common minimum for operational maps is 85 percent overall accuracy, though the acceptable figure depends on the application.\n\nWorkflow:\n- Define a clear class scheme.\n- Collect stratified random training and validation samples.\n- Train, classify and clean isolated pixels.\n- Build the confusion matrix and report all accuracy measures.\n\nClassifying irrigated wheat schemes around Kano or the rice paddies of the Niger delta is complicated by mixed pixels at field edges; object-based methods and adequate ground truth reduce this error.",
+   "workedExample": "A confusion matrix for 100 validation pixels gives: class A has 40 correctly classified and 10 mapped as B; class B has 40 correctly classified and 10 mapped as A. Step 1: overall accuracy = (40 + 40) / 100 = 80 percent. Step 2: producer's accuracy for A = 40 / (40 + 10) = 80 percent, since 10 true A pixels were omitted. Step 3: user's accuracy for A = 40 / (40 + 10) = 80 percent, since 10 pixels labelled A were actually B. Answer: overall accuracy is 80 percent, below the usual 85 percent operational threshold, so the map needs better training samples or a different classifier.",
+   "keyTerms": [
+    {
+     "term": "Supervised classification",
+     "definition": "Classification guided by training samples of known class membership."
+    },
+    {
+     "term": "Confusion matrix",
+     "definition": "A table comparing classified labels with reference labels to derive accuracy measures."
+    },
+    {
+     "term": "Kappa coefficient",
+     "definition": "A statistic measuring classification agreement after correcting for chance agreement."
+    },
+    {
+     "term": "Producer's accuracy",
+     "definition": "The proportion of reference pixels of a class that are correctly classified, reflecting errors of omission."
+    },
+    {
+     "term": "Object-based image analysis",
+     "definition": "Classification of image segments or objects rather than individual pixels."
+    }
+   ]
   },
   {
-   "title": "Advanced Methods and Applications of Remote Sensing",
-   "notes": "Advanced methods extend analysis beyond optical multispectral data. **Hyperspectral remote sensing** uses hundreds of narrow bands to identify materials through diagnostic absorption features; **spectral mixture analysis** and **endmembers** address mixed pixels. **Thermal remote sensing** measures emitted energy and supports land surface temperature mapping. **Radar (SAR)** is active microwave sensing: it penetrates cloud and works day or night, and its **backscatter** depends on surface roughness and moisture. **Interferometric SAR (InSAR)** uses phase differences between acquisitions to detect ground movement.\n\n**Lidar** provides accurate elevation and canopy structure. **Change detection** compares multitemporal images using image differencing, band ratios, or post-classification comparison. **Time-series analysis** tracks seasonal vegetation dynamics.\n\nApplications include agriculture (crop area and health), forestry (deforestation monitoring), hydrology (flood mapping), urban growth, and disaster response.\n\n- **Cloud cover** limits optical data, making radar valuable in humid tropical regions.\n- **Digital elevation models** derived from stereo or radar support terrain analysis and orthorectification.\n- **Validation with field data** remains essential for credible products.\n\nExample: in the humid Niger Delta, persistent cloud makes optical monitoring difficult, so radar imagery is used to map flooding and oil-related surface change regardless of weather."
+   "title": "Advanced Methods and Applications of Image Processing",
+   "explanation": "Advanced techniques extend the optical, pixel-based workflow to new data types and problems. **Hyperspectral** sensors record hundreds of narrow contiguous bands, producing a spectral signature for each pixel that allows material identification through **spectral matching** and **mixture modelling**, since many pixels contain several materials. **Spectral unmixing** estimates the fraction of each endmember in a pixel.\n\n**Synthetic aperture radar (SAR)** provides amplitude and phase. **Speckle** is multiplicative noise inherent to coherent imaging and is reduced with filters such as Lee or Frost. **Interferometric SAR (InSAR)** uses phase differences between two acquisitions to measure ground displacement at millimetre to centimetre level, applied to subsidence, landslides and earthquake deformation. **Polarimetry** exploits different transmit-receive polarisations to discriminate surface types.\n\n**Time-series analysis** tracks indices such as NDVI across many dates to detect phenology, drought and land-cover change. **Change detection** methods include image differencing, post-classification comparison and the **Change Vector Analysis** of multi-band differences.\n\nApplications relevant across Africa include crop area and yield estimation, flood extent mapping, desertification monitoring, illegal mining detection, urban growth analysis and forest degradation. Each application dictates the sensor, preprocessing chain and validation design.\n\nA sound advanced workflow:\n- State the application and required accuracy.\n- Select data type (optical, radar, hyperspectral) and preprocessing.\n- Apply the specialised method (unmixing, InSAR, time series).\n- Validate against independent field or higher-resolution data.\n\nFor example, tracking informal urban expansion around Abuja benefits from time-series built-up indices, while detecting artisanal mining scars in Zamfara is better served by high-resolution radar or hyperspectral data because of persistent cloud.",
+   "workedExample": "A hyperspectral pixel has reflectance 0.30 at a band where vegetation reflects 0.50 and soil reflects 0.20. Assuming a linear two-endmember mixture, estimate the vegetation fraction. Step 1: set up the mixture equation: 0.30 = f x 0.50 + (1 - f) x 0.20. Step 2: expand: 0.30 = 0.50f + 0.20 - 0.20f. Step 3: simplify: 0.10 = 0.30f. Step 4: solve: f = 0.33. Answer: about one third of the pixel is vegetation and two thirds is soil, illustrating how unmixing recovers sub-pixel composition that a hard classifier would lose.",
+   "keyTerms": [
+    {
+     "term": "Hyperspectral",
+     "definition": "Imaging with many narrow contiguous spectral bands that capture detailed spectral signatures."
+    },
+    {
+     "term": "Spectral unmixing",
+     "definition": "Estimation of the proportions of pure materials (endmembers) within a mixed pixel."
+    },
+    {
+     "term": "Speckle",
+     "definition": "Multiplicative granular noise in radar images caused by coherent interference."
+    },
+    {
+     "term": "InSAR",
+     "definition": "Interferometric SAR, a technique using phase differences between acquisitions to measure surface displacement."
+    },
+    {
+     "term": "Change detection",
+     "definition": "Identification of differences in land cover or condition between images from different dates."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which pair correctly describes passive and active remote sensing?",
+   "q": "Which combination of resolutions best describes a sensor that records 12 bits per pixel in 13 narrow bands with a 10 m pixel and a 5-day revisit?",
    "options": [
-    "Active sensors record only thermal emission from the surface",
-    "Both passive and active sensors rely only on sunlight",
-    "Passive sensors supply their own energy; active sensors rely on sunlight",
-    "Passive sensors rely on reflected or emitted natural energy; active sensors supply their own energy"
-   ],
-   "answer": 3,
-   "why": "Passive sensors detect natural reflected or emitted radiation, while active sensors such as radar transmit their own energy and measure the return."
-  },
-  {
-   "q": "A satellite sensor with a 10-bit radiometric resolution can record how many discrete grey levels per pixel?",
-   "options": [
-    "4096",
-    "1024",
-    "256",
-    "10"
-   ],
-   "answer": 1,
-   "why": "Radiometric resolution in bits gives 2 raised to the bit depth levels, so 10 bits yields 1024 levels."
-  },
-  {
-   "q": "Why is nearest-neighbour resampling often preferred when classifying imagery?",
-   "options": [
-    "It always increases spatial resolution",
-    "It automatically corrects atmospheric effects",
-    "It preserves the original pixel values without creating new ones",
-    "It smooths the image and removes noise"
+    "Temporal, spatial, radiometric and spectral respectively",
+    "Spatial, temporal, spectral and radiometric respectively",
+    "Radiometric, spectral, spatial and temporal respectively",
+    "Spectral, radiometric, temporal and spatial respectively"
    ],
    "answer": 2,
-   "why": "Nearest neighbour assigns each output pixel an existing input value, so class-related DN values are not altered by interpolation."
+   "why": "Bits describe radiometric resolution, narrow bands describe spectral resolution, pixel size describes spatial resolution and revisit describes temporal resolution."
   },
   {
-   "q": "The NDVI formula uses which bands?",
+   "q": "Why is radar often preferred for flood mapping in the Niger floodplain during the rainy season?",
    "options": [
-    "Microwave and red",
-    "Red and blue",
-    "Thermal infrared and green",
-    "Near-infrared and red"
-   ],
-   "answer": 3,
-   "why": "NDVI contrasts near-infrared reflectance, which vegetation strongly reflects, with red reflectance, which chlorophyll absorbs."
-  },
-  {
-   "q": "In a confusion matrix, user's accuracy for a class measures:",
-   "options": [
-    "The agreement expected by chance alone",
-    "The proportion of reference samples of that class correctly classified",
-    "The overall proportion of all samples correctly classified",
-    "The proportion of pixels mapped as that class that are actually that class"
-   ],
-   "answer": 3,
-   "why": "User's accuracy is computed from the map side of the matrix, indicating how reliable a mapped class is for a map user."
-  },
-  {
-   "q": "Why is radar remote sensing especially useful in the humid tropics such as the Niger Delta?",
-   "options": [
-    "It has finer spectral resolution than hyperspectral sensors",
     "It requires no geometric correction",
-    "It records only visible light, which penetrates clouds",
-    "It works day and night and penetrates cloud cover"
+    "It records more spectral bands than optical sensors",
+    "It supplies its own energy and can image through cloud",
+    "It has finer spatial resolution than all optical sensors"
+   ],
+   "answer": 2,
+   "why": "Active sensors illuminate the scene themselves, so cloud cover does not block acquisition, unlike passive optical sensors."
+  },
+  {
+   "q": "Which resampling method should be avoided immediately before a per-pixel classification?",
+   "options": [
+    "None, since all methods are equivalent",
+    "Nearest neighbour only when using radar",
+    "Bilinear interpolation",
+    "Nearest neighbour"
+   ],
+   "answer": 2,
+   "why": "Bilinear interpolation creates new averaged values that were never measured, distorting the spectral signatures used for classification."
+  },
+  {
+   "q": "A median filter is preferred over an averaging filter for salt-and-pepper noise because it:",
+   "options": [
+    "Removes atmospheric scattering",
+    "Increases the spatial resolution of the image",
+    "Converts the image to principal components",
+    "Preserves edges while removing extreme values"
    ],
    "answer": 3,
-   "why": "Microwave energy used by radar passes through clouds and does not depend on sunlight, so acquisitions are possible in cloudy, humid conditions."
+   "why": "The median is robust to extreme values, so spikes are removed while boundaries between regions are retained."
+  },
+  {
+   "q": "In a confusion matrix, producer's accuracy for a class reflects:",
+   "options": [
+    "Agreement corrected for chance",
+    "Errors of commission for that class",
+    "The overall agreement across all classes",
+    "Errors of omission for that class"
+   ],
+   "answer": 3,
+   "why": "Producer's accuracy divides correctly classified reference pixels by all reference pixels of that class, so it measures omission."
+  },
+  {
+   "q": "Which technique is most appropriate for measuring millimetre-scale ground subsidence over a city?",
+   "options": [
+    "Pan-sharpening",
+    "Histogram equalisation",
+    "NDVI differencing",
+    "InSAR"
+   ],
+   "answer": 3,
+   "why": "InSAR uses phase differences between acquisitions to detect very small surface displacement."
+  },
+  {
+   "q": "Object-based image analysis is especially useful with high-resolution imagery because it:",
+   "options": [
+    "Groups pixels into meaningful objects, reducing salt-and-pepper effects",
+    "Works only on radar data",
+    "Removes the need for radiometric correction",
+    "Eliminates the need for validation samples"
+   ],
+   "answer": 0,
+   "why": "Segmentation into objects lets shape and context inform classification, avoiding isolated misclassified pixels."
+  },
+  {
+   "q": "A hyperspectral pixel has reflectance 0.26 where vegetation reflects 0.50 and soil reflects 0.20. The estimated vegetation fraction under a linear mixture is:",
+   "options": [
+    "0.26",
+    "0.80",
+    "0.50",
+    "0.20"
+   ],
+   "answer": 3,
+   "why": "Solving 0.26 = 0.50f + 0.20(1 - f) gives 0.06 = 0.30f, so f = 0.20."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why radiometric correction is necessary before comparing NDVI values from two different dates.",
+   "modelAnswer": "Raw digital numbers depend on sensor gain, sun angle and atmospheric conditions, all of which differ between acquisitions. Without correction, a change in NDVI could reflect sensor or atmosphere rather than vegetation. Calibration to reflectance and atmospheric correction put both dates on a comparable physical scale so genuine change can be detected.",
+   "why": "The marker looks for the link between uncorrected values and spurious change, plus the purpose of converting to surface reflectance."
+  },
+  {
+   "q": "Describe the steps you would follow to geometrically correct a satellite image using ground control points.",
+   "modelAnswer": "Identify well-defined stable features and record their coordinates from GPS or a reference map. Select a transformation model such as a polynomial, fit it to the GCPs and check the residuals and RMSE. Resample the image to the new grid using an appropriate method such as nearest neighbour for classification, and verify the result against independent features.",
+   "why": "The marker wants GCP selection, transformation fitting, residual checking and a justified resampling choice."
+  },
+  {
+   "q": "Why is an independent validation sample essential when reporting classification accuracy?",
+   "modelAnswer": "Training samples are used to fit the classifier, so accuracy measured on them is optimistic and does not reflect performance on new areas. An independent sample drawn separately, ideally by stratified random sampling, gives an unbiased estimate. The confusion matrix built from it yields overall, producer's and user's accuracy and kappa, which support honest reporting.",
+   "why": "The marker looks for the distinction between training and validation data and the accuracy measures derived from the confusion matrix."
+  }
+ ],
+ "examTips": [
+  "Memorise the four resolutions and be ready to classify a sensor description into them; this is a frequent short-answer question.",
+  "When asked to choose a sensor or method, always justify the choice against the application's constraints such as cloud, revisit and minimum mapping unit, not just resolution.",
+  "Show formulas and substitutions for NDVI, mixture fractions and RMSE; marks are usually awarded for the working, not only the final number.",
+  "Distinguish clearly between radiometric and geometric correction, and between producer's and user's accuracy, since these pairs are commonly confused.",
+  "For accuracy questions, always state that validation samples must be independent of training data and mention overall accuracy, kappa and the confusion matrix."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

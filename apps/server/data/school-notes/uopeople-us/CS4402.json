@@ -2,99 +2,302 @@
  "code": "CS4402",
  "school": "uopeople-us",
  "title": "Comparative Programming Languages (Proctored Courses)",
- "summary": "CS4402 examines how programming languages are organised, how they are designed, and what their constructs mean formally and in practice. It surveys the major paradigms — imperative, object-oriented, functional, and logic — with particular attention to functional programming, so that you can evaluate and choose languages on principled grounds rather than habit. This matters because a programmer who understands semantics, typing, and evaluation strategies can learn new languages quickly and write more reliable software.",
- "keyTopics": [
+ "summary": "CS4402 examines how programming languages are organised, designed, and given meaning, moving from syntax and semantics to the major paradigms that shape modern software. It matters because a developer who understands why languages differ — and especially how functional programming works — can choose the right tool, learn new languages faster, and write clearer, safer code. The course builds the vocabulary and reasoning you need to compare languages rather than merely use one.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Programming Language Organisation",
-   "notes": "Languages are organised in layers. The **lexical structure** defines tokens (identifiers, keywords, literals, operators); the **syntax** defines which token sequences are well formed, usually via a **context-free grammar** in BNF or EBNF; the **static semantics** covers rules that cannot be expressed by grammar alone, such as *every variable must be declared before use*; and the **dynamic semantics** defines what a program does when it runs.\n\nA compiler or interpreter pipeline typically moves through lexing, parsing (producing an **abstract syntax tree**), semantic analysis (name resolution, type checking), and then evaluation or code generation. Separating these phases is what lets a language have a clean, checkable definition.\n\n- Grammar example: `Expr -> Expr '+' Term | Term` describes addition left-associatively.\n- Ambiguity is resolved by precedence and associativity rules or by rewriting the grammar.\n\nConcretely, a Nigerian fintech team writing a small DSL for loan repayment schedules would first fix its grammar (e.g., `Schedule -> 'monthly' Amount Months`), then build a parser, then attach meaning: the amount divided across months with interest applied. Keeping syntax and meaning separate makes the tool easier to extend without breaking existing scripts."
+   "explanation": "A programming language is not a single thing but a layered system. At the bottom sits **lexical structure** — how characters group into tokens such as identifiers, keywords, and literals. Above that is **syntax**, the grammar that says which token sequences form valid programs, usually described by context-free grammars in Backus-Naur Form (BNF). Above syntax is **semantics**, the meaning of those valid programs. A compiler or interpreter then walks these layers: lexing, parsing, semantic analysis, and finally execution or code generation.\n\nThis organisation matters because errors at different layers are caught differently. A stray character is a lexical error; a missing parenthesis is a syntax error; adding a string to an integer in a statically typed language is a semantic or type error. Understanding the pipeline explains why compilers report errors in stages and why some bugs only appear at runtime.\n\nLanguages also organise **names and scopes**. A **scope** is the region where a name is visible; **binding** is the association of a name with a value, type, or location. Static (lexical) scoping resolves names from the program text, while dynamic scoping resolves them from the call chain at runtime. Most modern languages use lexical scoping because it makes programs easier to reason about.\n\nA concrete example: a Nigerian fintech team writing a payment service in a statically typed language gets type errors at compile time, before deployment, whereas the same logic in a dynamically typed scripting language might fail only when a customer triggers the bad branch. The organisational layers tell you where each kind of safety comes from.\n\nKey points to remember:\n- Lexical, syntactic, and semantic levels are distinct and checked at different times.\n- Grammars define syntax; they do not define meaning.\n- Scoping rules determine which declaration a name refers to.\n- Compilation versus interpretation is an implementation choice, not a language essence.",
+   "workedExample": "Consider the expression `total = price + \"5\"` in a statically typed language where `price` is an integer. Step 1: lexing produces tokens `total`, `=`, `price`, `+`, `\"5\"`. Step 2: parsing builds a valid assignment tree, so there is no syntax error. Step 3: semantic analysis checks types and finds integer plus string, which is illegal, so compilation stops with a type error. In a dynamically typed language the same line passes analysis and fails only at runtime when that line executes. The answer: the same text is syntactically valid in both, but the error belongs to the semantic layer and its timing depends on the implementation.",
+   "keyTerms": [
+    {
+     "term": "Lexical structure",
+     "definition": "The rules that group raw characters into tokens such as identifiers, keywords, and literals."
+    },
+    {
+     "term": "Syntax",
+     "definition": "The grammar rules that determine which sequences of tokens form valid programs."
+    },
+    {
+     "term": "Semantics",
+     "definition": "The meaning or behaviour assigned to syntactically valid programs."
+    },
+    {
+     "term": "Scope",
+     "definition": "The region of a program in which a particular name binding is visible."
+    },
+    {
+     "term": "Binding",
+     "definition": "The association of a name with an entity such as a value, type, or memory location."
+    }
+   ]
   },
   {
    "title": "Language Design Concepts",
-   "notes": "Designing a language means making trade-offs among **readability**, **writability**, **reliability**, **cost**, and **orthogonality**. **Orthogonality** means features combine without special-case restrictions: if you can put an expression in one context, you can generally put it in another. Too much orthogonality can hurt readability; too little makes the language feel arbitrary.\n\nKey design decisions include:\n\n- **Type system**: static versus dynamic checking, strong versus weak typing, and whether type inference is supported.\n- **Name binding**: scope rules (lexical versus dynamic scoping) and lifetime of variables.\n- **Abstraction mechanisms**: procedures, modules, classes, generics.\n- **Control structures**: whether they are built in or user-definable.\n\nA classic illustration is **lexical scoping**, where a function sees variables from where it was *defined*, not where it was *called*. This makes programs easier to reason about and is the default in most modern languages.\n\nExample: a Lagos-based health-records startup choosing a language for a long-lived system should weigh static typing (catches errors early, aids refactoring) against faster prototyping with dynamic typing. The decision is a design trade-off, not a matter of one language being universally better."
+   "explanation": "Language design is a series of trade-offs. Designers choose between **static typing** (types checked before execution) and **dynamic typing** (types checked at runtime), between **strong typing** (few implicit conversions) and **weak typing** (many silent conversions), and between explicitness and brevity. Each choice shifts where errors appear and how much the programmer must write.\n\nA central concept is **orthogonality**: features should combine freely without special exceptions. If arrays can hold any type and functions can return any type, an orthogonal language lets you have arrays of functions returning arrays. Low orthogonality forces memorised exceptions and makes the language harder to learn.\n\nAnother concept is **abstraction and encapsulation**. Languages provide mechanisms — modules, classes, closures — to hide detail behind a clean interface. **Readability** and **writability** are design goals: code is read far more often than written, so clear syntax and predictable rules matter. **Reliability** concerns how well a language prevents or detects errors, through type systems, exception handling, and bounds checking.\n\nCost is also a design dimension: compile time, runtime speed, memory use, and the size of the learning curve. A language tuned for safety may pay in speed; one tuned for speed may allow unsafe operations.\n\nExample: a Nigerian university records system might prefer a statically typed language because student IDs, scores, and course codes have clear types, and catching a score stored as text before deployment prevents corrupt transcripts. A quick data-cleaning script might prefer a dynamically typed language for speed of writing. Neither choice is universally right; the design concepts explain the trade-off.\n\nRemember:\n- Static versus dynamic typing changes when errors are detected.\n- Orthogonality means features compose without special cases.\n- Readability and reliability are explicit design goals, not accidents.",
+   "workedExample": "A team must choose a language for a school results portal. Requirement 1: scores must never be stored as text. Requirement 2: the team is small and must ship in six weeks. Step 1: map requirements to design concepts — requirement 1 favours static and strong typing; requirement 2 favours writability and a large library ecosystem. Step 2: compare candidates — a statically typed language catches the score-as-text bug at compile time but may need more boilerplate; a dynamic language ships faster but risks the bug at runtime. Step 3: weigh reliability against delivery speed and pick the static option with a mature web framework. The answer: design concepts turn a vague preference into a justified decision.",
+   "keyTerms": [
+    {
+     "term": "Static typing",
+     "definition": "A type system that checks types before the program runs, typically at compile time."
+    },
+    {
+     "term": "Dynamic typing",
+     "definition": "A type system that attaches and checks types while the program runs."
+    },
+    {
+     "term": "Orthogonality",
+     "definition": "The property that language features combine freely without special-case restrictions."
+    },
+    {
+     "term": "Abstraction",
+     "definition": "The hiding of implementation detail behind a simpler interface."
+    },
+    {
+     "term": "Reliability",
+     "definition": "The degree to which a language helps prevent, detect, or recover from errors."
+    }
+   ]
   },
   {
    "title": "Language Semantics",
-   "notes": "**Semantics** gives meaning to syntactically valid programs. Three standard approaches are used:\n\n- **Operational semantics**: defines meaning by the steps an abstract machine takes. Small-step rules show one reduction at a time, e.g. `if true then e1 else e2 -> e1`.\n- **Denotational semantics**: maps each construct to a mathematical object (often a function), so `[[e]]` denotes the value of expression e.\n- **Axiomatic semantics**: uses **Hoare triples** `{P} S {Q}`, meaning if precondition P holds before statement S, then postcondition Q holds afterwards. This underpins program verification.\n\nA crucial semantic issue is **evaluation strategy**. In **strict (eager)** evaluation, arguments are evaluated before the call; in **lazy** evaluation, they are evaluated only when needed, which enables infinite data structures but complicates reasoning about cost.\n\nExample: Hoare logic lets a payments team prove that a transfer routine never leaves an account balance negative: precondition `balance >= amount`, statement `balance := balance - amount`, postcondition `balance >= 0`. Such reasoning is the basis of formal verification tools."
+   "explanation": "**Semantics** is the study of meaning in programs. Because grammars only describe form, semantic rules must be stated separately. Three standard approaches exist. **Operational semantics** defines meaning by describing the steps a machine takes to execute a construct. **Denotational semantics** maps each construct to a mathematical object, so meaning is composition: the meaning of a whole is built from the meanings of its parts. **Axiomatic semantics** defines meaning through logical assertions about program state, which underpins program verification.\n\nFor everyday reasoning, two practical semantic ideas dominate. **Static semantics** covers rules checkable without running the program, chiefly type rules and declaration-before-use rules. **Dynamic semantics** covers behaviour during execution, such as evaluation order, variable assignment, and function calls.\n\n**Evaluation strategy** is a key semantic choice. In **strict (eager) evaluation**, arguments are evaluated before a function is called. In **lazy evaluation**, arguments are evaluated only when their values are needed, which allows infinite data structures but complicates side effects. **Short-circuit evaluation** of `and` and `or` is another semantic rule: the second operand may never be evaluated.\n\n**Side effects** — changes to state such as assignment or printing — are semantically important because they make the order of evaluation observable. A language that guarantees left-to-right evaluation gives predictable results; one that leaves order unspecified can surprise programmers.\n\nExample: in a Nigerian banking app, the expression `if (balance >= amount && debit(amount))` relies on short-circuit semantics. If `balance` is insufficient, `debit` must not run. A language that evaluated both operands would attempt an invalid withdrawal. The semantics of `&&`, not its syntax, protects the account.\n\nRemember:\n- Operational, denotational, and axiomatic semantics are complementary formal approaches.\n- Static semantics is checked before running; dynamic semantics during running.\n- Evaluation strategy and side effects determine observable behaviour.",
+   "workedExample": "Take the expression `f(1) + g(2)` where `f` prints \"A\" and `g` prints \"B\". Step 1: identify the semantic question — is the evaluation order of operands specified? Step 2: if the language guarantees left-to-right strict evaluation, output is \"AB\". Step 3: if the language leaves order unspecified, output could be \"AB\" or \"BA\". Step 4: if the language is lazy and the result is never used, neither may print. The answer: the same syntactically valid expression has different observable meanings under different semantic rules, which is exactly why semantics must be studied separately from grammar.",
+   "keyTerms": [
+    {
+     "term": "Operational semantics",
+     "definition": "A way of defining meaning by describing the execution steps a construct performs."
+    },
+    {
+     "term": "Denotational semantics",
+     "definition": "A way of defining meaning by mapping constructs to mathematical objects compositionally."
+    },
+    {
+     "term": "Axiomatic semantics",
+     "definition": "A way of defining meaning through logical assertions about program state before and after constructs."
+    },
+    {
+     "term": "Strict evaluation",
+     "definition": "An evaluation strategy in which arguments are evaluated before a function is called."
+    },
+    {
+     "term": "Side effect",
+     "definition": "Any change to program state, such as assignment or output, produced during evaluation."
+    }
+   ]
   },
   {
    "title": "Language Features",
-   "notes": "Features are the concrete constructs a language offers. Important families include:\n\n- **Data types and type checking**: primitive types, arrays, records, unions, and type inference. **Polymorphism** comes in parametric form (generics) and ad-hoc form (overloading).\n- **Subprograms**: parameter passing modes — **pass by value**, **pass by reference**, **pass by result**, and **pass by value-result**. The choice affects aliasing and side effects.\n- **Scoping and lifetime**: static versus dynamic storage, stack versus heap allocation, and closures capturing their environment.\n- **Exception handling** and **concurrency** features such as threads, locks, and message passing.\n\nA subtle but important feature is the **closure**: a function bundled with its defining environment. Closures make higher-order programming practical.\n\nExample: passing a large customer list by reference avoids copying but risks unintended mutation by the callee, while passing by value is safer but costs memory. A Nairobi logistics app handling large route tables must choose deliberately, since pass-by-reference aliasing can cause bugs that are hard to trace."
+   "explanation": "Language features are the concrete tools a language offers. **Data types** range from primitives (integers, booleans, characters) to composite types (arrays, records, unions). **Type checking** enforces compatibility; **type inference** lets the compiler deduce types so you write less. **Polymorphism** lets one name work over many types: parametric polymorphism (generics), subtype polymorphism (inheritance), and ad-hoc polymorphism (overloading).\n\n**Control structures** include selection (if, case), iteration (loops), and recursion. **Subprograms** — functions and procedures — introduce parameters, return values, and **parameter-passing modes**: by value (a copy), by reference (an alias to the caller's variable), and by value-result (copy in, copy out). The mode changes what a callee can affect.\n\n**Exception handling** separates normal flow from error flow using try, catch, and finally blocks, with propagation up the call stack. **Concurrency features** such as threads, locks, and message passing let programs do several things at once, at the cost of complexity.\n\n**Memory management** is a feature too: manual allocation and freeing versus automatic **garbage collection**. Manual management is fast but risks leaks and dangling pointers; garbage collection is safer but can pause execution.\n\nExample: a Nigerian ride-hailing backend might use generics for a `Queue<T>` of trip requests, pass large trip records by reference to avoid copying, and use exceptions to handle payment failures without crashing the dispatch loop. Each feature solves a specific problem.\n\nRemember:\n- Parameter-passing mode determines whether a callee can modify the caller's variable.\n- Polymorphism comes in parametric, subtype, and ad-hoc forms.\n- Garbage collection trades control for safety.",
+   "workedExample": "A function `swap(a, b)` should exchange two integers. Step 1: if parameters are passed by value, the function swaps only its local copies, and the caller's variables are unchanged. Step 2: if passed by reference, the parameters alias the caller's variables, so the swap is visible after return. Step 3: if passed by value-result, copies are swapped locally and copied back on return, which also works but differs when the same variable is passed twice. The answer: the algorithm is identical in all three cases, but only reference and value-result produce the intended caller-visible effect, which shows why parameter mode is a semantic feature, not a cosmetic one.",
+   "keyTerms": [
+    {
+     "term": "Polymorphism",
+     "definition": "The ability of one name or operation to work with values of several different types."
+    },
+    {
+     "term": "Pass by value",
+     "definition": "A parameter-passing mode in which the callee receives a copy of the argument."
+    },
+    {
+     "term": "Pass by reference",
+     "definition": "A parameter-passing mode in which the callee receives an alias to the caller's variable."
+    },
+    {
+     "term": "Exception handling",
+     "definition": "A mechanism that transfers control to handlers when an error or unusual condition occurs."
+    },
+    {
+     "term": "Garbage collection",
+     "definition": "Automatic reclamation of memory that is no longer reachable by the program."
+    }
+   ]
   },
   {
-   "title": "Major Paradigms and Functional Emphasis",
-   "notes": "A **paradigm** is a style of structuring computation. The main ones are:\n\n- **Imperative/procedural**: computation as sequenced commands mutating state (C, Pascal).\n- **Object-oriented**: computation as objects exchanging messages, with encapsulation, inheritance, and polymorphism (Java, Smalltalk).\n- **Functional**: computation as evaluating expressions, with **pure functions**, **immutability**, and **first-class functions** (Haskell, Scheme, OCaml, and functional subsets of JavaScript and Python).\n- **Logic**: computation as querying facts and rules (Prolog).\n\nFunctional programming emphasises **referential transparency**: an expression can be replaced by its value without changing behaviour, which simplifies reasoning and testing. Core tools are **map**, **filter**, and **reduce**, plus **recursion** instead of loops and **higher-order functions** that take or return functions.\n\nExample: in Python, `sum(map(lambda x: x * 2, prices))` doubles a list of prices declaratively. An Abuja data team cleaning census records can use `filter` to keep valid rows and `reduce` to aggregate counts, expressing *what* is wanted rather than *how* to loop, which reduces off-by-one errors."
+   "title": "Major Programming Paradigms",
+   "explanation": "A **paradigm** is a style of structuring programs. The major ones are imperative, object-oriented, functional, and logic programming, and many modern languages mix them.\n\n**Imperative programming** describes computation as a sequence of commands that change state: assignment, loops, and mutable variables. It maps closely to how hardware works, so it is efficient and familiar. **Procedural programming** is imperative programming organised around subprograms.\n\n**Object-oriented programming (OOP)** organises code around objects that bundle state and behaviour. Its pillars are **encapsulation** (hiding state), **inheritance** (reusing and extending behaviour), and **polymorphism** (treating subtypes uniformly). OOP suits large systems with many interacting entities.\n\n**Functional programming** treats computation as the evaluation of expressions and functions, emphasising **pure functions** with no side effects, **immutability**, and **higher-order functions** that take or return functions. It suits data transformation and reasoning about correctness.\n\n**Logic programming** states facts and rules and asks the system to derive answers, as in Prolog. It suits constraint and rule-based problems.\n\nParadigms are not rivals but lenses. A Nigerian health-records system might use OOP for patients and appointments, functional style for transforming report data, and imperative loops for tight numeric routines. Choosing a paradigm is choosing which kinds of reasoning and errors the code will make easy or hard.\n\nRemember:\n- Imperative: commands and mutable state.\n- OOP: objects, encapsulation, inheritance, polymorphism.\n- Functional: pure functions, immutability, higher-order functions.\n- Logic: facts, rules, and inference.",
+   "workedExample": "Classify this task: sum the scores of all students above 70. Step 1: an imperative solution initialises a total, loops over students, and adds to the total when the score exceeds 70 — state changes each iteration. Step 2: a functional solution filters the list by the predicate score > 70 and then reduces it with addition, using no mutable variable. Step 3: an OOP solution might ask a Course object to compute the total from its Student objects. The answer: all three produce the same result, but the imperative version exposes a mutable accumulator, the functional version composes pure operations, and the OOP version places behaviour with data — showing that paradigms differ in structure and reasoning, not just syntax.",
+   "keyTerms": [
+    {
+     "term": "Paradigm",
+     "definition": "A distinctive style of organising programs, such as imperative, object-oriented, functional, or logic."
+    },
+    {
+     "term": "Imperative programming",
+     "definition": "A paradigm in which programs are sequences of commands that modify program state."
+    },
+    {
+     "term": "Object-oriented programming",
+     "definition": "A paradigm organising programs around objects combining state and behaviour, with encapsulation, inheritance, and polymorphism."
+    },
+    {
+     "term": "Functional programming",
+     "definition": "A paradigm treating computation as evaluation of expressions and functions, emphasising purity and immutability."
+    },
+    {
+     "term": "Logic programming",
+     "definition": "A paradigm in which programs are facts and rules from which the system derives conclusions."
+    }
+   ]
+  },
+  {
+   "title": "Functional Programming Emphasis",
+   "explanation": "Functional programming is the course's special emphasis, so master its core ideas. A **pure function** returns a result determined only by its arguments and produces no side effects. **Immutability** means values are never modified; instead, new values are produced. Together these make code easier to test, reason about, and parallelise, because there is no hidden shared state to coordinate.\n\n**First-class and higher-order functions** are central. Functions are values: they can be stored, passed, and returned. A **higher-order function** takes a function as an argument or returns one. **map** applies a function to every element, **filter** keeps elements satisfying a predicate, and **reduce** (fold) combines elements into one value. These replace many explicit loops.\n\n**Recursion** replaces iteration, and **tail recursion** lets a compiler reuse a stack frame so deep recursion does not overflow. **Closures** are functions that capture variables from their defining scope, enabling powerful abstractions.\n\n**Referential transparency** follows from purity: an expression can be replaced by its value without changing the program. This property underlies **lazy evaluation** and equational reasoning.\n\nExample: a Nigerian mobile-money service can model a transaction log as an immutable list. To compute total fees, it maps each transaction to its fee, then reduces by addition. Because no shared state is mutated, the same computation can safely run across several threads or be retried after a network failure without corrupting the log.\n\nRemember:\n- Pure functions plus immutability give referential transparency.\n- map, filter, and reduce are the workhorses of functional data processing.\n- Closures capture their defining environment.\n- Recursion and tail calls replace loops.",
+   "workedExample": "Compute the total fee for transactions with amounts 500, 1200, and 300, where the fee is 1 percent of any amount above 1000 and zero otherwise. Step 1: map each amount to its fee: 500 gives 0, 1200 gives 12, 300 gives 0. Step 2: reduce the fee list with addition: 0 + 12 + 0 = 12. Step 3: note that no variable was mutated; each step produced a new value. The answer is 12, and the same pipeline can be rerun or parallelised safely because every function involved is pure.",
+   "keyTerms": [
+    {
+     "term": "Pure function",
+     "definition": "A function whose result depends only on its arguments and which produces no side effects."
+    },
+    {
+     "term": "Immutability",
+     "definition": "The property that values, once created, are never modified; new values are produced instead."
+    },
+    {
+     "term": "Higher-order function",
+     "definition": "A function that takes another function as an argument or returns a function as its result."
+    },
+    {
+     "term": "Closure",
+     "definition": "A function together with the environment of variables it captured from its defining scope."
+    },
+    {
+     "term": "Referential transparency",
+     "definition": "The property that an expression can be replaced by its value without changing program behaviour."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which phase of a language implementation checks that every variable is declared before use?",
+   "q": "Which layer of language organisation is responsible for grouping characters into tokens?",
    "options": [
-    "Parsing",
+    "Semantic analysis",
     "Lexical analysis",
-    "Static semantic analysis",
+    "Type inference",
     "Code generation"
    ],
-   "answer": 2,
-   "why": "Declaration-before-use is a rule that cannot be captured by a context-free grammar, so it belongs to static semantic analysis, which runs after parsing."
+   "answer": 1,
+   "why": "Lexical analysis turns raw characters into tokens; syntax and semantics work on those tokens afterwards."
   },
   {
-   "q": "A language in which a function sees variables from the place it was defined rather than the place it was called uses which scoping rule?",
+   "q": "A language that checks types before the program runs uses which approach?",
    "options": [
-    "Ad-hoc scoping",
-    "Dynamic scoping",
-    "Global scoping",
-    "Lexical scoping"
+    "Lazy evaluation",
+    "Dynamic typing",
+    "Weak typing",
+    "Static typing"
    ],
    "answer": 3,
-   "why": "Lexical (static) scoping resolves names using the program text where the function is defined, which is the standard modern default."
+   "why": "Static typing performs type checks before execution, typically at compile time."
   },
   {
-   "q": "Hoare triple {P} S {Q} is the foundation of which approach to semantics?",
+   "q": "What does orthogonality in language design mean?",
    "options": [
-    "Operational semantics",
-    "Lexical semantics",
-    "Denotational semantics",
-    "Axiomatic semantics"
-   ],
-   "answer": 3,
-   "why": "Axiomatic semantics specifies meaning through preconditions and postconditions, which is exactly what a Hoare triple expresses."
-  },
-  {
-   "q": "What is the main difference between strict and lazy evaluation?",
-   "options": [
-    "Strict evaluation evaluates arguments before a call; lazy evaluation evaluates them only when needed",
-    "Strict evaluation checks types at compile time; lazy evaluation checks them at run time",
-    "Strict evaluation uses recursion; lazy evaluation uses loops",
-    "Strict evaluation is used only in functional languages; lazy evaluation only in imperative ones"
+    "Features combine freely without special-case restrictions",
+    "Programs must be compiled rather than interpreted",
+    "Every feature must be written in a single line",
+    "All types convert to each other automatically"
    ],
    "answer": 0,
-   "why": "The distinction concerns when argument expressions are evaluated, not typing or looping style, and both strategies appear across paradigms."
+   "why": "Orthogonality means features compose without exceptions, making the language easier to learn and predict."
   },
   {
-   "q": "A function that is bundled together with the environment in which it was defined is called a:",
+   "q": "Which semantic approach defines meaning by describing execution steps?",
    "options": [
-    "Coroutine",
-    "Closure",
-    "Continuation",
-    "Constructor"
-   ],
-   "answer": 1,
-   "why": "A closure captures its defining environment so that free variables remain accessible after the enclosing scope has exited."
-  },
-  {
-   "q": "In a functional language, an expression that can be replaced by its computed value without changing program behaviour is said to be:",
-   "options": [
-    "Orthogonal",
-    "Dynamically scoped",
-    "Referentially transparent",
-    "Polymorphic"
+    "Axiomatic semantics",
+    "Denotational semantics",
+    "Operational semantics",
+    "Static semantics"
    ],
    "answer": 2,
-   "why": "Referential transparency is the property that substitution of an expression by its value preserves behaviour, which pure functional code aims to guarantee."
+   "why": "Operational semantics specifies the steps a machine takes to execute a construct."
+  },
+  {
+   "q": "In `if (balance >= amount && debit(amount))`, which semantic rule prevents `debit` from running when the balance is too low?",
+   "options": [
+    "Pass by reference",
+    "Short-circuit evaluation",
+    "Garbage collection",
+    "Type inference"
+   ],
+   "answer": 1,
+   "why": "Short-circuit evaluation of the logical AND skips the second operand when the first is false."
+  },
+  {
+   "q": "A function receives a copy of an argument and cannot change the caller's variable. Which parameter mode is this?",
+   "options": [
+    "Pass by value-result",
+    "Pass by name",
+    "Pass by value",
+    "Pass by reference"
+   ],
+   "answer": 2,
+   "why": "Pass by value gives the callee a copy, so changes stay local to the function."
+  },
+  {
+   "q": "Which paradigm organises programs around objects combining state and behaviour?",
+   "options": [
+    "Logic programming",
+    "Imperative programming",
+    "Functional programming",
+    "Object-oriented programming"
+   ],
+   "answer": 3,
+   "why": "OOP bundles state and behaviour into objects and relies on encapsulation, inheritance, and polymorphism."
+  },
+  {
+   "q": "Which combination of functional operations maps amounts to fees and then sums them?",
+   "options": [
+    "reduce then filter",
+    "map then reduce",
+    "filter then map",
+    "map then filter"
+   ],
+   "answer": 1,
+   "why": "Mapping transforms each element into its fee, and reducing combines the fees into a total."
+  },
+  {
+   "q": "Why does immutability make concurrent functional code safer?",
+   "options": [
+    "It eliminates shared mutable state that threads could corrupt",
+    "It removes the need for any functions",
+    "It guarantees the program uses less memory",
+    "It forces all code to run on one thread"
+   ],
+   "answer": 0,
+   "why": "With no shared mutable state, concurrent computations cannot interfere through hidden state changes."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between syntax and semantics, giving one example of a program that is syntactically valid but semantically wrong.",
+   "modelAnswer": "Syntax is the grammar that decides which token sequences form valid programs, while semantics is the meaning or behaviour of those programs. A program can parse correctly yet still be meaningless or illegal, for example assigning a string to an integer variable in a statically typed language. The parser accepts the structure, but semantic analysis rejects the type mismatch.",
+   "why": "A strong answer separates form from meaning, states that both levels are checked differently, and gives a concrete example such as a type error in a syntactically well-formed statement."
+  },
+  {
+   "q": "Compare pass by value and pass by reference, and explain why the distinction matters for a swap function.",
+   "modelAnswer": "Pass by value gives the callee a copy of the argument, so modifications are invisible to the caller. Pass by reference gives the callee an alias to the caller's variable, so modifications are visible after return. A swap function only exchanges the caller's values under pass by reference (or value-result); under pass by value it swaps local copies and the caller sees no change.",
+   "why": "The marker looks for the copy-versus-alias distinction, the effect on the caller's variables, and the correct application to swap."
+  },
+  {
+   "q": "Describe how map, filter, and reduce support functional data processing, using a short example.",
+   "modelAnswer": "map transforms every element by applying a function, filter keeps only elements satisfying a predicate, and reduce combines all elements into a single value. For example, given a list of transaction amounts, filter can keep amounts above 1000, map can convert each to its fee, and reduce can add the fees into a total. Because each step is a pure function producing a new value, the pipeline is easy to test and safe to parallelise.",
+   "why": "The marker expects correct definitions of all three operations, a coherent example that chains them, and a note on purity or immutability as the benefit."
+  }
+ ],
+ "examTips": [
+  "Memorise the layered pipeline — lexing, parsing, semantic analysis, execution — and be ready to place a given error at the correct layer; mixing up syntax and semantic errors is the most common mistake.",
+  "For semantics questions, distinguish operational, denotational, and axiomatic approaches in one sentence each, and always separate static semantics (before running) from dynamic semantics (during running).",
+  "When asked to compare paradigms, structure the answer by state, control, and unit of abstraction rather than listing languages; markers reward conceptual contrast over name-dropping.",
+  "In functional programming questions, define purity and immutability first, then show map, filter, and reduce in a short worked pipeline; do not confuse reduce with filter.",
+  "For parameter-passing questions, trace a small example through value, reference, and value-result modes, because the visible effect on the caller's variables is what earns marks."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

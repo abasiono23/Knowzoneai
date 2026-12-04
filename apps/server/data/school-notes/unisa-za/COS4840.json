@@ -1,0 +1,302 @@
+{
+ "code": "COS4840",
+ "school": "unisa-za",
+ "title": "Ontology Engineering",
+ "summary": "COS4840: Ontology Engineering teaches how to build formal, machine-processable conceptual models of a domain using description logics and the OWL 2 family of languages, and how to reason over them. It matters because ontologies underpin the semantic web, data integration, knowledge graphs and intelligent information systems, and because African institutions increasingly need interoperable digital records in health, agriculture and government.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "What Ontologies Are and Why They Matter",
+   "explanation": "An **ontology** is an explicit, formal specification of a shared conceptualisation. Each word matters. *Explicit* means the concepts and relations are declared, not hidden in code. *Formal* means the specification has a precise semantics so machines can reason over it. *Shared* means it is agreed by a community rather than invented by one programmer. *Conceptualisation* means it abstracts from implementation details to the entities of a domain.\n\nOntologies differ from databases and from taxonomies. A database schema fixes how data is stored; an ontology fixes what the data *means*, independently of storage. A taxonomy is only a hierarchy of classes, while an ontology also states properties, individuals, axioms and constraints. The classic layered view is: **taxonomy** (classes and subclass links), then **ontology** (classes, properties, axioms), then **knowledge base** (ontology plus concrete individuals).\n\nWhy it matters: ontologies enable **interoperability**. Two hospital systems in Lagos and Nairobi can exchange patient data only if both agree that a \"diagnosis\" is a relation between a patient and a disease code. Ontologies also support **inference**: if every lecturer is an employee and every employee is a person, a reasoner derives that every lecturer is a person without anyone writing that fact. They support **data integration** across sources, **semantic search**, and **knowledge graphs** such as those behind modern search engines.\n\nIn practice, ontology engineering is a modelling discipline with social and methodological dimensions. You must decide scope, reuse existing vocabularies, name things consistently, and document decisions. Poorly designed ontologies become unmaintainable and produce wrong inferences, so rigour matters as much as expressiveness.\n\nKey distinctions to hold onto: an ontology is a *specification*, not a program; it is *open-world*, so absence of a fact does not mean falsity; and it is meant to be *reusable*, so you should prefer standard vocabularies over ad hoc ones.",
+   "keyTerms": [
+    {
+     "term": "Ontology",
+     "definition": "An explicit, formal specification of a shared conceptualisation of a domain."
+    },
+    {
+     "term": "Conceptualisation",
+     "definition": "An abstract model of the entities and relations in some domain of interest."
+    },
+    {
+     "term": "Knowledge base",
+     "definition": "An ontology together with assertions about concrete individuals, over which reasoning is performed."
+    },
+    {
+     "term": "Interoperability",
+     "definition": "The ability of different systems to exchange and correctly interpret data because they share meaning."
+    },
+    {
+     "term": "Open-world assumption",
+     "definition": "The assumption that what is not stated may still be true, so missing information is not treated as false."
+    }
+   ]
+  },
+  {
+   "title": "Description Logics: Concepts, Roles and Semantics",
+   "explanation": "**Description logics (DLs)** are a family of formal languages that provide the logical foundation for OWL. A DL knowledge base has two parts: the **TBox** (terminological axioms about concepts) and the **ABox** (assertions about individuals).\n\nSyntax has three building blocks. **Concepts** (classes) denote sets of individuals, e.g. Lecturer. **Roles** (properties) denote binary relations, e.g. teaches. **Individuals** denote single entities, e.g. ada. Complex concepts are built with constructors:\n\n- **Conjunction** (Lecturer and Researcher) means intersection.\n- **Disjunction** (Lecturer or Student) means union.\n- **Negation** (not Lecturer) means complement.\n- **Existential restriction** (teaches some Course) means the set of individuals with at least one teaches link to a Course.\n- **Universal restriction** (teaches only Course) means all teaches links go to Course.\n- **Cardinality restrictions** (teaches min 1 Course, teaches max 3 Course) constrain the number of links.\n\nSemantics are given by an **interpretation** I = (Delta, dot-I), where Delta is a non-empty domain and dot-I maps each concept to a subset of Delta, each role to a subset of Delta x Delta, and each individual to an element of Delta. An axiom is *satisfiable* if some interpretation makes it true, and *entailed* if every model of the knowledge base makes it true. This model-theoretic semantics is what makes reasoning precise.\n\nExpressiveness is traded against tractability. Lightweight DLs such as **EL** and **DL-Lite** allow polynomial reasoning and suit large ontologies; expressive DLs such as **SROIQ**, the basis of OWL 2 DL, allow rich axioms but have high worst-case complexity. Choosing a profile is an engineering decision, not a matter of taste.\n\nExample: in a Nigerian university ontology, define Lecturer as a subclass of AcademicStaff, and define a concept PostgraduateStudent as Student and hasDegree some BachelorDegree. A reasoner can then check whether an asserted individual satisfies these definitions.",
+   "workedExample": "Problem: Given TBox axioms Lecturer is a subclass of AcademicStaff, AcademicStaff is a subclass of Employee, and Employee is a subclass of Person, plus the ABox assertion that ada is a Lecturer, determine what is entailed about ada.\n\nStep 1: From ada is a Lecturer and Lecturer is a subclass of AcademicStaff, entail ada is an AcademicStaff.\nStep 2: From ada is an AcademicStaff and AcademicStaff is a subclass of Employee, entail ada is an Employee.\nStep 3: From ada is an Employee and Employee is a subclass of Person, entail ada is a Person.\n\nAnswer: the knowledge base entails that ada is an AcademicStaff, an Employee and a Person. No axiom is violated, so the knowledge base is consistent, and the subclass chain propagates membership automatically without any explicit assertion about ada being a Person.",
+   "keyTerms": [
+    {
+     "term": "TBox",
+     "definition": "The terminological part of a knowledge base, containing axioms about concepts and roles."
+    },
+    {
+     "term": "ABox",
+     "definition": "The assertional part of a knowledge base, containing facts about named individuals."
+    },
+    {
+     "term": "Interpretation",
+     "definition": "A domain plus a mapping of concepts to sets, roles to relations and individuals to domain elements, used to define meaning."
+    },
+    {
+     "term": "Existential restriction",
+     "definition": "A concept constructor stating that an individual has at least one relation of a given role to a member of a given concept."
+    },
+    {
+     "term": "SROIQ",
+     "definition": "The expressive description logic underlying OWL 2 DL."
+    }
+   ]
+  },
+  {
+   "title": "The OWL 2 Language and Its Profiles",
+   "explanation": "**OWL 2** is the W3C standard ontology language for the semantic web, with a formal basis in description logic. It comes in several syntaxes, notably the functional-style syntax used in specifications and the RDF/XML and Turtle serialisations used in practice.\n\nOWL 2 has three **profiles**, each a syntactic restriction of OWL 2 DL designed for a computational purpose:\n\n- **OWL 2 EL** restricts constructors to support polynomial-time reasoning over very large ontologies, common in biomedical terminologies.\n- **OWL 2 QL** is designed so that query answering can be reduced to relational databases, useful for ontology-based data access.\n- **OWL 2 RL** is designed for rule-based reasoning engines and can be implemented with forward-chaining rules.\n\nOWL 2 DL itself is based on SROIQ and imposes global restrictions to keep reasoning decidable: **regularity** of the role hierarchy, **simplicity** of roles used in cardinality restrictions, and restrictions on the use of transitive roles in certain axioms. Violating these makes an ontology fall outside OWL 2 DL, and a reasoner may reject it.\n\nKey constructs include class axioms (SubClassOf, EquivalentClasses, DisjointClasses), property axioms (SubObjectPropertyOf, InverseObjectProperties, FunctionalObjectProperty, property chains), and individuals (ClassAssertion, ObjectPropertyAssertion). **Annotation properties** such as rdfs:label and rdfs:comment carry metadata and do not affect reasoning.\n\nNaming conventions matter. **IRIs** identify every entity, and good practice is to use stable, dereferenceable IRIs and to reuse standard vocabularies such as Dublin Core terms for metadata. A common African example is aligning a local agricultural ontology with the Food and Agriculture Organization's AGROVOC vocabulary so that crop names are comparable across countries.",
+   "workedExample": "Problem: A modeller writes an axiom declaring that a property hasStaff is both transitive and functional, and also uses it in a cardinality restriction. Explain the likely problem in OWL 2 DL.\n\nStep 1: Check role regularity and simplicity. Cardinality restrictions require simple roles, and a role that is transitive is not simple.\nStep 2: Therefore using hasStaff in a min or max cardinality restriction while declaring it transitive violates the simplicity condition.\nStep 3: The ontology is syntactically valid OWL but falls outside OWL 2 DL, so a DL reasoner may refuse it or give unsound results.\n\nAnswer: the fix is either to drop transitivity from hasStaff or to introduce a separate non-transitive sub-property for the cardinality constraint, keeping the ontology within the profile.",
+   "keyTerms": [
+    {
+     "term": "OWL 2",
+     "definition": "The W3C standard ontology language with a description logic semantics and multiple syntaxes."
+    },
+    {
+     "term": "Profile",
+     "definition": "A syntactic fragment of OWL 2 with specific computational guarantees, such as EL, QL or RL."
+    },
+    {
+     "term": "IRI",
+     "definition": "Internationalised Resource Identifier, the global name used to identify every entity in an OWL ontology."
+    },
+    {
+     "term": "Simple role",
+     "definition": "A role that is neither transitive nor has a transitive sub-role, required for cardinality restrictions."
+    },
+    {
+     "term": "Annotation property",
+     "definition": "A property used to attach non-logical metadata to entities, which does not affect reasoning."
+    }
+   ]
+  },
+  {
+   "title": "Ontology Development Methodologies",
+   "explanation": "Building an ontology is a engineering process, and several methodologies guide it. **Ontology Development 101** (Noy and McGuinness) proposes an iterative cycle: determine the domain and scope, consider reuse, enumerate important terms, define classes and a class hierarchy, define properties and facets, define individuals, and check with a reasoner. **METHONTOLOGY** adds a life-cycle view with specification, conceptualisation, implementation and maintenance phases. **NeOn** emphasises reuse and collaborative, scenario-based development. **OntoClean** provides meta-properties (rigidity, identity, unity, dependence) for evaluating whether a class hierarchy is well founded.\n\nA practical workflow:\n\nStep 1: Write **competency questions** — natural-language queries the ontology must answer, such as \"Which lecturers teach courses in more than one department?\" These define scope and later serve as tests.\nStep 2: **Reuse** existing vocabularies where possible, checking licences and coverage.\nStep 3: **Conceptualise** using a glossary of terms, then group terms into classes, relations and attributes.\nStep 4: **Formalise** in OWL, choosing a profile.\nStep 5: **Evaluate** with reasoners and against competency questions, and document with annotations.\n\nCommon pitfalls are modelling classes as individuals (a classic error is making \"Lagos\" a subclass of City rather than an individual), mixing taxonomy and mereology (part-of) without care, and over-constraining with disjointness axioms that make the ontology inconsistent. Naming should be consistent, singular for classes, and documented.\n\nEvaluation has two strands: **verification** (is the ontology logically consistent and free of unintended inferences?) and **validation** (does it answer the competency questions and satisfy users?). Both are needed; a consistent ontology can still be useless.",
+   "workedExample": "Problem: A team building an ontology of Nigerian higher education writes the axiom that every Lecturer is disjoint with every Student, then asserts that a named individual is both a Lecturer and a Student (a staff member enrolled for a PhD). What happens and how should it be fixed?\n\nStep 1: The disjointness axiom states that no individual can be in both classes.\nStep 2: The two class assertions place the individual in both classes.\nStep 3: The reasoner therefore reports the ontology as inconsistent, because no interpretation can satisfy both.\n\nAnswer: the team should either remove the disjointness axiom, or model the situation with two distinct classes such as StaffMember and EnrolledStudent and relate them through a property, so that one person can hold both roles without a logical clash.",
+   "keyTerms": [
+    {
+     "term": "Competency question",
+     "definition": "A natural-language question the ontology must be able to answer, used to scope and evaluate development."
+    },
+    {
+     "term": "Reuse",
+     "definition": "Adopting existing vocabularies or ontologies instead of building concepts from scratch."
+    },
+    {
+     "term": "OntoClean",
+     "definition": "A methodology using meta-properties such as rigidity and identity to evaluate class hierarchies."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking that an ontology is logically consistent and free of unintended inferences."
+    },
+    {
+     "term": "Validation",
+     "definition": "Checking that an ontology meets its intended purpose and answers its competency questions."
+    }
+   ]
+  },
+  {
+   "title": "Reasoning, Consistency and Inference",
+   "explanation": "**Reasoning** is the process of deriving logical consequences from a knowledge base. In OWL, the main reasoning services are:\n\n- **Consistency checking**: is there any model of the knowledge base at all?\n- **Satisfiability**: can a concept have any instance?\n- **Classification**: compute the inferred class hierarchy, placing each concept under all its subsumers.\n- **Realisation**: find the most specific classes an individual belongs to.\n- **Query answering**: retrieve individuals satisfying a conjunctive query.\n\nReasoners such as HermiT, Pellet and Konclude implement tableau or resolution calculi for OWL 2 DL. Rule engines such as ELK handle OWL 2 EL efficiently, and forward-chaining rule engines handle OWL 2 RL.\n\nA crucial semantic point is the **open-world assumption**: if you do not state that Ada teaches a course, the reasoner does not conclude she teaches none. This contrasts with the closed-world assumption of databases and with **negation as failure** in logic programming. Related is the **unique name assumption**: OWL does not assume that different names denote different individuals, so two IRIs may refer to the same entity unless you say otherwise with an axiom such as DifferentIndividuals.\n\nA frequent trap involves **functional properties**. If a property is functional and an individual has two values, the reasoner does not necessarily report inconsistency; it may instead infer that the two values are the same individual, unless they are explicitly declared different. If they are declared different, then the knowledge base becomes inconsistent. Understanding this distinction is essential for debugging ontologies.\n\nExample: a health ontology states that a Patient has exactly one blood group. If records assert two different blood groups for the same patient and the ontology declares those groups different, the reasoner flags inconsistency, which is exactly the data-quality check the designers wanted.",
+   "workedExample": "Problem: An ontology declares hasNationalID as a functional object property. The ABox asserts hasNationalID(ada, id1) and hasNationalID(ada, id2). No axiom says id1 and id2 are different. What does a reasoner conclude, and what changes if DifferentIndividuals(id1, id2) is added?\n\nStep 1: Functionality means each subject has at most one value for the property.\nStep 2: With two asserted values, the only way to satisfy the axiom is for id1 and id2 to denote the same domain element, so the reasoner infers id1 = id2. The knowledge base remains consistent.\nStep 3: Adding DifferentIndividuals(id1, id2) forbids that equality.\n\nAnswer: without the inequality axiom the ontology is consistent and entails id1 = id2; with it, the knowledge base has no model and is reported inconsistent.",
+   "keyTerms": [
+    {
+     "term": "Consistency",
+     "definition": "The property that a knowledge base has at least one model, so no axiom contradicts another."
+    },
+    {
+     "term": "Classification",
+     "definition": "The reasoning task of computing the inferred subsumption hierarchy among concepts."
+    },
+    {
+     "term": "Unique name assumption",
+     "definition": "The assumption that distinct names denote distinct individuals, which OWL does not make by default."
+    },
+    {
+     "term": "Functional property",
+     "definition": "A property for which each individual can have at most one value."
+    },
+    {
+     "term": "Realisation",
+     "definition": "The reasoning task of finding the most specific classes to which an individual belongs."
+    }
+   ]
+  },
+  {
+   "title": "Ontology Reuse, Alignment and Evaluation",
+   "explanation": "Real projects rarely build from scratch. **Ontology reuse** means adopting existing vocabularies, either by importing them wholesale or by mapping local terms to them. Standard vocabularies include FOAF for people and organisations, Dublin Core for metadata, SKOS for thesauri and simple concept schemes, and domain vocabularies such as AGROVOC for agriculture and SNOMED CT for clinical terms.\n\n**Ontology matching** (or alignment) is the process of finding correspondences between entities in two ontologies. Matchers use lexical techniques (string similarity of labels), structural techniques (comparing neighbourhoods in the graph), and semantic techniques (using a reasoner to check whether a mapping causes inconsistency). The output is a set of mappings, each with a confidence value, expressed in a standard such as the Alignment API format.\n\nMappings are rarely perfect, so **evaluation** is essential. Evaluation can be **gold-standard based** (compare against expert-curated mappings and compute precision and recall), **application-based** (does the merged ontology improve a downstream task such as query answering?), or **logical** (does the alignment preserve consistency and avoid unintended entailments?).\n\nA practical alignment workflow:\n\nStep 1: Normalise labels and IRIs in both ontologies.\nStep 2: Run a lexical matcher to propose candidate pairs.\nStep 3: Filter candidates with structural and semantic checks.\nStep 4: Have domain experts review high-impact mappings.\nStep 5: Store the alignment separately from the ontologies so it can be revised.\n\nExample: aligning a South African health facility ontology with an international one requires mapping local facility types to international categories, and expert review is vital because a wrong mapping could merge distinct clinical concepts.",
+   "workedExample": "Problem: Two ontologies describe crops. Ontology A has a class Maize; Ontology B has a class Corn with label \"maize\". A lexical matcher proposes Maize equivalent to Corn with confidence 0.9. How should the engineer proceed?\n\nStep 1: Treat the proposal as a hypothesis, not a fact, because labels can be ambiguous across regions and languages.\nStep 2: Check the definitions and any axioms attached to each class; if both are defined as the cereal species Zea mays, the mapping is supported.\nStep 3: Run a reasoner on the merged ontology to check for inconsistency or unintended inferences.\nStep 4: Ask a domain expert to confirm, since regional usage can differ.\n\nAnswer: if the definitions agree and the merged ontology is consistent, accept the equivalence and record the mapping with its provenance and confidence; otherwise downgrade it to a weaker relation or reject it.",
+   "keyTerms": [
+    {
+     "term": "Ontology matching",
+     "definition": "The process of discovering correspondences between entities in different ontologies."
+    },
+    {
+     "term": "Alignment",
+     "definition": "A set of mappings between entities of two ontologies, usually stored separately from either ontology."
+    },
+    {
+     "term": "Import",
+     "definition": "An OWL mechanism that includes all axioms of another ontology into the current one."
+    },
+    {
+     "term": "Precision and recall",
+     "definition": "Measures of how many proposed mappings are correct and how many correct mappings were found."
+    },
+    {
+     "term": "SKOS",
+     "definition": "A standard vocabulary for representing concept schemes and thesauri with labels and broader/narrower relations."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement best describes an ontology?",
+   "options": [
+    "A hierarchical list of terms with no formal semantics",
+    "A program that queries a relational database",
+    "A database schema that fixes how records are stored",
+    "An explicit, formal specification of a shared conceptualisation"
+   ],
+   "answer": 3,
+   "why": "An ontology specifies meaning formally and is shared, whereas a schema fixes storage and a plain hierarchy lacks formal semantics."
+  },
+  {
+   "q": "In description logic, what does the concept 'teaches some Course' denote?",
+   "options": [
+    "Individuals that teach every course",
+    "Individuals with no teaches links",
+    "Individuals with at least one teaches link to a Course",
+    "Courses that are taught by at least one individual"
+   ],
+   "answer": 2,
+   "why": "The existential restriction requires at least one relation of the role to a member of the named concept."
+  },
+  {
+   "q": "Which OWL 2 profile is designed so that query answering can be reduced to relational databases?",
+   "options": [
+    "OWL 2 Full",
+    "OWL 2 EL",
+    "OWL 2 RL",
+    "OWL 2 QL"
+   ],
+   "answer": 3,
+   "why": "QL is the profile aimed at ontology-based data access over relational stores; EL targets large terminologies and RL targets rule engines."
+  },
+  {
+   "q": "A reasoner reports that a concept is unsatisfiable. What does this mean?",
+   "options": [
+    "The concept is not named with an IRI",
+    "The whole ontology has no model",
+    "The concept has too many instances",
+    "The concept has no possible instances in any model"
+   ],
+   "answer": 3,
+   "why": "Unsatisfiability of a concept means it cannot have any instance; inconsistency of the whole knowledge base is a different and stronger problem."
+  },
+  {
+   "q": "Under the open-world assumption, what follows if an ontology does not state that Ada teaches a course?",
+   "options": [
+    "Ada is inconsistent",
+    "It is unknown whether Ada teaches a course",
+    "Ada teaches at least one course",
+    "Ada teaches no course"
+   ],
+   "answer": 1,
+   "why": "Missing information is not treated as false under the open-world assumption, so the fact is simply unknown."
+  },
+  {
+   "q": "What is the main purpose of competency questions in ontology development?",
+   "options": [
+    "To convert OWL into SQL",
+    "To replace the need for a reasoner",
+    "To scope the ontology and later test whether it meets its purpose",
+    "To generate IRIs automatically"
+   ],
+   "answer": 2,
+   "why": "Competency questions define what the ontology must answer and serve as evaluation criteria; they do not generate names or replace reasoning."
+  },
+  {
+   "q": "Why does OWL 2 DL forbid cardinality restrictions on non-simple roles?",
+   "options": [
+    "Because it would make reasoning undecidable or unsound, so simplicity is required",
+    "Because such roles cannot be named with IRIs",
+    "Because cardinality restrictions are only allowed on annotation properties",
+    "Because non-simple roles cannot have inverses"
+   ],
+   "answer": 0,
+   "why": "The simplicity condition is a global restriction that preserves decidability; it is not about naming or annotation properties."
+  },
+  {
+   "q": "An ontology declares hasBloodGroup functional and asserts two different blood groups for one patient, with those groups declared different. What is the result?",
+   "options": [
+    "The functional axiom is ignored",
+    "The reasoner infers the two groups are the same individual",
+    "The patient is inferred to have no blood group",
+    "The ontology is inconsistent"
+   ],
+   "answer": 3,
+   "why": "Functionality forces the two values to coincide, but the explicit inequality forbids this, so no model exists and the ontology is inconsistent."
+  },
+  {
+   "q": "Which activity checks that an ontology answers its intended questions and satisfies its users?",
+   "options": [
+    "Classification",
+    "Serialisation",
+    "Validation",
+    "Verification"
+   ],
+   "answer": 2,
+   "why": "Validation concerns fitness for purpose, while verification concerns logical consistency and unintended inferences."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between the TBox and the ABox, giving one example of each from a university domain.",
+   "modelAnswer": "The TBox contains terminological axioms about concepts and roles, for example the axiom that Lecturer is a subclass of AcademicStaff. The ABox contains assertions about named individuals, for example that Ada is a Lecturer. Reasoning uses both together: the TBox supplies general knowledge and the ABox supplies facts, and entailments combine them.",
+   "why": "The marker looks for a correct definition of both parts, a clear example of each, and awareness that reasoning combines them."
+  },
+  {
+   "q": "Why does OWL not assume that differently named individuals are different, and what axiom can be used when difference is required?",
+   "modelAnswer": "OWL uses the open-world assumption and does not impose the unique name assumption, so two IRIs may denote the same individual unless stated otherwise. This allows an ontology to represent uncertainty about identity. When difference is known, the axiom DifferentIndividuals can be asserted, which then interacts with functional properties to produce inconsistency if two values are forced to coincide.",
+   "why": "The marker looks for the open-world and unique-name points, the purpose of allowing unidentified equality, and the correct axiom name."
+  },
+  {
+   "q": "Describe two criteria you would use to evaluate an ontology and say what each detects.",
+   "modelAnswer": "Logical verification with a reasoner detects inconsistency and unintended inferences, showing whether the axioms mean what the modeller intended. Validation against competency questions detects whether the ontology actually answers the queries its users need. Using both is necessary because a consistent ontology can still fail its purpose.",
+   "why": "The marker looks for two distinct evaluation strands, a correct description of what each detects, and the argument that both are needed."
+  }
+ ],
+ "examTips": [
+  "Memorise the precise definitions of ontology, TBox, ABox and interpretation, and be ready to distinguish ontology from database schema and from taxonomy in a short paragraph.",
+  "Practise tracing subclass and property chains by hand, and always state whether a conclusion is an entailment or an inconsistency, since confusing the two is the most common error.",
+  "Know the three OWL 2 profiles and the purpose of each, plus the global restrictions of OWL 2 DL such as role simplicity and regularity.",
+  "For functional-property questions, always ask whether the two values are declared different; the answer changes between inferring equality and reporting inconsistency.",
+  "Structure methodology answers around competency questions, reuse, formalisation and evaluation, and give a concrete domain example rather than a generic list."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

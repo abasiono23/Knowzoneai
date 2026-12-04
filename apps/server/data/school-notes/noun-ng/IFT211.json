@@ -2,99 +2,332 @@
  "code": "IFT211",
  "school": "noun-ng",
  "title": "Digital and Logic Design",
- "summary": "IFT211 introduces the fundamentals of digital electronics and logic design: how numbers are represented in binary and other bases, how Boolean algebra describes logic, and how combinational and sequential circuits are built from gates and flip-flops. It matters because every computer, phone, and embedded controller is ultimately a network of logic gates, so a student who can analyse and design these circuits has the foundation for computer architecture, hardware, and programming courses that follow.",
- "keyTopics": [
+ "summary": "IFT211 introduces the fundamentals of digital logic and the design of combinational and sequential circuits: number systems and codes, Boolean algebra and logic gates, simplification with Karnaugh maps and the Quine-McCluskey method, and then latches, flip-flops, counters, registers and finite state machines. It matters because every computer, phone, ATM terminal and embedded controller is built from these gates, so a graduate in Information Technology must be able to read a logic diagram, simplify it, and reason about timing and state.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Number Systems and Codes",
-   "notes": "Digital systems store and process data as discrete symbols, almost always binary digits (**bits**) 0 and 1. Any number can be written in a **positional number system** with base (radix) r: the value is the sum of each digit times r raised to its position power.\n\n- **Binary (base 2):** digits 0,1. Example: 1011 in binary = 1x8 + 0x4 + 1x2 + 1x1 = 11 in decimal.\n- **Octal (base 8)** and **hexadecimal (base 16)** are compact shorthand for binary: each octal digit stands for 3 bits, each hex digit for 4 bits. So 1011 1101 in binary = BD in hex = 275 in octal.\n- **Conversions:** decimal to binary by repeated division by 2, collecting remainders from bottom to top; binary to decimal by expanding place values.\n\n**Codes** map bit patterns to meaning. **BCD (binary-coded decimal)** uses 4 bits per decimal digit (e.g. 59 = 0101 1001), useful for displays. **ASCII** and **Unicode** encode characters. **Gray code** changes only one bit between successive values, which reduces errors in sensors and rotary encoders. Signed numbers are handled with **sign-magnitude**, **1's complement** and **2's complement**; 2's complement is standard because it makes subtraction the same operation as addition and has a single representation of zero."
+   "title": "Number Systems, Codes and Binary Arithmetic",
+   "explanation": "Digital systems store and move information as **bits**, each holding the value 1 or 0. Before any logic can be designed, you must be fluent in the number systems that humans and machines use to express those bits.\n\n**Positional number systems.** In base r, the string of digits d(n-1)...d1d0 has value d(n-1)*r^(n-1) + ... + d1*r + d0. Binary is base 2, octal base 8, decimal base 10 and hexadecimal base 16 (digits 0-9 plus A-F for ten to fifteen). To convert decimal to base r, divide repeatedly by r and read the remainders from last to first. To convert binary to hex, group bits in fours from the right; to octal, group in threes.\n\n**Binary arithmetic.** Addition follows 0+0=0, 0+1=1, 1+1=10 (write 0, carry 1), 1+1+1=11. Subtraction is normally done by adding the **two's complement**: invert every bit of the subtrahend and add 1, then discard the final carry. In an n-bit system, two's complement represents values from -2^(n-1) to +2^(n-1)-1.\n\n**Codes.** **BCD** encodes each decimal digit in four bits, so 47 becomes 0100 0111. **ASCII** uses seven bits (often stored in eight) for characters, and **Gray code** changes only one bit between successive values, which prevents false readings in position sensors.\n\n**Why it matters.** A common Nigerian example is the seven-segment display on a POS terminal or a bank's queue-display counter: the decimal digit is first converted to BCD, then a decoder turns the BCD into the seven segment-drive lines. Getting the number-system conversion wrong at that stage shows the wrong digit to the customer.\n\nKey points to remember:\n- Binary point fractions use negative powers: 0.101 in binary is 1/2 + 1/8 = 0.625.\n- Hex is a shorthand for binary, not a separate machine language.\n- Overflow occurs when a result needs more bits than the word allows; the carry out of the sign position signals it in two's complement.",
+   "workedExample": "Convert the decimal number 157 to binary, octal and hexadecimal, and express -157 in 9-bit two's complement.\n\nStep 1: Divide 157 repeatedly by 2: 157/2 = 78 rem 1; 78/2 = 39 rem 0; 39/2 = 19 rem 1; 19/2 = 9 rem 1; 9/2 = 4 rem 1; 4/2 = 2 rem 0; 2/2 = 1 rem 0; 1/2 = 0 rem 1. Reading remainders from last to first gives 10011101.\nStep 2: Group the binary in threes from the right: 10 011 101, giving octal 235.\nStep 3: Group in fours from the right: 1001 1101, giving hex 9D.\nStep 4: For -157 in 9 bits, write 157 as 010011101, invert to 101100010, then add 1: 101100011.\n\nAnswer: 157 = 10011101 (binary) = 235 (octal) = 9D (hex); -157 = 101100011 in 9-bit two's complement.",
+   "keyTerms": [
+    {
+     "term": "Bit",
+     "definition": "A single binary digit that can hold the value 0 or 1, the basic unit of digital information."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed binary representation formed by inverting all bits of a number and adding 1, which lets subtraction be done by addition."
+    },
+    {
+     "term": "BCD",
+     "definition": "Binary-coded decimal, a code in which each decimal digit is represented by its own four-bit binary pattern."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "A base-16 number system using digits 0-9 and A-F, convenient as compact shorthand for groups of four bits."
+    },
+    {
+     "term": "Gray code",
+     "definition": "A binary code in which consecutive values differ in exactly one bit, used to avoid spurious outputs during transitions."
+    }
+   ]
   },
   {
    "title": "Boolean Algebra and Logic Gates",
-   "notes": "**Boolean algebra** is the mathematics of two-valued logic, with variables taking 0 or 1. The basic operations are **AND** (written A.B or AB), **OR** (A + B) and **NOT** (A' or A-bar). These map directly to **logic gates**: AND, OR, NOT, plus **NAND**, **NOR**, **XOR** and **XNOR**.\n\nKey identities you must know:\n\n- A + 0 = A; A . 1 = A; A + 1 = 1; A . 0 = 0\n- A + A = A; A . A = A; A + A' = 1; A . A' = 0\n- **Commutative:** A + B = B + A; AB = BA\n- **Associative:** A + (B + C) = (A + B) + C\n- **Distributive:** A(B + C) = AB + AC; A + BC = (A + B)(A + C)\n- **De Morgan's theorems:** (A + B)' = A'B' and (AB)' = A' + B'\n\nDe Morgan's theorems are the workhorse of simplification: they let you push NOT through brackets and convert between AND/OR forms. **NAND and NOR are universal gates** because any logic function can be built from either alone, which is why real chips are often made mostly of NAND gates. Example: a security light that turns on when a motion sensor OR a manual switch is active is simply an OR gate; adding a condition that it must be dark gives L = M + S multiplied by D, i.e. L = D(M + S)."
+   "explanation": "**Boolean algebra** is the mathematics of two-valued logic, formalised by George Boole in his 1854 work An Investigation of the Laws of Thought. Its variables take only 0 or 1, and it is the tool that lets us describe, manipulate and simplify digital circuits.\n\nThe three **basic operators** are AND (written A.B or AB), OR (A+B) and NOT (A' or A-bar). AND gives 1 only when all inputs are 1; OR gives 1 when at least one input is 1; NOT inverts. Two further gates are essential: **XOR**, A XOR B = A'B + AB', which is 1 only when exactly one input is 1, and **XNOR**, its complement, which is 1 when the inputs are equal. XOR behaves as modulo-2 addition: 1 + 1 wraps back to 0, which is why it is used in adders and parity circuits.\n\n**Laws and identities** must be memorised, because simplification is done by applying them. The most useful are A + 0 = A, A.1 = A, A + 1 = 1, A.0 = 0, A + A = A, A.A = A, A + A' = 1, A.A' = 0, the commutative, associative and distributive laws, De Morgan's theorems (A + B)' = A'.B' and (A.B)' = A' + B', and the absorption laws A + AB = A and A + A'B = A + B.\n\n**Universal gates.** NAND and NOR are called universal because any logic function can be built from either alone. This is why real integrated circuits are often fabricated from NAND structures.\n\n**Why it matters.** A simple Nigerian illustration is a hostel generator that switches on when the public supply fails AND the changeover switch is in automatic mode AND the fuel level is adequate. Writing that as G = S'.A.F and then simplifying it tells the technician exactly which gates to wire, and a simplification may remove a whole chip from the board.",
+   "workedExample": "Simplify F = A'BC + AB'C + ABC' + ABC using Boolean algebra.\n\nStep 1: Note that ABC appears once but can be duplicated, since X + X = X. Pair it with each of the other terms.\nStep 2: A'BC + ABC = BC(A' + A) = BC.\nStep 3: AB'C + ABC = AC(B' + B) = AC.\nStep 4: ABC' + ABC = AB(C' + C) = AB.\nStep 5: Combine: F = BC + AC + AB.\n\nCheck by consensus: the original expression is true when at least two of A, B, C are 1, and BC + AC + AB states exactly that.\n\nAnswer: F = AB + AC + BC, reduced from four three-literal terms to three two-literal terms, saving gates and inputs.",
+   "keyTerms": [
+    {
+     "term": "Boolean algebra",
+     "definition": "The branch of mathematics dealing with variables that take only the values 0 and 1, governed by the laws of logic."
+    },
+    {
+     "term": "XOR gate",
+     "definition": "A gate whose output is 1 only when exactly one of its inputs is 1, equivalent to modulo-2 addition."
+    },
+    {
+     "term": "De Morgan's theorems",
+     "definition": "The pair of identities (A + B)' = A'.B' and (A.B)' = A' + B' that allow AND and OR to be interchanged by inverting inputs and output."
+    },
+    {
+     "term": "Universal gate",
+     "definition": "A gate such as NAND or NOR from which any other logic function can be constructed."
+    },
+    {
+     "term": "Minterm",
+     "definition": "A product term containing every variable of the function exactly once, true for exactly one input combination."
+    }
+   ]
   },
   {
-   "title": "Combinational Logic Design",
-   "notes": "A **combinational circuit** produces outputs that depend only on the present inputs, with no memory. The standard design procedure is:\n\n1. State the problem and identify inputs and outputs.\n2. Build a **truth table** listing every input combination and the required output.\n3. Write the **Boolean expression** as a sum of minterms (a **SOP**, sum-of-products form) or product of maxterms (POS).\n4. Simplify using Boolean algebra or a **Karnaugh map (K-map)**.\n5. Draw the gate circuit and, if needed, convert to NAND-only or NOR-only form.\n\nA **K-map** arranges minterms in Gray-code order so adjacent cells differ in one variable; grouping 1s in sizes of 1, 2, 4, 8 removes variables and gives a minimal expression. For example, a 2-input XOR, F = A'B + AB', has a K-map with no adjacent 1s, so it cannot be simplified further.\n\nStandard combinational blocks include **adders** (half adder: sum = A XOR B, carry = AB; full adder adds three bits), **subtractors**, **multiplexers** (data selectors), **demultiplexers**, **encoders** and **decoders** (e.g. a 3-to-8 decoder used to select one of eight devices from a 3-bit address). These blocks are the building units of processors and memory addressing."
+   "title": "Combinational Logic Design and Simplification (Karnaugh Maps and Quine-McCluskey)",
+   "explanation": "A **combinational circuit** is one whose outputs depend only on the present inputs, with no memory. Designing one follows a fixed procedure: state the problem, build the truth table, write the Boolean expression, simplify it, then draw the gate diagram.\n\n**Canonical forms.** A truth table can be turned into a **sum of minterms** (one product term per row where the output is 1) or a **product of maxterms** (one sum term per row where the output is 0). Both describe the same function.\n\n**Karnaugh maps.** A K-map is a truth table rearranged into a grid with **Gray-coded** row and column labels, so adjacent cells differ in one variable. Cells containing 1 are grouped into rectangles of size 1, 2, 4, 8 and so on, and each group must be as large as possible. Each group yields one product term in which variables that change within the group are eliminated. Groups may wrap around the edges of the map, and **don't-care** conditions (input combinations that never occur) may be treated as 1 or 0, whichever gives larger groups. The result is a **minimal sum of products**. A **prime implicant** is a group that cannot be enlarged; an **essential prime implicant** covers at least one 1 that no other prime implicant covers.\n\n**Quine-McCluskey** is the tabular equivalent for functions with more than four or five variables, where maps become unwieldy. It lists minterms in binary, combines terms differing in one bit, marks combined terms, repeats until no further combination is possible, then uses a prime-implicant chart to choose a minimum cover. It is systematic and programmable, which is why CAD tools use it.\n\n**Multiple-output simplification** shares product terms between outputs, reducing total gate count. **Hazards** are brief false outputs caused by unequal path delays; a static-1 hazard can be removed by adding a redundant group covering the transition.",
+   "workedExample": "Minimise F(A,B,C,D) = sum of minterms 0, 1, 2, 3, 5, 7, 8, 9, 11, 15 with don't-cares at 10 and 14.\n\nStep 1: Plot the 1s and the X (don't-care) cells on a four-variable map with rows AB = 00, 01, 11, 10 and columns CD = 00, 01, 11, 10.\nStep 2: Group the four cells 0, 1, 8, 9 (top and bottom of the first column) - this is a wrap-around group of four giving B'C'.\nStep 3: Group 1, 3, 5, 7 giving A'D.\nStep 4: Group 5, 7, 13, 15 - but 13 is 0, so instead group 5, 7 with 15 and the don't-care 14? 14 has C=1, D=0, so it does not join. Group 3, 7, 11, 15 instead, giving CD.\nStep 5: Check every 1 is covered: 0, 1, 8, 9 by B'C'; 3, 5, 7, 11, 15 by A'D and CD; 2 is covered by A'D? No - 2 is 0010, which has A'=1, D=0, so not covered. Add group 0, 2, 8, 10 using don't-care 10, giving B'D'.\n\nAnswer: F = B'C' + A'D + CD + B'D'.",
+   "keyTerms": [
+    {
+     "term": "Karnaugh map",
+     "definition": "A Gray-coded grid arrangement of a truth table used to group adjacent 1s and read off a minimal sum-of-products expression."
+    },
+    {
+     "term": "Don't-care condition",
+     "definition": "An input combination that cannot occur in practice, which may be assigned 0 or 1 to enlarge groups during simplification."
+    },
+    {
+     "term": "Prime implicant",
+     "definition": "A product term corresponding to a group of 1s that cannot be enlarged by combining with any adjacent group."
+    },
+    {
+     "term": "Combinational circuit",
+     "definition": "A logic circuit whose output depends only on the current inputs and which stores no past state."
+    },
+    {
+     "term": "Hazard",
+     "definition": "A brief unwanted pulse at a circuit output caused by different propagation delays along different paths."
+    }
+   ]
   },
   {
-   "title": "Sequential Logic: Latches and Flip-Flops",
-   "notes": "**Sequential circuits** have memory: their output depends on present inputs and past states, so they need a **clock** and storage elements. The basic storage element is the **flip-flop**, a bistable circuit holding one bit.\n\n- **SR latch:** built from cross-coupled NOR or NAND gates; set and reset inputs, but the forbidden combination must be avoided.\n- **D flip-flop:** output Q takes the value of D at the clock edge; the standard register and data storage element.\n- **JK flip-flop:** like SR but with J = K = 1 causing toggling, removing the invalid state.\n- **T flip-flop:** toggles when T = 1; useful for counters and frequency division.\n\nFlip-flops may be **level-triggered** (latches) or **edge-triggered** (respond only on the rising or falling clock edge), which makes behaviour predictable. Important timing ideas are **setup time** (data must be stable before the clock edge) and **hold time** (data must stay stable after it).\n\nExample: a simple 1-bit memory cell in a register is a D flip-flop; connecting four of them in parallel with a common clock stores a 4-bit number, the basis of CPU registers."
+   "title": "Latches, Flip-Flops and Timing",
+   "explanation": "Sequential circuits have **memory**: their output depends on present inputs and on past inputs. The memory element is the **flip-flop**, and understanding it requires understanding timing.\n\n**Latches versus flip-flops.** A **latch** is level-sensitive: while its enable input is high, the output follows the input. A **flip-flop** is edge-triggered: it samples its input only at a rising or falling clock edge. Edge triggering exists precisely to avoid the problem of 0s and 1s \"catching\" - with level triggering, data changing during the enable window can ripple through and corrupt the stored value.\n\n**Types.** The SR latch (built from cross-coupled NOR or NAND gates) has set and reset inputs but an invalid combination. The **D flip-flop** removes that problem by having a single data input, and is the workhorse of registers. The **JK flip-flop** allows toggling (J = K = 1) and has no invalid state. The **T flip-flop** toggles on every clock when T = 1 and is used in counters. Each type has a **characteristic table** and **excitation table**; the excitation table works backwards, telling you what input is needed to move from a present state to a desired next state.\n\n**Timing parameters.** **Propagation delay** is the time from a clock edge to a stable output. **Setup time** is how long data must be stable before the clock edge, and **hold time** how long after it. Violating these causes **metastability**, where the output floats between 0 and 1 for an unpredictable time. **Fanout** is the number of inputs one output drives; too many loads slow the output and reduce **noise margins**, the voltage bands that reliably mean 0 or 1.\n\n**Asynchronous inputs** such as preset and clear set a flip-flop regardless of the clock, and are used for initialisation.",
+   "workedExample": "A JK flip-flop currently holds Q = 1. Determine the J and K inputs needed to reach Q(next) = 0, then Q(next) = 1, then to toggle.\n\nStep 1: Recall the JK characteristic behaviour: J=0,K=0 holds; J=0,K=1 resets to 0; J=1,K=0 sets to 1; J=1,K=1 toggles.\nStep 2: From Q = 1 to Q(next) = 0 requires a reset, so J = 0, K = 1.\nStep 3: From Q = 1 to Q(next) = 1 requires a hold, so J = 0, K = 0 (J = 1, K = 0 would also give 1, but the excitation table prefers the don't-care-free hold).\nStep 4: To toggle from 1 to 0, J = 1, K = 1.\n\nAnswer: reset needs J=0,K=1; hold at 1 needs J=0,K=0; toggle needs J=1,K=1. This is exactly the excitation table used when designing a synchronous counter.",
+   "keyTerms": [
+    {
+     "term": "Flip-flop",
+     "definition": "A bistable memory element that stores one bit and, in edge-triggered form, changes state only at a clock edge."
+    },
+    {
+     "term": "Setup time",
+     "definition": "The minimum period for which data must be stable before the active clock edge for reliable capture."
+    },
+    {
+     "term": "Metastability",
+     "definition": "An unpredictable, indeterminate output state that occurs when setup or hold times are violated."
+    },
+    {
+     "term": "Excitation table",
+     "definition": "A table listing the flip-flop input values required to produce each desired transition from present to next state."
+    },
+    {
+     "term": "Fanout",
+     "definition": "The number of gate inputs that a single output is connected to and must drive."
+    }
+   ]
   },
   {
-   "title": "Registers, Counters and Finite State Machines",
-   "notes": "Combining flip-flops with combinational logic gives the main sequential building blocks.\n\n- **Registers** store multi-bit data; a **shift register** moves bits left or right on each clock, used for serial-to-parallel conversion and in communication links.\n- **Counters** are registers wired to count clock pulses. An **asynchronous (ripple) counter** clocks each flip-flop from the previous output, so bits settle in sequence; a **synchronous counter** clocks all flip-flops together, avoiding ripple delay. A modulo-N counter resets after N states, e.g. a modulo-10 counter for a decimal display.\n- **Finite state machines (FSMs)** are the general model of sequential behaviour: a state register plus next-state logic and output logic. In a **Mealy** machine outputs depend on state and input; in a **Moore** machine outputs depend on state only.\n\nFSM design follows: draw the state diagram, build the state table, assign binary codes to states, derive flip-flop input equations (often with K-maps), then implement. Example: a traffic-light controller at a junction cycles Red, Green, Amber on a timer; each light pattern is a state and the timer output drives the transition, which is naturally a Moore machine."
+   "title": "Registers and Counters",
+   "explanation": "**Registers** and **counters** are the first practical sequential subsystems, built by connecting flip-flops together.\n\n**Registers.** A register is a group of D flip-flops sharing a common clock, storing a whole word. A **parallel-in parallel-out** register loads all bits at once. A **shift register** moves data one position per clock: serial-in serial-out gives a delay line, serial-in parallel-out converts serial data to a word, and parallel-in serial-out converts a word to a serial stream. **Universal shift registers** can shift left, shift right, load in parallel or hold, selected by control inputs. Shift registers implement serial communication, which is how a microcontroller talks to a display or a sensor over few wires.\n\n**Counters.** An **asynchronous (ripple) counter** feeds the output of one flip-flop into the clock of the next. It is simple but accumulates delay, so its outputs are briefly invalid while the ripple travels. A **synchronous counter** clocks all flip-flops together, so outputs change simultaneously and it can run faster. Counters are classified as up, down, or up/down, and by modulus: an n-bit binary counter has modulus 2^n, while a **decade counter** counts 0 to 9 and resets, giving modulus 10.\n\n**Design procedure for a synchronous counter.** Step 1: draw the state diagram. Step 2: build the present-state/next-state table. Step 3: use the flip-flop excitation table to find required inputs. Step 4: minimise each input with a Karnaugh map. Step 5: draw the circuit. **Unused state analysis** checks that any states not in the counting sequence lead back into it rather than locking the counter up.\n\n**Applications.** A digital clock, a frequency divider, and the queue-number display in a Nigerian bank all rest on counters.",
+   "workedExample": "Design a 2-bit synchronous up-counter using JK flip-flops, counting 00, 01, 10, 11 and repeating.\n\nStep 1: Present and next states: 00 to 01; 01 to 10; 10 to 11; 11 to 00.\nStep 2: Let the flip-flops be A (most significant) and B. From the JK excitation table: 0 to 0 needs J=0, K=X; 0 to 1 needs J=1, K=X; 1 to 0 needs J=X, K=1; 1 to 1 needs J=X, K=0.\nStep 3: For B: transitions 0-1, 1-0, 0-1, 1-0, so JB = 1 always and KB = 1 always.\nStep 4: For A: transitions 0-0, 0-1, 1-1, 1-0, so JA = B and KA = B.\nStep 5: Connect JB = KB = 1 (tie J and K high) and JA = KA = B.\n\nAnswer: B toggles on every clock; A toggles only when B = 1, giving the sequence 00, 01, 10, 11.",
+   "keyTerms": [
+    {
+     "term": "Shift register",
+     "definition": "A chain of flip-flops that moves stored data one position per clock pulse, used for serial-to-parallel and parallel-to-serial conversion."
+    },
+    {
+     "term": "Ripple counter",
+     "definition": "An asynchronous counter in which each flip-flop is clocked by the output of the previous one, so delays accumulate."
+    },
+    {
+     "term": "Modulus",
+     "definition": "The number of distinct states a counter passes through before repeating, such as 10 for a decade counter."
+    },
+    {
+     "term": "Synchronous counter",
+     "definition": "A counter in which all flip-flops receive the same clock, so all outputs change at the same instant."
+    },
+    {
+     "term": "Universal shift register",
+     "definition": "A register with control inputs that select hold, shift left, shift right or parallel load operation."
+    }
+   ]
+  },
+  {
+   "title": "Finite State Machines: State Diagrams, Tables and ASM",
+   "explanation": "A **finite state machine (FSM)** is the general model of a sequential system: a finite set of states, a set of inputs, a set of outputs, a next-state function and an output function. Every counter, traffic-light controller and protocol handler is an FSM.\n\n**Moore and Mealy.** In a **Moore** machine the output depends only on the present state, so outputs are stable for the whole state period and are written on the state circles. In a **Mealy** machine the output depends on the present state and the present input, so it can respond within the same clock cycle but may glitch when inputs change; Mealy outputs are written on the transition arrows. The same behaviour can be described in either style.\n\n**Representations.** The **state diagram** shows circles and labelled arrows. The **state table** lists present state, input, next state and output. The **algorithmic state machine (ASM) chart** is a flowchart-like form with a state box, a decision box and a conditional output box, useful for complex controllers.\n\n**Design procedure.** Step 1: specify the behaviour in words. Step 2: draw the state diagram. Step 3: build the state table. Step 4: reduce states using an **implication table** - two states are equivalent if, for every input, they give the same output and go to equivalent next states - to obtain a **minimal state table**. Step 5: perform **state assignment**, giving each state a binary code; good assignments place states with similar transitions in adjacent codes to simplify the logic. Step 6: derive excitation inputs from the flip-flop excitation table. Step 7: minimise with K-maps and draw the circuit. Step 8: check **unused states** so that any illegal code recovers to a valid state.\n\n**Flow tables** are the state tables of asynchronous machines, and their reduction follows the same equivalence idea.",
+   "workedExample": "Reduce the following states using an implication table. States A, B, C, D with input x; outputs shown as next state/output. A: x=0 goes to B/0, x=1 goes to C/0. B: x=0 goes to A/0, x=1 goes to D/0. C: x=0 goes to D/1, x=1 goes to A/1. D: x=0 goes to C/1, x=1 goes to B/1.\n\nStep 1: Compare outputs. A and B both output 0 for both inputs, so they are candidates. C and D both output 1 for both inputs, so they are candidates. A and C differ in output, so they are not equivalent.\nStep 2: Test A and B. For x=0, A goes to B and B goes to A - consistent. For x=1, A goes to C and B goes to D, so A and B are equivalent only if C and D are equivalent.\nStep 3: Test C and D. For x=0, C goes to D and D goes to C - consistent. For x=1, C goes to A and D goes to B, so C and D are equivalent only if A and B are equivalent.\nStep 4: The two conditions depend on each other and neither is contradicted, so both pairs are equivalent.\n\nAnswer: the minimal machine has two states, {A,B} and {C,D}, halving the storage needed.",
+   "keyTerms": [
+    {
+     "term": "Finite state machine",
+     "definition": "A model of a sequential system defined by a finite set of states, inputs, outputs and transition and output functions."
+    },
+    {
+     "term": "Moore machine",
+     "definition": "A state machine whose output depends only on the present state."
+    },
+    {
+     "term": "Mealy machine",
+     "definition": "A state machine whose output depends on both the present state and the present input."
+    },
+    {
+     "term": "State assignment",
+     "definition": "The process of giving each state a unique binary code, chosen to simplify the resulting next-state and output logic."
+    },
+    {
+     "term": "Implication table",
+     "definition": "A triangular table used to systematically test which pairs of states are equivalent during state reduction."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the decimal value of the binary number 1101?",
+   "q": "Which gate produces an output of 1 only when exactly one of its two inputs is 1?",
    "options": [
-    "14",
-    "15",
-    "13",
-    "11"
+    "XOR",
+    "XNOR",
+    "NOR",
+    "AND"
    ],
-   "answer": 2,
-   "why": "Expanding place values gives 1x8 + 1x4 + 0x2 + 1x1 = 13."
+   "answer": 0,
+   "why": "XOR is defined as A'B + AB', true for exactly one input; XNOR is true when the inputs are equal."
   },
   {
-   "q": "Which theorem states that (A + B)' = A'B'?",
+   "q": "By De Morgan's theorem, the expression (A.B)' is equivalent to which of the following?",
    "options": [
-    "Distributive law",
-    "Associative law",
-    "Idempotent law",
-    "De Morgan's theorem"
+    "A' . B'",
+    "A + B",
+    "A . B",
+    "A' + B'"
    ],
    "answer": 3,
-   "why": "De Morgan's theorems relate the complement of a sum or product to the product or sum of complements."
+   "why": "De Morgan's theorem states that the complement of a product equals the sum of the complements."
   },
   {
-   "q": "Why are NAND gates described as universal gates?",
+   "q": "In a Karnaugh map, why are the row and column labels arranged in Gray code order?",
    "options": [
-    "They are the fastest gates available",
-    "They need no power supply",
-    "Any logic function can be built using only NAND gates",
-    "They can store one bit of data"
+    "To make the map square",
+    "To allow don't-cares to be ignored",
+    "To ensure adjacent cells differ in only one variable, so groups can be read as simplified terms",
+    "To reduce the number of cells needed"
    ],
    "answer": 2,
-   "why": "Universality means a single gate type suffices to construct AND, OR and NOT, and therefore any circuit."
+   "why": "Single-variable adjacency is what allows a variable that changes within a group to be eliminated."
   },
   {
-   "q": "A full adder adds how many input bits at a time?",
+   "q": "A don't-care condition in a Karnaugh map is best described as:",
    "options": [
-    "Four",
-    "Three",
-    "Two",
-    "One"
+    "A cell that must be left out of all groups",
+    "An input combination that never occurs, which may be treated as 0 or 1 to enlarge groups",
+    "An input combination that must always give output 1",
+    "An input combination that must always give output 0"
    ],
    "answer": 1,
-   "why": "A full adder has two data inputs plus a carry-in, giving three input bits and producing a sum and a carry-out."
+   "why": "Don't-cares are unused input combinations, so either value can be assumed to obtain a simpler expression."
   },
   {
-   "q": "Which flip-flop removes the invalid state of the SR latch by toggling when both inputs are 1?",
+   "q": "Why is an edge-triggered flip-flop preferred over a level-sensitive latch in synchronous design?",
    "options": [
-    "D flip-flop",
-    "T flip-flop",
-    "JK flip-flop",
-    "SR latch"
+    "It uses fewer transistors",
+    "It samples data only at a clock edge, avoiding the problem of data changing during the enable window",
+    "It can store more than one bit",
+    "It does not need a clock signal"
    ],
-   "answer": 2,
-   "why": "In a JK flip-flop, J = K = 1 causes the output to toggle instead of creating a forbidden condition."
+   "answer": 1,
+   "why": "Level triggering allows input changes during the enable period to ripple through, which edge triggering prevents."
   },
   {
-   "q": "In a Moore finite state machine, the outputs depend on what?",
+   "q": "A 4-bit synchronous binary counter has a modulus of:",
    "options": [
-    "Both the present state and the present inputs",
-    "The clock frequency only",
+    "16",
+    "10",
+    "4",
+    "8"
+   ],
+   "answer": 0,
+   "why": "An n-bit binary counter passes through 2^n states, and 2^4 = 16."
+  },
+  {
+   "q": "In a Moore state machine, the output depends on:",
+   "options": [
+    "The next state only",
     "The present state only",
-    "The present inputs only"
+    "The present input only",
+    "Both the present state and the present input"
    ],
-   "answer": 2,
-   "why": "A Moore machine's outputs are a function of the current state alone, unlike a Mealy machine whose outputs also depend on inputs."
+   "answer": 1,
+   "why": "Moore outputs are associated with states alone, which is why they are written on the state circles."
+  },
+  {
+   "q": "Which statement about the Quine-McCluskey method is correct?",
+   "options": [
+    "It is a tabular method that combines minterms differing in one bit to find prime implicants",
+    "It works only for functions of three variables or fewer",
+    "It cannot handle don't-care conditions",
+    "It replaces the need for a truth table"
+   ],
+   "answer": 0,
+   "why": "Quine-McCluskey systematically combines terms differing in a single bit and then selects a minimum cover from a prime-implicant chart."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between a combinational circuit and a sequential circuit, giving one example of each.",
+   "modelAnswer": "A combinational circuit's output depends only on its present inputs, with no memory of past events; a sequential circuit's output depends on the present inputs and on the stored state, so it contains memory elements such as flip-flops. A combinational example is a seven-segment decoder or a full adder, while a sequential example is a counter or a shift register.",
+   "why": "The marker looks for the role of memory and stored state, plus one correct example of each type."
+  },
+  {
+   "q": "State De Morgan's two theorems and use one of them to simplify (A + B)'.",
+   "modelAnswer": "De Morgan's theorems are (A + B)' = A'.B' and (A.B)' = A' + B'. Applying the first, (A + B)' simplifies directly to A'.B', which can be built with two inverters feeding an AND gate rather than a NOR gate.",
+   "why": "Both theorems must be stated correctly and the simplification applied to the right one."
+  },
+  {
+   "q": "Why is state reduction useful in the design of a finite state machine, and what tool is used to carry it out?",
+   "modelAnswer": "State reduction merges equivalent states, that is, states that for every input give the same output and move to equivalent next states. Fewer states mean fewer flip-flops and simpler next-state logic, lowering cost and reducing the chance of design error. An implication table is used to test pairs of states systematically and produce a minimal state table.",
+   "why": "The answer must define state equivalence, link reduction to reduced hardware, and name the implication table."
+  }
+ ],
+ "examTips": [
+  "Memorise the Boolean identities and De Morgan's theorems cold; most simplification marks are lost by misapplying absorption or by forgetting that A + A'B = A + B.",
+  "When drawing a Karnaugh map, always label rows and columns in Gray code order and check that every 1 is covered by at least one group; examiners deduct for groups that are not as large as possible or that are not powers of two.",
+  "For flip-flop design questions, write the excitation table explicitly before minimising - jumping straight to a K-map without it is the commonest source of wrong inputs for JK and T flip-flops.",
+  "In state machine questions, state clearly whether you are drawing a Moore or a Mealy machine and place outputs accordingly (on states or on transitions), because mixing the two loses marks even when the logic is right.",
+  "Show number-system conversions by writing the division or grouping steps, and always state the base as a subscript; a bare string of digits with no base is treated as ambiguous."
+ ],
+ "readings": [
+  {
+   "title": "Digital Circuits: Design Techniques",
+   "url": "https://en.wikibooks.org/wiki/Digital_Circuits/Design_Techniques",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Digital Circuits: Logic Operations",
+   "url": "https://en.wikibooks.org/wiki/Digital_Circuits/Logic_Operations",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "An Animated Introduction to Digital Logic Design",
+   "url": "https://digitalcommons.njit.edu/oat/4/",
+   "kind": "book",
+   "by": "NJIT Digital Commons",
+   "licence": "CC BY-NC-SA 4.0"
+  },
+  {
+   "title": "Logic Gates using Multiplexer | How to implement a logic gate using the multiplexer ?",
+   "url": "https://www.youtube.com/watch?v=vDxtIik4vTA",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  },
+  {
+   "title": "SR Flip Flop Explained | Truth Table and Characteristic Equation of SR Flip Flop",
+   "url": "https://www.youtube.com/watch?v=CiS7N2C8-Ik",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Digital Circuits (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Digital_Circuits",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

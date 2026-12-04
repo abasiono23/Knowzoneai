@@ -1,0 +1,303 @@
+{
+ "code": "EPE3701",
+ "school": "unisa-za",
+ "title": "Power Engineering Systems",
+ "summary": "EPE3701 introduces the analysis and design of electric power systems: how generation, transmission and distribution networks are modelled, how load flows and faults are calculated, and how protection, stability and power quality are managed. It matters because reliable electricity underpins every industry and household, and South Africa's power system — with its large coal fleet, long transmission corridors and growing renewable and embedded generation — needs engineers who can reason quantitatively about these networks.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Structure of a Power System and Per-Unit Representation",
+   "explanation": "A power system has three functional parts. **Generation** converts primary energy (coal, water, gas, wind, sun) into electrical energy at typically 11–25 kV. **Transmission** moves bulk power at high voltage (220 kV, 400 kV, 765 kV) over long distances to reduce losses. **Distribution** delivers power at medium and low voltage (11 kV, 400/230 V) to consumers. Each stage is linked by **transformers**, which step voltage up or down with almost no power loss.\n\nThe reason for high-voltage transmission is loss. For a line of resistance R carrying current I, the copper loss is P_loss = I²R. Since power is P = VI cos φ, raising V for the same power reduces I, so losses fall with the square of the voltage. This is why a 400 kV line can carry hundreds of megawatts across hundreds of kilometres while a 400 V feeder carries only a few hundred kilowatts a short distance.\n\nBecause a network spans many voltage levels, engineers use **per-unit (pu) values**. Every quantity is divided by a chosen base: V_pu = V_actual / V_base, S_pu = S_actual / S_base, and Z_base = V_base² / S_base. On a common base, transformers disappear from the equivalent circuit (their turns ratio becomes 1:1), which simplifies calculations enormously.\n\nSouth Africa's system illustrates this: large coal stations in Mpumalanga feed load centres in Gauteng over 400 kV corridors, while the Koeberg nuclear station near Cape Town and pumped storage at Drakensberg and Palmiet support the Western Cape.\n\nKey steps in any study: choose a base power (often 100 MVA), convert all impedances to per unit, draw the single-line diagram, then solve the network.\n\n- **Single-line diagram**: one-line sketch showing buses, lines, transformers and sources.\n- **Base change**: Z_new = Z_old × (S_base,new / S_base,old) × (V_base,old / V_base,new)².\n- **Bus**: a node where lines, transformers or loads connect.",
+   "workedExample": "A 132 kV transmission line has an impedance of 20 Ω. Using S_base = 100 MVA and V_base = 132 kV, find the per-unit impedance.\n\nStep 1: Find the base impedance.\nZ_base = V_base² / S_base = (132 × 10³)² / (100 × 10⁶) = 17424 × 10⁶ / 100 × 10⁶ = 174.24 Ω.\n\nStep 2: Divide the actual impedance by the base.\nZ_pu = 20 / 174.24 = 0.115 pu.\n\nAnswer: the line is 0.115 pu on a 100 MVA, 132 kV base. If a second line of 40 Ω is added, it is 0.230 pu, and the two in parallel give 0.0766 pu — far easier to combine than in ohms.",
+   "keyTerms": [
+    {
+     "term": "Per-unit value",
+     "definition": "The ratio of an actual quantity to a chosen base value of the same dimension, making network calculations independent of voltage level."
+    },
+    {
+     "term": "Transmission system",
+     "definition": "The high-voltage network that moves bulk power from generating stations to load centres."
+    },
+    {
+     "term": "Distribution system",
+     "definition": "The lower-voltage network that delivers power from substations to individual consumers."
+    },
+    {
+     "term": "Single-line diagram",
+     "definition": "A simplified sketch of a three-phase network showing buses, lines, transformers and sources with one line per phase."
+    },
+    {
+     "term": "Base impedance",
+     "definition": "The impedance obtained from Z_base = V_base² / S_base, used to convert ohms to per unit."
+    }
+   ]
+  },
+  {
+   "title": "Three-Phase Power, Phasors and Load Modelling",
+   "explanation": "Almost all generation, transmission and large loads are **three-phase**. Three windings displaced by 120 electrical degrees produce three voltages of equal magnitude. In a **balanced** system the three phase currents sum to zero, so the neutral carries no current and the total instantaneous power is constant — this gives smooth torque in motors and less vibration in generators.\n\nThe standard quantities for a balanced load are:\n\n- Phase voltage V_ph and line voltage V_L, related by V_L = √3 × V_ph for a star (wye) connection.\n- Phase current I_ph and line current I_L, equal in star; in delta, I_L = √3 × I_ph.\n- Total three-phase power: P = √3 × V_L × I_L × cos φ, where cos φ is the **power factor**.\n- Reactive power Q = √3 × V_L × I_L × sin φ, and apparent power S = √3 × V_L × I_L.\n\n**Power factor** matters because a low power factor means more current for the same real power, hence larger cables, transformers and losses. Industrial loads are dominated by **induction motors**, which draw lagging reactive power. Utilities therefore penalise poor power factor and encourage **power-factor correction** with capacitor banks, which supply reactive power locally.\n\nLoads are modelled as constant power (P, Q fixed), constant impedance (Z fixed) or constant current (I fixed), or a combination. This choice affects voltage behaviour: a constant-power load draws more current as voltage falls, which can worsen a voltage decline.\n\nIn South Africa, mines and smelters are large industrial consumers whose motor and rectifier loads have a significant reactive component; correct sizing of compensation affects both the utility bill and voltage profile.\n\n- **Phasor**: a complex number representing magnitude and phase angle of a sinusoid.\n- **Balanced load**: equal impedances on all three phases.\n- **Power triangle**: P, Q and S related by S² = P² + Q².",
+   "workedExample": "A balanced star-connected load draws 200 A per line at 11 kV line voltage with a power factor of 0.8 lagging. Find the real, reactive and apparent power.\n\nStep 1: Apparent power.\nS = √3 × V_L × I_L = 1.732 × 11 000 × 200 = 3.81 MVA.\n\nStep 2: Real power.\nP = S × cos φ = 3.81 × 0.8 = 3.05 MW.\n\nStep 3: Reactive power.\nsin φ = sin(36.87°) = 0.6, so Q = 3.81 × 0.6 = 2.29 MVAr.\n\nAnswer: P = 3.05 MW, Q = 2.29 MVAr, S = 3.81 MVA. If capacitors supply 1.0 MVAr, Q falls to 1.29 MVAr, the new power factor rises to about 0.92, and the line current drops for the same real power.",
+   "keyTerms": [
+    {
+     "term": "Power factor",
+     "definition": "The cosine of the angle between voltage and current, equal to real power divided by apparent power."
+    },
+    {
+     "term": "Reactive power",
+     "definition": "The oscillating power exchanged with inductive or capacitive elements, measured in volt-amperes reactive (VAr)."
+    },
+    {
+     "term": "Balanced three-phase system",
+     "definition": "A system in which the three phase voltages and currents are equal in magnitude and 120° apart."
+    },
+    {
+     "term": "Phasor",
+     "definition": "A complex-number representation of a sinusoidal quantity giving its magnitude and phase angle."
+    },
+    {
+     "term": "Power-factor correction",
+     "definition": "The addition of capacitors (or other reactive sources) to reduce lagging reactive power drawn from the supply."
+    }
+   ]
+  },
+  {
+   "title": "Transmission Line Parameters and Models",
+   "explanation": "A transmission line has four distributed parameters: **resistance** R (conductor losses), **inductance** L (magnetic field, giving series reactance), **capacitance** C (electric field between conductors and earth, giving shunt admittance) and **conductance** G (leakage and corona, usually neglected).\n\nResistance depends on conductor material, cross-section and temperature; for overhead lines it is small compared with reactance. Inductance depends on conductor spacing and radius: wider spacing raises reactance. Capacitance also depends on spacing and height above ground and produces **charging current** that flows even with no load, raising the receiving-end voltage on long lightly loaded lines — the **Ferranti effect**.\n\nLines are classified by length:\n\n- **Short line** (under about 80 km): capacitance neglected; model as series R + jX. Sending voltage V_S = V_R + I × Z.\n- **Medium line** (80–250 km): capacitance lumped, usually half at each end (nominal π model).\n- **Long line** (over 250 km): parameters distributed; use hyperbolic equations or equivalent π.\n\nVoltage regulation is the rise in receiving voltage from no load to full load, expressed as a percentage of full-load voltage. Efficiency is output power divided by input power.\n\nSouth Africa's 400 kV corridors from Mpumalanga to Gauteng and the Cape are long enough that charging current and reactive compensation (shunt reactors, series capacitors) must be managed; the 765 kV demonstration line at Hydra substation was built to test even higher-voltage bulk transfer.\n\n- **Skin effect**: AC current crowds to the conductor surface, raising effective resistance at power frequency.\n- **Corona**: ionisation of air near conductors, causing power loss and audible noise at high voltage.",
+   "workedExample": "A short 132 kV line has series impedance Z = 5 + j20 Ω and delivers 50 MW at 0.9 power factor lagging to a load at 132 kV. Find the sending-end voltage magnitude.\n\nStep 1: Load current.\nI = P / (√3 × V_L × cos φ) = 50 × 10⁶ / (1.732 × 132 000 × 0.9) = 243 A.\n\nStep 2: Represent current with angle: φ = 25.8°, so I = 243∠−25.8° A.\n\nStep 3: Series voltage drop.\nΔV = I × Z = 243∠−25.8° × (5 + j20) = 243∠−25.8° × 20.6∠76° = 5006∠50.2° V per phase.\n\nStep 4: Add to receiving phase voltage (76.2 kV∠0°): V_S,ph ≈ 76 200 + 3200 + j3850 ≈ 79 600∠2.8° V. Line value ≈ 137.9 kV.\n\nAnswer: sending voltage is about 138 kV, a rise of roughly 4.5% — acceptable regulation for a short line.",
+   "keyTerms": [
+    {
+     "term": "Series reactance",
+     "definition": "The inductive reactance per unit length of a line, caused by the magnetic field linking the conductors."
+    },
+    {
+     "term": "Charging current",
+     "definition": "The capacitive current that flows in a line because of its shunt capacitance, present even at no load."
+    },
+    {
+     "term": "Ferranti effect",
+     "definition": "The rise of receiving-end voltage above sending-end voltage on a long, lightly loaded line due to charging current."
+    },
+    {
+     "term": "Voltage regulation",
+     "definition": "The percentage rise in receiving-end voltage when full load is removed, relative to full-load voltage."
+    },
+    {
+     "term": "Nominal π model",
+     "definition": "A medium-line model with series impedance and half the total shunt capacitance at each end."
+    }
+   ]
+  },
+  {
+   "title": "Load Flow (Power Flow) Analysis",
+   "explanation": "**Load flow** (power flow) determines the voltage magnitude and angle at every bus and the real and reactive power in every line for a specified operating condition. It is the most common power-system calculation, used for planning, operation and contingency studies.\n\nEach bus has four quantities: P, Q, V and angle δ. Two are specified and two are unknowns, giving three bus types:\n\n- **Slack (swing) bus**: V and δ specified; P and Q are the unknowns. It balances generation and losses.\n- **PV (generator) bus**: P and V specified; Q and δ solved. Generators hold voltage by adjusting excitation.\n- **PQ (load) bus**: P and Q specified; V and δ solved. Most buses are PQ.\n\nThe equations are nonlinear because power depends on products of voltages and trigonometric functions of angle differences. They are solved iteratively:\n\nStep 1: Assume flat voltages (1.0 pu, 0°) at all buses except the slack.\nStep 2: Compute the power mismatch at each bus (specified minus calculated).\nStep 3: Form the **Jacobian** matrix of partial derivatives and solve for corrections to V and δ.\nStep 4: Update voltages and repeat until mismatches fall below a tolerance (e.g. 0.001 pu).\n\nThis is the **Newton–Raphson** method; it converges in a few iterations but needs a Jacobian. **Gauss–Seidel** is simpler but slower. Results show which lines are overloaded, where voltages are low, and how much reactive support is needed.\n\nIn South Africa, load-flow studies are essential for assessing voltage support in the Cape corridor and for integrating variable renewable generation, whose output changes the power injections the network must absorb.\n\n- **Mismatch**: difference between specified and calculated power at a bus.\n- **Jacobian**: matrix of first derivatives linking power mismatches to voltage corrections.",
+   "workedExample": "A two-bus system: slack bus at 1.0∠0° pu, a load bus with P = 0.5 pu and Q = 0.2 pu, connected by a line of impedance 0.02 + j0.1 pu. Estimate the load-bus voltage after one Gauss–Seidel iteration starting from V = 1.0∠0°.\n\nStep 1: Line admittance Y = 1 / (0.02 + j0.1) = 1 / 0.102∠78.7° = 9.8∠−78.7° = 1.92 − j9.61 pu.\n\nStep 2: Gauss–Seidel update: V₂ = (1/Y₂₂) × [(P₂ − jQ₂)/V₂* + Y₁₂V₁], with Y₂₂ ≈ Y and Y₁₂ = −Y.\n\nStep 3: (P − jQ)/V* = (0.5 − j0.2)/1.0 = 0.5 − j0.2. Y₁₂V₁ = −1.92 + j9.61.\n\nStep 4: Sum = −1.42 + j9.41. Divide by Y₂₂ (1.92 − j9.61): V₂ ≈ 0.98 − j0.02 pu, magnitude ≈ 0.98 pu, angle ≈ −1.2°.\n\nAnswer: the first iteration gives about 0.98 pu; further iterations refine it toward the converged solution.",
+   "keyTerms": [
+    {
+     "term": "Load flow",
+     "definition": "The iterative solution of network equations to find bus voltages, angles and line power flows for a given demand and generation pattern."
+    },
+    {
+     "term": "Slack bus",
+     "definition": "The reference bus where voltage magnitude and angle are fixed and which supplies the system losses."
+    },
+    {
+     "term": "PV bus",
+     "definition": "A bus where real power and voltage magnitude are specified and reactive power and angle are solved."
+    },
+    {
+     "term": "Jacobian matrix",
+     "definition": "The matrix of partial derivatives of power mismatches with respect to voltage magnitudes and angles in Newton–Raphson load flow."
+    },
+    {
+     "term": "Mismatch",
+     "definition": "The difference between specified and calculated power at a bus, driven to near zero by iteration."
+    }
+   ]
+  },
+  {
+   "title": "Symmetrical Faults and Protection",
+   "explanation": "A **fault** is an unintended connection between phases or to earth. Faults cause very large currents that can damage equipment, and they depress voltage across the network. Fault analysis sizes switchgear, cables and protection settings.\n\nA **symmetrical (three-phase) fault** is the simplest to analyse because the system stays balanced; it can be solved on a per-phase basis. The fault current is limited only by the source and line impedance: I_f = V_ph / Z_total, where Z_total includes generator, transformer and line impedances (often dominated by reactance). In per unit, I_f,pu = 1 / Z_pu for a fault at a bus with 1 pu prefault voltage.\n\nAsymmetrical faults (single line-to-earth, line-to-line, double line-to-earth) are more common and are analysed with **symmetrical components** — resolving the unbalanced phasors into positive, negative and zero sequences. The single line-to-earth fault, the most frequent, depends strongly on the zero-sequence impedance, which is affected by earthing practice.\n\n**Protection** detects and isolates faults quickly. Key devices:\n\n- **Overcurrent relays**: operate when current exceeds a setting, with time grading so the device nearest the fault trips first.\n- **Distance relays**: measure impedance to the fault and operate within a set zone, used on transmission lines.\n- **Differential protection**: compares currents at both ends of a transformer or line; any difference means an internal fault.\n- **Circuit breakers**: interrupt fault current; their rating must exceed the calculated fault level.\n\nCoordination ensures selectivity: the smallest section containing the fault is disconnected. In South African transmission, distance protection on 400 kV lines and differential protection on transformers and busbars are standard, with autoreclose used on overhead lines where most faults are transient (e.g. lightning).\n\n- **Fault level**: the maximum current a network can deliver into a fault, in MVA or kA.\n- **Selectivity**: isolating only the faulty section.",
+   "workedExample": "A generator of 1.0 pu voltage feeds a transformer and line whose total per-unit impedance to a bus is j0.25 pu on a 100 MVA base. Find the three-phase fault current and fault level at the bus.\n\nStep 1: Fault current in per unit.\nI_f,pu = V_pu / Z_pu = 1.0 / 0.25 = 4.0 pu.\n\nStep 2: Convert to amperes. If the base voltage at the bus is 132 kV, base current I_base = S_base / (√3 × V_base) = 100 × 10⁶ / (1.732 × 132 000) = 437 A.\n\nStep 3: Actual current = 4.0 × 437 = 1748 A ≈ 1.75 kA.\n\nStep 4: Fault level = √3 × V × I = 1.732 × 132 000 × 1748 = 400 MVA, or simply 100 / 0.25 = 400 MVA.\n\nAnswer: fault current ≈ 1.75 kA and fault level 400 MVA. Switchgear at that bus must be rated above 400 MVA and 1.75 kA.",
+   "keyTerms": [
+    {
+     "term": "Symmetrical fault",
+     "definition": "A three-phase fault in which all phases are shorted together, leaving the system balanced."
+    },
+    {
+     "term": "Fault level",
+     "definition": "The apparent power a network can deliver into a short circuit, equal to base MVA divided by per-unit fault impedance."
+    },
+    {
+     "term": "Symmetrical components",
+     "definition": "A method that resolves unbalanced three-phase quantities into positive-, negative- and zero-sequence sets for fault analysis."
+    },
+    {
+     "term": "Distance protection",
+     "definition": "A relay scheme that measures the impedance from the relay to the fault and trips within defined zones."
+    },
+    {
+     "term": "Selectivity",
+     "definition": "The property of a protection scheme that disconnects only the faulty element, leaving the rest of the system in service."
+    }
+   ]
+  },
+  {
+   "title": "Power System Stability and Power Quality",
+   "explanation": "**Stability** is the ability of a power system to remain in synchronism after a disturbance. Synchronous generators in a connected network must all run at the same electrical speed; if one generator's rotor angle runs away, it loses synchronism and must be disconnected.\n\nThe **swing equation** describes rotor dynamics: M × d²δ/dt² = P_m − P_e, where M is the inertia constant, δ the rotor angle, P_m mechanical input power and P_e electrical output. When a fault reduces P_e, the rotor accelerates; after the fault clears, the rotor must decelerate before the angle exceeds the **critical clearing angle**. The **equal-area criterion** compares accelerating and decelerating areas on the power–angle curve to judge whether the system stays stable.\n\nStability is classified as **steady-state** (small disturbances), **transient** (large disturbances such as faults or line loss) and **voltage stability** (ability to maintain voltage under heavy loading). Voltage collapse occurs when the network cannot supply the reactive power demanded; it is worsened by long lines and constant-power loads.\n\n**Power quality** covers deviations from an ideal sinusoidal supply:\n\n- **Voltage dips and swells**: short-duration changes, often from faults or motor starting.\n- **Harmonics**: distortion from nonlinear loads such as rectifiers and variable-speed drives, measured by total harmonic distortion (THD).\n- **Frequency deviation**: imbalance between generation and demand.\n- **Flicker and unbalance**: rapid voltage changes and unequal phase voltages.\n\nIn South Africa, the loss of large generating units and the growth of inverter-based solar PV reduce system inertia, making frequency and transient stability more demanding; system operators therefore procure ancillary services such as reserve and voltage support.\n\n- **Inertia**: stored rotational energy that resists frequency change.\n- **Critical clearing time**: the longest fault duration for which stability is retained.",
+   "workedExample": "A generator delivers P_e = 1.0 pu to an infinite bus through a reactance, with the maximum power transfer P_max = 2.0 pu. A fault reduces electrical output to zero. Using the equal-area criterion, find the critical clearing angle for a sustained fault cleared at angle δ_c.\n\nStep 1: Prefault operating angle: sin δ₀ = P_e / P_max = 1.0 / 2.0 = 0.5, so δ₀ = 30° = 0.524 rad.\n\nStep 2: With P_e = 0 during the fault, the accelerating area is A₁ = P_m (δ_c − δ₀) = 1.0 × (δ_c − 0.524).\n\nStep 3: Decelerating area after clearing, from δ_c to δ_max where P_e = P_m again (δ_max = 180° − 30° = 150° = 2.618 rad): A₂ = ∫(P_max sin δ − P_m) dδ = P_max(cos δ_c − cos δ_max) − P_m(δ_max − δ_c).\n\nStep 4: Set A₁ = A₂ and solve numerically: δ_c ≈ 1.20 rad ≈ 69°.\n\nAnswer: the critical clearing angle is about 69°; clearing must occur before the rotor angle reaches this value.",
+   "keyTerms": [
+    {
+     "term": "Transient stability",
+     "definition": "The ability of the system to keep generators in synchronism after a large disturbance such as a fault or line outage."
+    },
+    {
+     "term": "Swing equation",
+     "definition": "The differential equation relating rotor acceleration to the imbalance between mechanical and electrical power."
+    },
+    {
+     "term": "Critical clearing angle",
+     "definition": "The largest rotor angle at which a fault can be cleared while the system still regains synchronism."
+    },
+    {
+     "term": "Voltage collapse",
+     "definition": "A progressive decline of bus voltage caused by inability of the network to supply the reactive power demanded."
+    },
+    {
+     "term": "Total harmonic distortion",
+     "definition": "A measure of the harmonic content of a voltage or current waveform relative to its fundamental component."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "On a 100 MVA, 132 kV base, what is the base impedance?",
+   "options": [
+    "1320 Ω",
+    "174.24 Ω",
+    "1.32 Ω",
+    "13.2 Ω"
+   ],
+   "answer": 1,
+   "why": "Z_base = V_base² / S_base = (132 kV)² / 100 MVA = 174.24 Ω."
+  },
+  {
+   "q": "Why is power transmitted at high voltage?",
+   "options": [
+    "To eliminate the need for transformers",
+    "To make the conductors mechanically stronger",
+    "To reduce the current and hence I²R line losses for a given power",
+    "To increase the frequency of the supply"
+   ],
+   "answer": 2,
+   "why": "For fixed power, raising voltage lowers current, and copper loss falls with the square of current."
+  },
+  {
+   "q": "A balanced load takes 100 A at 11 kV with power factor 0.8 lagging. The apparent power is about:",
+   "options": [
+    "1.9 MVA",
+    "1.52 MVA",
+    "0.88 MVA",
+    "2.4 MVA"
+   ],
+   "answer": 0,
+   "why": "S = √3 × V_L × I_L = 1.732 × 11 000 × 100 ≈ 1.9 MVA."
+  },
+  {
+   "q": "In load flow, which bus type has voltage magnitude and angle specified?",
+   "options": [
+    "PQ bus",
+    "Slack (swing) bus",
+    "PV bus",
+    "Fault bus"
+   ],
+   "answer": 1,
+   "why": "The slack bus fixes both V and δ and supplies the losses; PQ and PV buses each fix only two of the four quantities."
+  },
+  {
+   "q": "The Ferranti effect causes the receiving-end voltage of a long line to:",
+   "options": [
+    "Rise above the sending-end voltage at light load",
+    "Remain exactly equal to the sending voltage",
+    "Fall to zero at no load",
+    "Become negative at full load"
+   ],
+   "answer": 0,
+   "why": "Charging current through the line reactance raises the receiving voltage when the line is lightly loaded."
+  },
+  {
+   "q": "A three-phase fault occurs at a bus where the per-unit impedance to the source is 0.2 pu on a 100 MVA base. The fault level is:",
+   "options": [
+    "20 MVA",
+    "500 MVA",
+    "50 MVA",
+    "200 MVA"
+   ],
+   "answer": 1,
+   "why": "Fault level = base MVA / Z_pu = 100 / 0.2 = 500 MVA."
+  },
+  {
+   "q": "Which protection scheme compares currents at both ends of a transformer?",
+   "options": [
+    "Overcurrent protection",
+    "Differential protection",
+    "Distance protection",
+    "Underfrequency protection"
+   ],
+   "answer": 1,
+   "why": "Differential protection trips when the currents entering and leaving the protected zone differ, indicating an internal fault."
+  },
+  {
+   "q": "In the swing equation, a fault that reduces electrical output causes the rotor to:",
+   "options": [
+    "Decelerate because electrical output exceeds mechanical input",
+    "Accelerate because mechanical input exceeds electrical output",
+    "Change its synchronous speed permanently",
+    "Stop immediately"
+   ],
+   "answer": 1,
+   "why": "With P_e reduced and P_m unchanged, the net accelerating power increases rotor speed and angle."
+  },
+  {
+   "q": "Shunt capacitors are installed at an industrial load mainly to:",
+   "options": [
+    "Supply reactive power locally and improve the power factor",
+    "Increase the fault level",
+    "Increase the real power delivered by the generator",
+    "Reduce the system frequency"
+   ],
+   "answer": 0,
+   "why": "Capacitors provide leading reactive power that offsets motor reactive demand, raising power factor and reducing line current."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why per-unit representation is used in power-system analysis and state the formula for base impedance.",
+   "modelAnswer": "Per-unit representation divides every quantity by a chosen base so that transformers with different turns ratios can be represented by simple series impedances, removing voltage-level differences from the calculation. It also keeps numbers in a convenient range (typically 0.01–2 pu) and makes results easy to compare across the network. The base impedance is Z_base = V_base² / S_base, and any actual impedance is converted by dividing by this value.",
+   "why": "A good answer must give the practical reason (transformer ratios disappear, numbers convenient) and the correct formula; marks are lost for stating the formula without explaining the purpose."
+  },
+  {
+   "q": "Describe the three bus types used in load flow and state which quantities are specified for each.",
+   "modelAnswer": "The slack bus specifies voltage magnitude and angle and solves for real and reactive power, balancing system losses. The PV (generator) bus specifies real power and voltage magnitude and solves for reactive power and angle. The PQ (load) bus specifies real and reactive power and solves for voltage magnitude and angle, and most buses in a network are of this type.",
+   "why": "The marker looks for all three types with the correct pair of specified quantities for each; confusing PV and PQ specifications is the common error."
+  },
+  {
+   "q": "Outline the main steps of a Newton–Raphson load-flow solution and explain why iteration is needed.",
+   "modelAnswer": "Start with an initial guess of flat voltages at all buses except the slack, then calculate the power mismatch at each bus. Form the Jacobian of partial derivatives and solve for corrections to voltage magnitudes and angles, update the voltages, and repeat until the mismatches are below tolerance. Iteration is needed because the power-flow equations are nonlinear, so voltages cannot be found in a single direct calculation.",
+   "why": "The answer should show the sequence (initial guess, mismatch, Jacobian, update, convergence test) and the reason for iteration — nonlinearity of the equations."
+  }
+ ],
+ "examTips": [
+  "Convert everything to per unit before calculating, and state the base MVA and base voltages clearly at the start of every answer; marks are commonly lost for mixing ohms and per unit mid-calculation.",
+  "Memorise the core formulas — Z_base = V_base²/S_base, P = √3 V_L I_L cos φ, I_f,pu = 1/Z_pu, fault level = base MVA/Z_pu — and show each substitution so method marks are awarded even if arithmetic slips.",
+  "For load-flow and fault questions, sketch the single-line diagram and label bus types and specified quantities before writing equations; this demonstrates understanding and prevents specifying the wrong pair of quantities.",
+  "When asked to compare methods or models (short/medium/long line, Gauss–Seidel versus Newton–Raphson, overcurrent versus distance protection), give the criterion for choosing each and one advantage and limitation, not just a definition.",
+  "In stability and power-quality answers, link the theory to a physical consequence — loss of synchronism, voltage collapse, harmonic heating — because examiners reward engineering interpretation over formula recall alone."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

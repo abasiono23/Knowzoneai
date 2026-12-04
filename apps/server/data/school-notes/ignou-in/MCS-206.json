@@ -2,99 +2,327 @@
  "code": "MCS-206",
  "school": "ignou-in",
  "title": "Object Oriented Programming using Java",
- "summary": "This course introduces object-oriented programming using Java, covering how to design classes and objects, handle errors, run tasks concurrently, use the standard API and stream classes, build graphical interfaces, and connect programs to databases through JDBC. It matters because these skills let you build robust, reusable applications — from desktop tools to data-driven systems — that are common in software work across Africa and worldwide.",
- "keyTopics": [
+ "summary": "This course introduces object-oriented programming using Java, from the core ideas of classes, objects, inheritance and polymorphism through to practical Java skills: exceptions, threads, streams and file I/O, GUI building, and database access with JDBC. It matters because object orientation underpins most modern software, and Java remains one of the most widely used languages in industry, so these skills transfer directly to building real applications.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Object-Oriented Concepts and Java Basics",
-   "notes": "Object-oriented programming (OOP) organises a program around **objects** — self-contained units that bundle data (**attributes**) and behaviour (**methods**). A **class** is the blueprint; an object is an instance created from it. The four pillars are:\n\n- **Encapsulation**: hiding internal data behind methods (e.g. private fields with public getters/setters).\n- **Inheritance**: a subclass reuses and extends a superclass (`class SavingsAccount extends Account`).\n- **Polymorphism**: one interface, many forms — a superclass reference can point to subclass objects, and the correct method runs at runtime (dynamic dispatch).\n- **Abstraction**: exposing essentials via abstract classes and interfaces while hiding detail.\n\nJava basics include the JVM (Java Virtual Machine) that runs compiled **bytecode**, so the same program runs on any platform. You write `public static void main(String[] args)` as the entry point. **Variables** have types (int, double, boolean, char), and control flow uses if/else, for, while and switch. **Constructors** initialise objects; `this` refers to the current object. Example: a `MobileMoneyAccount` class in a Nigerian fintech app with a private `balance` field, a `deposit()` method and a subclass for agent accounts demonstrates encapsulation and inheritance together."
+   "title": "Object-Oriented Concepts: Classes, Objects and Encapsulation",
+   "explanation": "**Object-oriented programming (OOP)** organises a program around **objects** rather than around procedures. An object is an entity that bundles together **data attributes** (its state, stored in variables) and **methods** (the functions that operate on that state). This contrasts with procedural programming, where data and code are kept separate and data is passed between functions; as programs grow, changing the data structure forces edits in every function that touches it, which is error-prone. Bundling state and behaviour in one place avoids that problem.\n\nA **class** is the blueprint; an object is an instance created from it. In Java you write a class definition with the `class` keyword, declaring fields and methods. **Encapsulation** means hiding internal state: fields are marked `private` and accessed only through `public` methods, so the object controls how its data changes. A useful everyday analogy is a light switch: the visible attributes are switch position and whether the light is on, while electricity flow is hidden; you change the hidden state only indirectly by calling a method such as flipping the switch.\n\nA simple Java class:\n\n```java\npublic class BankAccount {\n    private double balance;\n    public BankAccount(double opening) { balance = opening; }\n    public void deposit(double amount) {\n        if (amount > 0) balance += amount;\n    }\n    public double getBalance() { return balance; }\n}\n```\n\nHere `balance` cannot be corrupted from outside; `deposit` enforces the rule that only positive amounts are accepted. In an African context, think of a mobile-money wallet: the balance is private, and `deposit`, `withdraw` and `transfer` are the only permitted operations, each with its own validation. **Abstraction** goes further, exposing only what callers need. When you design, ask: what state does this thing have, what operations must it support, and which of those should be public?",
+   "workedExample": "Design a class for a student record. State: matriculation number, name, and a list of scores. Operations: add a score (only 0–100 accepted), compute the average, and report whether the student passed (average at least 40).\n\nStep 1: declare the fields `private String matric; private String name; private double total; private int count;` so the raw data cannot be set arbitrarily.\nStep 2: write a constructor that sets matric and name.\nStep 3: write `addScore(double s)` that checks `if (s >= 0 && s <= 100)` before adding to `total` and incrementing `count`.\nStep 4: write `average()` returning `count == 0 ? 0 : total / count`, and `hasPassed()` returning `average() >= 40`.\n\nAnswer: the class protects its data through private fields and validated methods, so no caller can insert a score of 150 or read a meaningless average.",
+   "keyTerms": [
+    {
+     "term": "Object",
+     "definition": "An entity that combines data attributes with the methods that operate on that data."
+    },
+    {
+     "term": "Class",
+     "definition": "A definition or blueprint from which individual objects are created."
+    },
+    {
+     "term": "Encapsulation",
+     "definition": "Hiding an object's internal data behind methods so it can only be changed in controlled ways."
+    },
+    {
+     "term": "Method",
+     "definition": "A function defined inside a class that describes something an object can do."
+    },
+    {
+     "term": "Instance",
+     "definition": "A single object created from a class, with its own copy of the instance fields."
+    }
+   ]
   },
   {
-   "title": "Exception Handling and Multithreading",
-   "notes": "An **exception** is an event that disrupts normal program flow, such as dividing by zero or reading a missing file. Java separates **checked exceptions** (the compiler forces you to handle them, e.g. `IOException`) from **unchecked** ones (runtime errors like `NullPointerException`).\n\nUse `try` to guard risky code, `catch` to handle a specific exception type, `finally` to run cleanup code regardless of outcome, and `throw`/`throws` to signal exceptions. You can define custom exceptions by extending `Exception`.\n\n**Multithreading** lets a program run several tasks seemingly at once. A thread is a lightweight unit of execution. You create threads by extending `Thread` or, preferably, implementing `Runnable` and passing it to a `Thread` object; `start()` begins execution and `run()` holds the code. Because threads share memory, **synchronization** prevents corruption: the `synchronized` keyword ensures only one thread accesses a critical section at a time. Use `wait()`, `notify()` and `notifyAll()` for coordination.\n\nExample: a banking app where one thread processes deposits and another processes withdrawals on the same account must synchronize the balance update so a withdrawal cannot read a stale value mid-deposit."
+   "title": "Java Basics: Syntax, Types, Control Flow and Arrays",
+   "explanation": "Java programs are built from classes; execution starts at the `main` method, whose signature is `public static void main(String[] args)`. Java is **statically typed**: every variable has a declared type, and the compiler rejects mismatches before the program runs. There are **primitive types** (`int`, `long`, `double`, `char`, `boolean`, and so on) that hold simple values, and **reference types** (classes such as `String` and arrays) that hold a reference to an object. Assignment of a reference copies the reference, not the object, which is a frequent source of confusion.\n\nControl flow uses `if`/`else`, `switch`, and the loops `for`, `while` and `do-while`, with `break` and `continue` altering loop behaviour. Methods declare a return type and parameters; **overloading** allows several methods with the same name but different parameter lists. Java passes arguments by value: primitives are copied, and for objects the reference is copied, so a method can modify the object's contents but cannot reassign the caller's variable.\n\nArrays are fixed-length containers created with `new`, indexed from 0, and carry a `length` field. Strings are immutable objects, so operations such as concatenation create new strings; `StringBuilder` is preferred inside loops. A small example: computing the total of a shopping list.\n\n```java\nint[] prices = {250, 400, 120};\nint total = 0;\nfor (int p : prices) { total += p; }\nSystem.out.println(total);\n```\n\nThis prints 770. Note the enhanced `for` loop, which iterates over each element without an index. Packages group related classes (`package` declaration at the top of a file), and `import` brings in classes from other packages. Access modifiers `private`, `protected`, `public` and package-private control visibility, and `static` members belong to the class rather than to any instance.",
+   "workedExample": "Write a Java fragment that counts how many values in an array exceed the average.\n\nStep 1: compute the sum with a loop: `int sum = 0; for (int v : a) sum += v;`\nStep 2: compute the average as a double: `double avg = (double) sum / a.length;` — the cast prevents integer division truncation.\nStep 3: loop again and count: `int count = 0; for (int v : a) if (v > avg) count++;`\nStep 4: print `count`.\n\nFor `a = {10, 20, 30, 40}`, sum is 100, average 25, and the values above it are 30 and 40, so the answer is 2. The cast in Step 2 is the subtle point markers look for.",
+   "keyTerms": [
+    {
+     "term": "Primitive type",
+     "definition": "A basic Java type such as int or double that stores a simple value directly."
+    },
+    {
+     "term": "Reference type",
+     "definition": "A type whose variable holds a reference to an object rather than the object itself."
+    },
+    {
+     "term": "main method",
+     "definition": "The entry point of a Java application, declared as public static void main(String[] args)."
+    },
+    {
+     "term": "Array",
+     "definition": "A fixed-size container holding elements of one type, accessed by an index starting at 0."
+    },
+    {
+     "term": "Overloading",
+     "definition": "Defining several methods with the same name but different parameter lists."
+    }
+   ]
   },
   {
-   "title": "Java API and Stream Classes",
-   "notes": "The **Java API** is the large library of pre-built classes organised in **packages**. Common ones include `java.lang` (String, Math, System — imported automatically), `java.util` (ArrayList, HashMap, Collections), and `java.io` (input/output). Knowing the API saves you from reinventing standard tools.\n\n**Streams** in `java.io` represent a flow of data. They come in two families:\n\n- **Byte streams** (`InputStream`, `OutputStream`) handle raw 8-bit data — good for images and binary files.\n- **Character streams** (`Reader`, `Writer`) handle text with proper character encoding.\n\nStreams are often **chained**: a `BufferedReader` wrapping an `InputStreamReader` wrapping a `FileInputStream` adds buffering and character decoding. `FileReader`/`FileWriter` are convenient for text files. Always close streams (or use try-with-resources) to release file handles.\n\nExample: reading a CSV of student records from a file uses `BufferedReader` line by line, splitting each line on commas — a common task for processing data exports in university or business systems."
+   "title": "Inheritance, Polymorphism and Interfaces",
+   "explanation": "**Inheritance** lets a class (the subclass) reuse and extend another class (the superclass) using the `extends` keyword. The subclass inherits accessible fields and methods and may add new ones or **override** inherited methods, providing its own implementation with the same signature. The `super` keyword calls the superclass constructor or a superclass method. Inheritance models an \"is-a\" relationship: a `SavingsAccount` is a `BankAccount`.\n\n**Polymorphism** means one reference type can refer to objects of different subclasses, and the method actually executed is chosen at runtime from the object's real class. If `Animal` declares `sound()` and `Dog` and `Cow` override it, then `Animal a = new Dog(); a.sound();` calls the dog's version. This lets you write code against the superclass and extend behaviour later without editing it — a loop over a list of `Animal` objects works for any new subclass added.\n\nJava restricts inheritance to single class inheritance, but a class may implement many **interfaces**. An interface declares method signatures (and constants); a class implementing it must supply the bodies. Interfaces express a capability or contract rather than shared state, and they are the usual way to achieve flexible design. **Abstract classes** sit between the two: they can hold fields and partial implementations but cannot be instantiated.\n\nThe `Object` class is the root of every class, supplying `toString`, `equals` and `hashCode`, which you often override. The `final` keyword prevents overriding a method or extending a class. A common design mistake is using inheritance merely to reuse code when the relationship is not truly \"is-a\"; composition (holding an object as a field) is then safer.",
+   "workedExample": "Model payments: a base class `Payment` with method `process()` printing \"Processing payment\", and subclasses `CardPayment` and `MobileMoneyPayment` that override it with their own messages.\n\nStep 1: declare `class Payment { void process() { System.out.println(\"Processing payment\"); } }`.\nStep 2: declare `class CardPayment extends Payment { void process() { System.out.println(\"Charging card\"); } }` and similarly for mobile money.\nStep 3: store them in one array: `Payment[] ps = { new CardPayment(), new MobileMoneyPayment() };`\nStep 4: loop `for (Payment p : ps) p.process();`\n\nAnswer: the loop prints \"Charging card\" then the mobile-money message. The variable type is `Payment`, but the runtime object decides which override runs — that is dynamic polymorphism.",
+   "keyTerms": [
+    {
+     "term": "Inheritance",
+     "definition": "The mechanism by which a subclass acquires the fields and methods of a superclass."
+    },
+    {
+     "term": "Method overriding",
+     "definition": "Providing a new implementation of an inherited method with the same signature in a subclass."
+    },
+    {
+     "term": "Polymorphism",
+     "definition": "The ability of one reference type to refer to objects of different subclasses and dispatch the correct method at runtime."
+    },
+    {
+     "term": "Interface",
+     "definition": "A contract declaring method signatures that implementing classes must define."
+    },
+    {
+     "term": "Abstract class",
+     "definition": "A class that cannot be instantiated and may contain both implemented and unimplemented methods."
+    }
+   ]
   },
   {
-   "title": "GUI Development in Java",
-   "notes": "A **Graphical User Interface (GUI)** lets users interact through windows, buttons, text fields and menus rather than a console. Java offers two main toolkits: **AWT** (Abstract Window Toolkit), the older platform-dependent set, and **Swing**, built on AWT but drawn in Java for consistent appearance across platforms.\n\nSwing components live in the `javax.swing` package: `JFrame` (main window), `JPanel` (container), `JButton`, `JLabel`, `JTextField`, `JTextArea`, `JComboBox`. You arrange components using **layout managers** such as `FlowLayout`, `BorderLayout` and `GridLayout`, which handle resizing automatically.\n\nInteraction is **event-driven**: you register a **listener** on a component. For a button you add an `ActionListener` and implement `actionPerformed(ActionEvent e)` to define what happens on click. This is the **callback** model — the program reacts to user actions instead of running top to bottom.\n\nExample: a simple fee-payment form with a `JTextField` for amount, a `JButton` labelled \"Pay\", and a `JLabel` that updates to show confirmation when the button is clicked. Build the frame, add components, attach the listener, then set it visible."
+   "title": "Exception Handling",
+   "explanation": "An **exception** is an object representing an abnormal event during execution, such as dividing by zero, accessing a null reference, or reading a file that does not exist. Without handling, the program terminates. Java separates normal code from error handling with `try`, `catch`, `finally`, and `throw`/`throws`.\n\nCode that may fail goes in a `try` block. Each `catch` block names an exception type and handles it; catches are checked in order, so list more specific types before general ones. The `finally` block always runs, whether or not an exception occurred, and is used to release resources. Exceptions form a hierarchy: `Throwable` splits into `Error` (serious problems you normally do not catch) and `Exception`. **Checked exceptions** (subclasses of `Exception` but not `RuntimeException`) must be either caught or declared with `throws`; **unchecked** ones (runtime exceptions) need not be. This forces callers to acknowledge recoverable failures such as I/O errors.\n\nYou can define your own exceptions by extending `Exception` or `RuntimeException`, which is useful for domain rules. For example, a withdrawal larger than the balance should raise an `InsufficientFundsException` rather than silently returning a wrong value. A `try`-with-resources statement automatically closes resources that implement `AutoCloseable`, avoiding leaks.\n\nGood practice: catch only what you can handle, do not swallow exceptions with an empty catch block, and include a meaningful message. Overusing exceptions for ordinary control flow makes programs slow and hard to read.",
+   "workedExample": "Write a method that parses a user-entered amount and rejects negative values.\n\nStep 1: define `class NegativeAmountException extends Exception { NegativeAmountException(String m) { super(m); } }`.\nStep 2: in the method, use `try { double amt = Double.parseDouble(text); if (amt < 0) throw new NegativeAmountException(\"Amount cannot be negative\"); return amt; }`\nStep 3: add `catch (NumberFormatException e) { System.out.println(\"Not a number\"); return 0; }` and `catch (NegativeAmountException e) { System.out.println(e.getMessage()); return 0; }`\n\nAnswer: input \"abc\" prints \"Not a number\"; input \"-50\" prints the negative-amount message; input \"250\" returns 250. Two distinct failures are handled separately, which is exactly the design the question tests.",
+   "keyTerms": [
+    {
+     "term": "Exception",
+     "definition": "An object representing an abnormal condition that disrupts normal program flow."
+    },
+    {
+     "term": "Checked exception",
+     "definition": "An exception that the compiler requires to be caught or declared with throws."
+    },
+    {
+     "term": "finally block",
+     "definition": "A block that executes regardless of whether an exception was thrown, typically for cleanup."
+    },
+    {
+     "term": "throw",
+     "definition": "The statement that raises an exception object."
+    },
+    {
+     "term": "throws",
+     "definition": "A method declaration clause listing the checked exceptions the method may pass to its caller."
+    }
+   ]
   },
   {
-   "title": "JDBC for Application Development",
-   "notes": "**JDBC** (Java Database Connectivity) is the standard API that lets Java programs talk to relational databases. It sits between your application and the database driver, so the same Java code can work with different databases by swapping the driver.\n\nThe core steps are:\n\n- **Load/register the driver** (modern JDBC auto-loads it) and **connect** using `DriverManager.getConnection(url, user, password)`.\n- **Create a Statement** or, better, a **PreparedStatement** with `?` placeholders — this prevents SQL injection and improves performance for repeated queries.\n- **Execute** the SQL: `executeQuery()` returns a `ResultSet` for SELECT; `executeUpdate()` returns a row count for INSERT, UPDATE, DELETE.\n- **Process results** by looping through the `ResultSet` with `next()` and reading columns by name or index.\n- **Close** resources (ResultSet, Statement, Connection) — try-with-resources handles this cleanly.\n\nExample: a school records system connects to a database, uses a PreparedStatement `INSERT INTO students(name, score) VALUES(?, ?)` to add a student safely, and a query to list all students above a pass mark. JDBC is the foundation for building data-driven applications."
+   "title": "Multithreading and Java Stream Classes",
+   "explanation": "A **thread** is a single path of execution within a program. **Multithreading** lets several threads run concurrently, sharing the same memory, which improves responsiveness (a GUI stays usable while a download runs) and can exploit multiple processors. In Java you create a thread either by extending `Thread` and overriding `run()`, or — preferred — by implementing `Runnable` and passing it to a `Thread` constructor. Calling `start()` launches a new thread; calling `run()` directly merely executes it on the current thread, a classic mistake.\n\nBecause threads share data, access must be coordinated. The `synchronized` keyword makes a method or block a **critical section** that only one thread may enter at a time, preventing **race conditions** where interleaved updates corrupt a value. `wait`, `notify` and `notifyAll` allow threads to coordinate, and `join` makes one thread wait for another to finish. A **deadlock** occurs when threads each hold a lock the other needs; consistent lock ordering avoids it. Threads have states — new, runnable, blocked/waiting, terminated — and a `Thread` can be given a priority and a name.\n\n**Stream classes** are a separate idea: Java's `java.io` package models input and output as ordered sequences of bytes or characters. Byte streams (`InputStream`, `OutputStream`) handle raw binary; character streams (`Reader`, `Writer`) handle text with encoding. Classes are layered: a `FileInputStream` reads bytes, and wrapping it in a `BufferedReader` adds efficient buffered reading of lines. `File`, `FileReader` and `FileWriter` support simple file work, while `DataInputStream` and `ObjectInputStream` read typed or serialised data. Always close streams, preferably with try-with-resources, or data may be lost.",
+   "workedExample": "Two threads each add 1 to a shared counter 1000 times. Without protection the final value is often below 2000 because read-modify-write steps interleave.\n\nStep 1: declare `class Counter { private int n = 0; public synchronized void inc() { n++; } public int get() { return n; } }`\nStep 2: create one `Counter` and two `Thread` objects, each running a loop of 1000 `inc()` calls.\nStep 3: start both threads and call `join()` on each so the main thread waits.\nStep 4: print `get()`.\n\nAnswer: with `synchronized`, the result is reliably 2000; without it, the total is unpredictable and usually smaller. The lock ensures each increment completes before the other thread enters.",
+   "keyTerms": [
+    {
+     "term": "Thread",
+     "definition": "An independent path of execution within a program that shares memory with other threads."
+    },
+    {
+     "term": "Race condition",
+     "definition": "A fault where the result depends on the unpredictable interleaving of concurrent operations."
+    },
+    {
+     "term": "synchronized",
+     "definition": "A Java keyword that allows only one thread at a time to execute a method or block."
+    },
+    {
+     "term": "Byte stream",
+     "definition": "An input or output stream that transfers raw 8-bit data, such as InputStream or OutputStream."
+    },
+    {
+     "term": "BufferedReader",
+     "definition": "A character-stream wrapper that buffers input for efficient reading, often line by line."
+    }
+   ]
+  },
+  {
+   "title": "GUI Development and JDBC",
+   "explanation": "Java GUI applications are built with libraries such as **Swing** (and its older predecessor AWT). A GUI is a tree of **components**: windows called `JFrame`, containers such as `JPanel`, and controls such as `JButton`, `JTextField`, `JLabel` and `JTable`. **Layout managers** (`FlowLayout`, `BorderLayout`, `GridLayout`) position components automatically so interfaces resize sensibly. Interaction is **event-driven**: you register a **listener** on a component, and when the user acts, the listener's method is called. For a button, an `ActionListener` supplies `actionPerformed`, inside which you read fields, validate, and update the display. GUI updates should run on the event-dispatch thread, and long tasks belong on a background thread so the window does not freeze.\n\n**JDBC** (Java Database Connectivity) lets a Java program talk to a relational database. The standard steps are: load or register the **driver**; obtain a `Connection` via `DriverManager.getConnection(url, user, password)`; create a `Statement` or, better, a `PreparedStatement` with placeholders; execute a query with `executeQuery` (returning a `ResultSet`) or an update with `executeUpdate`; iterate the result set with `next()` and read columns by name or index; then close the result set, statement and connection, ideally with try-with-resources. `PreparedStatement` both avoids SQL injection and speeds up repeated statements.\n\nA typical application combines the two: a Swing form collects a customer's details, and on button click a JDBC call inserts the row into a database and reports success.",
+   "workedExample": "Insert a new student into a `students` table from a GUI form.\n\nStep 1: build the window: a `JFrame` with two `JTextField`s (matric, name) and a `JButton` labelled Save, arranged with a `GridLayout`.\nStep 2: add an `ActionListener` to the button.\nStep 3: in `actionPerformed`, open a connection: `Connection c = DriverManager.getConnection(url, user, pass);`\nStep 4: prepare the statement: `PreparedStatement ps = c.prepareStatement(\"INSERT INTO students(matric, name) VALUES (?, ?)\");` then `ps.setString(1, matricField.getText()); ps.setString(2, nameField.getText());`\nStep 5: call `ps.executeUpdate();` and show a confirmation dialog, closing resources in a finally block or try-with-resources.\n\nAnswer: clicking Save writes exactly one row, and because values are bound as parameters, a name containing a quote cannot break the SQL.",
+   "keyTerms": [
+    {
+     "term": "JFrame",
+     "definition": "A top-level Swing window that holds the components of a GUI application."
+    },
+    {
+     "term": "Layout manager",
+     "definition": "An object that automatically arranges components within a container."
+    },
+    {
+     "term": "ActionListener",
+     "definition": "An interface whose actionPerformed method handles events such as button clicks."
+    },
+    {
+     "term": "JDBC",
+     "definition": "The Java API for connecting to relational databases and executing SQL."
+    },
+    {
+     "term": "PreparedStatement",
+     "definition": "A precompiled SQL statement with parameter placeholders that is safer and faster than plain Statement."
+    },
+    {
+     "term": "ResultSet",
+     "definition": "A cursor over the rows returned by a database query, advanced with next()."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which OOP principle lets a superclass reference call the correct subclass method at runtime?",
+   "q": "Which statement best describes the difference between a class and an object?",
    "options": [
-    "Polymorphism",
-    "Encapsulation",
-    "Inheritance",
-    "Abstraction"
+    "A class exists only at runtime, while an object exists only at compile time",
+    "A class is a blueprint, while an object is an instance created from it",
+    "A class can hold only methods, while an object can hold only data",
+    "An object is a blueprint, while a class is an instance created from it"
+   ],
+   "answer": 1,
+   "why": "A class defines fields and methods; objects are concrete instances of that definition created with new."
+  },
+  {
+   "q": "A field is declared private in a class. What is the main purpose of this?",
+   "options": [
+    "To allow the field to be shared by all instances of the class",
+    "To prevent the field from being changed except through the class's own methods",
+    "To make the field accessible from any other class",
+    "To make the field read-only at compile time"
+   ],
+   "answer": 1,
+   "why": "Private fields enforce encapsulation: outside code must use public methods, which can validate changes."
+  },
+  {
+   "q": "What does the following print? int[] a = {5, 10, 15}; int s = 0; for (int v : a) s += v; System.out.println(s);",
+   "options": [
+    "30",
+    "5",
+    "45",
+    "15"
    ],
    "answer": 0,
-   "why": "Polymorphism allows one reference type to invoke behaviour that is resolved to the actual object at runtime, which is dynamic dispatch."
+   "why": "The enhanced for loop adds each element, giving 5 + 10 + 15 = 30."
   },
   {
-   "q": "What is the main difference between checked and unchecked exceptions in Java?",
+   "q": "Given Animal a = new Dog(); where Dog overrides sound(), which version of sound() runs when a.sound() is called?",
    "options": [
-    "Unchecked exceptions must be caught; checked ones are ignored by the compiler",
-    "Checked exceptions occur only in threads; unchecked only in main",
-    "Checked exceptions must be handled or declared; unchecked ones need not be",
-    "Checked exceptions are always fatal; unchecked ones are always recoverable"
-   ],
-   "answer": 2,
-   "why": "The compiler enforces handling or declaring checked exceptions, while unchecked exceptions (runtime exceptions) are not enforced."
-  },
-  {
-   "q": "Why is the synchronized keyword used when multiple threads update a shared bank balance?",
-   "options": [
-    "To convert the balance into a String automatically",
-    "To make the threads run faster in parallel",
-    "To permanently stop other threads from running",
-    "To ensure only one thread enters the critical section at a time"
+    "A compile error occurs because the types differ",
+    "Neither, because the call is ambiguous",
+    "The Animal version, because the variable type is Animal",
+    "The Dog version, because the actual object is a Dog"
    ],
    "answer": 3,
-   "why": "Synchronization provides mutual exclusion so a shared resource is not corrupted by concurrent access."
+   "why": "Method dispatch is based on the runtime object's class, which is the essence of polymorphism."
   },
   {
-   "q": "Which stream type is most appropriate for reading a text file with correct character encoding?",
+   "q": "Which exception type must be either caught or declared with throws?",
    "options": [
-    "A ResultSet from JDBC",
-    "An OutputStream subclass",
-    "A byte stream such as FileInputStream",
-    "A character stream such as FileReader"
-   ],
-   "answer": 3,
-   "why": "Character streams like FileReader are designed for text and handle character encoding, unlike raw byte streams."
-  },
-  {
-   "q": "In Swing, what must you attach to a JButton so code runs when it is clicked?",
-   "options": [
-    "A layout manager",
-    "A ResultSet",
-    "A Thread object",
-    "An ActionListener"
-   ],
-   "answer": 3,
-   "why": "Swing uses event listeners; an ActionListener's actionPerformed method handles button clicks."
-  },
-  {
-   "q": "Why is a PreparedStatement preferred over a plain Statement for inserting user-supplied values?",
-   "options": [
-    "It prevents SQL injection by treating inputs as parameters",
-    "It can only run SELECT queries",
-    "It automatically closes the connection for you",
-    "It runs without a database connection"
+    "A checked exception",
+    "A runtime exception",
+    "Any subclass of Throwable",
+    "An Error"
    ],
    "answer": 0,
-   "why": "PreparedStatement uses placeholders so user input is bound as data, not concatenated into SQL, blocking injection."
+   "why": "The compiler enforces handling of checked exceptions; Errors and runtime exceptions are unchecked."
+  },
+  {
+   "q": "What is the purpose of a finally block?",
+   "options": [
+    "It runs only when no exception is thrown",
+    "It always runs, whether or not an exception occurred",
+    "It suppresses all exceptions raised in the try block",
+    "It runs only when an exception is thrown"
+   ],
+   "answer": 1,
+   "why": "finally executes on both normal and exceptional exit, making it suitable for releasing resources."
+  },
+  {
+   "q": "Why is calling start() rather than run() important when launching a thread?",
+   "options": [
+    "run() cannot be overridden, so start() must be used",
+    "start() automatically synchronizes all shared data",
+    "start() runs the code on the current thread, which is faster",
+    "start() creates a new thread of execution, while run() just executes on the calling thread"
+   ],
+   "answer": 3,
+   "why": "start() causes the JVM to create a new thread that then invokes run(); calling run() directly gives no concurrency."
+  },
+  {
+   "q": "Which JDBC approach best protects against SQL injection?",
+   "options": [
+    "Using a PreparedStatement with parameter placeholders",
+    "Storing the SQL in a text file and reading it",
+    "Using a plain Statement with executeQuery",
+    "Concatenating user input into the SQL string"
+   ],
+   "answer": 0,
+   "why": "Binding values as parameters keeps them separate from SQL syntax, so malicious input cannot alter the statement."
+  },
+  {
+   "q": "In a Swing application, which class provides the top-level window holding the interface?",
+   "options": [
+    "JLabel",
+    "JFrame",
+    "JPanel",
+    "JButton"
+   ],
+   "answer": 1,
+   "why": "JFrame is the top-level window; the others are components placed inside containers."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain encapsulation and give one reason it improves a banking application.",
+   "modelAnswer": "Encapsulation means making an object's fields private and exposing controlled access through public methods. In a banking application, the balance field would be private, and deposit and withdraw methods would validate amounts, for example rejecting negative deposits or withdrawals beyond the balance. This prevents any other part of the program from setting an impossible balance directly, so the object's state always obeys its rules.",
+   "why": "The marker looks for the definition (private data plus public methods), a concrete banking example, and the link between hiding data and preserving valid state."
+  },
+  {
+   "q": "Distinguish between method overloading and method overriding.",
+   "modelAnswer": "Overloading defines several methods with the same name but different parameter lists in the same class, and the compiler chooses among them by the arguments supplied. Overriding replaces an inherited method in a subclass with the same signature, and the runtime object's class decides which version executes. Overloading is resolved at compile time, while overriding is resolved at runtime.",
+   "why": "The marker wants both definitions, the different parameter/signature rules, and the compile-time versus runtime distinction."
+  },
+  {
+   "q": "Outline the steps for reading rows from a database table with JDBC.",
+   "modelAnswer": "First obtain a Connection using DriverManager.getConnection with the database URL and credentials. Then create a PreparedStatement with the SQL query, execute it with executeQuery to get a ResultSet, and loop with next() while reading each column. Finally close the ResultSet, statement and connection, preferably using try-with-resources so they are released even if an error occurs.",
+   "why": "The marker checks the correct order: connect, prepare, execute, iterate, close, plus the use of PreparedStatement and proper resource release."
+  }
+ ],
+ "examTips": [
+  "Be precise about Java syntax in written answers: write main as public static void main(String[] args), and remember that array indices start at 0 and that integer division truncates unless you cast to double.",
+  "For inheritance and polymorphism questions, always state that the method chosen depends on the runtime object, not the declared variable type; this single point carries many marks.",
+  "When asked about exceptions, separate checked from unchecked clearly and mention that finally always runs; do not claim a catch block is compulsory for runtime exceptions.",
+  "In multithreading answers, name synchronized and explain the race condition it prevents with a short interleaving example; also note that start() creates a thread while run() does not.",
+  "For JDBC questions, list the steps in order (connection, statement, execution, result set, closing) and always recommend PreparedStatement over string concatenation for safety."
+ ],
+ "readings": [
+  {
+   "title": "Non-Programmer's Tutorial for Python 3: Intro to Object Oriented Programming in Python 3",
+   "url": "https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3/Intro_to_Object_Oriented_Programming_in_Python_3",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Procedural vs. Object Oriented Programming (OOP)",
+   "url": "https://www.youtube.com/watch?v=aI3cmQ6UOzg",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Non-Programmer's Tutorial for Python 3 (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

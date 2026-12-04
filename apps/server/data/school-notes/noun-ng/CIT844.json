@@ -2,99 +2,323 @@
  "code": "CIT844",
  "school": "noun-ng",
  "title": "Advanced Database Management Systems",
- "summary": "This course examines the architecture, design and management of advanced database systems beyond the introductory level, covering storage and indexing, query processing and optimisation, transaction management and recovery, distributed and parallel databases, and modern data models such as NoSQL and object-relational systems. It matters because large organisations — banks, telecoms, government agencies and universities — depend on databases that remain correct, fast and available under heavy concurrent load, so graduates must understand both the theory and the engineering trade-offs behind these systems.",
- "keyTopics": [
+ "summary": "This course covers the principles and practice of advanced database management systems, from the historical evolution and internal storage structures to the ACID transaction model, DBMS design generations, and modern distributed and NoSQL architectures. It matters because master's-level IT professionals in Nigeria and across Africa must design, tune, and govern data-intensive systems that remain correct under concurrency and failure, and must choose the right data model for each application.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database System Architecture and Storage Management",
-   "notes": "An advanced DBMS is layered: a **query interface** at the top, then a **query processor** (parser, optimiser, executor), a **transaction manager**, and a **storage engine** that talks to disk. Understanding this layering explains why the same SQL can perform very differently depending on the engine beneath it.\n\nData is stored in **pages** (blocks), typically 4–8 KB, because disk and flash devices transfer data in blocks. A **buffer pool** caches pages in RAM; when it is full, a **replacement policy** such as LRU or clock decides which page to evict. The **buffer manager** must also track **dirty pages** and write them safely.\n\nRecords are placed in **slots** within pages using a page directory or slotted-page structure, allowing variable-length records to move without breaking references. Large objects (BLOBs) are often stored separately.\n\n**Example:** A Nigerian bank storing millions of account records keeps hot pages (recently active accounts) in the buffer pool; if the pool is too small, every query hits disk and throughput collapses. Tuning buffer size is therefore a first-order performance decision, not a detail."
+   "title": "Evolution and Architecture of Database Management Systems",
+   "explanation": "A **database management system (DBMS)** is software that stores large amounts of data on mass storage and retrieves it reliably for many users at once. The original scope of computer applications was storing large amounts of data on mass storage devices and retrieving them later; over time requirements grew to include random access to records, concurrent access by parallel writing processes, recovery after hardware and software failures, high performance, and scalability. The 1970s and 1980s produced the techniques that meet those requirements.\n\nArchitecturally, a DBMS separates the **logical schema** (what users see) from the **physical storage** (how bytes are laid out). The **query processor** parses, optimises, and executes SQL; the **storage engine** manages pages, buffers, and indexes; the **transaction manager** enforces ACID; and the **recovery manager** restores consistency after crashes. This separation is what allows a Nigerian bank's core banking system to change its storage hardware without rewriting the teller applications.\n\nAt the lowest level, the basic bricks of every DBMS are fast read and write access algorithms for data in central memory and mass storage: routines for **B-trees**, **Index Sequential Access Method (ISAM)**, other indexing techniques, and buffering of dirty and non-dirty blocks. These algorithms are not unique to DBMS; they also apply to file systems, some programming languages, operating systems, and application servers. What the DBMS adds on top is coordination: concurrency control, logging, and the ACID guarantee.\n\nA useful mental model is layered: SQL and the relational engine sit above the access methods, which sit above the buffer pool and disk. Performance problems are diagnosed layer by layer, and exam answers that name the layer where a problem lives score better than vague statements that the database is slow.",
+   "workedExample": "A registry system at a Nigerian university stores 2 million student records on 4 KB pages, with each record 200 bytes. Records per page = 4096 / 200 = about 20. Pages needed = 2,000,000 / 20 = 100,000 pages. A full table scan reads all 100,000 pages. If a B-tree index on matriculation number has fan-out 200 per node, the tree height is about log base 200 of 2,000,000, which is 3 levels (200, 40,000, 8,000,000). A point lookup therefore reads about 3 index pages plus 1 data page, roughly 4 page reads instead of 100,000. This is why the DBMS invests in B-tree access methods: the same query drops from a scan of the whole table to a handful of page reads.",
+   "keyTerms": [
+    {
+     "term": "DBMS",
+     "definition": "Software that stores, retrieves, and coordinates access to large amounts of data for multiple concurrent users."
+    },
+    {
+     "term": "B-tree",
+     "definition": "A balanced, multi-level index structure that supports efficient search, insertion, and deletion by keeping all leaves at the same depth."
+    },
+    {
+     "term": "ISAM",
+     "definition": "Index Sequential Access Method, an index organisation that supports both sequential and keyed access to records."
+    },
+    {
+     "term": "Buffer pool",
+     "definition": "The area of main memory where the DBMS caches data pages, including dirty pages awaiting write-back to disk."
+    },
+    {
+     "term": "Scalability",
+     "definition": "The ability of a system to handle growing volumes of data and users without unacceptable loss of performance."
+    }
+   ]
   },
   {
-   "title": "Indexing and Query Processing",
-   "notes": "An **index** is an auxiliary structure that speeds up access to rows. The **B+ tree** is the dominant index: all data in leaf nodes, internal nodes only for routing, leaves linked for range scans, and height typically 3–4 for millions of rows. A **hash index** gives O(1) equality lookup but cannot support range queries.\n\nA **primary index** is on the sort key of the file; a **secondary index** is on any other attribute and stores pointers to records. **Clustered** indexes determine physical order; **unclustered** ones do not, so range scans may cause many random reads.\n\nQuery processing proceeds: parse → **logical plan** → rewrite → **physical plan** → execute. The optimiser estimates **cost** using statistics such as cardinality, selectivity and index height. Cost model (simplified): cost of a scan ≈ pages read; cost of an index lookup ≈ tree height + matching pages. **Selectivity** = matching rows / total rows.\n\n**Example:** A telecoms company querying call records by date range benefits enormously from a clustered B+ tree on the date column, while an unclustered index on the same column may be slower than a full scan."
+   "title": "The Relational Model and SQL",
+   "explanation": "The **relational model** designs data structures as **relations (tables)** with **attributes (columns)** and relationships between relations. Definitions are expressed in a purely **declarative** way, not predetermining implementation issues such as physical links between relations or a particular sequence of rows. Relationships are based purely on content: at runtime, all linking and joining is done by evaluating actual data values, as in `WHERE employee.department_id = department.id`. Except for explicit **foreign keys**, there is no parent/child or owner/member meaning, and relationships have no direction. The model and SQL rest on the mathematical theory of **relational algebra**.\n\nRelational algebra gives the operations behind SQL: selection (filter rows), projection (choose columns), join (combine relations on matching values), union, and difference. SQL is the declarative language in which users state what result they want; the **query optimiser** chooses how to compute it, for example which join order and which index to use. This is why two logically identical SQL statements can differ enormously in speed.\n\n**Normalisation** removes redundancy and update anomalies by decomposing tables according to functional dependencies: first normal form eliminates repeating groups, second removes partial dependencies on part of a composite key, and third removes transitive dependencies. **Boyce-Codd normal form** tightens third normal form for cases where a non-key attribute determines part of a candidate key. In practice, master's-level designers normalise to third normal form or BCNF for transactional systems, then selectively **denormalise** for read-heavy reporting.\n\nDuring the 1980s and 1990s, proprietary and open-source DBMSs based on the relational design paradigm established themselves as market leaders, and they remain dominant for transactional systems. A Nigerian fintech processing payments relies on relational integrity constraints and SQL transactions to keep ledger balances correct.",
+   "workedExample": "Consider a table Enrolment(matric_no, course_code, student_name, lecturer). The key is (matric_no, course_code). The dependency matric_no -> student_name is a partial dependency, because student_name depends on only part of the key. This violates second normal form: if a student changes name, every enrolment row must be updated, risking inconsistency. Decompose into Student(matric_no, student_name) and Enrolment(matric_no, course_code, lecturer). Now student_name is stored once, and the update anomaly disappears. The decomposition is lossless because the common attribute matric_no is a key of Student, so joining the two tables reconstructs the original relation exactly.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A table of rows and columns in the relational model, with no inherent ordering of rows."
+    },
+    {
+     "term": "Declarative",
+     "definition": "Describing what result is required without prescribing how the system should compute it."
+    },
+    {
+     "term": "Relational algebra",
+     "definition": "The mathematical theory of operations such as selection, projection, and join on which SQL is based."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute in one relation whose values must match a key in another relation, enforcing referential integrity."
+    },
+    {
+     "term": "Functional dependency",
+     "definition": "A rule that the value of one set of attributes uniquely determines the value of another set."
+    }
+   ]
   },
   {
-   "title": "Transactions, Concurrency Control and Recovery",
-   "notes": "A **transaction** is a unit of work that must satisfy **ACID**: Atomicity (all or nothing), Consistency (preserves constraints), Isolation (concurrent transactions do not interfere), Durability (committed work survives crashes).\n\nThe **scheduler** interleaves operations. **Serialisability** is the correctness criterion: the interleaved execution must be equivalent to some serial order. **Conflict serialisability** is checked with a **precedence graph**; a cycle means non-serialisable. **Two-phase locking (2PL)** guarantees conflict serialisability: a growing phase acquires locks, a shrinking phase releases them; **strict 2PL** holds exclusive locks until commit to avoid cascading aborts. **Timestamp ordering** and **optimistic concurrency control** are alternatives.\n\n**Recovery** uses a **write-ahead log (WAL)**: log records must reach stable storage before the corresponding data page. **Undo** rolls back uncommitted transactions; **redo** reapplies committed ones. **Checkpoints** limit how far recovery must scan.\n\n**Example:** A Nigerian payment switch transferring money between two bank accounts must lock both rows (or use strict 2PL) so that a crash mid-transfer is undone by the log, never leaving money debited but not credited."
+   "title": "The ACID Transaction Model and Concurrency Control",
+   "explanation": "A **transaction** is a unit of work that must be processed reliably. A DBMS guarantees compliance with the **ACID paradigm**, meaning that in a multi-user environment all changes to data within one transaction are **atomic** (all changes take place or none), **consistent** (changes transform the database from one valid state to another valid state), **isolated** (transactions of different users working at the same time will not affect each other), and **durable** (the database retains committed changes even if the system crashes).\n\n**Concurrency control** enforces isolation. In **two-phase locking**, a transaction acquires locks in a growing phase and releases them in a shrinking phase; once any lock is released, no new lock may be acquired. **Strict two-phase locking** holds all locks until commit, preventing cascading aborts. **Timestamp ordering** instead assigns each transaction a timestamp and aborts any whose operations would violate the serial order. **Optimistic concurrency control** lets transactions run and validates at commit, which suits low-conflict workloads.\n\nIsolation levels trade correctness against throughput. **Read uncommitted** permits dirty reads; **read committed** forbids them; **repeatable read** prevents non-repeatable reads; **serialisable** prevents phantom reads and gives the strongest guarantee. Most production systems default to read committed and rely on application design for the rest.\n\n**Durability** comes from **write-ahead logging**: log records are forced to stable storage before the corresponding data pages are written. After a crash, the recovery manager redoes committed work and undoes uncommitted work. A Nigerian bank's transfer between two accounts must be atomic: debiting one account and crediting the other either both happen or neither does, even if power fails mid-transaction.",
+   "workedExample": "Two transactions run concurrently on an account with balance 50,000 naira. T1 reads the balance (50,000) and intends to withdraw 10,000. T2 reads the same balance (50,000) and intends to withdraw 40,000. Without isolation, both write: T1 writes 40,000, T2 writes 10,000, and the final balance is 10,000, as if only one withdrawal occurred, a lost update. Under strict two-phase locking, T1 acquires an exclusive lock on the row before reading. T2's read or write request waits until T1 commits. T1 writes 40,000 and commits; T2 then reads 40,000, withdraws 40,000, and writes 0. The final balance is 0, which is correct. The lock converted a lost update into a serial execution.",
+   "keyTerms": [
+    {
+     "term": "Atomicity",
+     "definition": "The property that all changes in a transaction take place or none do."
+    },
+    {
+     "term": "Isolation",
+     "definition": "The property that concurrent transactions do not affect each other's intermediate states."
+    },
+    {
+     "term": "Durability",
+     "definition": "The property that committed changes survive system crashes."
+    },
+    {
+     "term": "Two-phase locking",
+     "definition": "A concurrency control protocol with a growing phase for acquiring locks and a shrinking phase for releasing them."
+    },
+    {
+     "term": "Write-ahead logging",
+     "definition": "A recovery technique in which log records reach stable storage before the data pages they describe."
+    }
+   ]
   },
   {
-   "title": "Distributed and Parallel Databases",
-   "notes": "A **distributed database** stores data across multiple sites connected by a network. **Fragmentation** splits relations horizontally (rows by predicate) or vertically (columns); **replication** keeps copies for availability; **allocation** decides where fragments live. **Distributed transparency** means users write queries without knowing placement.\n\n**Distributed query processing** pushes selections and projections to sites to reduce data transfer, then joins. **Semi-join** strategies reduce shipping of large relations. **Distributed transactions** need a **commit protocol**: **two-phase commit (2PC)** has a prepare phase and a commit phase; the coordinator decides, and participants must be able to recover. 2PC blocks if the coordinator fails, motivating three-phase commit and consensus protocols such as Paxos/Raft.\n\n**Parallel databases** use shared-memory, shared-disk or shared-nothing architectures; shared-nothing scales best but requires careful partitioning to avoid skew.\n\n**Example:** A pan-African retailer with warehouses in Lagos, Nairobi and Accra fragments sales by country; a query for total regional sales runs locally at each site and only aggregates are shipped back, rather than moving every row."
+   "title": "DBMS Design Generations: Hierarchical, Network, Relational, Object-Oriented",
+   "explanation": "DBMS designs fall into recognisable generations. In the **hierarchical DBMS**, data structures follow a parent/child model where every child has exactly one parent, except the root, which has none; data is modelled and stored as a tree. Child rows are physically stored directly after the owning parent row, so the parent's ID need not be stored in the child. If an application processes data in exactly this hierarchical way, it is speedy and efficient, but processing in a deviating sequence is less efficient. Hierarchical DBMSs do not model **n:m relations**, and there is no way to navigate directly to data in lower levels; you must traverse the hierarchy. The best-known example is IMS from IBM.\n\nThe **network DBMS** designs data as a complex network with links from one or more parent nodes to one or more child nodes; even cycles are possible and no single root is required. Parent and child lose their hierarchical meaning and may be called link source and link destination. Because links are physical, applications that follow them show good performance.\n\nThe **relational DBMS** uses relations, attributes, and content-based relationships, as described in the relational topic. The **object-oriented DBMS** arose because most applications are written in object-oriented languages, and a pure relational DBMS does not support central OOP concepts such as a type system with user-defined classes having complex internal structures built on primitive types, system classes, and references. The mismatch between object models and relational tables is the **object-relational impedance mismatch**. Object-relational systems add user-defined types and inheritance to the relational engine as a compromise.\n\nChoosing a generation is an architectural decision: hierarchical suits fixed bill-of-materials structures, network suits pointer-chasing navigation, relational suits ad hoc querying with integrity, and object-oriented suits complex engineering data.",
+   "workedExample": "A Nigerian manufacturing firm stores a bill of materials: a vehicle has assemblies, each assembly has parts. This is naturally a tree, so a hierarchical DBMS stores each assembly directly after its parent and retrieval of a whole vehicle's structure is fast. Now the firm wants to record that a part is supplied by many suppliers and a supplier supplies many parts, an n:m relation. The hierarchical model cannot represent this directly, so the designer must duplicate part records under each supplier or introduce a separate supplier hierarchy, causing redundancy. A relational design instead creates Part, Supplier, and Supply(part_id, supplier_id), modelling the n:m relation cleanly with a junction table and foreign keys. The example shows why the relational model displaced hierarchical designs for general-purpose business data.",
+   "keyTerms": [
+    {
+     "term": "Hierarchical DBMS",
+     "definition": "A DBMS that stores data as a tree in which every child has exactly one parent."
+    },
+    {
+     "term": "Network DBMS",
+     "definition": "A DBMS that stores data as a network of nodes linked physically, allowing multiple parents and cycles."
+    },
+    {
+     "term": "Object-relational impedance mismatch",
+     "definition": "The difficulty of mapping object-oriented application structures onto relational tables."
+    },
+    {
+     "term": "n:m relation",
+     "definition": "A relationship in which many entities on one side relate to many on the other, requiring a junction structure."
+    },
+    {
+     "term": "IMS",
+     "definition": "IBM's best-known hierarchical database management system."
+    }
+   ]
   },
   {
-   "title": "Advanced Data Models: Object-Relational, NoSQL and Big Data",
-   "notes": "The **relational model** handles structured data well but struggles with complex objects, semi-structured data and horizontal scale. **Object-relational** systems extend SQL with user-defined types, inheritance, arrays and methods; **object-oriented** databases persist objects directly, useful for CAD and multimedia.\n\n**NoSQL** systems trade some ACID guarantees for scale and flexibility:\n- **Key-value stores** (e.g. Redis) map keys to opaque values.\n- **Document stores** (e.g. MongoDB) hold JSON-like documents.\n- **Column-family stores** (e.g. Cassandra) organise data by row key and column families for wide sparse tables.\n- **Graph databases** (e.g. Neo4j) store nodes and edges for traversal queries.\n\nMany NoSQL systems follow **BASE** (Basically Available, Soft state, Eventually consistent) and the **CAP theorem**: under a network partition a system must choose consistency or availability. **Sharding** partitions data by key; **replication** provides fault tolerance; **MapReduce** processes large datasets in parallel map and reduce phases.\n\n**Example:** A Nigerian social platform storing millions of user posts and follower graphs may use a document store for posts and a graph database for friend-of-friend queries, rather than forcing everything into one relational schema."
+   "title": "Distributed Databases, Replication, and CAP",
+   "explanation": "A **distributed database** stores data across multiple sites connected by a network, while presenting a unified logical view. **Fragmentation** splits a relation horizontally (rows by predicate, for example customers by region) or vertically (columns). **Replication** keeps copies of fragments at several sites to improve read performance and availability. **Allocation** decides which fragment or replica lives where. The aim is **location transparency**: users write queries without knowing where data resides.\n\nDistributed query processing must decide where to execute each operation and how to move data between sites, minimising communication cost, which often dominates disk cost. Distributed transactions need **two-phase commit (2PC)** for atomicity across sites: a coordinator asks all participants to prepare, and only if all vote yes does it instruct them to commit; otherwise all roll back. Two-phase commit is blocking if the coordinator fails after participants have prepared.\n\nThe **CAP theorem** states that a distributed system cannot simultaneously guarantee **consistency**, **availability**, and **partition tolerance**; when a network partition occurs, a system must choose between consistency and availability. **BASE** (basically available, soft state, eventual consistency) is the pragmatic alternative adopted by many large web systems.\n\nIn Africa, unreliable connectivity and high latency make distribution attractive: a Nigerian bank may keep a replica of account data in each region so that branches keep serving customers when the link to headquarters fails, accepting bounded staleness in exchange for availability.",
+   "workedExample": "A retail chain has stores in Lagos and Kano, each with a local database. A sale in Lagos must decrement stock held in both cities. The Lagos site acts as coordinator. Step 1: Lagos writes its own stock update and logs it, then sends prepare to Kano. Step 2: Kano locks the row, writes the update to its log, and votes yes. Step 3: Lagos, having received yes from all participants, writes commit to its log and sends commit to Kano. Step 4: Kano commits and acknowledges. If Kano had voted no, Lagos would send rollback and neither site would change. The protocol guarantees that both stock records change together or neither does, which is the distributed form of atomicity.",
+   "keyTerms": [
+    {
+     "term": "Fragmentation",
+     "definition": "Splitting a relation into pieces stored at different sites, horizontally by rows or vertically by columns."
+    },
+    {
+     "term": "Replication",
+     "definition": "Maintaining copies of data at multiple sites to improve availability and read performance."
+    },
+    {
+     "term": "Two-phase commit",
+     "definition": "A protocol in which a coordinator ensures all participating sites commit or all roll back a distributed transaction."
+    },
+    {
+     "term": "CAP theorem",
+     "definition": "The principle that a distributed system facing a partition must sacrifice either consistency or availability."
+    },
+    {
+     "term": "Location transparency",
+     "definition": "The property that users can query data without knowing which site stores it."
+    }
+   ]
+  },
+  {
+   "title": "NoSQL, Big Data Stores, and Database Security",
+   "explanation": "**NoSQL** databases relax the relational model to meet scale and flexibility needs. **Key-value stores** map keys to opaque values and excel at caching and session data. **Document stores** keep semi-structured JSON-like documents, allowing schema variation across records. **Column-family stores** organise data by column families for wide, sparse tables. **Graph databases** store nodes and edges directly, making traversal queries fast where relational joins would be expensive. Many NoSQL systems adopt BASE and eventual consistency rather than ACID across replicas.\n\nThe choice is not ideological. A relational DBMS is right when integrity, ad hoc querying, and multi-row transactions dominate, as in banking ledgers. A document store is right when records are self-contained and the schema evolves, as with citizen registration data collected by different Nigerian states. A graph store is right for fraud rings and social networks. **Polyglot persistence** uses several stores in one architecture.\n\nSecurity is a first-class DBMS responsibility. **Authentication** verifies identity; **authorisation** grants privileges through roles and views; **encryption** protects data at rest and in transit; **auditing** records who did what. **SQL injection** remains a leading attack: it occurs when untrusted input is concatenated into SQL, and it is prevented by parameterised queries and input validation. **Inference** and **aggregation** attacks can leak sensitive facts from statistical query results, so row-level security and query restrictions matter.\n\nFor African institutions handling personal data, these controls also support compliance with data-protection regimes, and they must be designed in rather than added after deployment.",
+   "workedExample": "A state health agency wants to store patient records. Each record contains demographics, visits, prescriptions, and free-text notes, and different clinics add different fields. A relational schema would need constant migration as fields change. A document store keeps each patient as one JSON document: name, visits array, prescriptions array, and clinic-specific fields. A query retrieves a patient by identifier in one read, without joins. However, a report requiring totals across all patients must scan many documents, which is slower than a relational GROUP BY. The design decision is therefore to use the document store for capture and a relational warehouse for aggregate reporting, an example of polyglot persistence.",
+   "keyTerms": [
+    {
+     "term": "NoSQL",
+     "definition": "A class of databases that relax the relational model, including key-value, document, column-family, and graph stores."
+    },
+    {
+     "term": "Eventual consistency",
+     "definition": "A consistency model in which replicas converge to the same value over time rather than immediately."
+    },
+    {
+     "term": "Polyglot persistence",
+     "definition": "Using multiple database technologies within one system, each chosen for the workload it handles best."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack that inserts malicious SQL through unsanitised input, prevented by parameterised queries."
+    },
+    {
+     "term": "Role-based access control",
+     "definition": "Granting privileges to roles rather than individuals, so users inherit permissions through their role."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the main advantage of a B+ tree over a hash index?",
+   "q": "Which property of the ACID paradigm guarantees that a committed change survives a system crash?",
    "options": [
-    "It eliminates the need for a buffer pool",
-    "It supports efficient range queries because leaf nodes are linked in order",
-    "It uses less memory than any other index structure",
-    "It guarantees O(1) lookup for equality predicates"
-   ],
-   "answer": 1,
-   "why": "B+ tree leaves are ordered and linked, enabling range scans, whereas hash indexes only support equality lookups efficiently."
-  },
-  {
-   "q": "In strict two-phase locking, when are exclusive locks released?",
-   "options": [
-    "Only at transaction commit or abort",
-    "When the buffer pool evicts the page",
-    "At the end of the growing phase",
-    "Immediately after each read operation"
+    "Durability",
+    "Atomicity",
+    "Consistency",
+    "Isolation"
    ],
    "answer": 0,
-   "why": "Strict 2PL holds exclusive locks until commit or abort, which prevents cascading aborts and dirty reads."
+   "why": "Durability means the database retains committed changes even if the system crashes."
   },
   {
-   "q": "A log record must be written to stable storage before the corresponding data page is written. This rule is called:",
+   "q": "A DBMS stores data as a tree in which each child row has exactly one parent and child rows are physically stored after the parent. Which design generation is this?",
    "options": [
-    "Checkpointing",
-    "Two-phase commit",
-    "Shadow paging",
-    "Write-ahead logging"
+    "Hierarchical DBMS",
+    "Object-oriented DBMS",
+    "Network DBMS",
+    "Relational DBMS"
    ],
-   "answer": 3,
-   "why": "Write-ahead logging requires the log record to reach stable storage before the data page, enabling undo and redo after a crash."
+   "answer": 0,
+   "why": "The hierarchical model uses a single-parent tree with children stored directly after the owning parent."
   },
   {
-   "q": "According to the CAP theorem, during a network partition a distributed system must sacrifice which property?",
+   "q": "In the relational model, how are relationships between relations primarily represented?",
    "options": [
-    "Atomicity only",
-    "Neither consistency nor availability",
-    "Either consistency or availability",
-    "Durability only"
-   ],
-   "answer": 2,
-   "why": "CAP states that under a partition you can keep consistency or availability, but not both simultaneously."
-  },
-  {
-   "q": "A query selects 2% of rows from a large table using an unclustered index on the filter column. Why might the optimiser still choose a full table scan?",
-   "options": [
-    "Because unclustered indexes cannot be used for range predicates",
-    "Because the optimiser never uses indexes for small tables",
-    "Because a full scan avoids reading the buffer pool",
-    "Because unclustered index access causes many random page reads, making it costlier than a sequential scan"
-   ],
-   "answer": 3,
-   "why": "With an unclustered index, matching rows are scattered across many pages, so random I/O can exceed the cost of a sequential full scan."
-  },
-  {
-   "q": "In two-phase commit, what happens if the coordinator fails after some participants have voted to prepare but before the decision is broadcast?",
-   "options": [
-    "Participants automatically commit to preserve availability",
-    "Participants automatically abort and release all locks",
-    "Participants may remain blocked holding resources until the coordinator recovers",
-    "The transaction is guaranteed to be durable without any decision"
+    "By a fixed tree traversal order",
+    "By object references in the application code",
+    "By content values evaluated at runtime, such as matching foreign keys",
+    "By physical pointers stored in child rows"
    ],
    "answer": 2,
-   "why": "2PC is a blocking protocol: prepared participants cannot decide unilaterally and must wait for the coordinator, which is why three-phase commit and consensus protocols are used."
+   "why": "Relational relationships are based purely on content and evaluated at runtime, except for explicit foreign keys."
+  },
+  {
+   "q": "A transaction reads a row, another transaction modifies and commits that row, and the first transaction reads again and sees a different value. Which isolation problem is this?",
+   "options": [
+    "Non-repeatable read",
+    "Phantom read",
+    "Dirty read",
+    "Lost update"
+   ],
+   "answer": 0,
+   "why": "A non-repeatable read occurs when the same row read twice within a transaction yields different values."
+  },
+  {
+   "q": "What is the main purpose of write-ahead logging?",
+   "options": [
+    "To ensure log records reach stable storage before data pages, enabling recovery",
+    "To fragment relations across sites",
+    "To convert object models into tables",
+    "To speed up SELECT queries by caching results"
+   ],
+   "answer": 0,
+   "why": "Write-ahead logging forces log records to stable storage before the data pages they describe, which supports undo and redo after a crash."
+  },
+  {
+   "q": "Which statement about the CAP theorem is correct?",
+   "options": [
+    "During a network partition a system must sacrifice either consistency or availability",
+    "CAP applies only to single-node relational databases",
+    "A system can always guarantee consistency, availability, and partition tolerance together",
+    "Partition tolerance can be avoided by using two-phase commit"
+   ],
+   "answer": 0,
+   "why": "CAP states that when a partition occurs, a distributed system must choose between consistency and availability."
+  },
+  {
+   "q": "A table Enrolment(matric_no, course_code, student_name) has key (matric_no, course_code) and the dependency matric_no -> student_name. Which normal form does it violate?",
+   "options": [
+    "Third normal form",
+    "First normal form",
+    "Second normal form",
+    "Boyce-Codd normal form"
+   ],
+   "answer": 2,
+   "why": "A non-key attribute depending on only part of a composite key is a partial dependency, violating second normal form."
+  },
+  {
+   "q": "Why did object-oriented DBMSs arise?",
+   "options": [
+    "Because pure relational DBMSs do not support OOP concepts such as user-defined classes with complex structures",
+    "Because SQL cannot express joins",
+    "Because hierarchical systems cannot model trees",
+    "Because relational systems cannot store numeric data"
+   ],
+   "answer": 0,
+   "why": "The object-relational impedance mismatch arises because pure relational systems lack the OOP type system and complex class structures."
+  },
+  {
+   "q": "A state agency stores self-contained patient records whose fields vary by clinic and must retrieve a whole record by identifier in one read. Which store is most suitable?",
+   "options": [
+    "A document store",
+    "A hierarchical DBMS with a fixed tree",
+    "A relational table normalised to BCNF",
+    "A network DBMS with physical links"
+   ],
+   "answer": 0,
+   "why": "Document stores keep each record as a self-contained document, allowing schema variation and single-read retrieval by key."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the four properties of the ACID paradigm and why each matters in a multi-user banking system.",
+   "modelAnswer": "Atomicity ensures all changes in a transaction take place or none, so a transfer cannot debit one account without crediting the other. Consistency ensures the database moves from one valid state to another, preserving constraints such as non-negative balances. Isolation ensures concurrent transactions do not affect each other, preventing lost updates between tellers. Durability ensures committed changes survive a crash, so a confirmed deposit is not lost after a power failure.",
+   "why": "The marker looks for a correct definition of each property plus a concrete consequence for concurrent banking transactions, not just the acronym."
+  },
+  {
+   "q": "Compare the hierarchical and relational models, giving one strength and one limitation of each.",
+   "modelAnswer": "The hierarchical model stores data as a tree where each child has exactly one parent, and children are physically stored after the parent, giving fast access when processing follows the hierarchy. Its limitations are that it cannot model n:m relations and cannot navigate directly to lower levels without traversing the hierarchy. The relational model stores data as relations with content-based relationships evaluated at runtime, supporting ad hoc queries and n:m relations through junction tables, but joins can be costly and the model does not natively support complex object structures.",
+   "why": "The marker expects accurate structural descriptions, a genuine strength and limitation for each model, and recognition of the n:m limitation of hierarchical designs."
+  },
+  {
+   "q": "Describe two-phase commit and explain why it is needed in a distributed database.",
+   "modelAnswer": "In two-phase commit a coordinator first asks all participating sites to prepare; each site locks the affected data, writes to its log, and votes yes or no. If all vote yes, the coordinator instructs all to commit; otherwise it instructs all to roll back. It is needed because a transaction spanning several sites must be atomic across all of them, so that either every site applies the change or none does, even if a site or the coordinator fails.",
+   "why": "The marker looks for the two phases in order, the all-or-nothing voting rule, and the link to distributed atomicity."
+  }
+ ],
+ "examTips": [
+  "Memorise the ACID definitions word for word and practise attaching a concrete failure scenario to each; questions often ask you to identify which property a scenario violates.",
+  "For normalisation questions, always state the key first, then name the dependency that is violated, then give the decomposition and say why it is lossless; marks are lost when the key is not identified.",
+  "Distinguish the four DBMS design generations by structure, not by vendor: single-parent tree, multi-parent network with physical links, content-based relations, and object types with complex structures.",
+  "In distributed and CAP questions, separate the protocol (two-phase commit) from the theoretical limit (CAP); do not claim that 2PC makes a system both consistent and available during a partition.",
+  "When comparing SQL and NoSQL, argue from workload characteristics such as transactionality, schema stability, and query patterns rather than declaring one universally better."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

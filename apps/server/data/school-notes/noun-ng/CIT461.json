@@ -2,99 +2,332 @@
  "code": "CIT461",
  "school": "noun-ng",
  "title": "Internet Architecture and Communication",
- "summary": "This course examines how the Internet is structured and how data moves across it, from the physical link layer up to the application protocols that users interact with. It covers layered architectures, addressing and routing, transport protocols, and the client-server and web technologies that make Internet services work. The ideas matter because anyone building or administering networks in Nigeria or elsewhere must understand how packets actually travel, why congestion and delay occur, and how protocols such as TCP/IP, DNS and HTTP keep communication reliable and scalable.",
- "keyTopics": [
+ "summary": "CIT461 introduces how the Internet is built and how it carries communication: its history, the layered protocols that move packets, the topologies and hardware that connect networks, the World Wide Web and browsers that sit on top, the ISPs that provide access, and the email, e-business and hosting services that make the Internet useful. It matters because every modern computing, communication and business system depends on understanding these layers, from a cybercafé in Lagos to a multinational web host.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Layered Network Architecture and the TCP/IP Model",
-   "notes": "Networks are designed in **layers** so that each layer solves one part of the communication problem and relies on the services of the layer below it. The **OSI reference model** has seven layers (physical, data link, network, transport, session, presentation, application), while the practical **TCP/IP model** used on the Internet has four: **network access (link)**, **internet**, **transport** and **application**. Each layer adds its own header, a process called **encapsulation**: an application message becomes a TCP segment, then an IP packet, then a frame on the link.\n\n- The **link layer** moves frames between directly connected devices (Ethernet, Wi-Fi).\n- The **internet layer** (IP) delivers packets across multiple networks using logical addresses.\n- The **transport layer** (TCP, UDP) provides end-to-end delivery between processes.\n- The **application layer** (HTTP, DNS, SMTP) defines how programs exchange data.\n\nLayering gives **modularity**: a new link technology such as fibre or 5G can be introduced without rewriting web applications, because only the lowest layer changes. Example: when a student in Lagos opens a website, the browser (application) creates an HTTP request, TCP breaks it into segments, IP routes packets across several ISPs, and the local link layer carries frames over Wi-Fi or mobile data."
+   "title": "Internet History and Packet Switching",
+   "explanation": "The Internet grew out of research on how to share scarce communication channels among many users. The key idea is **packet switching**: instead of holding one whole circuit open for a conversation (as in traditional telephony), data is broken into small chunks called **packets**, each carrying a header with address information. Packets from many senders can then share one channel, and each is routed independently to its destination, where the pieces are reassembled.\n\nPacket switching is efficient because links are used only when there is data to send, and it is resilient because packets can take different paths if one route fails. In **local area networks (LANs)**, packets travel over baseband channels for short distances, and statistical time-division multiplexing controls access to the shared channel. Over **wide area networks (WANs)**, high-capacity links such as fibre-optic cables connect LANs, and packets are frequency-division multiplexed to flow simultaneously, then brought back down to baseband and routed again at the far end.\n\nThe Internet itself is best described as a **network of networks**: many independently owned networks agreeing to exchange packets. The **World Wide Web** came later, as a service running on top of this packet infrastructure, which is why the Web and the Internet are not the same thing.\n\nIn Nigeria, the same principles explain why a student in a university hostel can stream a lecture while a neighbour downloads a file: their traffic is chopped into packets that interleave across the same link rather than each user owning a dedicated wire.",
+   "workedExample": "A file of 6,000 bytes of payload is sent across a link that carries packets with 40-byte headers and a maximum packet size of 1,500 bytes. How many packets are needed, and how many bytes cross the link in total?\n\nStep 1: Each packet can carry at most 1,500 - 40 = 1,460 bytes of payload.\nStep 2: 6,000 / 1,460 = 4.11, so 5 packets are needed (the fifth is partly filled).\nStep 3: Four full packets carry 4 x 1,460 = 5,840 bytes; the fifth carries 160 bytes of payload.\nStep 4: Total on the wire = 5 x 1,500 = 7,500 bytes, of which 5 x 40 = 200 bytes are headers and 1,300 bytes are padding in the last packet.\n\nAnswer: 5 packets, 7,500 bytes on the wire, with 200 bytes of header overhead.",
+   "keyTerms": [
+    {
+     "term": "Packet",
+     "definition": "A small unit of data with a header containing address information, sent independently across a network."
+    },
+    {
+     "term": "Packet switching",
+     "definition": "A method of breaking data into packets that share network links and are routed individually to the destination."
+    },
+    {
+     "term": "LAN",
+     "definition": "A local area network covering a small area, where packets travel over baseband channels for short distances."
+    },
+    {
+     "term": "WAN",
+     "definition": "A wide area network that uses high-capacity links such as fibre optics to connect separate LANs."
+    },
+    {
+     "term": "Network of networks",
+     "definition": "The description of the Internet as many independently owned networks that exchange packets with one another."
+    }
+   ]
   },
   {
-   "title": "IP Addressing, Subnetting and Routing",
-   "notes": "Every host on the Internet needs an **IP address**. **IPv4** addresses are 32 bits, written as four decimal octets (for example 197.210.0.1); **IPv6** uses 128 bits to overcome IPv4 exhaustion. An address has a **network portion** and a **host portion**, defined by the **subnet mask** (or prefix length, such as /24). Subnetting divides a network into smaller blocks so addresses can be managed and broadcast traffic contained.\n\nKey ideas:\n- **Classless addressing (CIDR)** allows flexible prefix sizes; a /24 block holds 256 addresses, of which the first is the network address and the last is the broadcast address.\n- **Routing** is the process of choosing a path for a packet. Routers keep **routing tables** built manually (static) or automatically by protocols such as **OSPF** (inside an organisation) and **BGP** (between ISPs).\n- **NAT** lets many private hosts share one public address, common in homes and cybercafés.\n\nExample: a Nigerian university with the block 192.168.10.0/24 can split it into two /25 subnets, 192.168.10.0/25 and 192.168.10.128/25, giving each department about 126 usable host addresses. A router forwards packets between these subnets and toward the ISP using its routing table."
+   "title": "Internet Protocols: TCP, IP, HTTP and FTP",
+   "explanation": "A **protocol** is an agreed set of rules for how data is formatted, addressed, transmitted and acknowledged. The Internet works because many different networks and devices follow the same protocols, usually organised in **layers** so that each layer solves one problem and relies on the layer below.\n\n**IP (Internet Protocol)** handles addressing and routing. Every device has an IP address, and IP's job is to get a packet from source to destination, possibly through many routers. IP is **best-effort**: it does not guarantee delivery, order or freedom from loss.\n\n**TCP (Transmission Control Protocol)** sits above IP and adds reliability. It numbers the segments, acknowledges what arrives, retransmits what is lost, and reassembles data in the correct order. Together, TCP/IP is the core suite on which most Internet services run.\n\n**HTTP (Hypertext Transfer Protocol)** is the application protocol of the World Wide Web. A browser sends an HTTP request for a resource, and a web server returns an HTTP response containing the page or an error code. **FTP (File Transfer Protocol)** is a separate application protocol for transferring files between a client and a server, traditionally using one connection for control commands and another for the data itself.\n\nA useful way to remember the layering is that HTTP and FTP are about what the user wants, TCP is about making delivery reliable, and IP is about finding the way. A student uploading an assignment to a lecturer's server might use FTP for the file and HTTP when later checking the department's web page, both travelling over the same TCP/IP foundation.",
+   "workedExample": "A student's browser requests a page from a web server. Describe the role of each protocol in getting the page displayed.\n\nStep 1: HTTP forms a request message naming the page and sends it down the stack.\nStep 2: TCP breaks the request into segments, numbers them, and arranges acknowledgement and retransmission so nothing is lost.\nStep 3: IP adds source and destination addresses and hands packets to routers, which forward them hop by hop on a best-effort basis.\nStep 4: At the server, IP and TCP reassemble the request in order, and HTTP reads it and produces a response.\nStep 5: The response travels back the same way; the browser interprets the HTTP response and renders the page.\n\nAnswer: HTTP defines the request and response, TCP guarantees reliable ordered delivery, and IP handles addressing and routing.",
+   "keyTerms": [
+    {
+     "term": "Protocol",
+     "definition": "An agreed set of rules governing how data is formatted, addressed and exchanged between systems."
+    },
+    {
+     "term": "IP",
+     "definition": "The Internet Protocol that provides addressing and best-effort routing of packets between hosts."
+    },
+    {
+     "term": "TCP",
+     "definition": "A transport protocol that provides reliable, ordered delivery through acknowledgements and retransmission."
+    },
+    {
+     "term": "HTTP",
+     "definition": "The application protocol used by browsers and web servers to request and deliver web resources."
+    },
+    {
+     "term": "FTP",
+     "definition": "A file transfer protocol used to move files between a client and a server."
+    }
+   ]
   },
   {
-   "title": "Transport Layer: TCP and UDP",
-   "notes": "The transport layer delivers data between **processes** on different hosts, identified by **port numbers** (for example port 80 for HTTP, 443 for HTTPS, 53 for DNS). Two main protocols are used.\n\n**TCP (Transmission Control Protocol)** is **connection-oriented and reliable**. It sets up a connection with a **three-way handshake** (SYN, SYN-ACK, ACK), numbers every byte with **sequence numbers**, acknowledges received data, retransmits lost segments, and uses **flow control** (a receive window) and **congestion control** (slow start, congestion avoidance) to avoid overwhelming the network. It is used where correctness matters, such as web pages, email and file transfer.\n\n**UDP (User Datagram Protocol)** is **connectionless and unreliable**: it sends datagrams with no handshake, no acknowledgement and no retransmission. It has low overhead and is used for streaming, voice, DNS queries and online games, where speed matters more than perfect delivery.\n\nExample: downloading a lecture PDF uses TCP so no bytes are lost; a live video lecture may use UDP because a delayed packet is useless and occasional loss just causes a brief glitch."
+   "title": "Network Topologies and Architectures",
+   "explanation": "**Network architecture** is the overall layout of a network: its hardware, software, communication protocols and mode of transmission. Two broad architectures are the **client-server** model, where powerful servers provide services to client machines, and the **peer-to-peer (P2P)** model, where each computer shares some of its own resources, such as processing power or bandwidth, with the other participants and no central server is required.\n\n**Network topology** is how the nodes in a network are connected and how they communicate. The five common topologies are:\n\n- **Mesh**: devices are connected by many redundant interconnections, giving high resilience but high cabling cost.\n- **Star**: every device connects to a central hub or computer, and traffic passes through that centre; simple to manage, but the centre is a single point of failure.\n- **Bus**: all devices share one backbone cable; cheap and easy to install, but a break in the backbone can disable the LAN.\n- **Ring**: devices form a closed loop and messages travel around the ring.\n- **Tree**: a hybrid combining bus and star characteristics, often used to connect groups of star networks.\n\nWireless networks add another distinction. **Infrastructure-based** wireless networks, such as cellular networks and IEEE 802.11 wireless LANs, rely on pre-configured base stations; traffic is uplink (device to base station) or downlink (base station to device). **Ad hoc** wireless networks have no fixed infrastructure: mobile nodes communicate in a fully distributed way, and the topology changes constantly as nodes move.\n\nA campus network in Nigeria might use a star topology inside each building, a fibre backbone between buildings (a tree-like arrangement), and a wireless access point in the library for laptops, combining wired and infrastructure wireless designs.",
+   "workedExample": "A small business has five computers and one printer. Compare a star and a bus design for connecting them.\n\nStep 1: In a star, each of the five computers and the printer runs its own cable to a central switch or hub. Six cables are needed, and all traffic passes through the centre.\nStep 2: If one cable fails, only that device is affected; if the centre fails, the whole network stops.\nStep 3: In a bus, all six devices tap into one shared backbone cable. Less cable is needed and installation is cheap.\nStep 4: A break in the backbone, or a fault at one tap, can bring down the whole LAN, and performance falls as more devices share the bus.\n\nAnswer: the star is easier to fault-find and more robust per device but depends on the centre; the bus is cheaper but has a single shared point of failure.",
+   "keyTerms": [
+    {
+     "term": "Network topology",
+     "definition": "The arrangement of how nodes in a network are connected and communicate with each other."
+    },
+    {
+     "term": "Client-server",
+     "definition": "A network architecture in which powerful servers provide services to client computers."
+    },
+    {
+     "term": "Peer-to-peer",
+     "definition": "A network architecture in which each computer shares its own resources with other participants without a central server."
+    },
+    {
+     "term": "Star topology",
+     "definition": "A topology in which all devices connect to a central hub or computer through which traffic passes."
+    },
+    {
+     "term": "Ad hoc network",
+     "definition": "A wireless network with no fixed infrastructure, in which mobile nodes communicate in a distributed way."
+    }
+   ]
   },
   {
-   "title": "Application Protocols and the Client-Server Model",
-   "notes": "Most Internet services follow the **client-server model**: a client sends a **request**, a server processes it and returns a **response**. Servers listen on well-known ports; clients use temporary ports.\n\nImportant application protocols:\n- **HTTP/HTTPS**: the web's request-response protocol. A request has a method (GET, POST), a URL and headers; the response has a status code (200 OK, 404 Not Found) and a body. HTTPS adds **TLS** encryption.\n- **DNS (Domain Name System)**: translates human names such as www.example.ng into IP addresses using a hierarchy of root, top-level domain and authoritative servers, with caching to reduce delay.\n- **SMTP, POP3 and IMAP**: send and retrieve email.\n- **DHCP**: automatically assigns IP configuration to hosts.\n\nThe model scales because servers can be replicated and load-balanced. A **peer-to-peer** alternative lets nodes act as both client and server, useful for file sharing. Example: typing a bank's address in a browser first triggers a DNS lookup, then an HTTPS request to the bank's server, which replies with the login page."
+   "title": "Routers, Bridges, Gateways and Backbones",
+   "explanation": "Networks are built from hardware components with distinct jobs. A **router** is a device that routes packets: it examines the destination address in each packet header and forwards the packet toward the correct network, choosing among possible paths. Routers are what join networks together, which is why the Internet is described as a network of networks.\n\nA **bridge** works at a lower level, connecting segments of the same local network and forwarding frames between them based on hardware (MAC) addresses, so that local traffic stays local. A **gateway** connects networks that use different protocols or architectures, translating between them so that, for example, a local network can communicate with an external system that speaks a different language.\n\nA **backbone** is the high-capacity core network that carries traffic between smaller networks. In a WAN, high-capacity broadband channels such as fibre-optic cables form the backbone connecting different LANs; packets are multiplexed onto these broad channels and then brought back down to baseband and routed at the other end.\n\nIt helps to think in terms of scope: a hub or switch connects devices within one LAN, a bridge joins LAN segments, a router joins different networks, and a gateway joins different protocol worlds. In Nigeria, a university may have a campus LAN joined by bridges and switches, a router linking the campus to an ISP, and the ISP's national and international fibre links acting as the backbone that carries traffic to the rest of the Internet.",
+   "workedExample": "A campus network must (a) connect two buildings on the same LAN, (b) connect the campus to an ISP, and (c) exchange data with a legacy system that uses a different protocol. Which device suits each task?\n\nStep 1: For (a), the two buildings are segments of the same local network, so a bridge forwards frames between them by MAC address and keeps local traffic local.\nStep 2: For (b), the campus and the ISP are different networks with different addressing, so a router examines destination IP addresses and forwards packets toward the ISP.\nStep 3: For (c), the legacy system speaks a different protocol, so a gateway is needed to translate between the two protocol suites.\n\nAnswer: bridge for (a), router for (b), gateway for (c); the ISP's high-capacity links form the backbone.",
+   "keyTerms": [
+    {
+     "term": "Router",
+     "definition": "A device that forwards packets between networks by examining destination addresses and choosing a path."
+    },
+    {
+     "term": "Bridge",
+     "definition": "A device that connects segments of the same local network and forwards frames between them by hardware address."
+    },
+    {
+     "term": "Gateway",
+     "definition": "A device that connects networks using different protocols and translates between them."
+    },
+    {
+     "term": "Backbone",
+     "definition": "The high-capacity core network that carries traffic between smaller networks."
+    }
+   ]
   },
   {
-   "title": "Network Performance, Congestion and Security Basics",
-   "notes": "Internet performance is described by **bandwidth** (capacity in bits per second), **latency** (delay), **jitter** (variation in delay) and **packet loss**. **Throughput** is the actual rate achieved, always below the bottleneck link capacity. **Round-trip time (RTT)** is the time for a packet to go to a destination and back, and it strongly affects TCP because acknowledgements must return before more data is confirmed.\n\n**Congestion** happens when offered traffic exceeds a link's capacity, causing queues, delay and loss. TCP responds by reducing its sending rate (congestion control), which is why the Internet remains stable despite heavy use.\n\nSecurity basics at this level:\n- **Confidentiality** through encryption (TLS, IPsec).\n- **Authentication** to verify identities (passwords, certificates).\n- **Integrity** to detect tampering (hashes, message authentication codes).\n- **Firewalls** filter traffic by address, port and protocol; **VPNs** create encrypted tunnels over the public Internet.\n\nExample: a Lagos office on a slow link sees high RTT and packet loss during peak hours; TCP slows down, pages load slowly, and a VPN plus a firewall protect the traffic while improving controlled access."
+   "title": "World Wide Web, Browsers and Website Design",
+   "explanation": "The **World Wide Web (WWW)** is a system of linked documents and resources, accessed over the Internet using HTTP. A **website** is a collection of related pages stored on a web server and identified by a URL; a **web page** is a single document within it. The Web is a service that runs on the Internet's packet infrastructure, not the Internet itself.\n\nA **web browser** is client software that requests pages, interprets the returned content (HTML, images, scripts) and displays it. Early browsers such as Internet Explorer and Netscape Navigator competed in the 1990s and shaped how pages were designed; modern browsers continue the same basic job of sending HTTP requests and rendering responses. A **search engine** is a separate service that indexes web pages and returns links matching a user's query; it is not the same thing as a browser.\n\n**Website design** concerns structure, navigation, readability and accessibility. Good practice includes a clear page hierarchy, consistent navigation, meaningful page titles, readable text, images with alternative text, and pages that load quickly on slow connections. Because many users in Nigeria and across Africa browse mainly on mobile phones with limited data, lightweight pages and responsive layouts matter greatly.\n\nWebsites are usually made available through **hosting**: storing the site's files on a server connected to the Internet so that browsers can reach them. Hosting may be shared (many sites on one server), dedicated (one server for one site), or cloud-based. A typical flow is: design the pages, register a domain name, upload the files to a host, and point the domain at the host's server.",
+   "workedExample": "A student society wants a website for its members. Outline the steps from design to a live site.\n\nStep 1: Plan the structure: home page, about page, events page, contact page, with consistent navigation.\nStep 2: Design pages to be lightweight and mobile-friendly, since most members browse on phones with limited data.\nStep 3: Register a domain name for the society.\nStep 4: Choose a hosting plan and upload the site files to the host's server.\nStep 5: Point the domain name at the host so that browsers can find the site.\nStep 6: Test in a browser, check links and images, and publish.\n\nAnswer: plan, design, register a domain, host the files, connect the domain, test and publish.",
+   "keyTerms": [
+    {
+     "term": "World Wide Web",
+     "definition": "A system of linked documents and resources accessed over the Internet using HTTP."
+    },
+    {
+     "term": "Web browser",
+     "definition": "Client software that requests web pages over HTTP and renders them for the user."
+    },
+    {
+     "term": "Search engine",
+     "definition": "A service that indexes web pages and returns links matching a user's query."
+    },
+    {
+     "term": "Hosting",
+     "definition": "Storing a website's files on an Internet-connected server so browsers can reach them."
+    },
+    {
+     "term": "URL",
+     "definition": "The address that identifies the location of a resource on the Web."
+    }
+   ]
+  },
+  {
+   "title": "ISPs, Connectivity, Email and E-Business",
+   "explanation": "An **Internet Service Provider (ISP)** is a company that provides users and organisations with access to the Internet. ISPs range from large national and international carriers with fibre backbones to local wireless and cybercafé operators. Their roles include providing the physical connection, allocating IP addresses, routing customers' traffic to the wider Internet, and often supplying email accounts and web hosting.\n\n**Connectivity requirements** include a physical or wireless link to the ISP, a router or modem at the customer site, an IP address (fixed or dynamically assigned), a domain name service for resolving names to addresses, and enough bandwidth for the intended use. A campus or business may also need a firewall and a backup link.\n\n**Email** is one of the oldest and most used Internet services. A message is composed by a client, passed to a mail server, and delivered to the recipient's mail server, from which the recipient retrieves it. Email addresses follow the form user@domain, and messages carry headers (sender, recipient, subject, date) plus a body and optional attachments.\n\n**E-business** is the conduct of business activities over the Internet: selling goods, banking, advertising, and managing customers and suppliers online. It depends on reliable connectivity, secure payment systems and trust. In Nigeria, e-business includes online retail, mobile banking and digital payments, all of which rely on ISPs to carry traffic between customers, banks and merchants. **Hosting** supports e-business by keeping the merchant's website and applications online and reachable.",
+   "workedExample": "A small Lagos retailer wants to sell online. Identify the connectivity and service requirements.\n\nStep 1: Choose an ISP and a connection with enough bandwidth for the shop's traffic, plus a router at the shop.\nStep 2: Obtain an IP address and a domain name for the shop.\nStep 3: Arrange hosting for the online store so it is reachable at all times.\nStep 4: Set up email on the domain for customer enquiries and order confirmations.\nStep 5: Integrate a secure payment method so customers can pay online, and test the whole flow.\n\nAnswer: ISP connection, router, IP address, domain name, hosting, email and secure payment together make the e-business work.",
+   "keyTerms": [
+    {
+     "term": "ISP",
+     "definition": "A company that provides users and organisations with access to the Internet."
+    },
+    {
+     "term": "IP address",
+     "definition": "A numeric address assigned to a device so packets can be routed to it."
+    },
+    {
+     "term": "Email",
+     "definition": "An Internet service for composing, sending and receiving messages between users via mail servers."
+    },
+    {
+     "term": "E-business",
+     "definition": "The conduct of business activities such as selling, banking and advertising over the Internet."
+    },
+    {
+     "term": "Hosting",
+     "definition": "Storing a website's files on an Internet-connected server so browsers can reach them."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which layer of the TCP/IP model is responsible for delivering packets across multiple networks using logical addresses?",
+   "q": "Which statement best describes packet switching?",
    "options": [
-    "Application layer",
-    "Link layer",
-    "Internet layer",
-    "Transport layer"
-   ],
-   "answer": 2,
-   "why": "The internet layer, primarily IP, handles logical addressing and routing of packets between networks, while the link layer only moves frames between directly connected devices."
-  },
-  {
-   "q": "A network block 192.168.10.0/24 is split into two /25 subnets. How many usable host addresses does each /25 subnet provide?",
-   "options": [
-    "62",
-    "254",
-    "126",
-    "128"
-   ],
-   "answer": 2,
-   "why": "A /25 has 128 total addresses, and the network and broadcast addresses are reserved, leaving 126 usable host addresses."
-  },
-  {
-   "q": "Which feature distinguishes TCP from UDP?",
-   "options": [
-    "UDP guarantees ordered delivery of all datagrams",
-    "TCP is connectionless and has lower overhead",
-    "TCP uses port numbers while UDP does not",
-    "TCP provides reliable, connection-oriented delivery with acknowledgements"
+    "A dedicated circuit is held open for the whole conversation",
+    "Packets are only used inside a single LAN",
+    "All packets from one sender must follow the same path",
+    "Data is broken into packets that share links and are routed independently"
    ],
    "answer": 3,
-   "why": "TCP establishes a connection with a handshake and uses acknowledgements and retransmission to deliver data reliably, whereas UDP is connectionless and unreliable."
+   "why": "Packet switching breaks data into packets that share channels and are routed independently, unlike a dedicated circuit."
   },
   {
-   "q": "A browser needs to convert a domain name into an IP address before contacting a web server. Which protocol performs this lookup?",
+   "q": "Which protocol provides reliable, ordered delivery above IP?",
    "options": [
-    "DHCP",
-    "DNS",
-    "ARP",
-    "SMTP"
+    "IP",
+    "TCP",
+    "HTTP",
+    "FTP"
    ],
    "answer": 1,
-   "why": "DNS resolves human-readable domain names into IP addresses, while DHCP assigns configuration, SMTP handles email and ARP maps IP addresses to link-layer addresses on a local network."
+   "why": "TCP numbers segments, acknowledges delivery and retransmits losses, giving reliability above best-effort IP."
   },
   {
-   "q": "Why might a live video lecture use UDP rather than TCP?",
+   "q": "In a star topology, what happens if the central hub fails?",
    "options": [
-    "UDP guarantees that every packet arrives in order",
-    "UDP encrypts data automatically",
-    "UDP retransmits lost packets faster than TCP",
-    "UDP avoids retransmission delays, which matters more than perfect delivery for real-time media"
+    "The whole network stops communicating",
+    "Traffic automatically reroutes around the ring",
+    "Only the device on the failed cable is affected",
+    "The network continues at reduced speed"
+   ],
+   "answer": 0,
+   "why": "All traffic in a star passes through the centre, so failure of the hub disables the whole network."
+  },
+  {
+   "q": "Which device connects networks that use different protocols by translating between them?",
+   "options": [
+    "Bridge",
+    "Gateway",
+    "Hub",
+    "Router"
+   ],
+   "answer": 1,
+   "why": "A gateway translates between different protocol suites; a router forwards packets between networks using the same protocol."
+  },
+  {
+   "q": "What is the main difference between the Internet and the World Wide Web?",
+   "options": [
+    "The Internet is only for email and the Web only for files",
+    "The Web is a service running on the Internet's packet infrastructure",
+    "They are the same thing",
+    "The Web predates the Internet"
+   ],
+   "answer": 1,
+   "why": "The Internet is the packet-switched network of networks; the Web is a linked-document service that runs on top of it."
+  },
+  {
+   "q": "A browser and a search engine differ because:",
+   "options": [
+    "Both are required to send email",
+    "A browser indexes pages and a search engine renders them",
+    "A browser requests and renders pages, while a search engine indexes pages and returns links",
+    "A search engine is a type of router"
+   ],
+   "answer": 2,
+   "why": "The browser fetches and displays pages; the search engine indexes content and returns matching links."
+  },
+  {
+   "q": "Which is a role of an ISP?",
+   "options": [
+    "Designing web pages for customers",
+    "Manufacturing routers",
+    "Writing the HTTP standard",
+    "Providing access to the Internet and routing customers' traffic"
    ],
    "answer": 3,
-   "why": "For real-time media, a late packet is useless, so UDP's low overhead and lack of retransmission suit streaming better than TCP's reliability mechanisms."
+   "why": "ISPs provide the connection, addresses and routing that give customers access to the wider Internet."
   },
   {
-   "q": "A router chooses the path a packet takes toward its destination. What does the router use to make this decision?",
+   "q": "In an ad hoc wireless network, the topology changes constantly because:",
    "options": [
-    "The application layer headers",
-    "Its routing table",
-    "The destination port number only",
-    "The subnet mask of the sending host"
+    "Packets are never routed",
+    "All traffic is uplink only",
+    "Mobile nodes move and there is no central control",
+    "Base stations are reconfigured nightly"
+   ],
+   "answer": 2,
+   "why": "Ad hoc networks have no fixed infrastructure, so node mobility constantly changes the topology."
+  },
+  {
+   "q": "Which best describes e-business?",
+   "options": [
+    "Sending personal email to friends",
+    "Conducting business activities such as selling and banking over the Internet",
+    "Installing a LAN in an office",
+    "Designing a network topology"
    ],
    "answer": 1,
-   "why": "Routers consult their routing tables, built statically or by routing protocols, to select the next hop for each packet based on the destination address."
+   "why": "E-business covers commercial activities conducted online, such as selling, banking and advertising."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why the Internet is described as a network of networks, and what role routers play in this.",
+   "modelAnswer": "The Internet is not one owned network but many separate networks that agree to exchange packets with one another. Routers sit at the joins between these networks, examining each packet's destination address and forwarding it toward the correct network. Because routers can choose among paths, packets can travel across many independently owned networks to reach a distant host.",
+   "why": "A marker looks for the idea of many interconnected networks, the forwarding role of routers, and the use of destination addresses."
+  },
+  {
+   "q": "Compare infrastructure-based and ad hoc wireless networks.",
+   "modelAnswer": "Infrastructure-based wireless networks rely on pre-configured base stations, as in cellular networks and IEEE 802.11 wireless LANs, with traffic going uplink from device to base station or downlink from base station to device. Ad hoc networks have no fixed infrastructure: mobile nodes communicate in a fully distributed way, and the topology changes constantly as nodes move. Ad hoc designs suit situations where fixed infrastructure is infeasible.",
+   "why": "A marker looks for base stations and uplink/downlink in the infrastructure case, distributed communication and changing topology in the ad hoc case."
+  },
+  {
+   "q": "List the connectivity requirements a small business needs to go online and briefly explain each.",
+   "modelAnswer": "The business needs a link to an ISP, a router or modem at the site, an IP address, a domain name service for resolving names, and sufficient bandwidth for its traffic. It may also need a firewall and a backup link for reliability. For selling online it additionally needs hosting, email on its domain and a secure payment method.",
+   "why": "A marker looks for the physical link, router, addressing, name resolution, bandwidth, and the extra services for e-business."
+  }
+ ],
+ "examTips": [
+  "Learn the layer roles clearly: know which protocol does addressing and routing (IP), which guarantees reliable delivery (TCP), and which is the Web's application protocol (HTTP).",
+  "Be able to define and contrast all five topologies (mesh, star, bus, ring, tree) with one advantage and one disadvantage each, since comparison questions are common.",
+  "Distinguish the hardware devices by scope: hub/switch within a LAN, bridge between LAN segments, router between networks, gateway between different protocols.",
+  "For calculation questions on packets, always subtract the header size from the maximum packet size before dividing the payload, and state header overhead separately from padding.",
+  "When writing about the Web, keep the Internet and the World Wide Web distinct, and do not confuse a browser with a search engine."
+ ],
+ "readings": [
+  {
+   "title": "Communication Networks: Wireless Internet",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks/Wireless_Internet",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems: Computer Networks",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems/Computer_Networks",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Communication Networks: Internet",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks/Internet",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Communication Networks (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Communication_Networks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Computer Information Systems (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Computer_Information_Systems",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

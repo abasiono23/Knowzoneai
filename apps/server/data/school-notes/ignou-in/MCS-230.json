@@ -2,99 +2,277 @@
  "code": "MCS-230",
  "school": "ignou-in",
  "title": "Digital Image Processing and Computer Vision",
- "summary": "This course introduces how digital images are formed, represented and processed by computer, then builds from pixel-level operations to higher-level computer vision tasks. It matters because image processing and vision now underpin medical imaging, agriculture, security, remote sensing and mobile applications across Africa and the world, so graduates need both the theory and the practical reasoning behind these tools.",
- "keyTopics": [
+ "summary": "This course provides a comprehensive foundation in digital image processing and computer vision, bridging theoretical concepts with practical algorithmic applications. It covers the entire pipeline from image acquisition and enhancement to segmentation and high-level visual understanding. Mastery of these topics is essential for developing intelligent systems capable of interpreting visual data, a skill highly relevant for modern AI and machine learning roles.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Digital Image Fundamentals",
-   "notes": "A **digital image** is a two-dimensional function f(x, y) where x and y are spatial coordinates and the value of f is intensity or colour at that point. Sampling digitises the coordinates and **quantisation** digitises the amplitude, producing a grid of **pixels**. Image resolution, bit depth and the number of channels (grayscale = 1, RGB = 3) determine file size and detail.\n\nKey ideas:\n- **Pixel connectivity**: 4-connectivity, 8-connectivity and m-connectivity define which pixels count as neighbours.\n- **Colour models**: RGB for display, HSV for intuitive colour description, and YCbCr used in compression.\n- **Image types**: binary, grayscale, colour and indexed images.\n- **Neighbourhood operations** use a small window (kernel) around each pixel.\n\nA useful mental model is that every later algorithm, from smoothing to segmentation, operates on this pixel grid and its neighbourhoods.\n\nExample: a phone photo of a maize field in Kaduna is stored as a grid of RGB values; reducing its bit depth from 8 bits to 4 bits per channel visibly reduces smoothness of the green tones, showing the effect of quantisation."
-  },
-  {
-   "title": "Image Processing Techniques",
-   "notes": "**Image processing** transforms an input image into an output image, usually to improve it or extract information. Operations fall into categories:\n\n- **Point operations** change each pixel independently, e.g. brightness offset g(x,y) = f(x,y) + c and contrast scaling g = a*f.\n- **Histogram processing**: the histogram counts pixel intensities; **histogram equalisation** spreads them to use the full range and improves contrast.\n- **Geometric transformations**: translation, rotation, scaling and affine transforms, which need **interpolation** (nearest neighbour, bilinear, bicubic) to fill new pixel positions.\n- **Morphological operations** on binary or grayscale images: **erosion** shrinks foreground, **dilation** expands it, and opening/closing combine them to remove noise or fill holes.\n- **Frequency-domain processing** uses the Fourier transform to filter images by frequency content.\n\nWhy it matters: these are the building blocks that preprocessing pipelines use before segmentation or recognition. Choosing the right operation depends on the goal, for example contrast stretching for a dark scanned document versus dilation to join broken edges.\n\nExample: a scanned Nigerian land document that is too dark can be improved with histogram equalisation before optical character recognition."
+   "explanation": "Digital image processing begins with understanding how real-world scenes are converted into digital data. A digital image is essentially a two-dimensional function, f(x, y), where x and y are spatial coordinates, and the amplitude of f at any pair of coordinates is called the intensity or gray level of the image at that point. When x, y, and the amplitude values of f are all finite, discrete quantities, we call the image a digital image. This conversion involves two primary processes: sampling and quantization. Sampling refers to digitizing the coordinate values, while quantization refers to digitizing the amplitude values. The resolution of an image is determined by the number of samples and the number of quantization levels. Higher sampling rates yield finer spatial resolution, while more quantization levels provide better intensity resolution. For instance, a standard grayscale image often uses 8 bits per pixel, allowing for 256 distinct shades of gray. In the context of African agricultural technology, satellite imagery used for monitoring crop health in Nigeria relies heavily on precise sampling to distinguish between different vegetation types. If the sampling rate is too low, aliasing occurs, where high-frequency details are misrepresented as lower-frequency patterns, leading to inaccurate analysis. Understanding the histogram of an image is also fundamental, as it represents the distribution of intensity values. A flat histogram indicates good contrast, while a narrow histogram suggests poor contrast. These fundamentals dictate the quality of all subsequent processing steps. Without proper sampling and quantization, even the most advanced algorithms will fail to extract meaningful information. Therefore, grasping the mathematical representation of images as matrices of pixel values is the first critical step in this discipline. It ensures that students can predict how changes in resolution affect image quality and computational load. This foundational knowledge is prerequisite for any serious work in computer vision, as errors here propagate through the entire processing pipeline.",
+   "workedExample": "Problem: An image sensor captures a scene with a spatial resolution of 1024 x 1024 pixels and an intensity resolution of 8 bits per pixel. Calculate the total storage required for one uncompressed image in bytes.\n\nStep 1: Determine the total number of pixels. Multiply the width by the height: 1024 * 1024 = 1,048,576 pixels.\nStep 2: Determine the bits required per pixel. The problem states 8 bits per pixel.\nStep 3: Calculate the total bits required. Multiply the total pixels by bits per pixel: 1,048,576 * 8 = 8,388,608 bits.\nStep 4: Convert bits to bytes. Since 1 byte equals 8 bits, divide the total bits by 8: 8,388,608 / 8 = 1,048,576 bytes.\n\nAnswer: The total storage required is 1,048,576 bytes, which is exactly 1 Megabyte (MB).",
+   "keyTerms": [
+    {
+     "term": "Sampling",
+     "definition": "The process of digitizing the coordinate values of an image, determining its spatial resolution."
+    },
+    {
+     "term": "Quantization",
+     "definition": "The process of digitizing the amplitude values of an image, determining its intensity resolution."
+    },
+    {
+     "term": "Pixel",
+     "definition": "The smallest addressable element in a digital image, representing a single point of color or intensity."
+    },
+    {
+     "term": "Histogram",
+     "definition": "A graphical representation of the distribution of intensity values in an image."
+    }
+   ]
   },
   {
    "title": "Image Enhancement and Filtering",
-   "notes": "**Enhancement** makes an image more suitable for a specific task or for human viewing, without necessarily recovering true information. **Filtering** modifies pixel values using neighbourhood kernels.\n\nSpatial filters:\n- **Smoothing (low-pass)** filters such as the mean filter and **Gaussian filter** reduce noise but blur edges.\n- **Sharpening (high-pass)** filters such as the Laplacian emphasise edges and fine detail.\n- **Median filter** replaces a pixel with the median of its neighbourhood and is very effective against **salt-and-pepper noise** while preserving edges.\n\nConvolution is the core operation: each output pixel is a weighted sum of its neighbours, with weights given by the kernel. Filter size controls the trade-off between noise removal and detail loss.\n\nFrequency-domain view: low frequencies carry smooth regions, high frequencies carry edges and noise, so low-pass and high-pass filtering are complementary.\n\nExample: night photographs from a campus security camera in Nairobi often contain sensor noise; a median filter cleans speckle while a Gaussian filter softens general grain, and the choice depends on whether edges of people must stay sharp."
+   "explanation": "Image enhancement aims to improve the interpretability or perception of information in images for human viewers, or to provide better input for other automated image processing techniques. Unlike restoration, which attempts to recover an image degraded by known causes, enhancement is subjective and focuses on highlighting specific features. Techniques are broadly categorized into spatial domain and frequency domain methods. Spatial domain processing operates directly on the pixel values. A common technique is histogram equalization, which transforms the intensity values to achieve a more uniform distribution, thereby enhancing contrast. For example, in medical imaging in Lagos hospitals, X-rays often have low contrast; histogram equalization can make fractures more visible to radiologists. Spatial filtering involves using a mask or kernel to modify pixel values based on their neighborhood. Linear filters, such as the mean filter, smooth images by averaging pixel values, which reduces noise but blurs edges. Non-linear filters, like the median filter, are more effective at removing salt-and-pepper noise without blurring edges as severely. Frequency domain processing involves transforming the image into the frequency domain using the Fourier Transform, modifying the frequency components, and then transforming back. Low-pass filters attenuate high frequencies, smoothing the image, while high-pass filters emphasize edges and fine details. In the context of African satellite imagery, atmospheric haze often introduces low-frequency noise. Applying a high-pass filter can help sharpen the image for better land-use classification. However, excessive filtering can introduce artifacts. It is crucial to balance noise reduction with detail preservation. Students must understand the trade-offs between different filters. For instance, a Gaussian filter provides smooth blurring suitable for preprocessing before edge detection, while a Laplacian filter is used for edge sharpening. The choice of filter depends on the specific application and the nature of the degradation. Practical implementation requires careful selection of kernel sizes and parameters to avoid over-processing. This topic bridges the gap between raw data acquisition and feature extraction, ensuring that the input to segmentation algorithms is of optimal quality.",
+   "workedExample": "Problem: Apply a 3x3 mean filter to the center pixel of the following 3x3 image patch. The pixel values are: [10, 20, 30; 40, 50, 60; 70, 80, 90].\n\nStep 1: Identify the neighborhood pixels. The 3x3 patch contains all nine values listed.\nStep 2: Sum all the pixel values in the neighborhood. 10 + 20 + 30 + 40 + 50 + 60 + 70 + 80 + 90 = 450.\nStep 3: Divide the sum by the number of pixels (9) to find the average. 450 / 9 = 50.\nStep 4: Assign the calculated average to the center pixel in the output image.\n\nAnswer: The new value of the center pixel after applying the mean filter is 50.",
+   "keyTerms": [
+    {
+     "term": "Histogram Equalization",
+     "definition": "A method to improve contrast by spreading out the most frequent intensity values."
+    },
+    {
+     "term": "Median Filter",
+     "definition": "A non-linear filter that replaces a pixel with the median value of its neighborhood, effective for removing salt-and-pepper noise."
+    },
+    {
+     "term": "Low-pass Filter",
+     "definition": "A filter that attenuates high-frequency components, resulting in image smoothing or blurring."
+    },
+    {
+     "term": "High-pass Filter",
+     "definition": "A filter that attenuates low-frequency components, emphasizing edges and fine details."
+    }
+   ]
   },
   {
    "title": "Image Segmentation Methods",
-   "notes": "**Segmentation** partitions an image into regions that are homogeneous or correspond to objects. It is often the hardest step because later recognition depends on it.\n\nCommon methods:\n- **Thresholding**: choose a value T so pixels above T are foreground. **Otsu's method** automatically selects T by maximising between-class variance of the histogram.\n- **Edge-based segmentation**: detect boundaries with operators such as **Sobel** and **Canny**, then link edges into contours.\n- **Region-based segmentation**: **region growing** merges neighbouring pixels with similar properties from seed points; **split-and-merge** recursively divides and combines regions.\n- **Clustering**: **k-means** groups pixels by colour or intensity features.\n- **Watershed** segmentation treats intensity as terrain and finds catchment basins, useful for touching objects.\n\nEvaluation matters: segmentation quality can be judged by comparing with a ground-truth mask using measures such as the Dice coefficient.\n\nExample: separating individual maize cobs in a photograph from a farm in Oyo State is difficult when they touch; watershed segmentation can split the merged blobs, while simple thresholding would merge them."
+   "explanation": "Segmentation is the process of partitioning a digital image into multiple segments, sets of pixels, also known as image objects. The goal is to change the representation of an image into something that is more meaningful and easier to analyze. It is often considered the most difficult task in image processing because it requires understanding the content of the image. Segmentation methods are generally based on two main properties of intensity values: discontinuity and similarity. Discontinuity-based methods partition an image based on abrupt changes in intensity, such as edges and lines. Edge detection is a primary technique here, using operators like Sobel, Prewitt, or Canny to identify boundaries. For instance, in traffic monitoring systems in Nairobi, edge detection helps identify the boundaries of vehicles for counting and speed estimation. Similarity-based methods partition an image into regions that are similar according to pre-defined criteria, such as thresholding, region growing, and region splitting and merging. Thresholding is the simplest method, where pixels with intensity values above a certain threshold are classified as one class, and those below as another. Global thresholding uses a single threshold for the entire image, while adaptive thresholding calculates thresholds for different regions, which is useful for images with varying illumination. Region growing starts with seed points and adds neighboring pixels that meet similarity criteria. Watershed segmentation treats the image as a topographic surface and floods it from local minima, which can be effective for separating touching objects but often suffers from over-segmentation. In agricultural applications across West Africa, segmentation is used to separate crops from soil in drone imagery. Accurate segmentation allows for precise estimation of crop yield and health. However, real-world images are often noisy and have complex textures, making segmentation challenging. Combining multiple methods, such as using edge detection to guide region growing, often yields better results. Students must learn to evaluate segmentation quality using metrics like accuracy and precision. Understanding the limitations of each method is key to selecting the right approach for a specific problem. Segmentation serves as the critical bridge between low-level processing and high-level computer vision tasks.",
+   "workedExample": "Problem: Perform global thresholding on a 4x4 image with the following pixel intensities: [10, 15, 20, 25; 30, 35, 40, 45; 50, 55, 60, 65; 70, 75, 80, 85]. Use a threshold value of 45. Pixels greater than or equal to 45 become 1, others become 0.\n\nStep 1: Compare each pixel value to the threshold of 45.\nStep 2: Row 1: 10<45 (0), 15<45 (0), 20<45 (0), 25<45 (0).\nStep 3: Row 2: 30<45 (0), 35<45 (0), 40<45 (0), 45>=45 (1).\nStep 4: Row 3: 50>=45 (1), 55>=45 (1), 60>=45 (1), 65>=45 (1).\nStep 5: Row 4: 70>=45 (1), 75>=45 (1), 80>=45 (1), 85>=45 (1).\n\nAnswer: The resulting binary image is: [0,0,0,0; 0,0,0,1; 1,1,1,1; 1,1,1,1].",
+   "keyTerms": [
+    {
+     "term": "Segmentation",
+     "definition": "The process of partitioning an image into multiple segments or regions to simplify analysis."
+    },
+    {
+     "term": "Thresholding",
+     "definition": "A technique that converts a grayscale image into a binary image based on an intensity threshold."
+    },
+    {
+     "term": "Edge Detection",
+     "definition": "A method to identify points in a digital image at which the image brightness changes sharply."
+    },
+    {
+     "term": "Region Growing",
+     "definition": "A segmentation method that starts with seed points and adds neighboring pixels based on similarity criteria."
+    }
+   ]
   },
   {
-   "title": "Computer Vision Concepts and Algorithms",
-   "notes": "**Computer vision** aims to make machines interpret images, moving from pixels to meaning. Core concepts:\n\n- **Feature extraction**: **edges**, **corners** (Harris detector), **blobs** and **keypoints** such as SIFT, which are stable under scale and rotation.\n- **Feature matching** compares descriptors between images, enabling tasks like panorama stitching and object recognition.\n- **Classification and detection**: traditional pipelines use handcrafted features plus classifiers such as SVM; modern pipelines use **convolutional neural networks (CNNs)** that learn features from data.\n- **Stereo vision and depth**: disparity between two cameras gives depth via triangulation.\n- **Motion**: optical flow estimates pixel movement between frames.\n\nApplications include face recognition, medical image analysis, autonomous vehicles, crop disease detection and document analysis.\n\nA typical pipeline is: preprocess, extract features, match or classify, then post-process results. Understanding each stage helps diagnose failures, for example poor lighting causing missed edges.\n\nExample: a mobile app that identifies cassava leaf disease uses a CNN trained on labelled leaf images; preprocessing and augmentation improve robustness to different lighting in the field."
+   "title": "Computer Vision Concepts",
+   "explanation": "Computer vision is a field of artificial intelligence that enables computers to derive meaningful information from digital images, videos, and other visual inputs. While image processing focuses on manipulating images, computer vision focuses on understanding the content of images. It involves high-level tasks such as object detection, recognition, and scene understanding. Key concepts include feature extraction, where distinctive parts of an image are identified and described. Features can be corners, edges, or blobs. Algorithms like Harris Corner Detector and SIFT (Scale-Invariant Feature Transform) are used to find features that are invariant to scale, rotation, and illumination. This invariance is crucial for real-world applications, such as identifying landmarks in Cairo despite changes in lighting or camera angle. Another core concept is the distinction between 2D and 3D vision. 2D vision deals with images as flat arrays, while 3D vision involves reconstructing the three-dimensional structure of a scene from 2D images. Techniques like stereo vision use two cameras to calculate depth, similar to human binocular vision. Structure from Motion (SfM) reconstructs 3D scenes from multiple 2D images taken from different viewpoints. These concepts are foundational for robotics and autonomous vehicles. For example, self-driving cars in urban environments need to understand the 3D layout of the road to navigate safely. Machine learning, particularly deep learning, has revolutionized computer vision. Convolutional Neural Networks (CNNs) automatically learn hierarchical features from raw pixels, achieving state-of-the-art results in classification and detection tasks. However, understanding the underlying geometric and photometric principles remains vital for debugging and improving these models. Students must grasp the pipeline from raw pixels to semantic understanding. This includes understanding camera models, projection geometry, and the inverse problem of recovering 3D structure from 2D projections. Ethical considerations are also part of modern computer vision concepts, especially regarding surveillance and bias in datasets. In African contexts, ensuring that vision systems work equitably across diverse populations is a critical conceptual challenge. This topic shifts the focus from pixel manipulation to semantic interpretation, requiring a blend of mathematics, physics, and computer science.",
+   "keyTerms": [
+    {
+     "term": "Feature Extraction",
+     "definition": "The process of identifying and describing distinctive parts of an image for analysis."
+    },
+    {
+     "term": "SIFT",
+     "definition": "Scale-Invariant Feature Transform, an algorithm to detect and describe local features in images."
+    },
+    {
+     "term": "Stereo Vision",
+     "definition": "A technique that uses two cameras to determine depth by comparing images from different viewpoints."
+    },
+    {
+     "term": "Convolutional Neural Network",
+     "definition": "A deep learning architecture specifically designed for processing grid-like data such as images."
+    }
+   ]
+  },
+  {
+   "title": "Vision Algorithms and Applications",
+   "explanation": "This topic integrates previous concepts into practical algorithms and real-world applications. It covers the implementation of object detection, tracking, and recognition systems. Object detection involves identifying the presence and location of objects in an image. Algorithms like Viola-Jones were early pioneers, using Haar-like features and boosting. Modern approaches rely on deep learning frameworks like YOLO (You Only Look Once) and Faster R-CNN, which offer high speed and accuracy. These algorithms are used in various sectors, including retail for inventory management and healthcare for diagnostic assistance. For instance, in South African mining, computer vision algorithms monitor conveyor belts to detect defects in ore, improving safety and efficiency. Object tracking follows the movement of objects over time in video sequences. Algorithms like Mean Shift and Kalman Filters are used to predict object positions, handling occlusions and noise. This is critical for surveillance systems in busy markets like Balogun Market in Lagos, where tracking individuals or goods requires robust algorithms. Image classification assigns a label to an entire image. With the advent of deep learning, classification accuracy has surpassed human levels on standard benchmarks. However, domain adaptation remains a challenge, as models trained on one dataset may not perform well on another. Transfer learning helps mitigate this by fine-tuning pre-trained models on smaller, domain-specific datasets. Optical Character Recognition (OCR) is another vital application, converting text in images into machine-readable text. This is essential for digitizing historical records in African archives. Medical imaging applications include tumor detection in MRI scans and cell counting in blood samples. These applications require high precision and reliability, often necessitating human-in-the-loop systems. Students should understand the computational complexity of these algorithms and the trade-offs between speed and accuracy. Real-time processing constraints often dictate the choice of algorithm. Furthermore, data augmentation techniques are used to improve model robustness by artificially expanding the training dataset. This is particularly useful when labeled data is scarce, a common issue in many African research contexts. Understanding the end-to-end pipeline from data collection to deployment is crucial for developing viable computer vision solutions.",
+   "workedExample": "Problem: A YOLO object detection model predicts a bounding box for a car with confidence 0.9. Another model predicts a box for a truck with confidence 0.85. The Intersection over Union (IoU) of the two boxes is 0.6. If the IoU threshold for Non-Maximum Suppression (NMS) is 0.5, which detection is kept?\n\nStep 1: Compare the confidence scores. The car detection (0.9) is higher than the truck detection (0.85).\nStep 2: Check the IoU between the two boxes. The IoU is 0.6.\nStep 3: Compare the IoU to the NMS threshold. 0.6 > 0.5.\nStep 4: Apply NMS rule. Since the IoU exceeds the threshold, the lower confidence detection is suppressed to avoid duplicate detections.\n\nAnswer: The car detection (confidence 0.9) is kept, and the truck detection is suppressed.",
+   "keyTerms": [
+    {
+     "term": "Object Detection",
+     "definition": "A computer vision task that involves identifying the presence and location of objects in an image."
+    },
+    {
+     "term": "Non-Maximum Suppression",
+     "definition": "An algorithm that removes overlapping bounding boxes, keeping only the one with the highest confidence."
+    },
+    {
+     "term": "Optical Character Recognition",
+     "definition": "Technology that recognizes characters within digital images so they can be read and edited."
+    },
+    {
+     "term": "Transfer Learning",
+     "definition": "A machine learning method where a model developed for a task is reused as the starting point for a model on a second task."
+    }
+   ]
+  },
+  {
+   "title": "Image Processing Techniques",
+   "explanation": "Beyond enhancement and segmentation, this topic covers a broader range of operations used to manipulate and analyze images. Morphological operations are fundamental in binary image processing, involving set theory operations like erosion, dilation, opening, and closing. Erosion shrinks objects, removing small noise, while dilation expands them, filling small holes. Opening removes small objects from the foreground, and closing fills small holes in the foreground. These operations are crucial for cleaning up segmented images. For example, in fingerprint recognition systems used in Nigerian banking, morphological operations help refine the ridge patterns for accurate matching. Color image processing extends grayscale techniques to RGB or other color spaces. Converting between color spaces like RGB, HSV, and CMYK is essential for specific applications. HSV is often preferred for color-based segmentation because it separates color information from intensity. Texture analysis involves characterizing the surface properties of regions in an image. Methods include statistical measures like contrast and correlation, or structural methods using co-occurrence matrices. Texture features are vital for remote sensing, such as distinguishing between different crop types in Kenyan farmlands. Image compression is another key technique, reducing the amount of data required to represent an image. Lossy compression, like JPEG, discards some information to achieve high compression ratios, while lossless compression, like PNG, preserves all data. Understanding the trade-offs between compression ratio and image quality is important for storage and transmission efficiency. Students must also learn about image registration, the process of aligning two or more images of the same scene. This is critical in medical imaging for comparing scans taken at different times. Feature matching and transformation models are used to align images. These techniques form the toolkit for building robust image processing pipelines. Mastery of these diverse techniques allows for the solution of complex problems that require more than just basic filtering or segmentation. They provide the granularity needed to refine results and handle edge cases in real-world data.",
+   "workedExample": "Problem: Describe the effect of applying an Opening operation (erosion followed by dilation) to a binary image containing a large square object with a small noise dot nearby.\n\nStep 1: Apply Erosion. The large square shrinks slightly, and the small noise dot disappears completely because it is smaller than the structuring element.\nStep 2: Apply Dilation. The shrunken large square expands back to its original size (approximately), while the noise dot remains absent because it was removed in the previous step.\nStep 3: Analyze the result. The large object is preserved, but the small noise dot is removed.\n\nAnswer: The Opening operation removes the small noise dot while preserving the shape and size of the large square object.",
+   "keyTerms": [
+    {
+     "term": "Morphological Operations",
+     "definition": "Image processing operations that process images based on shapes, such as erosion and dilation."
+    },
+    {
+     "term": "Color Space",
+     "definition": "A specific organization of colors, such as RGB or HSV, used for digital image representation."
+    },
+    {
+     "term": "Texture Analysis",
+     "definition": "The process of characterizing the surface properties of regions in an image."
+    },
+    {
+     "term": "Image Registration",
+     "definition": "The process of aligning two or more images of the same scene taken at different times or from different angles."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What does quantisation do in forming a digital image?",
+   "q": "What is the primary purpose of quantization in digital image processing?",
    "options": [
-    "It digitises the amplitude or intensity values",
-    "It converts a colour image to grayscale",
-    "It compresses the image file size",
-    "It digitises the spatial coordinates into a pixel grid"
+    "To digitize the amplitude or intensity values of the image",
+    "To compress the image file size",
+    "To detect edges in the image",
+    "To digitize the spatial coordinates of the image"
    ],
    "answer": 0,
-   "why": "Sampling digitises coordinates, while quantisation maps continuous intensity values onto discrete levels. Compression and colour conversion are separate processing steps."
+   "why": "Quantization specifically refers to the digitization of amplitude values, whereas sampling digitizes coordinates."
   },
   {
-   "q": "Which filter is most appropriate for removing salt-and-pepper noise while preserving edges?",
+   "q": "Which filter is most effective for removing salt-and-pepper noise without blurring edges?",
    "options": [
     "Median filter",
     "Mean filter",
     "Gaussian filter",
-    "Laplacian filter"
+    "Sobel filter"
    ],
    "answer": 0,
-   "why": "The median filter replaces a pixel with the neighbourhood median, which ignores extreme outlier values. Mean and Gaussian filters blur edges, and the Laplacian sharpens."
+   "why": "The median filter is a non-linear filter known for its effectiveness in removing impulse noise while preserving edges better than linear filters."
   },
   {
-   "q": "Histogram equalisation primarily improves which property of an image?",
+   "q": "In histogram equalization, what is the desired outcome for the intensity distribution?",
    "options": [
-    "Contrast",
-    "Spatial resolution",
-    "Colour saturation",
-    "File compression ratio"
+    "A narrow peak at the mean intensity",
+    "A distribution concentrated at zero",
+    "A uniform distribution across all intensity levels",
+    "A bimodal distribution"
+   ],
+   "answer": 2,
+   "why": "Histogram equalization aims to spread out the intensity values to achieve a more uniform distribution, thereby enhancing contrast."
+  },
+  {
+   "q": "Which segmentation method is based on the discontinuity of intensity values?",
+   "options": [
+    "Thresholding",
+    "Watershed segmentation",
+    "Edge detection",
+    "Region growing"
+   ],
+   "answer": 2,
+   "why": "Edge detection identifies boundaries where intensity changes abruptly, which is a discontinuity-based approach."
+  },
+  {
+   "q": "What is the main advantage of using the HSV color space over RGB for color-based segmentation?",
+   "options": [
+    "It provides higher resolution",
+    "It requires less storage space",
+    "It is compatible with all printers",
+    "It separates color information from intensity"
+   ],
+   "answer": 3,
+   "why": "HSV separates Hue (color) from Value (brightness), making it more robust to lighting variations than RGB."
+  },
+  {
+   "q": "In Non-Maximum Suppression (NMS), what happens to a detection with lower confidence if its IoU with a higher confidence detection exceeds the threshold?",
+   "options": [
+    "It is suppressed or removed",
+    "Its confidence score is increased",
+    "It is merged with the higher confidence box",
+    "It is kept as a separate object"
    ],
    "answer": 0,
-   "why": "Histogram equalisation redistributes intensity values to use the full range, increasing contrast. It does not change resolution, saturation or file size."
+   "why": "NMS removes overlapping boxes with lower confidence to prevent duplicate detections of the same object."
   },
   {
-   "q": "Otsu's method selects a threshold by:",
+   "q": "Which morphological operation is used to remove small noise dots from a binary image?",
    "options": [
-    "Detecting edges with the Sobel operator",
-    "Growing regions from seed points",
-    "Applying k-means clustering to pixel colours",
-    "Maximising between-class variance of the histogram"
+    "Dilation",
+    "Opening",
+    "Hit-or-miss",
+    "Closing"
    ],
-   "answer": 3,
-   "why": "Otsu's method searches for the threshold that best separates foreground and background classes by maximising between-class variance. The other options describe different segmentation approaches."
+   "answer": 1,
+   "why": "Opening (erosion followed by dilation) removes small foreground objects like noise dots while preserving the shape of larger objects."
   },
   {
-   "q": "In morphological processing, what does dilation do to foreground objects?",
+   "q": "What does SIFT stand for in the context of computer vision?",
    "options": [
-    "Converts them to grayscale",
-    "Shrinks them",
-    "Rotates them",
-    "Expands them"
+    "Spatial Intensity Feature Tracking",
+    "Simple Image Feature Transform",
+    "Scale-Invariant Feature Transform",
+    "Standard Image Filter Technique"
    ],
-   "answer": 3,
-   "why": "Dilation expands foreground regions by adding pixels according to the structuring element, while erosion shrinks them. Rotation and colour conversion are not morphological operations."
+   "answer": 2,
+   "why": "SIFT is an algorithm that detects and describes local features in images that are invariant to scale and rotation."
   },
   {
-   "q": "A stereo camera pair estimates depth primarily from:",
+   "q": "Which technique is primarily used to align two images of the same scene taken from different viewpoints?",
    "options": [
-    "The histogram of a single image",
-    "The Fourier transform of one image",
-    "The median filter applied to both images",
-    "The disparity between corresponding points in the two images"
+    "Image segmentation",
+    "Morphological closing",
+    "Image registration",
+    "Histogram equalization"
    ],
-   "answer": 3,
-   "why": "Depth in stereo vision comes from triangulation using the disparity, the positional difference of matching points in the left and right images. Histograms, Fourier transforms and median filters do not directly give depth."
+   "answer": 2,
+   "why": "Image registration is the process of aligning images to a common coordinate system, often used for comparison or fusion."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between image enhancement and image restoration.",
+   "modelAnswer": "Image enhancement is a subjective process aimed at improving the visual quality or interpretability of an image for human viewers or specific algorithms, without necessarily modeling the degradation. Image restoration, however, is an objective process that attempts to recover the original image by modeling the degradation process, such as blur or noise, and applying an inverse filter.",
+   "why": "A marker looks for the distinction between subjective improvement (enhancement) and objective recovery based on a degradation model (restoration)."
+  },
+  {
+   "q": "Why is the median filter preferred over the mean filter for removing salt-and-pepper noise?",
+   "modelAnswer": "The median filter is preferred because it is a non-linear filter that replaces the center pixel with the median value of its neighborhood. This effectively removes extreme outlier values (salt and pepper noise) without blurring edges, whereas the mean filter averages all values, including the noise, which spreads the noise and blurs edges.",
+   "why": "The answer must highlight the non-linear nature of the median filter and its ability to handle outliers without the blurring effect inherent in linear averaging."
+  },
+  {
+   "q": "Describe the role of feature extraction in computer vision.",
+   "modelAnswer": "Feature extraction involves identifying and describing distinctive parts of an image, such as corners, edges, or textures, to simplify and aid in data analysis. These features serve as the input for classification or recognition algorithms, allowing the system to understand the content of the image by focusing on significant patterns rather than raw pixel data.",
+   "why": "A marker looks for the explanation that features reduce complexity and provide meaningful descriptors for high-level tasks like recognition."
+  }
+ ],
+ "examTips": [
+  "Memorize the order of morphological operations: Opening is Erosion then Dilation, while Closing is Dilation then Erosion. Confusing these is a common error.",
+  "When calculating histogram equalization, ensure you normalize the cumulative distribution function correctly to the maximum intensity level (e.g., 255 for 8-bit images).",
+  "Understand the trade-offs in filtering: Linear filters blur edges, while non-linear filters preserve them. Be ready to justify your choice of filter based on the noise type.",
+  "For segmentation questions, clearly distinguish between discontinuity-based (edges) and similarity-based (regions) methods. Do not mix them up in your explanations.",
+  "In computer vision, know the difference between detection (what and where) and recognition (who/what). Be precise with terminology like IoU and NMS in algorithm descriptions."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

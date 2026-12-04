@@ -1,0 +1,299 @@
+{
+ "code": "ECD3701",
+ "school": "unisa-za",
+ "title": "Computer Aided Design and Simulations IA",
+ "summary": "ECD3701 introduces computer-aided design (CAD) and simulation as engineering tools for electrical power and telecommunications students. It covers the CAD workflow from schematic capture through simulation and PCB layout, plus the numerical and modelling ideas behind circuit simulators. The course matters because modern electrical engineering design is done and verified on computers before any hardware is built, so graduates must be able to draw, simulate, interpret and document designs confidently.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "CAD in Electrical Engineering: Purpose and Workflow",
+   "explanation": "**Computer-aided design (CAD)** is the use of software to create, modify, analyse and document engineering designs. In electrical engineering it spans several linked activities: drawing **schematics** (the logical circuit), simulating behaviour, producing **printed circuit board (PCB)** layouts, and generating manufacturing and documentation outputs. The point of CAD is not just neat drawing; it is that the design data is a model the computer can check, simulate and reuse.\n\nA typical workflow runs in stages. Step 1: capture the design intent as a schematic using standard symbols from a library. Step 2: assign real components (values, part numbers, footprints). Step 3: verify by simulation or rule checks. Step 4: transfer the netlist to layout, place components and route tracks. Step 5: run design-rule checks and generate outputs such as Gerber files and bills of materials. Each stage feeds the next, so an error early (a wrong pin assignment) propagates downstream.\n\n**Design capture** and **design verification** are the two halves of the idea. Capture records what you intend; verification tests whether it will work. Simulation is the cheapest verification because a wrong resistor value costs nothing to fix on screen but destroys a board in the lab.\n\n- **Schematic capture**: drawing the logical connections.\n- **Netlist**: the machine-readable list of connections extracted from the schematic.\n- **Footprint**: the physical pad pattern a component needs on the board.\n- **Design rule check (DRC)**: automatic test that tracks, clearances and sizes meet manufacturing limits.\n\nA concrete African example: a small firm in Lagos designing a solar charge controller can simulate the regulator, lay out the board and check clearances before ordering a prototype, which matters when components must be imported and a respin is expensive.",
+   "workedExample": "A student captures a simple LED indicator circuit: a 9 V source, a 470 ohm resistor and an LED in series. In simulation the LED current is (9 - 2)/470 = 14.9 mA, which exceeds the LED's 10 mA rating. Step 1: identify the offending value from the simulation result. Step 2: recompute the required resistor: R = (9 - 2)/0.010 = 700 ohm. Step 3: choose the nearest standard value, 680 ohm, giving (9 - 2)/680 = 10.3 mA. Step 4: re-simulate and confirm the current is within rating. Step 5: update the schematic value and re-extract the netlist so the layout uses the corrected part. Answer: change the resistor to 680 ohm and re-verify.",
+   "keyTerms": [
+    {
+     "term": "Schematic",
+     "definition": "A drawing of a circuit using standard symbols that shows how components are logically connected, independent of their physical placement."
+    },
+    {
+     "term": "Netlist",
+     "definition": "A machine-readable text list of components and their connections extracted from a schematic and passed to simulation or layout tools."
+    },
+    {
+     "term": "Footprint",
+     "definition": "The physical pattern of pads and holes on a PCB that a particular component package requires."
+    },
+    {
+     "term": "Design rule check",
+     "definition": "An automated test that flags layout features violating manufacturing limits such as minimum track width or clearance."
+    },
+    {
+     "term": "Bill of materials",
+     "definition": "A list of all components, quantities and part numbers needed to build a design."
+    }
+   ]
+  },
+  {
+   "title": "Schematic Capture and Component Libraries",
+   "explanation": "**Schematic capture** is the entry point of almost every electronic CAD flow. You place symbols representing components and draw **wires** (also called nets) between their pins. The software records connectivity, so two pins joined by a wire are electrically the same node. Good capture practice keeps the drawing readable: signal flow left to right, power at the top, ground at the bottom, and labels on every net that crosses a sheet boundary.\n\n**Component libraries** hold the symbols. A library part normally bundles a symbol, a footprint and sometimes a simulation model. Using library parts rather than drawing symbols by hand prevents mismatches: if the symbol's pin numbers disagree with the footprint's pads, the board will be wrong even though the schematic looks correct. This is why **pin mapping** and **part verification** are taught early.\n\nKey practices:\n\n- Use unique **reference designators** (R1, C1, U1) so every part can be traced from schematic to board to bill of materials.\n- Attach **values** and part numbers at capture time, not later.\n- Use **net labels** and **buses** to keep complex designs tidy rather than long crossing wires.\n- Run an **electrical rule check (ERC)** to catch unconnected pins, conflicting outputs and missing power connections.\n\nA Nigerian teaching example: a department building a laboratory power supply captures the schematic with library parts for a transformer, bridge rectifier, smoothing capacitor and regulator. ERC flags an unconnected regulator ground pin before any board is made, saving a wasted prototype. The lesson is that capture is a verification step, not mere drawing.",
+   "workedExample": "During capture of a 5 V regulator circuit, the ERC reports that the adjust pin of an adjustable regulator is unconnected. Step 1: read the ERC message and locate the flagged pin on the schematic. Step 2: check the datasheet to confirm the pin function and required connection. Step 3: add the resistor divider from output to ground with the midpoint to the adjust pin. Step 4: assign values, for example 240 ohm and 720 ohm, to set the output near 5 V. Step 5: rerun ERC and confirm no errors remain. Answer: the missing divider was added and the design passes ERC.",
+   "keyTerms": [
+    {
+     "term": "Reference designator",
+     "definition": "The unique label such as R1 or U2 that identifies a component across schematic, layout and bill of materials."
+    },
+    {
+     "term": "Electrical rule check",
+     "definition": "An automated check of a schematic for problems such as unconnected pins or conflicting outputs."
+    },
+    {
+     "term": "Net label",
+     "definition": "A name attached to a wire so that connections can be made by name rather than by drawing a continuous line."
+    },
+    {
+     "term": "Symbol",
+     "definition": "The graphical representation of a component in a schematic, with pins corresponding to its connections."
+    }
+   ]
+  },
+  {
+   "title": "Circuit Simulation: DC, Transient and AC Analysis",
+   "explanation": "**Circuit simulation** solves the equations of a circuit numerically so you can predict behaviour before building it. The simulator takes the **netlist** plus component models and computes voltages and currents. Three analysis types dominate introductory work.\n\n**DC analysis** finds the steady operating point with constant sources. It answers questions like the bias point of a transistor or the current in a resistor divider. It is the first analysis to run because other analyses often start from the DC operating point.\n\n**Transient analysis** steps the circuit through time, so capacitors charge and inductors energise realistically. You set a time step and stop time, and the simulator reports waveforms. It is used for switching, startup behaviour, rectifier ripple and pulse response. Too large a time step gives inaccurate or unstable results; too small a step is slow.\n\n**AC analysis** sweeps frequency and reports magnitude and phase, giving the **frequency response**. It is used for filters, amplifiers and stability. The result is usually plotted on a **Bode plot** with gain in decibels and phase in degrees against a logarithmic frequency axis.\n\nPractical points:\n\n- Every node needs a DC path to ground, or the simulator reports a singular matrix.\n- Models matter: an ideal diode versus a real diode gives very different rectifier results.\n- Always sanity-check simulation output against hand calculations; a simulator will happily produce a confident wrong answer from a wrong model.\n\nExample: simulating a half-wave rectifier with a smoothing capacitor in a Nairobi workshop shows ripple falling as capacitance rises, matching the hand estimate of ripple voltage.",
+   "workedExample": "A half-wave rectifier feeds a 1 kohm load from a 12 V peak, 50 Hz supply through a 100 microfarad smoothing capacitor. Estimate the ripple. Step 1: the capacitor discharges through the load with time constant R x C = 1000 x 100e-6 = 0.1 s. Step 2: the discharge interval is roughly one period, T = 1/50 = 0.02 s. Step 3: approximate ripple as Vpk x T/(RC) = 12 x 0.02/0.1 = 2.4 V. Step 4: simulate the transient and compare; the simulated peak-to-peak ripple should be close to this estimate. Answer: about 2.4 V peak-to-peak, so the DC output is roughly 12 - 1.2 = 10.8 V.",
+   "keyTerms": [
+    {
+     "term": "DC operating point",
+     "definition": "The steady-state voltages and currents in a circuit with constant sources, used as the starting condition for other analyses."
+    },
+    {
+     "term": "Transient analysis",
+     "definition": "A time-domain simulation that shows how voltages and currents change as capacitors charge and inductors energise."
+    },
+    {
+     "term": "AC analysis",
+     "definition": "A frequency sweep that reports gain and phase, used to study filters and amplifier response."
+    },
+    {
+     "term": "Bode plot",
+     "definition": "A graph of magnitude in decibels and phase in degrees against logarithmic frequency."
+    },
+    {
+     "term": "Time step",
+     "definition": "The interval between calculated points in a transient simulation, which controls accuracy and run time."
+    }
+   ]
+  },
+  {
+   "title": "Simulation Models and Numerical Methods",
+   "explanation": "A simulator is only as good as its **models**. A model is a mathematical description of a component's behaviour. The simplest is the **ideal model** (a resistor is exactly R, a diode is a perfect switch). Real behaviour needs more: a diode model includes forward voltage, series resistance and reverse saturation current; a transistor model includes gain and capacitances. Choosing the right level of model is an engineering judgement, because detailed models are slower and need parameters you may not have.\n\nUnderneath, simulators use **numerical methods**. The circuit is described by equations from Kirchhoff's laws, which are generally nonlinear because of diodes and transistors. The simulator solves them iteratively using **Newton-Raphson**: guess the operating point, linearise, solve, repeat until the answer stops changing within a tolerance. Convergence problems (the solver failing to settle) usually come from bad initial conditions, missing ground paths or unrealistic component values.\n\nTime-domain simulation uses **numerical integration**. The simplest method is **forward Euler**, which steps using the present slope; it is easy but can be unstable. **Trapezoidal** integration is more accurate and is common in circuit simulators. Smaller time steps improve accuracy at the cost of computing time.\n\n- **Tolerance**: the acceptable error before the solver stops iterating.\n- **Convergence**: the solver reaching a stable answer.\n- **Model parameter**: a number such as saturation current that defines a device model.\n\nA practical African example: a student simulating a solar panel feeding a battery must use a realistic diode model, because an ideal diode predicts no forward drop and overstates charging voltage.",
+   "workedExample": "A student simulates a diode-resistor circuit and the simulator reports failure to converge. Step 1: check that every node has a DC path to ground; the floating node is found. Step 2: add a large resistor from the floating node to ground, for example 1 Mohm, to give the solver a reference. Step 3: check component values for absurd magnitudes such as a 1e-15 F capacitor. Step 4: relax the convergence tolerance slightly if the circuit is stiff. Step 5: rerun and confirm the operating point is sensible, comparing the diode current with a hand estimate. Answer: the floating node was the cause; grounding it through a large resistor restored convergence.",
+   "keyTerms": [
+    {
+     "term": "Device model",
+     "definition": "A mathematical description of a component's electrical behaviour, defined by parameters such as gain or saturation current."
+    },
+    {
+     "term": "Newton-Raphson",
+     "definition": "An iterative numerical method that linearises nonlinear equations and repeats until the solution converges."
+    },
+    {
+     "term": "Convergence",
+     "definition": "The condition where a simulator's iterative solution stops changing beyond a set tolerance."
+    },
+    {
+     "term": "Numerical integration",
+     "definition": "A method of advancing a time-domain simulation step by step, for example forward Euler or trapezoidal."
+    },
+    {
+     "term": "Tolerance",
+     "definition": "The acceptable error level that tells the solver when to stop iterating."
+    }
+   ]
+  },
+  {
+   "title": "PCB Layout and Design for Manufacture",
+   "explanation": "**PCB layout** turns a verified netlist into a physical board. The steps are **placement**, **routing** and **verification**. Placement decides where components sit; routing draws the copper tracks that realise the nets. Layout is where electrical design meets manufacturing reality, so it is governed by **design rules**.\n\nKey layout concepts:\n\n- **Track width** must carry the current without overheating; wider tracks for power, narrower for signals.\n- **Clearance** is the minimum gap between copper features, set by the fabricator's capability.\n- **Layers**: a two-layer board has top and bottom copper; multilayer boards add internal planes, often a ground plane that reduces noise.\n- **Vias** connect tracks on different layers.\n- **Ground plane** provides a low-impedance return path and shields against interference.\n\nAfter routing, run the **design rule check (DRC)** and compare the layout netlist with the schematic netlist to catch accidental disconnections. Then generate manufacturing outputs: **Gerber** files for each copper and solder-mask layer, drill files, and a bill of materials.\n\nGood practice separates noisy and sensitive circuits, keeps high-current loops short, and avoids sharp track corners. In power engineering, creepage and clearance distances matter for safety at mains voltages.\n\nA concrete case: a telecom student in Pretoria laying out a small amplifier keeps the input track short and away from the output to avoid oscillation, and places a ground plane under the gain stage. These choices are not visible in the schematic but decide whether the board works.",
+   "workedExample": "A layout has a 2 A power track drawn at 0.3 mm width on 35 micrometre copper. The design rule says 1 mm width per 3 A for a 10 degree rise. Step 1: compute the required width: 2 A needs about 2/3 x 1 mm = 0.67 mm. Step 2: compare with the drawn 0.3 mm, which is too narrow. Step 3: widen the track to 0.8 mm for margin. Step 4: rerun the DRC and confirm no clearance violations with neighbouring tracks. Step 5: regenerate Gerber files. Answer: the power track must be widened to at least 0.67 mm, and 0.8 mm is chosen.",
+   "keyTerms": [
+    {
+     "term": "Placement",
+     "definition": "The stage of layout where components are positioned on the board before tracks are drawn."
+    },
+    {
+     "term": "Routing",
+     "definition": "Drawing copper tracks that connect the pads according to the netlist."
+    },
+    {
+     "term": "Clearance",
+     "definition": "The minimum permitted gap between copper features, set by the board fabricator's process."
+    },
+    {
+     "term": "Via",
+     "definition": "A plated hole that connects tracks on different layers of a PCB."
+    },
+    {
+     "term": "Gerber file",
+     "definition": "A standard manufacturing output describing one layer of a PCB for the fabricator."
+    }
+   ]
+  },
+  {
+   "title": "Documentation, Verification and Professional Practice",
+   "explanation": "A design is not finished until it is **documented** and **verified**. Documentation lets another engineer build, test, maintain or modify the design without asking you. Verification proves the design meets its requirements, not merely that it simulates.\n\nThe core documents are the schematic (with values and part numbers), the bill of materials, the layout drawings, and a test or verification record. Good documentation also states assumptions: supply voltage range, ambient temperature, and the version of the design.\n\n**Verification** has layers. Simulation verifies the concept. Rule checks verify the schematic and layout. **Prototype testing** verifies the physical board against the specification. Comparing measured results with simulated results is the strongest evidence, and differences point to model errors or layout parasitics.\n\nProfessional practice adds **version control** and **change control**. When a design changes, the revision is recorded so that the board, schematic and bill of materials stay consistent. Sending a fabricator an old Gerber set while the schematic has moved on is a classic and costly error.\n\n- **Revision control**: tracking design versions so documents match.\n- **Test record**: measured results against specification.\n- **Design review**: a second engineer checking the design before release.\n\nIn an African context, where replacement parts may take weeks to arrive, thorough documentation and a design review before manufacture protect against expensive delays. A well-documented design also supports local manufacture and repair.",
+   "workedExample": "A prototype 5 V supply measures 4.6 V under a 500 mA load, while simulation predicted 4.95 V. Step 1: compare measurement with simulation and note the 0.35 V discrepancy. Step 2: check the regulator's dropout and the input voltage under load; the transformer and rectifier drop more than modelled. Step 3: measure the actual input to the regulator, which is 6.1 V instead of the simulated 6.8 V. Step 4: update the simulation with the measured input and realistic diode drops. Step 5: record the finding in the test record and revise the specification margin. Answer: the discrepancy is explained by unmodelled supply droop; the design is acceptable but the margin is documented.",
+   "keyTerms": [
+    {
+     "term": "Verification",
+     "definition": "The process of demonstrating that a design meets its specified requirements, by simulation, inspection or test."
+    },
+    {
+     "term": "Bill of materials",
+     "definition": "A controlled list of all parts, quantities and part numbers required to build a design."
+    },
+    {
+     "term": "Revision control",
+     "definition": "The practice of recording and tracking design versions so that all documents remain consistent."
+    },
+    {
+     "term": "Design review",
+     "definition": "A structured check of a design by someone other than its author before release to manufacture."
+    },
+    {
+     "term": "Test record",
+     "definition": "Documented measured results compared against the design specification."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What does a netlist contain?",
+   "options": [
+    "The physical pad pattern of each component",
+    "The manufacturing drill coordinates",
+    "The simulation time step settings",
+    "A list of components and their electrical connections"
+   ],
+   "answer": 3,
+   "why": "A netlist is extracted from the schematic and lists components and the nodes joining them, which simulation and layout consume."
+  },
+  {
+   "q": "Which analysis would you run to see how a capacitor charges after switch-on?",
+   "options": [
+    "AC sweep",
+    "DC operating point",
+    "Transient analysis",
+    "Design rule check"
+   ],
+   "answer": 2,
+   "why": "Transient analysis steps through time and shows charging behaviour; the others do not show time evolution."
+  },
+  {
+   "q": "An ERC on a schematic reports an unconnected pin. What is the correct first response?",
+   "options": [
+    "Ignore it because ERC warnings are optional",
+    "Change the simulation time step",
+    "Locate the pin and check the datasheet for its required connection",
+    "Widen the copper tracks"
+   ],
+   "answer": 2,
+   "why": "ERC flags connectivity problems, so the flagged pin must be checked against the device datasheet and connected correctly."
+  },
+  {
+   "q": "Why is a ground plane used in PCB layout?",
+   "options": [
+    "To increase the board thickness",
+    "To provide a low-impedance return path and reduce noise",
+    "To replace the bill of materials",
+    "To make the schematic easier to read"
+   ],
+   "answer": 1,
+   "why": "A ground plane gives return currents a short, low-impedance path and helps shield sensitive circuits."
+  },
+  {
+   "q": "A simulator fails to converge. Which cause is most likely?",
+   "options": [
+    "A node has no DC path to ground",
+    "The bill of materials is incomplete",
+    "The reference designators are duplicated",
+    "The Gerber files were not generated"
+   ],
+   "answer": 0,
+   "why": "Floating nodes leave the circuit equations without a reference, so the solver cannot find a stable solution."
+  },
+  {
+   "q": "What is the purpose of a design rule check in layout?",
+   "options": [
+    "To verify that tracks and clearances meet manufacturing limits",
+    "To estimate the transient time step",
+    "To compute the AC frequency response",
+    "To assign reference designators"
+   ],
+   "answer": 0,
+   "why": "DRC tests physical features against the fabricator's limits such as minimum width and clearance."
+  },
+  {
+   "q": "A 12 V peak supply with a 100 microfarad capacitor and 1 kohm load has an approximate ripple of 2.4 V. If the capacitor is doubled, the ripple will approximately:",
+   "options": [
+    "Become zero",
+    "Double to 4.8 V",
+    "Stay the same",
+    "Halve to 1.2 V"
+   ],
+   "answer": 3,
+   "why": "Ripple is inversely proportional to capacitance, so doubling capacitance roughly halves the ripple."
+  },
+  {
+   "q": "Which output is sent to a board fabricator to define copper layers?",
+   "options": [
+    "The simulation log",
+    "The Gerber files",
+    "The ERC report",
+    "The netlist"
+   ],
+   "answer": 1,
+   "why": "Gerber files describe each physical layer for manufacture; the netlist is a design-stage connection list."
+  },
+  {
+   "q": "Why must the layout netlist be compared with the schematic netlist?",
+   "options": [
+    "To set the simulation tolerance",
+    "To catch accidental disconnections introduced during routing",
+    "To choose component values",
+    "To generate the bill of materials"
+   ],
+   "answer": 1,
+   "why": "Routing can break or add connections, so comparing netlists confirms the board matches the intended circuit."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between a schematic and a PCB layout, and why both are needed.",
+   "modelAnswer": "A schematic shows the logical connections between components using standard symbols, independent of physical position. A PCB layout shows the physical placement of components and the copper tracks that realise those connections on a board. Both are needed because the schematic is verified for electrical correctness and simulated, while the layout must satisfy manufacturing rules and physical constraints; a correct schematic can still yield a faulty board if the layout is wrong.",
+   "why": "The marker looks for the logical versus physical distinction, the role of each document, and the reason both are required."
+  },
+  {
+   "q": "Describe three checks you would perform before sending a design for manufacture.",
+   "modelAnswer": "First, run the electrical rule check on the schematic to catch unconnected or conflicting pins. Second, run the design rule check on the layout to confirm track widths and clearances meet the fabricator's limits. Third, compare the layout netlist with the schematic netlist to ensure routing has not broken or added connections, and confirm the bill of materials matches the design revision.",
+   "why": "The marker wants specific, named checks tied to schematic, layout and documentation, not generic caution."
+  },
+  {
+   "q": "Why can a simulation give a confident but wrong answer, and how would you guard against it?",
+   "modelAnswer": "A simulator solves whatever equations its models define, so an idealised or wrongly parameterised model produces a precise but unrealistic result. Guard against this by choosing models that match the real devices, checking that every node has a ground path, and comparing simulation output with hand calculations or measured prototype data.",
+   "why": "The marker looks for the model-dependence of simulation, a concrete guard such as hand checks or measurement, and awareness of convergence or grounding issues."
+  }
+ ],
+ "examTips": [
+  "Memorise the CAD workflow order (capture, verify, layout, check, output) and be ready to explain what each stage produces, because questions often ask which stage catches which error.",
+  "Distinguish clearly between ERC (schematic connectivity) and DRC (layout manufacturing limits); mixing them up is a common lost-mark error.",
+  "For simulation questions, state the analysis type, what it computes and one practical setting such as time step or frequency range, rather than just naming it.",
+  "Show formula working for ripple, resistor and track-width calculations, and state units; marks are usually for the method as much as the final number.",
+  "When asked about verification, separate simulation, rule checks and prototype testing, and mention comparing measured with simulated results as the strongest evidence."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

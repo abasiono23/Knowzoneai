@@ -15,12 +15,32 @@
  *              Only questions the checker answered the same way are kept.
  *
  * Money is counted in .schools/spend.json across runs; --budget is the most ever spent and can never be
- * more than HARD_CAP ($21.87 after the owner approved $12 more on 2026-11-29; raise the constant only when the owner approves more). Run from apps/server:
+ * more than HARD_CAP ($60.37: the $18.37 spent by 2026-12-03 plus the course-materials job, for which the owner approved $70 that day and lowered it to $42 on 2026-12-04; raise the constant only when the owner approves more). Run from apps/server:
  *
  *   npx tsx scripts/schools-build.ts --stages gather,build            # catalogues, then the data files
  *   npx tsx scripts/schools-build.ts --stages gather --schools noun-ng
  *   npx tsx scripts/schools-build.ts --stages outline,notes,build --max-notes 400
  *   npx tsx scripts/schools-build.ts --stages stats
+ *
+ * Since 2026-12-03 (the course-materials job):
+ *
+ *   4. handbooks  (scripts/schools-handbooks.ts) reads NOUN's faculty student handbooks (PDFs) for the
+ *                 programmes whose course lists are not on the faculty sites: courses by year and
+ *                 semester (`Programme.terms`), new course codes, and outlines as topic phrases.
+ *   5. guides     (scripts/schools-guides.ts) writes the full study guides (`format: "guide"` in
+ *                 data/school-notes/): topics with explanations, worked examples and key terms, multiple
+ *                 choice and short-answer practice, exam tips, readings and sources with licences. A
+ *                 guide draws on the official outline and on the open textbooks in data/open-texts/
+ *                 (CC BY, CC BY-SA, CC0, public domain only) and says which in `basis`. Run it as
+ *                 several workers: --share 1/6 ... 6/6. The first notes stay where no guide is written.
+ *
+ * Athabasca's programme requirements come from its academic calendar (in `gather`). Schools gathered by
+ * scripts/schools-gather-*.ts write their own data/schools/<id>.json; `build` leaves those files alone,
+ * counts them in index.json, and `guides` reads their courses from them.
+ *
+ *   npx tsx scripts/schools-build.ts --stages handbooks,build
+ *   npx tsx scripts/schools-build.ts --stages guides --schools noun-ng --share 1/6 --wait-for-open
+ *   npx tsx scripts/schools-build.ts --stages guides --upgrade          # once data/open-texts/READY exists
  */
 import { createHash } from 'node:crypto';
 import { Resolver } from 'node:dns';
@@ -28,6 +48,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import http from 'node:http';
 import https from 'node:https';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import * as cheerio from 'cheerio';
 import { z } from 'zod';
@@ -36,36 +57,39 @@ import { config } from '../src/config.js';
 import { parseModelJson, vultrConfigured, vultrCost, type VultrUsage } from '../src/services/vultr.js';
 import { AWARDS, School, SchoolNote, type Course, type Programme } from './schools-schema.js';
 import { SCHOOLS, type SchoolInfo } from './schools-list.js';
+import type { Extra } from './schools-handbooks.js';
 
-const args = process.argv.slice(2);
-const flag = (name: string) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
+export const args = process.argv.slice(2);
+export const flag = (name: string) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
 const STAGES = (flag('stages') ?? 'gather,build,stats').split(',');
-const ONLY = flag('schools')?.split(',');
+export const ONLY = flag('schools')?.split(',');
 /** The most ever spent on Vultr for this job, all runs together. Never more than this, whatever is asked for. */
-const HARD_CAP = 21.87;
-const BUDGET = Math.min(Number(flag('budget') ?? HARD_CAP), HARD_CAP);
-const CALLS = Number(flag('calls') ?? 8);
+// 2026-12-03: the ledger stood at $18.37 and the owner approved $70 more ("start the course materials work with a $70 spending limit").
+// 2026-12-04: the owner lowered the job's limit to $42 ("once you get to $42 just plan to round up"): $18.37 + $42.
+export const HARD_CAP = 60.37;
+export const BUDGET = Math.min(Number(flag('budget') ?? HARD_CAP), HARD_CAP);
+export const CALLS = Number(flag('calls') ?? 8);
 const MAX_NOTES = Number(flag('max-notes') ?? Infinity);
-const TODAY = flag('today') ?? new Date().toISOString().slice(0, 10);
-const WRITER = 'deepseek-v4.1-flash-1017';
-const CHECKER = 'qwen3.8-27b';
-const AUDITOR = 'glm-5.3-flash';
+export const TODAY = flag('today') ?? new Date().toISOString().slice(0, 10);
+export const WRITER = 'deepseek-v4.1-flash-1017';
+export const CHECKER = 'qwen3.8-27b';
+export const AUDITOR = 'glm-5.3-flash';
 /** One note in this many is read by the auditor. */
 const AUDIT_ONE_IN = 6;
 
-const WORK = resolve(import.meta.dirname, '../.schools');
-const DATA = resolve(import.meta.dirname, '../data/schools');
-const NOTES = resolve(import.meta.dirname, '../data/school-notes');
+export const WORK = resolve(import.meta.dirname, '../.schools');
+export const DATA = resolve(import.meta.dirname, '../data/schools');
+export const NOTES = resolve(import.meta.dirname, '../data/school-notes');
 for (const dir of [WORK, join(WORK, 'pages'), join(WORK, 'catalog'), join(WORK, 'outlines'), join(WORK, 'notes'), DATA, NOTES]) mkdirSync(dir, { recursive: true });
 
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const readJson = <T>(file: string, otherwise: T): T => (existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T) : otherwise);
-const writeJson = (file: string, data: unknown) => writeFileSync(file, `${JSON.stringify(data, null, 1)}\n`);
-const log = (...parts: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...parts);
+export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const readJson = <T>(file: string, otherwise: T): T => (existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T) : otherwise);
+export const writeJson = (file: string, data: unknown) => writeFileSync(file, `${JSON.stringify(data, null, 1)}\n`);
+export const log = (...parts: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...parts);
 
 // ─── Reading public pages ─────────────────────────────────────────────────────
 
-const AGENT = 'Mozilla/5.0 (compatible; KnowzoneCourseDirectory/1.0; public catalogue pages only)';
+export const AGENT = 'Mozilla/5.0 (compatible; CourseDirectoryBot/1.0; public catalogue pages only)';
 /** This machine's own name lookups fail now and then, so public resolvers answer first. */
 const resolver = new Resolver();
 resolver.setServers(['8.8.8.8', '1.1.1.1']);
@@ -78,7 +102,7 @@ const lookup = (host: string, options: { all?: boolean }, done: LookupDone) =>
   });
 
 type Got = { status: number; url: string; type: string; body: Buffer };
-function request(url: string, hops = 0): Promise<Got> {
+export function request(url: string, hops = 0): Promise<Got> {
   return new Promise((done, fail) => {
     const lib = url.startsWith('https') ? https : http;
     const req = lib.get(
@@ -101,10 +125,10 @@ function request(url: string, hops = 0): Promise<Got> {
   });
 }
 
-const lastAsked = new Map<string, number>();
+export const lastAsked = new Map<string, number>();
 /** What robots.txt keeps every crawler out of, per site (read once). */
 const robots = new Map<string, string[]>();
-async function allowed(url: string) {
+export async function allowed(url: string) {
   const { origin, pathname } = new URL(url);
   if (!robots.has(origin)) {
     let rules: string[] = [];
@@ -129,12 +153,12 @@ async function allowed(url: string) {
   return !robots.get(origin)!.some((rule) => pathname.startsWith(rule.replace(/\*.*$/, '')) && rule !== '');
 }
 
-class Blocked extends Error {}
+export class Blocked extends Error {}
 /**
  * A public page's text, from .schools/pages/ when it was read before. Waits `gapMs` between two requests
  * to the same site, obeys robots.txt and tries three times before giving up.
  */
-async function page(url: string, gapMs = 2500): Promise<string> {
+export async function page(url: string, gapMs = 2500): Promise<string> {
   const { origin, hostname } = new URL(url);
   const dir = join(WORK, 'pages', hostname);
   const file = join(dir, `${createHash('sha1').update(url).digest('hex').slice(0, 20)}.txt`);
@@ -164,13 +188,47 @@ async function page(url: string, gapMs = 2500): Promise<string> {
   throw new Blocked(`${url}: ${problem}`);
 }
 
+/**
+ * A public file (a prospectus or handbook PDF), kept in .schools/files/ so it is asked for once. Returns
+ * where it was saved. The same manners as `page`: robots.txt, a gap between requests, three tries.
+ */
+export async function file(url: string, gapMs = 4000): Promise<string> {
+  const { origin, hostname, pathname } = new URL(url);
+  const dir = join(WORK, 'files', hostname);
+  const ext = /\.([a-z0-9]{2,5})$/i.exec(pathname)?.[1]?.toLowerCase() ?? 'bin';
+  const saved = join(dir, `${createHash('sha1').update(url).digest('hex').slice(0, 20)}.${ext}`);
+  if (existsSync(saved)) return saved;
+  if (!(await allowed(url))) throw new Blocked(`robots.txt keeps crawlers out of ${url}`);
+  let problem = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const wait = (lastAsked.get(origin) ?? 0) + gapMs * (attempt + 1) - Date.now();
+    if (wait > 0) await pause(wait);
+    lastAsked.set(origin, Date.now());
+    try {
+      const r = await request(url);
+      lastAsked.set(origin, Date.now());
+      if (r.status === 200 && r.body.length > 1000) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(saved, r.body);
+        appendFileSync(join(WORK, 'pages', 'index.jsonl'), `${JSON.stringify({ url, file: saved.slice(WORK.length + 1), at: new Date().toISOString(), bytes: r.body.length })}\n`);
+        return saved;
+      }
+      problem = `HTTP ${r.status}`;
+      if ([400, 401, 403, 404, 410].includes(r.status)) break;
+    } catch (e) {
+      problem = e instanceof Error ? e.message : String(e);
+    }
+  }
+  throw new Blocked(`${url}: ${problem}`);
+}
+
 // ─── What a gatherer returns ──────────────────────────────────────────────────
 
 /** A course as gathered. `synopsis` is the official outline text: work folder only, never in data/. */
-type Found = Course & { synopsis?: string; /** Taken in the first year of some programme (work folder only). */ first?: boolean };
-type Catalog = { source: string; programmes: Programme[]; courses: Found[]; notes: string[] };
+export type Found = Course & { synopsis?: string; /** Taken in the first year of some programme (work folder only). */ first?: boolean };
+export type Catalog = { source: string; programmes: Programme[]; courses: Found[]; notes: string[]; /** Read from a data file another script wrote. */ external?: boolean };
 
-const clean = (text: string) =>
+export const clean = (text: string) =>
   text
     .replace(/&nbsp;| /g, ' ')
     .replace(/&amp;|&#0?38;/g, '&')
@@ -182,7 +240,7 @@ const clean = (text: string) =>
 const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'by']);
 const ROMAN = /^(i{1,3}|iv|v|vi{0,3}|ix|x)$/i;
 /** A title shouted in capitals, written as a title. Titles already in mixed case are left alone. */
-function titled(text: string) {
+export function titled(text: string) {
   const t = clean(text).replace(/\s*[:;,.-]+$/, '');
   // "Introduction To Biotechnology": small words inside a title are written small.
   if (/[a-z]/.test(t) && t !== t.toLowerCase()) return t.replace(/(?<=[a-z,] )(A|An|And|As|At|For|From|In|Into|Of|On|Or|The|To|With|By)(?= )/g, (w) => w.toLowerCase());
@@ -192,7 +250,7 @@ function titled(text: string) {
     .map((w, i) => (ROMAN.test(w) ? w.toUpperCase() : i > 0 && SMALL.has(w) ? w : w.replace(/(^|[-/(])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())))
     .join(' ');
 }
-const slug = (text: string) =>
+export const slug = (text: string) =>
   clean(text)
     .toLowerCase()
     .normalize('NFKD')
@@ -201,9 +259,9 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-type Award = (typeof AWARDS)[number];
+export type Award = (typeof AWARDS)[number];
 /** The kind of award a programme's name says it is; undefined when the name doesn't say. */
-function awardOf(name: string): Award | undefined {
+export function awardOf(name: string): Award | undefined {
   const n = ` ${name.toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ')} `;
   if (/\b(phd|dphil|doctor|doctorate|edd|dba)\b/.test(n) && !/\b(msc|ma|med|mphil|master)\b.*\/|\/.*\b(msc|med)\b/.test(n)) return 'doctorate';
   if (/\b(pgd|pgde|postgraduate diploma|post graduate diploma|pg diploma|graduate diploma)\b/.test(n)) return 'postgraduate-diploma';
@@ -492,7 +550,7 @@ async function noun(): Promise<Catalog> {
 /**
  * Athabasca University. Its public course finder loads one listing of every course (code, title,
  * credits, undergraduate or graduate, and the syllabus page), and another of every programme. Which
- * courses a programme requires is in the academic calendar, which is not read: programmes carry no courses.
+ * courses a programme names is in its regulations in the academic calendar.
  */
 async function athabasca(): Promise<Catalog> {
   const base = 'https://www.athabascau.ca/scripts/university-relations/mainsite/course-program-listings';
@@ -523,11 +581,37 @@ async function athabasca(): Promise<Catalog> {
     if (!name || !award || !/^https:\/\/www\.athabascau\.ca\//.test(url) || programmes.some((p) => p.id === id)) return;
     programmes.push({ id, name, award, url, courses: [] });
   });
+  // Which courses a programme names: its summary page links to its regulations in the academic calendar,
+  // and the regulations name the required courses and the lists to choose from. AU sets no year or term.
+  const notes: string[] = [];
+  let unread = 0;
+  for (const p of programmes) {
+    try {
+      const $s = cheerio.load(await page(p.url!));
+      const plain = (u: string) => u.replace(/\.html$/, '').split('/').pop()!.replace(/-(in|of|and|major|the)(?=-|$)/g, '');
+      const mine = plain(p.url!);
+      const links = [...new Set($s('a[href]').toArray().map((a) => new URL($s(a).attr('href')!, p.url).href.replace(/#.*$/, '')))]
+        .filter((h) => /athabascau\.ca\/calendar\/undergraduate\/program-regulations\/.+\.html$/.test(h) || (/athabascau\.ca\/calendar\/graduate\/[a-z-]+\/[a-z0-9-]+\.html$/.test(h) && (mine.startsWith(plain(h)) || plain(h).startsWith(mine))))
+        .slice(0, 3);
+      for (const link of links) {
+        const $c = cheerio.load(await page(link));
+        $c('nav,header,footer,script,style').remove();
+        for (const m of ($c('main').text() || $c('body').text()).matchAll(/\b([A-Z]{3,4})[\s ]?(\d{3})\b/g)) {
+          const code = `${m[1]}${m[2]}`;
+          if (courses.has(code) && !p.courses.includes(code)) p.courses.push(code);
+        }
+      }
+      if (!p.courses.length) unread++;
+    } catch {
+      unread++;
+    }
+  }
+  if (unread) notes.push(`${unread} programmes name no course in their calendar regulations (or the page could not be read): they choose from broad areas rather than set courses.`);
   return {
-    source: `Athabasca University's public course and programme listings on athabascau.ca, read ${TODAY}`,
+    source: `Athabasca University's public course and programme listings and the programme regulations in its academic calendar on athabascau.ca, read ${TODAY}`,
     programmes,
     courses: [...courses.values()],
-    notes: ['Programme requirements (which courses each programme needs) are in the academic calendar and were not read.'],
+    notes,
   };
 }
 
@@ -776,7 +860,7 @@ async function wawasan(): Promise<Catalog> {
 
 const GATHERERS: Record<string, () => Promise<Catalog>> = { 'noun-ng': noun, 'au-ca': athabasca, 'uopeople-us': uopeople, 'ignou-in': ignou, 'wou-my': wawasan };
 
-const catalogFile = (id: string) => join(WORK, 'catalog', `${id}.json`);
+export const catalogFile = (id: string) => join(WORK, 'catalog', `${id}.json`);
 async function gather() {
   for (const school of SCHOOLS) {
     if (ONLY && !ONLY.includes(school.id)) continue;
@@ -795,24 +879,62 @@ async function gather() {
     }
   }
 }
-const catalogOf = (id: string) => readJson<Catalog | null>(catalogFile(id), null);
+const catalogs = new Map<string, Catalog | null>();
+/**
+ * A school's catalogue as gathered, with what the handbooks added (NOUN: scripts/schools-handbooks.ts).
+ * A school gathered by another script (scripts/schools-gather-*.ts write data/schools/<id>.json
+ * themselves) has no catalogue here: its data file is read instead and is never rewritten by `build`.
+ */
+export function catalogOf(id: string, fresh = false): Catalog | null {
+  if (!fresh && catalogs.has(id)) return catalogs.get(id)!;
+  let catalog = readJson<Catalog | null>(catalogFile(id), null);
+  // Only the five schools gathered here are built from a catalogue; any other school with courses in its
+  // data file is read from that file, whatever is in the catalogue folder.
+  if (!GATHERERS[id] || !catalog?.courses.length) {
+    const made = readJson<{ source?: string; programmes?: Programme[]; courses?: Found[] } | null>(join(DATA, `${id}.json`), null);
+    if (made?.courses?.length) catalog = { source: made.source ?? '', programmes: made.programmes ?? [], courses: made.courses, notes: [], external: true };
+  }
+  const extra = readJson<Extra | null>(join(WORK, 'catalog', `${id}.extra.json`), null);
+  if (catalog && extra && !catalog.external) {
+    const codes = new Set(catalog.courses.map((c) => c.code));
+    for (const c of extra.courses) if (!codes.has(c.code)) catalog.courses.push(c), codes.add(c.code);
+    catalog.courses.sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
+    for (const p of extra.added ?? []) if (!catalog.programmes.some((x) => x.id === p.id)) catalog.programmes.push({ ...p, courses: p.courses.filter((c) => codes.has(c)), ...(p.terms && { terms: p.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => codes.has(c)) })).filter((t) => t.courses.length) }) });
+    for (const p of catalog.programmes) {
+      const more = extra.programmes[p.id];
+      if (!more) continue;
+      const listed = more.courses.filter((c) => codes.has(c));
+      // A programme that already has its list keeps it; the handbook adds the year and semester when
+      // it is plainly the same list (most of its courses are on it).
+      if (p.courses.length && listed.filter((c) => p.courses.includes(c)).length < listed.length * 0.5) continue;
+      if (!p.courses.length) p.url = more.url;
+      for (const c of listed) if (!p.courses.includes(c)) p.courses.push(c);
+      const terms = more.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => codes.has(c)) })).filter((t) => t.courses.length && (t.year || t.semester));
+      if (terms.length) p.terms = terms;
+    }
+  }
+  catalogs.set(id, catalog);
+  return catalog;
+}
 
 // ─── Vultr ────────────────────────────────────────────────────────────────────
 
 const VULTR_BASE = 'https://api.vultrinference.com/v1';
 const SPEND = join(WORK, 'spend.json');
 type Ledger = { vultrUsd: number; calls: number; byModel: Record<string, number> };
-const money = readJson<Ledger>(SPEND, { vultrUsd: 0, calls: 0, byModel: {} });
+export const money = readJson<Ledger>(SPEND, { vultrUsd: 0, calls: 0, byModel: {} });
 function charge(model: string, usd: number) {
+  // Two jobs may run at once (catalogues and guides): the file, not this process, holds the total.
+  Object.assign(money, readJson<Ledger>(SPEND, money));
   money.vultrUsd = Math.round((money.vultrUsd + usd) * 1e6) / 1e6;
   money.calls++;
   money.byModel[model] = Math.round(((money.byModel[model] ?? 0) + usd) * 1e6) / 1e6;
   writeFileSync(SPEND, JSON.stringify(money, null, 1));
 }
-class OutOfMoney extends Error {}
+export class OutOfMoney extends Error {}
 /** Calls in flight can each add a cent or so, so stop with a little left. */
 const RESERVE = 0.15;
-const canSpend = () => money.vultrUsd < BUDGET - RESERVE;
+export const canSpend = () => money.vultrUsd < BUDGET - RESERVE;
 
 const queues = new Map<string, { running: number; waiting: (() => void)[] }>();
 async function slot<T>(model: string, work: () => Promise<T>): Promise<T> {
@@ -834,7 +956,7 @@ type Completion = { choices?: { message?: { content?: string }; finish_reason?: 
  * left on, these models think for thousands of tokens per call). A wrong shape goes back to the model
  * once. Null when the answer was unusable twice. Every call is charged and logged in .schools/calls.jsonl.
  */
-async function ask<T>(model: string, task: string, prompt: string, schema: z.ZodType<T>, shape: string, temperature: number, maxTokens = 6000): Promise<T | null> {
+export async function ask<T>(model: string, task: string, prompt: string, schema: z.ZodType<T>, shape: string, temperature: number, maxTokens = 6000): Promise<T | null> {
   if (!canSpend()) throw new OutOfMoney();
   const messages: { role: string; content: string }[] = [{ role: 'user', content: `${prompt}\n\nAnswer with one JSON object and nothing else, in exactly this shape: ${shape}` }];
   let problem = '';
@@ -891,7 +1013,7 @@ async function ask<T>(model: string, task: string, prompt: string, schema: z.Zod
 }
 
 /** Runs `work` over `items`, `width` at a time; stops quietly when the money runs out. */
-async function pool<T>(items: T[], width: number, work: (item: T) => Promise<void>) {
+export async function pool<T>(items: T[], width: number, work: (item: T) => Promise<void>) {
   let next = 0;
   let out = false;
   await Promise.all(
@@ -912,11 +1034,11 @@ async function pool<T>(items: T[], width: number, work: (item: T) => Promise<voi
 
 // ─── Outlines in our own words ────────────────────────────────────────────────
 
-const outlineFile = (school: string) => join(WORK, 'outlines', `${school}.json`);
+export const outlineFile = (school: string) => join(WORK, 'outlines', `${school}.json`);
 const Outlines = z.object({ courses: z.array(z.object({ code: z.string(), outline: z.array(z.string().min(3).max(110)).min(3).max(10) })) });
 
 /** Topic phrases must be ours: none may lift a run of seven or more words from the official text. */
-function lifted(phrase: string, synopsis: string) {
+export function lifted(phrase: string, synopsis: string) {
   const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
   const source = ` ${words(synopsis).join(' ')} `;
   const w = words(phrase);
@@ -972,12 +1094,12 @@ const Check = z.object({
 });
 const Audit = z.object({ ok: z.boolean(), problems: z.array(z.string().max(400)) });
 
-type NoteState = { status: 'done' | 'failed'; tries: number; kept?: number; dropped?: number; audited?: boolean; why?: string };
-const stateFile = join(WORK, 'notes', 'state.json');
-const noteState = readJson<Record<string, NoteState>>(stateFile, {});
-const saveState = () => writeJson(stateFile, noteState);
+export type NoteState = { status: 'done' | 'failed'; tries: number; kept?: number; dropped?: number; audited?: boolean; why?: string };
+export const stateFile = join(WORK, 'notes', 'state.json');
+export const noteState = readJson<Record<string, NoteState>>(stateFile, {});
+export const saveState = () => writeJson(stateFile, noteState);
 
-function levelWords(school: SchoolInfo, c: Found) {
+export function levelWords(school: SchoolInfo, c: Found) {
   if (school.id === 'noun-ng' && c.level) {
     if (c.level <= 500) return `${c.level}-level (year ${c.level / 100} of a Nigerian bachelor's degree)`;
     if (c.level === 700) return '700-level (postgraduate diploma)';
@@ -993,7 +1115,7 @@ function levelWords(school: SchoolInfo, c: Found) {
 
 /** The programmes a course is on, by school and code: context for a course with no published outline. */
 const programmesOf = new Map<string, string[]>();
-function onProgrammes(school: SchoolInfo, code: string) {
+export function onProgrammes(school: SchoolInfo, code: string) {
   if (!programmesOf.has(school.id)) {
     const byCode: Record<string, string[]> = {};
     for (const p of catalogOf(school.id)?.programmes ?? []) for (const c of p.courses) (byCode[c] ??= []).push(`${p.name} (${p.award})`);
@@ -1004,11 +1126,11 @@ function onProgrammes(school: SchoolInfo, code: string) {
 }
 
 /** A fair, repeatable shuffle of a question's options, so the right answer isn't always the first. */
-function reorder(seed: string, q: Draft['practice'][number]) {
+export function reorder(seed: string, q: Draft['practice'][number]) {
   const order = q.options.map((_, i) => i).sort((a, b) => createHash('sha1').update(`${seed}:${a}`).digest('hex').localeCompare(createHash('sha1').update(`${seed}:${b}`).digest('hex')));
   return { q: q.q, options: order.map((i) => q.options[i]!), answer: order.indexOf(q.answer), why: q.why };
 }
-const citesLetter = (text: string) => /\b(option|choice|answer)\s+\(?[A-D]\)?\b|\b(all|none) of the above\b/i.test(text);
+export const citesLetter = (text: string) => /\b(option|choice|answer)\s+\(?[A-D]\)?\b|\b(all|none) of the above\b/i.test(text);
 
 async function writeNote(school: SchoolInfo, course: Found, topics: string[] | undefined) {
   const key = `${school.id}/${course.code}`;
@@ -1184,12 +1306,18 @@ async function notes() {
 function build() {
   const index = [];
   for (const school of SCHOOLS) {
-    const catalog = catalogOf(school.id);
+    const catalog = catalogOf(school.id, true);
     const outlines = readJson<Record<string, string[]>>(outlineFile(school.id), {});
-    const courses: Course[] = (catalog?.courses ?? []).map(({ synopsis: _synopsis, first: _first, ...c }) => ({ ...c, ...(outlines[c.code] ? { outline: outlines[c.code] } : {}) }));
+    const courses: Course[] = catalog?.external ? (catalog.courses as Course[]) : (catalog?.courses ?? []).map(({ synopsis: _synopsis, first: _first, ...c }) => ({ ...c, ...(outlines[c.code] ? { outline: outlines[c.code] } : {}) }));
     const codes = new Set(courses.map((c) => c.code));
     const programmes = (catalog?.programmes ?? []).map((p) => ({ ...p, courses: p.courses.filter((c) => codes.has(c)) }));
-    const file = School.parse({
+    // A school another script gathered: its file stays exactly as that script wrote it.
+    const theirs = !GATHERERS[school.id] ? readJson<{ updated?: string; programmes?: unknown[]; courses?: unknown[] } | null>(join(DATA, `${school.id}.json`), null) : null;
+    if (theirs) {
+      const fits = School.safeParse(theirs);
+      if (!fits.success) log(`${school.id}: its data file does not fit the schema: ${fits.error.issues.slice(0, 3).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+    }
+    const file = theirs ? null : School.parse({
       id: school.id,
       name: school.name,
       short: school.short,
@@ -1202,7 +1330,8 @@ function build() {
       programmes,
       courses,
     });
-    writeJson(join(DATA, `${school.id}.json`), file);
+    // Schools gathered elsewhere are only given a placeholder file here when they have none at all.
+    if (file && (GATHERERS[school.id] || !existsSync(join(DATA, `${school.id}.json`)))) writeJson(join(DATA, `${school.id}.json`), file);
     // Notes follow the catalogue: a note for a code that has gone, or written from a title that has
     // since been corrected to something else, is removed (the next notes run writes it again).
     const dir = join(NOTES, school.id);
@@ -1220,7 +1349,7 @@ function build() {
           saveState();
         }
       }
-    index.push({ id: school.id, name: school.name, short: school.short, country: school.country, countryCode: school.countryCode, website: school.website, open: true, programmes: programmes.length, courses: courses.length, updated: TODAY });
+    index.push({ id: school.id, name: school.name, short: school.short, country: school.country, countryCode: school.countryCode, website: school.website, open: true, programmes: theirs?.programmes?.length ?? programmes.length, courses: theirs?.courses?.length ?? courses.length, updated: theirs?.updated ?? TODAY });
   }
   writeJson(join(DATA, 'index.json'), index);
   // A file for a school that is no longer listed, or a note for a code that is no longer in the catalogue, goes.
@@ -1242,11 +1371,24 @@ function stats() {
   log(`notes: ${states.filter((s) => s.status === 'done').length} done, ${states.filter((s) => s.status === 'failed').length} failed; Vultr $${money.vultrUsd.toFixed(3)} of $${BUDGET} (${money.calls} calls) ${JSON.stringify(money.byModel)}`);
 }
 
-for (const stage of STAGES) {
-  if (stage === 'gather') await gather();
-  else if (stage === 'outline') await outline();
-  else if (stage === 'notes') await notes();
-  else if (stage === 'build') build();
-  else if (stage === 'stats') stats();
-  else throw new Error(`Unknown stage: ${stage}`);
+// Run as a script (other schools-*.ts scripts import the helpers above without starting a stage). The
+// stages start once this module has loaded, because the handbook and guide stages import it back.
+async function main() {
+  for (const stage of STAGES) {
+    if (stage === 'gather') await gather();
+    else if (stage === 'outline') await outline();
+    else if (stage === 'notes') await notes();
+    else if (stage === 'handbooks') await (await import('./schools-handbooks.js')).handbooks();
+    else if (stage === 'guides') await (await import('./schools-guides.js')).guides();
+    else if (stage === 'build') build();
+    else if (stage === 'stats') stats();
+    else throw new Error(`Unknown stage: ${stage}`);
+  }
 }
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  setImmediate(() => {
+    main().catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    });
+  });

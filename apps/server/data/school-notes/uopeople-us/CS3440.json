@@ -2,99 +2,332 @@
  "code": "CS3440",
  "school": "uopeople-us",
  "title": "Big Data",
- "summary": "This course introduces the core ideas and tools behind big data systems, focusing on practice: how data is stored, processed, and served at scale across many machines. It covers the big data ecosystem, distributed batch processing, distributed databases, and real-time processing. These skills matter because modern applications—from mobile payments to health records—generate data too large and fast for a single computer, so engineers must design reliable distributed systems.",
- "keyTopics": [
+ "summary": "CS3440 introduces the core ideas and tools behind big data: the ecosystem of components that handle massive datasets, distributed batch processing, distributed databases, and real-time processing. The course is practice-focused, so you learn how these systems are structured and used rather than only the theory. This matters because organisations now generate data far beyond what traditional database tools can store and analyse, and they need people who can build and reason about systems that cope with that scale.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "The Big Data Ecosystem",
-   "notes": "**Big data** refers to datasets whose volume, velocity, or variety exceeds what a single machine can comfortably store and process. The ecosystem is the collection of tools and layers that work together:\n\n- **Storage layer**: distributed file systems such as **HDFS** split files into blocks and replicate them across machines for fault tolerance.\n- **Compute layer**: engines like **MapReduce** and **Spark** run work across many nodes.\n- **Coordination and resource management**: systems like **YARN** and **ZooKeeper** schedule jobs and keep cluster state consistent.\n- **Ingestion and messaging**: tools like **Kafka** move streams of events into the system.\n- **Query and serving**: SQL engines and NoSQL stores answer queries over the processed data.\n\nA useful mental model is a pipeline: data arrives (ingestion), is stored durably, is transformed (batch or stream), and is served to applications. Each layer trades off latency, cost, and consistency.\n\n**Example**: A Nigerian fintech processing millions of mobile-money transactions might stream events through Kafka, store raw records in HDFS, aggregate daily totals with Spark, and serve dashboards from a query engine. No single tool does everything; the ecosystem is the combination."
+   "title": "What Big Data Is and Why Traditional Tools Fail",
+   "explanation": "**Big data** refers to data sets so large and complex that conventional database-management tools lack the processing power to store and analyse them. The classic illustration is a retailer such as Walmart processing over one million customer transactions every hour; storing and analysing that volume is beyond traditional tools. Big data arrives from many sources: text, images, audio and video, plus the clickstreams and search logs that companies such as Amazon collect to study customer behaviour.\n\nThe problem is not only volume. Data also arrives quickly and in messy, varied formats, so the systems that handle it must be built differently from a single relational database on one server. Businesses use this data for **predictive analytics** and **user behaviour analytics**, trying to see what customers search for and what they might buy next. Governments face the same challenge of managing and analysing large data sets.\n\nA useful way to organise the field is by the **Vs of big data**: volume (how much), velocity (how fast it arrives), variety (how many formats), and often veracity (how trustworthy) and value (what insight it yields). Traditional tools were designed for modest volume, slow arrival and structured rows, so each V stresses them.\n\n**Metadata** — data about data — matters more, not less, at this scale. For a value such as a birth year of 1992, the metadata is the field name, the data type and when it was last updated; for an MP3 file it includes artist, album, length and file size. A **data dictionary** holds this metadata and defines the fields and structure of a database. Without good metadata, a huge data store becomes an unsearchable swamp.\n\nIn Nigeria and across Africa, the same pattern appears in mobile money, telecoms call records and agricultural sensor data: volumes grow faster than the old systems can absorb, pushing organisations toward distributed tools.",
+   "workedExample": "A university records office stores student records in a single relational database on one server. Enrolment grows and the office now receives 2 million new records a day from online applications, plus scanned documents and call-centre audio. Classify the pressure using the Vs. Volume: 2 million records daily is far beyond the original design. Variety: structured records, scanned images and audio are three different formats. Velocity: records arrive continuously, not in a nightly batch. The relational server was sized for slow, structured input, so it will struggle on all three fronts. The answer is that this is a big data problem, and the office should consider distributed storage and processing rather than simply buying a bigger single server.",
+   "keyTerms": [
+    {
+     "term": "Big data",
+     "definition": "Data sets so large and complex that conventional database tools do not have the processing power to analyse them."
+    },
+    {
+     "term": "Metadata",
+     "definition": "Data about data, such as a field's name, data type and last-updated time, or an audio file's artist and length."
+    },
+    {
+     "term": "Data dictionary",
+     "definition": "A store of metadata that defines the fields and structure of a database."
+    },
+    {
+     "term": "Predictive analytics",
+     "definition": "Using large data sets to forecast future behaviour, such as what customers may buy."
+    },
+    {
+     "term": "Velocity",
+     "definition": "The speed at which data arrives and must be processed."
+    }
+   ]
+  },
+  {
+   "title": "Components of the Big Data Ecosystem",
+   "explanation": "A **big data ecosystem** is the set of tools and layers that together let an organisation capture, store, process and use massive data. No single product does everything, so the ecosystem is best understood as layers, each with a job.\n\nThe main layers are:\n\n- **Ingestion**: getting data in from sources such as transaction logs, sensors, web clicks and files. Tools here may pull data in batches or stream it continuously.\n- **Storage**: holding the data durably and cheaply. Distributed file systems and **NoSQL** stores are common because they scale across many machines.\n- **Processing**: transforming and analysing the data, either in distributed batches or as continuous streams.\n- **Query and serving**: making results available to analysts and applications, often through SQL-like interfaces.\n- **Coordination and management**: scheduling jobs, tracking metadata, monitoring and security.\n\nA **data warehouse** is a central store where data is kept and processed after mining; it is the classic home for structured analytical data. A **data lake** holds raw data in many formats until it is needed. **Data mining** is the process of sorting through big data, measured in terabytes, to find useful patterns; the challenge is **data overload**, where there is so much data that deciding what is useful becomes the hard part. Data mining is usually done with sophisticated programs that can combine multiple databases, and the results are complex enough that a warehouse is needed to hold them.\n\nBusinesses also draw on **business intelligence**, the process of analysing collected data to gain competitive advantage, and **business analytics**, the use of internal company data to improve processes. Firms may buy information from data brokers to get a big-picture view of their industry.\n\nIn practice, an African telecom might ingest call records and mobile-money events, store them in a distributed system, process them in nightly batches for billing and in streams for fraud alerts, and serve dashboards to managers. Each layer is a component of one ecosystem.",
+   "workedExample": "A Lagos fintech wants to detect fraudulent transfers. Map its needs onto ecosystem layers. Ingestion: transfer events stream in from the payment application in real time. Storage: events are kept in a distributed store that can hold months of history cheaply. Processing: a streaming job scores each transfer as it arrives, while a nightly batch job recomputes customer risk profiles. Query and serving: a dashboard shows flagged transactions to the fraud team. Coordination: a scheduler runs the nightly job and metadata tracks which data sets exist. The answer shows that one business problem needs several ecosystem components working together, not a single tool.",
+   "keyTerms": [
+    {
+     "term": "Big data ecosystem",
+     "definition": "The layered set of tools for ingesting, storing, processing and serving massive data sets."
+    },
+    {
+     "term": "Data warehouse",
+     "definition": "A central store where data is held and processed, often the output of data mining."
+    },
+    {
+     "term": "Data mining",
+     "definition": "Sorting through large data sets to find useful patterns, trends and associations."
+    },
+    {
+     "term": "Data overload",
+     "definition": "The problem of having so much data that judging which information is useful becomes difficult."
+    },
+    {
+     "term": "Business intelligence",
+     "definition": "The process organisations use to analyse collected data in order to gain competitive advantage."
+    }
+   ]
   },
   {
    "title": "Distributed Batch Processing",
-   "notes": "**Batch processing** handles large, bounded datasets by running jobs over the whole input, usually on a schedule. **Distributed** batch processing spreads that work across a cluster.\n\nThe classic model is **MapReduce**:\n\n- **Map** phase: each worker transforms input records into key-value pairs.\n- **Shuffle** phase: pairs are grouped by key and moved across the network.\n- **Reduce** phase: each key's values are combined into a result.\n\nFault tolerance comes from **recomputation**: if a node fails, its tasks rerun on another node, and replicated storage keeps input safe. **Spark** generalizes this with in-memory processing and a DAG of stages, often much faster for iterative work.\n\nBatch jobs favor **throughput** over latency: results may take minutes or hours, which is fine for reports and model training.\n\n**Example**: A university in Ghana could batch-process a term's worth of student login logs each night to compute usage statistics and flag inactive accounts, rather than reacting to each login in real time."
+   "explanation": "**Distributed batch processing** means dividing a large job into pieces, running those pieces across many machines, and collecting the results. Batch processing handles data in large groups after it has been stored, rather than one record at a time as it arrives. It suits work where a delay is acceptable: nightly billing, monthly reports, cleaning historical data.\n\nThe dominant model is **MapReduce**. It has three ideas:\n\n- **Map**: each worker applies a function to its chunk of input and emits key-value pairs.\n- **Shuffle**: the system groups all values with the same key together, moving data between machines.\n- **Reduce**: each worker aggregates the grouped values for its keys and writes output.\n\nA cluster manager splits the input, schedules tasks near the data to avoid moving it, and re-runs tasks that fail, so the programmer writes only map and reduce logic. **Hadoop** popularised this with its distributed file system, which stores blocks across machines with replication, and its MapReduce engine. Modern engines such as Spark keep data in memory between steps and are much faster for iterative work, but the map-shuffle-reduce shape remains the mental model.\n\nThe key design points are **partitioning** (how input is split), **fault tolerance** (re-running failed tasks rather than restarting the whole job), and **data locality** (sending code to the data, not data to the code). Batch jobs are measured in throughput, not latency.\n\nExample: a Nigerian bank with millions of daily transactions can run a nightly batch job that maps each transaction to (account, amount) and reduces to a daily balance per account, finishing before morning.",
+   "workedExample": "Count word frequencies in a 1 TB text collection using MapReduce. Step 1: the input is split into blocks, and each map task reads one block. Step 2: for each word it sees, the map task emits the pair (word, 1). Step 3: the shuffle groups all pairs by word, so every occurrence of a given word goes to the same reduce task. Step 4: each reduce task sums the 1s for its words and writes (word, total). If the word 'data' appeared 500 times across the blocks, its reduce task receives 500 values of 1 and outputs (data, 500). The answer is a complete frequency table produced by many machines working in parallel, with failed tasks simply re-run.",
+   "keyTerms": [
+    {
+     "term": "Batch processing",
+     "definition": "Processing stored data in large groups, where a delay before results is acceptable."
+    },
+    {
+     "term": "MapReduce",
+     "definition": "A programming model with map, shuffle and reduce phases for parallel processing across a cluster."
+    },
+    {
+     "term": "Shuffle",
+     "definition": "The phase that groups all values sharing a key and moves them to the right reduce task."
+    },
+    {
+     "term": "Fault tolerance",
+     "definition": "The system's ability to re-run failed tasks so a job completes despite machine failures."
+    },
+    {
+     "term": "Data locality",
+     "definition": "Scheduling computation on the machine that holds the data to avoid moving large volumes across the network."
+    }
+   ]
   },
   {
-   "title": "Distributed Databases",
-   "notes": "A **distributed database** stores data across multiple machines but is queried as one logical database. Distribution helps with scale and availability, but introduces coordination problems.\n\nKey ideas:\n\n- **Partitioning (sharding)**: data is split by a key so each node holds a subset. Good keys spread load evenly.\n- **Replication**: copies of data live on several nodes, so reads can be served locally and failures do not lose data.\n- **CAP theorem**: under a network partition, a system must choose between **consistency** and **availability**; it cannot guarantee both.\n- **Consistency models**: strong consistency makes every read see the latest write; **eventual consistency** allows temporary staleness in exchange for availability and speed.\n- **ACID vs BASE**: traditional relational databases favor ACID transactions; many distributed NoSQL stores favor BASE (basically available, soft state, eventual consistency).\n\n**Example**: A pan-African e-commerce platform might shard orders by country so each region's data sits near its users, while replicating each shard so a single data-center outage does not stop checkout."
+   "title": "Distributed Databases and NoSQL",
+   "explanation": "A **distributed database** stores data across multiple machines but is used as one logical database. This is how systems hold data beyond what one server can manage. The design questions are how to split the data (**partitioning** or sharding), how many copies to keep (**replication**), and how to keep copies consistent.\n\nRelational databases, queried with **SQL**, remain excellent when data is structured and relationships matter. SQL is the standard language for analysing and manipulating relational data, from a simple request to a complex update. A relational database relates entities such as students, clubs, memberships and events into one whole, and it defines field data types precisely to protect integrity and allocate storage correctly. A spreadsheet can substitute for a simple single-table listing, but it is a poor fit when several kinds of data must be mixed or relationships are complex; spreadsheets are better for analysing data pulled from a database.\n\n**NoSQL** databases relax the rigid table-and-schema model to scale horizontally. The main families are key-value stores, document stores, wide-column stores and graph databases. They favour availability and partition tolerance over strict consistency, often using **eventual consistency**, where replicas converge over time. The **CAP theorem** states that a distributed data system cannot guarantee consistency, availability and partition tolerance all at once, so designers choose.\n\n**Data types** still matter in distributed stores: text, number, date/time, currency, paragraph text and object types each have rules, and allocating too much space wastes storage. If a first-name field is defined as text(50), fifty bytes are reserved per row even for a five-letter name; across 50,000 rows that is 2,500,000 bytes, so right-sizing fields saves real space.",
+   "workedExample": "A pan-African retailer stores customer profiles across three regional data centres. It partitions customers by country so each region queries locally. Each partition is replicated three times so a data-centre failure does not lose data. During a network split, the West Africa region keeps accepting orders (availability) and reconciles balances with the other regions afterwards (eventual consistency). Step 1: choose a partition key, here country. Step 2: set replication factor three. Step 3: decide the CAP trade-off, favouring availability during partitions. The answer is a distributed database design that stays usable region by region and converges once the network heals.",
+   "keyTerms": [
+    {
+     "term": "Distributed database",
+     "definition": "A database whose data is stored across multiple machines but used as one logical database."
+    },
+    {
+     "term": "Partitioning",
+     "definition": "Splitting data across machines, for example by country or customer ID, so each machine holds a subset."
+    },
+    {
+     "term": "Replication",
+     "definition": "Keeping multiple copies of data so the system survives machine or data-centre failures."
+    },
+    {
+     "term": "NoSQL",
+     "definition": "A family of non-relational databases (key-value, document, wide-column, graph) built to scale horizontally."
+    },
+    {
+     "term": "Eventual consistency",
+     "definition": "A guarantee that replicas will converge to the same value over time rather than immediately."
+    },
+    {
+     "term": "CAP theorem",
+     "definition": "The principle that a distributed data system cannot simultaneously guarantee consistency, availability and partition tolerance."
+    }
+   ]
   },
   {
-   "title": "Real-Time Processing",
-   "notes": "**Real-time processing** handles unbounded streams of events with low latency, often within milliseconds to seconds. Instead of processing stored data, stream processors act on records as they arrive.\n\nCore concepts:\n\n- **Streams**: continuous sequences of events, often carried by systems like **Kafka**.\n- **Windows**: bounded slices of a stream (tumbling, sliding, or session windows) used to compute aggregates like counts per minute.\n- **Event time vs processing time**: events may arrive late or out of order, so systems track when an event happened versus when it was handled.\n- **Watermarks**: markers estimating how far event time has progressed, letting the system decide when a window is complete.\n- **Exactly-once semantics**: processing each event once despite retries, achieved with checkpoints and idempotent writes.\n\nReal-time systems trade some throughput and simplicity for **low latency**, and are used for alerts, fraud detection, and live dashboards.\n\n**Example**: A Kenyan mobile-money provider can score each transaction as it arrives, blocking suspicious transfers within seconds rather than discovering fraud in next-day reports."
+   "title": "Real-Time Processing and Streams",
+   "explanation": "**Real-time processing** handles data as it arrives and produces results within a tight time bound, often seconds or less. Where batch processing asks 'what happened yesterday?', stream processing asks 'what is happening now?'. It powers fraud alerts, live dashboards, ride-hailing dispatch and telecom network monitoring.\n\nA **stream** is an unbounded, continuously growing sequence of events. A stream-processing system ingests events, applies operations such as filtering, mapping, windowing and joining, and emits results. Because the stream never ends, computation is organised into **windows**: tumbling windows (fixed, non-overlapping intervals), sliding windows (overlapping intervals that move), and session windows (grouped by activity with gaps). **Watermarks** estimate when late events are unlikely, so the system knows when a window can be closed.\n\nThe hard problems are **latency** (results must be fast), **out-of-order events** (a payment may arrive after the refund it belongs to), and **exactly-once semantics** (a result must not be counted twice after a failure). Systems use checkpoints and replayable logs to recover.\n\nBatch and stream are complementary. A common architecture runs a fast stream layer for immediate alerts and a batch layer over the full history for accurate recomputation, with a serving layer combining both. The **lambda architecture** names this pattern; newer designs unify batch and stream in one engine.\n\nExample: a Kenyan mobile-money provider streams every transaction, and a sliding window of the last ten minutes flags an account whose transfer count jumps far above its normal pattern.",
+   "workedExample": "A ride-hailing app in Nairobi wants to flag drivers with no completed trip in 30 minutes during peak hours. Step 1: each trip-completion event is ingested as a stream. Step 2: events are keyed by driver ID. Step 3: a sliding window of 30 minutes is applied per driver. Step 4: the system counts completions in the window; when the count is zero and the driver is marked online, it emits an alert. Step 5: a watermark closes windows once events older than the window are unlikely to arrive. The answer is a stream job that produces alerts within seconds, which a nightly batch job could never do.",
+   "keyTerms": [
+    {
+     "term": "Real-time processing",
+     "definition": "Handling data as it arrives and producing results within a tight time bound."
+    },
+    {
+     "term": "Stream",
+     "definition": "An unbounded, continuously growing sequence of events processed as they arrive."
+    },
+    {
+     "term": "Window",
+     "definition": "A bounded slice of a stream, such as a fixed or sliding time interval, over which computation is done."
+    },
+    {
+     "term": "Watermark",
+     "definition": "A signal estimating that no events older than a point are likely to arrive, allowing a window to close."
+    },
+    {
+     "term": "Exactly-once semantics",
+     "definition": "A guarantee that each event affects the result once, even after failures and retries."
+    }
+   ]
   },
   {
-   "title": "Choosing Batch, Database, or Streaming",
-   "notes": "Real systems combine the four areas, and the engineering skill is matching the tool to the workload.\n\nGuiding questions:\n\n- **Is the data bounded or unbounded?** Bounded data suits batch processing; unbounded data suits streaming.\n- **What latency is required?** Reports can wait (batch); fraud alerts and dashboards cannot (streaming).\n- **What consistency is needed?** Financial balances often need strong consistency; view counters can tolerate eventual consistency.\n- **How will data be partitioned and replicated?** Choose keys that balance load and replication that survives failures.\n\nA common pattern is the **lambda-style architecture**: a batch layer recomputes accurate historical views, a speed layer gives approximate real-time results, and a serving layer merges them. Simpler **streaming-first** designs are increasingly common as stream engines mature.\n\n**Example**: A Nigerian logistics company might stream GPS pings for live tracking, batch-process the day's routes for billing and optimization, and store driver profiles in a replicated distributed database—three tools for three different needs within one system."
+   "title": "From Data to Decisions: Mining, Analytics and Exam Technique",
+   "explanation": "The point of the whole ecosystem is turning data into decisions. **Data mining** sorts through big data to find trends, patterns and associations, usually with automated programs run against extensive data sets such as a data warehouse. Classic examples: a grocery chain finds milk is bought more often the day after rain in cities under 50,000 people; a bank finds that certain deposit-and-withdrawal patterns predict poor credit risk; a baseball team finds college statistics that predict major-league success. Sometimes a project starts with a hypothesis, sometimes it hunts for patterns with none.\n\n**Business intelligence** is the organisational process of analysing collected data for competitive advantage, and **business analytics** uses internal data to improve processes. Both depend on clean, well-typed data: if a field is declared as a number, the database can do arithmetic on it, such as subtracting a birth year from the current year to get age; if it is declared as text, it cannot.\n\nWhen you answer questions on this subject, connect each tool to the job it does and the trade-off it makes. Name the layer (ingestion, storage, processing, serving), name the processing mode (batch or stream), and state the constraint (latency, consistency, cost). A strong answer about a system design says why a batch job is acceptable here but a stream is required there.\n\nA common mistake is to treat big data as merely 'a lot of data'. The definition is about data that defeats conventional tools, so always mention the tool limitation, not just the size. Another mistake is to confuse a data warehouse (structured, curated) with a data lake (raw, varied).",
+   "workedExample": "A grocery chain in Ibadan suspects buying patterns change after rain. Step 1: define the question and the data: sales records joined with daily rainfall for each store. Step 2: mine the combined data for associations between rain days and product sales. Step 3: the analysis shows milk sales rise the day after rain in smaller towns. Step 4: store the result in a warehouse and build a dashboard for store managers. Step 5: managers adjust milk orders ahead of forecast rain. The answer moves from a hypothesis, through mining, to a business decision, which is the chain the whole ecosystem exists to support.",
+   "keyTerms": [
+    {
+     "term": "Data mining",
+     "definition": "The process of sorting through large data sets to find useful patterns, trends and associations."
+    },
+    {
+     "term": "Business analytics",
+     "definition": "The use of internal company data to improve business processes and decisions."
+    },
+    {
+     "term": "Data type",
+     "definition": "The declared kind of a field, such as text, number or date/time, which determines what operations are valid and how much space is reserved."
+    },
+    {
+     "term": "Data warehouse",
+     "definition": "A central store where mined and processed data is kept for analysis and reporting."
+    },
+    {
+     "term": "Data lake",
+     "definition": "A store that holds raw data in many formats until it is needed for processing."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In the MapReduce model, which phase groups intermediate key-value pairs by key and moves them across the network?",
+   "q": "Which statement best defines big data?",
    "options": [
-    "The reduce phase",
-    "The map phase",
-    "The shuffle phase",
-    "The replication phase"
+    "Data that is always generated by social media companies",
+    "Any data set stored in a spreadsheet rather than a database",
+    "Data sets so large and complex that conventional database tools cannot process them",
+    "Any data set larger than one terabyte"
    ],
    "answer": 2,
-   "why": "The shuffle phase groups values by key and transfers them to the reducers; map transforms records and reduce combines grouped values."
+   "why": "The defining feature is that traditional database-management tools lack the processing power, not a fixed size threshold or a particular source."
   },
   {
-   "q": "A system must keep serving reads during a network partition. According to the CAP theorem, what must it sacrifice?",
+   "q": "A field storing a birth year is declared as a number rather than text mainly so that:",
    "options": [
-    "The ability to partition data",
-    "Strong consistency",
-    "Partition tolerance",
-    "The ability to replicate data"
-   ],
-   "answer": 1,
-   "why": "Under a partition, a system chooses between consistency and availability, so prioritizing availability means giving up strong consistency."
-  },
-  {
-   "q": "Which characteristic best distinguishes real-time stream processing from batch processing?",
-   "options": [
-    "It requires no replication of data",
-    "It processes unbounded data with low latency as events arrive",
-    "It can only run on a single machine",
-    "It always produces more accurate results than batch jobs"
-   ],
-   "answer": 1,
-   "why": "Stream processing handles continuous, unbounded event streams with low latency, while batch jobs process bounded datasets with higher throughput but more delay."
-  },
-  {
-   "q": "Why does HDFS replicate each block across multiple machines?",
-   "options": [
-    "To convert the data into a relational format",
-    "To make queries run faster by caching results",
-    "To allow fault tolerance so data survives node failures",
-    "To reduce the total amount of storage used"
+    "the field can store images as well",
+    "the field can hold longer values",
+    "the database can perform arithmetic such as subtracting it from the current year",
+    "the data is automatically backed up"
    ],
    "answer": 2,
-   "why": "Replication keeps copies on several nodes so a failed machine does not cause data loss; it actually increases storage use rather than reducing it."
+   "why": "The data type tells the database what functions are valid; numeric types allow mathematical operations, while text does not."
   },
   {
-   "q": "A fintech wants to block suspicious mobile-money transfers within seconds of arrival. Which approach fits best?",
+   "q": "In MapReduce, which phase groups all values that share the same key?",
    "options": [
-    "A distributed file system storing raw logs only",
-    "A weekly report generated from a data warehouse",
-    "A stream processor scoring each transaction as it arrives",
-    "A nightly batch job over the previous day's transactions"
+    "Shuffle",
+    "Map",
+    "Checkpoint",
+    "Reduce"
+   ],
+   "answer": 0,
+   "why": "The shuffle moves and groups values by key so each reduce task receives all values for its keys."
+  },
+  {
+   "q": "A telecom wants fraud alerts within seconds of a suspicious call. Which processing mode fits?",
+   "options": [
+    "Manual spreadsheet analysis",
+    "Nightly batch processing",
+    "Real-time stream processing",
+    "Monthly data warehousing"
    ],
    "answer": 2,
-   "why": "Detecting fraud within seconds requires low-latency processing of each event as it arrives, which is what stream processing provides."
+   "why": "Only stream processing produces results within seconds as events arrive; batch and warehouse jobs introduce delay."
   },
   {
-   "q": "What does eventual consistency allow in a replicated distributed database?",
+   "q": "The CAP theorem says a distributed data system cannot simultaneously guarantee:",
    "options": [
-    "Every read always returns the most recent write",
-    "Reads may temporarily return stale data but converge over time",
-    "The database can never be partitioned",
-    "Transactions are always fully ACID compliant"
+    "volume, velocity and variety",
+    "SQL, NoSQL and MapReduce",
+    "consistency, availability and partition tolerance",
+    "speed, storage and security"
    ],
-   "answer": 1,
-   "why": "Eventual consistency permits temporary staleness in exchange for availability and speed, with replicas converging once updates propagate."
+   "answer": 2,
+   "why": "CAP concerns the trade-off among consistency, availability and partition tolerance in a distributed system."
+  },
+  {
+   "q": "A first-name field is defined as text(50) and the table holds 50,000 rows. How many bytes are reserved for that field?",
+   "options": [
+    "50,000",
+    "250,000",
+    "2,500,000",
+    "5,000,000"
+   ],
+   "answer": 2,
+   "why": "Fifty bytes are reserved per row, so 50 times 50,000 gives 2,500,000 bytes regardless of actual name lengths."
+  },
+  {
+   "q": "Which is the best description of a data warehouse?",
+   "options": [
+    "A central store where processed and mined data is kept for analysis",
+    "A spreadsheet used for a single table",
+    "A raw store of every file format before processing",
+    "A tool that only streams live events"
+   ],
+   "answer": 0,
+   "why": "A warehouse holds curated, processed data for analysis, unlike a raw data lake or a live stream."
+  },
+  {
+   "q": "Why is metadata especially important at big-data scale?",
+   "options": [
+    "It reduces the physical size of the data",
+    "It guarantees exactly-once processing",
+    "It describes fields, types and update times so huge stores remain searchable and usable",
+    "It replaces the need for a data dictionary"
+   ],
+   "answer": 2,
+   "why": "Metadata such as field names, data types and update times keeps large data sets understandable and usable; it does not shrink data or replace the dictionary."
+  },
+  {
+   "q": "A bank finds that certain deposit-and-withdrawal patterns predict poor credit risk. This is an example of:",
+   "options": [
+    "data mining",
+    "replication",
+    "watermarking",
+    "partitioning"
+   ],
+   "answer": 0,
+   "why": "Finding predictive patterns and associations in large data sets is data mining; the other terms are distributed-systems mechanisms."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why a single relational database on one server may fail as an organisation's data grows, and name two ecosystem responses.",
+   "modelAnswer": "As volume, velocity and variety grow, a single server's processing power and storage are exceeded, so conventional database tools can no longer analyse the data efficiently. The organisation can respond by moving storage to a distributed system that partitions and replicates data across machines, and by adding distributed batch or stream processing so computation is spread across a cluster. Together these keep the system usable as data grows.",
+   "why": "A marker looks for the tool-limitation definition of big data, a link to the Vs, and two concrete ecosystem responses (distributed storage, distributed processing)."
+  },
+  {
+   "q": "Describe the three phases of MapReduce and say what each contributes to a word-count job.",
+   "modelAnswer": "In the map phase each worker reads a chunk of input and emits key-value pairs, such as (word, 1) for every word it sees. The shuffle phase groups all pairs by key and moves them so every occurrence of a word reaches the same reducer. In the reduce phase each reducer sums the values for its keys and writes the totals, producing the final frequency table.",
+   "why": "A marker wants the three phases named in order, the key-value output of map, the grouping role of shuffle, and the aggregation role of reduce."
+  },
+  {
+   "q": "Give one reason to prefer stream processing over batch processing, and one reason batch may still be preferred.",
+   "modelAnswer": "Stream processing is preferred when results are needed within seconds, such as fraud alerts on incoming transactions. Batch processing may still be preferred when a delay is acceptable and the job must recompute over the full history for accuracy, such as nightly billing or monthly reports, where throughput matters more than latency.",
+   "why": "A marker looks for a latency-driven case for streaming and a throughput or full-history case for batch, showing the trade-off rather than one being universally better."
+  }
+ ],
+ "examTips": [
+  "Memorise the definition of big data as data that defeats conventional database tools, not merely 'a lot of data'; many marks are lost by giving size alone.",
+  "For MapReduce questions, always write the phases in order (map, shuffle, reduce) and state the key-value pairs produced at each step.",
+  "When a question describes a scenario, classify it by processing mode (batch or stream) and by ecosystem layer (ingestion, storage, processing, serving) before writing your answer.",
+  "Know the CAP trade-off and eventual consistency; expect questions asking why a distributed database cannot have everything at once.",
+  "Show calculations for storage allocation (field size times row count) and for windowed counts, since numerical questions reward visible steps."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business and Beyond (2014): Unit 1: What Is an Information System?",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)/Unit_1%3A_What_Is_an_Information_System",
+   "kind": "chapter",
+   "by": "LibreTexts (Bourgeois)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Information Systems for Business: 4: Data and Databases",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business/01%3A_What_Is_an_Information_System/04%3A_Data_and_Databases",
+   "kind": "chapter",
+   "by": "LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar)",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business and Beyond (2014) (LibreTexts (Bourgeois))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business_and_Beyond_(Bourgeois)_(2014_Edition)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Information Systems for Business (LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business",
+   "licence": "CC BY 3.0"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

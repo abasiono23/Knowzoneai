@@ -2,99 +2,302 @@
  "code": "CIT891",
  "school": "noun-ng",
  "title": "Advanced Multimedia Technology",
- "summary": "CIT891 examines how digital media—text, images, audio, video and animation—are captured, compressed, stored, transmitted and presented in interactive systems, with emphasis on the standards and architectures that make multimedia practical at scale. It matters because modern applications, from e-learning platforms to streaming services and mobile apps, depend on engineers who understand compression trade-offs, synchronization, quality of service and content delivery, especially under the bandwidth and device constraints common in Africa.",
- "keyTopics": [
+ "summary": "CIT891 Advanced Multimedia Technology at master's level examines how digital media — text, images, audio, video and animation — are captured, compressed, synchronised, delivered and made interactive in modern networked systems. It combines signal-level understanding (sampling, quantisation, codecs, compression) with systems-level design (streaming, quality of service, multimedia authoring, and emerging immersive media). The course matters because African institutions, broadcasters, telemedicine services and e-learning platforms increasingly depend on efficient, standards-based multimedia engineering rather than ad hoc tools.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Fundamentals of Digital Multimedia and Data Representation",
-   "notes": "Multimedia combines several media types—**text, graphics, images, audio, video and animation**—into a single presentation. Each medium is digitized by **sampling** (measuring at discrete intervals) and **quantization** (rounding to a finite set of values). For audio, the **sampling rate** must exceed twice the highest frequency to avoid **aliasing** (Nyquist criterion); CD audio uses 44.1 kHz at 16 bits per sample.\n\nImages are **raster** (a grid of pixels, e.g. 1920 x 1080) or **vector** (mathematical shapes that scale cleanly). Colour is represented by models such as **RGB** for displays and **YCbCr** for video, where luminance (Y) is separated from chrominance (Cb, Cr) so colour can be subsampled.\n\nA key idea is **data rate**: raw video at 25 frames per second, 720 x 576 pixels, 24 bits per pixel needs about 25 x 720 x 576 x 24 = 248,832,000 bits per second—far beyond typical links. This is why **compression** is central. Example: a Nigerian university streaming lectures to students on mobile data must reduce such rates drastically or viewers exhaust data bundles within minutes.\n\nMultimedia systems also require **synchronization** (keeping audio aligned with video) and handling of **continuous media**, whose timing matters, unlike static text."
+   "title": "Digital Media Fundamentals and Representation",
+   "explanation": "Multimedia technology begins with converting continuous real-world signals into discrete digital form. **Sampling** fixes the number of measurements per second (the sampling rate), and **quantisation** maps each measurement to one of a finite set of levels (bit depth). The **Nyquist–Shannon theorem** states that a signal must be sampled at more than twice its highest frequency component to be reconstructed without aliasing; audio is therefore sampled at 44.1 kHz or 48 kHz because human hearing extends to about 20 kHz. Aliasing, the false low-frequency artefact produced when this rule is broken, is prevented by an anti-aliasing low-pass filter before sampling.\n\nEach media type has its own representation model. **Text** is encoded with character sets (ASCII, Unicode/UTF-8), which matters for Nigerian languages that use diacritics and special characters. **Raster images** are grids of pixels with colour depth, while **vector graphics** describe shapes mathematically and scale without loss. **Colour** is modelled in RGB for displays, CMYK for print, and YCbCr for video, where luma (Y) is separated from chroma (Cb, Cr) so that colour can be subsampled — the 4:2:0 scheme keeps full luma but quarter chroma, cutting raw video size by half with little visible loss.\n\nRaw multimedia is enormous. One second of uncompressed CD-quality stereo audio needs 44100 × 16 × 2 = 1,411,200 bits, about 1.41 Mbps; one second of uncompressed 1080p video at 25 frames per second at 24 bits per pixel needs roughly 1.5 Gbps. This arithmetic — data rate = samples per second × bits per sample × channels — is the foundation for justifying compression.\n\nA concrete African example: a Lagos-based e-learning startup recording lectures must choose between uncompressed WAV audio (large, lossless) and compressed formats for distribution over metered mobile data, and between raster screenshots and vector diagrams for scalable course graphics. The representation choices made at capture time determine everything downstream.",
+   "workedExample": "Problem: A video clip is 1920 × 1080 pixels, 24 bits per pixel, 25 frames per second, lasting 10 seconds, uncompressed. Find its file size and data rate, then the size if 4:2:0 chroma subsampling is applied.\n\nStep 1: Bits per frame = 1920 × 1080 × 24 = 49,766,400 bits.\nStep 2: Bits per second = 49,766,400 × 25 = 1,244,160,000 bits/s ≈ 1.24 Gbps.\nStep 3: Total bits for 10 s = 1,244,160,000 × 10 = 12,441,600,000 bits; divide by 8 for bytes = 1,555,200,000 bytes ≈ 1.56 GB.\nStep 4: With 4:2:0, chroma is one quarter of full resolution while luma stays full, so average bits per pixel fall from 24 to 12. Size halves to about 778 MB, data rate ≈ 622 Mbps.\n\nAnswer: about 1.56 GB uncompressed, halving to about 778 MB with 4:2:0.",
+   "keyTerms": [
+    {
+     "term": "Sampling rate",
+     "definition": "The number of discrete measurements taken from a continuous signal per second, measured in hertz."
+    },
+    {
+     "term": "Quantisation",
+     "definition": "The process of mapping each sampled value to one of a finite number of discrete levels determined by the bit depth."
+    },
+    {
+     "term": "Nyquist–Shannon theorem",
+     "definition": "A signal must be sampled at more than twice its highest frequency to be reconstructed without aliasing."
+    },
+    {
+     "term": "Chroma subsampling",
+     "definition": "Storing colour (chroma) information at lower resolution than brightness (luma), as in 4:2:0, to reduce data size."
+    },
+    {
+     "term": "Vector graphics",
+     "definition": "Images described by mathematical shapes and coordinates rather than pixels, so they scale without pixelation."
+    }
+   ]
   },
   {
-   "title": "Compression: Lossless and Lossy Techniques",
-   "notes": "**Compression** reduces the number of bits needed to represent data. **Lossless** methods allow exact reconstruction; **lossy** methods discard information the human senses barely notice, achieving far higher ratios.\n\nLossless techniques include **run-length encoding** (replacing repeated values with a count and value), **Huffman coding** (variable-length codes, frequent symbols get short codes), **arithmetic coding**, and the **Lempel-Ziv** family (LZ77/LZW) used in ZIP and GIF. Lossy techniques include **quantization** of transform coefficients and **perceptual coding** that exploits masking in hearing and vision.\n\nCompression ratio is original size divided by compressed size. A worked idea: if a 10 MB image compresses to 1 MB, the ratio is 10:1. Trade-offs matter: higher compression lowers quality and raises **computational complexity** (encoding cost, decoding delay).\n\nExample: photographs sent over low-bandwidth links in rural areas are often compressed with lossy JPEG at moderate quality to keep uploads fast, while legal or medical records use lossless formats to preserve every detail. Understanding which class to use—and the quality/bitrate trade-off—is a core multimedia engineering decision."
+   "title": "Image and Video Compression: Standards and Techniques",
+   "explanation": "Compression exploits **redundancy**: statistical redundancy (repeated values), spatial redundancy (neighbouring pixels are similar), temporal redundancy (successive video frames are similar) and perceptual redundancy (detail the eye cannot see). **Lossless** methods preserve every bit — run-length encoding, Huffman coding, LZW and arithmetic coding — and are used for text, archives and medical images. **Lossy** methods discard perceptually unimportant information for much higher ratios and dominate audio, image and video delivery.\n\nThe core image standard is **JPEG**, which divides an image into 8×8 blocks, applies the **discrete cosine transform (DCT)** to concentrate energy into few coefficients, quantises those coefficients coarsely (this is where loss occurs, controlled by a quality factor), then entropy-codes the result. JPEG works well for photographs but shows blocking artefacts at low bit rates. **JPEG 2000** uses wavelets and offers scalability. **PNG** is a lossless format suited to graphics with sharp edges.\n\nVideo codecs add **motion estimation and compensation**: the encoder searches for matching blocks in reference frames, codes a **motion vector** plus the residual difference, and applies DCT-based coding to that residual. **I-frames** are coded independently, **P-frames** predict from earlier frames, and **B-frames** predict from both directions. The **H.264/AVC** standard introduced flexible macroblock partitioning and in-loop deblocking; **H.265/HEVC** and **AV1** push efficiency further. Container formats (MP4, MKV, WebM) package coded streams with audio and metadata — a distinction students often blur: codec compresses, container carries.\n\nFor African contexts, the trade-off is stark: bandwidth is often metered and expensive, so choosing H.265 over older codecs can halve delivery cost for the same quality, while low-end devices may lack hardware decoders. Compression decisions are therefore economic and infrastructural, not merely technical.",
+   "workedExample": "Problem: A 90-minute lecture video is 3.2 GB when encoded at 4.8 Mbps. A mobile network charges N50 per 100 MB. Estimate the download cost, then the cost if a more efficient codec halves the bit rate at equal quality.\n\nStep 1: 3.2 GB = 3,200 MB; number of 100 MB units = 32.\nStep 2: Cost = 32 × N50 = N1,600 per full download.\nStep 3: Halving the bit rate halves the file: 1.6 GB = 1,600 MB = 16 units.\nStep 4: New cost = 16 × N50 = N800.\n\nAnswer: N1,600 falls to N800 — a 50% saving, showing why codec efficiency directly translates into access for students on metered data.",
+   "keyTerms": [
+    {
+     "term": "Lossy compression",
+     "definition": "Compression that permanently discards some information, exploiting limits of human perception, to achieve much smaller files."
+    },
+    {
+     "term": "Discrete cosine transform (DCT)",
+     "definition": "A mathematical transform used in JPEG and video codecs that converts blocks of pixels into frequency coefficients, concentrating energy for easier coding."
+    },
+    {
+     "term": "Motion compensation",
+     "definition": "A video coding technique that predicts a block from a matching region in a reference frame and codes only the motion vector and residual difference."
+    },
+    {
+     "term": "I-frame",
+     "definition": "An independently coded video frame that needs no other frame to be decoded, serving as a random-access point."
+    },
+    {
+     "term": "Container format",
+     "definition": "A file structure such as MP4 or MKV that packages compressed audio, video and metadata streams together."
+    }
+   ]
   },
   {
-   "title": "Image and Video Coding Standards",
-   "notes": "**JPEG** compresses still images: convert RGB to YCbCr, subsample colour, split into 8 x 8 blocks, apply the **Discrete Cosine Transform (DCT)**, **quantize** coefficients (the lossy step), then entropy-code with Huffman or arithmetic coding. Quality is controlled by a quantization table.\n\n**MPEG** standards code video by exploiting **spatial redundancy** (within a frame, as in JPEG, called **intra-coding**) and **temporal redundancy** (between frames). Frames are **I-frames** (independent), **P-frames** (predicted from earlier frames using **motion compensation** and **motion vectors**) and **B-frames** (bidirectionally predicted). A **Group of Pictures (GOP)** structures these.\n\n**H.264/AVC** and its successor **H.265/HEVC** improve efficiency with variable block sizes and better prediction; **H.266/VVC** continues the trend. Streaming uses **bitrate control** and **scalable coding** so one encode serves different devices.\n\nExample: a Lagos-based video-on-demand service encodes a film once into multiple resolutions (240p to 1080p) so subscribers on 3G and fibre both get usable playback—directly applying these standards and rate-distortion thinking."
+   "title": "Digital Audio: Processing, Coding and Streaming",
+   "explanation": "Digital audio processing starts from the sampled waveform and moves through filtering, mixing and effects to coding and delivery. **PCM** is the raw sampled representation; perceptual codecs such as **MP3, AAC and Opus** exploit **psychoacoustic masking** — a loud tone makes nearby quieter frequencies inaudible — by allocating fewer bits to masked components. This is why a 128 kbps MP3 can sound close to CD for most listeners while being roughly one-eleventh the size.\n\nKey parameters govern quality and cost: sample rate (8 kHz for speech telephony, 44.1/48 kHz for music), bit depth (16-bit gives about 96 dB dynamic range), channel count (mono, stereo, multichannel) and bit rate (constant bit rate, CBR, versus variable bit rate, VBR, which spends more bits on complex passages). Speech codecs differ from music codecs: **AMR, G.711 and Speex/Opus** in speech mode target 4–64 kbps and are used in VoIP and mobile telephony, where robustness to packet loss matters more than musical fidelity.\n\n**Streaming audio** requires buffering to absorb network jitter, adaptive bit-rate selection, and protocols such as HTTP Live Streaming (HLS) and MPEG-DASH that split audio into short segments offered at several quality levels. Latency budgets differ sharply: a podcast tolerates many seconds of buffer, while a live phone call or online class needs well under 300 ms end-to-end.\n\nIn Nigeria and across Africa, audio delivery is shaped by intermittent connectivity and data cost: podcast producers commonly publish low-bit-rate mono MP3 or Opus versions alongside higher-quality files, and radio stations use compressed contribution links. Understanding the codec–bandwidth–quality triangle lets an engineer choose deliberately rather than by default.",
+   "workedExample": "Problem: A 60-minute stereo music recording at 44.1 kHz, 16-bit PCM is to be distributed as a 128 kbps MP3. Compare file sizes.\n\nStep 1: PCM bit rate = 44,100 × 16 × 2 = 1,411,200 bits/s ≈ 1.41 Mbps.\nStep 2: PCM size = 1,411,200 × 3,600 s = 5,080,320,000 bits ÷ 8 = 635,040,000 bytes ≈ 635 MB.\nStep 3: MP3 size = 128,000 × 3,600 ÷ 8 = 57,600,000 bytes ≈ 57.6 MB.\nStep 4: Compression ratio = 1,411,200 ÷ 128,000 ≈ 11:1.\n\nAnswer: roughly 635 MB becomes 57.6 MB, an eleven-fold reduction, making mobile distribution feasible.",
+   "keyTerms": [
+    {
+     "term": "PCM",
+     "definition": "Pulse code modulation, the uncompressed representation of audio as sampled and quantised amplitude values."
+    },
+    {
+     "term": "Psychoacoustic masking",
+     "definition": "The perceptual phenomenon whereby a loud sound renders nearby quieter sounds inaudible, exploited by perceptual audio codecs."
+    },
+    {
+     "term": "Variable bit rate (VBR)",
+     "definition": "An encoding mode that varies the bit rate over time, spending more bits on complex passages and fewer on simple ones."
+    },
+    {
+     "term": "Jitter buffer",
+     "definition": "A store of received audio packets that absorbs variations in network arrival time before playout."
+    },
+    {
+     "term": "Adaptive bit-rate streaming",
+     "definition": "Delivery that switches between encoded quality levels according to measured network conditions."
+    }
+   ]
   },
   {
-   "title": "Audio, Speech and Animation",
-   "notes": "Digital audio quality depends on sampling rate, bit depth and channel count. **Pulse Code Modulation (PCM)** is uncompressed; perceptual codecs such as **MP3** and **AAC** use a **psychoacoustic model** to remove sounds masked by louder ones, guided by the **masking threshold**. **Speech codecs** (e.g. GSM, AMR, Opus) exploit speech-specific models for very low bitrates, important for voice calls on constrained networks.\n\n**MIDI** is different: it stores instructions (note, pitch, velocity, instrument) rather than waveforms, so files are tiny and editable but depend on a synthesizer for sound.\n\n**Animation** creates the illusion of motion through successive frames. Key concepts are **keyframes** (defining poses), **tweening** (interpolating between them), **frame rate** (frames per second), and **rendering**. **2D animation** uses sprites and layers; **3D animation** uses modelling, texturing, rigging, and rendering with lighting models. **Computer-generated imagery (CGI)** in film and games relies on these pipelines.\n\nExample: a Nigerian mobile-learning app might use MIDI-driven music (small downloads) plus short AAC voiceovers, and simple keyframe-tweened 2D animation for lessons—balancing quality against data cost."
+   "title": "Multimedia Networking, Streaming and Quality of Service",
+   "explanation": "Multimedia traffic differs from ordinary data because it is **time-sensitive**: a late packet is useless. Networks must therefore provide **quality of service (QoS)** through mechanisms such as classification, priority queuing, traffic shaping and admission control. The relevant metrics are **bandwidth** (throughput available), **delay** (latency), **jitter** (variation in delay) and **packet loss**. Interactive voice needs delay under about 150 ms one way and jitter under roughly 30 ms; streaming video tolerates more delay but not sustained loss.\n\nDelivery models are **download-then-play**, **progressive download**, and true **streaming**, where media is played as it arrives. Streaming protocols include **RTP/RTCP** over UDP for real-time media, **RTSP** for session control, and HTTP-based adaptive streaming (HLS, MPEG-DASH) which reuses ordinary web infrastructure and traverses firewalls easily. **Buffering** at the receiver absorbs jitter; **forward error correction**, retransmission limits and **congestion control** (for example, TCP-friendly rate control) handle loss and fairness.\n\n**Multicast** sends one stream to many receivers efficiently, while **content delivery networks (CDNs)** place copies near users. In Africa, CDN presence and undersea cable capacity strongly influence the experience: a stream served from a local cache in Lagos behaves very differently from one fetched from Europe. **VoIP** illustrates the full stack — sampling, codec, packetisation, RTP, jitter buffer, playout — and shows how each layer contributes delay.\n\nDesigners must also consider **synchronisation** across streams and **error resilience** for wireless links, where loss is common. The engineering question is always which QoS mechanism buys the most perceived quality for the available capacity.",
+   "workedExample": "Problem: A VoIP call uses G.711 at 64 kbps payload. Each packet carries 20 ms of audio plus 40 bytes of IP/UDP/RTP headers. Find the packet rate and total bandwidth per direction.\n\nStep 1: Packets per second = 1000 ms ÷ 20 ms = 50 packets/s.\nStep 2: Payload per packet = 64,000 bits/s × 0.020 s = 1,280 bits = 160 bytes.\nStep 3: Total packet size = 160 + 40 = 200 bytes = 1,600 bits.\nStep 4: Bandwidth = 1,600 × 50 = 80,000 bits/s = 80 kbps.\n\nAnswer: 50 packets per second and 80 kbps per direction — header overhead adds 25% to the payload rate, a key reason small payloads are costly on constrained links.",
+   "keyTerms": [
+    {
+     "term": "Jitter",
+     "definition": "Variation in the arrival time of packets, smoothed at the receiver by a buffer before playout."
+    },
+    {
+     "term": "Quality of service (QoS)",
+     "definition": "A set of network mechanisms that prioritise and manage traffic to meet delay, jitter and loss requirements."
+    },
+    {
+     "term": "RTP",
+     "definition": "Real-time Transport Protocol, which carries time-stamped audio and video over UDP with sequence numbers for loss detection."
+    },
+    {
+     "term": "Adaptive streaming",
+     "definition": "HTTP-based delivery (HLS, MPEG-DASH) that switches quality levels as network conditions change."
+    },
+    {
+     "term": "Multicast",
+     "definition": "Transmission of a single stream to multiple receivers through a shared network distribution tree."
+    }
+   ]
   },
   {
-   "title": "Multimedia Networking, Delivery and Applications",
-   "notes": "Delivering continuous media over packet networks raises issues of **bandwidth**, **delay (latency)**, **jitter** (variation in delay) and **packet loss**. **Streaming** sends media for playback while downloading; **progressive download** stores then plays; **adaptive streaming** (e.g. **DASH**, HLS) switches quality based on measured throughput. **Buffering** absorbs jitter at the cost of start-up delay.\n\nProtocols and mechanisms include **RTP** for media transport, **RTSP** for control, **RTCP** for feedback, and **QoS** techniques such as prioritization and forward error correction. **Content Delivery Networks (CDNs)** and **caching** place copies near users to cut latency—valuable where international links are costly.\n\n**Multimedia applications** span videoconferencing, IP telephony, e-learning, telemedicine, digital libraries and entertainment. **Interactive multimedia** adds user control (hypermedia, games). **Metadata** standards (e.g. Dublin Core, MPEG-7) enable search and retrieval.\n\nExample: a telemedicine service linking a rural clinic to a city hospital must prioritize video quality for diagnosis while keeping latency low enough for conversation—an application of QoS, codec choice and buffering design."
+   "title": "Multimedia Synchronisation and Authoring",
+   "explanation": "**Synchronisation** is the temporal coordination of media streams so that related events are perceived together. It has three levels: **intra-stream** (maintaining the correct rate within one stream, e.g. audio clock drift), **inter-stream** (lip sync between audio and video), and **inter-object** (timed events in an interactive presentation, such as a slide appearing when a narration reaches a point). Human perception sets the tolerances: audio leading video by more than about 80 ms, or lagging by more than about 120 ms, becomes noticeable, and errors beyond roughly 200 ms are clearly objectionable.\n\nSynchronisation is achieved through a common time base — a **master clock** — with timestamps on media units, plus playout scheduling and drift correction. In distributed systems, clock skew and network jitter cause drift, so protocols such as NTP and RTP timestamps are used, and correction is applied by adjusting playout: if audio arrives early relative to video, the video presentation is delayed (or the audio advanced) so the two align; if audio arrives late, audio playout is delayed to match. The correction must always move the lagging stream later or the leading stream earlier — never push an already-early stream further ahead.\n\n**Authoring** is the process of assembling media into an interactive product: scripting, timeline composition, hotspots, navigation and packaging. Standards such as **SMIL** describe timing and layout declaratively, while **HTML5 media elements**, JavaScript and Web APIs provide web-native control. Authoring tools range from timeline editors to code-based frameworks.\n\nA Nigerian example: a museum in Benin City building a bilingual interactive exhibit must synchronise narration, subtitles and animation, and must decide whether to use SMIL-style declarative timing or scripted control. Good synchronisation design is invisible when it works and jarring when it fails.",
+   "workedExample": "Problem: In a video conference, the audio stream is measured to arrive 200 ms before the corresponding video. What correction aligns them, and why is the opposite correction wrong?\n\nStep 1: Identify which stream leads. Audio leads by 200 ms, which exceeds the roughly 80 ms perceptual threshold, so it is noticeable.\n\nStep 2: Choose the correction. Delay the video by 200 ms so that video presentation time matches the earlier audio. Alternatively, advance the audio, but in live playout the audio has already been rendered, so delaying video is the practical fix.\n\nStep 3: Reject the wrong fix. Delaying the audio by a further 200 ms would make audio arrive 400 ms before video — doubling the offset rather than removing it.\n\nAnswer: delay the video by 200 ms (or advance audio where possible); never delay the already-leading stream.",
+   "keyTerms": [
+    {
+     "term": "Lip sync",
+     "definition": "The perceptual alignment of audio and video so that speech sounds match visible mouth movements, within about 80–120 ms."
+    },
+    {
+     "term": "Master clock",
+     "definition": "A common time reference against which all media streams are timestamped and scheduled for playout."
+    },
+    {
+     "term": "Drift",
+     "definition": "Gradual divergence between stream timelines caused by clock skew or rate differences, requiring correction."
+    },
+    {
+     "term": "SMIL",
+     "definition": "Synchronized Multimedia Integration Language, a declarative XML language for specifying multimedia timing and layout."
+    },
+    {
+     "term": "Inter-object synchronisation",
+     "definition": "Coordination of timed events among separate media objects in an interactive presentation."
+    }
+   ]
+  },
+  {
+   "title": "Interactive and Immersive Multimedia Systems",
+   "explanation": "Modern multimedia extends beyond passive playback into **interactivity** and **immersion**. Interactive multimedia includes hypermedia, e-learning modules, games and simulation, where user input changes the presented media. Design concerns include response latency (interactions should feel immediate, typically under 100 ms), navigation structure, accessibility and adaptive content. **Hypermedia** links media nodes; the web is its largest instance.\n\n**Immersive media** covers virtual reality (VR), augmented reality (AR) and mixed reality (MR). VR replaces the visual environment using head-mounted displays with stereoscopic rendering and head tracking; AR overlays digital content on the real world, typically through a phone camera. Key technical requirements are high frame rates (90 Hz and above to reduce nausea), **motion-to-photon latency** below about 20 ms, accurate tracking (3-DoF versus 6-DoF), and spatial audio. **360-degree video** captures a spherical view; it is not true VR because it lacks depth and positional tracking, but it is far cheaper to produce.\n\nContent for these systems is built with 3D engines and standards such as **glTF** for models and **WebXR** for browser delivery. Bandwidth and compute demands are high, so techniques such as foveated rendering and viewport-adaptive streaming are used.\n\nAfrican applications are practical rather than novelty: AR for anatomy teaching where cadavers are scarce, VR safety training for oil and gas workers in the Niger Delta, and 360-degree virtual campus tours for distance-learning students who cannot travel. The engineering constraints — device cost, bandwidth, power — shape which immersive approaches are viable, and a master's-level analysis must weigh benefit against total cost of ownership.",
+   "workedExample": "Problem: A university plans a VR anatomy module for 300 distance students. Headsets cost N250,000 each; a shared loan scheme buys 30 headsets for campus sessions, while a phone-based 360-degree alternative costs N0 per student but needs 8 Mbps streaming. Compare the options qualitatively and quantitatively.\n\nStep 1: Full headset ownership = 300 × N250,000 = N75,000,000, plus content and support.\n\nStep 2: Loan scheme = 30 × N250,000 = N7,500,000, serving students in rotations; it delivers true 6-DoF VR but limits access time.\n\nStep 3: Phone-based 360 video costs no hardware but requires 8 Mbps per concurrent viewer; 50 concurrent viewers need 400 Mbps aggregate, which may exceed campus or home links.\n\nAnswer: the loan scheme gives the best fidelity per naira where campus access exists; 360-degree streaming scales cheaply only if bandwidth is sufficient. The decision is a cost–fidelity–access trade-off.",
+   "keyTerms": [
+    {
+     "term": "Augmented reality (AR)",
+     "definition": "Technology that overlays digital content onto a live view of the real world, usually via a camera-equipped device."
+    },
+    {
+     "term": "Motion-to-photon latency",
+     "definition": "The total delay from a user's movement to the corresponding update appearing on the display; low values prevent discomfort."
+    },
+    {
+     "term": "6-DoF tracking",
+     "definition": "Tracking of both rotational and positional movement in three dimensions, enabling movement through a virtual scene."
+    },
+    {
+     "term": "360-degree video",
+     "definition": "Spherical video that allows viewing in any direction from a fixed point, without positional tracking or depth."
+    },
+    {
+     "term": "WebXR",
+     "definition": "A web standard and API set for delivering virtual and augmented reality experiences in browsers."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A raw video stream has 25 frames per second, each frame 640 x 480 pixels at 24 bits per pixel. What is the approximate raw bitrate?",
+   "q": "A signal contains frequencies up to 12 kHz. What is the minimum sampling rate needed to avoid aliasing?",
    "options": [
-    "About 184 million bits per second",
-    "About 18.4 million bits per second",
-    "About 460 thousand bits per second",
-    "About 7.4 million bits per second"
-   ],
-   "answer": 0,
-   "why": "Multiplying 25 x 640 x 480 x 24 gives roughly 184,320,000 bits per second, which is about 184 million bits per second."
-  },
-  {
-   "q": "Which statement best describes the role of quantization in JPEG compression?",
-   "options": [
-    "It removes temporal redundancy between frames",
-    "It losslessly codes repeated pixel values",
-    "It is the lossy step that reduces the precision of DCT coefficients",
-    "It converts RGB to YCbCr before compression"
-   ],
-   "answer": 2,
-   "why": "Quantization discards precision in the transformed coefficients and is where JPEG's lossy compression occurs; colour conversion and entropy coding are separate steps."
-  },
-  {
-   "q": "In an MPEG video sequence, which frame type can be decoded without reference to any other frame?",
-   "options": [
-    "B-frame",
-    "I-frame",
-    "Motion vector frame",
-    "P-frame"
-   ],
-   "answer": 1,
-   "why": "I-frames are intra-coded and independent, while P- and B-frames rely on prediction from other frames."
-  },
-  {
-   "q": "Why do perceptual audio codecs such as MP3 achieve large compression ratios with acceptable quality?",
-   "options": [
-    "They convert audio into MIDI instructions",
-    "They remove signal components masked by louder sounds according to a psychoacoustic model",
-    "They increase the sampling rate to capture more detail",
-    "They store only the fundamental frequency of each note"
-   ],
-   "answer": 1,
-   "why": "Perceptual codecs exploit hearing masking to discard inaudible detail, which is why quality remains acceptable at low bitrates."
-  },
-  {
-   "q": "A streaming service notices users on slow mobile links suffer frequent stalls. Which approach most directly addresses this?",
-   "options": [
-    "Encoding only one high-bitrate version of each video",
-    "Increasing the video resolution for all users",
-    "Removing all buffering to start playback instantly",
-    "Adaptive streaming that switches to lower-quality renditions when throughput drops"
+    "12 kHz",
+    "48 kHz",
+    "6 kHz",
+    "24 kHz"
    ],
    "answer": 3,
-   "why": "Adaptive streaming matches bitrate to measured network capacity, reducing stalls; higher resolution or no buffering would worsen the problem."
+   "why": "The Nyquist–Shannon theorem requires sampling above twice the highest frequency, so above 24 kHz; 24 kHz is the threshold value and practical systems sample slightly higher."
   },
   {
-   "q": "What is the main difference between MIDI and digitized audio such as PCM?",
+   "q": "Which compression stage in JPEG is the principal source of information loss?",
    "options": [
-    "MIDI stores performance instructions, while PCM stores sampled waveform values",
-    "MIDI requires a higher sampling rate than PCM",
-    "MIDI stores waveform samples, while PCM stores note instructions",
-    "MIDI is always lossy, while PCM is always lossy too"
+    "Huffman entropy coding",
+    "Colour space conversion to YCbCr",
+    "The discrete cosine transform",
+    "Quantisation of DCT coefficients"
    ],
-   "answer": 0,
-   "why": "MIDI records events like note and velocity that a synthesizer renders, whereas PCM records actual amplitude samples of the sound wave."
+   "answer": 3,
+   "why": "The DCT and Huffman coding are reversible, but quantisation discards coefficient precision and is where lossy quality reduction occurs."
+  },
+  {
+   "q": "Why does 4:2:0 chroma subsampling reduce video size with little visible loss?",
+   "options": [
+    "It converts the video to a vector representation",
+    "It removes every fourth frame from the sequence",
+    "It increases the bit depth of the luma channel",
+    "It stores chroma at quarter resolution while keeping full luma, exploiting lower colour sensitivity"
+   ],
+   "answer": 3,
+   "why": "Human vision resolves brightness detail better than colour detail, so reducing chroma resolution saves data with minimal perceptual impact."
+  },
+  {
+   "q": "A P-frame in a video stream is best described as:",
+   "options": [
+    "A frame that carries only audio metadata",
+    "A frame coded independently of all others",
+    "A frame predicted from earlier reference frames plus a residual",
+    "A frame predicted only from future frames"
+   ],
+   "answer": 2,
+   "why": "P-frames use motion-compensated prediction from previous frames and code the difference, unlike independently coded I-frames."
+  },
+  {
+   "q": "Which pair correctly distinguishes a codec from a container?",
+   "options": [
+    "Both H.264 and MP4 are codecs",
+    "H.264 is a codec and MP4 is a container",
+    "Both H.264 and MP4 are containers",
+    "MP4 is a codec and H.264 is a container"
+   ],
+   "answer": 1,
+   "why": "A codec compresses the media stream, while a container packages compressed streams with metadata; H.264 compresses and MP4 packages."
+  },
+  {
+   "q": "In a VoIP system, what is the main purpose of the jitter buffer?",
+   "options": [
+    "To compress the audio payload further",
+    "To increase the sampling rate",
+    "To absorb variation in packet arrival times before playout",
+    "To encrypt voice packets"
+   ],
+   "answer": 2,
+   "why": "The jitter buffer holds packets briefly so that variable network delay does not cause gaps or reordering at playout."
+  },
+  {
+   "q": "Audio is measured to arrive 150 ms before the matching video. Which correction aligns them?",
+   "options": [
+    "Delay the audio by a further 150 ms",
+    "Advance the video by 150 ms",
+    "Increase the audio sampling rate",
+    "Delay the video by 150 ms"
+   ],
+   "answer": 3,
+   "why": "The video is the lagging stream, so delaying it to match the earlier audio removes the offset; delaying the already-early audio would worsen it."
+  },
+  {
+   "q": "Which statement about 360-degree video is correct?",
+   "options": [
+    "It provides full positional tracking like true VR",
+    "It cannot be delivered over HTTP",
+    "It allows viewing in any direction from a fixed point but lacks positional tracking",
+    "It requires no compression because it is spherical"
+   ],
+   "answer": 2,
+   "why": "360-degree video offers rotational viewing only, without the positional tracking and depth that define true virtual reality."
+  },
+  {
+   "q": "A 30-minute audio file at 128 kbps is approximately what size?",
+   "options": [
+    "About 2.88 MB",
+    "About 230 MB",
+    "About 1.15 GB",
+    "About 28.8 MB"
+   ],
+   "answer": 3,
+   "why": "128,000 bits/s × 1,800 s = 230,400,000 bits; dividing by 8 gives 28,800,000 bytes, about 28.8 MB."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why lossy compression is acceptable for consumer video but not for medical images or legal archives.",
+   "modelAnswer": "Lossy compression discards information that human perception is unlikely to notice, which is acceptable when the viewer is a person watching entertainment or a lecture. Medical images and legal archives, however, may be analysed by diagnostic algorithms, re-examined years later, or required as evidence, so any discarded detail could change a diagnosis or undermine authenticity. Lossless compression preserves every bit and is therefore mandated where fidelity and evidential integrity matter.",
+   "why": "A strong answer contrasts perceptual tolerances with diagnostic and legal requirements, and links the choice to lossless versus lossy methods rather than just naming them."
+  },
+  {
+   "q": "Describe how adaptive HTTP streaming improves the experience of a student watching a lecture on an unreliable mobile connection.",
+   "modelAnswer": "The lecture is encoded at several quality levels and split into short segments. The player measures throughput and buffer level, then requests the next segment at the highest level the connection can sustain. If bandwidth drops, it switches to a lower level instead of stalling; when bandwidth recovers, it steps back up. This keeps playback continuous and lets the student finish the lecture on a weak link, at the cost of variable visual quality.",
+   "why": "The marker looks for the encode-ladder, segment request, measurement and switching loop, and the explicit link between switching and avoiding stalls."
+  },
+  {
+   "q": "A video conference shows a noticeable lip-sync error. Explain how you would diagnose and correct it, and state which correction would be wrong.",
+   "modelAnswer": "First measure which stream leads by comparing timestamps or using a test pattern with a clap. If audio leads by more than about 80 ms, delay the video presentation to match, or advance the audio where the pipeline permits. If audio lags, delay the audio playout. Delaying the already-leading stream is wrong because it increases the offset rather than removing it. After correction, re-measure to confirm the residual offset is within perceptual tolerance.",
+   "why": "The marker wants a measurement step, the direction-aware correction rule, an explicit rejection of delaying the leading stream, and verification."
+  }
+ ],
+ "examTips": [
+  "Memorise the core arithmetic — data rate = samples per second × bits per sample × channels, and file size = bit rate × duration ÷ 8 — because numerical questions on audio and video sizes recur and are easy marks if the units are handled carefully.",
+  "Keep codec and container strictly separate in every answer: name the codec that compresses and the container that packages, and avoid writing that MP4 compresses video.",
+  "For synchronisation questions, always state which stream leads before prescribing a fix; the commonest lost mark is delaying the stream that is already early.",
+  "When asked to compare technologies for an African deployment, quantify the trade-off (cost per megabyte, bandwidth per user, hardware cost) rather than listing features, since the programme expects engineering-economic reasoning.",
+  "Draw the pipeline when describing VoIP, streaming or authoring: capture, compress, packetise, transmit, buffer, decode, present. A labelled pipeline earns structure marks and exposes where delay and loss arise."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,302 @@
  "code": "CIT412",
  "school": "noun-ng",
  "title": "Modelling and Simulation",
- "summary": "CIT412 covers how real-world systems are abstracted into mathematical or logical models and then studied by simulation, especially when analytical solutions are impractical. It moves from core concepts and random number generation through Monte Carlo, probability distributions, discrete-event and continuous simulation, queueing and stochastic processes, to simulation languages and practical case studies. The skills matter because they let engineers, managers and researchers test designs, predict performance and support decisions cheaply and safely before committing real resources.",
- "keyTopics": [
+ "summary": "This course introduces the principles and practice of modelling and simulation, covering how to build conceptual, mathematical and computational models of real systems and how to simulate their behaviour using random numbers, probability distributions, Monte Carlo methods, discrete-event and continuous simulation, and queueing models. It matters because simulation is a core tool for analysing complex systems in computing, engineering, business and public policy, especially where experiments on the real system would be too costly, slow or dangerous.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Modelling and Simulation Concepts",
-   "notes": "A **model** is a simplified representation of a system that captures the features relevant to a question; a **simulation** is the operation of such a model over time to observe behaviour. Models may be **physical** (a scale model), **conceptual/visual** (flowcharts, block diagrams), **mathematical** (equations) or **data-based** (learned from observations).\n\nWhy simulate? Many systems are too complex, costly, slow or dangerous to experiment on directly. Simulation lets you ask \"what if?\" questions, compare designs and estimate performance measures such as throughput, waiting time or cost.\n\nKey ideas:\n- **System**: a collection of interacting entities studied as a whole; its **state** is the set of variables describing it at an instant.\n- **State variables** change through **events**; **entities** (customers, jobs, vehicles) flow through the system and compete for **resources**.\n- **Deterministic** models have no randomness; **stochastic** models contain random inputs.\n- **Verification** asks whether the model was built correctly; **validation** asks whether it represents the real system well enough for its purpose.\n\nExample: a Nigerian bank wanting to know how many tellers to deploy can build a model of arrivals and service, simulate a working day many times, and compare average customer waiting time for different teller counts before hiring."
+   "explanation": "A **model** is a simplified representation of a real system, built to answer a question or support a decision. A **simulation** is the operation of a model over time, usually on a computer, to observe how the system behaves. Models are deliberately incomplete: they keep the features that matter for the question and drop the rest. This is why the first step in any study is to state the **purpose** and the **system boundary** clearly.\n\nModels can be classified in several ways. **Static** models represent a system at one instant (for example, a spreadsheet of costs), while **dynamic** models represent change over time. **Deterministic** models have no randomness (a falling stone under gravity), while **stochastic** models contain random variables (customer arrivals at a bank). **Discrete** models change state at separate points in time, and **continuous** models change smoothly. A single study may combine several types.\n\nThe modelling cycle is iterative. Step 1: define the problem and objectives. Step 2: build a **conceptual model** listing entities, attributes, activities and events. Step 3: translate it into a formal or computer model. Step 4: collect and clean data for inputs. Step 5: verify and validate the model. Step 6: run experiments and interpret results. Step 7: revise the model if results are implausible. Verification asks whether the model was built correctly; **validation** asks whether it is the right model for the purpose.\n\nExample: a Nigerian university wants to reduce queues at its bursary. The system boundary is the payment hall; entities are students; the event is arrival or service completion. A discrete-event model with random arrival and service times can estimate waiting times under different numbers of cashiers before any staff changes are made.",
+   "workedExample": "Problem: A clinic has one nurse, and patients arrive every 10 minutes on average. Service takes 8 minutes on average. Is the system stable, and what does the model predict about queue growth?\n\nStep 1: Identify the arrival rate. Arrivals average one every 10 minutes, so lambda = 0.1 patients per minute.\nStep 2: Identify the service rate. Service averages 8 minutes, so mu = 1/8 = 0.125 patients per minute.\nStep 3: Compute utilisation. rho = lambda / mu = 0.1 / 0.125 = 0.8.\nStep 4: Interpret. Since rho is below 1, the queue is stable in the long run, but at 80 percent utilisation waiting times will still be noticeable and variable.\nAnswer: the system is stable, with utilisation 0.8, so a simulation would show a queue that fluctuates but does not grow without bound.",
+   "keyTerms": [
+    {
+     "term": "Model",
+     "definition": "A simplified representation of a system built for a specific purpose."
+    },
+    {
+     "term": "Simulation",
+     "definition": "Running a model over time to observe the behaviour of a system."
+    },
+    {
+     "term": "Validation",
+     "definition": "Checking that a model represents the real system accurately enough for its purpose."
+    },
+    {
+     "term": "Verification",
+     "definition": "Checking that a computer model has been implemented correctly from its conceptual specification."
+    },
+    {
+     "term": "Stochastic model",
+     "definition": "A model that includes random variables and therefore produces different outputs on different runs."
+    }
+   ]
   },
   {
    "title": "Random Number Generation and Testing",
-   "notes": "Simulation of stochastic systems needs streams of random values. Computers produce **pseudorandom numbers**: sequences generated by a deterministic rule that pass statistical tests for randomness and are reproducible from a **seed**.\n\nThe standard generator is the **linear congruential generator (LCG)**: X(n+1) = (a * X(n) + c) mod m, with output U = X/m in [0,1). Good choices of a, c and m matter; poor ones create short cycles or visible patterns. Modern practice prefers generators with long periods and good lattice structure.\n\n**Testing** has two parts:\n- **Statistical tests** check uniformity and independence: frequency (chi-square) test, runs test, gap test, Kolmogorov-Smirnov test.\n- **Empirical tests** check that generated values reproduce known properties of the real data.\n\nAlso important: never reuse the same random stream for separate experiments that must be independent, and use **variance reduction** techniques (common random numbers, antithetic variates) carefully.\n\nExample: a student simulating a Lagos traffic junction must first generate inter-arrival times from a chosen distribution using uniform random numbers; if the generator has a short period, the simulated traffic pattern repeats artificially and the results are unreliable."
+   "explanation": "Simulation of stochastic systems needs streams of random numbers, usually uniform values between 0 and 1. Computers produce **pseudorandom numbers** by deterministic algorithms from a starting **seed**; the sequence looks random and passes statistical tests but can be reproduced exactly, which is valuable for debugging and for comparing experiments.\n\nThe **linear congruential generator (LCG)** is the classic method. It uses the recurrence X(n+1) = (a * X(n) + c) mod m, with X(0) the seed, and returns U(n) = X(n) / m. Good choices of a, c and m give a long **period** before the sequence repeats. The **mixed congruential** form has c not equal to zero; the **multiplicative** form sets c = 0. Modern software often uses better generators such as the Mersenne Twister, but the principles of seeding, period and reproducibility are the same.\n\nGenerated numbers must be **tested**. Tests fall into two groups. **Empirical tests** examine actual output: the frequency test checks that values are uniformly spread over the interval; the serial or autocorrelation test checks independence between successive values; the gap test and poker test examine patterns. **Theoretical tests** examine the generator's parameters and period mathematically. A generator that fails tests will bias every simulation that uses it, so testing is not optional.\n\nIn practice, use a well-tested library generator, record the seed in your report, and never reuse the same stream for two independent purposes without care. Example: a student simulating customer arrivals at a Lagos supermarket should set and report a seed so that a marker can reproduce the exact run.",
+   "workedExample": "Problem: An LCG has a = 5, c = 3, m = 16 and seed X0 = 7. Generate the first three pseudorandom numbers.\n\nStep 1: X1 = (5 * 7 + 3) mod 16 = (35 + 3) mod 16 = 38 mod 16 = 6. U1 = 6/16 = 0.375.\nStep 2: X2 = (5 * 6 + 3) mod 16 = (30 + 3) mod 16 = 33 mod 16 = 1. U2 = 1/16 = 0.0625.\nStep 3: X3 = (5 * 1 + 3) mod 16 = 8 mod 16 = 8. U3 = 8/16 = 0.5.\nAnswer: the first three values are 0.375, 0.0625 and 0.5. Note how the modulus keeps every value inside the required range.",
+   "keyTerms": [
+    {
+     "term": "Pseudorandom numbers",
+     "definition": "Numbers produced by a deterministic algorithm that behave statistically like random numbers."
+    },
+    {
+     "term": "Seed",
+     "definition": "The starting value that determines the whole sequence produced by a pseudorandom generator."
+    },
+    {
+     "term": "Period",
+     "definition": "The number of values a generator produces before the sequence repeats."
+    },
+    {
+     "term": "Linear congruential generator",
+     "definition": "A generator based on the recurrence X(n+1) = (a X(n) + c) mod m."
+    },
+    {
+     "term": "Frequency test",
+     "definition": "A test checking that generated values are uniformly distributed over the interval from 0 to 1."
+    }
+   ]
   },
   {
    "title": "Monte Carlo Methods and Distribution Functions",
-   "notes": "**Monte Carlo methods** estimate quantities by repeated random sampling. A classic use is estimating an integral or a probability: draw many random samples, evaluate the quantity for each, and average. Accuracy improves roughly with the square root of the number of samples, so quadrupling samples halves the error.\n\n**Inverse transform method**: if U is uniform on [0,1) and F is a cumulative distribution function, then X = F-inverse(U) has distribution F. For the exponential distribution with rate lambda, X = -ln(1-U)/lambda. Other techniques include the **acceptance-rejection** method and convolution for sums of variables.\n\nKey distributions in simulation:\n- **Uniform**: equally likely values in an interval.\n- **Exponential**: memoryless times between events, e.g. arrivals.\n- **Normal**: sums of many small effects; used via tables or approximations.\n- **Poisson**: counts of events in a fixed interval.\n- **Discrete distributions** (Bernoulli, binomial, geometric) for counts and yes/no outcomes.\n\nExample: to estimate the probability that a delivery van completes a route within a day, simulate travel times drawn from fitted distributions thousands of times and count the fraction of successful runs; the average is the Monte Carlo estimate."
+   "explanation": "**Monte Carlo methods** solve problems by repeated random sampling and averaging the results. They are used when a problem is too complex for an exact formula, or when a deterministic calculation can be recast as an expectation. The general recipe is: define the random inputs and their distributions, generate many samples, compute the output for each sample, and summarise the outputs as means, variances or probabilities.\n\nA classic use is **numerical integration**. To estimate the area under a curve, draw random points in a bounding rectangle and count the fraction falling under the curve; multiply by the rectangle area. Another use is estimating probabilities, such as the chance that a project finishes on time when each activity duration is uncertain.\n\nMonte Carlo sampling depends on **distribution functions**. The **probability density function (pdf)** gives the relative likelihood of each value for a continuous variable; the **cumulative distribution function (cdf)** gives the probability that the variable is at most a given value. The cdf rises from 0 to 1. Common distributions in simulation include the **uniform**, **exponential** (often used for time between arrivals), **normal** (measurement error, task durations), **Poisson** (counts of events) and **triangular** (expert estimates of duration).\n\nTo sample from a distribution, use **inverse transform sampling**: generate U uniform on (0,1), then set X = F inverse of U, where F is the cdf. For the exponential distribution with rate lambda, X = -ln(1 - U) / lambda. For the uniform distribution on (a,b), X = a + (b - a)U. For distributions without a closed-form inverse, rejection sampling or library functions are used.\n\nExample: a Nigerian small business estimates daily demand as triangular with minimum 20, mode 50 and maximum 90 units. A Monte Carlo model draws many triangular samples to estimate the probability that demand exceeds stock of 60 units.",
+   "workedExample": "Problem: Times between arrivals at a filling station are exponential with mean 5 minutes. Use U = 0.4 to generate one inter-arrival time.\n\nStep 1: The exponential cdf is F(x) = 1 - exp(-lambda x), with lambda = 1/mean = 1/5 = 0.2 per minute.\nStep 2: Apply inverse transform: x = -ln(1 - U) / lambda.\nStep 3: Substitute: 1 - U = 0.6, ln(0.6) = -0.5108, so x = 0.5108 / 0.2 = 2.554 minutes.\nAnswer: the generated inter-arrival time is about 2.55 minutes. Repeating this with many uniform values builds a full arrival stream for the simulation.",
+   "keyTerms": [
+    {
+     "term": "Monte Carlo method",
+     "definition": "A technique that estimates a result by averaging many random samples."
+    },
+    {
+     "term": "Probability density function",
+     "definition": "A function giving the relative likelihood of each value of a continuous random variable."
+    },
+    {
+     "term": "Cumulative distribution function",
+     "definition": "A function giving the probability that a random variable is less than or equal to a given value."
+    },
+    {
+     "term": "Inverse transform sampling",
+     "definition": "Generating a random variable by applying the inverse cdf to a uniform random number."
+    },
+    {
+     "term": "Exponential distribution",
+     "definition": "A distribution commonly used to model the time between independent random events."
+    }
+   ]
   },
   {
    "title": "Discrete-Event and Continuous Simulation",
-   "notes": "**Discrete-event simulation (DES)** models systems whose state changes only at isolated points in time called **events**. The engine keeps a **future event list** (ordered by time), advances the **simulation clock** to the next event, processes it, and schedules new events. Entities (customers, jobs) move through **activities** and wait in **queues** for **resources** (servers, machines).\n\nCommon DES worldviews: **event scheduling**, **activity scanning** and **process interaction** (the easiest to read, used by most modern tools). Output analysis matters: because runs are stochastic, use **replications** or **batch means** to get confidence intervals, and distinguish **transient** (warm-up) from **steady-state** behaviour.\n\n**Continuous simulation** models state variables that change continuously with time, usually described by differential equations and solved numerically (e.g. Euler or Runge-Kutta methods). **System dynamics** is a well-known continuous approach using stocks, flows and feedback loops.\n\n**Hybrid** models combine both, e.g. a hospital where patient arrivals are discrete events but drug concentration in the blood is continuous.\n\nExample: a petrol station can be modelled as DES with cars as entities, pumps as servers and a queue; a reservoir's water level under rainfall and demand is better modelled continuously."
+   "explanation": "**Discrete-event simulation (DES)** models systems whose state changes only at separate instants called **events**. Between events nothing happens, so the simulation clock jumps from event to event rather than ticking in fixed steps. The core components are the **system state**, the **event list** (a time-ordered list of future events), the **clock**, and routines to process each event type. DES is the natural choice for queues, manufacturing lines, computer networks and service operations.\n\nThe **event-scheduling** approach processes the earliest event in the list, updates the state, and schedules any new events it causes. A **simulation run** continues until a stopping condition, such as a fixed simulated time or a number of completed jobs. Because randomness is involved, a single run is not enough: use **replications** with different seeds and report means with confidence intervals, and consider a **warm-up period** to remove start-up bias.\n\n**Continuous simulation** models state variables that change smoothly over time, usually described by differential equations. The clock advances in small steps, and numerical methods such as Euler integration update the variables. Typical applications are population dynamics, chemical reactions, spread of disease and reservoir levels. **System dynamics** is a well-known continuous approach using stocks, flows and feedback loops.\n\nMany real systems are **mixed**: a hospital ward has continuous patient recovery variables and discrete admission and discharge events. The choice between DES and continuous simulation depends on whether the important quantities change abruptly or smoothly.\n\nExample: a Nigerian bottling plant can be modelled with DES, where events are machine breakdown, repair and job completion; the level of syrup in a tank on the same site would need continuous modelling.",
+   "workedExample": "Problem: A single-server queue starts empty at time 0. The first arrival is at time 2 and the second at time 5. Service times are 3 and 2 minutes. Trace the event list and find when the second customer leaves.\n\nStep 1: Event list: arrival at 2. Clock = 2, customer 1 arrives, server idle, service starts, completion scheduled at 2 + 3 = 5.\nStep 2: Next event is arrival at 5. Customer 2 arrives and joins the queue because the server is busy.\nStep 3: The completion at 5 is processed; customer 1 leaves and customer 2 starts service, completion scheduled at 5 + 2 = 7.\nStep 4: The completion at 7 is processed and customer 2 leaves.\nAnswer: the second customer leaves at time 7. Note that the clock jumped between events rather than stepping minute by minute.",
+   "keyTerms": [
+    {
+     "term": "Discrete-event simulation",
+     "definition": "A simulation in which the state changes only at discrete points in time called events."
+    },
+    {
+     "term": "Event list",
+     "definition": "A time-ordered list of future events maintained by a discrete-event simulation."
+    },
+    {
+     "term": "Replication",
+     "definition": "An independent run of a stochastic simulation using a different random seed."
+    },
+    {
+     "term": "Warm-up period",
+     "definition": "Initial simulated time discarded so that results are not distorted by start-up conditions."
+    },
+    {
+     "term": "Continuous simulation",
+     "definition": "A simulation in which state variables change smoothly and are updated in small time steps."
+    }
+   ]
+  },
+  {
+   "title": "Modelling Methods and Visual Models",
+   "explanation": "Before any code is written, a model must be designed. **Conceptual models** describe the system in words and diagrams: entities, attributes, activities, events, resources and the system boundary. They are the bridge between the real problem and the formal model, and errors caught here are far cheaper to fix than errors found after coding.\n\n**Visual models** make the structure visible. Common tools include **flowcharts** for process logic, **activity cycle diagrams** for the life cycle of each entity, **influence diagrams** for feedback, **stock-and-flow diagrams** for system dynamics, and **queueing network diagrams** for service systems. A good diagram shows what enters, what leaves, what is stored and what decisions are made.\n\nModels can also be classified by how they represent knowledge. **Physics-based models** apply known laws, such as Newton's laws or conservation equations, and are common in engineering. The **finite element method** divides a complex region into many small elements, solves the governing equations on each, and assembles the results; it is used for stress analysis, heat flow and groundwater modelling. **Data-based models** learn relationships from observed data rather than from physical laws, using regression, machine learning or system identification.\n\nStatistics supports all of these. **Data collection and coding** turn raw records into usable variables; **data cleaning** checks completeness (missing values), range (impossible values) and consistency (contradictions between fields). Input distributions are fitted to cleaned data, and output analysis uses means, variances and confidence intervals.\n\nExample: modelling traffic on a Lagos expressway may combine a physics-based car-following model with data-based estimates of demand from toll records.",
+   "workedExample": "Problem: A student models a campus shuttle with a stock-and-flow diagram. Students waiting at a stop are a stock, arrivals from hostels are an inflow, and boarding is an outflow. If 30 students are waiting, 12 arrive per minute and 15 board per minute, what happens over the next few minutes?\n\nStep 1: Net flow = inflow minus outflow = 12 - 15 = -3 students per minute.\nStep 2: The stock is decreasing because the outflow exceeds the inflow.\nStep 3: After 4 minutes the stock would be 30 - 3*4 = 18 students, assuming rates stay constant.\nAnswer: the queue shrinks by 3 students per minute, reaching about 18 after four minutes. The diagram makes the feedback between arrival and boarding visible before any simulation is coded.",
+   "keyTerms": [
+    {
+     "term": "Conceptual model",
+     "definition": "A non-software description of a system's entities, events and relationships used to guide model building."
+    },
+    {
+     "term": "Stock-and-flow diagram",
+     "definition": "A visual model showing quantities that accumulate and the rates that fill or drain them."
+    },
+    {
+     "term": "Finite element method",
+     "definition": "A numerical technique that divides a region into small elements and solves governing equations on each."
+    },
+    {
+     "term": "Data cleaning",
+     "definition": "Checking and correcting data for completeness, range and consistency before use."
+    },
+    {
+     "term": "Physics-based model",
+     "definition": "A model built from established physical laws rather than from observed data alone."
+    }
+   ]
   },
   {
    "title": "Queueing, Stochastic Processes and Simulation Practice",
-   "notes": "A **queueing system** is described by arrival process, service mechanism and number of servers, summarised by **Kendall notation** A/B/c/K: e.g. M/M/1 means Poisson arrivals, exponential service, one server. Key measures are utilisation rho = lambda/(c*mu), average queue length Lq and average waiting time Wq; **Little's law** states L = lambda * W.\n\nA **stochastic process** is a family of random variables indexed by time. Important classes: **Markov chains** (future depends only on present state), **Poisson processes** (memoryless event counts) and **birth-death processes** (used to analyse queues).\n\nPractical simulation work involves:\n- **Data collection and coding**: gather arrival/service data, code categories consistently.\n- **Data cleaning**: check **completeness** (missing values), **range** (impossible values) and **consistency** (contradictions across fields).\n- **Design of experiments**: choose factors, replication counts and random seeds; analyse output with confidence intervals and sensitivity analysis.\n- **Languages and tools**: general-purpose (Python, R), specialised (GPSS, Arena, Simul8) and statistical packages for analysis.\n\nExample: fitting an M/M/1 model to a clinic with lambda = 8 patients/hour and mu = 10/hour gives rho = 0.8 and Wq = rho/(mu - lambda) = 0.4 hours, about 24 minutes of average waiting."
+   "explanation": "A **queueing system** consists of arrivals, a service facility and a queue discipline such as first-come-first-served. Kendall notation describes a system as A/B/c, where A is the arrival process, B the service distribution and c the number of servers; for example M/M/1 means Poisson arrivals, exponential service and one server. Key measures are **utilisation** rho = lambda / mu, average queue length, average waiting time and the probability that an arrival must wait. **Little's law** states that the average number in the system equals the arrival rate times the average time in the system (L = lambda W), and it holds for a wide range of stable systems.\n\nA **stochastic process** is a family of random variables indexed by time. Important ideas are **state**, **transition**, **Markov property** (the future depends only on the present state), **stationarity** and **steady state**. Queueing models are stochastic processes, and simulation is often used when analytical formulas are unavailable.\n\n**Design of simulation experiments** means choosing the number of replications, run length, warm-up period and input values so that conclusions are statistically sound. **Simulation languages** and packages provide built-in event scheduling, random generators and output analysis; examples include general-purpose languages with simulation libraries, specialised discrete-event languages, and statistical packages such as SPSS and PSAT used for data analysis and interpretation. **System dynamics** software supports continuous stock-and-flow models.\n\nA full case study follows the modelling cycle: collect and clean data, fit distributions, build and verify the model, validate against observed performance, run experiments and interpret results with confidence intervals. Example: a Nigerian bank branch can use a queueing model and simulation to compare two, three or four tellers before changing staffing.",
+   "workedExample": "Problem: A bank branch has arrivals averaging 20 per hour and each teller serves 12 customers per hour. Using an M/M/1 approximation for one teller, find utilisation and the average number in the system.\n\nStep 1: lambda = 20 per hour, mu = 12 per hour, so rho = 20/12 = 1.67, which exceeds 1.\nStep 2: Since rho is greater than 1, the single-server system is unstable and the queue grows without limit.\nStep 3: Add servers. With c = 2, total service capacity is 24 per hour, so rho = 20/24 = 0.833, which is stable.\nAnswer: one teller cannot cope; two tellers give utilisation 0.833 and a stable queue. A simulation would then estimate actual waiting times for the two-teller design.",
+   "keyTerms": [
+    {
+     "term": "Queueing system",
+     "definition": "A system of arrivals, service and a queue discipline in which customers wait for service."
+    },
+    {
+     "term": "Utilisation",
+     "definition": "The ratio of arrival rate to total service capacity, measuring how busy the servers are."
+    },
+    {
+     "term": "Little's law",
+     "definition": "The relation that average number in the system equals arrival rate times average time in the system."
+    },
+    {
+     "term": "Stochastic process",
+     "definition": "A collection of random variables indexed by time, used to model systems that evolve randomly."
+    },
+    {
+     "term": "Markov property",
+     "definition": "The property that the future behaviour depends only on the present state, not on the past."
+    },
+    {
+     "term": "Replication",
+     "definition": "An independent simulation run used to build confidence intervals around performance estimates."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best distinguishes verification from validation in simulation?",
+   "q": "Which statement best describes a simulation?",
    "options": [
-    "Verification checks the model against the real system; validation checks the computer code.",
-    "Verification checks that the model was built correctly; validation checks that it represents the real system adequately.",
-    "Verification and validation are two names for the same statistical test.",
-    "Verification is only for continuous models; validation is only for discrete-event models."
+    "A simplified representation of a system built for a purpose",
+    "The operation of a model over time to observe system behaviour",
+    "A method of cleaning raw data before analysis",
+    "A statistical test applied to random numbers"
    ],
    "answer": 1,
-   "why": "Verification concerns correct construction of the model and code, while validation concerns whether the model is an adequate representation of the real system for its intended purpose."
+   "why": "Simulation is running a model over time, whereas a model is the representation itself; the other options describe different activities."
   },
   {
-   "q": "In an LCG defined by X(n+1) = (a * X(n) + c) mod m, what does the seed determine?",
+   "q": "In the linear congruential generator X(n+1) = (a X(n) + c) mod m, what does m control?",
    "options": [
-    "The statistical distribution of service times in the model.",
-    "The starting value of the sequence and hence the whole reproducible stream.",
-    "The number of replications needed for a confidence interval.",
-    "The period of the simulation clock in a discrete-event model."
+    "The seed of the sequence",
+    "The maximum value of the state before wrapping around",
+    "The number of replications",
+    "The service rate in a queue"
    ],
    "answer": 1,
-   "why": "The seed is the initial value X(0); because the recurrence is deterministic, it fixes the entire reproducible sequence of pseudorandom numbers."
+   "why": "The modulus m bounds the state values and therefore the range of the generated uniform numbers."
   },
   {
-   "q": "Using the inverse transform method with U uniform on [0,1), which expression generates an exponential variate with rate lambda?",
+   "q": "A simulation uses exponential inter-arrival times with mean 4 minutes. Using U = 0.5, the generated inter-arrival time is closest to:",
    "options": [
-    "X = U / lambda",
-    "X = -ln(1 - U) / lambda",
-    "X = ln(U) * lambda",
-    "X = lambda * U"
-   ],
-   "answer": 1,
-   "why": "The exponential CDF is F(x) = 1 - exp(-lambda*x); solving F(x) = U gives x = -ln(1 - U)/lambda, which is the correct inverse transform."
-  },
-  {
-   "q": "In a discrete-event simulation, what does the future event list contain?",
-   "options": [
-    "All random numbers already consumed by the model.",
-    "The set of state variables that change continuously.",
-    "Scheduled events ordered by their time of occurrence, so the clock can jump to the next one.",
-    "The list of entities currently waiting in queues."
-   ],
-   "answer": 2,
-   "why": "The future event list holds pending events sorted by time; the simulation clock advances to the earliest scheduled event rather than stepping through every instant."
-  },
-  {
-   "q": "A single-server queue has Poisson arrivals at lambda = 6 per hour and exponential service at mu = 10 per hour. What is the server utilisation rho?",
-   "options": [
-    "16",
-    "0.4",
-    "0.6",
-    "1.67"
-   ],
-   "answer": 2,
-   "why": "Utilisation is rho = lambda/mu = 6/10 = 0.6, which is below one so the queue is stable."
-  },
-  {
-   "q": "During data cleaning for a simulation study, a recorded service time of -3 minutes is found. Which data quality check does this violate?",
-   "options": [
-    "Range, because the value lies outside the possible interval.",
-    "Completeness, because a value is missing.",
-    "Randomness, because the value was not generated by an LCG.",
-    "Consistency, because two fields contradict each other."
+    "2.77 minutes",
+    "2.00 minutes",
+    "4.00 minutes",
+    "0.69 minutes"
    ],
    "answer": 0,
-   "why": "A negative service time is impossible, so it fails the range check, which verifies that values lie within plausible minimum and maximum bounds."
+   "why": "With lambda = 0.25, x = -ln(0.5)/0.25 = 0.6931/0.25 = 2.77 minutes."
+  },
+  {
+   "q": "Which method generates a random variable by applying the inverse cumulative distribution function to a uniform random number?",
+   "options": [
+    "Rejection sampling",
+    "The event-scheduling approach",
+    "Inverse transform sampling",
+    "The frequency test"
+   ],
+   "answer": 2,
+   "why": "Inverse transform sampling sets X = F inverse of U, which is the definition given."
+  },
+  {
+   "q": "In a discrete-event simulation, the simulation clock:",
+   "options": [
+    "Is reset after every replication",
+    "Advances in fixed one-second steps",
+    "Jumps from one event time to the next",
+    "Runs only during the warm-up period"
+   ],
+   "answer": 2,
+   "why": "Discrete-event simulation jumps between event times rather than ticking in fixed steps."
+  },
+  {
+   "q": "Why are multiple replications used in a stochastic simulation?",
+   "options": [
+    "To eliminate the need for a warm-up period",
+    "To reduce the number of events in the event list",
+    "To make the model deterministic",
+    "To obtain a sample of outputs for confidence intervals"
+   ],
+   "answer": 3,
+   "why": "Replications with different seeds give a sample of results, allowing means and confidence intervals to be estimated."
+  },
+  {
+   "q": "Checking data for impossible values such as an age of 250 is an example of checking:",
+   "options": [
+    "Range",
+    "Consistency",
+    "Completeness",
+    "Stationarity"
+   ],
+   "answer": 0,
+   "why": "Range checks test whether values fall within plausible limits, while completeness concerns missing values and consistency concerns contradictions."
+  },
+  {
+   "q": "Which model type applies known physical laws and divides a region into small elements for numerical solution?",
+   "options": [
+    "Finite element model",
+    "Stock-and-flow model",
+    "Markov chain model",
+    "Data-based regression model"
+   ],
+   "answer": 0,
+   "why": "The finite element method is the physics-based approach that discretises a region into elements."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between verification and validation of a simulation model, and why both are needed.",
+   "modelAnswer": "Verification checks that the computer model has been implemented correctly from its conceptual specification, for example by tracing events or comparing with hand calculations. Validation checks that the model represents the real system accurately enough for its purpose, for example by comparing simulated output with observed data. Both are needed because a correctly coded model can still be the wrong representation of reality, and a well-chosen model can still be coded incorrectly.",
+   "why": "The marker looks for a clear distinction between correct implementation and correct representation, plus a reason why each alone is insufficient."
+  },
+  {
+   "q": "Describe the main steps of a Monte Carlo study and give one reason it is useful in practice.",
+   "modelAnswer": "The steps are to define the random inputs and their probability distributions, generate many random samples, compute the output for each sample, and summarise the outputs as means, variances or probabilities. It is useful because it can estimate results for complex systems where exact formulas are unavailable, such as the probability that a project finishes on time when activity durations are uncertain.",
+   "why": "The marker expects the sampling-and-averaging procedure and a concrete justification, not just the phrase random sampling."
+  },
+  {
+   "q": "A single-server queue has arrival rate 15 per hour and service rate 20 per hour. Compute utilisation and state whether the queue is stable, then explain what Little's law would let you find.",
+   "modelAnswer": "Utilisation is rho = 15/20 = 0.75, which is below 1, so the queue is stable in the long run. Little's law, L = lambda W, would let you find the average number in the system if the average time in the system is known, or the average time if the average number is known.",
+   "why": "The marker looks for the correct calculation, the stability condition rho below 1, and a correct statement of Little's law with its variables defined."
+  }
+ ],
+ "examTips": [
+  "Memorise the modelling cycle and the definitions of verification and validation; questions often ask you to distinguish them or place them in the cycle.",
+  "Be able to perform LCG and inverse transform calculations by hand, showing each substitution and the modulus step, because method marks are usually awarded for the working.",
+  "For queueing questions, always compute utilisation first and state whether it is below 1 before discussing waiting times or stability.",
+  "When describing discrete-event simulation, name the state, event list, clock and event routines, and trace a short event sequence rather than only defining terms.",
+  "In case-study or design questions, structure the answer around data collection and cleaning, model building, validation, experimentation and interpretation of results."
+ ],
+ "readings": [
+  {
+   "title": "What is Monte Carlo Simulation?",
+   "url": "https://www.youtube.com/watch?v=7TqhmX92P6U",
+   "kind": "video",
+   "by": "IBM Technology"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,302 @@
  "code": "CS1105",
  "school": "uopeople-us",
  "title": "Digital Electronics & Computer Architecture",
- "summary": "This course introduces the digital foundations of computing: how numbers are represented in binary and other bases, how logic gates implement Boolean functions, and how combinational and sequential circuits combine into working hardware. It then builds upward to computer arithmetic, memory hierarchies, CPU design, and writing a simple assembler, so you understand both the hardware and the software bridge. These ideas matter because every program ultimately runs on circuits, and designers who understand both levels build faster, cheaper and more reliable systems.",
- "keyTopics": [
+ "summary": "This course introduces how computers work from the ground up: how numbers are represented in binary and other bases, how logic gates combine into circuits, how those circuits store and process data, and how a simple CPU and its assembler are designed. It matters because every program you will ever write ultimately runs on these circuits, and building a small computer and assembler yourself makes the abstract layers of computer science concrete.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Number Systems and Data Representation",
-   "notes": "Digital systems store everything as bits, so you must be fluent in **positional number systems**. In base b, a digit string d3 d2 d1 d0 has value d3*b^3 + d2*b^2 + d1*b^1 + d0*b^0. Binary (base 2) uses digits 0 and 1, octal uses 0-7, and hexadecimal uses 0-9 plus A-F, where A = 10 and F = 15.\n\nConversions:\n- Binary to decimal: add the place values of the 1 bits. Example: 1011 = 8 + 2 + 1 = 11.\n- Decimal to binary: repeatedly divide by 2 and read remainders upward.\n- Grouping bits: 4 bits make one hex digit, 3 bits make one octal digit, so hex is a compact way to write binary.\n\n**Unsigned** numbers represent only non-negative values. **Signed** numbers usually use **two's complement**: invert the bits and add 1 to negate a value. In 8 bits, 5 is 00000101 and -5 is 11111011. Two's complement makes subtraction the same circuit as addition, which is why hardware uses it. A fixed number of bits also means **overflow**: adding two large positive 8-bit numbers can wrap around into a negative result. **Character codes** such as ASCII map letters to bit patterns, so text is just numbers too."
+   "explanation": "Computers store everything as patterns of **bits** (binary digits, 0 or 1). To read and write those patterns humans use **positional number systems**: in base b, each digit's value is multiplied by a power of b. Binary is base 2, octal base 8, decimal base 10, and hexadecimal base 16 (digits 0-9 then A-F).\n\nConverting between bases uses two habits. To go from any base to decimal, expand the digits: 1011 in binary is 1x8 + 0x4 + 1x2 + 1x1 = 11. To go from decimal to another base, divide repeatedly and read the remainders bottom-up. Binary and hex convert trivially because each hex digit is exactly four bits: 1011 1110 is BE in hex.\n\n**Unsigned** numbers use all bits for magnitude. **Signed** numbers usually use **two's complement**: the top bit has negative weight, so an 8-bit pattern like 1111 1111 equals -1. To negate a number, invert all bits and add 1. Two's complement makes addition and subtraction share one circuit, which is why hardware uses it.\n\n**Overflow** happens when a result does not fit the fixed width, for example adding two large positive 8-bit numbers and getting a negative result. **Character codes** such as ASCII map letters to bit patterns, and **floating point** represents fractions with a sign, exponent and mantissa, trading precision for range.\n\nExample: a Lagos phone-shop owner pricing memory chips in powers of two quickly learns that 2 GB is 2,147,483,648 bytes, because memory sizes are powers of two, not powers of ten.",
+   "workedExample": "Convert decimal 156 to 8-bit binary and to hex, then interpret the binary as a two's complement number.\n\nStep 1: Divide by 2 repeatedly, recording remainders: 156/2 = 78 r0; 78/2 = 39 r0; 39/2 = 19 r1; 19/2 = 9 r1; 9/2 = 4 r1; 4/2 = 2 r0; 2/2 = 1 r0; 1/2 = 0 r1.\nStep 2: Read remainders bottom-up: 1001 1100.\nStep 3: Group into nibbles: 1001 = 9, 1100 = C, so hex is 9C.\nStep 4: The top bit is 1, so as a signed 8-bit value it is negative: value = 1001 1100 = -128 + 16 + 8 + 4 = -100.\n\nAnswer: binary 1001 1100, hex 9C, signed value -100.",
+   "keyTerms": [
+    {
+     "term": "Bit",
+     "definition": "A single binary digit, either 0 or 1, the smallest unit of digital information."
+    },
+    {
+     "term": "Positional notation",
+     "definition": "A system where each digit's value depends on its position, multiplied by a power of the base."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed representation where the most significant bit has negative weight, allowing subtraction through addition."
+    },
+    {
+     "term": "Overflow",
+     "definition": "A condition where a result is too large or too small to be represented in the fixed number of bits available."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "Base-16 notation using digits 0-9 and A-F, convenient because one hex digit maps to four bits."
+    }
+   ]
   },
   {
-   "title": "Boolean Logic and Combinational Circuits",
-   "notes": "**Boolean algebra** works with two values, 0 and 1, using AND (product, written A*B or AB), OR (sum, A+B) and NOT (A'). Key identities include A + A' = 1, A*A' = 0, A + AB = A (absorption), and **De Morgan's laws**: (A+B)' = A'*B' and (AB)' = A' + B'. Truth tables list the output for every input combination, and any function can be written as a **sum of products** by OR-ing the rows where the output is 1.\n\n**Logic gates** implement these operations in hardware. A **combinational circuit** has outputs that depend only on the current inputs, with no memory. Examples:\n- A half adder computes sum = A XOR B and carry = AB; a full adder also accepts a carry-in, so full adders chain into a multi-bit adder.\n- A **multiplexer** selects one of several inputs using select lines; a decoder turns an n-bit code into one active output among 2^n.\n\n**Karnaugh maps** simplify expressions by grouping adjacent 1s in powers of two, reducing gate count. Combinational design follows a pattern: specify the truth table, derive and simplify the expression, then draw the gates. This is the level at which a hardware description language or an online simulator lets you build and test circuits before any chip exists."
+   "title": "Boolean Logic and Logic Gates",
+   "explanation": "**Boolean logic** deals with variables that take only two values, true and false, written 1 and 0. It is the mathematics underlying every digital circuit. The three basic operations are **AND** (written A.B or AB), true only when both inputs are true; **OR** (A+B), true when at least one input is true; and **NOT** (A'), which inverts its input.\n\nFrom these come **NAND** (NOT of AND) and **NOR** (NOT of OR), which are important because each is a **universal gate**: any circuit can be built from NAND gates alone, which is why chip manufacturers favour them. **XOR** (A xor B) is true when inputs differ, and is useful for addition and parity checking.\n\nEvery Boolean function can be described by a **truth table** listing output for every input combination, and then written as a **sum of products**: one AND term per row where the output is 1, OR-ed together. This expression can be simplified with **Boolean algebra** rules such as A + A' = 1, A.A' = 0, A + AB = A, and De Morgan's laws: (A.B)' = A' + B' and (A+B)' = A'.B'. Simplifying matters because fewer gates mean cheaper, faster, cooler chips.\n\n**Karnaugh maps** are a visual shortcut: arrange truth-table outputs in a grid ordered so adjacent cells differ by one bit, then circle groups of 1s in sizes that are powers of two; each group becomes one simplified term.\n\nExample: a lecture-hall light controlled by two switches uses XOR, because the light should be on when exactly one switch is up.",
+   "workedExample": "Simplify F = A'B + AB + AB' using Boolean algebra, then check with a truth table idea.\n\nStep 1: Group the first two terms: A'B + AB = B(A' + A) = B(1) = B.\nStep 2: Now F = B + AB'.\nStep 3: Apply absorption: B + AB' = B + A (since B + AB' = (B + A)(B + B') = (B + A)(1) = A + B).\nStep 4: Verify with inputs A=0, B=1: original gives A'B = 1, so F=1; simplified A+B = 1. With A=1, B=0: original AB' = 1, F=1; simplified gives 1. With A=0, B=0 both give 0.\n\nAnswer: F = A + B.",
+   "keyTerms": [
+    {
+     "term": "Truth table",
+     "definition": "A table listing the output of a logic function for every possible combination of inputs."
+    },
+    {
+     "term": "Universal gate",
+     "definition": "A gate such as NAND or NOR from which any other logic function can be constructed."
+    },
+    {
+     "term": "De Morgan's laws",
+     "definition": "Rules stating that the negation of an AND is the OR of the negations, and vice versa."
+    },
+    {
+     "term": "Sum of products",
+     "definition": "A Boolean expression formed by OR-ing together AND terms, one for each row where the output is 1."
+    },
+    {
+     "term": "Karnaugh map",
+     "definition": "A grid arrangement of truth-table outputs used to group 1s and read off a simplified expression."
+    }
+   ]
   },
   {
-   "title": "Sequential Circuits and State",
-   "notes": "**Sequential circuits** have memory: their outputs depend on current inputs and on past inputs stored in **flip-flops**. A flip-flop holds one bit and changes only at a clock edge. The **D flip-flop** simply copies its input at the clock edge; the **JK flip-flop** can set, reset, hold or toggle. A **latch** is level-sensitive rather than edge-triggered.\n\n**Clocking** synchronizes everything. **Setup time** is how long data must be stable before the clock edge and **hold time** how long after it; violating either causes unreliable capture. **Registers** are groups of flip-flops storing a word, and a **counter** is a register wired to increment itself.\n\n**Finite state machines (FSMs)** are the standard design method. A **Moore machine** output depends only on state; a **Mealy machine** output depends on state and input. Design steps: draw the state diagram, build the state table, assign binary state codes, then derive next-state and output logic.\n\nConcrete example: a traffic-light controller cycles red, green, yellow on a timer. Each light phase is a state, the timer is the input, and the next-state logic advances the cycle. Sequential circuits are what let digital systems remember, count and follow procedures rather than just react."
+   "title": "Combinational Circuits",
+   "explanation": "A **combinational circuit** produces outputs that depend only on the current inputs, with no memory of the past. It is built by taking a Boolean expression and mapping it to gates, then wiring those gates together.\n\nKey building blocks include the **half adder**, which adds two bits and produces a sum (XOR) and a carry (AND); the **full adder**, which also accepts a carry-in so adders can be chained into a **ripple-carry adder** for multi-bit numbers; the **multiplexer** (mux), which selects one of several inputs based on select lines; the **decoder**, which activates exactly one output line for each input code; and the **comparator**, which tests equality or magnitude.\n\nDesign follows a fixed procedure. Step 1: state the problem and identify inputs and outputs. Step 2: build the truth table. Step 3: write and simplify the Boolean expression, perhaps with a Karnaugh map. Step 4: draw the gate diagram. Step 5: check it against the truth table, including edge cases.\n\n**Propagation delay** matters: each gate takes time, and in a ripple-carry adder the carry must travel through every stage, so wide adders are slow; **carry-lookahead** logic computes carries in parallel to speed things up. **Hazards** are brief wrong outputs caused by paths of different lengths, fixed by adding redundant terms.\n\nExample: a Kano bottling plant wants a buzzer when a tank is full AND the valve is open, or when the tank is empty AND the valve is closed. That is a two-input XOR-style safety alarm, a small combinational circuit.",
+   "workedExample": "Design a 1-bit full adder and compute 1 + 1 + 1 (A=1, B=1, carry-in=1).\n\nStep 1: Inputs A, B, Cin; outputs Sum and Cout.\nStep 2: Truth table rows: 000 gives 0,0; 001 gives 1,0; 010 gives 1,0; 011 gives 0,1; 100 gives 1,0; 101 gives 0,1; 110 gives 0,1; 111 gives 1,1.\nStep 3: Sum is 1 when an odd number of inputs are 1, so Sum = A xor B xor Cin. Cout is 1 when at least two inputs are 1, so Cout = AB + ACin + BCin.\nStep 4: For A=1, B=1, Cin=1: Sum = 1 xor 1 xor 1 = 1; Cout = 1.1 + 1.1 + 1.1 = 1.\n\nAnswer: Sum = 1, Cout = 1, which is binary 11, i.e. decimal 3, as expected.",
+   "keyTerms": [
+    {
+     "term": "Combinational circuit",
+     "definition": "A circuit whose outputs depend only on its present inputs, with no stored state."
+    },
+    {
+     "term": "Multiplexer",
+     "definition": "A circuit that selects one of several data inputs and routes it to a single output using select lines."
+    },
+    {
+     "term": "Full adder",
+     "definition": "A circuit that adds two bits plus a carry-in, producing a sum bit and a carry-out bit."
+    },
+    {
+     "term": "Propagation delay",
+     "definition": "The time a signal takes to travel through a gate or path before the output settles."
+    },
+    {
+     "term": "Decoder",
+     "definition": "A circuit that converts a binary code on its inputs into activation of exactly one output line."
+    }
+   ]
   },
   {
-   "title": "Computer Arithmetic, Memory Hierarchies and CPU Design",
-   "notes": "**Computer arithmetic** builds on adders. Subtraction uses two's complement addition. Multiplication shifts and adds partial products, and division shifts and subtracts. **Floating point** represents numbers as sign, exponent and mantissa, giving a huge range at the cost of exactness: 0.1 cannot be stored exactly in binary floating point, so 0.1 + 0.2 is not exactly 0.3.\n\n**Memory hierarchies** exploit locality: small fast memory close to the CPU, large slow memory farther away. Registers sit inside the CPU, then **cache** (levels L1, L2, L3), then main memory (RAM), then disk or flash. **Temporal locality** means recently used data is likely reused; **spatial locality** means nearby addresses are likely used. A cache hit is fast, a miss fetches from the next level.\n\n**CPU design** has two classic styles. A **datapath** contains the ALU, registers and buses; the **control unit** directs it. A **single-cycle** CPU finishes one instruction per clock, so the clock must match the slowest instruction. **Pipelining** overlaps instruction stages (fetch, decode, execute, memory, write-back) for higher throughput, but hazards (data, control, structural) need forwarding or stalls. A Nigerian-made example: a low-cost single-board computer used in a Lagos coding school still relies on these same cache and pipeline principles."
+   "title": "Sequential Circuits and Memory Elements",
+   "explanation": "**Sequential circuits** have memory: their outputs depend on both current inputs and past inputs, stored as **state**. The basic storage element is the **flip-flop**, a circuit that holds one bit until told to change. A **latch** is level-sensitive; a flip-flop is edge-triggered, changing only at a clock edge.\n\nThe **SR latch** built from cross-coupled NOR or NAND gates has set and reset inputs, but the combination S=1, R=1 is invalid for the NOR version. The **D flip-flop** removes that problem by storing whatever value is on D when the clock edge arrives, and is the workhorse of registers. The **JK flip-flop** adds a toggle behaviour, and the **T flip-flop** toggles on every clock when T=1.\n\n**Clocks** synchronise change: all flip-flops update together on an edge, which prevents races. Design constraints include **setup time** (data must be stable before the edge) and **hold time** (stable after it). **Registers** are groups of flip-flops storing a word; **counters** are registers wired to increment or decrement; **shift registers** move bits along.\n\n**Finite state machines** (FSMs) are the design method: define states, draw a state diagram, build a state table, assign binary codes, then derive next-state and output logic. **Moore** machines output from state only; **Mealy** machines output from state and input.\n\nExample: a traffic light at a busy junction is a counter-driven FSM cycling red, red-and-amber, green, amber, with fixed durations set by a timer.",
+   "workedExample": "Trace a D flip-flop clocked four times with D inputs 1, 0, 1, 1, starting from Q=0.\n\nStep 1: Before the first edge, Q=0. D=1 is presented.\nStep 2: First rising edge: Q takes D, so Q=1.\nStep 3: Second edge with D=0: Q becomes 0.\nStep 4: Third edge with D=1: Q becomes 1.\nStep 5: Fourth edge with D=1: Q stays 1.\n\nAnswer: Q sequence after each edge is 1, 0, 1, 1. The output always equals the D value sampled at the previous edge, which is why a chain of D flip-flops forms a shift register.",
+   "keyTerms": [
+    {
+     "term": "Flip-flop",
+     "definition": "An edge-triggered circuit that stores one bit and updates only at a clock edge."
+    },
+    {
+     "term": "Clock",
+     "definition": "A periodic signal whose edges synchronise when sequential circuits change state."
+    },
+    {
+     "term": "State",
+     "definition": "The stored information in a sequential circuit that, with current inputs, determines future behaviour."
+    },
+    {
+     "term": "Finite state machine",
+     "definition": "A design model with a fixed set of states, transitions on inputs, and outputs."
+    },
+    {
+     "term": "Shift register",
+     "definition": "A chain of flip-flops that moves stored bits one position per clock cycle."
+    }
+   ]
   },
   {
-   "title": "Assembler Building and the Hardware-Software Bridge",
-   "notes": "An **assembler** translates assembly language into machine code. Assembly uses **mnemonics** like MOV, ADD and JMP plus symbolic labels, while machine code is the binary the CPU decodes. Building one from scratch teaches exactly how software meets hardware.\n\nA typical assembler makes two passes:\n- **Pass one** scans the source, records labels and their addresses in a symbol table, and strips comments and whitespace.\n- **Pass two** substitutes symbol values, encodes each instruction into its binary fields (opcode, registers, address), and writes the output.\n\nKey pieces include a **lexer** that splits text into tokens, a **parser** that recognizes instruction forms, and an **encoder** that maps fields to bits. **Symbol resolution** is why two passes are needed: a jump may target a label defined later in the file.\n\nExample: in a simple instruction set, ADD R1, R2 might encode as opcode 0001 followed by register fields. A branch to label LOOP becomes the numeric address of LOOP after pass one. Debugging tools like listing files show source next to generated code, which is invaluable when a program misbehaves. This topic ties the whole course together: you design the CPU, define its instruction set, then write the tool that produces code for it."
+   "title": "Computer Arithmetic and the ALU",
+   "explanation": "**Computer arithmetic** is how hardware performs addition, subtraction, multiplication and division on fixed-width binary numbers. The **ALU** (arithmetic logic unit) is the circuit that does it, combining an adder with logic operations selected by control signals.\n\nAddition is done bit by bit with carries, as in the ripple-carry adder. Subtraction uses two's complement: A - B = A + (NOT B) + 1, so one adder suffices, with the carry-in set to 1 and B inverted. The **carry flag** and **overflow flag** report different things: carry out of the top bit matters for unsigned arithmetic, while overflow (sign change) matters for signed.\n\nMultiplication of unsigned numbers is repeated **shift and add**: for each multiplier bit, add the multiplicand shifted appropriately, then sum. Hardware does this with a multiplier register, multiplicand register and accumulator. **Booth's algorithm** handles signed multiplication by recoding runs of 1s. Division is repeated subtract-and-shift, producing quotient and remainder.\n\n**Floating point** follows the IEEE 754 idea: sign, exponent, mantissa, with a hidden leading 1 for normalised numbers. Addition requires aligning exponents, adding mantissas, then renormalising, which is why floating-point units are complex. **Precision** is limited: 0.1 cannot be stored exactly in binary floating point, which explains small rounding surprises in programs.\n\nExample: a POS terminal computing VAT on a 2,500 naira sale must round correctly; the programmer chooses integer kobo arithmetic to avoid floating-point drift.",
+   "workedExample": "Compute 6 - 3 in 4-bit two's complement using addition.\n\nStep 1: Write 6 as 0110 and 3 as 0011.\nStep 2: Negate 3: invert bits to 1100, add 1 to get 1101 (-3).\nStep 3: Add 0110 + 1101 = 1 0011. Discard the carry out of the 4-bit width, leaving 0011.\nStep 4: Interpret 0011: top bit 0, so value is +3.\nStep 5: Check flags: carry out was 1, but signed overflow did not occur because the sign did not change incorrectly.\n\nAnswer: 0011, decimal 3.",
+   "keyTerms": [
+    {
+     "term": "ALU",
+     "definition": "The arithmetic logic unit, the circuit that performs arithmetic and logical operations on data."
+    },
+    {
+     "term": "Overflow flag",
+     "definition": "A status bit set when a signed result cannot be represented in the available bits."
+    },
+    {
+     "term": "Two's complement subtraction",
+     "definition": "Computing A - B as A plus the two's complement of B, reusing the adder."
+    },
+    {
+     "term": "Floating point",
+     "definition": "A representation of real numbers using sign, exponent and mantissa fields."
+    },
+    {
+     "term": "Shift and add",
+     "definition": "A multiplication method that adds shifted copies of the multiplicand for each 1 bit of the multiplier."
+    }
+   ]
+  },
+  {
+   "title": "Memory Hierarchy, CPU Design and Assembler Building",
+   "explanation": "A **memory hierarchy** arranges storage by speed and cost: fast, small **registers** inside the CPU; **cache** (L1, L2, L3) close to the CPU; larger **main memory** (RAM); and slow, huge **secondary storage** such as disks and flash. The hierarchy works because programs show **locality**: they reuse recent data (temporal locality) and nearby data (spatial locality). Cache hits are fast; misses fetch from lower levels, so **hit rate** drives performance.\n\nThe **CPU** executes an **instruction set architecture** (ISA) cycle: fetch, decode, execute, write back. Its parts are the **program counter**, **instruction register**, **ALU**, **registers**, and **control unit**. A simple design uses a **von Neumann** architecture with shared instruction and data memory, or a **Harvard** split. The **datapath** moves data; the control unit sets multiplexer and register signals. **Addressing modes** and instruction formats (opcode plus operands) define what programs can say.\n\nAn **assembler** translates **assembly language** (mnemonics like LOAD, ADD, STORE, JMP) into machine code. Building one means: Step 1, define the instruction formats and opcodes. Step 2, write a parser that splits each line into label, mnemonic and operands. Step 3, build a symbol table mapping labels to addresses. Step 4, translate mnemonics to binary using a table. Step 5, resolve label addresses in a second pass. **Two-pass assembly** exists because forward jumps refer to labels not yet seen.\n\nExample: a student builds a tiny 16-bit machine in a simulator, writes a loop that adds numbers 1 to 10, and hand-assembles it before letting their assembler do it.",
+   "workedExample": "Assemble two instructions for a simple machine with 8-bit words: opcode 4 bits, address 4 bits. LOAD = 0001, ADD = 0010, STORE = 0011. Assemble: LOAD 5; ADD 6; STORE 7.\n\nStep 1: Parse each line into mnemonic and operand.\nStep 2: Look up opcodes: LOAD=0001, ADD=0010, STORE=0011.\nStep 3: Convert each operand to 4-bit binary: 5=0101, 6=0110, 7=0111.\nStep 4: Concatenate opcode and operand: 0001 0101, 0010 0110, 0011 0111.\nStep 5: If a label appeared instead of a number, the first pass would record its address in a symbol table and the second pass would substitute it.\n\nAnswer: machine code 00010101, 00100110, 00110111.",
+   "keyTerms": [
+    {
+     "term": "Cache",
+     "definition": "A small, fast memory between the CPU and main memory that holds recently used data."
+    },
+    {
+     "term": "Locality",
+     "definition": "The tendency of programs to reuse recent data and nearby addresses, which makes caches effective."
+    },
+    {
+     "term": "Program counter",
+     "definition": "A CPU register holding the address of the next instruction to fetch."
+    },
+    {
+     "term": "Opcode",
+     "definition": "The part of a machine instruction that specifies the operation to perform."
+    },
+    {
+     "term": "Assembler",
+     "definition": "A program that translates assembly-language mnemonics into machine code, usually in two passes."
+    }
+   ]
   }
  ],
  "practice": [
   {
    "q": "What is the decimal value of the binary number 1101?",
    "options": [
-    "11",
-    "9",
     "13",
+    "15",
+    "11",
     "14"
    ],
-   "answer": 2,
-   "why": "Add place values 8 + 4 + 0 + 1, which equals 13."
-  },
-  {
-   "q": "Why does computer hardware commonly use two's complement for signed integers?",
-   "options": [
-    "It lets a fixed number of bits represent infinitely large values",
-    "It removes the need for a carry bit in addition",
-    "It stores negative numbers as plain sign-and-magnitude for easier reading",
-    "It allows subtraction to be performed with the same adder circuit as addition"
-   ],
-   "answer": 3,
-   "why": "Negating and adding gives subtraction, so one adder handles both operations; the other claims are false."
-  },
-  {
-   "q": "Which statement correctly describes a combinational circuit?",
-   "options": [
-    "It must contain at least one flip-flop",
-    "It changes only at clock edges",
-    "Its outputs depend only on the current inputs",
-    "Its outputs depend on stored past inputs"
-   ],
-   "answer": 2,
-   "why": "Combinational logic has no memory, so outputs follow only present inputs; the others describe sequential behavior."
-  },
-  {
-   "q": "A D flip-flop is best described as a device that:",
-   "options": [
-    "captures and holds one bit at a clock edge",
-    "selects one of several data inputs",
-    "adds two bits and produces a carry",
-    "converts binary to hexadecimal"
-   ],
    "answer": 0,
-   "why": "The D flip-flop stores the input value at the clock edge, providing one bit of memory."
+   "why": "Expanding gives 8 + 4 + 0 + 1 = 13."
   },
   {
-   "q": "A program repeatedly accesses the same small array in a loop. Which memory principle does a cache exploit here?",
+   "q": "Which gate is universal, meaning any logic function can be built from it alone?",
    "options": [
-    "Temporal locality, because recently used data is likely to be reused",
-    "Spatial locality, because only nearby addresses are ever accessed",
-    "Overflow, because values wrap around in fixed-width storage",
-    "De Morgan's law, because logic expressions simplify"
-   ],
-   "answer": 0,
-   "why": "Reusing the same data soon after it was accessed is temporal locality, which caches are designed to capture."
-  },
-  {
-   "q": "Why does a two-pass assembler record labels in a symbol table during the first pass?",
-   "options": [
-    "Machine code cannot contain numeric addresses at all",
-    "A jump may target a label defined later, so its address must be known before encoding",
-    "The first pass executes the program to check for runtime errors",
-    "Labels must be sorted alphabetically before machine code can be generated"
+    "OR",
+    "NAND",
+    "AND",
+    "XOR"
    ],
    "answer": 1,
-   "why": "Forward references mean label addresses are unknown until pass one scans the whole source, so pass two can substitute them."
+   "why": "NAND can implement NOT, AND and OR, so it can build any circuit; the others cannot do this alone."
+  },
+  {
+   "q": "In two's complement, what does the 8-bit pattern 1111 1111 represent?",
+   "options": [
+    "-127",
+    "128",
+    "255",
+    "-1"
+   ],
+   "answer": 3,
+   "why": "The top bit has weight -128 and the rest sum to 127, giving -1."
+  },
+  {
+   "q": "A circuit's output depends only on its current inputs. What kind of circuit is it?",
+   "options": [
+    "Sequential",
+    "Asynchronous",
+    "Combinational",
+    "Clocked"
+   ],
+   "answer": 2,
+   "why": "Combinational circuits have no stored state, so only present inputs matter."
+  },
+  {
+   "q": "What does a D flip-flop do at a clock edge?",
+   "options": [
+    "Toggles its output",
+    "Copies the D input to its output",
+    "Resets to zero",
+    "Inverts the clock"
+   ],
+   "answer": 1,
+   "why": "The D flip-flop samples D at the triggering edge and stores that value."
+  },
+  {
+   "q": "Why does hardware use two's complement for subtraction?",
+   "options": [
+    "It removes the need for a clock",
+    "It avoids overflow entirely",
+    "It makes numbers positive",
+    "It allows subtraction using the same adder as addition"
+   ],
+   "answer": 3,
+   "why": "A - B becomes A plus the two's complement of B, so one adder circuit serves both operations."
+  },
+  {
+   "q": "What is the main purpose of a cache in the memory hierarchy?",
+   "options": [
+    "To store the operating system permanently",
+    "To hold recently used data close to the CPU for speed",
+    "To replace the ALU",
+    "To convert binary to decimal"
+   ],
+   "answer": 1,
+   "why": "Cache exploits locality to reduce average memory access time."
+  },
+  {
+   "q": "Why does an assembler usually make two passes over the source?",
+   "options": [
+    "To run the program",
+    "To check spelling twice",
+    "To convert decimal to hex",
+    "To resolve labels that are defined later in the program"
+   ],
+   "answer": 3,
+   "why": "Forward references mean label addresses are unknown in the first pass, so a second pass fills them in."
+  },
+  {
+   "q": "Which part of the CPU holds the address of the next instruction?",
+   "options": [
+    "ALU",
+    "Instruction register",
+    "Program counter",
+    "Accumulator"
+   ],
+   "answer": 2,
+   "why": "The program counter supplies the fetch address and is incremented after each fetch."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why two's complement is preferred over sign-and-magnitude for representing signed integers in hardware.",
+   "modelAnswer": "Two's complement lets addition and subtraction use one adder circuit, because subtracting B is just adding the two's complement of B. It also has only one representation of zero, avoiding the plus-zero and minus-zero problem of sign-and-magnitude, and it handles overflow detection simply through the sign bits.",
+   "why": "The marker looks for the shared-adder argument, the single zero, and correct use of terms like two's complement and overflow."
+  },
+  {
+   "q": "Describe the difference between a combinational circuit and a sequential circuit, giving one example of each.",
+   "modelAnswer": "A combinational circuit's output depends only on its current inputs, with no memory, such as a full adder or multiplexer. A sequential circuit stores state, so its output depends on past inputs too, such as a D flip-flop or a counter, and it usually changes on clock edges.",
+   "why": "The marker wants the state/memory distinction, the role of the clock for sequential circuits, and valid examples of each."
+  },
+  {
+   "q": "Outline the steps you would follow to build a simple assembler for a small instruction set.",
+   "modelAnswer": "First define instruction formats and opcodes. Then write a parser that separates labels, mnemonics and operands. Build a symbol table for labels, translate mnemonics to binary with an opcode table, and use a second pass to substitute label addresses so forward jumps work.",
+   "why": "The marker looks for parsing, symbol table, opcode translation and the reason for two passes."
+  }
+ ],
+ "examTips": [
+  "Memorise the powers of two up to 2^10 and the binary patterns of hex digits 0-F; most conversion questions then take seconds.",
+  "When simplifying Boolean expressions, show each algebra rule you apply, and check your simplified answer against the original truth table rather than trusting the algebra alone.",
+  "For sequential-circuit questions, always state whether the device is edge-triggered or level-sensitive and trace the output cycle by cycle; most lost marks come from updating outputs at the wrong moment.",
+  "In arithmetic questions, state the bit width and whether the value is signed or unsigned before computing, because overflow and carry mean different things in each case.",
+  "For assembler and CPU questions, write the fetch-decode-execute cycle and the two-pass assembly steps from memory as short ordered lists; markers award these steps individually."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

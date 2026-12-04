@@ -1,0 +1,279 @@
+{
+ "code": "MMS4801",
+ "school": "unisa-za",
+ "title": "Mechatronics and Measurement Systems",
+ "summary": "MMS4801 introduces the integration of mechanical, electrical and electronic systems with the instrumentation used to measure and control them. It covers sensors and transducers, signal conditioning, data acquisition, actuators, microcontroller-based control and the analysis of measurement uncertainty, all applied to real mechatronic systems. The course matters because modern machines — from packaging lines to mining equipment — depend on reliable measurement and embedded control, and engineers must be able to select, interface and validate these systems.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Fundamentals of Mechatronics and System Integration",
+   "explanation": "**Mechatronics** is the synergistic integration of mechanical systems, electronics, control engineering and computer science to design intelligent machines. A mechatronic system is treated as a set of interacting subsystems: a mechanical structure, sensors that observe the process, actuators that act on it, a controller that decides, and a power/interface layer that connects them. The design philosophy is concurrent rather than sequential — mechanical, electrical and software choices are made together so that, for example, a stiff frame may be traded for a cheaper sensor and better filtering.\n\nA useful model is the **measure–decide–act** loop. Sensors convert physical variables into electrical signals; the controller compares the measured value with a **setpoint** and computes a correction; actuators deliver force, torque or flow. The loop closes through the physical process, and its behaviour depends on the dynamics of every element, including delays in sensing and communication.\n\nKey design considerations include:\n\n- **Interface matching**: voltage and current levels, impedance, isolation and protocol compatibility between subsystems.\n- **Real-time behaviour**: sampling rate, computation latency and actuator response must suit the process time constants.\n- **Robustness**: tolerance of temperature, vibration, dust and power supply variation, which is critical in African field installations where mains quality and ambient conditions can be harsh.\n- **Modularity**: reusable sensor and drive modules simplify maintenance and spare-part logistics.\n\nA concrete example is an automated irrigation system on a Nigerian vegetable farm: soil-moisture sensors report to a microcontroller, which switches a solenoid valve. The mechanical design (pipe sizing, valve torque), the electrical design (12 V supply, relay driver) and the software (hysteresis to stop valve chatter) must be developed together; choosing a slow valve changes the control logic needed.\n\nUnderstanding this integration explains why mechatronic projects fail at interfaces rather than inside components, and why documentation of signal ranges and timing is as important as the mechanical drawing.",
+   "workedExample": "A conveyor must stop within 0.3 s of a package reaching a photoelectric sensor. The sensor response is 5 ms, the controller scan is 10 ms, the relay takes 20 ms and the brake engages in 150 ms. Determine whether the requirement is met and identify the dominant contributor.\n\nStep 1: Sum the delays: 5 + 10 + 20 + 150 = 185 ms.\nStep 2: Compare with the requirement: 185 ms < 300 ms, so the requirement is met with 115 ms margin.\nStep 3: The brake at 150 ms dominates, so any tightening of the specification should target the brake or use a faster electronic brake rather than a faster controller.\nAnswer: total response 185 ms, acceptable; brake is the critical element.",
+   "keyTerms": [
+    {
+     "term": "Mechatronics",
+     "definition": "The integrated, concurrent design of mechanical, electronic, control and software subsystems into intelligent products and processes."
+    },
+    {
+     "term": "Setpoint",
+     "definition": "The desired value of a controlled variable that the controller attempts to maintain."
+    },
+    {
+     "term": "Actuator",
+     "definition": "A device that converts a control signal into physical action such as force, torque or flow."
+    },
+    {
+     "term": "Real-time system",
+     "definition": "A system whose correctness depends on producing outputs within specified time limits, not only on the values produced."
+    }
+   ]
+  },
+  {
+   "title": "Sensors and Transducers",
+   "explanation": "A **sensor** responds to a physical quantity; a **transducer** converts one form of energy into another, usually producing an electrical output. Sensors are classified as active (they generate a signal, such as a thermocouple or piezoelectric accelerometer) or passive (they modulate an excitation, such as a strain gauge in a bridge or an RTD). Important static characteristics are **sensitivity** (output change per unit input), **range**, **linearity**, **hysteresis**, **resolution**, **accuracy** and **repeatability**. Dynamic characteristics include **response time** and **bandwidth**, which determine whether a sensor can follow a fast process.\n\nCommon industrial sensors include:\n\n- **Temperature**: thermocouples (wide range, low output, cold-junction compensation needed), RTDs (stable, linear, slower) and thermistors (sensitive but nonlinear).\n- **Displacement and strain**: potentiometers, LVDTs, capacitive and inductive proximity sensors, and strain gauges.\n- **Force and pressure**: load cells, piezoelectric and piezoresistive devices, diaphragm pressure transmitters.\n- **Flow and level**: orifice and venturi meters, turbine and electromagnetic flowmeters, ultrasonic level sensors.\n- **Position and speed**: encoders, Hall-effect sensors, tachogenerators.\n\nSelection follows a procedure. Step 1: define the measurand, its range and required accuracy. Step 2: check environmental conditions — temperature, dust, moisture, vibration and electromagnetic interference. Step 3: match the output to the signal-conditioning and acquisition hardware. Step 4: verify dynamic bandwidth against process speed. Step 5: consider cost, calibration interval and local availability of spares.\n\nIn African contexts, environmental robustness is often decisive: a capacitive humidity sensor may drift in harmattan dust, and a flowmeter in a rural water scheme must tolerate intermittent power and sediment. Calibration against a traceable reference is essential, because an uncalibrated sensor silently biases every downstream decision.",
+   "workedExample": "A strain-gauge load cell has a sensitivity of 2 mV/V, is excited at 10 V, and is rated to 500 kg. Find the full-scale output and the output at a 200 kg load.\n\nStep 1: Full-scale output = sensitivity × excitation = 2 mV/V × 10 V = 20 mV.\nStep 2: Output is proportional to load: 200/500 = 0.4 of full scale.\nStep 3: Output at 200 kg = 0.4 × 20 mV = 8 mV.\nAnswer: 20 mV at full scale and 8 mV at 200 kg, a very small signal that must be amplified before digitisation.",
+   "keyTerms": [
+    {
+     "term": "Transducer",
+     "definition": "A device that converts one form of energy into another, typically producing an electrical output from a physical input."
+    },
+    {
+     "term": "Sensitivity",
+     "definition": "The change in sensor output per unit change in the measured input."
+    },
+    {
+     "term": "Hysteresis",
+     "definition": "The difference in output for the same input when approached from increasing versus decreasing directions."
+    },
+    {
+     "term": "Resolution",
+     "definition": "The smallest input change that produces a detectable change in output."
+    }
+   ]
+  },
+  {
+   "title": "Signal Conditioning and Data Acquisition",
+   "explanation": "Sensor outputs are usually too small, too noisy or wrongly referenced to be digitised directly, so **signal conditioning** prepares them. Typical functions are amplification, filtering, impedance buffering, isolation, linearisation and conversion of resistance or capacitance changes into voltages. An **instrumentation amplifier** with high common-mode rejection is standard for bridge sensors such as strain gauges and load cells, because it amplifies the small differential signal while rejecting interference picked up on both lines.\n\n**Filtering** removes unwanted frequency content. A low-pass filter suppresses high-frequency noise but adds phase lag, which matters in closed-loop control. An anti-aliasing filter must precede sampling to prevent high-frequency components folding into the measured band. **Shielding**, twisted pairs, proper earthing and single-point grounding reduce electromagnetic interference, a practical concern near variable-speed drives and welding equipment.\n\n**Data acquisition (DAQ)** converts conditioned signals into digital values. The key parameters are **resolution** (bits), **sampling rate**, **input range** and **accuracy**. The Nyquist criterion requires sampling above twice the highest frequency of interest, and in practice five to ten samples per cycle are used for good waveform reconstruction. Quantisation error for an n-bit converter over range R is approximately R/2^n, so a 12-bit converter on a 10 V range resolves about 2.4 mV.\n\nA practical DAQ chain is: sensor → amplifier → anti-alias filter → sample-and-hold → ADC → digital processing. Each stage contributes error, and the overall uncertainty must be budgeted. In a Nigerian bottling plant, for example, a thermocouple measuring pasteuriser temperature needs cold-junction compensation, amplification and filtering before a PLC analogue input, or the reading will drift with ambient panel temperature.",
+   "workedExample": "A 12-bit ADC has an input range of 0 to 10 V. Find the resolution and the quantisation error, and the digital code for a 3.30 V input.\n\nStep 1: Number of levels = 2^12 = 4096.\nStep 2: Resolution = 10 V / 4096 ≈ 2.44 mV.\nStep 3: Quantisation error is ±½ LSB ≈ ±1.22 mV.\nStep 4: Code = 3.30 / 0.00244 ≈ 1352 (rounding down).\nAnswer: about 2.44 mV per bit, ±1.22 mV error, code 1352.",
+   "keyTerms": [
+    {
+     "term": "Signal conditioning",
+     "definition": "Processing of a sensor signal — amplification, filtering, isolation, linearisation — to make it suitable for conversion or control."
+    },
+    {
+     "term": "Instrumentation amplifier",
+     "definition": "A high-gain differential amplifier with high input impedance and high common-mode rejection, used for bridge and low-level signals."
+    },
+    {
+     "term": "Aliasing",
+     "definition": "The false appearance of high-frequency components at lower frequencies when a signal is sampled too slowly."
+    },
+    {
+     "term": "Quantisation error",
+     "definition": "The unavoidable error in representing a continuous value by the nearest discrete digital level, about half a least significant bit."
+    }
+   ]
+  },
+  {
+   "title": "Actuators and Drive Systems",
+   "explanation": "**Actuators** convert control signals into motion or force. The main families are electric, pneumatic and hydraulic. Electric actuators include DC motors, stepper motors, servomotors and solenoids. DC motors give continuous speed control through voltage or PWM; steppers give open-loop discrete positioning; servomotors with encoders give closed-loop position and torque control. Selection depends on required torque, speed, precision, duty cycle and environment.\n\n**Pneumatic** actuators are fast, cheap and clean but position poorly under varying load, so they suit clamping and pick-and-place rather than precision machining. **Hydraulic** actuators deliver very high force density and are used in presses and earthmoving equipment, at the cost of fluid maintenance and leakage risk. **Gearboxes** trade speed for torque, and the reflected inertia and backlash must be considered in sizing.\n\nDrive electronics matter as much as the motor. **PWM** (pulse-width modulation) controls average voltage efficiently; **H-bridges** allow bidirectional drive; and variable-frequency drives control induction motors in pumps and fans. Motor sizing follows a procedure: Step 1: calculate load torque including friction and gravity. Step 2: add acceleration torque from load and rotor inertia. Step 3: apply a safety factor. Step 4: check the motor's continuous and peak torque ratings and thermal duty. Step 5: verify the drive and power supply can deliver the peak current.\n\nA relevant example is a solar-powered borehole pump in northern Nigeria: the motor must be sized for the head and flow at the lowest expected irradiance, and the drive must tolerate voltage sag. Undersizing causes stalling at low sun; oversizing wastes expensive panels.",
+   "workedExample": "A hoist must lift a 200 kg load at 0.5 m/s through a drum of radius 0.1 m. Find the load torque and the motor power, ignoring losses.\n\nStep 1: Force = mg = 200 × 9.81 = 1962 N.\nStep 2: Torque = force × radius = 1962 × 0.1 = 196.2 N·m.\nStep 3: Drum angular speed = v/r = 0.5/0.1 = 5 rad/s.\nStep 4: Power = torque × angular speed = 196.2 × 5 ≈ 981 W.\nAnswer: about 196 N·m and 0.98 kW; a safety factor of 1.5 would specify roughly 1.5 kW.",
+   "keyTerms": [
+    {
+     "term": "PWM",
+     "definition": "Pulse-width modulation, a switching technique that controls average voltage or current by varying the duty cycle of a fixed-frequency square wave."
+    },
+    {
+     "term": "Servomotor",
+     "definition": "A motor with feedback (often an encoder) used for closed-loop control of position, speed or torque."
+    },
+    {
+     "term": "Duty cycle",
+     "definition": "The proportion of time a device or signal is active within a repeating period."
+    },
+    {
+     "term": "Torque",
+     "definition": "The turning moment produced by a force acting at a distance from an axis, measured in newton-metres."
+    }
+   ]
+  },
+  {
+   "title": "Microcontrollers, PLCs and Control Implementation",
+   "explanation": "The controller implements the decision logic. Two common platforms are the **microcontroller** (a compact computer with integrated peripherals, programmed in C or similar) and the **PLC** (programmable logic controller, rugged and programmed in ladder logic or function blocks). Microcontrollers suit high-volume embedded products; PLCs suit industrial plants where robustness, standard I/O modules and maintenance by technicians matter.\n\nControl implementation involves several layers. **I/O interfacing** connects sensors and actuators safely, using optocouplers, relays or driver ICs so that the controller is not damaged by inductive kickback or voltage transients. **Discrete control** uses logic for start/stop, interlocks and safety; **analogue control** uses PID for continuous variables. A **PID controller** computes output from proportional, integral and derivative terms: u = Kp·e + Ki·∫e dt + Kd·de/dt, where e is the error between setpoint and measurement. The integral removes steady-state offset; the derivative anticipates change but amplifies noise, so it is often filtered or omitted.\n\nPractical implementation issues include scan time, which limits achievable loop speed; **hysteresis** or deadband to prevent actuator chatter; bumpless transfer between manual and automatic; and fail-safe behaviour on sensor loss. Safety functions should be hard-wired rather than left to software.\n\nA typical African application is a PLC controlling a water-treatment plant: level switches and turbidity sensors feed digital and analogue inputs, and the ladder program sequences pumps with interlocks so that a dry-run condition trips the pump. The program must also handle power restoration gracefully, restarting in a safe state.",
+   "workedExample": "A PID controller has Kp = 2, Ki = 0.5 s⁻¹, Kd = 0.1 s, and error e = 3 units, with the integral term currently 4 units·s and the error rate 0.2 units/s. Compute the output.\n\nStep 1: Proportional term = Kp·e = 2 × 3 = 6.\nStep 2: Integral term = Ki × integral = 0.5 × 4 = 2.\nStep 3: Derivative term = Kd × rate = 0.1 × 0.2 = 0.02.\nStep 4: Sum: 6 + 2 + 0.02 = 8.02.\nAnswer: output ≈ 8.02 units, dominated by the proportional action, showing that tuning Kp strongly affects immediate response.",
+   "keyTerms": [
+    {
+     "term": "PLC",
+     "definition": "Programmable logic controller, a rugged industrial computer with standard I/O used to automate machines and processes."
+    },
+    {
+     "term": "PID control",
+     "definition": "A control law combining proportional, integral and derivative action on the error to achieve fast, offset-free response."
+    },
+    {
+     "term": "Scan time",
+     "definition": "The time a controller takes to read inputs, execute the program and update outputs once."
+    },
+    {
+     "term": "Interlock",
+     "definition": "A logic condition that prevents an action unless safety or process conditions are satisfied."
+    }
+   ]
+  },
+  {
+   "title": "Measurement Uncertainty, Calibration and System Performance",
+   "explanation": "No measurement is exact, so engineers report a value with an **uncertainty**. **Accuracy** is closeness to the true value; **precision** is closeness of repeated readings to each other. Errors are **systematic** (consistent bias, correctable by calibration) or **random** (scatter, reduced by averaging). **Calibration** compares an instrument against a traceable reference and establishes a correction or verifies that it is within tolerance.\n\nUncertainty is combined in quadrature for independent contributions: if a result y depends on x1 and x2 with uncertainties u1 and u2, then u(y) = sqrt(u1² + u2²) for additive contributions, and relative uncertainties add in quadrature for products. A **measurement uncertainty budget** lists each source — sensor, conditioning, ADC quantisation, calibration reference, environment — with its magnitude and distribution, then combines them. Expanded uncertainty uses a coverage factor k, commonly 2 for about 95% confidence.\n\nSystem performance also includes **dynamic error**: a slow sensor attenuates and delays a changing signal, so a thermometer with a 10 s time constant cannot capture a 1 s temperature pulse. **Linearity**, **drift** and **repeatability** complete the picture. Verification through a known input, such as a calibrated weight on a load cell or a resistor simulating an RTD, confirms the chain end to end.\n\nIn practice, a Nigerian cement plant might find that a belt-weigher reads 2% high because of a misaligned load cell and dust build-up. Regular calibration and a documented uncertainty budget make such biases visible before they affect product quality or payment.",
+   "workedExample": "A voltage measurement uses a sensor with uncertainty ±0.5 mV and an ADC with quantisation uncertainty ±1.2 mV, treated as independent. Find the combined standard uncertainty and the expanded uncertainty at k = 2.\n\nStep 1: Combine in quadrature: u = sqrt(0.5² + 1.2²) = sqrt(0.25 + 1.44) = sqrt(1.69) = 1.3 mV.\nStep 2: Expanded uncertainty = k·u = 2 × 1.3 = 2.6 mV.\nAnswer: standard uncertainty 1.3 mV, expanded uncertainty 2.6 mV, so the result should be reported as the reading ±2.6 mV at about 95% confidence.",
+   "keyTerms": [
+    {
+     "term": "Measurement uncertainty",
+     "definition": "A quantified range within which the true value is expected to lie, derived from all known error sources."
+    },
+    {
+     "term": "Calibration",
+     "definition": "Comparison of an instrument's output with a traceable reference to establish corrections or confirm compliance."
+    },
+    {
+     "term": "Systematic error",
+     "definition": "A consistent, repeatable bias in measurements that can be identified and corrected by calibration."
+    },
+    {
+     "term": "Coverage factor",
+     "definition": "The multiplier k applied to standard uncertainty to give an expanded uncertainty at a stated confidence level."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which pair of sensor characteristics best describes how faithfully a sensor follows a rapidly changing input?",
+   "options": [
+    "Range and sensitivity",
+    "Resolution and hysteresis",
+    "Linearity and repeatability",
+    "Response time and bandwidth"
+   ],
+   "answer": 3,
+   "why": "Dynamic fidelity is described by how quickly the sensor responds and the frequency range it can follow, which are response time and bandwidth."
+  },
+  {
+   "q": "A 10-bit ADC with a 5 V range has an approximate resolution of:",
+   "options": [
+    "0.49 mV",
+    "48.8 mV",
+    "9.77 mV",
+    "4.88 mV"
+   ],
+   "answer": 3,
+   "why": "Resolution equals range divided by 2^10 = 1024, giving about 4.88 mV per step."
+  },
+  {
+   "q": "Why is an anti-aliasing filter placed before an ADC?",
+   "options": [
+    "To increase the number of bits of resolution",
+    "To isolate the sensor from earth loops",
+    "To remove high-frequency content that would fold into the measured band",
+    "To amplify the signal before conversion"
+   ],
+   "answer": 2,
+   "why": "Sampling too slowly makes high-frequency components appear at false low frequencies; a low-pass filter removes them before sampling."
+  },
+  {
+   "q": "The integral term in a PID controller primarily:",
+   "options": [
+    "Removes steady-state offset",
+    "Increases the sampling rate",
+    "Anticipates future error",
+    "Reduces sensor noise"
+   ],
+   "answer": 0,
+   "why": "Integral action accumulates past error and drives it to zero in the steady state, eliminating offset."
+  },
+  {
+   "q": "A strain-gauge bridge produces a very small differential voltage in the presence of large common-mode interference. The most suitable conditioning stage is:",
+   "options": [
+    "A voltage divider",
+    "A passive RC low-pass filter",
+    "A comparator",
+    "An instrumentation amplifier"
+   ],
+   "answer": 3,
+   "why": "An instrumentation amplifier amplifies the small differential signal while rejecting common-mode interference."
+  },
+  {
+   "q": "Which actuator type is generally chosen for very high force density in presses and earthmoving equipment?",
+   "options": [
+    "Hydraulic actuator",
+    "Pneumatic cylinder",
+    "Solenoid",
+    "Stepper motor"
+   ],
+   "answer": 0,
+   "why": "Hydraulic systems deliver the highest force per unit size, which suits heavy presses and earthmoving machinery."
+  },
+  {
+   "q": "A sensor reads consistently 1.5 °C above the true temperature across its whole range. This is an example of:",
+   "options": [
+    "Aliasing",
+    "Quantisation error",
+    "Systematic error",
+    "Random error"
+   ],
+   "answer": 2,
+   "why": "A consistent bias across the range is systematic and can be corrected by calibration."
+  },
+  {
+   "q": "Two independent uncertainty contributions of 3 mV and 4 mV are combined. The standard uncertainty is:",
+   "options": [
+    "5 mV",
+    "1 mV",
+    "7 mV",
+    "12 mV"
+   ],
+   "answer": 0,
+   "why": "Independent contributions combine in quadrature: sqrt(9 + 16) = 5 mV."
+  },
+  {
+   "q": "In a PLC-controlled pump station, a dry-run interlock is best implemented as:",
+   "options": [
+    "A derivative term in the PID loop",
+    "A higher ADC resolution",
+    "A comment in the program documentation",
+    "A hard-wired or dedicated logic condition that trips the pump"
+   ],
+   "answer": 3,
+   "why": "Protective interlocks must reliably prevent operation under unsafe conditions, so they are implemented as explicit logic or hard-wired safety functions."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between accuracy and precision, and state how each type of error is best addressed.",
+   "modelAnswer": "Accuracy is closeness to the true value, while precision is the closeness of repeated readings to one another. A systematic error causes a consistent bias that reduces accuracy and is corrected by calibration against a traceable reference. Random error causes scatter that reduces precision and is reduced by averaging repeated measurements or by better shielding and filtering.",
+   "why": "The marker looks for correct definitions of both terms, correct linking of systematic error to accuracy and random error to precision, and the corresponding remedies of calibration and averaging."
+  },
+  {
+   "q": "Describe the main stages of a data acquisition chain and the purpose of each.",
+   "modelAnswer": "The chain begins with a sensor that converts a physical variable into an electrical signal. Signal conditioning then amplifies, filters, isolates and linearises the signal. An anti-aliasing filter removes high-frequency content before sampling, and a sample-and-hold plus ADC converts the analogue value into a digital code. Digital processing then scales, stores and acts on the data. Each stage must be matched in range and bandwidth to the others.",
+   "why": "The marker expects an ordered chain, the function of each block, and awareness of matching ranges and anti-aliasing."
+  },
+  {
+   "q": "Outline the steps you would follow to size a motor for a lifting application.",
+   "modelAnswer": "First calculate the load force, including gravity and friction, and convert it to torque at the drum or gearbox. Then add the torque needed to accelerate the load and rotor inertia. Apply a safety factor and check the motor's continuous and peak torque ratings against the duty cycle. Finally verify that the drive and power supply can deliver the required peak current and that thermal limits are respected.",
+   "why": "The marker looks for load torque, acceleration torque, safety factor, rating checks and drive/power verification in a logical sequence."
+  }
+ ],
+ "examTips": [
+  "Memorise the sensor selection procedure and the DAQ chain order; questions often ask you to justify a choice rather than just name a device.",
+  "Show units and intermediate steps in every calculation — ADC resolution, torque, power and uncertainty questions award method marks even when arithmetic slips.",
+  "Distinguish clearly between accuracy and precision and between systematic and random error; these definitions are frequently confused in answers.",
+  "When describing control implementation, mention practical issues such as scan time, hysteresis, interlocks and fail-safe behaviour, not only the PID formula.",
+  "For uncertainty questions, state whether contributions are combined in quadrature and give the coverage factor when reporting expanded uncertainty."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

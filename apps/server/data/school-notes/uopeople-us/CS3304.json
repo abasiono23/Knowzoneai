@@ -2,99 +2,308 @@
  "code": "CS3304",
  "school": "uopeople-us",
  "title": "Analysis of Algorithms",
- "summary": "CS3304 examines how to measure and compare the efficiency of algorithms that sort, search, and select, using asymptotic analysis to describe growth in time and space. It then introduces general algorithm design techniques such as divide-and-conquer, greedy methods, and dynamic programming, showing how these patterns produce efficient solutions. The skills matter because choosing the right algorithm often decides whether software runs in seconds or hours on real data, from sorting student records to routing deliveries across a city.",
- "keyTopics": [
+ "summary": "CS3304 continues the study of algorithm analysis begun in Data Structures, focusing on how to measure and compare the efficiency of algorithms for sorting, searching and selection, and on the main techniques used to design good algorithms. It matters because choosing the right algorithm and predicting its running time is what separates software that scales from software that collapses under real data.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Measuring sorting efficiency",
-   "notes": "Sorting arranges data into order, and its efficiency is judged by how running time grows with input size n. We describe this with **asymptotic notation**: **Big-O** gives an upper bound, **Big-Omega** a lower bound, and **Big-Theta** a tight bound. For comparison-based sorting, the number of comparisons is the usual cost measure.\n\nKey results:\n- **Insertion sort** and **bubble sort** take O(n^2) time in the worst case but are fast on nearly sorted data.\n- **Merge sort** always takes Theta(n log n) time but needs O(n) extra space.\n- **Quicksort** averages Theta(n log n) but degrades to O(n^2) on bad pivots; it sorts in place.\n- **Heapsort** is O(n log n) in the worst case and in place.\n- Any comparison-based sort needs at least Omega(n log n) comparisons in the worst case.\n\nExample: a Lagos school sorting 100,000 WAEC results. Merge sort's n log n growth beats insertion sort's n^2 by a huge margin, even though merge sort uses extra memory for the merged arrays."
+   "title": "Measuring Algorithm Efficiency: Growth Rates and Asymptotic Notation",
+   "explanation": "The central question of algorithm analysis is: as the input size n grows, how does the work done by the algorithm grow? We answer with **asymptotic notation**. **Big-O** gives an upper bound: f(n) = O(g(n)) means that for large n, f grows no faster than a constant multiple of g. **Big-Omega** gives a lower bound, and **Big-Theta** means both bounds hold, so the growth rate is tight. Constants and lower-order terms are dropped because they matter little once n is large.\n\nThe standard growth hierarchy, from slowest to fastest, is: constant O(1), logarithmic O(log n), linear O(n), linearithmic O(n log n), quadratic O(n squared), cubic O(n cubed), and exponential O(2 to the n). This ordering is the single most useful fact in the course, because it tells you which algorithm wins as data grows. An O(n log n) sort on a million records does roughly 20 million comparison-steps; an O(n squared) sort does about a trillion, which is why the choice of sorting algorithm matters in practice.\n\nAnalysis usually counts **dominant operations** rather than seconds: comparisons for sorting and searching, distance computations for closest-pair, array accesses for selection. We also distinguish **worst case**, **average case** and **best case**, since an algorithm can behave very differently on different inputs of the same size.\n\nExample: a Lagos fintech start-up sorting daily transaction records. With 1,000 records, insertion sort (quadratic) is fine; with 10 million records it becomes unusable, while merge sort (linearithmic) remains practical. The analysis predicts this before a single line of code is run.",
+   "workedExample": "Problem: Algorithm A takes 5n squared + 100n + 300 steps; Algorithm B takes 3n log n + 2n steps. Which is better for large n, and what are their Big-O classes?\n\nStep 1: For A, the quadratic term dominates, so A = O(n squared).\nStep 2: For B, the n log n term dominates, so B = O(n log n).\nStep 3: Compare growth: n log n grows far more slowly than n squared, so B is better for large n.\nStep 4: Check small n: at n = 10, A is about 500 + 1,000 + 300 = 1,800 steps; B is about 30 x 3.3 + 20, roughly 120 steps. B already wins here too.\nAnswer: B is the better algorithm; its class O(n log n) beats O(n squared) as input grows.",
+   "keyTerms": [
+    {
+     "term": "Big-O notation",
+     "definition": "An upper bound on an algorithm's growth rate: f(n) = O(g(n)) means f grows no faster than a constant multiple of g for large n."
+    },
+    {
+     "term": "Big-Theta notation",
+     "definition": "A tight bound: f(n) = Theta(g(n)) means f is bounded both above and below by constant multiples of g."
+    },
+    {
+     "term": "Dominant term",
+     "definition": "The term in a running-time expression that grows fastest and therefore determines the asymptotic class."
+    },
+    {
+     "term": "Worst-case analysis",
+     "definition": "The running time on the input of size n that forces the algorithm to do the most work."
+    }
+   ]
   },
   {
-   "title": "Searching algorithm efficiency",
-   "notes": "Searching finds whether a key exists in a collection and where. The right algorithm depends on whether the data is sorted and how it is stored.\n\n- **Linear search** checks elements one by one: O(n) time, works on any array.\n- **Binary search** halves a sorted array each step: O(log n) time, but requires sorted input and random access.\n- **Hashing** maps keys to slots via a hash function; average lookup is O(1), worst case O(n) if many keys collide.\n- **Binary search trees** give O(log n) search on average but O(n) if they become skewed; balanced trees such as AVL or red-black trees guarantee O(log n).\n\nThe key idea is that preprocessing (sorting, hashing, balancing) pays off when many searches follow. Binary search's recurrence T(n) = T(n/2) + O(1) solves to O(log n).\n\nExample: a Nigerian bank checking account numbers. Storing them in a hash table lets each lookup take about constant time, while scanning a sorted list with binary search takes about log n steps, and a plain linear scan takes up to n steps."
+   "title": "Analysing Recursive Algorithms with Recurrence Relations",
+   "explanation": "Divide-and-conquer algorithms are naturally described by **recurrence relations**: equations that express the running time T(n) on size n in terms of the time on smaller inputs. The classic pattern is T(n) = a T(n/b) + f(n), where the problem of size n is split into a subproblems of size n/b, and f(n) is the cost of dividing and combining.\n\nMerge sort gives T(n) = 2 T(n/2) + O(n): two halves, each sorted recursively, then merged in linear time. The **Master Theorem** solves recurrences of this form by comparing f(n) with n to the power log base b of a. In merge sort, a = 2, b = 2, so n to the power log base 2 of 2 = n, which matches f(n) = O(n); the solution is T(n) = O(n log n).\n\nTwo other methods appear in the sources. The **substitution method** guesses a bound and proves it by induction. The **recursion-tree method** draws the tree of recursive calls, sums the cost at each level, and gives an intelligent guess that is then proved by substitution. Drawing the tree is usually the fastest way to see the answer; substitution is how you make it rigorous.\n\nA subtle but exam-critical point: the recurrence only captures the recursive structure. If extra work happens outside the recurrence — for example, pre-sorting points by y-coordinate at every level — the true cost can be higher than the recurrence alone suggests. Always account for every step of the algorithm, not just the recursive calls.",
+   "workedExample": "Problem: Solve T(n) = 2 T(n/2) + O(n) for merge sort.\n\nStep 1: Identify a = 2, b = 2, f(n) = O(n).\nStep 2: Compute n to the power log base b of a = n to the power log base 2 of 2 = n to the power 1 = n.\nStep 3: Compare f(n) = O(n) with n: they match, so we are in the Master Theorem's balanced case.\nStep 4: The solution is T(n) = O(n log n).\nStep 5: Sanity check with the recursion tree: level 0 costs cn, level 1 costs cn, and there are log n levels, giving cn log n.\nAnswer: T(n) = O(n log n), matching the known bound for merge sort.",
+   "keyTerms": [
+    {
+     "term": "Recurrence relation",
+     "definition": "An equation defining T(n) in terms of T on smaller inputs, used to model recursive algorithms."
+    },
+    {
+     "term": "Master Theorem",
+     "definition": "A rule giving the asymptotic solution of T(n) = a T(n/b) + f(n) by comparing f(n) with n to the power log base b of a."
+    },
+    {
+     "term": "Substitution method",
+     "definition": "Proving a guessed bound on a recurrence by mathematical induction."
+    },
+    {
+     "term": "Recursion tree",
+     "definition": "A diagram of recursive calls level by level, used to sum costs and guess the solution of a recurrence."
+    }
+   ]
   },
   {
-   "title": "Selection algorithm efficiency",
-   "notes": "Selection asks for the k-th smallest element, such as the median or the top scorer. A simple approach sorts the array and picks index k, costing Theta(n log n). Better algorithms avoid full sorting.\n\n- **Quickselect** (Hoare's selection) partitions like quicksort but recurses only into the side containing k. Average time is Theta(n); worst case is O(n^2).\n- **Median-of-medians** chooses a good pivot deterministically, giving O(n) worst-case selection.\n- Finding the **minimum or maximum** takes exactly n - 1 comparisons, which is optimal.\n\nThe intuition: partitioning discards a large fraction of elements each round, so total work forms a decreasing geometric series summing to O(n).\n\nExample: a university admissions office wants the 500th highest UTME score among 50,000 applicants. Quickselect finds it in roughly linear time, far cheaper than sorting all 50,000 scores just to read one position."
+   "title": "Sorting Algorithm Efficiency: Merge Sort and Comparison Sorts",
+   "explanation": "Sorting is the problem of arranging elements so that a[i] is less than or equal to a[j] whenever i is less than j. **Merge sort** is the canonical divide-and-conquer sort. It splits the array into two halves of size n/2, recursively sorts each half, and then **merges** the two sorted halves into one sorted array.\n\nThe merge step is the heart of the algorithm. Given two sorted arrays, the smallest remaining element must be at the head of one of them, so we repeatedly compare the two heads and copy the smaller into the result. This takes linear time in the total number of elements. The base case is an array of zero or one element, which is already sorted.\n\nThe recurrence is T(n) = 2 T(n/2) + O(n), giving **O(n log n)** time in all cases — best, average and worst — because the splitting is always balanced. The price is **O(n) extra space** for the merge buffer, unlike in-place sorts such as quicksort or heapsort.\n\nOther comparison sorts have different profiles. Insertion sort is O(n squared) worst case but O(n) on nearly sorted data and is excellent for small arrays. Quicksort averages O(n log n) with small constants but degrades to O(n squared) on bad pivots. Any comparison-based sort needs at least Omega(n log n) comparisons in the worst case, so merge sort is asymptotically optimal among comparison sorts.\n\nExample: a university in Nairobi merging two already-sorted lists of student IDs — one from the morning intake and one from the evening intake — is exactly the merge step, and it can be done in a single linear pass.",
+   "workedExample": "Problem: Merge sorted arrays A = [2, 5, 9] and B = [1, 6, 7].\n\nStep 1: Compare heads 2 and 1; take 1. Result: [1].\nStep 2: Compare 2 and 6; take 2. Result: [1, 2].\nStep 3: Compare 5 and 6; take 5. Result: [1, 2, 5].\nStep 4: Compare 9 and 6; take 6. Result: [1, 2, 5, 6].\nStep 5: Compare 9 and 7; take 7. Result: [1, 2, 5, 6, 7].\nStep 6: B is exhausted; append the rest of A: [1, 2, 5, 6, 7, 9].\nAnswer: the merged array is [1, 2, 5, 6, 7, 9], produced in 6 comparisons, which is linear in the total size.",
+   "keyTerms": [
+    {
+     "term": "Merge sort",
+     "definition": "A divide-and-conquer sorting algorithm that splits the array in half, sorts each half recursively, and merges the sorted halves."
+    },
+    {
+     "term": "Merge step",
+     "definition": "The linear-time procedure that combines two sorted arrays into one sorted array by repeatedly taking the smaller head element."
+    },
+    {
+     "term": "Stable sort",
+     "definition": "A sort that preserves the relative order of equal elements; merge sort is stable when the merge takes from the left array on ties."
+    },
+    {
+     "term": "Comparison lower bound",
+     "definition": "The Omega(n log n) worst-case limit on any sorting algorithm that learns order only by comparing elements."
+    }
+   ]
   },
   {
-   "title": "Divide-and-conquer design",
-   "notes": "**Divide-and-conquer** solves a problem by splitting it into smaller subproblems of the same type, solving them recursively, and combining the results. Efficiency is captured by a **recurrence relation**, often solved with the **Master Theorem**.\n\nTypical recurrences:\n- Merge sort: T(n) = 2T(n/2) + Theta(n), giving Theta(n log n).\n- Binary search: T(n) = T(n/2) + O(1), giving O(log n).\n- Strassen's matrix multiplication: T(n) = 7T(n/2) + Theta(n^2), giving about O(n^2.81).\n\nThe Master Theorem compares the work at the leaves with the work at the root; whichever dominates determines the growth. Divide-and-conquer suits problems that split cleanly and whose subanswers combine cheaply.\n\nExample: merge sort on a list of 1,000,000 names splits into halves until single names remain, then merges sorted halves upward, doing linear work at each of log n levels."
+   "title": "Searching Algorithm Efficiency: Linear, Binary and Graph Search",
+   "explanation": "**Searching** asks whether a key is present in a collection and where. The efficiency depends entirely on what structure the data has.\n\n**Linear search** scans elements one by one: O(n) worst case, and it works on unsorted data. **Binary search** requires a sorted array; it compares the key with the middle element and discards half the remaining range each time, giving **O(log n)** time. Binary search is the reason sorting is often worth its cost: sort once in O(n log n), then answer many queries cheaply. A common mistake is applying binary search to unsorted data, which silently gives wrong answers.\n\nGraphs need their own search strategies. **Breadth-first search (BFS)** uses a queue: it starts at a source, visits all neighbours at distance one, then distance two, and so on, so it finds shortest paths in unweighted graphs in O(V + E) time. **Depth-first search (DFS)** uses recursion or an explicit stack: it goes as deep as possible before backtracking, and is the basis for cycle detection, topological sorting and connected-component finding, also in O(V + E).\n\nDFS classifies edges of a directed graph as **tree edges** (used to discover a vertex), **backward edges** (to an ancestor, indicating a cycle), **forward edges** (to a descendant already finished) and **cross edges** (between branches). Detecting a directed cycle is done by marking a vertex on entry to the recursive call and unmarking on exit, then checking for that marker before the visited check.\n\nExample: a delivery company in Kano modelling roads as an unweighted graph can use BFS from a depot to find the fewest-road route to each customer.",
+   "workedExample": "Problem: Binary search for 23 in the sorted array [2, 5, 8, 12, 16, 23, 38, 56, 72, 91].\n\nStep 1: Middle index 5 holds 23? The range is indices 1 to 10; middle is index 5, value 16. Since 23 > 16, discard the left half.\nStep 2: New range indices 6 to 10; middle index 8, value 56. Since 23 < 56, discard the right part.\nStep 3: New range indices 6 to 7; middle index 6, value 23. Match found.\nAnswer: found at index 6 after 3 comparisons. Linear search would have needed 6 comparisons, and on a million-element array binary search needs about 20 comparisons versus up to a million.",
+   "keyTerms": [
+    {
+     "term": "Binary search",
+     "definition": "A search on a sorted array that compares the key with the middle element and halves the search range each step, running in O(log n)."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A graph traversal using a queue that visits vertices in order of distance from the source, running in O(V + E)."
+    },
+    {
+     "term": "Depth-first search",
+     "definition": "A graph traversal that follows one path as deep as possible before backtracking, implemented recursively or with a stack."
+    },
+    {
+     "term": "Backward edge",
+     "definition": "A DFS edge from a vertex to an ancestor still on the recursion stack, which signals a directed cycle."
+    }
+   ]
   },
   {
-   "title": "Greedy and dynamic programming techniques",
-   "notes": "**Greedy algorithms** build a solution step by step, always taking the locally best choice, and are correct only when the problem has the **greedy-choice property** and **optimal substructure**. They are usually fast.\n\n- Example: Kruskal's and Prim's algorithms for minimum spanning trees; Dijkstra's shortest paths with non-negative weights.\n- Counterexample: greedy coin change can fail when coin denominations are awkward.\n\n**Dynamic programming (DP)** solves overlapping subproblems once and stores results (**memoization** or tabulation), trading memory for time. It applies when a problem has optimal substructure and overlapping subproblems.\n\n- Example: computing Fibonacci numbers in O(n) instead of exponential recursion; the 0/1 knapsack problem; longest common subsequence.\n\nChoosing between them: greedy is simpler and faster but needs proof of correctness; DP is more general but costs space and careful state design. Example: a Lagos delivery firm choosing routes can use Dijkstra (greedy) for shortest paths, while allocating limited truck capacity to orders is better framed as a DP knapsack."
+   "title": "Algorithm Design Techniques: Divide and Conquer, Recursion and Graph Traversal",
+   "explanation": "The course closes by naming the general strategies behind the algorithms studied. The dominant one is **divide and conquer**: break the problem into smaller subproblems of the same kind, solve them recursively, and combine the solutions. Merge sort, quickselect, closest pair and binary search are all instances. The technique pays off when the subproblems are balanced and the combine step is cheap; the recurrence relation is the tool that tells you whether it does.\n\n**Recursion** is the programming form of this idea. Every recursive algorithm needs a **base case** that stops the recursion and a **recursive case** that makes progress toward it. Merge sort's base case is an array of size zero or one; DFS's base case is a vertex already visited. Missing or wrong base cases cause infinite recursion, and a common exam error is to state the recurrence without stating the base case.\n\n**Graph traversal** is a design technique in its own right. BFS explores level by level with a queue and is the right tool for shortest paths in unweighted graphs; DFS explores depth-first with recursion or a stack and underpins cycle detection, topological sort and connectivity. Both run in O(V + E) when the graph is stored as adjacency lists.\n\n**Topological sorting** of a directed acyclic graph orders vertices so every edge points forward. The standard method checks for cycles with DFS, then pushes vertices onto a stack after their recursive calls finish; popping the stack gives a reverse postorder that is a valid topological order. This is used for scheduling tasks with dependencies, such as course prerequisites or build systems.\n\nExample: a Nairobi logistics firm can model delivery stops as a graph, use BFS for fewest-hop routes and topological sort to order warehouse tasks that depend on one another.",
+   "workedExample": "Problem: Give a topological order for a DAG with edges A to C, B to C, C to D, B to D.\n\nStep 1: Run DFS from A: visit A, then C, then D; D finishes first, then C, then A. Stack (bottom to top): D, C, A.\nStep 2: Run DFS from B: B's neighbours C and D are already visited, so B finishes. Stack: D, C, A, B.\nStep 3: No cycle was found, so a topological order exists.\nStep 4: Reverse the postorder: B, A, C, D.\nAnswer: B, A, C, D is a valid topological order; every edge points forward in it. Other valid orders exist, such as A, B, C, D.",
+   "keyTerms": [
+    {
+     "term": "Divide and conquer",
+     "definition": "A design technique that splits a problem into smaller subproblems, solves them recursively, and combines their solutions."
+    },
+    {
+     "term": "Base case",
+     "definition": "The condition under which a recursive algorithm stops recursing and returns a direct answer."
+    },
+    {
+     "term": "Topological sort",
+     "definition": "A linear ordering of a directed acyclic graph's vertices such that every edge points from earlier to later in the order."
+    },
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing each vertex's neighbours, giving O(V + E) traversal time."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement about comparison-based sorting is correct?",
+   "q": "What is the tight asymptotic bound for merge sort in the worst case?",
    "options": [
-    "Any comparison-based sort needs at least Omega(n log n) comparisons in the worst case",
-    "Merge sort always uses O(1) extra space",
-    "Quicksort has a worst-case running time of Theta(n log n)",
-    "Insertion sort runs in Theta(n log n) time on all inputs"
-   ],
-   "answer": 0,
-   "why": "A classic lower-bound result shows comparison-based sorting cannot beat Omega(n log n) in the worst case; merge sort uses linear extra space, quicksort can degrade to O(n^2), and insertion sort is O(n^2) in the worst case."
-  },
-  {
-   "q": "Binary search on a sorted array of n elements takes which time?",
-   "options": [
-    "O(1)",
     "O(n)",
     "O(n log n)",
+    "O(n squared)",
     "O(log n)"
    ],
+   "answer": 1,
+   "why": "Merge sort splits the array in half and merges in linear time, giving T(n) = 2T(n/2) + O(n), which solves to O(n log n) in every case."
+  },
+  {
+   "q": "In the straightforward divide-and-conquer closest-pair algorithm that re-sorts by y at every level, what is the total running time?",
+   "options": [
+    "O(n squared)",
+    "O(n log n)",
+    "O(n log squared n)",
+    "O(n)"
+   ],
+   "answer": 2,
+   "why": "Each level costs O(n log n) because of the y-sorting, and there are O(log n) levels, so the total is O(n log squared n); O(n log n) requires the improved version that returns y-sorted lists."
+  },
+  {
+   "q": "Binary search requires which precondition to be correct?",
+   "options": [
+    "The array must be stored as a linked list",
+    "The array must contain no duplicates",
+    "The array must be sorted",
+    "The array must have odd length"
+   ],
+   "answer": 2,
+   "why": "Binary search discards half the range based on order, so an unsorted array can cause it to miss the key entirely."
+  },
+  {
+   "q": "A graph traversal that uses a queue and visits vertices in order of distance from the source is called:",
+   "options": [
+    "Binary search",
+    "Depth-first search",
+    "Topological sort",
+    "Breadth-first search"
+   ],
    "answer": 3,
-   "why": "Each step halves the remaining search range, so the number of steps grows logarithmically with n."
+   "why": "BFS uses a queue and expands level by level, so it finds shortest paths in unweighted graphs."
+  },
+  {
+   "q": "What does a backward edge found during DFS of a directed graph indicate?",
+   "options": [
+    "The graph is a tree",
+    "The graph is undirected",
+    "The graph is disconnected",
+    "The graph contains a directed cycle"
+   ],
+   "answer": 3,
+   "why": "A backward edge points to an ancestor still on the recursion stack, which means a path returns to that ancestor and a cycle exists."
+  },
+  {
+   "q": "Which recurrence corresponds to merge sort?",
+   "options": [
+    "T(n) = 2T(n/2) + O(n)",
+    "T(n) = T(n-1) + O(1)",
+    "T(n) = 3T(n/3) + O(n squared)",
+    "T(n) = T(n/2) + O(n squared)"
+   ],
+   "answer": 0,
+   "why": "Merge sort makes two recursive calls on halves and merges them in linear time, giving T(n) = 2T(n/2) + O(n)."
+  },
+  {
+   "q": "Why is binary search preferred over linear search on a large sorted array?",
+   "options": [
+    "It uses less memory than linear search",
+    "It runs in O(log n) rather than O(n)",
+    "It works on unsorted data as well",
+    "It never needs to compare elements"
+   ],
+   "answer": 1,
+   "why": "Halving the search range each step gives logarithmic time, far fewer comparisons than scanning every element."
   },
   {
    "q": "What is the average-case running time of quickselect for finding the k-th smallest element?",
    "options": [
-    "Theta(log n)",
-    "Theta(n log n)",
-    "Theta(n^2)",
-    "Theta(n)"
-   ],
-   "answer": 3,
-   "why": "Quickselect partitions and recurses into only one side, so the total work forms a decreasing geometric series averaging Theta(n); its worst case is O(n^2)."
-  },
-  {
-   "q": "Which algorithm guarantees O(n) worst-case selection of the k-th smallest element?",
-   "options": [
-    "Linear search for the maximum",
-    "Sorting the whole array first",
-    "Quickselect with a random pivot",
-    "Median-of-medians selection"
-   ],
-   "answer": 3,
-   "why": "Median-of-medians chooses a pivot that guarantees a good split, giving linear worst-case time; sorting costs n log n and random-pivot quickselect has an O(n^2) worst case."
-  },
-  {
-   "q": "The recurrence T(n) = 2T(n/2) + Theta(n) describes which algorithm, and what is its solution?",
-   "options": [
-    "Binary search, solving to O(log n)",
-    "Strassen's method, solving to O(n^2.81)",
-    "Insertion sort, solving to O(n^2)",
-    "Merge sort, solving to Theta(n log n)"
-   ],
-   "answer": 3,
-   "why": "Merge sort splits into two halves and does linear merging work, which the Master Theorem solves to Theta(n log n)."
-  },
-  {
-   "q": "When is a greedy algorithm guaranteed to produce an optimal solution?",
-   "options": [
-    "When the problem has the greedy-choice property and optimal substructure",
-    "Whenever the input is already sorted",
-    "Whenever the algorithm runs in polynomial time",
-    "Only when the problem is solved with memoization"
+    "O(n)",
+    "O(log n)",
+    "O(n log n)",
+    "O(n squared)"
    ],
    "answer": 0,
-   "why": "Greedy correctness requires that locally best choices lead to a global optimum and that optimal solutions contain optimal subproblem solutions; speed or sorted input alone does not guarantee correctness."
+   "why": "Partitioning and recursing only into one side shrinks the work geometrically on average, giving linear expected time."
+  },
+  {
+   "q": "In the improved closest-pair algorithm, why is the merge of y-sorted lists linear?",
+   "options": [
+    "Because the points are already sorted by x",
+    "Because the strip contains at most one point",
+    "Because merging two sorted lists takes time proportional to their total size",
+    "Because the recursion depth is constant"
+   ],
+   "answer": 2,
+   "why": "Merging two already-sorted lists is a single linear pass, which removes the O(n log n) re-sort at each level and yields O(n log n) overall."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why the straightforward closest-pair algorithm is O(n log squared n) while the improved version is O(n log n).",
+   "modelAnswer": "In the straightforward version, the points are re-sorted by y-coordinate at every level of recursion, which costs O(n log n) per level. Since the recursion has O(log n) levels, the total is O(n log squared n). The improved version has each recursive call return its points already sorted by y, so the combine step only merges two sorted lists in O(n) time. The recurrence then becomes T(n) = 2T(n/2) + O(n), which solves to O(n log n).",
+   "why": "The marker wants the per-level cost identified, the number of levels counted, and the improved recurrence stated with its solution."
+  },
+  {
+   "q": "Describe how the merge step of merge sort works and why it takes linear time.",
+   "modelAnswer": "The merge step takes two sorted arrays and repeatedly compares their head elements, copying the smaller one into the result and advancing that array's pointer. When one array is exhausted, the remainder of the other is appended. Each element is copied exactly once, so the total work is proportional to the combined length of the two arrays, which is linear time.",
+   "why": "The marker looks for the head-comparison procedure, the exhaustion handling, and the argument that each element is processed once."
+  },
+  {
+   "q": "How can depth-first search be used to detect a cycle in a directed graph?",
+   "modelAnswer": "Mark each vertex when its recursive DFS call begins and unmark it when the call ends. Before treating a neighbour as unvisited, check whether it is currently marked as on the recursion stack. If it is, the edge points back to an ancestor and a directed cycle exists. If DFS finishes without finding such an edge, the graph is acyclic.",
+   "why": "The marker wants the on-stack marker, the check performed before the visited check, and the conclusion that a backward edge means a cycle."
+  }
+ ],
+ "examTips": [
+  "Memorise the growth hierarchy and the Master Theorem cases, and practise classifying recurrences quickly; many marks are lost by misidentifying which case applies.",
+  "Always state the base case alongside a recurrence, and show the recurrence for the specific algorithm rather than a generic one.",
+  "For closest pair, distinguish clearly between the straightforward O(n log squared n) version and the improved O(n log n) version, and say which step causes the difference.",
+  "When asked to analyse an algorithm, count the dominant operation, give the recurrence, solve it, and state best, average and worst cases where they differ.",
+  "For graph questions, name the traversal, the data structure it uses (queue or stack), its O(V + E) cost, and the property it exploits, such as level order for BFS or finish order for topological sort."
+ ],
+ "readings": [
+  {
+   "title": "Algorithms: Divide and Conquer",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Divide_and_Conquer",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Algorithms: Mathematical Background",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Mathematical_Background",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Algorithms: Unweighted Graph Algorithms",
+   "url": "https://en.wikibooks.org/wiki/Algorithms/Unweighted_Graph_Algorithms",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "58. OCR GCSE (J277) 2.1 Linear search",
+   "url": "https://www.youtube.com/watch?v=Hr5cP7LOUkU",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "57. OCR GCSE (J277) 2.1 Binary search",
+   "url": "https://www.youtube.com/watch?v=pKW-hwvD2-A",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "59. OCR GCSE (J277) 2.1 Bubble sort",
+   "url": "https://www.youtube.com/watch?v=aOZBMnTswL8",
+   "kind": "video",
+   "by": "Craig'n'Dave"
+  },
+  {
+   "title": "Bubble Sort 1- Algorithm",
+   "url": "https://www.youtube.com/watch?v=gaC4MKqn41g",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Algorithms (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Algorithms",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

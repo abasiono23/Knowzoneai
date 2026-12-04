@@ -2,99 +2,231 @@
  "code": "MPH-014",
  "school": "ignou-in",
  "title": "Computational Physics",
- "summary": "This course introduces the numerical methods physicists use when exact solutions are unavailable or too difficult to obtain analytically. It covers root finding, interpolation and extrapolation, numerical integration, differential equations, Monte Carlo techniques, and the modelling of complex systems. These tools are essential for turning physical models into computable predictions across research and applied physics.",
- "keyTopics": [
+ "summary": "This course introduces the numerical methods that physicists use when exact solutions are unavailable or intractable: root finding, interpolation and extrapolation, numerical integration, solving differential equations, Monte Carlo methods, and modelling complex systems. It matters because real physical problems—from calibrating detectors to simulating climate—require computational techniques, and this course builds the practical and conceptual toolkit for them.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Root Finding Methods",
-   "notes": "Root finding means solving f(x) = 0 for x. Most nonlinear equations in physics have no closed-form solution, so we use iterative methods that start from a guess and improve it.\n\n**Bisection method**: if f(a) and f(b) have opposite signs, a root lies in [a, b]. Evaluate the midpoint m = (a+b)/2 and keep the half where the sign change occurs. It always converges but slowly (roughly one binary digit per step).\n\n**Newton-Raphson method**: x_new = x - f(x)/f'(x). It converges quadratically near a simple root but needs the derivative and can fail if f'(x) is near zero or the guess is poor.\n\n**Secant method**: replaces the derivative with a finite difference, avoiding derivative evaluation at some cost in convergence order.\n\nExample: finding the equilibrium temperature T where radiative loss balances heating gives an equation like aT^4 + bT - C = 0. Newton-Raphson converges in a few iterations from a sensible starting guess, whereas bisection needs many more steps but cannot diverge once a bracketing interval is found. Always check convergence and beware multiple roots."
+   "title": "Interpolation and extrapolation",
+   "explanation": "**Interpolation** is the process of estimating the value of a function between known data points, while **extrapolation** estimates values outside the range of known data. In physics, these techniques are used to fill gaps in experimental data, smooth curves, and predict trends. Common methods include **linear interpolation**, **polynomial interpolation** (e.g., Lagrange or Newton), and **spline interpolation**.\n\n**Linear interpolation** assumes a straight line between two points (x0, y0) and (x1, y1). The interpolated value at x is y = y0 + (x − x0)(y1 − y0)/(x1 − x0). It is simple but inaccurate if the function curves strongly. **Polynomial interpolation** fits a polynomial of degree n through n+1 points. The **Lagrange form** is L(x) = Σ y_i * l_i(x), where l_i(x) are basis polynomials. Higher-degree polynomials can oscillate wildly (Runge's phenomenon), so **cubic splines** are often preferred for smoothness.\n\n**Extrapolation** uses the same ideas beyond the data range but is riskier because the function may behave differently outside the observed region. It should be used with caution and preferably with a physical model.\n\nExample from Africa: A meteorology student in Nairobi records temperature at 6 a.m. (18°C) and 9 a.m. (24°C). Using linear interpolation, the estimated temperature at 7:30 a.m. is 18 + (1.5/3)*(24−18) = 21°C. If the student extrapolates to 11 a.m., the estimate is 28°C, but this assumes a constant warming rate, which may not hold.\n\nKey points:\n- Interpolation is generally more reliable than extrapolation.\n- Polynomial interpolation through many points can oscillate; splines reduce this.\n- Always consider the underlying physics when choosing a method.",
+   "workedExample": "Given data points (0, 1), (1, 3), (2, 2), use Lagrange interpolation to estimate y at x = 1.5.\n\nStep 1: Write Lagrange basis polynomials for x = 1.5:\nl0(1.5) = (1.5−1)(1.5−2)/((0−1)(0−2)) = (0.5)(−0.5)/(2) = −0.125.\nl1(1.5) = (1.5−0)(1.5−2)/((1−0)(1−2)) = (1.5)(−0.5)/(−1) = 0.75.\nl2(1.5) = (1.5−0)(1.5−1)/((2−0)(2−1)) = (1.5)(0.5)/(2) = 0.375.\nStep 2: Compute y = 1*(-0.125) + 3*(0.75) + 2*(0.375) = −0.125 + 2.25 + 0.75 = 2.875.\nSo the interpolated value at x = 1.5 is approximately 2.875.",
+   "keyTerms": [
+    {
+     "term": "Interpolation",
+     "definition": "Estimating a function's value between known data points."
+    },
+    {
+     "term": "Extrapolation",
+     "definition": "Estimating a function's value outside the range of known data points."
+    },
+    {
+     "term": "Lagrange interpolation",
+     "definition": "A polynomial interpolation method that constructs a polynomial passing through all given points using basis polynomials."
+    },
+    {
+     "term": "Cubic spline",
+     "definition": "A piecewise cubic polynomial interpolation that ensures smoothness and reduces oscillations."
+    }
+   ]
   },
   {
-   "title": "Interpolation and Extrapolation",
-   "notes": "Interpolation estimates a function's value between known data points; extrapolation estimates it outside the data range and is much less reliable.\n\n**Linear interpolation** joins adjacent points with straight lines: for points (x0, y0) and (x1, y1), y = y0 + (y1 - y0)(x - x0)/(x1 - x0). Simple but inaccurate for curved data.\n\n**Polynomial interpolation**: n+1 points determine a unique polynomial of degree at most n. **Lagrange interpolation** writes it as a sum of basis polynomials; **Newton's divided differences** build it incrementally and are convenient when adding points.\n\n**Cubic splines** fit piecewise cubics with continuous first and second derivatives, avoiding the oscillations (Runge phenomenon) that high-degree polynomials can produce on equally spaced points.\n\nExample: a weather station near Kano records temperature at 6-hour intervals; interpolation gives the estimated temperature at 09:00. Extrapolating the same curve to predict tomorrow's temperature is far riskier because the underlying physics may change. Choose the method according to data spacing, smoothness and the accuracy required."
+   "title": "Solving differential equations",
+   "explanation": "**Differential equations** describe how physical quantities change, and many cannot be solved analytically. Numerical methods approximate solutions by stepping forward in time or space. Key methods include **Euler's method**, **Runge–Kutta methods**, and **finite difference methods** for boundary value problems.\n\n**Euler's method** is the simplest: given dy/dx = f(x, y) and initial condition y(x0)=y0, step forward with y_{n+1} = y_n + h f(x_n, y_n). It is first-order accurate and can be unstable for stiff equations. The **modified Euler method** (predictor-corrector) improves accuracy. The **fourth-order Runge–Kutta (RK4)** method uses a weighted average of four slopes and is widely used for its balance of accuracy and simplicity.\n\nFor boundary value problems, **finite difference methods** discretize the domain and approximate derivatives with difference quotients, leading to a system of algebraic equations.\n\nStability and step size: Smaller h improves accuracy but increases computation. Stiff equations require implicit methods.\n\nExample from Africa: A student at the University of Cape Town models radioactive decay dN/dt = −λN with λ=0.1 per day and N(0)=100. Using Euler with h=1 day: N1 = 100 + 1*(−0.1*100) = 90. Next: N2 = 90 + 1*(−0.1*90) = 81. The exact solution is N(t)=100e^{−0.1t}, giving N(1)≈90.48, so Euler is close for small h.\n\nKey points:\n- Euler is simple but needs small steps for accuracy.\n- RK4 is a standard workhorse for ODEs.\n- Always check stability and convergence.",
+   "workedExample": "Use Euler's method with h=0.1 to solve dy/dx = x + y, y(0)=1, up to x=0.2.\n\nStep 1: At x0=0, y0=1. f(0,1)=0+1=1. y1 = 1 + 0.1*1 = 1.1.\nStep 2: At x1=0.1, y1=1.1. f(0.1,1.1)=0.1+1.1=1.2. y2 = 1.1 + 0.1*1.2 = 1.22.\nStep 3: At x2=0.2, y2=1.22. (We stop here.)\nSo the approximate solution at x=0.2 is y≈1.22. The exact solution is y = 2e^x − x − 1, giving y(0.2)≈1.2428, so Euler underestimates slightly.",
+   "keyTerms": [
+    {
+     "term": "Euler's method",
+     "definition": "A first-order numerical procedure for solving ordinary differential equations using the tangent line approximation."
+    },
+    {
+     "term": "Runge–Kutta method",
+     "definition": "A family of numerical methods, with RK4 being a popular fourth-order method for solving ODEs."
+    },
+    {
+     "term": "Finite difference method",
+     "definition": "A numerical technique that approximates derivatives by difference quotients to solve differential equations."
+    },
+    {
+     "term": "Stiff equation",
+     "definition": "A differential equation where certain numerical methods require very small step sizes for stability."
+    }
+   ]
   },
   {
-   "title": "Numerical Integration",
-   "notes": "Numerical integration (quadrature) approximates definite integrals when antiderivatives are unavailable or data exist only at discrete points.\n\n**Trapezoidal rule**: approximate the area under f between a and b by trapezoids. With step h = (b-a)/n, the integral is approximately h[f(a)/2 + f(x1) + ... + f(x_{n-1}) + f(b)/2]. Error scales as h^2.\n\n**Simpson's rule**: fits parabolas through pairs of intervals; for even n, integral ≈ (h/3)[f(a) + 4(sum of odd-index values) + 2(sum of even-index values) + f(b)]. Error scales as h^4, so it is much more accurate for smooth functions.\n\n**Gaussian quadrature** chooses optimal node positions and weights, giving high accuracy with few evaluations.\n\nExample: computing the work done by a variable force measured at intervals in a laboratory experiment, or the total charge from sampled current values, uses the trapezoidal rule directly on the data. Increase n or use Simpson's rule for smooth integrands, and remember that accuracy depends on how well the integrand behaves."
+   "title": "Monte Carlo methods",
+   "explanation": "**Monte Carlo methods** use random sampling to solve problems that may be deterministic but are difficult to solve analytically. They are widely used in physics for simulations, integration, and modelling stochastic processes. The name comes from the casino in Monaco, reflecting the role of chance.\n\nThe **Monte Carlo integration** estimates an integral by sampling random points. For example, to estimate the area under a curve, generate random points in a bounding box and count the fraction that fall under the curve. The estimate converges as 1/√N, where N is the number of samples, so accuracy improves slowly but reliably.\n\nIn statistical physics, Monte Carlo methods simulate systems like the Ising model by sampling configurations according to Boltzmann probabilities using the **Metropolis algorithm**. This allows calculation of thermodynamic averages.\n\nRandom number generation is crucial; pseudo-random number generators are used in practice. Variance reduction techniques (e.g., importance sampling) improve efficiency.\n\nExample from Nigeria: A student at the University of Lagos estimates π by randomly scattering points in a square of side 2 centred at the origin and counting those inside the unit circle. The ratio of points inside the circle to total points approximates π/4. With 10,000 points, the estimate might be 3.14 ± 0.03.\n\nKey points:\n- Monte Carlo is probabilistic; results have statistical errors.\n- Convergence is slow (1/√N) but independent of dimensionality.\n- Useful for high-dimensional integrals and simulations.",
+   "workedExample": "Estimate the integral ∫_0^1 x^2 dx using Monte Carlo with 4 random samples: x = 0.1, 0.4, 0.7, 0.9.\n\nStep 1: Evaluate f(x)=x^2 at each sample: 0.01, 0.16, 0.49, 0.81.\nStep 2: Compute the average: (0.01+0.16+0.49+0.81)/4 = 1.47/4 = 0.3675.\nStep 3: Multiply by the interval length (1−0) to get the estimate: 0.3675.\nThe exact value is 1/3 ≈ 0.3333, so the estimate is close but not exact due to random sampling.",
+   "keyTerms": [
+    {
+     "term": "Monte Carlo integration",
+     "definition": "A numerical integration method that uses random sampling to estimate the value of an integral."
+    },
+    {
+     "term": "Metropolis algorithm",
+     "definition": "A Monte Carlo method for sampling from a probability distribution, often used in statistical physics."
+    },
+    {
+     "term": "Variance reduction",
+     "definition": "Techniques used to improve the efficiency of Monte Carlo simulations by reducing the variance of the estimator."
+    },
+    {
+     "term": "Pseudo-random number",
+     "definition": "A number generated by a deterministic algorithm that mimics randomness."
+    }
+   ]
   },
   {
-   "title": "Solving Differential Equations",
-   "notes": "Many physical laws are differential equations, and numerical schemes advance the solution step by step.\n\n**Euler method**: for dy/dx = f(x, y), y_{n+1} = y_n + h f(x_n, y_n). It is simple but only first-order accurate and can drift badly.\n\n**Runge-Kutta methods**: the classic fourth-order RK4 evaluates f at four points per step and achieves fourth-order accuracy, the standard workhorse for ordinary differential equations.\n\n**Boundary value problems** (conditions at both ends) are handled by shooting methods or finite differences, which convert derivatives into algebraic equations on a grid.\n\n**Stability** matters: stiff equations require small steps or implicit methods such as backward Euler, which is unconditionally stable for linear problems.\n\nExample: modelling radioactive decay or a damped pendulum, or simulating the discharge of a capacitor in an electronics lab, uses these stepping schemes. Always check step-size convergence: halve h and confirm the answer changes little. Physical insight, such as conservation laws, should be used to sanity-check numerical solutions."
-  },
-  {
-   "title": "Monte Carlo Methods and Complex Systems",
-   "notes": "**Monte Carlo methods** use random sampling to estimate quantities. They are powerful when problems are high-dimensional or analytically intractable.\n\nBasic idea: estimate an integral or average by sampling random points and averaging. The error falls as 1/sqrt(N), independent of dimension, which is why Monte Carlo beats grid methods in many dimensions.\n\nApplications include **radioactive decay simulation**, neutron transport, statistical mechanics (Metropolis algorithm for Boltzmann distributions), and random walks.\n\n**Modelling complex systems**: many-body systems, percolation, traffic flow and population dynamics are studied by simulating many interacting units and measuring emergent averages. Example: modelling the spread of an infectious disease through a Nigerian city by simulating individuals moving and mixing randomly, then averaging over many runs to estimate peak infection levels.\n\nAlways use a reproducible random-number seed, run enough samples to control statistical error, and distinguish statistical noise from systematic bias. Monte Carlo gives probabilistic answers, so report uncertainties alongside estimates."
+   "title": "Modelling complex systems",
+   "explanation": "**Complex systems** consist of many interacting components, leading to emergent behaviour that is difficult to predict from individual parts. Examples include ecosystems, financial markets, traffic flow, and climate. Computational physics uses numerical simulation and statistical methods to model such systems.\n\nKey approaches include **agent-based modelling**, where individual agents follow simple rules and interact, and **network models**, which study connectivity and dynamics. **Cellular automata** discretize space and time and update states based on local rules. **Monte Carlo simulations** are often used to incorporate randomness.\n\nIn physics, complex systems often exhibit **phase transitions**, **self-organized criticality**, and **scaling laws**. For example, the Ising model of magnetism shows a phase transition at a critical temperature, which can be studied via Monte Carlo. **Percolation theory** models connectivity in disordered media.\n\nValidation and sensitivity analysis are crucial: models must be compared with data, and parameters varied to see robustness.\n\nExample from Africa: Researchers in Kenya model the spread of an infectious disease using an agent-based model where individuals move and interact. By simulating different intervention strategies, they can estimate the impact of vaccination campaigns. Such models informed public health responses during outbreaks.\n\nKey points:\n- Complex systems require computational simulation.\n- Emergent behaviour arises from simple rules.\n- Validation against real data is essential.",
+   "keyTerms": [
+    {
+     "term": "Agent-based model",
+     "definition": "A simulation where individual agents follow rules and interact, leading to emergent system behaviour."
+    },
+    {
+     "term": "Cellular automaton",
+     "definition": "A discrete model where space and time are divided into cells that update according to local rules."
+    },
+    {
+     "term": "Emergence",
+     "definition": "The appearance of complex behaviour from simple interactions among components."
+    },
+    {
+     "term": "Phase transition",
+     "definition": "A qualitative change in system behaviour as a parameter crosses a critical value."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which root-finding method is guaranteed to converge if f(a) and f(b) have opposite signs?",
+   "q": "Which root-finding method guarantees convergence if a function is continuous and changes sign on an interval?",
    "options": [
     "Secant method",
     "Bisection method",
-    "Fixed-point iteration with an arbitrary map",
-    "Newton-Raphson method"
+    "Fixed-point iteration",
+    "Newton–Raphson method"
    ],
    "answer": 1,
-   "why": "Bisection repeatedly halves a bracketing interval where the sign changes, so it always converges, though slowly. The other methods can diverge for poor starting guesses."
+   "why": "The bisection method always converges when a sign change is bracketed, because it repeatedly halves the interval containing a root."
   },
   {
-   "q": "For n+1 distinct data points, what is the maximum degree of the unique interpolating polynomial?",
+   "q": "What is the main advantage of Simpson's rule over the trapezoidal rule?",
    "options": [
-    "n+1",
-    "n",
-    "There is no unique polynomial",
-    "2n"
+    "It requires fewer function evaluations",
+    "It is exact for cubic polynomials and has higher-order error",
+    "It does not require equally spaced points",
+    "It can handle discontinuous functions"
    ],
    "answer": 1,
-   "why": "n+1 points determine a unique polynomial of degree at most n. A higher degree would have more free coefficients than constraints."
+   "why": "Simpson's rule uses parabolic arcs, making it exact for cubics and giving an error of order h^4, better than the trapezoidal rule's h^2."
   },
   {
-   "q": "Simpson's rule generally gives smaller error than the trapezoidal rule because its error scales as:",
+   "q": "In Euler's method for dy/dx = f(x,y), the next value y_{n+1} is computed as:",
    "options": [
-    "h^3",
-    "h^2",
-    "h^4",
-    "h"
-   ],
-   "answer": 2,
-   "why": "Simpson's rule fits parabolas and has error of order h^4, while the trapezoidal rule has error of order h^2, so it converges faster for smooth functions."
-  },
-  {
-   "q": "In the Euler method for dy/dx = f(x, y), the update is:",
-   "options": [
-    "y_{n+1} = y_n + h^2 f(x_n, y_n)",
-    "y_{n+1} = y_n + h f(x_{n+1}, y_{n+1})",
-    "y_{n+1} = y_n + (h/2) f(x_n, y_n)",
-    "y_{n+1} = y_n + h f(x_n, y_n)"
+    "y_n + (h/2)[f(x_n,y_n)+f(x_{n+1},y_{n+1})]",
+    "y_n + h f(x_{n+1}, y_{n+1})",
+    "y_n + h^2 f(x_n, y_n)",
+    "y_n + h f(x_n, y_n)"
    ],
    "answer": 3,
-   "why": "Euler's method uses the slope at the current point and a step h, giving a first-order update. The second expression is the implicit backward Euler scheme."
+   "why": "Euler's method uses the tangent line at the current point: y_{n+1} = y_n + h f(x_n, y_n)."
   },
   {
-   "q": "The statistical error of a Monte Carlo estimate typically decreases with sample size N as:",
+   "q": "Monte Carlo integration converges at a rate proportional to:",
    "options": [
-    "It does not depend on N",
+    "1/N^3",
     "1/N^2",
-    "1/sqrt(N)",
+    "1/√N",
     "1/N"
    ],
    "answer": 2,
-   "why": "Averaging independent samples gives a standard error proportional to 1/sqrt(N), independent of dimensionality. This slow convergence is offset by Monte Carlo's advantage in high dimensions."
+   "why": "The statistical error of Monte Carlo integration decreases as 1/√N, where N is the number of samples."
   },
   {
-   "q": "Why is extrapolation generally less reliable than interpolation?",
+   "q": "Which method is best suited for interpolating data that may oscillate with high-degree polynomials?",
    "options": [
-    "It requires more data points than interpolation",
-    "It can only be done with polynomials of degree one",
-    "It always produces complex numbers",
-    "It estimates values outside the range of the data, where the fitted behaviour may not hold"
+    "Extrapolation",
+    "Cubic spline interpolation",
+    "Lagrange interpolation with high degree",
+    "Linear interpolation"
+   ],
+   "answer": 1,
+   "why": "Cubic splines avoid Runge's phenomenon and provide smooth, stable interpolation for oscillatory data."
+  },
+  {
+   "q": "In the context of solving differential equations, a stiff equation is one where:",
+   "options": [
+    "The solution grows exponentially",
+    "The equation has no solution",
+    "The derivative is zero everywhere",
+    "Explicit methods require very small step sizes for stability"
    ],
    "answer": 3,
-   "why": "Interpolation stays within the region where data constrain the fit, while extrapolation predicts beyond it, where the assumed functional form may no longer describe the physics."
+   "why": "Stiff equations have widely varying time scales, forcing explicit methods to use tiny steps to remain stable."
+  },
+  {
+   "q": "The Metropolis algorithm is commonly used in:",
+   "options": [
+    "Numerical integration of smooth functions",
+    "Monte Carlo simulations of statistical physics systems",
+    "Solving linear systems",
+    "Root finding"
+   ],
+   "answer": 1,
+   "why": "The Metropolis algorithm samples configurations according to Boltzmann probabilities, widely used in statistical physics simulations."
+  },
+  {
+   "q": "Which of the following is an example of a complex system?",
+   "options": [
+    "A perfect gas in equilibrium",
+    "A traffic network with interacting drivers",
+    "A single pendulum",
+    "A two-body gravitational system"
+   ],
+   "answer": 1,
+   "why": "A traffic network involves many interacting agents and emergent behaviour, characteristic of complex systems."
+  },
+  {
+   "q": "When using the bisection method, the initial interval must satisfy:",
+   "options": [
+    "f(a) and f(b) have the same sign",
+    "f'(a) = f'(b)",
+    "f(a) and f(b) have opposite signs",
+    "f(a) = f(b)"
+   ],
+   "answer": 2,
+   "why": "A sign change between f(a) and f(b) guarantees a root in the interval by the intermediate value theorem."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between interpolation and extrapolation, and give one reason why extrapolation is riskier.",
+   "modelAnswer": "Interpolation estimates values between known data points, while extrapolation estimates values outside the range of known data. Extrapolation is riskier because the function's behaviour outside the observed range is unknown and may change, leading to large errors.",
+   "why": "The marker looks for clear definitions of both terms and a valid reason for the risk of extrapolation."
+  },
+  {
+   "q": "Describe the steps of the bisection method and state one advantage and one disadvantage.",
+   "modelAnswer": "Step 1: Start with an interval [a,b] where f(a) and f(b) have opposite signs. Step 2: Compute midpoint m = (a+b)/2. Step 3: Evaluate f(m). Step 4: Replace a or b with m to maintain a sign change. Step 5: Repeat until the interval is small enough. Advantage: guaranteed convergence. Disadvantage: slow convergence (linear).",
+   "why": "The marker expects the algorithmic steps and a correct advantage (reliability) and disadvantage (slow)."
+  },
+  {
+   "q": "What is the Monte Carlo method, and why is it useful for high-dimensional problems?",
+   "modelAnswer": "The Monte Carlo method uses random sampling to estimate numerical results. It is useful for high-dimensional problems because its convergence rate (1/√N) is independent of dimensionality, unlike grid-based methods that suffer from the curse of dimensionality.",
+   "why": "The marker looks for the definition based on random sampling and the key advantage of dimension-independent convergence."
+  }
+ ],
+ "examTips": [
+  "Memorise the formulas and error orders for the main methods: bisection, Newton–Raphson, trapezoidal, Simpson's, Euler, and RK4.",
+  "When asked to compare methods, focus on convergence rate, stability, and conditions for use (e.g., need for derivative, bracketing).",
+  "For worked numerical problems, show each iteration clearly and state the stopping criterion; avoid skipping steps.",
+  "In Monte Carlo questions, remember the 1/√N convergence and the role of variance reduction.",
+  "For complex systems, be ready to define emergence and give a physical example such as the Ising model or percolation."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

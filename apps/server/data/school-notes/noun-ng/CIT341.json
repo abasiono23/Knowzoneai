@@ -2,99 +2,356 @@
  "code": "CIT341",
  "school": "noun-ng",
  "title": "Data Structures",
- "summary": "CIT341 introduces the fundamental data structures used to organise and manipulate data in computer programs: lists, stacks, queues, trees, graphs and hash tables, together with the algorithms that operate on them. It also covers recursion, memory storage management, garbage collection and fragmentation. Mastering these ideas matters because the choice of data structure largely determines how fast and how memory-efficient a program will be, whether you are building a banking system, a mobile app or a database.",
- "keyTopics": [
+ "summary": "This course introduces the fundamental data structures used to organise and manipulate data in computer programs: lists, stacks, queues, trees, graphs, hash tables and the memory-management techniques that keep them working. It combines definitions and abstract properties with algorithms (traversal, recursion, hashing, allocation) so that students can both analyse and implement structures. The ideas matter because almost every real system — a student records database, a mobile-money transaction log, a file system — depends on choosing the right structure and managing storage efficiently.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Lists, Stacks and Queues",
-   "notes": "A **list** is a linear collection of elements in a definite order. In an **array-based list**, elements sit in consecutive memory cells, so access by index is fast (constant time) but inserting or deleting in the middle requires shifting elements. In a **linked list**, each node stores a value plus a pointer to the next node; insertion and deletion are cheap once you hold the position, but you must walk the list to reach an element.\n\nA **stack** is a list where insertion and removal happen only at one end, the top: **LIFO** (last in, first out). Push adds, pop removes. Stacks are used for function-call management, expression evaluation and undo features.\n\nA **queue** inserts at the rear and removes at the front: **FIFO** (first in, first out). Enqueue adds, dequeue removes. Queues model waiting lines and are used in printers, task scheduling and breadth-first search.\n\nExample: a Lagos bank's teller queue behaves as FIFO, while the pile of paper forms on a clerk's desk behaves as LIFO. Both can be implemented with arrays (using front and rear indices) or linked lists."
+   "title": "Lists, Abstract Data Types and Recursion",
+   "explanation": "A **data structure** is a way of organising data in memory together with the operations allowed on it. An **abstract data type (ADT)** specifies *what* operations exist (insert, delete, find, traverse) without saying *how* they are implemented; a **list** is the classic ADT, and it can be realised as an array (fixed-size, fast index access, costly insertion in the middle) or as a linked list (nodes joined by pointers, cheap insertion and deletion once the position is known, but no direct indexing). Choosing between them is a trade-off between speed of access and speed of update.\n\n**Recursive programming** is central to this course because most structures are defined recursively: a list is an element followed by a list; a tree is a root with subtrees. A recursive procedure has a **base case** that stops the recursion and a **recursive case** that calls itself on a smaller input. For example, summing a linked list is: if the list is empty return 0, otherwise return the head value plus the sum of the tail. Recursion is elegant but each pending call occupies stack space, so a recursion that is too deep causes a **stack overflow**; this is why recursive tree and graph algorithms are often rewritten with an explicit stack.\n\nLists underpin the other structures in the course. A **stack** is a list with insert and delete at one end only (LIFO); a **queue** is a list with insert at one end and delete at the other (FIFO); a **deque** (double-ended queue) allows insertion and deletion at both ends, and may be *input-restricted* (insertion at one end only) or *output-restricted* (deletion at one end only).\n\nA Nigerian example: a campus cafeteria queue is FIFO — the student who joined first is served first — while a stack of plates in the same cafeteria is LIFO. A print spooler uses a queue; the browser's back button uses a stack. Recognising which discipline a problem needs is the first design decision.\n\nKey operations on lists are traversal, search, insertion and deletion; you should be able to state the running time of each for array and linked implementations, and to write a short recursive routine over a linked list.",
+   "workedExample": "**Problem:** A singly linked list holds the values 4, 7, 1, 9. Write a recursive function that returns the sum of the values, and state how many recursive calls occur.\n\n**Solution:**\nStep 1: Base case — if the current node is null, return 0.\nStep 2: Recursive case — return node.value + sum(node.next).\nStep 3: Trace: sum(4-node) = 4 + sum(7-node) = 4 + 7 + sum(1-node) = 4 + 7 + 1 + sum(9-node) = 4 + 7 + 1 + 9 + sum(null) = 21.\nStep 4: Calls made: one per node plus the final null call, so 5 calls; the maximum stack depth is 5.\n\n**Answer:** the function returns 21 after 5 calls, and for a list of n nodes it uses O(n) time and O(n) stack space.",
+   "keyTerms": [
+    {
+     "term": "Abstract data type",
+     "definition": "A specification of a set of values and the operations on them, independent of any implementation."
+    },
+    {
+     "term": "Linked list",
+     "definition": "A list of nodes where each node stores a value and a pointer to the next node."
+    },
+    {
+     "term": "Base case",
+     "definition": "The condition in a recursive procedure that stops further recursive calls."
+    },
+    {
+     "term": "Stack overflow",
+     "definition": "A failure caused when recursion or stack pushes exceed the memory reserved for the call stack."
+    },
+    {
+     "term": "Deque",
+     "definition": "A double-ended queue in which insertion and deletion may occur at both ends."
+    }
+   ]
   },
   {
-   "title": "Binary Trees and AVL Trees",
-   "notes": "A **tree** is a hierarchical structure of nodes linked by edges, with one **root** and no cycles. Each node may have children; a node with none is a **leaf**. A **binary tree** restricts each node to at most two children, a left and a right child.\n\nA **binary search tree (BST)** keeps keys ordered: everything in the left subtree is smaller than the node's key, everything in the right subtree is larger. Searching compares the target with the root and descends left or right, so time is proportional to tree height. A balanced BST with n nodes has height about log2(n); a badly skewed one degenerates to a linked list with height n.\n\nAn **AVL tree** is a self-balancing BST. For every node, the **balance factor** (height of left subtree minus height of right subtree) must be -1, 0 or +1. After an insertion or deletion breaks this rule, the tree is fixed by **rotations** (single left, single right, or double rotations). This keeps height at about 1.44 log2(n), guaranteeing fast search, insert and delete.\n\nExample: a BST of student matriculation numbers allows fast lookup; an AVL tree keeps that speed even if numbers arrive in sorted order, which would otherwise skew a plain BST."
+   "title": "Stacks, Queues and Their Applications",
+   "explanation": "A **stack** obeys **LIFO** (last in, first out): the most recently pushed element is the first popped. Its operations are push, pop, peek (top) and isEmpty. Implemented on an array, push and pop are O(1) but the array may overflow; implemented as a linked list, they are O(1) and grow as needed. Stacks are used for expression evaluation and conversion (infix to postfix), matching brackets, undo facilities, and — crucially for this course — for replacing recursion in tree and graph traversal.\n\nA **queue** obeys **FIFO** (first in, first out): enqueue at the rear, dequeue at the front. A naive array queue wastes space as the front advances, so a **circular queue** wraps the rear index back to 0 using modulo arithmetic: rear = (rear + 1) mod size. Queues drive print spoolers, process scheduling, buffering of data streams, and **breadth-first search** on graphs.\n\nA **deque** (double-ended queue) permits insertion and deletion at both ends. An **input-restricted deque** allows insertion at only one end but deletion at both; an **output-restricted deque** allows deletion at only one end but insertion at both. A deque can emulate both a stack and a queue, which makes it a flexible building block.\n\nComparison to memorise: stack = one end, LIFO; queue = two ends, FIFO; deque = two ends for both operations. All three can be built from arrays or linked lists, and the choice affects overflow behaviour and worst-case cost.\n\nAfrican example: a Lagos bus terminal with a single boarding lane behaves like a queue, while cars entering a narrow one-way street with no exit behave like a stack (the last car in must reverse out first). Mobile airtime vending systems buffer purchase requests in a queue so that they are processed in arrival order.",
+   "workedExample": "**Problem:** A circular queue of size 5 is stored in an array indexed 0–4, with front = 3 and rear = 1, and currently holds 4 items. Show the positions after enqueue(A) and then dequeue().\n\n**Solution:**\nStep 1: Items occupy indices 3, 4, 0, 1 (four items), so rear = 1 is the last occupied slot.\nStep 2: Enqueue(A): new rear = (1 + 1) mod 5 = 2; place A at index 2. The queue now holds 5 items and is full.\nStep 3: Dequeue(): remove the item at front = 3; new front = (3 + 1) mod 5 = 4.\n\n**Answer:** after both operations front = 4, rear = 2, and the queue holds 4 items at indices 4, 0, 1, 2.",
+   "keyTerms": [
+    {
+     "term": "LIFO",
+     "definition": "Last in, first out — the access discipline of a stack."
+    },
+    {
+     "term": "FIFO",
+     "definition": "First in, first out — the access discipline of a queue."
+    },
+    {
+     "term": "Circular queue",
+     "definition": "An array-based queue in which indices wrap around using modulo arithmetic to reuse freed slots."
+    },
+    {
+     "term": "Input-restricted deque",
+     "definition": "A deque in which insertion is allowed at one end only, though deletion may occur at both."
+    }
+   ]
   },
   {
-   "title": "Tree Traversal, Graphs and Recursion",
-   "notes": "**Traversal** means visiting every node of a tree exactly once. For binary trees the main orders are:\n- **Preorder**: node, left subtree, right subtree.\n- **Inorder**: left subtree, node, right subtree (gives sorted output for a BST).\n- **Postorder**: left subtree, right subtree, node (useful for deleting a tree).\n- **Level order**: visit nodes level by level using a queue.\n\nA **graph** is a set of vertices joined by edges; edges may be directed or undirected, weighted or unweighted. A **ring** (cycle) is a path that returns to its starting vertex. Graphs model roads, networks and social links; a road map of Nigerian cities is a weighted undirected graph, and a directed cycle would be a ring.\n\n**Recursion** is a technique where a function calls itself on a smaller version of the problem, with a **base case** that stops the calls. Tree traversals are naturally recursive: inorder(node) = inorder(left), visit(node), inorder(right). Recursion uses the call stack, so deep recursion can overflow memory; an equivalent loop with an explicit stack avoids that."
+   "title": "Trees, Binary Trees and Binary Search Trees",
+   "explanation": "A **tree** is a non-empty set with one element designated the **root**, the remaining elements being partitioned into non-empty sets, each a **subtree** of the root. Nodes have useful measures: the **depth** of a node is the number of edges on the path from the root to it; the **height** of a node is the longest path from that node down to a leaf; the **height of the tree** is the height of the root; a **leaf** has no children. These definitions let you reason about cost, because most tree operations take time proportional to height.\n\nA **binary tree** is a tree in which each node has zero, one or two children. This restriction makes representation and operations simple: each node stores a left pointer, a right pointer and a value. A **binary search tree (BST)** adds the ordering rule that every value in a left subtree is less than its parent's value and every value in a right subtree is greater than or equal to it. Searching compares the key with the current node and descends left or right, so cost is O(height): O(log n) when balanced, but O(n) in the worst case when keys are inserted in sorted order and the tree degenerates into a chain.\n\nInsertion follows the same descent and attaches the new node at the first empty child slot; deletion has three cases — a leaf is simply removed, a node with one child is replaced by that child, and a node with two children is replaced by its in-order successor (or predecessor) before removal.\n\nBalanced variants such as **AVL trees** (covered next) restore balance after each update. Large systems use multi-way trees: **B trees** and **B+ trees** keep many keys per node to reduce disk accesses, and B+ trees are used by database systems and by file systems to manage block layout.\n\nExample: a university registry storing matriculation numbers in a BST can find a student in about log2(n) comparisons; with 10,000 records that is roughly 14 comparisons rather than 10,000.",
+   "workedExample": "**Problem:** Insert 50, 30, 70, 20, 40, 60, 80 into an empty BST, then delete 30. Show the tree after each stage.\n\n**Solution:**\nStep 1: 50 becomes the root. 30 < 50 goes left; 70 > 50 goes right.\nStep 2: 20 < 50 and < 30 goes to the left of 30; 40 < 50 but > 30 goes to the right of 30.\nStep 3: 60 > 50 but < 70 goes left of 70; 80 > 50 and > 70 goes right of 70.\nStep 4: Delete 30, which has two children (20 and 40). Replace it with its in-order successor, 40; 20 stays as 40's left child.\n\n**Answer:** the final tree has root 50, left child 40 (with left child 20), right child 70 (with children 60 and 80). Height is 2, so search costs at most 3 comparisons.",
+   "keyTerms": [
+    {
+     "term": "Root",
+     "definition": "The single top node of a tree from which all other nodes descend."
+    },
+    {
+     "term": "Height of a tree",
+     "definition": "The length of the longest path from the root to any leaf."
+    },
+    {
+     "term": "Binary search tree",
+     "definition": "A binary tree in which left-subtree values are less than the parent and right-subtree values are greater than or equal to it."
+    },
+    {
+     "term": "Leaf",
+     "definition": "A node with no children."
+    },
+    {
+     "term": "B+ tree",
+     "definition": "A balanced multi-way tree in which all records are held in linked leaf blocks, widely used in databases and file systems."
+    }
+   ]
   },
   {
-   "title": "Storage Management, Garbage Collection and Fragmentation",
-   "notes": "Programs need memory for data, allocated either **statically** (size fixed at compile time, e.g. arrays) or **dynamically** (size decided at run time, e.g. linked nodes). A **free list** tracks unused blocks. When a request arrives, allocation policies decide which block to use:\n- **First-fit**: take the first block big enough.\n- **Best-fit**: take the smallest block big enough, leaving less waste.\n- **Worst-fit**: take the largest block.\n\n**Fragmentation** is wasted memory. **Internal fragmentation** is unused space inside an allocated block (fixed-size blocks waste the remainder). **External fragmentation** is many small free blocks that individually are too small for a request though their total is large. **Compaction** shifts allocated blocks together to merge free space, and **relocation** adjusts pointers afterwards.\n\nThe **buddy system** splits memory into power-of-two blocks: a request is rounded up to a power of two, and a block is repeatedly halved, giving buddies that can be recombined on free. **Garbage collection** automatically reclaims unreachable objects, e.g. by reference counting or mark-and-sweep. Example: a long-running server that creates and frees many variable-size records can suffer external fragmentation until compaction or a buddy allocator is used."
+   "title": "Tree Traversal Algorithms and AVL Balancing",
+   "explanation": "**Traversal** means visiting every node of a tree exactly once in a defined order. For binary trees the three depth-first orders are **pre-order** (node, left, right), **in-order** (left, node, right) and **post-order** (left, right, node). In-order traversal of a BST outputs the keys in sorted order — a fact worth memorising. A fourth order, **breadth-first** (level-order), visits nodes level by level and uses a queue rather than recursion.\n\nRecursive traversal is short and clear: traverse(u) returns if u is null, otherwise traverses u.left then u.right. Its weakness is that recursion depth equals the tree's height, so a very tall tree can exhaust the stack. A non-recursive traversal can instead remember where it came from: if we arrived at a node from its parent we go to its left child (or right, or back up); if we arrived from the left child we go to the right child; if we arrived from the right child we return to the parent. This uses O(1) extra space when parent pointers exist, or an explicit stack/list when they do not.\n\nAn **AVL tree** is a self-balancing BST in which, for every node, the heights of the left and right subtrees differ by at most one; the difference is the **balance factor**. After an insertion or deletion, the tree is checked upward from the changed node and any node with balance factor +2 or -2 is rotated: a **single rotation** (left-left or right-right case) or a **double rotation** (left-right or right-left case). Rotations preserve the BST ordering while restoring height O(log n), so search, insert and delete are all guaranteed O(log n).\n\nExample: inserting keys 10, 20, 30 in order into a plain BST gives a right-leaning chain of height 2; an AVL tree detects balance factor -2 at 10 and performs a single left rotation, making 20 the root with children 10 and 30.",
+   "workedExample": "**Problem:** Give the pre-order, in-order and post-order traversals of the BST with root 50, left child 30 (children 20 and 40), right child 70 (children 60 and 80).\n\n**Solution:**\nStep 1: Pre-order visits node before subtrees: 50, then left subtree 30, 20, 40, then right subtree 70, 60, 80 → 50, 30, 20, 40, 70, 60, 80.\nStep 2: In-order visits left subtree, node, right subtree: 20, 30, 40, 50, 60, 70, 80 — sorted, as expected for a BST.\nStep 3: Post-order visits subtrees before the node: 20, 40, 30, 60, 80, 70, 50.\n\n**Answer:** pre-order 50 30 20 40 70 60 80; in-order 20 30 40 50 60 70 80; post-order 20 40 30 60 80 70 50.",
+   "keyTerms": [
+    {
+     "term": "In-order traversal",
+     "definition": "A depth-first order that visits the left subtree, then the node, then the right subtree."
+    },
+    {
+     "term": "Breadth-first traversal",
+     "definition": "A level-by-level traversal that uses a queue to hold nodes waiting to be visited."
+    },
+    {
+     "term": "Balance factor",
+     "definition": "The height of a node's left subtree minus the height of its right subtree; in an AVL tree it must be -1, 0 or +1."
+    },
+    {
+     "term": "Rotation",
+     "definition": "A local restructuring of a BST that restores height balance while preserving the search ordering."
+    },
+    {
+     "term": "AVL tree",
+     "definition": "A height-balanced binary search tree in which every node's subtree heights differ by at most one."
+    }
+   ]
   },
   {
-   "title": "Hash Tables",
-   "notes": "A **hash table** stores key-value pairs in an array and uses a **hash function** to map each key to an index, giving average constant-time search, insert and delete. A good hash function spreads keys evenly across the table.\n\nBecause different keys can map to the same index (**collision**), the table needs a resolution strategy:\n- **Separate chaining**: each slot holds a linked list of entries that hash there.\n- **Open addressing**: on collision, probe other slots (linear probing checks the next slot, quadratic probing jumps by increasing squares, double hashing uses a second hash).\n\nThe **load factor** is entries divided by table size; as it rises, collisions increase, so the table is **resized** (rehashed) when it passes a threshold. Deletion in open addressing needs tombstones so probe sequences are not broken.\n\nExample: a university portal can store student records keyed by matriculation number; hashing the number gives near-instant lookup instead of scanning a list. Hash tables power dictionaries, caches and database indexes, though they give no ordered traversal, unlike a BST."
+   "title": "Graphs, Rings and Graph Traversal",
+   "explanation": "A **graph** G = (V, E) consists of a set of **vertices** and a set of **edges** joining pairs of vertices. Edges may be directed (one-way) or undirected (two-way), and may carry weights. A **path** is a sequence of vertices connected by edges; a **cycle** is a path that returns to its starting vertex. A **ring** is a closed structure of vertices each linked to the next and the last back to the first — that is, a simple cycle treated as a structure in its own right; ring topologies appear in token-ring networks and in circular buffers. Graphs are represented by an **adjacency matrix** (O(n²) space, O(1) edge test) or **adjacency lists** (O(n + m) space, where n is the number of vertices and m the number of edges).\n\n**Breadth-first search (BFS)** starts at a source, visits all neighbours at distance 1, then distance 2, and so on, using a queue. **Depth-first search (DFS)** explores one branch as far as possible before backtracking, and is naturally recursive: mark the vertex grey (being visited), recursively visit each white (unseen) neighbour, then mark it black (finished). Each vertex moves white → grey → black. Because recursion can overflow the stack on large graphs, DFS is often rewritten with an explicit stack: push the source, then repeatedly pop a vertex, and if it is still white, colour it grey and push its neighbours.\n\nBoth searches run in O(n + m) time on an adjacency-list representation, and both define a spanning tree of the visited vertices. DFS is used for cycle detection, topological sorting and finding connected components; BFS gives shortest paths in unweighted graphs.\n\nExample: modelling Nigerian cities as vertices and highways as weighted edges lets a delivery firm run BFS to count how many transfers a parcel needs, or DFS to check whether every city is reachable from Lagos.",
+   "workedExample": "**Problem:** A graph has vertices A, B, C, D with edges A–B, A–C, B–D, C–D. Run DFS from A (visit neighbours in alphabetical order) and list the vertices in visit order.\n\n**Solution:**\nStep 1: Visit A, colour it grey; neighbours B and C are white. Take B first.\nStep 2: Visit B (grey); its neighbours are A (grey) and D (white). Take D.\nStep 3: Visit D (grey); neighbours B (grey) and C (white). Take C.\nStep 4: Visit C (grey); neighbours A and D are both grey, so colour C black and return; then D, B and A are coloured black in turn.\n\n**Answer:** visit order A, B, D, C; the DFS tree has edges A–B, B–D, D–C, and the edge A–C is a back edge showing the cycle A–B–D–C–A.",
+   "keyTerms": [
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing, for each vertex, a list of the vertices adjacent to it."
+    },
+    {
+     "term": "Cycle",
+     "definition": "A path that begins and ends at the same vertex with no repeated intermediate vertices."
+    },
+    {
+     "term": "Ring",
+     "definition": "A closed arrangement of vertices in which each links to the next and the last links back to the first."
+    },
+    {
+     "term": "Depth-first search",
+     "definition": "A traversal that follows one branch as far as possible before backtracking, using a stack or recursion."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A traversal that visits all vertices at distance k before any at distance k+1, using a queue."
+    }
+   ]
+  },
+  {
+   "title": "Storage Management, Garbage Collection, Hash Tables and Fragmentation",
+   "explanation": "Programs obtain memory either **statically** (fixed at compile time) or **dynamically** (requested at run time). A dynamic allocator keeps a **free list** of available blocks and satisfies requests by **first-fit** (take the first block large enough), **best-fit** (take the smallest block that fits, leaving the least waste) or worst-fit. Blocks may be **fixed-sized** (simple, fast, but wasteful when requests differ) or **variable-sized** (flexible, but creates **fragmentation**). **Internal fragmentation** is wasted space inside an allocated block; **external fragmentation** is many small free blocks that individually cannot satisfy a request although their total is sufficient.\n\nThe **buddy system** controls fragmentation by keeping free blocks in sizes that are powers of two: a request is rounded up to a power of two, and if no block of that size exists a larger block is repeatedly split in half, the two halves being buddies. On release, buddies of the same size are merged back together. **Compaction** moves allocated blocks together to create one large free region, and **relocation** adjusts the pointers that referred to the moved blocks.\n\n**Garbage collection** reclaims memory that is no longer reachable. Reference counting frees a block when its count falls to zero but cannot reclaim cycles; mark-and-sweep marks all reachable objects from the roots, then sweeps unmarked ones onto the free list.\n\nA **hash table** stores key–value pairs in an array of buckets, mapping a key to an index with a **hash function** h(k) = k mod m. Collisions are resolved by **chaining** (a list per bucket) or **open addressing** (probe the next slot). With a good hash function and a load factor kept below about 1, search, insertion and deletion average O(1); the worst case is O(n).\n\nExample: a Nigerian bank's core system allocates variable-sized blocks for transaction records; without compaction or a buddy system, external fragmentation would eventually block a large transfer record even though enough total memory is free.",
+   "workedExample": "**Problem:** A free list contains blocks of sizes 100 KB, 500 KB, 200 KB and 600 KB (in that order). A request for 180 KB arrives. Show the block chosen by first-fit and by best-fit, and the leftover.\n\n**Solution:**\nStep 1: First-fit scans in order: 100 is too small; 500 is the first that fits. Allocate from it, leaving 500 − 180 = 320 KB free.\nStep 2: Best-fit scans all blocks for the smallest that fits: 100 no, 500 yes, 200 yes, 600 yes; the smallest sufficient is 200. Allocate from it, leaving 20 KB.\n\n**Answer:** first-fit uses the 500 KB block and leaves a 320 KB hole; best-fit uses the 200 KB block and leaves a 20 KB hole. Best-fit wastes less here, but it tends to create many tiny unusable holes, which is external fragmentation.",
+   "keyTerms": [
+    {
+     "term": "External fragmentation",
+     "definition": "Free memory scattered in small non-contiguous blocks so that no single block satisfies a request."
+    },
+    {
+     "term": "Best-fit",
+     "definition": "An allocation strategy that chooses the smallest free block large enough for the request."
+    },
+    {
+     "term": "Buddy system",
+     "definition": "An allocator that splits and merges power-of-two blocks, pairing blocks of the same size."
+    },
+    {
+     "term": "Garbage collection",
+     "definition": "Automatic reclamation of memory that is no longer reachable by the running program."
+    },
+    {
+     "term": "Hash function",
+     "definition": "A function mapping a key to a bucket index, ideally spreading keys uniformly."
+    },
+    {
+     "term": "Load factor",
+     "definition": "The ratio of stored entries to the number of buckets in a hash table."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A queue processes items in which order?",
+   "q": "Which structure returns the most recently added element first?",
    "options": [
-    "First in, first out",
-    "Random order",
-    "Smallest item first",
-    "Last in, first out"
+    "Stack",
+    "Deque used as a queue",
+    "Circular queue",
+    "Queue"
    ],
    "answer": 0,
-   "why": "A queue inserts at the rear and removes from the front, so the earliest item to arrive is served first, which is FIFO behaviour."
+   "why": "A stack is LIFO, so the last element pushed is the first popped; a queue is FIFO."
   },
   {
-   "q": "In an AVL tree, what is the allowed range of the balance factor for every node?",
+   "q": "In a binary search tree, the in-order traversal produces the keys in which order?",
    "options": [
-    "0 only",
-    "-1, 0 or +1",
-    "-2 to +2",
-    "Any value"
+    "Level-by-level order",
+    "Reverse sorted order",
+    "Sorted ascending order",
+    "Random order"
    ],
-   "answer": 1,
-   "why": "An AVL tree keeps the heights of the left and right subtrees of every node within one of each other, so the balance factor must be -1, 0 or +1."
+   "answer": 2,
+   "why": "In-order visits left subtree, node, right subtree, which yields ascending key order for a BST."
   },
   {
-   "q": "Which traversal of a binary search tree outputs the keys in sorted order?",
+   "q": "What is the worst-case time for search in an unbalanced BST with n nodes?",
    "options": [
-    "Inorder",
-    "Postorder",
-    "Preorder",
-    "Level order"
+    "O(n)",
+    "O(log n)",
+    "O(1)",
+    "O(n log n)"
    ],
    "answer": 0,
-   "why": "Inorder visits the left subtree, then the node, then the right subtree, and since a BST keeps smaller keys on the left, this produces ascending order."
+   "why": "A degenerate chain-shaped tree forces a scan of all nodes, giving O(n); O(log n) holds only when balanced."
   },
   {
-   "q": "A memory allocator receives a request and chooses the smallest free block that is large enough. Which policy is this?",
+   "q": "Which traversal uses a queue as its main auxiliary structure?",
    "options": [
+    "In-order",
+    "Pre-order",
+    "Breadth-first",
+    "Post-order"
+   ],
+   "answer": 2,
+   "why": "Breadth-first traversal holds the next level's nodes in a queue; the depth-first orders use a stack or recursion."
+  },
+  {
+   "q": "Depth-first search on a graph represented by adjacency lists runs in which time?",
+   "options": [
+    "O(n × m)",
+    "O(m)",
+    "O(n)",
+    "O(n + m)"
+   ],
+   "answer": 3,
+   "why": "Each vertex is processed once and each adjacency entry scanned once, giving O(n + m)."
+  },
+  {
+   "q": "A deque that permits insertion at only one end is called:",
+   "options": [
+    "Output-restricted",
+    "Circular",
+    "Input-restricted",
+    "Priority"
+   ],
+   "answer": 2,
+   "why": "Input-restricted means insertion is limited to one end while deletion may occur at both."
+  },
+  {
+   "q": "Which allocation strategy picks the smallest free block that is large enough?",
+   "options": [
+    "Worst-fit",
     "Best-fit",
     "First-fit",
-    "Buddy system",
-    "Worst-fit"
-   ],
-   "answer": 0,
-   "why": "Best-fit searches the free list for the tightest block that can satisfy the request, leaving the least leftover space."
-  },
-  {
-   "q": "Many small free blocks exist whose total size is large, but no single block can satisfy a new request. What is this called?",
-   "options": [
-    "Relocation",
-    "External fragmentation",
-    "Internal fragmentation",
-    "Compaction"
+    "Buddy system"
    ],
    "answer": 1,
-   "why": "External fragmentation is free memory scattered in pieces too small individually for the request, even though the combined free space is sufficient."
+   "why": "Best-fit minimises the immediate leftover by choosing the tightest sufficient block."
   },
   {
-   "q": "In a hash table using separate chaining, what happens when two keys hash to the same index?",
+   "q": "In the buddy system, a free block is split into:",
    "options": [
-    "The second key overwrites the first",
-    "Both entries are stored in a linked list at that index",
-    "The table is immediately resized",
-    "The second key is rejected"
+    "Fixed 4 KB pages",
+    "A header and a payload",
+    "Two equal halves that are buddies",
+    "Three equal parts"
    ],
-   "answer": 1,
-   "why": "Separate chaining keeps a list at each slot, so colliding entries are appended to that list and found by searching it during lookup."
+   "answer": 2,
+   "why": "The buddy system repeatedly halves blocks, and equal halves are merged on release."
+  },
+  {
+   "q": "An AVL tree restores balance after insertion by means of:",
+   "options": [
+    "Reference counting",
+    "Compaction",
+    "Rotations",
+    "Rehashing all keys"
+   ],
+   "answer": 2,
+   "why": "Single or double rotations fix a balance factor of ±2 while preserving BST ordering."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a stack and a queue, and give one computing application of each.",
+   "modelAnswer": "A stack is a LIFO structure in which insertion (push) and deletion (pop) both occur at the same end, the top. A queue is FIFO: insertion (enqueue) happens at the rear and deletion (dequeue) at the front. A stack is used for expression evaluation, bracket matching or the undo facility in an editor; a queue is used for print spooling, process scheduling or breadth-first search.",
+   "why": "The marker looks for the LIFO/FIFO distinction, the ends at which operations occur, and one correct application for each."
+  },
+  {
+   "q": "Why can recursive tree traversal fail on a very tall tree, and how can the problem be avoided?",
+   "modelAnswer": "Each recursive call occupies stack space, and the maximum recursion depth equals the tree's height. If the height is very large the call stack can overflow and the program crashes. The traversal can instead be written iteratively, using an explicit stack, or by remembering the previous node so that the algorithm knows whether it arrived from the parent, the left child or the right child.",
+   "why": "The marker wants the link between recursion depth and tree height, the stack-overflow consequence, and at least one concrete non-recursive alternative."
+  },
+  {
+   "q": "Distinguish internal from external fragmentation and state one technique that reduces external fragmentation.",
+   "modelAnswer": "Internal fragmentation is wasted space inside an allocated block, as when a fixed-size block is larger than the request. External fragmentation is free memory split into many small non-contiguous holes, so that no single hole satisfies a request even though the total free memory is enough. Compaction, which moves allocated blocks together and relocates pointers, or the buddy system, which merges equal-sized free buddies, reduces external fragmentation.",
+   "why": "The marker looks for a correct contrast between waste inside blocks and waste between blocks, plus a named technique such as compaction or the buddy system."
+  }
+ ],
+ "examTips": [
+  "Draw the structure before answering: sketch the tree, graph or queue state at each step of an insertion, deletion or traversal — most marks in this course are lost by skipping the intermediate states.",
+  "Memorise the complexity table (search/insert/delete for array list, linked list, BST, balanced tree, hash table) and always state the case — average versus worst — because a bare O(log n) for a plain BST is marked wrong.",
+  "For AVL and BST questions, name the rotation or deletion case explicitly (left-left single rotation, two-child deletion using the in-order successor) rather than only drawing the final tree.",
+  "In graph traversal questions, show the colour or visited state of each vertex in order (white, grey, black) and list the visit order; state the representation assumed, since adjacency lists give O(n + m).",
+  "For storage-management questions, compute the leftover block for first-fit and best-fit side by side and comment on fragmentation — numerical evidence plus a one-line judgement earns the analysis marks."
+ ],
+ "readings": [
+  {
+   "title": "Open Data Structures - An Introduction: 12: Graphs",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Databases_and_Data_Structures/Open_Data_Structures_-_An_Introduction_(Morin)/12%3A_Graphs",
+   "kind": "chapter",
+   "by": "LibreTexts (Pat Morin)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Data Structures: Trees",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures/Trees",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Data Structures: Stacks and Queues",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures/Stacks_and_Queues",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Open Data Structures - An Introduction: 6: Binary Trees",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Databases_and_Data_Structures/Open_Data_Structures_-_An_Introduction_(Morin)/06%3A_Binary_Trees",
+   "kind": "chapter",
+   "by": "LibreTexts (Pat Morin)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Open Data Structures",
+   "url": "https://opendatastructures.org/",
+   "kind": "book",
+   "by": "Author site",
+   "licence": "CC BY 2.5 CA"
+  },
+  {
+   "title": "Big O Notation and Binary Search",
+   "url": "https://www.youtube.com/watch?v=lot4gypa8Es",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Open Data Structures - An Introduction (LibreTexts (Pat Morin))",
+   "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Databases_and_Data_Structures/Open_Data_Structures_-_An_Introduction_(Morin)",
+   "licence": "CC BY"
+  },
+  {
+   "title": "Data Structures (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

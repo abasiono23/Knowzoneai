@@ -2,99 +2,302 @@
  "code": "CS2203",
  "school": "uopeople-us",
  "title": "Databases 1",
- "summary": "CS2203 introduces the core ideas behind database systems: how data is modeled and designed, the relational theory that makes tables reliable, and the SQL used to define and query them. It matters because almost every application, from banking to mobile money to university records, depends on well-structured databases that store data accurately and answer queries efficiently.",
- "keyTopics": [
+ "summary": "This course introduces the fundamental concepts necessary for designing, using, and implementing database systems. It emphasizes database modeling, relational theory, and Structured Query Language (SQL) as the primary tools for managing data. Mastery of these skills is essential for building robust applications that store and retrieve information efficiently.",
+ "generated": "2026-12-03",
+ "model": "qwen3.8-flash-next",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database Modeling",
-   "notes": "A **data model** is a way of describing the structure of data, its relationships, and the constraints that keep it consistent. Modeling happens before any table is created: you study the real-world situation and represent it abstractly so that the database can hold it correctly.\n\nThe most common model at this level is the **Entity-Relationship (ER) model**. Its building blocks are:\n\n- **Entity**: a thing we store data about, such as Student, Course, or Account. An entity type has **attributes** (Student has student_id, name, date_of_birth).\n- **Relationship**: an association between entities, such as a Student *enrolls in* a Course. Relationships have **cardinality**: one-to-one, one-to-many, or many-to-many.\n- **Key attribute**: an attribute that uniquely identifies each entity instance, such as student_id.\n\nExample: a Nigerian mobile-money service needs to record customers, wallets, and transactions. A customer may own several wallets (one-to-many), and a wallet has many transactions (one-to-many). Drawing this as an ER diagram shows the entities, their attributes, and the cardinalities before any SQL is written. Good modeling catches problems early, such as a many-to-many relationship that will later need a linking table."
+   "title": "Database Modeling and Design",
+   "explanation": "Database design is the process of defining the structure of a database to support specific business requirements. It begins with **conceptual modeling**, where you identify entities (objects) and their relationships without worrying about technical implementation. For a university in Lagos, this might involve identifying entities like **Students**, **Courses**, and **Lecturers**. The goal is to create a logical blueprint that accurately reflects real-world data interactions. This phase ensures that the data structure is intuitive and covers all necessary information before any code is written.\n\nNext is **logical design**, where the conceptual model is translated into a specific data model, typically the relational model. Here, you define tables, columns, and keys. A critical aspect of this stage is ensuring data integrity through constraints. For instance, a student cannot enroll in a course that does not exist. This logical structure serves as the bridge between abstract business rules and the physical database system. Proper design prevents redundancy and anomalies, which are errors that occur when data is duplicated or inconsistently updated.\n\nFinally, **physical design** involves mapping the logical model to a specific Database Management System (DBMS). This includes choosing data types, indexing strategies, and storage parameters. While the logical model is independent of the software, the physical design optimizes performance for the chosen DBMS. A well-designed database minimizes storage space while maximizing retrieval speed. For example, storing a date as a specific date type rather than a text string allows the system to perform calculations and sorts efficiently. Skipping the design phase often leads to databases that are difficult to maintain and prone to errors, making rigorous modeling a cornerstone of successful database implementation.",
+   "keyTerms": [
+    {
+     "term": "Entity",
+     "definition": "A real-world object or concept about which data is stored, such as a Student or Product."
+    },
+    {
+     "term": "Logical Design",
+     "definition": "The stage where the conceptual model is translated into a specific data model, defining tables and relationships."
+    },
+    {
+     "term": "Physical Design",
+     "definition": "The implementation of the logical model into a specific DBMS, focusing on storage and performance optimization."
+    }
+   ]
   },
   {
-   "title": "Database Design",
-   "notes": "**Database design** turns a conceptual model into a concrete schema: which tables exist, which columns each has, what the primary and foreign keys are, and what constraints apply. The central goal is to avoid **redundancy** (the same fact stored many times) and the **anomalies** it causes: update anomalies, insertion anomalies, and deletion anomalies.\n\nThe main tool is **normalization**, a step-by-step process of organizing attributes into tables:\n\n- **1NF**: every column holds atomic values; no repeating groups.\n- **2NF**: 1NF plus no **partial dependency** — a non-key attribute must not depend on only part of a composite primary key.\n- **3NF**: 2NF plus no **transitive dependency** — a non-key attribute must not depend on another non-key attribute.\n\nExample: in a table (student_id, course_id, course_title), course_title depends only on course_id, part of the key, so it violates 2NF. Splitting into Enrollments(student_id, course_id) and Courses(course_id, course_title) removes the redundancy: a course title is stored once, so renaming a course updates one row instead of hundreds. Design also covers choosing keys, enforcing referential integrity, and deciding data types."
+   "title": "Relational Theory and the Relational Model",
+   "explanation": "The **relational model**, introduced by E. F. Codd in 1970, describes data as a collection of inter-related relations, commonly known as tables. It is the most widely used data model because it provides a simple, mathematical foundation for data management. In this model, data is organized into rows and columns. Each row represents a single record or tuple, and each column represents an attribute or field. The power of the relational model lies in its ability to connect different tables through shared fields, allowing for complex queries without duplicating data unnecessarily.\n\nA core concept in relational theory is the **primary key**. This is a unique identifier for each record in a table. For example, in a table of Nigerian university students, the Student ID would serve as the primary key because no two students share the same ID. This uniqueness constraint ensures that each record can be distinctly identified and accessed. Another critical concept is the **foreign key**, which is a field in one table that refers to the primary key in another table. Foreign keys establish relationships between tables, enforcing referential integrity. If a foreign key value does not match a primary key in the referenced table, the database will reject the entry, preventing orphaned records.\n\nIt is important to note that while SQL implementations are based on the relational model, they do not always strictly adhere to pure relational theory. For instance, standard SQL allows duplicate rows in tables, whereas pure relational theory forbids them. However, for practical purposes, most commercial database systems treat the relational model and SQL as inseparable. Understanding the theoretical underpinnings helps in designing databases that are robust and less prone to anomalies, even if the implementation language has some deviations from the pure theory.",
+   "keyTerms": [
+    {
+     "term": "Relational Model",
+     "definition": "A data model that organizes data into tables (relations) with rows and columns, based on set theory."
+    },
+    {
+     "term": "Primary Key",
+     "definition": "A unique identifier for each record in a table, ensuring no two rows are identical."
+    },
+    {
+     "term": "Foreign Key",
+     "definition": "A field in one table that links to the primary key in another table, establishing a relationship."
+    }
+   ]
   },
   {
-   "title": "Relational Theory",
-   "notes": "The **relational model**, formalized by E. F. Codd, represents data as **relations** (tables): a set of **tuples** (rows) over a set of **attributes** (columns). Each attribute has a **domain**, the set of allowed values. Because a relation is a set, duplicate rows are not allowed, and row order is irrelevant.\n\nKey concepts:\n\n- **Superkey**: any set of attributes that uniquely identifies a tuple. A **candidate key** is a minimal superkey; one candidate key is chosen as the **primary key**. A **foreign key** is an attribute (or set) that references a primary key in another relation, enforcing **referential integrity**.\n- **Relational algebra** is the formal query language: operations include selection (filter rows), projection (choose columns), union, set difference, Cartesian product, and join. SQL is built on these ideas.\n- **Functional dependency**: X -> Y means each value of X determines exactly one value of Y. This notion underlies normalization and keys.\n\nExample: in a relation Enrolled(student_id, course_id, grade), the pair (student_id, course_id) is a candidate key because no student takes the same course twice with different grades; grade alone is not a key. Relational theory explains why such keys keep the data unambiguous."
+   "title": "Introduction to Structured Query Language (SQL)",
+   "explanation": "**Structured Query Language (SQL)** is the standard language for managing data in relational database management systems. Originally developed by IBM in the early 1970s as SEQUEL, it has become the universal interface for interacting with databases like Oracle, MySQL, and Microsoft SQL Server. SQL allows users to create database structures, manipulate data, and retrieve information through complex queries. It is divided into sub-languages, primarily **Data Definition Language (DDL)** for defining structures and **Data Manipulation Language (DML)** for handling data content.\n\nSQL is declarative, meaning you specify what data you want, not how to retrieve it. The database engine optimizes the execution plan. For example, to find all students in a specific club, you write a query specifying the conditions, and the system determines the most efficient way to scan the tables. This abstraction makes SQL powerful and accessible. Most applications, from mobile banking apps to e-commerce platforms, rely on SQL to process transactions and display information. Understanding SQL is essential for any developer or data analyst because it is the primary tool for interacting with relational data.\n\nWhile SQL is standardized, different vendors implement proprietary extensions. However, the core commands remain consistent. Learning the standard syntax ensures portability across different database systems. SQL is not just for programmers; business analysts also use it to generate reports and insights. Its widespread adoption makes it a critical skill in the job market. Mastery of SQL enables you to transform raw data into useful information, supporting decision-making processes in organizations across Africa and globally.",
+   "keyTerms": [
+    {
+     "term": "SQL",
+     "definition": "Structured Query Language, the standard programming language for managing relational databases."
+    },
+    {
+     "term": "DDL",
+     "definition": "Data Definition Language, the subset of SQL used to create and modify database structures."
+    },
+    {
+     "term": "DML",
+     "definition": "Data Manipulation Language, the subset of SQL used to insert, update, delete, and query data."
+    }
+   ]
   },
   {
-   "title": "Structured Query Language (SQL)",
-   "notes": "**SQL** is the standard language for defining, manipulating, and querying relational databases. It has several parts: **DDL** (data definition: CREATE, ALTER, DROP), **DML** (data manipulation: INSERT, UPDATE, DELETE, SELECT), and **DCL** (data control: GRANT, REVOKE).\n\nA typical query has the form:\n\nSELECT columns FROM table WHERE condition GROUP BY columns HAVING condition ORDER BY columns;\n\nThe logical order of evaluation is FROM, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY. **Aggregate functions** (COUNT, SUM, AVG, MIN, MAX) summarize groups. **Joins** combine rows from two tables, usually on a foreign-key/primary-key match; an INNER JOIN keeps only matching rows, while a LEFT JOIN also keeps unmatched rows from the left table with NULLs.\n\nExample: a Lagos retail chain wants total sales per product for 2024:\n\nSELECT product_id, SUM(amount) FROM sales WHERE sale_date >= '2024-01-01' GROUP BY product_id;\n\nThis filters rows with WHERE, groups them by product, and sums each group. Constraints such as PRIMARY KEY, FOREIGN KEY, UNIQUE, and NOT NULL are also declared in DDL and protect data integrity."
+   "title": "Data Definition Language (DDL)",
+   "explanation": "**Data Definition Language (DDL)** consists of SQL commands used to define and manage the structure of database objects. The primary commands are **CREATE**, **ALTER**, and **DROP**. These commands do not manipulate the data itself but rather the schema—the blueprint of the database. For example, before you can store student records, you must create the table that will hold them. DDL is the first step in database implementation after the design phase is complete.\n\nThe **CREATE DATABASE** statement initializes a new database container. Once the database exists, **CREATE TABLE** defines the structure of individual tables. This command specifies column names, data types, and constraints. For instance, creating a table for 'Employees' requires defining columns like 'EmployeeID' (integer), 'Name' (varchar), and 'Salary' (decimal). Constraints such as NOT NULL or UNIQUE are also defined here to enforce data integrity rules at the structural level. If a column is defined as NOT NULL, the database will reject any attempt to insert a record without a value for that column.\n\nThe **ALTER TABLE** command modifies an existing table structure. You might use this to add a new column, such as 'Email', to an existing 'Students' table. This is useful when business requirements change and new data needs to be captured. Conversely, **DROP TABLE** removes a table and all its data permanently. This command should be used with extreme caution as it is irreversible in most contexts. Understanding DDL is crucial because it sets the stage for data manipulation. Errors in DDL, such as incorrect data types, can lead to data loss or performance issues later. Therefore, careful planning and precise syntax are required when executing DDL statements.",
+   "workedExample": "**Problem:** Create a table named 'Courses' with columns for CourseID (integer, primary key), CourseName (text, not null), and Credits (integer).\n\n**Solution:**\nStep 1: Use the CREATE TABLE statement to define the table name.\nStep 2: Define the CourseID column as an integer and set it as the PRIMARY KEY to ensure uniqueness.\nStep 3: Define the CourseName column as VARCHAR or TEXT and add the NOT NULL constraint to ensure every course has a name.\nStep 4: Define the Credits column as an integer.\n\n**Answer:**\nCREATE TABLE Courses (\nCourseID INT PRIMARY KEY,\nCourseName VARCHAR(100) NOT NULL,\nCredits INT\n);",
+   "keyTerms": [
+    {
+     "term": "CREATE TABLE",
+     "definition": "A SQL command used to define a new table with its columns and constraints."
+    },
+    {
+     "term": "ALTER TABLE",
+     "definition": "A SQL command used to modify the structure of an existing table, such as adding a column."
+    },
+    {
+     "term": "DROP TABLE",
+     "definition": "A SQL command that deletes a table and all its data from the database."
+    }
+   ]
   },
   {
-   "title": "Database Implementation",
-   "notes": "**Implementation** means taking a designed schema and making it a working database: creating tables with the right data types and constraints, loading data, writing queries and views, and controlling access. A **DBMS** (database management system) such as PostgreSQL, MySQL, or Oracle manages storage, concurrency, recovery, and security.\n\nPractical implementation concerns:\n\n- **Data types**: choose INTEGER for whole numbers, VARCHAR for variable-length text, DATE for dates, and DECIMAL for exact money amounts (never floating point for currency).\n- **Constraints**: PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, and CHECK enforce rules at the database level, so bad data is rejected even if an application has a bug.\n- **Indexes**: a structure that speeds up lookups on a column, at the cost of extra storage and slower inserts. Index foreign keys and frequently filtered columns.\n- **Views**: saved queries that present a simplified or restricted picture of the data.\n- **Transactions**: groups of operations that either all succeed or all fail (**ACID**: atomicity, consistency, isolation, durability), essential for money transfers.\n\nExample: a Kenyan savings app creates a table Accounts(account_id INTEGER PRIMARY KEY, owner VARCHAR(100) NOT NULL, balance DECIMAL(12,2)); a transfer is wrapped in a transaction so that debiting one account and crediting another cannot half-complete."
+   "title": "Data Manipulation Language (DML) and Queries",
+   "explanation": "**Data Manipulation Language (DML)** commands are used to work with the data within the database tables. The core commands are **INSERT**, **UPDATE**, **DELETE**, and **SELECT**. While DDL defines the structure, DML populates and retrieves the content. The **SELECT** statement is the most frequently used command, allowing users to query data based on specific criteria. It is the primary tool for generating reports and analyzing information.\n\nThe **SELECT** statement retrieves rows and columns from one or more tables. You can filter results using the **WHERE** clause. For example, to find all students with a GPA above 3.5, you would write a query specifying this condition. You can also sort results using **ORDER BY** and limit the number of rows returned using **LIMIT** or **TOP**. Aggregation functions like **COUNT**, **SUM**, and **AVG** allow you to summarize data, such as calculating the average score of a class. These functions are essential for turning raw data into meaningful insights.\n\n**INSERT** adds new records to a table, **UPDATE** modifies existing records, and **DELETE** removes records. These commands must be used carefully. For instance, an UPDATE statement without a WHERE clause will modify every row in the table, which is rarely the intended outcome. Similarly, a DELETE statement without a condition will empty the table. Always test these commands on a small subset of data or in a development environment before running them on production data. Mastering DML enables you to maintain the accuracy and currency of the data, ensuring that the database reflects the current state of the business or organization.",
+   "workedExample": "**Problem:** Retrieve the first and last names of all students who are in the 'Computer Science' department.\n\n**Solution:**\nStep 1: Identify the table containing student information, e.g., 'Students'.\nStep 2: Identify the columns to retrieve: 'FirstName' and 'LastName'.\nStep 3: Identify the condition: Department equals 'Computer Science'.\nStep 4: Construct the SELECT statement with the WHERE clause.\n\n**Answer:**\nSELECT FirstName, LastName\nFROM Students\nWHERE Department = 'Computer Science';",
+   "keyTerms": [
+    {
+     "term": "SELECT",
+     "definition": "A SQL command used to query and retrieve data from database tables."
+    },
+    {
+     "term": "INSERT",
+     "definition": "A SQL command used to add new rows of data into a table."
+    },
+    {
+     "term": "UPDATE",
+     "definition": "A SQL command used to modify existing records in a table."
+    }
+   ]
+  },
+  {
+   "title": "Database Implementation and Management",
+   "explanation": "Database implementation involves deploying the designed database into a live environment and managing its operation. This includes selecting the appropriate **Database Management System (DBMS)**, such as MySQL, PostgreSQL, or Oracle, based on factors like cost, scalability, and support. Once the DBMS is installed, the DDL scripts are executed to create the schema. Then, DML scripts are used to load initial data, often from legacy systems or external sources. This migration process must be carefully validated to ensure data integrity is maintained.\n\nPost-implementation, **database administration** becomes critical. This includes tasks like **backup and recovery**, **security management**, and **performance tuning**. Regular backups protect against data loss due to hardware failure or human error. Security involves managing user access rights, ensuring that only authorized personnel can view or modify sensitive data. For example, a student should not be able to change their own grades. Performance tuning involves analyzing slow queries and optimizing them, possibly by adding **indexes** to frequently searched columns. Indexes speed up data retrieval but can slow down data insertion, so a balance must be struck.\n\nMonitoring the database for errors and capacity issues is also part of implementation. As data grows, storage needs increase, and query performance may degrade. Proactive management ensures the database remains reliable and efficient. Tools provided by the DBMS help in monitoring system health and identifying bottlenecks. Effective implementation is not a one-time event but an ongoing process of maintenance and optimization. It ensures that the database continues to meet the evolving needs of the organization and its users, providing a stable foundation for applications and analytics.",
+   "keyTerms": [
+    {
+     "term": "DBMS",
+     "definition": "Database Management System, software that interacts with end users, applications, and the database itself."
+    },
+    {
+     "term": "Backup",
+     "definition": "A copy of the database data used to restore the system in case of data loss."
+    },
+    {
+     "term": "Index",
+     "definition": "A data structure that improves the speed of data retrieval operations on a database table."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In an ER model, what does a one-to-many relationship between Customer and Wallet mean?",
+   "q": "Who introduced the relational data model in 1970?",
    "options": [
-    "Every customer must own at least two wallets",
-    "Each wallet belongs to exactly one customer, while a customer may own many wallets",
-    "Customers and wallets are the same entity type",
-    "Each customer owns exactly one wallet, while a wallet may belong to many customers"
-   ],
-   "answer": 1,
-   "why": "One-to-many means one customer can be linked to many wallets, but each wallet links back to only one customer."
-  },
-  {
-   "q": "A table has columns (student_id, course_id, course_title) with primary key (student_id, course_id). Why does it violate 2NF?",
-   "options": [
-    "course_title depends on course_id, which is only part of the composite key",
-    "student_id is not unique on its own",
-    "The table contains duplicate rows",
-    "course_title is stored as a text value"
-   ],
-   "answer": 0,
-   "why": "2NF forbids a non-key attribute from depending on only part of a composite primary key, and course_title depends on course_id alone."
-  },
-  {
-   "q": "Which statement about candidate keys is correct?",
-   "options": [
-    "A candidate key may contain duplicate values",
-    "Every table must have at least two candidate keys",
-    "A candidate key must include all attributes of the relation",
-    "A candidate key is a minimal superkey that uniquely identifies each tuple"
+    "Larry Ellison",
+    "Bill Gates",
+    "James Gosling",
+    "E. F. Codd"
    ],
    "answer": 3,
-   "why": "A candidate key is defined as a superkey with no redundant attributes, so it is minimal and unique for each tuple."
+   "why": "E. F. Codd is credited with introducing the relational model in his 1970 paper, which formed the basis for modern relational databases."
   },
   {
-   "q": "Which SQL clause filters individual rows before grouping occurs?",
+   "q": "Which SQL command is used to define the structure of a new table?",
    "options": [
-    "ORDER BY",
-    "GROUP BY",
-    "HAVING",
-    "WHERE"
-   ],
-   "answer": 3,
-   "why": "WHERE filters rows before grouping, while HAVING filters groups after GROUP BY."
-  },
-  {
-   "q": "A query must return every customer, including those with no orders, plus their order totals. Which join is appropriate?",
-   "options": [
-    "LEFT JOIN from customers to orders",
-    "CROSS JOIN between customers and orders",
-    "INNER JOIN from customers to orders",
-    "RIGHT JOIN from orders to customers"
-   ],
-   "answer": 0,
-   "why": "A LEFT JOIN keeps all rows from the left table (customers) even when no matching order exists, filling missing values with NULL."
-  },
-  {
-   "q": "Why is a money transfer between two accounts wrapped in a transaction?",
-   "options": [
-    "To make the transfer run faster than a single statement",
-    "To allow duplicate rows in the accounts table",
-    "So that the debit and credit either both succeed or both fail, preserving consistency",
-    "To avoid declaring a primary key on the accounts table"
+    "INSERT TABLE",
+    "ADD TABLE",
+    "CREATE TABLE",
+    "BUILD TABLE"
    ],
    "answer": 2,
-   "why": "Transactions provide atomicity, so a partial transfer cannot leave one account debited without the other credited."
+   "why": "CREATE TABLE is the standard DDL command used to define a new table and its columns in SQL."
+  },
+  {
+   "q": "What is the primary function of a primary key in a relational table?",
+   "options": [
+    "To uniquely identify each record in the table",
+    "To link two tables together",
+    "To store large text fields",
+    "To sort the data alphabetically"
+   ],
+   "answer": 0,
+   "why": "A primary key ensures that each row in a table is unique and can be distinctly identified."
+  },
+  {
+   "q": "Which subset of SQL is used to insert, update, and delete data?",
+   "options": [
+    "DCL",
+    "TCL",
+    "DML",
+    "DDL"
+   ],
+   "answer": 2,
+   "why": "Data Manipulation Language (DML) includes commands like INSERT, UPDATE, and DELETE for handling data content."
+  },
+  {
+   "q": "What does a foreign key enforce in a database?",
+   "options": [
+    "Data encryption",
+    "Data compression",
+    "Referential integrity",
+    "User authentication"
+   ],
+   "answer": 2,
+   "why": "Foreign keys enforce referential integrity by ensuring that values in one table match values in another table's primary key."
+  },
+  {
+   "q": "Which SQL statement would you use to remove all rows from a table but keep the structure?",
+   "options": [
+    "DROP TABLE table_name",
+    "ALTER TABLE table_name",
+    "DELETE FROM table_name",
+    "REMOVE TABLE table_name"
+   ],
+   "answer": 2,
+   "why": "DELETE FROM removes all rows but keeps the table structure, whereas DROP TABLE removes the table entirely."
+  },
+  {
+   "q": "What is the main purpose of an index in a database?",
+   "options": [
+    "To speed up data retrieval operations",
+    "To encrypt sensitive information",
+    "To define table relationships",
+    "To store backup copies of data"
+   ],
+   "answer": 0,
+   "why": "Indexes are data structures designed to improve the speed of query execution by allowing faster lookup of rows."
+  },
+  {
+   "q": "Which of the following is a Data Definition Language (DDL) command?",
+   "options": [
+    "SELECT",
+    "UPDATE",
+    "ALTER",
+    "INSERT"
+   ],
+   "answer": 2,
+   "why": "ALTER is a DDL command used to modify the structure of an existing database object, such as a table."
+  },
+  {
+   "q": "In the relational model, what is a 'relation' commonly referred to as?",
+   "options": [
+    "A column",
+    "A row",
+    "A table",
+    "A key"
+   ],
+   "answer": 2,
+   "why": "In relational theory, a relation is the formal term for what is commonly called a table in SQL implementations."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between DDL and DML in SQL.",
+   "modelAnswer": "DDL (Data Definition Language) is used to define and manage the structure of database objects, such as creating, altering, or dropping tables. DML (Data Manipulation Language) is used to interact with the data within those structures, including inserting, updating, deleting, and querying records.",
+   "why": "The answer must clearly distinguish between structural definition (DDL) and data interaction (DML) with specific command examples."
+  },
+  {
+   "q": "Why is a primary key important in database design?",
+   "modelAnswer": "A primary key uniquely identifies each record in a table, ensuring that no two rows are identical. This uniqueness is crucial for maintaining data integrity and allowing efficient retrieval and linking of data through foreign keys.",
+   "why": "The response should highlight uniqueness, data integrity, and the role of primary keys in relationships."
+  },
+  {
+   "q": "Describe the purpose of a foreign key.",
+   "modelAnswer": "A foreign key is a field in one table that refers to the primary key in another table. It establishes a link between the two tables and enforces referential integrity, preventing actions that would create invalid relationships between records.",
+   "why": "The answer should explain the linking function and the enforcement of referential integrity."
+  }
+ ],
+ "examTips": [
+  "Memorize the specific SQL commands for DDL (CREATE, ALTER, DROP) and DML (SELECT, INSERT, UPDATE, DELETE) as they are frequently tested in isolation.",
+  "Understand the difference between primary keys and foreign keys; do not confuse their roles in uniqueness versus relationship enforcement.",
+  "When writing SQL queries, pay close attention to the WHERE clause syntax, as omitting it in UPDATE or DELETE statements is a common and critical error.",
+  "Be able to explain the relational model's theoretical basis (Codd's work) versus its practical SQL implementation, noting deviations like duplicate rows.",
+  "Practice translating natural language requirements into SQL statements, focusing on correct table joins and column selections."
+ ],
+ "readings": [
+  {
+   "title": "Information Systems for Business: 4: Data and Databases",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business/01%3A_What_Is_an_Information_System/04%3A_Data_and_Databases",
+   "kind": "chapter",
+   "by": "LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar)",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Relational Database Design: Introduction",
+   "url": "https://en.wikibooks.org/wiki/Relational_Database_Design/Introduction",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Database Design: Chapter 15 SQL Structured Query Language",
+   "url": "https://opentextbc.ca/dbdesign01/chapter/sql-structured-query-language/",
+   "kind": "chapter",
+   "by": "BCcampus (via Open Textbook Library)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Database Design: Chapter 7 The Relational Data Model",
+   "url": "https://opentextbc.ca/dbdesign01/chapter/chapter-7-the-relational-data-model/",
+   "kind": "chapter",
+   "by": "BCcampus (via Open Textbook Library)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Information Systems for Business (LibreTexts (Ly-Huong T. Pham, Tejal Desai-Naik, Laurie Hammond, & Wael Abdeljabbar))",
+   "url": "https://workforce.libretexts.org/Bookshelves/Information_Technology/Information_Systems/Information_Systems_for_Business",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "title": "Relational Database Design (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Relational_Database_Design",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Database Design (BCcampus (via Open Textbook Library))",
+   "url": "https://opentextbc.ca/dbdesign01/",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

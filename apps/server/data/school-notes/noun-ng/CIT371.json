@@ -2,77 +2,310 @@
  "code": "CIT371",
  "school": "noun-ng",
  "title": "Introduction to Computer Graphics and Animations",
- "summary": "This course introduces the principles and practice of computer graphics and animation: how digital images are represented, how geometric objects are modelled and transformed, how they are rendered to the screen, and how animation is produced from keyframes and motion. It matters because graphics and animation underpin games, film, simulation, data visualisation and modern interfaces, and the course gives students the mathematical and practical foundation to build and animate their own 2D and 3D scenes.",
- "keyTopics": [
+ "summary": "This course introduces how computers turn mathematical descriptions of shapes and scenes into pixels on a screen, and how those images are made to move. It moves from the mathematics of 3-D geometry and projection, through the data structures and display hardware that store and show images, to the software techniques of rasterisation, transformation, shading and animation. The ideas matter because every game, CAD tool, medical visualisation and mobile interface in Nigeria's growing tech sector rests on these foundations.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Graphics Systems, Pixels and Colour",
-   "notes": "Computer graphics is the generation and manipulation of images by computer. The **raster display** is the dominant output device: the screen is a grid of picture elements, or **pixels**, each holding a colour value. The **frame buffer** is the memory area holding the colour of every pixel; its size in bits per pixel sets the **colour depth**.\n\nCommon colour models:\n- **RGB** (red, green, blue) is additive and used for screens. With 8 bits per channel, each pixel has 24 bits, giving 2^24 = 16,777,216 colours.\n- **CMYK** is subtractive and used for printing.\n- **HSV** describes hue, saturation and value and is convenient for colour selection.\n\nResolution is the number of pixels across and down, e.g. 1920 x 1080. A higher resolution shows finer detail but needs more memory: a 1920 x 1080 image at 24 bits per pixel needs 1920 x 1080 x 3 bytes, about 6 MB uncompressed.\n\nGraphics hardware includes the **GPU**, which performs parallel pixel and vertex work, and the **display processor**, which scans the frame buffer to refresh the screen. Example: a phone screen in Lagos displaying a photo is repeatedly reading its frame buffer and lighting RGB sub-pixels; changing the buffer changes the picture."
+   "title": "Mathematics of 3-D and Projections",
+   "explanation": "Computer graphics is built on geometry. A point in 3-D space is written as **P = (x, y, z)** in a **world coordinate system**, and objects are built from points, lines and polygons. To draw them we must transform them: **translation** moves a point by adding a vector, **scaling** multiplies coordinates by factors, and **rotation** turns a point about an axis using sine and cosine. For example, rotating a point (x, y) about the origin by angle θ in the xy-plane gives x' = x cos θ − y sin θ and y' = x sin θ + y cos θ.\n\nTransformations are made uniform by **homogeneous coordinates**, which add a fourth value w so that a 3-D point becomes (x, y, z, 1). Then translation, scaling and rotation can all be written as 4×4 matrices, and a sequence of transformations is just the product of their matrices. This is why graphics pipelines speak in matrix multiplication: composing a rotation followed by a translation is one matrix product, applied to every vertex.\n\n**Projection** is the step that flattens 3-D onto 2-D. In **parallel (orthographic) projection**, all projection lines are parallel, so size does not change with distance — useful for engineering drawings. In **perspective projection**, lines converge to a vanishing point, so distant objects look smaller, matching human vision. Perspective is expressed as a matrix that divides x and y by a depth term, producing the familiar foreshortening.\n\nThe **viewing pipeline** chains these ideas: model coordinates → world coordinates → camera (view) coordinates → clip coordinates → screen coordinates. Each arrow is a matrix. Understanding this chain lets you reason about why an object appears where it does, and why clipping and depth ordering are needed after projection.\n\nExample: a Lagos-based animation studio placing a 3-D model of a danfo bus on a street scene must scale, rotate and translate the bus into world space, then apply the camera's view matrix and a perspective matrix so the bus shrinks correctly as it drives away from the viewer.",
+   "workedExample": "Rotate the point P = (2, 0) about the origin by 90° anticlockwise, then translate it by (3, 1).\n\nStep 1: For θ = 90°, cos θ = 0 and sin θ = 1. Using x' = x cos θ − y sin θ and y' = x sin θ + y cos θ: x' = 2(0) − 0(1) = 0, y' = 2(1) + 0(0) = 2. After rotation, P = (0, 2).\n\nStep 2: Translate by adding (3, 1): (0 + 3, 2 + 1) = (3, 3).\n\nStep 3: In homogeneous form the same result comes from multiplying the 4×4 translation matrix by the 4×4 rotation matrix and applying the product to (2, 0, 0, 1). The order matters: rotating then translating gives (3, 3), while translating then rotating gives a different point, so always compose matrices in the order the operations are applied.\n\nAnswer: (3, 3).",
+   "keyTerms": [
+    {
+     "term": "Homogeneous coordinates",
+     "definition": "A representation that adds an extra coordinate (usually 1) so that translation, scaling and rotation can all be expressed as matrix multiplications."
+    },
+    {
+     "term": "Perspective projection",
+     "definition": "A projection in which parallel lines converge and distant objects appear smaller, produced by dividing coordinates by a depth term."
+    },
+    {
+     "term": "Orthographic projection",
+     "definition": "A parallel projection in which objects keep the same size regardless of distance from the viewer."
+    },
+    {
+     "term": "Viewing pipeline",
+     "definition": "The ordered sequence of coordinate systems and matrix transformations that carries a model from object space to the screen."
+    },
+    {
+     "term": "Rotation matrix",
+     "definition": "A matrix built from sine and cosine values that turns points about an axis by a given angle."
+    }
+   ]
   },
   {
-   "title": "2D Primitives and Scan Conversion",
-   "notes": "Graphics primitives are basic shapes such as points, lines, circles and filled polygons. Because a screen is a grid, smooth shapes must be **scan-converted**: deciding which pixels to switch on to approximate the shape. This causes **aliasing**, the jagged staircase effect on slanted lines; **anti-aliasing** reduces it by blending edge pixels with intermediate colours.\n\nKey algorithms:\n- **DDA (Digital Differential Analyser)** steps along the line in unit steps on the dominant axis, computing the other coordinate with floating-point addition and rounding.\n- **Bresenham's line algorithm** uses only integer addition and comparison to choose between two candidate pixels at each step, so it is fast in hardware. For a line from (0,0) to (6,3), it steps one pixel in x each time and increments y whenever an error term crosses a threshold, producing a clean 45-degree-ish slope.\n- **Midpoint circle algorithm** exploits the circle's symmetry, computing one octant and reflecting it to the other seven.\n\nPolygons are filled using **scan-line fill**: for each horizontal scan line, find where it crosses the polygon edges, sort the crossings, and fill between pairs. Example: drawing the outline of a map of Nigeria on a low-resolution screen shows visible stair-steps on the curved coastline unless anti-aliasing is used."
+   "title": "Graphical Data Structures",
+   "explanation": "Before anything can be drawn, the computer needs a structured description of the scene. The simplest structure is the **pixel array** or **frame buffer**, a grid of colour values. But scenes are usually described at a higher level, and the choice of structure determines how fast we can render, edit and animate.\n\nA **display list** (or **display file**) is an ordered list of drawing commands such as \"line from A to B\" or \"circle centre C radius r\". It is compact and resolution-independent, but every redraw must re-interpret the whole list. A **polygon mesh** stores vertices and the faces that join them; a triangle mesh is the standard because triangles are always planar and easy to rasterise. **Vertex arrays** hold coordinates in one block and **index arrays** say which vertices form each face, saving memory when vertices are shared.\n\n**Scene graphs** are hierarchies: a node for a car contains child nodes for the body and wheels, and each node carries a local transformation. Moving the car means changing one parent matrix; children inherit it automatically. This is why hierarchical modelling is central to animation — a rotating wheel is defined relative to the car, not to the world.\n\nOther structures serve specific needs. **Quad trees** and **octrees** recursively subdivide 2-D or 3-D space, speeding up searches such as \"which objects are near this point?\". **BSP trees** split space by planes and give fast visible-surface ordering. **Boundary representations (B-rep)** store faces, edges and vertices explicitly for solid modelling, while **CSG trees** combine primitives with union, intersection and difference operations.\n\nExample: a Nigerian university building a virtual campus tour could store each building as a scene-graph node with a local transform, so the whole campus can be rotated or walked through by changing only the camera and parent nodes.",
+   "workedExample": "A triangle mesh has vertices V0 = (0,0), V1 = (1,0), V2 = (0,1) and a second triangle sharing edge V1–V2 with a fourth vertex V3 = (1,1). Show how an index array avoids duplicating shared vertices.\n\nStep 1: Store each vertex once in a vertex array: [V0, V1, V2, V3]. That is 4 vertices, not 6.\n\nStep 2: Store faces as triples of indices: triangle 1 = (0, 1, 2); triangle 2 = (1, 3, 2).\n\nStep 3: Count storage. Without indexing, two triangles need 6 vertex records; with indexing, 4 vertex records plus 6 small indices. For large meshes the saving is substantial because each shared vertex is stored once.\n\nStep 4: Note the winding order: (1, 3, 2) keeps the second triangle's vertices in the same anticlockwise sense as (0, 1, 2), which matters for back-face culling.\n\nAnswer: vertex array of 4 entries plus index array (0,1,2) and (1,3,2).",
+   "keyTerms": [
+    {
+     "term": "Display list",
+     "definition": "An ordered list of drawing commands that is replayed to redraw a scene."
+    },
+    {
+     "term": "Scene graph",
+     "definition": "A hierarchical tree of nodes, each with a local transformation, whose children inherit the parent's position and orientation."
+    },
+    {
+     "term": "Polygon mesh",
+     "definition": "A collection of vertices and the polygonal faces that connect them, used to model surfaces."
+    },
+    {
+     "term": "Octree",
+     "definition": "A tree that recursively divides 3-D space into eight octants to speed up spatial queries."
+    },
+    {
+     "term": "Index array",
+     "definition": "A list of vertex numbers that defines faces, allowing shared vertices to be stored only once."
+    }
+   ]
   },
   {
-   "title": "Geometric Transformations and Coordinates",
-   "notes": "Objects are defined in their own **model coordinates** and placed in the scene using transformations. In 2D, a point (x, y) can be transformed by:\n- **Translation**: x' = x + tx, y' = y + ty.\n- **Scaling**: x' = sx * x, y' = sy * y, about the origin unless a fixed point is used.\n- **Rotation** by angle a about the origin: x' = x cos a - y sin a, y' = x sin a + y cos a.\n\nUsing **homogeneous coordinates** (x, y, 1), all three become 3 x 3 matrix multiplications, so several transformations can be combined into one matrix by multiplication. Order matters: rotating then translating differs from translating then rotating.\n\nIn 3D, points become (x, y, z, 1) and transformations are 4 x 4 matrices, adding rotation about each axis. The **viewing pipeline** takes model coordinates through modelling, viewing and projection transformations to **normalised device coordinates** and finally to screen pixels. Example: a designer placing a logo on a poster can scale it, rotate it and move it by composing matrices, then apply the single combined matrix to every corner point."
+   "title": "Display Memories and Graphics Hardware",
+   "explanation": "A **display memory** (frame buffer) is the region of memory holding the colour of every pixel on screen. Its size follows directly from resolution and colour depth: a 1024 × 768 screen at 24 bits per pixel needs 1024 × 768 × 3 bytes ≈ 2.36 MB per frame. At 60 frames per second that is about 142 MB/s of data, which explains why graphics hardware exists.\n\nThe frame buffer may be organised as **packed pixels** (all bits of a pixel together) or **planar** (one bit-plane per colour component). Planar organisation makes colour operations like complementing a single bit-plane cheap, while packed organisation suits sequential scanning. A **colour lookup table (palette)** lets an 8-bit index select from a larger set of colours, saving memory at the cost of a limited simultaneous palette.\n\n**Raster display** devices — CRTs historically, now LCD and LED panels — draw by scanning rows and illuminating pixels. **Vector (calligraphic) displays** instead steer an electron beam along lines and were used for early CAD; they draw smooth lines but cannot fill areas easily. Modern **GPUs** take over the pipeline: they hold vertex buffers, run **vertex shaders** to transform coordinates, assemble **primitives**, **rasterise** them into fragments, and run **fragment shaders** to compute colour, with **texture memory** and **depth buffers** in dedicated VRAM.\n\n**Plotters** are output devices for line drawings. **Pen plotters** physically move a pen, giving large, precise engineering drawings; **electrostatic** and **inkjet plotters** are faster but less crisp for fine linework. In Nigeria, pen plotters remain common in architecture and surveying firms for site plans because they handle large paper sizes cheaply.\n\n**Double buffering** is a key hardware-software idea: drawing happens in a back buffer while the front buffer is displayed, then the buffers swap, preventing flicker and tearing during animation.",
+   "workedExample": "How much frame-buffer memory is needed for a 1280 × 1024 display at 24-bit colour, and how much data must be sent per second at 75 frames per second?\n\nStep 1: Pixels per frame = 1280 × 1024 = 1,310,720 pixels.\n\nStep 2: Bytes per pixel at 24 bits = 3 bytes. Memory = 1,310,720 × 3 = 3,932,160 bytes ≈ 3.93 MB.\n\nStep 3: With double buffering, double this: about 7.86 MB of frame-buffer memory.\n\nStep 4: Data rate = 3,932,160 bytes × 75 = 294,912,000 bytes per second ≈ 295 MB/s (about 2.36 Gbit/s).\n\nAnswer: about 3.93 MB per buffer (7.86 MB with double buffering) and roughly 295 MB/s of pixel data at 75 fps, which shows why a dedicated GPU and fast memory bus are needed.",
+   "keyTerms": [
+    {
+     "term": "Frame buffer",
+     "definition": "The memory area that stores the colour value of every pixel currently being displayed."
+    },
+    {
+     "term": "Double buffering",
+     "definition": "Using two frame buffers so that one is displayed while the other is drawn, then swapping them to avoid flicker."
+    },
+    {
+     "term": "Colour lookup table",
+     "definition": "A palette in which a small pixel index selects a full colour value from a stored table."
+    },
+    {
+     "term": "Rasterisation",
+     "definition": "The hardware or software process of converting geometric primitives into fragments or pixels."
+    },
+    {
+     "term": "Pen plotter",
+     "definition": "An output device that draws vector graphics by moving a pen across paper."
+    }
+   ]
   },
   {
-   "title": "3D Modelling, Projection and Rendering",
-   "notes": "3D scenes are built from **polygonal meshes** (often triangles) plus surface properties. **Projection** maps 3D points to 2D:\n- **Parallel (orthographic)** projection keeps parallel lines parallel and preserves relative size; used in engineering drawings.\n- **Perspective** projection makes distant objects smaller, using a centre of projection; it gives realism.\n\nA standard perspective mapping divides by depth: x_screen proportional to x / z, so larger z (farther away) gives smaller images.\n\n**Rendering** turns the model into an image. Two classic approaches:\n- **Object-space / painter's algorithm**: draw far objects first, near ones later, so nearer polygons cover farther ones.\n- **Image-space / z-buffer**: store the depth of the nearest surface at each pixel and keep only fragments closer than the stored depth, which correctly handles overlapping polygons.\n\n**Shading** models light: **flat shading** uses one normal per face, **Gouraud shading** interpolates vertex colours, and **Phong shading** interpolates normals for smoother highlights. **Hidden-surface removal** and **clipping** keep only visible geometry. Example: a 3D model of a Lagos skyline uses perspective projection so distant buildings shrink, and a z-buffer so nearer buildings correctly hide farther ones."
+   "title": "Raster Graphics: Lines, Curves and Area Filling",
+   "explanation": "A **raster** image is a grid of **pixels**, each holding a colour. Drawing a geometric line onto this grid is the **scan conversion** problem: which pixels best approximate the ideal line? The **DDA (Digital Differential Analyser)** steps along the major axis and adds a fractional increment to the other coordinate, rounding each time. It is simple but uses floating-point addition and accumulates rounding error.\n\n**Bresenham's algorithm** avoids floating point entirely by tracking an integer **decision variable** that says whether to step the minor axis or not. For a line with slope between 0 and 1, the initial decision is d = 2dy − dx; at each step, if d < 0 the next pixel keeps the same y and d increases by 2dy, otherwise y increases by one and d increases by 2dy − 2dx. The result is the same set of pixels as the ideal line rounded, computed with only integer addition.\n\n**Circle drawing** exploits symmetry: compute one octant and reflect it into the other seven. The **midpoint circle algorithm** uses a decision variable to choose between two candidate pixels, again with integer arithmetic. **Conic sections** (ellipses, parabolas, hyperboles) are drawn by similar incremental methods or by parametric evaluation.\n\n**Area filling** colours the interior of a polygon. **Scan-line filling** intersects each scan line with the polygon edges, sorts the intersections, and fills between pairs. **Flood fill** starts from a seed pixel and spreads to neighbours of the same colour; **boundary fill** spreads until it meets a boundary colour. Flood fill is what the paint-bucket tool in image editors uses.\n\n**Anti-aliasing** reduces the jagged **aliasing** of raster lines by giving boundary pixels intermediate intensities based on coverage. **Dithering** approximates colours or grey levels not available in the palette by mixing available colours in patterns, a technique still relevant for low-cost displays and printing.",
+   "workedExample": "Rasterise the line from (0, 0) to (5, 2) using Bresenham's algorithm.\n\nStep 1: dx = 5, dy = 2. Initial decision d = 2dy − dx = 4 − 5 = −1. Start at (0, 0).\n\nStep 2: d = −1 < 0, so y stays; plot (1, 0); d = d + 2dy = −1 + 4 = 3.\n\nStep 3: d = 3 ≥ 0, so y increases; plot (2, 1); d = d + 2dy − 2dx = 3 + 4 − 10 = −3.\n\nStep 4: d = −3 < 0; plot (3, 1); d = −3 + 4 = 1.\n\nStep 5: d = 1 ≥ 0; plot (4, 2); d = 1 + 4 − 10 = −5.\n\nStep 6: d = −5 < 0; plot (5, 2); d = −5 + 4 = −1.\n\nAnswer: pixels (0,0), (1,0), (2,1), (3,1), (4,2), (5,2).",
+   "keyTerms": [
+    {
+     "term": "Scan conversion",
+     "definition": "The process of deciding which pixels represent a geometric primitive on a raster grid."
+    },
+    {
+     "term": "DDA",
+     "definition": "A line-drawing method that increments the minor axis by a fractional slope and rounds each position."
+    },
+    {
+     "term": "Bresenham's algorithm",
+     "definition": "An integer-only line-drawing algorithm that uses a decision variable to choose the next pixel."
+    },
+    {
+     "term": "Flood fill",
+     "definition": "An area-filling method that spreads from a seed pixel to connected pixels of the same colour."
+    },
+    {
+     "term": "Anti-aliasing",
+     "definition": "Techniques that soften jagged edges by giving boundary pixels intermediate colour or coverage values."
+    },
+    {
+     "term": "Dithering",
+     "definition": "Approximating unavailable colours or tones by mixing available ones in a pattern."
+    }
+   ]
   },
   {
-   "title": "Animation Principles and Techniques",
-   "notes": "Animation is the rapid display of successive images that differ slightly, creating **persistence of vision** and apparent motion. Frame rate is measured in frames per second (fps); film traditionally uses 24 fps and smooth interactive graphics often 60 fps. **Keyframes** are the important poses; **in-betweening** (tweening) generates the intermediate frames by **interpolation**.\n\nCommon techniques:\n- **Frame-by-frame (cel) animation**: each frame drawn, giving full control but high cost.\n- **Keyframe interpolation**: positions, rotations and colours are interpolated between keys, often with easing so motion accelerates and decelerates.\n- **Procedural animation**: motion computed from rules or physics, e.g. a bouncing ball following gravity.\n- **Motion capture**: real movement is recorded and mapped to a character.\n\nClassic principles include **squash and stretch**, **anticipation**, **timing** and **slow in/slow out**. Example: a simple bouncing-ball animation stores keyframes at the top and bottom of each bounce; linear interpolation of position between them, plus squash on impact, produces believable motion. In 3D, the same idea animates a skeleton of bones, with each bone's transform changing per frame."
+   "title": "Colour, Interaction and User Interface Design",
+   "explanation": "**Colour models** describe colour numerically. The **RGB** model adds red, green and blue light and matches emissive displays; **CMY(K)** subtracts from white and suits printing; **HSV/HSB** organises colour by hue, saturation and value, which is closer to how people describe colour and is used in colour pickers. **Colour depth** is the number of bits per pixel: 1 bit gives two colours, 8 bits gives 256, 24 bits gives about 16.7 million. The frame buffer stores these values, and the display's electronics convert them to light.\n\nHuman perception matters: the eye is more sensitive to luminance than to chrominance, so **gamma correction** compensates for the non-linear response of displays, and colour choices must consider **contrast** for readability. In interfaces used outdoors in bright Nigerian sunlight, low-contrast grey-on-grey text fails badly, while high-contrast combinations remain legible.\n\n**Interaction models** describe how a user's actions become system responses. The **event-driven model** waits for events (mouse clicks, key presses, touches) and dispatches them to handlers. **Direct manipulation** lets users act on visible objects — dragging a file icon, resizing a shape — with immediate feedback. **Model–view–controller (MVC)** separates the data (model), its presentation (view) and the input logic (controller), which keeps interfaces maintainable.\n\n**User interface design** applies principles: consistency, feedback, affordance, constraints and error prevention. **WIMP** interfaces (windows, icons, menus, pointers) dominate desktops, while mobile interfaces use touch targets of adequate size. **Fitts's law** says the time to reach a target depends on distance and target size, which is why important buttons are large and near screen edges.\n\nExample: a Nigerian banking app's transfer screen should show a clear confirmation step (error prevention), immediate feedback when a button is pressed, and large touch targets for users on low-end phones with small, sometimes cracked screens.",
+   "workedExample": "A designer must choose a colour depth and interface layout for a low-cost tablet used by market traders to record sales.\n\nStep 1: Identify constraints: small screen, bright outdoor light, limited memory, users unfamiliar with complex menus.\n\nStep 2: Choose colour depth. 24-bit colour needs 3 bytes per pixel; at 800 × 480 that is about 1.15 MB per frame. An 8-bit palette reduces this to about 384 KB and is adequate if the interface uses few colours, so 8-bit with a well-chosen palette is a reasonable trade-off.\n\nStep 3: Apply design principles: large buttons (Fitts's law), high contrast for sunlight, one action per screen (error prevention), and immediate visual feedback on each tap.\n\nStep 4: Choose an interaction model: direct manipulation with a simple event-driven handler per button, avoiding nested menus that confuse novice users.\n\nAnswer: 8-bit palette, high-contrast large-button layout, direct-manipulation event-driven design.",
+   "keyTerms": [
+    {
+     "term": "RGB model",
+     "definition": "A colour model that forms colours by adding red, green and blue light, used by emissive displays."
+    },
+    {
+     "term": "Colour depth",
+     "definition": "The number of bits used to store each pixel's colour, which determines how many colours can be shown at once."
+    },
+    {
+     "term": "Event-driven programming",
+     "definition": "A model in which the program responds to events such as clicks and key presses through handlers."
+    },
+    {
+     "term": "Direct manipulation",
+     "definition": "An interaction style in which users act on visible objects and see immediate results."
+    },
+    {
+     "term": "Fitts's law",
+     "definition": "A principle stating that the time to reach a target depends on its distance and its size."
+    }
+   ]
+  },
+  {
+   "title": "3-D Rendering and Animation",
+   "explanation": "Rendering turns a 3-D scene into an image. The first problem is **visible-surface determination**: which surfaces are in front? The **painter's algorithm** draws polygons from back to front, but fails when polygons interpenetrate or cycle. The **z-buffer** stores the depth of the nearest fragment per pixel and is simple, robust and the standard in hardware. **Back-face culling** discards polygons facing away from the viewer, and **3-D clipping** removes geometry outside the view frustum before projection.\n\n**Illumination and shading** decide colour. **Lambertian** diffuse shading uses the angle between surface normal and light direction; **Phong** shading adds specular highlights. **Flat shading** gives one colour per face, **Gouraud shading** interpolates vertex colours across a face, and **Phong shading** interpolates normals and computes lighting per pixel, giving smoother highlights.\n\n**Ray tracing** follows rays from the eye through pixels into the scene, computing intersections with objects and recursing for reflection and refraction; it produces accurate shadows and reflections but is expensive. **Radiosity** solves global illumination by modelling light exchange between patches, capturing soft indirect light and colour bleeding. **Texture mapping** pastes images onto surfaces, and **bump mapping** perturbs normals for surface detail.\n\n**Animation** is change over time. **Keyframe animation** stores poses at key times and **interpolates** between them, often with easing. **Procedural animation** uses rules or physics, and **motion capture** records real movement. The frame rate must be high enough for smoothness, and double buffering prevents tearing.\n\nExample: a Nollywood studio producing a 3-D animated short would model characters as meshes, texture them, light scenes with a mix of diffuse and specular shading, render with a z-buffer or ray tracer, and animate with keyframes interpolated between poses.",
+   "workedExample": "A scene has two overlapping triangles, A at depth 5 and B at depth 3, both covering pixel (100, 100). Explain how a z-buffer resolves which is drawn.\n\nStep 1: Initialise the z-buffer at (100, 100) to infinity and the colour buffer to the background colour.\n\nStep 2: Process triangle A. Its depth 5 is less than infinity, so the z-buffer becomes 5 and the colour buffer takes A's colour.\n\nStep 3: Process triangle B. Its depth 3 is less than the stored 5, so the z-buffer becomes 3 and the colour buffer is overwritten with B's colour.\n\nStep 4: If a third triangle at depth 7 arrives, 7 is not less than 3, so it is rejected and the pixel keeps B's colour.\n\nAnswer: the pixel shows triangle B's colour because depth 3 is nearer than 5, and the z-buffer guarantees correct ordering regardless of the order triangles are submitted.",
+   "keyTerms": [
+    {
+     "term": "Z-buffer",
+     "definition": "A depth buffer that stores the nearest depth per pixel so hidden surfaces are correctly removed."
+    },
+    {
+     "term": "Gouraud shading",
+     "definition": "Shading that interpolates vertex colours across a polygon to give smooth gradients."
+    },
+    {
+     "term": "Ray tracing",
+     "definition": "A rendering method that traces rays from the eye into the scene to compute intersections, reflections and shadows."
+    },
+    {
+     "term": "Radiosity",
+     "definition": "A global-illumination method that models the exchange of light energy between surface patches."
+    },
+    {
+     "term": "Keyframe animation",
+     "definition": "Animation in which important poses are set at key times and intermediate frames are interpolated."
+    },
+    {
+     "term": "Texture mapping",
+     "definition": "Applying an image to a surface so that it appears to have detail without extra geometry."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Why is Bresenham's line algorithm preferred in graphics hardware over a floating-point DDA?",
+   "q": "Which transformation cannot be expressed as a 3×3 matrix acting on (x, y) alone but becomes a matrix operation in homogeneous coordinates?",
    "options": [
-    "It uses only integer arithmetic, making it fast and exact",
+    "Rotation about the origin",
+    "Translation",
+    "Reflection in a line through the origin",
+    "Scaling about the origin"
+   ],
+   "answer": 1,
+   "why": "Translation adds a constant vector, which a 2-D linear matrix cannot do; the extra homogeneous coordinate makes it a matrix multiplication."
+  },
+  {
+   "q": "In perspective projection, why do distant objects appear smaller?",
+   "options": [
+    "Because orthographic lines are parallel",
+    "Because the projection divides coordinates by a depth term",
+    "Because the frame buffer has limited resolution",
+    "Because the camera lens physically shrinks them"
+   ],
+   "answer": 1,
+   "why": "Perspective divides x and y by a depth value, so larger depth gives smaller projected coordinates."
+  },
+  {
+   "q": "A scene graph node for a car has child nodes for its wheels. What is the main benefit of this hierarchy?",
+   "options": [
+    "It reduces the colour depth needed",
     "It removes the need for a frame buffer",
-    "It guarantees anti-aliasing",
-    "It produces curved lines automatically"
+    "It lets the wheels inherit the car's transformation automatically",
+    "It makes ray tracing unnecessary"
    ],
-   "answer": 0,
-   "why": "Bresenham's method decides each pixel using integer addition and comparison, avoiding floating-point rounding and cost."
+   "answer": 2,
+   "why": "Children inherit the parent's local transformation, so moving the car moves the wheels without separate updates."
   },
   {
-   "q": "In a perspective projection, what happens to an object as its depth z increases?",
+   "q": "For a line with dx = 5 and dy = 2, what is the initial Bresenham decision variable d = 2dy − dx?",
    "options": [
-    "Its projected image stays the same size",
-    "Its projected image becomes smaller",
-    "Its colour depth decreases",
-    "Its projected image becomes larger"
+    "3",
+    "1",
+    "−1",
+    "−3"
+   ],
+   "answer": 2,
+   "why": "2(2) − 5 = 4 − 5 = −1, so the first step keeps y unchanged."
+  },
+  {
+   "q": "Which area-filling method starts from a seed pixel and spreads to connected pixels of the same colour?",
+   "options": [
+    "Back-face culling",
+    "Flood fill",
+    "Scan-line fill",
+    "Gouraud shading"
    ],
    "answer": 1,
-   "why": "Perspective divides by depth, so greater z gives a smaller projected size, which is why distant objects look small."
+   "why": "Flood fill spreads from a seed through connected pixels matching the seed colour."
   },
   {
-   "q": "Which technique stores the nearest depth at each pixel so that closer surfaces correctly hide farther ones?",
+   "q": "A 640 × 480 display at 8 bits per pixel needs how much frame-buffer memory?",
    "options": [
-    "Z-buffer",
-    "Gouraud shading",
-    "Painter's algorithm",
-    "Scan-line fill"
+    "About 307,200 bytes",
+    "About 2,457,600 bytes",
+    "About 921,600 bytes",
+    "About 76,800 bytes"
    ],
    "answer": 0,
-   "why": "The z-buffer keeps the closest depth per pixel, resolving visibility correctly regardless of drawing order."
+   "why": "640 × 480 = 307,200 pixels, and at 1 byte per pixel that is 307,200 bytes."
   },
   {
-   "q": "An animator sets keyframes for a ball at the top and bottom of a bounce and lets the software generate the frames between them. What is this called?",
+   "q": "What is the purpose of double buffering in animation?",
    "options": [
-    "Procedural animation",
-    "Tweening by interpolation",
-    "Motion capture",
-    "Squash and stretch"
+    "To increase colour depth",
+    "To compress textures",
+    "To draw in a back buffer while the front buffer is displayed, avoiding flicker",
+    "To replace the z-buffer"
+   ],
+   "answer": 2,
+   "why": "Swapping completed frames prevents the viewer from seeing a partially drawn frame."
+  },
+  {
+   "q": "Which rendering method naturally produces accurate reflections and shadows by following rays from the eye?",
+   "options": [
+    "Flat shading",
+    "Scan-line filling",
+    "Ray tracing",
+    "Painter's algorithm"
+   ],
+   "answer": 2,
+   "why": "Ray tracing computes intersections along eye rays and recurses for reflection and shadow rays."
+  },
+  {
+   "q": "According to Fitts's law, which change makes an on-screen button easier to tap?",
+   "options": [
+    "Making it smaller and moving it to a corner far from other controls",
+    "Making it larger and placing it near the current pointer or thumb position",
+    "Removing feedback when it is pressed",
+    "Reducing its contrast against the background"
    ],
    "answer": 1,
-   "why": "Generating intermediate frames between keyframes by interpolating values is tweening, or in-betweening."
+   "why": "Reach time depends on distance and target size, so larger and closer targets are faster to hit."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why homogeneous coordinates are used in 3-D computer graphics.",
+   "modelAnswer": "Homogeneous coordinates add a fourth component so that a 3-D point is written as (x, y, z, 1). This allows translation, which is an addition rather than a linear operation, to be written as a 4×4 matrix just like rotation and scaling. As a result, a whole sequence of transformations can be composed into a single matrix by multiplication and applied efficiently to every vertex.",
+   "why": "The marker looks for the extra coordinate, the fact that translation becomes a matrix, and the benefit of composing transformations into one matrix."
+  },
+  {
+   "q": "Describe how Bresenham's algorithm decides the next pixel when drawing a line with slope between 0 and 1.",
+   "modelAnswer": "It keeps an integer decision variable d, initially 2dy − dx. At each step it plots the current pixel and moves one unit in x. If d is negative, y stays the same and d increases by 2dy; if d is zero or positive, y increases by one and d increases by 2dy − 2dx. Only integer addition is used, so the method is fast and exact.",
+   "why": "The marker wants the initial value, the two update rules, the condition for incrementing y, and the point that only integer arithmetic is used."
+  },
+  {
+   "q": "Compare the z-buffer and the painter's algorithm for visible-surface determination.",
+   "modelAnswer": "The painter's algorithm sorts polygons by depth and draws them from back to front, which fails when polygons overlap cyclically or interpenetrate. The z-buffer stores the nearest depth for every pixel and updates colour only when a nearer fragment arrives, so it handles any submission order correctly at the cost of extra memory per pixel. Hardware renderers therefore prefer the z-buffer.",
+   "why": "The marker looks for the ordering idea of the painter's algorithm, its failure cases, the per-pixel depth test of the z-buffer, and a reasoned comparison."
+  }
+ ],
+ "examTips": [
+  "Memorise the Bresenham decision-variable rules and practise tracing short lines by hand, because numerical tracing questions are common and small sign errors lose all the marks.",
+  "Learn the frame-buffer size formula (width × height × bytes per pixel) and be ready to convert bits to bytes and bytes to megabytes; show each step.",
+  "Keep transformation order straight: state clearly whether you rotate then translate or the reverse, and write the matrix product in the order the operations are applied.",
+  "For rendering questions, name the specific technique (z-buffer, Gouraud, ray tracing, radiosity) and give its trade-off, since markers reward precise terminology over vague description.",
+  "When asked to compare display or output devices, organise the answer around resolution, colour capability, speed and cost, and give a short practical use case for each."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

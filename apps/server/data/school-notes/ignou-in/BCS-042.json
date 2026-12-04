@@ -2,99 +2,305 @@
  "code": "BCS-042",
  "school": "ignou-in",
  "title": "Introduction to Algorithm Design",
- "summary": "This course introduces the fundamentals of algorithm design and analysis: what makes a valid algorithm, how to express running time with asymptotic notation, and how to analyse classic searching, sorting and graph traversal algorithms. It then compares growth classes and presents two major design strategies, greedy and divide and conquer, so you can choose appropriate approaches and reason about their efficiency.",
- "keyTopics": [
+ "summary": "BCS-042 introduces the fundamentals of algorithm design and analysis: what makes a valid algorithm, how to express running time with asymptotic notation, and how to analyse and compare searching, sorting and graph traversal algorithms. It then applies two major design paradigms, greedy methods and divide and conquer, to representative problems. These skills matter because choosing the right algorithm and predicting its cost is what separates a program that scales from one that collapses on real data.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Algorithm Properties and Design",
-   "notes": "An **algorithm** is a finite, unambiguous sequence of steps that takes some input, performs deterministic operations, and produces output. To qualify as an algorithm, a procedure should have these properties:\n\n- **Finiteness**: it must terminate after a finite number of steps.\n- **Definiteness**: each step must be precisely stated, with no ambiguity.\n- **Input and output**: it accepts zero or more inputs and produces at least one output.\n- **Effectiveness**: each step must be simple enough to be carried out exactly.\n\nDesigning an algorithm usually means moving from a problem statement to a precise method: understand the input/output specification, choose a strategy (for example brute force, greedy, or divide and conquer), write the steps in pseudocode, then check correctness and efficiency.\n\nExample: a Nigerian mobile-money app needs to find whether a customer's phone number is on a blocked list. A linear scan checking each entry in turn is a valid algorithm: it is finite, definite, takes the number and list as input, returns a yes/no output, and each comparison is effective. Later topics show how to measure how fast such methods run."
+   "title": "Algorithm Properties and the Design Process",
+   "explanation": "An **algorithm** is a finite, unambiguous sequence of steps that takes some input, performs definite operations on it, and produces output. It is not a program: a program is an implementation in a particular language, while the algorithm is the underlying method. To qualify as an algorithm, a procedure must satisfy several **properties**. **Finiteness** means it must terminate after a finite number of steps. **Definiteness** means every step must be precisely stated, with no room for interpretation. **Input** means it accepts zero or more inputs, and **output** means it produces at least one result. **Effectiveness** means each step is basic enough to be carried out exactly, in principle with pen and paper.\n\nDesigning an algorithm usually follows a cycle. Step 1: understand the problem and state the input and required output precisely. Step 2: choose a design strategy, such as brute force, greedy, divide and conquer, or dynamic programming. Step 3: express the method as pseudocode or a flowchart. Step 4: argue **correctness**, for example by showing the algorithm always returns the required answer, often using loop invariants or induction. Step 5: analyse the running time and memory use. Step 6: test on small cases, edge cases and large inputs.\n\nCorrectness and efficiency are separate questions. An algorithm can be correct but uselessly slow, or fast but wrong on some inputs. Both must be established.\n\nConsider a Nigerian fintech startup that must detect duplicate transaction records. A brute-force design compares every pair of records. It is correct and easy to argue, but on a million records it performs about 500 billion comparisons. A better design sorts the records first, then scans adjacent pairs, which is far faster. The design process, not just the coding, produced the improvement.\n\nKey habits: state assumptions, handle empty and single-element inputs, and describe the method in pseudocode before writing code.",
+   "workedExample": "Problem: decide whether a list of n numbers contains any duplicate, and justify the design.\n\nStep 1: Input is a list of n numbers; output is true if any value repeats, otherwise false.\n\nStep 2: Brute-force design: for each position i, compare with every later position j. If a match is found, return true. After all pairs, return false.\n\nStep 3: Check properties. Finiteness: the loops run a bounded number of times. Definiteness: each comparison is exact. Output: a clear true or false.\n\nStep 4: Correctness argument: if a duplicate exists at positions i and j, the pair is examined, so true is returned. If no pair matches, false is returned.\n\nStep 5: Cost: about n(n-1)/2 comparisons, which grows quadratically, so the method is impractical for large inputs.\n\nAnswer: the brute-force algorithm is correct but quadratic; a sorting-based design gives a faster alternative.",
+   "keyTerms": [
+    {
+     "term": "Algorithm",
+     "definition": "A finite, definite sequence of steps that transforms input into output."
+    },
+    {
+     "term": "Finiteness",
+     "definition": "The property that an algorithm must terminate after a finite number of steps."
+    },
+    {
+     "term": "Definiteness",
+     "definition": "The property that every step of an algorithm is stated precisely and unambiguously."
+    },
+    {
+     "term": "Effectiveness",
+     "definition": "The property that each step is basic enough to be carried out exactly."
+    },
+    {
+     "term": "Pseudocode",
+     "definition": "A language-independent, structured description of an algorithm's steps."
+    }
+   ]
   },
   {
-   "title": "Asymptotic Notation and Growth of Functions",
-   "notes": "**Asymptotic notation** describes how an algorithm's cost grows as input size n becomes large, ignoring constants and lower-order terms. It lets us compare algorithms independently of machine speed.\n\n- **Big-O (O)**: an upper bound. f(n) = O(g(n)) means f grows no faster than g for large n, up to a constant factor. Example: 3n^2 + 5n + 2 = O(n^2).\n- **Big-Omega**: a lower bound; f grows at least as fast as g.\n- **Big-Theta**: a tight bound; f and g grow at the same rate.\n- **Little-o**: a strict upper bound, where f grows strictly slower than g.\n\nRules of thumb: drop constant factors and keep only the fastest-growing term. Common growth classes from slow to fast are: constant O(1), logarithmic O(log n), linear O(n), linearithmic O(n log n), quadratic O(n^2), cubic O(n^3), polynomial O(n^k), and exponential O(2^n).\n\nExample: a school in Lagos storing 10,000 student records. A method that checks every record is O(n); one that halves the search space each time is O(log n). For n = 10,000, log n is about 14 steps, showing why the growth class matters far more than small constant differences."
+   "title": "Asymptotic Notation: O, Omega and Theta",
+   "explanation": "**Asymptotic notation** describes how an algorithm's cost grows as the input size n becomes large, ignoring constant factors and lower-order terms. It is the standard language for comparing algorithms independently of the machine or language used.\n\n**Big-O notation**, written f(n) = O(g(n)), gives an asymptotic upper bound: f grows no faster than g, up to a constant, for all sufficiently large n. Formally, there exist constants c > 0 and n0 such that f(n) <= c * g(n) for all n >= n0. For example, 3n^2 + 5n + 2 = O(n^2), because for n >= 1 the expression is at most 10n^2.\n\n**Big-Omega** gives a lower bound: f(n) = Omega(g(n)) means f grows at least as fast as g, up to a constant. **Big-Theta** means both bounds hold together: f(n) = Theta(g(n)) means f grows at the same rate as g. So Theta is the tight description, while O and Omega are one-sided.\n\nA common mistake is treating O as if it meant \"exactly\". Saying an algorithm is O(n^2) does not rule out that it is also O(n^3); it only claims n^2 is an upper bound. Theta is the statement that the bound is tight.\n\nRules of thumb for simplification: drop constant factors, keep only the fastest-growing term, and remember the growth order 1 < log n < n < n log n < n^2 < n^3 < 2^n < n!.\n\nExample: a Lagos ride-hailing service computes distances between all pairs of 200 drivers. Pairwise comparison takes about n^2/2 operations, so it is Theta(n^2). Doubling the drivers to 400 roughly quadruples the work.",
+   "workedExample": "Problem: show that f(n) = 4n^2 + 7n + 3 is Theta(n^2).\n\nUpper bound: for n >= 1, 7n <= 7n^2 and 3 <= 3n^2, so f(n) <= 4n^2 + 7n^2 + 3n^2 = 14n^2. Thus f(n) = O(n^2) with c = 14 and n0 = 1.\n\nLower bound: for n >= 1, f(n) >= 4n^2, so f(n) = Omega(n^2) with c = 4 and n0 = 1.\n\nSince both bounds hold, f(n) = Theta(n^2).\n\nAnswer: the function grows quadratically; constants 4, 7 and 3 do not affect the growth class.",
+   "keyTerms": [
+    {
+     "term": "Big-O",
+     "definition": "An asymptotic upper bound stating that a function grows no faster than a given rate."
+    },
+    {
+     "term": "Big-Omega",
+     "definition": "An asymptotic lower bound stating that a function grows at least as fast as a given rate."
+    },
+    {
+     "term": "Big-Theta",
+     "definition": "A tight bound stating that a function grows at the same rate as a given function."
+    },
+    {
+     "term": "Asymptotic analysis",
+     "definition": "The study of algorithm cost as input size grows towards infinity, ignoring constants."
+    },
+    {
+     "term": "Growth rate",
+     "definition": "The way an algorithm's cost increases as the input size increases."
+    }
+   ]
   },
   {
-   "title": "Searching and Sorting: Time Complexity",
-   "notes": "**Searching** finds whether (and where) a value occurs in a collection.\n\n- **Linear search** checks elements one by one: worst case O(n), best case O(1). It works on unsorted data.\n- **Binary search** repeatedly halves a sorted array: O(log n) time, but it requires the data to be sorted first.\n\n**Sorting** arranges data in order. Common algorithms and their typical time complexities:\n\n- **Bubble sort, selection sort, insertion sort**: O(n^2) worst case; insertion sort is O(n) on nearly sorted input.\n- **Merge sort**: O(n log n) in all cases, using O(n) extra space.\n- **Quick sort**: average O(n log n), worst case O(n^2) with poor pivots, but fast in practice and in-place.\n- **Heap sort**: O(n log n) worst case, in-place.\n\nComparison-based sorting cannot beat O(n log n) in the worst case, because there are n! possible orderings and each comparison gives limited information.\n\nExample: a Nigerian university sorting 50,000 exam records. Bubble sort's O(n^2) means roughly 2.5 billion comparisons, while merge sort's O(n log n) needs only about 780,000, so the choice of algorithm dominates performance."
+   "title": "Searching Algorithms and Their Time Complexity",
+   "explanation": "**Searching** means locating a target value in a collection, or reporting that it is absent. The two foundational algorithms differ sharply in their requirements and costs.\n\n**Linear search** examines elements one by one from the start until the target is found or the list ends. It works on any list, sorted or not. Its **worst case** is Theta(n), when the target is last or missing; its best case is Theta(1), when the target is first. On average, with a random target position, it examines about n/2 elements, still Theta(n).\n\n**Binary search** requires a sorted array. It compares the target with the middle element. If they match, it stops. If the target is smaller, it searches the left half; if larger, the right half. Each comparison halves the remaining range, so after k comparisons at most n / 2^k elements remain. The search ends when the range is empty, giving a worst case of about log2(n) + 1 comparisons, that is Theta(log n).\n\nWhy is halving so powerful? For n = 1,000,000, linear search may need a million comparisons, while binary search needs about 20. This is why sorted data is valuable.\n\nThe trade-off matters. Sorting costs Theta(n log n) once, but if many searches follow, binary search pays for itself quickly. If data changes constantly, keeping it sorted is expensive, and linear search or a hash-based structure may be better.\n\nExample: a university in Abuja stores 50,000 student records sorted by matriculation number. Checking a student's record by binary search takes at most about 16 comparisons, whereas scanning the file linearly could take 50,000.",
+   "workedExample": "Problem: search for 23 in the sorted array [2, 5, 8, 12, 16, 23, 38, 56, 72, 91] using binary search, and count comparisons.\n\nStep 1: low = 1, high = 10, middle = 5, value 16. Target 23 is larger, so search the right half.\n\nStep 2: low = 6, high = 10, middle = 8, value 56. Target 23 is smaller, so search the left half.\n\nStep 3: low = 6, high = 7, middle = 6, value 23. Match found.\n\nAnswer: the target is at position 6, found in 3 comparisons. Linear search would have needed 6 comparisons, and on a much larger array the gap widens dramatically.",
+   "keyTerms": [
+    {
+     "term": "Linear search",
+     "definition": "A search that checks elements one by one until the target is found or the list ends."
+    },
+    {
+     "term": "Binary search",
+     "definition": "A search on sorted data that repeatedly halves the range by comparing with the middle element."
+    },
+    {
+     "term": "Worst case",
+     "definition": "The input arrangement that causes an algorithm to do the most work."
+    },
+    {
+     "term": "Best case",
+     "definition": "The input arrangement that causes an algorithm to do the least work."
+    }
+   ]
   },
   {
-   "title": "Graph Traversal Algorithms",
-   "notes": "A **graph** consists of vertices (nodes) connected by edges; it may be directed or undirected, weighted or unweighted. **Traversal** means visiting every vertex systematically, and it underlies many algorithms such as connectivity checks, shortest paths and cycle detection.\n\n- **Breadth-First Search (BFS)**: explores all neighbours of a vertex before going deeper, using a **queue**. On an unweighted graph it finds shortest paths in terms of number of edges. Its time is O(V + E) with adjacency lists, where V is vertices and E is edges.\n- **Depth-First Search (DFS)**: goes as deep as possible along one path before backtracking, using a **stack** (or recursion). It is useful for topological sorting and detecting cycles. Its time is also O(V + E).\n\nBoth need a visited marker so each vertex is processed once; otherwise cycles cause infinite loops. With an adjacency matrix, traversal costs O(V^2) because checking neighbours scans a full row.\n\nExample: modelling Nigerian cities as vertices and roads as edges, BFS from Kano finds the minimum number of road segments to reach Enugu, while DFS can be used to check whether all cities are connected by some route."
+   "title": "Sorting Algorithms and Their Time Complexity",
+   "explanation": "**Sorting** arranges data in a defined order. Sorting is fundamental because ordered data enables binary search, efficient merging, and easy duplicate detection. Different sorting algorithms illustrate different complexity classes.\n\n**Bubble sort** repeatedly compares adjacent elements and swaps them if out of order. After each pass the largest remaining element moves to its place. It uses Theta(n^2) comparisons in the worst and average cases, and Theta(n) in the best case if a flag detects that no swaps occurred. **Selection sort** finds the minimum of the unsorted part and swaps it into place, always Theta(n^2) comparisons regardless of input. **Insertion sort** builds a sorted prefix by inserting each new element into its correct place; it is Theta(n^2) worst case but Theta(n) on nearly sorted data, which makes it useful for small or almost-ordered lists.\n\n**Merge sort** is a divide and conquer algorithm: split the array in half, sort each half recursively, then merge the two sorted halves in linear time. The recurrence T(n) = 2T(n/2) + Theta(n) solves to Theta(n log n) in all cases. It needs extra memory proportional to n for merging. **Quick sort** partitions around a pivot, then sorts the parts recursively. Its average case is Theta(n log n), but a bad pivot choice, such as always picking the first element on already sorted data, gives Theta(n^2).\n\nKey comparisons: Theta(n^2) algorithms are simple and fine for tiny inputs; Theta(n log n) algorithms scale. Comparison-based sorting cannot beat Omega(n log n) in the worst case, a classic lower-bound result.\n\nExample: a Nairobi market cooperative sorts 100,000 sales records. Bubble sort would need about 10 billion comparisons; merge sort about 1.7 million, a decisive difference.",
+   "workedExample": "Problem: sort [5, 2, 9, 1, 6] using merge sort and count the merge work.\n\nStep 1: split into [5, 2] and [9, 1, 6].\n\nStep 2: split [5, 2] into [5] and [2]; merge to [2, 5]. Split [9, 1, 6] into [9] and [1, 6]; split [1, 6] into [1] and [6]; merge to [1, 6]; merge [9] with [1, 6] to [1, 6, 9].\n\nStep 3: merge [2, 5] with [1, 6, 9]: compare 2 and 1, take 1; compare 2 and 6, take 2; compare 5 and 6, take 5; then append 6 and 9, giving [1, 2, 5, 6, 9].\n\nAnswer: the sorted array is [1, 2, 5, 6, 9]. Each level of splitting does linear merge work, and there are about log2(5) levels, matching Theta(n log n).",
+   "keyTerms": [
+    {
+     "term": "Merge sort",
+     "definition": "A divide and conquer sort that splits the array, sorts halves recursively and merges them."
+    },
+    {
+     "term": "Quick sort",
+     "definition": "A sort that partitions around a pivot and recursively sorts the partitions."
+    },
+    {
+     "term": "Insertion sort",
+     "definition": "A sort that builds a sorted prefix by inserting each element into its correct position."
+    },
+    {
+     "term": "Stable sort",
+     "definition": "A sort that preserves the relative order of equal elements."
+    },
+    {
+     "term": "Lower bound",
+     "definition": "A proof that no algorithm of a given kind can do better than a stated cost."
+    }
+   ]
   },
   {
-   "title": "Greedy and Divide-and-Conquer Design Strategies",
-   "notes": "**Greedy approach**: build a solution step by step, always choosing the option that looks best at that moment, without reconsidering earlier choices. It is simple and fast, but it is correct only when the problem has the **greedy-choice property** and **optimal substructure**.\n\n- Example: giving change with Nigerian naira coins by always taking the largest coin that fits works for standard denominations; but greedy fails for some coin systems, so correctness must be proved.\n- Other classic uses: activity selection, minimum spanning trees (Kruskal, Prim), and shortest paths (Dijkstra).\n\n**Divide and conquer**: split the problem into smaller subproblems of the same type, solve them recursively, then combine the results. Its cost is described by a recurrence, for example T(n) = 2T(n/2) + O(n), which solves to O(n log n).\n\n- Example: merge sort divides an array in half, sorts each half, then merges them in linear time.\n- Other uses: binary search, quick sort, and the maximum-subarray problem.\n\nChoosing between them depends on the problem: greedy is usually simpler and faster when it is provably correct, while divide and conquer suits problems that decompose naturally into independent halves."
+   "title": "Graph Traversal: BFS and DFS",
+   "explanation": "A **graph** consists of vertices (nodes) and edges connecting them. Many real problems, from road networks to social connections, are graph problems, and **traversal** means systematically visiting every vertex reachable from a start vertex.\n\n**Breadth-first search (BFS)** uses a queue. It visits the start vertex, then all vertices at distance one, then distance two, and so on. Because it explores in layers, BFS finds shortest paths in terms of number of edges in an unweighted graph. Its cost is Theta(V + E) with adjacency lists, where V is the number of vertices and E the number of edges, since each vertex is enqueued once and each edge examined a constant number of times.\n\n**Depth-first search (DFS)** uses a stack, or recursion. It goes as deep as possible along one path before backtracking. DFS is natural for detecting cycles, testing connectivity, producing topological orderings of directed acyclic graphs, and finding connected components. Its cost is also Theta(V + E) with adjacency lists.\n\nBoth algorithms need a **visited** marker to avoid revisiting vertices and looping forever on cyclic graphs. With an adjacency matrix instead of lists, both cost Theta(V^2), because checking a vertex's neighbours means scanning a whole row.\n\nChoosing between them depends on the question. Shortest route in hops, or level-by-level exploration, calls for BFS. Exhaustive path exploration, cycle detection, or topological sorting calls for DFS.\n\nExample: a Lagos traffic app models junctions as vertices and roads as edges. BFS from a junction lists all junctions reachable within two road hops, useful for suggesting nearby alternatives; DFS can test whether the road network is fully connected.",
+   "workedExample": "Problem: traverse the graph with vertices A, B, C, D, E and edges A-B, A-C, B-D, C-D, D-E, starting from A, using BFS and then DFS.\n\nBFS: queue starts [A]. Visit A, enqueue B and C. Visit B, enqueue D. Visit C; D already queued. Visit D, enqueue E. Visit E. Order: A, B, C, D, E. Distances from A: B and C at 1, D at 2, E at 3.\n\nDFS: visit A, go to B, go to D, go to C, then to E. Order: A, B, D, C, E (one valid order, depending on neighbour order).\n\nAnswer: both visit all five vertices in Theta(V + E) time, but BFS reveals layer distances while DFS follows deep paths first.",
+   "keyTerms": [
+    {
+     "term": "Graph",
+     "definition": "A set of vertices together with edges connecting pairs of vertices."
+    },
+    {
+     "term": "BFS",
+     "definition": "A traversal using a queue that visits vertices in order of increasing edge distance."
+    },
+    {
+     "term": "DFS",
+     "definition": "A traversal using a stack or recursion that explores as deep as possible before backtracking."
+    },
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing each vertex's neighbours as a list."
+    },
+    {
+     "term": "Connected component",
+     "definition": "A maximal set of vertices in which every pair is joined by a path."
+    }
+   ]
+  },
+  {
+   "title": "Greedy and Divide-and-Conquer Design Paradigms",
+   "explanation": "Two classic design strategies recur throughout algorithm design.\n\nThe **greedy approach** builds a solution step by step, always choosing the option that looks best at the moment, without reconsidering earlier choices. It is fast and simple when it works, but it is correct only when the problem has the **greedy-choice property** (a locally best choice can be part of a globally optimal solution) and **optimal substructure** (optimal solutions contain optimal sub-solutions). A standard example is the coin-change problem with denominations 1, 5, 10 and 25: repeatedly taking the largest coin that fits gives the minimum number of coins. With denominations 1, 3 and 4, however, greedy fails for 6: it takes 4 + 1 + 1 (three coins) while 3 + 3 uses two. Greedy is also the basis of minimum spanning tree algorithms and activity selection by earliest finishing time.\n\n**Divide and conquer** solves a problem by splitting it into smaller sub-problems of the same type, solving them recursively, and combining the results. Its cost is captured by a recurrence such as T(n) = aT(n/b) + f(n), where a is the number of sub-problems, n/b their size, and f(n) the cost of dividing and combining. Merge sort, binary search and quick sort are standard examples.\n\nComparing the two: greedy makes one pass of local decisions and usually runs in polynomial or near-linear time; divide and conquer reduces large instances recursively and often achieves Theta(n log n). Greedy needs a correctness proof; divide and conquer needs a recurrence solved.\n\nExample: a Kano delivery company loading a van by always taking the largest remaining parcel that fits is greedy; splitting a large delivery region into halves, planning each half, and merging routes is divide and conquer.",
+   "workedExample": "Problem: make 63 naira with coins of 1, 5, 10 and 25, minimising the number of coins, using the greedy method.\n\nStep 1: largest coin not exceeding 63 is 25. Take 25, remaining 38. Coins: 25.\n\nStep 2: largest coin not exceeding 38 is 25. Take 25, remaining 13. Coins: 25, 25.\n\nStep 3: largest coin not exceeding 13 is 10. Take 10, remaining 3. Coins: 25, 25, 10.\n\nStep 4: largest coin not exceeding 3 is 1. Take three 1s. Coins: 25, 25, 10, 1, 1, 1.\n\nAnswer: six coins. For these denominations the greedy choice is optimal, but the same method fails on denominations 1, 3 and 4 for the amount 6, showing that greedy correctness must be proved, not assumed.",
+   "keyTerms": [
+    {
+     "term": "Greedy approach",
+     "definition": "A strategy that makes the locally best choice at each step without reconsidering."
+    },
+    {
+     "term": "Greedy-choice property",
+     "definition": "The condition that a locally optimal choice can lead to a globally optimal solution."
+    },
+    {
+     "term": "Optimal substructure",
+     "definition": "The condition that optimal solutions contain optimal solutions to sub-problems."
+    },
+    {
+     "term": "Divide and conquer",
+     "definition": "A strategy that splits a problem into sub-problems, solves them recursively and combines results."
+    },
+    {
+     "term": "Recurrence relation",
+     "definition": "An equation expressing the cost of an algorithm in terms of costs on smaller inputs."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which property requires that an algorithm must terminate after a finite number of steps?",
+   "q": "Which property of an algorithm guarantees that it will stop after a limited number of steps?",
    "options": [
-    "Input specification",
+    "Input",
     "Effectiveness",
     "Finiteness",
     "Definiteness"
    ],
    "answer": 2,
-   "why": "Finiteness means the procedure stops after a limited number of steps; definiteness concerns precise steps, and effectiveness concerns simple executable steps."
+   "why": "Finiteness is exactly the requirement that an algorithm terminates after a finite number of steps."
   },
   {
-   "q": "What is the tight asymptotic bound for the function 4n^2 + 7n + 9?",
+   "q": "What does f(n) = O(g(n)) formally assert?",
    "options": [
-    "O(log n)",
-    "Theta(n^2)",
-    "O(n)",
-    "O(n^3)"
+    "f is always smaller than g for every n",
+    "f grows no faster than g up to a constant for large n",
+    "f grows at least as fast as g for large n",
+    "f and g grow at exactly the same rate"
    ],
    "answer": 1,
-   "why": "Keeping only the fastest-growing term and dropping constants gives n^2, and the function grows at exactly that rate, so the tight bound is Theta(n^2)."
+   "why": "Big-O is an upper bound: beyond some n0, f(n) is at most a constant times g(n)."
   },
   {
-   "q": "Binary search on a sorted array of n elements has which worst-case time complexity?",
+   "q": "If an algorithm is Theta(n^2), which statement is also true?",
    "options": [
-    "O(log n)",
-    "O(n)",
-    "O(n log n)",
-    "O(1)"
+    "It is Theta(n log n)",
+    "It is Omega(n^2) and O(n^2)",
+    "It is O(n) but not O(n^2)",
+    "It is O(n^2) but not Omega(n^2)"
+   ],
+   "answer": 1,
+   "why": "Theta means both an upper and a lower bound of the same order hold simultaneously."
+  },
+  {
+   "q": "Binary search on a sorted array of 1,024 elements needs at most about how many comparisons?",
+   "options": [
+    "10",
+    "32",
+    "512",
+    "1,024"
    ],
    "answer": 0,
-   "why": "Each comparison halves the remaining search range, so the number of steps grows logarithmically with n."
+   "why": "Halving 1,024 repeatedly reaches one element in about log2(1024) = 10 steps."
   },
   {
-   "q": "Which sorting algorithm guarantees O(n log n) time in all cases but requires O(n) extra space?",
+   "q": "Why can binary search not be applied directly to an unsorted array?",
    "options": [
-    "Merge sort",
-    "Quick sort",
+    "It requires the target to be the middle element",
+    "It only works on arrays of even length",
+    "It relies on the ordering to decide which half to discard",
+    "It needs extra memory for a queue"
+   ],
+   "answer": 2,
+   "why": "Binary search discards a half based on order comparisons, which is invalid without sorted data."
+  },
+  {
+   "q": "Which sorting algorithm has Theta(n log n) worst-case time and needs extra memory proportional to n?",
+   "options": [
+    "Selection sort",
     "Bubble sort",
-    "Selection sort"
-   ],
-   "answer": 0,
-   "why": "Merge sort always splits and merges in O(n log n) but needs an auxiliary array, whereas quick sort can degrade to O(n^2) and the others are quadratic."
-  },
-  {
-   "q": "Which traversal uses a queue and finds shortest paths in terms of edge count on an unweighted graph?",
-   "options": [
-    "Dijkstra's algorithm",
-    "Topological sort",
-    "Breadth-First Search",
-    "Depth-First Search"
+    "Merge sort",
+    "Insertion sort"
    ],
    "answer": 2,
-   "why": "BFS processes vertices level by level using a queue, so the first time a vertex is reached it is via a minimum number of edges."
+   "why": "Merge sort splits and merges recursively, giving n log n time but requiring an auxiliary array."
   },
   {
-   "q": "Merge sort is a classic example of which design strategy?",
+   "q": "A graph traversal that visits all vertices at distance one before distance two uses which structure?",
    "options": [
-    "Greedy approach",
-    "Dynamic programming",
-    "Divide and conquer",
-    "Brute force"
+    "A priority queue",
+    "A queue",
+    "A hash table",
+    "A stack"
+   ],
+   "answer": 1,
+   "why": "BFS processes vertices in first-in-first-out order, which is exactly a queue."
+  },
+  {
+   "q": "For a graph with V vertices and E edges stored as adjacency lists, BFS and DFS both run in which time?",
+   "options": [
+    "Theta(V log E)",
+    "Theta(V + E)",
+    "Theta(V^2)",
+    "Theta(E^2)"
+   ],
+   "answer": 1,
+   "why": "Each vertex is processed once and each edge examined a constant number of times, giving linear total work."
+  },
+  {
+   "q": "Greedy coin change with denominations 1, 3 and 4 fails for the amount 6 because:",
+   "options": [
+    "6 cannot be formed from these coins",
+    "the greedy method cannot handle amounts above 5",
+    "greedy takes 4 + 1 + 1, using more coins than 3 + 3",
+    "greedy takes 3 + 3, using more coins than 4 + 1 + 1"
    ],
    "answer": 2,
-   "why": "Merge sort divides the array into halves, solves each recursively, and combines the sorted halves, which is the divide-and-conquer pattern."
+   "why": "The locally best first choice of 4 leads to three coins, while the optimal solution uses two coins of 3."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between Big-O and Big-Theta notation, using an example function.",
+   "modelAnswer": "Big-O gives an asymptotic upper bound: f(n) = O(g(n)) means f grows no faster than g up to a constant for large n. Big-Theta gives a tight bound: f(n) = Theta(g(n)) means f is bounded both above and below by g up to constants. For example, 3n^2 + 5n is O(n^2) and also Theta(n^2), but n is O(n^2) without being Theta(n^2).",
+   "why": "The marker looks for the one-sided versus two-sided distinction and a correct example showing a function that is O but not Theta of a given bound."
+  },
+  {
+   "q": "Describe how merge sort works and derive its time complexity.",
+   "modelAnswer": "Merge sort divides the array into two halves, sorts each half recursively, and merges the two sorted halves in linear time. Its recurrence is T(n) = 2T(n/2) + Theta(n). Expanding this over log n levels, each level does Theta(n) merge work, giving T(n) = Theta(n log n) in all cases. It needs extra memory proportional to n for merging.",
+   "why": "The marker wants the divide, recurse and merge steps, the recurrence, and the conclusion of n log n with the memory cost noted."
+  },
+  {
+   "q": "When is a greedy strategy guaranteed to give an optimal solution, and why must it be proved?",
+   "modelAnswer": "Greedy is guaranteed optimal when the problem has the greedy-choice property, so a locally best choice can belong to a globally optimal solution, and optimal substructure, so optimal solutions contain optimal sub-solutions. It must be proved because plausible greedy rules can fail: with coin denominations 1, 3 and 4, greedy takes 4 + 1 + 1 for 6 while 3 + 3 is optimal.",
+   "why": "The marker looks for both named properties and a concrete counterexample showing that greedy correctness is not automatic."
+  }
+ ],
+ "examTips": [
+  "Memorise the growth order 1 < log n < n < n log n < n^2 < n^3 < 2^n and practise placing expressions like 5n^2 + 3n and n log n + n on it quickly.",
+  "When asked for a complexity, state the case (best, average or worst) and the data structure assumption, such as sorted array or adjacency list, because the answer depends on both.",
+  "For greedy questions, always attempt a small counterexample before claiming optimality; examiners award marks for showing where a greedy rule fails.",
+  "Write recurrences explicitly for divide and conquer algorithms, then solve or expand them level by level rather than jumping straight to the answer.",
+  "In proofs of correctness, use a clear argument such as a loop invariant or induction, and keep the correctness argument separate from the running-time analysis."
+ ],
+ "readings": [
+  {
+   "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path - Dynamic Programming",
+   "url": "https://www.youtube.com/watch?v=FtN3BYH2Zes",
+   "kind": "video",
+   "by": "Abdul Bari"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

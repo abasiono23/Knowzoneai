@@ -2,99 +2,302 @@
  "code": "CIT204",
  "school": "noun-ng",
  "title": "Computer Appreciation and Application to Agriculture",
- "summary": "This course introduces how computers store and process data, from simple primitive types through arrays, records, stacks, queues and trees, and how memory is managed at runtime. It matters because choosing the right data structure and understanding memory use is what lets a program run correctly and efficiently, whether it is tracking farm records, managing produce queues or storing sensor readings.",
- "keyTopics": [
+ "summary": "This course introduces how data is stored and organised inside a computer, from simple primitive types up to arrays, records, strings, stacks, queues, trees, pointers and linked structures, and how memory is managed at runtime. It matters because writing correct, efficient programs for agriculture and other real applications depends on choosing the right data structure and understanding where and how data lives in memory.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Primitive Data Types and Data Representation",
-   "notes": "A **data type** defines what kind of value a variable can hold and what operations are allowed on it. **Primitive types** are the basic building blocks: integers (whole numbers), floating-point numbers (decimals), characters, and booleans (true/false).\n\nInside the computer everything is stored as **binary** — patterns of 0s and 1s called **bits**; eight bits make a **byte**. An integer is stored as a fixed number of bits in **two's complement** form, which allows negative numbers and simple addition. A floating-point number uses a **sign, exponent and mantissa** (following the IEEE 754 idea) so it can represent very large and very small values, at the cost of small rounding errors.\n\nA **character** is stored using a code such as **ASCII** (7-bit codes for English letters) or **Unicode**, which covers many scripts. A boolean needs only one bit logically but usually occupies a full byte or word.\n\nExample: a Nigerian farm app recording daily egg counts uses an integer for the count, a floating-point value for the price per crate in naira, and a character or string for the farm name. Choosing the wrong type — say storing a price as an integer — loses the kobo part of the value."
+   "title": "Primitive Data Types and Data Representation in Memory",
+   "explanation": "A **data type** tells the computer what kind of value is stored and how many bits it needs. The **primitive (built-in) types** are the basic building blocks: integers (whole numbers), floating-point numbers (decimals), characters (single letters or symbols) and booleans (true/false). Each type has a fixed size in memory, for example a typical integer uses 4 bytes (32 bits), a character uses 1 byte, and a double-precision float uses 8 bytes.\n\nInside the machine everything is binary: only 0s and 1s. **Data representation** is the agreed code that maps a value to a bit pattern. Integers are stored in binary, with **two's complement** used for negatives so that subtraction works as addition. Characters are stored using a character code such as **ASCII** (7-bit, covering English letters and digits) or **Unicode/UTF-8** (which covers symbols and African language characters). Floating-point numbers follow the **IEEE 754** format: one sign bit, some exponent bits and some fraction (mantissa) bits, which allows very large and very small values but with rounding error.\n\nWhy does this matter? Because the same bit pattern means different things depending on its type. The 8 bits 01000001 could be the integer 65 or the character 'A'. The program must know the type to interpret the bytes correctly. Type size also affects memory use: storing a farm's daily rainfall as a float takes more space than a small integer count.\n\nA concrete example: a Nigerian weather station records temperature as 31.5 degrees Celsius. The value is stored as a 32-bit float in IEEE 754 form, not as the characters '3','1','.','5'. If the programmer mistakenly declares it as an integer, the decimal part is lost and the reading becomes 31.\n\nKey points to remember:\n- Primitive types are fixed-size and directly supported by the hardware.\n- Binary, two's complement, ASCII/Unicode and IEEE 754 are the standard encodings.\n- The type determines both the meaning of the bits and how much memory is used.",
+   "workedExample": "Problem: A program stores the integer value 5 in one byte using two's complement. Show the bit pattern, and explain what happens if the programmer adds 1 repeatedly until overflow.\n\nStep 1: Write 5 in 8-bit binary: 00000101.\nStep 2: Since 5 is positive, the two's complement form is the same: 00000101.\nStep 3: The largest positive value in 8-bit two's complement is 01111111 (127).\nStep 4: Adding 1 to 01111111 gives 10000000, which in two's complement represents -128, not 128.\n\nAnswer: 5 is stored as 00000101. Overflow wraps around from 127 to -128 because the sign bit changes, so the programmer must choose a wider type (e.g. 32-bit integer) when large values are expected.",
+   "keyTerms": [
+    {
+     "term": "Primitive data type",
+     "definition": "A basic built-in type such as integer, float, character or boolean that the hardware supports directly and that has a fixed size."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "The standard binary encoding for signed integers in which negative numbers are formed by inverting the bits and adding one, so subtraction can be done as addition."
+    },
+    {
+     "term": "ASCII",
+     "definition": "A 7-bit character code that assigns numbers to English letters, digits and common symbols."
+    },
+    {
+     "term": "IEEE 754",
+     "definition": "The standard format for representing floating-point numbers using sign, exponent and fraction bits."
+    },
+    {
+     "term": "Overflow",
+     "definition": "The condition where a computed value is too large (or too small) to fit in the chosen type, so the stored result wraps or is truncated."
+    }
+   ]
   },
   {
    "title": "Arrays, Records and Strings",
-   "notes": "An **array** is a collection of elements of the same type stored in consecutive memory locations and accessed by an **index** (usually starting at 0). Because the elements are the same size and adjacent, the address of element i is base + i × element size, so access is fast (constant time). Arrays are ideal for lists such as monthly rainfall readings.\n\nA **record** (also called a struct) groups **fields of different types** under one name. For example, a crop record could hold a name (string), a planting date (integer) and a yield in tonnes (floating-point). Records model real-world entities; arrays of records model tables.\n\nA **string** is a sequence of characters. In many languages it is an array of characters ending with a special terminator, or a separate object holding a length. **String processing** includes operations such as finding the length, joining (concatenation), comparing, searching for a substring, and extracting part of a string.\n\nExample: a maize cooperative stores each member as a record (name, hectares, expected yield) and keeps all members in an array. Searching for a member by name is a string comparison over the array."
+   "explanation": "An **array** is a collection of items of the same type stored in consecutive memory locations and accessed by an index. If an integer array starts at address 1000 and each integer is 4 bytes, then element 0 is at 1000, element 1 at 1004, element 2 at 1008, and so on. The address of element i is base + i * size. This makes array access very fast (constant time), but inserting or deleting in the middle requires shifting elements.\n\nA **record** (also called a struct) groups related fields of different types under one name. For example, a record for a farmer might hold a name (string), an age (integer) and a farm size (float). Records model real-world entities naturally and are the basis of database rows.\n\nA **string** is a sequence of characters. In many languages it is stored as an array of characters plus a length or a terminating null character. **String processing** covers operations such as concatenation, comparison, searching for a substring, extracting a part, and converting case. Because strings are arrays underneath, most string operations cost time proportional to their length.\n\nWhy these three together? They are the first step up from primitive types: arrays give repetition, records give grouping, and strings give text handling. Almost every real program uses all three. A maize yield database, for instance, could be an array of records, where each record has a farmer name string, a plot number integer and a yield float.\n\nPractical cautions: array indices usually start at 0, and going past the last index causes an **out-of-bounds** error or silent corruption. Strings in some languages are immutable, so each change creates a new string. Records are copied field by field unless references are used.\n\nKey points:\n- Arrays: same type, contiguous, indexed, fast random access.\n- Records: mixed types, named fields, model entities.\n- Strings: character sequences with rich processing operations.",
+   "workedExample": "Problem: An integer array of 50 elements starts at memory address 2000, and each integer is 4 bytes. Find the address of element 12, and state how many bytes the whole array occupies.\n\nStep 1: Use the formula address = base + index * size.\nStep 2: base = 2000, index = 12, size = 4.\nStep 3: address = 2000 + 12 * 4 = 2000 + 48 = 2048.\nStep 4: Total bytes = 50 * 4 = 200 bytes, so the array spans addresses 2000 to 2199.\n\nAnswer: Element 12 is at address 2048, and the array occupies 200 bytes.",
+   "keyTerms": [
+    {
+     "term": "Array",
+     "definition": "A fixed-size collection of elements of the same type stored contiguously and accessed by an index."
+    },
+    {
+     "term": "Record",
+     "definition": "A composite data structure that groups named fields of possibly different types into one unit."
+    },
+    {
+     "term": "String",
+     "definition": "A sequence of characters, usually stored as an array of characters with a length or terminator."
+    },
+    {
+     "term": "Index",
+     "definition": "The position number used to select an element of an array, typically starting from zero."
+    },
+    {
+     "term": "Out-of-bounds",
+     "definition": "An error caused by accessing an array element outside the valid index range."
+    }
+   ]
   },
   {
-   "title": "Stack and Heap Allocation, Pointers and Linked Structures",
-   "notes": "Memory for a running program is organised into regions. The **stack** is a last-in-first-out area used for function calls and local variables; it grows and shrinks automatically and is very fast, but its size is limited. The **heap** is a larger pool from which memory is requested explicitly (for example with new or malloc) and released later; it is flexible but slower and can fragment.\n\nA **pointer** is a variable that stores a **memory address** rather than a value. A **reference** is a similar idea at a higher level, letting a program access an object indirectly. Pointers allow structures whose size changes at runtime.\n\nA **linked structure** is built from **nodes**, each holding data plus a pointer to the next node (and sometimes the previous one). Unlike an array, nodes need not be adjacent in memory, so insertion and deletion are cheap once the position is known, but you cannot jump directly to the nth element — you must follow the links.\n\nExample: a queue of farmers waiting to collect fertiliser can be a linked list, so people can join at the back and leave at the front without shifting a whole array."
+   "title": "Stack and Heap Allocation",
+   "explanation": "A running program divides its memory into regions. The two most discussed are the **stack** and the **heap**. They serve different purposes and behave in opposite ways.\n\nThe **stack** is a region that grows and shrinks automatically as functions are called and return. Each function call pushes a **stack frame** containing local variables, parameters and the return address. When the function returns, its frame is popped. Allocation is extremely fast because it is just moving a pointer, and memory is reclaimed automatically. The stack is limited in size, so large arrays or deeply recursive calls can cause a **stack overflow**.\n\nThe **heap** is a large pool of memory used for dynamic allocation, requested explicitly at runtime (for example with malloc in C or new in many languages). Heap memory stays allocated until it is freed or garbage-collected. Allocation is slower and can fragment, but the heap allows data to live beyond the function that created it and allows sizes decided at runtime.\n\nWhy the distinction matters: choosing the wrong region causes bugs. Returning a pointer to a local stack variable gives a **dangling pointer** because the frame disappears. Forgetting to free heap memory causes a **memory leak**. Freeing it twice causes corruption.\n\nA concrete example: a Nigerian farm advisory program reads an unknown number of farmer records from a file. The count is not known when the program is written, so the records must go on the heap, not on the stack. A small fixed array of daily temperatures, by contrast, can sit safely on the stack inside a function.\n\nKey points:\n- Stack: automatic, fast, LIFO, limited size, tied to function calls.\n- Heap: manual or garbage-collected, flexible size, slower, persists until freed.\n- Common errors: stack overflow, dangling pointers, leaks.",
+   "workedExample": "Problem: A C function declares a local integer array of 1000000 elements (about 4 MB) and also allocates the same size with malloc. Explain which allocation is likely to fail and why.\n\nStep 1: Local variables live on the stack. A 4 MB array on the stack is very large because stack size is typically only a few megabytes.\nStep 2: The stack frame must hold the whole array, so the call may exceed the stack limit and crash with a stack overflow.\nStep 3: The malloc request goes to the heap, which is much larger and designed for big or runtime-sized blocks.\n\nAnswer: The stack array is likely to fail; the heap allocation is the correct choice for large data. The programmer should also free the heap block when done.",
+   "keyTerms": [
+    {
+     "term": "Stack",
+     "definition": "A region of memory that grows and shrinks automatically with function calls and holds local variables and return addresses."
+    },
+    {
+     "term": "Heap",
+     "definition": "A pool of memory used for dynamic allocation whose blocks persist until explicitly freed or garbage-collected."
+    },
+    {
+     "term": "Stack frame",
+     "definition": "The block of stack memory created for one function call, holding its parameters, locals and return address."
+    },
+    {
+     "term": "Memory leak",
+     "definition": "Heap memory that is no longer reachable but was never freed, so it cannot be reused."
+    },
+    {
+     "term": "Dangling pointer",
+     "definition": "A pointer that refers to memory that has already been freed or gone out of scope."
+    }
+   ]
   },
   {
    "title": "Queues and Trees",
-   "notes": "A **queue** is a first-in-first-out (FIFO) structure: items are added at the **rear** (enqueue) and removed from the **front** (dequeue). It models fair waiting lines, such as customers at a bank or produce arriving at a market. A **circular queue** reuses array space by wrapping the rear index back to the start, avoiding wasted slots.\n\nA **tree** is a hierarchical structure of **nodes** connected by edges, with one **root** and no cycles. Each node may have **children**; a node with no children is a **leaf**. A **binary tree** allows at most two children per node. A **binary search tree** keeps smaller keys in the left subtree and larger keys in the right, so searching, inserting and deleting take time proportional to the tree's height — fast when the tree is balanced, slow when it becomes a chain.\n\nTrees model hierarchies: a farm's fields, blocks and plots; a family lineage; or a folder system. A queue models flow over time; a tree models structure.\n\nExample: a poultry farm's records can form a tree — farm, then houses, then pens, then individual birds — so a report for one house gathers only its subtree."
+   "explanation": "A **queue** is a linear structure that follows **First In, First Out (FIFO)**: the item inserted first is removed first. It has two ends, the **rear** (where items are enqueued) and the **front** (where items are dequeued). Queues model waiting lines and buffering: printer jobs, network packets and irrigation water released in turn. A common implementation is a **circular array** with front and rear indices that wrap around, avoiding wasted space. Operations enqueue and dequeue are constant time.\n\nA **tree** is a hierarchical structure of **nodes** connected by edges, with one **root** node and no cycles. Each node may have **children**, and a node with no children is a **leaf**. A **binary tree** allows at most two children per node. A **binary search tree (BST)** keeps smaller keys in the left subtree and larger keys in the right, so searching takes time proportional to the tree height, which is fast when the tree is balanced. **Traversals** visit every node in a defined order: preorder (root, left, right), inorder (left, root, right, which gives sorted order in a BST) and postorder (left, right, root).\n\nWhy these two? They are the standard non-trivial structures: queues for ordering and fairness, trees for hierarchy and fast search. Real examples: a queue of farmers waiting for fertiliser distribution; a tree representing crop classification (cereals, legumes, tubers) or a file directory.\n\nKey points:\n- Queue: FIFO, front and rear, circular array implementation.\n- Tree: root, parent, child, leaf, height, traversal orders.\n- BST search cost depends on balance; a degenerate tree behaves like a linked list.",
+   "workedExample": "Problem: Insert the keys 50, 30, 70, 20, 40 into an empty binary search tree, then list the inorder traversal.\n\nStep 1: Insert 50. It becomes the root.\nStep 2: Insert 30. 30 < 50, so it goes to the left child of 50.\nStep 3: Insert 70. 70 > 50, so it goes to the right child of 50.\nStep 4: Insert 20. 20 < 50, then 20 < 30, so it becomes the left child of 30.\nStep 5: Insert 40. 40 < 50, then 40 > 30, so it becomes the right child of 30.\nStep 6: Inorder traversal visits left, root, right: 20, 30, 40, 50, 70.\n\nAnswer: The inorder traversal is 20, 30, 40, 50, 70, which is sorted ascending as expected for a BST.",
+   "keyTerms": [
+    {
+     "term": "Queue",
+     "definition": "A First In, First Out structure where insertion happens at the rear and removal at the front."
+    },
+    {
+     "term": "Tree",
+     "definition": "A hierarchical structure of nodes with one root and no cycles, where each node may have children."
+    },
+    {
+     "term": "Binary search tree",
+     "definition": "A binary tree in which every left descendant key is smaller and every right descendant key is larger than the node."
+    },
+    {
+     "term": "Traversal",
+     "definition": "A systematic order for visiting every node of a tree, such as preorder, inorder or postorder."
+    },
+    {
+     "term": "Leaf",
+     "definition": "A tree node that has no children."
+    }
+   ]
   },
   {
-   "title": "Implementing Stacks, Queues and Trees and Runtime Storage Management",
-   "notes": "A **stack** can be implemented with an array plus a **top** index (push increments top, pop decrements it) or with a linked list where insertion and removal happen at the head. Both give constant-time operations.\n\nA **queue** is commonly implemented with a circular array using front and rear indices, or with a linked list keeping pointers to both ends so enqueue and dequeue are constant time.\n\nA **tree** is usually implemented with nodes holding a value and pointers to children (left and right for a binary tree). Insertion in a binary search tree compares the key and moves left or right until an empty spot is found; traversal orders include **in-order** (sorted output for a search tree), **pre-order** and **post-order**.\n\n**Runtime storage management** is how the system allocates and reclaims memory while the program runs. Stack frames are pushed on call and popped on return. Heap memory is managed by the programmer (manual free) or automatically by a **garbage collector**, which reclaims unreachable objects. Poor management causes **memory leaks** (unreleased memory) or **dangling pointers** (pointers to freed memory).\n\nExample: a weather station logging readings into a fixed-size buffer uses a circular queue so old readings are overwritten instead of growing memory without limit."
+   "title": "Implementing Stacks, Queues and Trees",
+   "explanation": "Knowing the abstract behaviour is not enough; you must be able to implement it. Each structure can be built on an **array** (static or dynamic) or on **linked nodes**.\n\nA **stack** implemented with an array needs a top index. Push writes at top then increments; pop decrements then reads. Both are constant time. A linked stack pushes a new node at the head and pops from the head, also constant time, with no fixed size limit but extra memory for pointers.\n\nA **queue** with a simple array wastes space after dequeues, so use a **circular array**: rear = (rear + 1) mod capacity, and front = (front + 1) mod capacity. A full queue is detected when (rear + 1) mod capacity equals front. A linked queue keeps front and rear pointers; enqueue links a new node at the rear, dequeue removes the front node.\n\nA **tree** is naturally implemented with nodes holding a value and left and right pointers. Insertion into a BST compares keys and descends left or right until a null child is found. Traversals are written recursively: inorder calls left, visits the node, then calls right. Iterative versions use an explicit stack.\n\nWhy implementation choice matters: arrays are simple and cache-friendly but fixed in size; linked structures grow freely but use extra memory and are slower to traverse. In exams, you should be able to write pseudocode for push, pop, enqueue, dequeue, insert and traverse.\n\nA concrete example: a Nigerian grain depot uses a stack to record bags loaded onto a truck (last bag loaded is first removed) and a queue to manage trucks waiting to weigh. The stack suits a linked implementation because the number of bags varies; the queue suits a circular array because the number of waiting trucks is bounded.",
+   "workedExample": "Problem: A circular queue has capacity 5 (indices 0 to 4), front = 2 and rear = 4. Show the state after one enqueue and one dequeue.\n\nStep 1: Enqueue: new rear = (4 + 1) mod 5 = 0, so the item is placed at index 0. Rear becomes 0.\nStep 2: Check full condition before enqueue: (rear + 1) mod capacity = (4 + 1) mod 5 = 0, which is not equal to front = 2, so there is room.\nStep 3: Dequeue: the item at front index 2 is removed, and front becomes (2 + 1) mod 5 = 3.\n\nAnswer: After both operations, front = 3 and rear = 0, with items occupying indices 3, 4 and 0. The wrap-around shows why the modulo arithmetic is needed.",
+   "keyTerms": [
+    {
+     "term": "Circular array",
+     "definition": "An array used as a queue in which indices wrap around using modulo arithmetic so freed slots at the front are reused."
+    },
+    {
+     "term": "Push",
+     "definition": "The stack operation that adds an item at the top."
+    },
+    {
+     "term": "Pop",
+     "definition": "The stack operation that removes and returns the item at the top."
+    },
+    {
+     "term": "Enqueue",
+     "definition": "The queue operation that adds an item at the rear."
+    },
+    {
+     "term": "Dequeue",
+     "definition": "The queue operation that removes and returns the item at the front."
+    }
+   ]
+  },
+  {
+   "title": "Runtime Storage Management, Pointers and Linked Structures",
+   "explanation": "**Runtime storage management** is how the system hands out and reclaims memory while a program runs. The operating system gives a process an address space; within it, the program manages the stack automatically and the heap through an **allocator**. The allocator tracks free blocks, satisfies requests, and merges freed blocks to fight **fragmentation**. Two main strategies exist: **manual management** (the programmer calls free, as in C) and **automatic garbage collection** (the runtime detects unreachable objects, as in Java or Python). Manual management is fast but error-prone; garbage collection is safer but can pause the program.\n\nA **pointer** is a variable that stores a memory address. It allows indirect access: *p gives the value at the address, and &x gives the address of x. Pointers enable dynamic structures and passing large data without copying, but they bring risks: null pointers, dangling pointers and leaks.\n\nA **linked structure** is built from nodes that hold data plus one or more pointers. A **linked list** node holds a value and a next pointer; the list is accessed through a head pointer. Insertion at the head is constant time, and the list grows as needed, unlike an array. A **doubly linked list** adds a previous pointer for backward traversal. Linked lists underlie stacks, queues and the nodes of trees.\n\nWhy it matters: linked structures trade random access for flexibility. You cannot jump to element 500 of a linked list in one step; you must follow 500 pointers. But you can insert without shifting. Choosing between array and linked list is a core design decision.\n\nA concrete example: a Nigerian mobile money agent's transaction log grows all day with unknown length, so a linked list is natural; a fixed weekly price table is better as an array.",
+   "workedExample": "Problem: A singly linked list has nodes with values 10, 20, 30, accessed through head. Show the pointer changes needed to insert 15 between 10 and 20.\n\nStep 1: Create a new node with value 15.\nStep 2: Set the new node's next pointer to the node holding 20 (the current next of 10).\nStep 3: Set the next pointer of the node holding 10 to point to the new node.\n\nAnswer: The list becomes 10, 15, 20, 30. The order of the two pointer assignments matters: if you change 10's next first, you lose the reference to 20 and the rest of the list.",
+   "keyTerms": [
+    {
+     "term": "Pointer",
+     "definition": "A variable that stores the memory address of another value or object."
+    },
+    {
+     "term": "Linked list",
+     "definition": "A sequence of nodes, each holding data and a pointer to the next node, accessed through a head pointer."
+    },
+    {
+     "term": "Garbage collection",
+     "definition": "Automatic runtime reclamation of memory that is no longer reachable by the program."
+    },
+    {
+     "term": "Fragmentation",
+     "definition": "The condition where free memory exists but is split into small scattered blocks that cannot satisfy a large request."
+    },
+    {
+     "term": "Head pointer",
+     "definition": "The pointer that stores the address of the first node of a linked list."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes how an array stores its elements?",
+   "q": "Which statement about primitive data types is correct?",
    "options": [
-    "Elements are stored in a tree so that searching is always logarithmic",
-    "Elements of the same type are stored in consecutive memory locations and accessed by index",
-    "Elements of any type are stored in scattered locations linked by pointers",
-    "Elements are stored on the stack only and disappear when a function returns"
-   ],
-   "answer": 1,
-   "why": "An array keeps same-type elements adjacent, which is why index arithmetic gives fast direct access; scattered linked nodes describe a linked structure, not an array."
-  },
-  {
-   "q": "A farm app stores the price of a crate of eggs. Which primitive type is most appropriate?",
-   "options": [
-    "Integer",
-    "Boolean",
-    "Character",
-    "Floating-point"
-   ],
-   "answer": 3,
-   "why": "Prices include fractional kobo amounts, so a floating-point type preserves the decimal part; an integer would truncate it."
-  },
-  {
-   "q": "What is the main difference between stack and heap allocation?",
-   "options": [
-    "Stack memory persists after the program ends, while heap memory is erased at startup",
-    "Stack memory stores only strings, while heap memory stores only numbers",
-    "Stack memory is larger and slower, while heap memory is small and very fast",
-    "Stack memory is managed automatically for calls and locals, while heap memory is requested explicitly and released later"
-   ],
-   "answer": 3,
-   "why": "The stack grows and shrinks with function calls automatically, whereas heap memory is obtained on request and must be freed or garbage-collected."
-  },
-  {
-   "q": "In a queue, items are added at the rear and removed from the front. Which everyday situation best matches a queue?",
-   "options": [
-    "Farmers joining the back of a fertiliser collection line and leaving from the front",
-    "Undoing the last action in a word processor",
-    "A hierarchy of folders inside folders",
-    "Searching a sorted list by repeatedly halving it"
+    "The type determines how the stored bits are interpreted",
+    "Every primitive type uses exactly the same number of bytes",
+    "A character and an integer can never share the same bit pattern",
+    "Floating-point numbers are stored in two's complement form"
    ],
    "answer": 0,
-   "why": "A queue is first-in-first-out, exactly like a fair waiting line; undo behaviour is last-in-first-out and folder nesting is hierarchical."
+   "why": "The same bits can mean different things; the declared type tells the computer how to interpret them. Sizes differ between types, and floats use IEEE 754, not two's complement."
   },
   {
-   "q": "In a binary search tree, where are keys smaller than a node's key placed?",
+   "q": "An integer array starts at address 500 and each element is 4 bytes. What is the address of element 7?",
    "options": [
-    "In the left subtree of that node",
-    "In the right subtree of that node",
-    "At the root, replacing the current key",
-    "In a separate queue attached to the node"
+    "532",
+    "507",
+    "528",
+    "535"
+   ],
+   "answer": 2,
+   "why": "Address = base + index * size = 500 + 7 * 4 = 528. The other values come from adding the index directly or using the wrong size."
+  },
+  {
+   "q": "Which structure follows First In, First Out order?",
+   "options": [
+    "Heap",
+    "Binary search tree",
+    "Queue",
+    "Stack"
+   ],
+   "answer": 2,
+   "why": "A queue removes the item that was inserted first, while a stack removes the most recently inserted item."
+  },
+  {
+   "q": "In a binary search tree, which traversal produces keys in sorted ascending order?",
+   "options": [
+    "Inorder",
+    "Preorder",
+    "Postorder",
+    "Level order"
    ],
    "answer": 0,
-   "why": "The ordering rule of a binary search tree puts smaller keys on the left and larger keys on the right, which makes in-order traversal produce sorted output."
+   "why": "Inorder visits left subtree, then root, then right subtree, which yields ascending order in a BST."
   },
   {
-   "q": "A program repeatedly allocates heap memory for new records but never frees the old ones. What problem does this cause?",
+   "q": "What is the main advantage of heap allocation over stack allocation?",
    "options": [
-    "A dangling pointer, because freed memory is still referenced",
-    "A memory leak, because unreachable memory is never reclaimed",
-    "Stack overflow, because local variables exceed the stack",
-    "Faster execution, because more memory is always available"
+    "Heap memory is always faster to allocate",
+    "Heap blocks can outlive the function that created them",
+    "Heap memory is automatically freed at function return",
+    "Heap memory cannot be fragmented"
    ],
    "answer": 1,
-   "why": "Memory that is allocated but no longer reachable and never released is a leak; a dangling pointer arises from using memory after it has been freed."
+   "why": "Heap blocks persist until freed, unlike stack frames which vanish on return. Heap allocation is generally slower and can fragment."
+  },
+  {
+   "q": "A circular queue has capacity 6, front = 1 and rear = 5. After one enqueue, what is the new rear index?",
+   "options": [
+    "6",
+    "0",
+    "5",
+    "1"
+   ],
+   "answer": 1,
+   "why": "New rear = (rear + 1) mod capacity = (5 + 1) mod 6 = 0, so the index wraps to the start."
+  },
+  {
+   "q": "Which error occurs when a pointer refers to a local variable after its function has returned?",
+   "options": [
+    "Dangling pointer",
+    "Memory leak",
+    "Stack overflow",
+    "Buffer overflow"
+   ],
+   "answer": 0,
+   "why": "The stack frame is gone, so the pointer refers to invalid memory, which is a dangling pointer. A leak is unfreed heap memory."
+  },
+  {
+   "q": "Why is insertion at the head of a singly linked list constant time?",
+   "options": [
+    "Because the list is stored in contiguous memory",
+    "Because the list is automatically sorted",
+    "Because only the head pointer and the new node's next pointer change",
+    "Because the tail pointer is always known"
+   ],
+   "answer": 2,
+   "why": "No shifting is needed; you just link the new node to the current head and update the head pointer."
+  },
+  {
+   "q": "A record differs from an array mainly because a record:",
+   "options": [
+    "Can hold fields of different types under one name",
+    "Always uses less memory than an array",
+    "Cannot be copied",
+    "Must be stored on the heap"
+   ],
+   "answer": 0,
+   "why": "Records group named fields of mixed types, while arrays hold elements of one type accessed by index."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between stack and heap allocation, and give one situation where each is appropriate.",
+   "modelAnswer": "The stack is managed automatically and holds local variables and function frames; it is fast but limited in size and its data disappears when the function returns. The heap is allocated explicitly or by a garbage collector, can be large and can outlive the creating function, but is slower and must be freed. A small fixed array of daily readings fits on the stack, while a farmer record list whose size is known only at runtime belongs on the heap.",
+   "why": "The marker looks for the automatic versus manual distinction, the lifetime difference, and a correct example for each region."
+  },
+  {
+   "q": "Describe how a circular array implements a queue and state how full and empty conditions are detected.",
+   "modelAnswer": "Two indices, front and rear, mark the removal and insertion ends. Enqueue writes at rear then sets rear = (rear + 1) mod capacity; dequeue reads at front then sets front = (front + 1) mod capacity. The queue is empty when front equals rear, and full when (rear + 1) mod capacity equals front, which leaves one slot unused to distinguish full from empty.",
+   "why": "The marker checks the modulo wrap-around, the roles of front and rear, and the full/empty tests."
+  },
+  {
+   "q": "What is a linked list, and what are its advantages and disadvantages compared with an array?",
+   "modelAnswer": "A linked list is a chain of nodes, each holding data and a pointer to the next node, accessed through a head pointer. Its advantages are dynamic growth and constant-time insertion or deletion at known positions without shifting. Its disadvantages are no direct indexed access, extra memory for pointers, and poorer cache performance when traversing.",
+   "why": "The marker looks for the node-plus-pointer definition, at least one advantage and one disadvantage, and the contrast with array indexing."
+  }
+ ],
+ "examTips": [
+  "Memorise the address formula base + index * size and the circular queue modulo formulas; they appear in calculation questions and are easy marks.",
+  "When asked to compare structures, always state both time cost and memory cost, not just which is 'better'.",
+  "For implementation questions, write short pseudocode with the pointer or index updates in the correct order, and say why the order matters.",
+  "Distinguish clearly between stack (the memory region) and stack (the data structure); examiners mark down answers that confuse them.",
+  "In tree questions, draw the tree first, then answer traversal or search questions from the drawing to avoid ordering mistakes."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

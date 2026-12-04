@@ -1,0 +1,297 @@
+{
+ "code": "DSC4812",
+ "school": "unisa-za",
+ "title": "Forecasting",
+ "summary": "DSC4812: Forecasting equips honours-level students in financial modelling and operations research to build, interpret and critique forecasts of a firm's future financial position and funding needs. It covers the forecasting workflow, time-series decomposition and smoothing, regression-based and ratio-driver models, the Free Cash Flow and External Funds Needed models, and the judgement needed to choose and evaluate a forecast. The skills matter because lenders, investors and managers in African firms must decide today about cash flows, credit and capital that will only be realised tomorrow.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "The Forecasting Problem and the Forecasting Workflow",
+   "explanation": "Forecasting is the disciplined estimation of future values of a variable — sales, cash flow, funding needs — from past data, current conditions and explicit assumptions. Its purpose in finance is decision support: lenders assess whether a borrower can make timely interest payments, and shareholders assess whether returns justify the risk of owning part of the firm. Because the purpose of releasing financial statements is to enable credit and investment decisions about future prospects, a forecast is only as good as the assumptions behind it.\n\nA standard workflow runs as follows. Step 1: define the **forecast horizon** and the **unit of analysis** (a firm, a product line, a portfolio). Step 2: state the **objective** and the decision the forecast will feed. Step 3: collect and clean the data, checking for missing values, outliers and changes in definition. Step 4: choose a method — judgemental, time-series, causal or a combination. Step 5: generate the forecast and, where possible, a range or scenario set. Step 6: compare forecasts with actuals as they arrive and revise the model.\n\nTwo distinctions run through the whole course. **Ex ante** forecasting is done before the fact with uncertainty; **ex post** forecasting error is measured after the fact. And a forecast is not a plan: a plan states what management intends to achieve, while a forecast states what is expected to happen if current policies and conditions persist.\n\nA concrete African example: a Lagos-based fast-moving consumer goods distributor wants a 12-month sales forecast to support a working-capital loan application. It defines the horizon as 12 months, the objective as sizing the loan, cleans three years of monthly sales, and chooses a decomposition-plus-regression approach because sales show both a festive-season spike and a steady upward trend. The bank sees the assumptions, not just a single number.\n\nGood practice: document every assumption, keep a **hold-out sample** for testing, and never present a point forecast without saying how wrong it could be.",
+   "workedExample": "A South African retailer has monthly sales for 24 months. It wants a naive benchmark before building a complex model. Step 1: use the **naive forecast** — next month equals this month. Step 2: for a **seasonal naive** version, next month equals the same month last year. Step 3: compute the mean absolute error on the last 12 months for both. Suppose the naive MAE is R48,000 and the seasonal naive MAE is R31,000. Step 4: conclude that seasonality is real and any serious model must beat R31,000 out-of-sample. Answer: the seasonal naive is the benchmark to beat, and the simpler naive forecast is rejected.",
+   "keyTerms": [
+    {
+     "term": "Forecast horizon",
+     "definition": "The length of time ahead for which predictions are made, which constrains the choice of method."
+    },
+    {
+     "term": "Ex ante forecast",
+     "definition": "A prediction made before the outcome is known, necessarily carrying uncertainty."
+    },
+    {
+     "term": "Naive forecast",
+     "definition": "A benchmark in which the next value is taken to equal the most recent value."
+    },
+    {
+     "term": "Hold-out sample",
+     "definition": "Data kept aside from model estimation and used to test forecast accuracy."
+    },
+    {
+     "term": "Assumption",
+     "definition": "An explicit statement about future conditions or relationships on which a forecast depends."
+    }
+   ]
+  },
+  {
+   "title": "Time-Series Decomposition and Smoothing",
+   "explanation": "A **time series** is a sequence of observations ordered in time. Its standard decomposition separates the series into a **trend** (long-run direction), a **seasonal** component (a pattern repeating within a year), a **cyclical** component (longer swings not of fixed length) and an **irregular** component (random noise). The two common forms are the additive model, Y = T + S + C + I, and the multiplicative model, Y = T x S x C x I. Use the multiplicative form when seasonal swings grow with the level of the series, which is typical of retail sales and revenue.\n\n**Moving averages** smooth a series by averaging consecutive observations; a four-quarter moving average removes quarterly seasonality. Because a four-quarter average falls between the second and third quarters, a **centred moving average** averages two successive moving averages to align the result with a specific quarter. **Seasonal indices** are then computed by expressing each observation as a ratio to the centred moving average and averaging by quarter, after which indices are adjusted so they sum to the number of seasons.\n\n**Exponential smoothing** weights recent observations more heavily. Simple exponential smoothing suits series with no trend or seasonality; Holt's method adds a trend; Holt-Winters adds seasonality. Each method has a **smoothing constant** between 0 and 1 that controls responsiveness.\n\nExample: a Nairobi dairy's quarterly sales rise every December and fall every March. A multiplicative decomposition yields seasonal indices above 1 for the festive quarter and below 1 for the lean quarter, which management uses to plan milk intake and cold-storage capacity.\n\nCaution: decomposition needs at least two full cycles, ideally three or more, before seasonal indices are trustworthy.",
+   "workedExample": "Quarterly sales (units): Q1 100, Q2 120, Q3 140, Q4 180, Q1 110, Q2 130, Q3 150, Q4 190. Step 1: compute four-quarter moving totals: 540, 550, 570, 570, 580. Step 2: divide by 4 for moving averages: 135.0, 137.5, 142.5, 142.5, 145.0. Step 3: centre them by averaging successive pairs: (135.0+137.5)/2 = 136.25, aligned to Q3 of year 1; (137.5+142.5)/2 = 140.0, aligned to Q4; (142.5+142.5)/2 = 142.5, aligned to Q1 of year 2; (142.5+145.0)/2 = 143.75, aligned to Q2 of year 2. Step 4: ratios: Q3 = 140/136.25 = 1.028; Q4 = 180/140.0 = 1.286; Q1 = 110/142.5 = 0.772; Q2 = 130/143.75 = 0.904. With only one observation per quarter these are provisional; more years are needed to average out the irregular component. Answer: Q4 is strongly seasonal (about 1.29), Q1 weak (about 0.77).",
+   "keyTerms": [
+    {
+     "term": "Seasonal index",
+     "definition": "A multiplier or additive amount expressing how far a given season typically deviates from the trend."
+    },
+    {
+     "term": "Centred moving average",
+     "definition": "A moving average positioned exactly on a time period by averaging two successive moving averages."
+    },
+    {
+     "term": "Multiplicative decomposition",
+     "definition": "A model in which trend, seasonal, cyclical and irregular components multiply together."
+    },
+    {
+     "term": "Smoothing constant",
+     "definition": "A parameter between 0 and 1 controlling how quickly an exponential smoothing forecast reacts to new data."
+    },
+    {
+     "term": "Irregular component",
+     "definition": "The random, unpredictable remainder left after trend, seasonal and cyclical effects are removed."
+    }
+   ]
+  },
+  {
+   "title": "The Free Cash Flow Model",
+   "explanation": "**Free cash flow (FCF)** is the cash a firm generates after paying for the investment needed to sustain and grow its operations, and it is the cash available to all providers of capital. The standard formulation is FCF = NOPAT + Non-cash charges - Capital expenditure - Increase in net working capital, where **NOPAT** is net operating profit after tax, calculated as EBIT x (1 - tax rate). Non-cash charges are added back because they reduced accounting profit without using cash; capital expenditure and working-capital increases are subtracted because they consume cash.\n\nWhy FCF rather than earnings? Accrual accounting recognises revenue and expenses on timing rules rather than cash movements, and intangible assets such as brand names, patents, customer lists, research in progress, training and information systems are generally expensed as incurred rather than carried on the balance sheet. Earnings therefore miss much of the investment that creates future value. Cash flow is easier to predict than earnings and book values and has greater impact on price, which is why forecasters anchor valuation on FCF.\n\nA forecast of FCF for multiple forward years proceeds in steps. Step 1: forecast revenue using drivers. Step 2: forecast EBIT margin and derive EBIT. Step 3: apply the tax rate to get NOPAT. Step 4: add back depreciation and other non-cash charges. Step 5: forecast capital expenditure from a maintenance-plus-growth rule. Step 6: forecast working capital as a percentage of revenue and take the year-on-year increase. Step 7: combine to get FCF for each year.\n\nUses include discounted cash flow valuation, project appraisal, dividend capacity analysis and debt-service capacity for lenders. Example: a Nigerian bottling company with NOPAT of N4.0 billion, depreciation N1.2 billion, capex N1.8 billion and a working-capital increase of N0.4 billion has FCF of N3.0 billion, the pool from which interest, debt repayment and dividends must come.",
+   "workedExample": "A firm forecasts for next year: revenue R500 million, EBIT margin 12%, tax rate 27%, depreciation R25 million, capital expenditure R40 million, and net working capital rising from R60 million to R70 million. Step 1: EBIT = 0.12 x 500 = R60 million. Step 2: NOPAT = 60 x (1 - 0.27) = R43.8 million. Step 3: add depreciation: 43.8 + 25 = R68.8 million. Step 4: subtract capex: 68.8 - 40 = R28.8 million. Step 5: subtract the working-capital increase of R10 million: 28.8 - 10 = R18.8 million. Answer: forecast free cash flow is R18.8 million, available to debt and equity providers.",
+   "keyTerms": [
+    {
+     "term": "Free cash flow",
+     "definition": "Cash generated after investment in fixed and working capital, available to all capital providers."
+    },
+    {
+     "term": "NOPAT",
+     "definition": "Net operating profit after tax, equal to EBIT multiplied by one minus the tax rate."
+    },
+    {
+     "term": "Capital expenditure",
+     "definition": "Spending on long-term assets that is deducted in the free cash flow calculation."
+    },
+    {
+     "term": "Net working capital",
+     "definition": "Current assets minus current liabilities; its increase consumes cash."
+    },
+    {
+     "term": "Non-cash charges",
+     "definition": "Expenses such as depreciation that reduce accounting profit without a cash outflow and are added back."
+    }
+   ]
+  },
+  {
+   "title": "The External Funds Needed Model and the Debt Ratio",
+   "explanation": "The **External Funds Needed (EFN)** model asks a simple question: given a forecast growth in sales, how much new financing must come from outside the firm? The **percentage-of-sales** method expresses assets, spontaneous liabilities and retained earnings as proportions of sales. The core relationship is EFN = (A/S) x change in S - (L/S) x change in S - (PM x S1 x b), where A/S is assets per unit of sales, L/S is spontaneous liabilities per unit of sales, PM is the profit margin, S1 is next year's sales and b is the **retention ratio** (one minus the dividend payout ratio).\n\nThe first term is the new assets required to support the higher sales; the second is the spontaneous financing that arrives automatically with higher sales, such as trade payables and accruals; the third is the retained earnings the firm generates internally. If the first term exceeds the sum of the other two, the firm has a funding gap and needs **external funds**.\n\n**Internal funds** are generated by operations and retained in the business — retained earnings, depreciation cash flow, and reductions in working capital. **External funds** come from outside — new bank borrowing, bond issues, and equity issuance. The model's uses include capital-raising planning, testing whether a growth target is self-funding, and setting dividend policy.\n\nA crucial extension is the **optimal debt-to-total-assets ratio**. If EFN is positive, the firm must decide how much to borrow. Borrowing raises interest cost and financial risk, so the firm should choose the debt level that keeps interest cover and other covenants acceptable while funding the gap. If EFN is negative, the firm has surplus funds and should consider debt repayment, higher dividends or investment.\n\nExample: a Kenyan agri-processor growing sales from KES 200 million to KES 250 million, with assets at 80% of sales, spontaneous liabilities at 15% of sales, a 6% net margin and a 40% retention ratio, needs external funds of 0.80(50) - 0.15(50) - 0.06(250)(0.40) = 40 - 7.5 - 6 = KES 26.5 million.",
+   "workedExample": "Sales rise from R400 million to R480 million. Assets are 90% of sales, spontaneous liabilities 20% of sales, the net margin is 8% and the dividend payout ratio is 50%, so the retention ratio is 0.5. Step 1: required new assets = 0.90 x 80 = R72 million. Step 2: spontaneous financing = 0.20 x 80 = R16 million. Step 3: retained earnings = 0.08 x 480 x 0.5 = R19.2 million. Step 4: EFN = 72 - 16 - 19.2 = R36.8 million. Step 5: if the firm borrows the whole gap, debt rises by R36.8 million, so the forecast debt-to-total-assets ratio must be checked against covenant limits. Answer: external funds needed are R36.8 million.",
+   "keyTerms": [
+    {
+     "term": "External Funds Needed",
+     "definition": "The funding gap left after spontaneous liabilities and retained earnings are set against required new assets."
+    },
+    {
+     "term": "Spontaneous liabilities",
+     "definition": "Liabilities such as trade payables that rise automatically with sales."
+    },
+    {
+     "term": "Retention ratio",
+     "definition": "The proportion of net profit kept in the business, equal to one minus the dividend payout ratio."
+    },
+    {
+     "term": "Internal funds",
+     "definition": "Financing generated within the firm, chiefly retained earnings and depreciation cash flow."
+    },
+    {
+     "term": "External funds",
+     "definition": "Financing raised from outside the firm, such as new debt or equity."
+    }
+   ]
+  },
+  {
+   "title": "Evaluating, Combining and Communicating Forecasts",
+   "explanation": "A forecast is a decision input, so it must be judged by **accuracy** and by **usefulness**. The standard accuracy measures are **mean absolute error** (the average absolute difference between forecast and actual), **mean squared error** (which penalises large errors heavily), **root mean squared error** and **mean absolute percentage error**, which is scale-free and easy to explain. Accuracy must be measured **out-of-sample**; a model that fits history perfectly may simply be overfitted.\n\nForecasters should always report a **benchmark**, usually the naive or seasonal naive forecast, and show that the chosen method beats it. **Prediction intervals** communicate uncertainty; a point forecast alone invites false confidence. **Scenario analysis** — base, optimistic and pessimistic cases — is often more useful to a lender than a single number, because it shows the range of debt-service outcomes.\n\nCombining forecasts usually improves reliability: averaging several reasonable methods reduces the chance that one method's weakness dominates. Judgement should be applied systematically, not casually — document adjustments for known events such as a new tariff, a plant closure or a currency reform, and keep a record so the adjustment can be reviewed later.\n\nMonitoring is part of forecasting. **Tracking signals** compare cumulative forecast error with expected error; a large signal triggers a model review. In financial models, ratios should be checked for plausibility: a forecast in which margins expand every year without a stated reason, or in which the firm never needs cash, is a warning sign.\n\nExample: a South African logistics firm compares a regression model, Holt-Winters smoothing and the seasonal naive benchmark on 12 hold-out months. Holt-Winters has the lowest MAPE, but the regression model performs better in the pessimistic scenario, so the board is shown both plus the benchmark, with the assumptions stated.",
+   "workedExample": "Actual demand for four months is 120, 130, 125, 140; forecasts were 118, 135, 120, 150. Step 1: errors (actual minus forecast) are 2, -5, 5, -10. Step 2: absolute errors are 2, 5, 5, 10, summing to 22, so MAE = 22/4 = 5.5 units. Step 3: squared errors are 4, 25, 25, 100, summing to 154, so MSE = 38.5 and RMSE = 6.2 units. Step 4: percentage errors are 1.7%, 3.8%, 4.0% and 7.1%, averaging 4.15% MAPE. Answer: MAE 5.5 units, RMSE 6.2 units, MAPE about 4.2%; the largest error is in month four, which should be investigated before the model is trusted.",
+   "keyTerms": [
+    {
+     "term": "Mean absolute percentage error",
+     "definition": "The average of absolute errors expressed as a percentage of actual values, useful for comparing across scales."
+    },
+    {
+     "term": "Out-of-sample test",
+     "definition": "Evaluation of a forecast on data not used in estimating the model."
+    },
+    {
+     "term": "Prediction interval",
+     "definition": "A range within which the future value is expected to fall with a stated probability."
+    },
+    {
+     "term": "Scenario analysis",
+     "definition": "Forecasting under several alternative sets of assumptions to show a range of outcomes."
+    },
+    {
+     "term": "Tracking signal",
+     "definition": "A measure of cumulative forecast bias used to trigger review of a model."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A firm's sales are forecast using the percentage-of-sales method. Which item is treated as a spontaneous liability?",
+   "options": [
+    "Retained earnings",
+    "Share capital",
+    "Long-term bank loan",
+    "Trade payables"
+   ],
+   "answer": 3,
+   "why": "Spontaneous liabilities rise automatically with sales, and trade payables are the classic example; the others are financing or equity items that do not move automatically with sales."
+  },
+  {
+   "q": "In the EFN formula, the term (PM x S1 x b) represents:",
+   "options": [
+    "The dividend paid to shareholders",
+    "New assets required to support sales",
+    "Spontaneous financing from payables",
+    "Retained earnings generated internally"
+   ],
+   "answer": 3,
+   "why": "Profit margin times next year's sales times the retention ratio gives the profit kept in the business, which is internal financing."
+  },
+  {
+   "q": "Free cash flow is calculated as NOPAT plus non-cash charges minus:",
+   "options": [
+    "Dividends and interest",
+    "Retained earnings and share issues",
+    "Capital expenditure and the increase in net working capital",
+    "Tax and depreciation"
+   ],
+   "answer": 2,
+   "why": "FCF deducts the cash invested in fixed assets and the extra cash tied up in working capital; dividends and interest are uses of FCF, not deductions in arriving at it."
+  },
+  {
+   "q": "Why is cash flow often preferred to earnings as a forecasting anchor?",
+   "options": [
+    "Cash flow always exceeds profit",
+    "Cash flow is required by accounting standards",
+    "Cash flow is easier to predict and less distorted by accruals and expensed intangibles",
+    "Cash flow ignores capital expenditure"
+   ],
+   "answer": 2,
+   "why": "Accrual earnings miss cash timing and the expensing of intangibles, whereas cash flow is simpler to project and more closely tied to value."
+  },
+  {
+   "q": "A four-quarter centred moving average is constructed because:",
+   "options": [
+    "It removes the trend from the series",
+    "It eliminates the irregular component entirely",
+    "It weights the most recent quarter most heavily",
+    "A simple four-quarter average falls between quarters and must be aligned to a specific quarter"
+   ],
+   "answer": 3,
+   "why": "Averaging two successive four-quarter moving averages centres the result on a particular quarter so that seasonal ratios can be computed."
+  },
+  {
+   "q": "A forecast model has a very low error on the data used to estimate it but a large error on later data. This is most likely:",
+   "options": [
+    "Proof that seasonality is absent",
+    "Overfitting",
+    "Evidence that the naive benchmark is superior by definition",
+    "A sign of a well-specified model"
+   ],
+   "answer": 1,
+   "why": "Excellent in-sample fit with poor out-of-sample performance is the classic symptom of overfitting; accuracy must be judged on held-out data."
+  },
+  {
+   "q": "A firm has EFN of R36.8 million and decides to fund it entirely with new debt. The main consequence to evaluate is:",
+   "options": [
+    "The effect on the regression R-squared",
+    "The effect on the forecast debt-to-total-assets ratio and interest cover",
+    "The effect on the seasonal index",
+    "The effect on the moving average length"
+   ],
+   "answer": 1,
+   "why": "Borrowing raises leverage and interest cost, so the forecast capital structure and covenant headroom must be checked; the other items are unrelated to financing choice."
+  },
+  {
+   "q": "In a multiplicative decomposition, a seasonal index of 1.29 for the fourth quarter means:",
+   "options": [
+    "Fourth-quarter sales are 129% above the trend",
+    "The trend is rising by 29% each year",
+    "Fourth-quarter sales are 29% above the trend",
+    "Fourth-quarter sales are 29% below the trend"
+   ],
+   "answer": 2,
+   "why": "A multiplicative index above 1 shows the season is above trend by the excess over 1, so 1.29 means about 29% above trend."
+  },
+  {
+   "q": "Which statement about internal and external funds is correct?",
+   "options": [
+    "Reducing working capital is an external source of funds",
+    "Retained earnings are an external source of funds",
+    "Issuing shares is an internal source of funds",
+    "Depreciation cash flow is an internal source of funds"
+   ],
+   "answer": 3,
+   "why": "Depreciation added back is cash generated within the firm, so it is internal; share issues and new borrowing are external, while working-capital release is internal."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why a forecaster should report a benchmark forecast alongside a more sophisticated model.",
+   "modelAnswer": "A benchmark such as the naive or seasonal naive forecast gives the minimum performance any serious model must beat; without it, a low error figure may simply reflect an easy series. Reporting the benchmark also makes the value added by the extra complexity visible to decision-makers, who can then judge whether the complexity is justified. If the sophisticated model cannot beat the benchmark out-of-sample, the simpler forecast should be used.",
+   "why": "A marker looks for the idea of a minimum standard, out-of-sample comparison, and the practical conclusion that complexity must earn its place."
+  },
+  {
+   "q": "A company forecasts strong sales growth but negative free cash flow for three years. Explain how this is possible and what it implies for financing.",
+   "modelAnswer": "Rapid growth raises revenue and profit, but it also requires capital expenditure and a larger investment in working capital, both of which consume cash. If these investments exceed NOPAT plus non-cash charges, free cash flow is negative even though earnings are positive. The firm must then raise external funds, through debt or equity, and should check that forecast interest cover and leverage remain acceptable.",
+   "why": "A marker looks for the working-capital and capex mechanism, the distinction between profit and cash, and the financing implication."
+  },
+  {
+   "q": "Distinguish between internal and external funds and give one example of each in the context of the EFN model.",
+   "modelAnswer": "Internal funds are generated by the firm's own operations, chiefly retained earnings and depreciation cash flow, and appear in the EFN formula through the profit margin times sales times the retention ratio. External funds are raised from outside the firm, such as a new bank loan or a share issue, and are needed when required new assets exceed spontaneous liabilities plus retained earnings. A firm with a positive EFN must decide how much of the gap to close with debt versus equity.",
+   "why": "A marker looks for correct definitions, a link to the EFN formula, and a clear example of each source."
+  }
+ ],
+ "examTips": [
+  "Memorise the two core formulas exactly — FCF = NOPAT + non-cash charges - capex - increase in net working capital, and EFN = (A/S)(change in S) - (L/S)(change in S) - (PM x S1 x b) — and practise stating what each term means before substituting numbers.",
+  "Show the steps of any calculation line by line, labelling each intermediate figure; method marks are lost when only a final answer appears, and a single arithmetic slip then costs everything.",
+  "When asked to evaluate a forecast, always mention out-of-sample accuracy, a benchmark, and the uncertainty of the estimate; answers that discuss only in-sample fit are incomplete.",
+  "For decomposition questions, remember that a four-quarter moving average must be centred, and that seasonal indices should be averaged over several years and adjusted to sum to the number of seasons.",
+  "In discussion questions, link forecasts to decisions — lending, investment, dividend policy, capital structure — and state assumptions explicitly, because the examiner is testing judgement as well as technique."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Financial Analysis: 5: Financial Ratios and Forecasting; Liquidity and Solvency Ratios",
+   "url": "https://biz.libretexts.org/Bookshelves/Finance/Introduction_to_Financial_Analysis_(Bigel)/02%3A_Part_II-_Ratio_Analysis_and_Forecasting_Modeling/05%3A_Financial_Ratios_and_Forecasting_Liquidity_and_Solvency_Ratios",
+   "kind": "chapter",
+   "by": "LibreTexts (Kenneth S. Bigel)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Introduction to Financial Analysis: 9: Corporate Forecasting Models",
+   "url": "https://biz.libretexts.org/Bookshelves/Finance/Introduction_to_Financial_Analysis_(Bigel)/02%3A_Part_II-_Ratio_Analysis_and_Forecasting_Modeling/09%3A_Corporate_Forecasting_Models",
+   "kind": "chapter",
+   "by": "LibreTexts (Kenneth S. Bigel)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Introduction to Financial Analysis (LibreTexts (Kenneth S. Bigel))",
+   "url": "https://biz.libretexts.org/Bookshelves/Finance/Introduction_to_Financial_Analysis_(Bigel)",
+   "licence": "CC BY 4.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

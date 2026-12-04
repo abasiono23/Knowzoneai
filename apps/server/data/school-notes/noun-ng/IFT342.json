@@ -1,0 +1,303 @@
+{
+ "code": "IFT342",
+ "school": "noun-ng",
+ "title": "Network Servers and Infrastructure",
+ "summary": "This course introduces the design, installation, configuration and management of network servers and the infrastructure that supports them in an organisation. It covers server hardware and operating systems, common server roles such as file, print, web, DNS and DHCP servers, directory services, virtualisation, storage, backup and basic monitoring and security. It matters because almost every modern organisation, from a Nigerian bank branch to a campus network, depends on well-run servers to deliver reliable services.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Server Fundamentals and Server Operating Systems",
+   "explanation": "A **server** is a computer (or a software process) that provides services to other computers called **clients** over a network. The same physical machine can run several server roles at once, but in production it is usually dedicated to one or a few roles for reliability and security. Servers differ from desktop computers in design priorities: they are built for **availability** (running continuously), **scalability** (adding users or storage), **redundancy** (duplicate power supplies, RAID disks, multiple network cards) and **manageability** (remote administration, logging).\n\nServer operating systems are the platforms on which these roles run. The main families are **Windows Server** (with roles managed through Server Manager and PowerShell) and **Linux** distributions such as Ubuntu Server, Debian, CentOS and Red Hat Enterprise Linux. Linux servers dominate web hosting and are common in African data centres because they are free or low-cost, stable and scriptable. Windows Server is common in organisations that already use Active Directory and Microsoft productivity tools.\n\nKey concepts at this level include **server roles** (the function a server performs, e.g. DNS or file sharing) and **features** (supporting software that may serve several roles). **Headless** or **server core** installations have no graphical desktop, which reduces attack surface and resource use. Administrators normally connect remotely using SSH on Linux or Remote Desktop on Windows.\n\nA concrete example: a small Nigerian logistics company with 40 staff might run one Windows Server as a domain controller and file server, and one Ubuntu Server hosting the company website and an internal database. Both machines sit in a locked rack with a UPS, and the administrator manages them remotely from a laptop.\n\nBullet points to remember:\n- Servers are optimised for uptime, not for desktop use.\n- Roles define what a server does; features support roles.\n- Linux and Windows Server are the two main platform families.\n- Remote administration and logging are essential practices.",
+   "workedExample": "A department needs a server for 60 users that will host shared files and authenticate logins. It has two options: a desktop-grade PC with a 1 TB single disk, or a tower server with two 2 TB disks, dual power supplies and 16 GB RAM. Explain which to choose and why.\n\nStep 1: Identify the roles. File sharing and authentication are continuous, business-critical services, so availability matters.\nStep 2: Compare redundancy. The desktop PC has one disk and one power supply; either failure stops the service. The tower server can mirror its disks (RAID 1) and survive a power supply failure.\nStep 3: Compare capacity and management. The server has more RAM for concurrent users and supports remote management.\nAnswer: choose the tower server, because its redundancy and capacity match the availability needs of file and authentication roles.",
+   "keyTerms": [
+    {
+     "term": "Server",
+     "definition": "A computer or software process that provides services or resources to client machines over a network."
+    },
+    {
+     "term": "Server role",
+     "definition": "A defined function that a server performs, such as DNS resolution, file sharing or web hosting."
+    },
+    {
+     "term": "Redundancy",
+     "definition": "Duplication of critical components such as disks or power supplies so that a single failure does not stop the service."
+    },
+    {
+     "term": "Headless installation",
+     "definition": "A server setup with no graphical desktop, administered remotely through a command line or remote session."
+    },
+    {
+     "term": "Client",
+     "definition": "A computer or process that requests and consumes services provided by a server."
+    }
+   ]
+  },
+  {
+   "title": "File, Print and Web Server Roles",
+   "explanation": "Once a server platform is installed, administrators configure **roles**. Three foundational roles are file, print and web serving.\n\nA **file server** stores and shares files over the network. On Windows this uses **SMB** (Server Message Block) shares with **NTFS permissions**; on Linux it uses **Samba** for SMB or **NFS** for Unix-style sharing. The key design ideas are **share permissions** versus **file-system permissions** (the effective access is the most restrictive combination), **home directories** for each user, and **quotas** to stop one user filling the disk. A Nigerian university department might give every lecturer a personal drive and a shared folder for course materials, with students having read-only access.\n\nA **print server** queues print jobs and shares printers. It manages **print queues**, **drivers** (so clients do not each need the driver) and **permissions** (who may print, who may manage the queue). Central print servers reduce cost and make usage auditable, which matters in offices where printing is a controlled expense.\n\nA **web server** delivers content over **HTTP/HTTPS**. The dominant software is **Apache** and **Nginx** on Linux and **IIS** on Windows. Important concepts are the **document root** (the folder served), **virtual hosts** (several websites on one server, distinguished by domain name), **ports** (80 for HTTP, 443 for HTTPS) and **TLS certificates** for encryption. A small business in Lagos can host several client websites on one server using virtual hosts.\n\nPractical steps for setting up a shared folder on a Linux server:\nStep 1: Create the group and users who need access.\nStep 2: Create the directory and set ownership and permissions (for example chmod 770).\nStep 3: Configure the Samba share in smb.conf and set valid users.\nStep 4: Restart the service and test access from a client.\n\nRemember that least privilege applies to every role: grant the minimum access needed.",
+   "workedExample": "A shared folder must be readable and writable by the accounts group but inaccessible to others. The directory is /srv/accounts, owned by root. Show the permission setting and explain.\n\nStep 1: Create a group accounts and add the relevant users.\nStep 2: Change the directory group to accounts: chgrp accounts /srv/accounts.\nStep 3: Set permissions so owner and group have read, write and execute, and others have nothing: chmod 770 /srv/accounts.\nStep 4: To make new files inherit the group, set the setgid bit: chmod g+s /srv/accounts.\nAnswer: permissions 2770 with group accounts give members full access, block outsiders, and keep new files in the same group.",
+   "keyTerms": [
+    {
+     "term": "SMB",
+     "definition": "The network protocol used mainly by Windows for sharing files and printers."
+    },
+    {
+     "term": "Share permission",
+     "definition": "An access rule applied to a network share that limits who can connect and at what level."
+    },
+    {
+     "term": "Virtual host",
+     "definition": "A web server configuration that serves multiple websites from one server, distinguished by domain name."
+    },
+    {
+     "term": "Print queue",
+     "definition": "A holding area on a print server where jobs wait to be sent to a printer in order."
+    },
+    {
+     "term": "Document root",
+     "definition": "The directory on a web server from which the site's public files are served."
+    }
+   ]
+  },
+  {
+   "title": "DNS and DHCP Services",
+   "explanation": "Two services make a network usable: **DNS** translates human-friendly names into IP addresses, and **DHCP** automatically assigns IP configuration to devices.\n\n**DNS** is a hierarchical, distributed database. The hierarchy runs from the **root** servers, through **top-level domains** (.ng, .com, .org), to **authoritative** servers for each domain. A resolver queries recursively until it gets an answer, then caches it for a period set by the **TTL** (time to live). Common **resource records** are A (name to IPv4 address), AAAA (name to IPv6 address), CNAME (alias), MX (mail server) and PTR (reverse lookup). On a local network, a DNS server also holds **forward** and **reverse lookup zones** so internal names resolve without going to the internet. A Nigerian bank with branches in several states can use internal DNS names such as teller.lagos.bank.local so staff reach the right internal systems.\n\n**DHCP** assigns IP addresses, subnet masks, default gateways and DNS server addresses to clients. The process has four messages, remembered as **DORA**: Discover (client broadcasts), Offer (server proposes an address), Request (client asks for it) and Acknowledge (server confirms). Addresses are leased for a set time; a **scope** defines the range, and **reservations** pin a fixed address to a device such as a printer. **Exclusions** keep addresses free for servers configured statically.\n\nGood practice is to give servers **static addresses** and let client devices use DHCP. Both DNS and DHCP should be redundant where possible: two DNS servers and, on Windows, a split DHCP scope or failover pair. Misconfigured DNS is one of the most common causes of \"the internet is down\" complaints even when connectivity is fine, so checking name resolution early is a standard troubleshooting step.",
+   "workedExample": "A DHCP scope for an office is 192.168.10.100 to 192.168.10.199 with a 24-bit mask and gateway 192.168.10.1. The office has a printer that must always be 192.168.10.50 and a server at 192.168.10.10. Explain the configuration.\n\nStep 1: The scope range covers 100 usable addresses for client devices.\nStep 2: Addresses .10 and .50 lie outside the scope, so they will not be leased; configure them statically on the server and printer.\nStep 3: If the printer must be inside the scope for some reason, create a reservation binding its MAC address to .50.\nStep 4: Set option 003 (router) to 192.168.10.1 and option 006 (DNS) to the internal DNS server.\nAnswer: static addresses for server and printer, DHCP for the rest, with gateway and DNS options supplied.",
+   "keyTerms": [
+    {
+     "term": "DNS",
+     "definition": "The distributed naming system that maps domain names to IP addresses."
+    },
+    {
+     "term": "Resource record",
+     "definition": "An entry in a DNS zone that defines a mapping such as an A, CNAME or MX record."
+    },
+    {
+     "term": "DHCP",
+     "definition": "The protocol that automatically supplies IP addresses and related settings to network clients."
+    },
+    {
+     "term": "Lease",
+     "definition": "The period for which a DHCP server grants an address to a client before it must be renewed."
+    },
+    {
+     "term": "TTL",
+     "definition": "Time to live, the period a DNS answer may be cached before it must be looked up again."
+    }
+   ]
+  },
+  {
+   "title": "Directory Services and User Management",
+   "explanation": "A **directory service** stores information about users, computers, groups and other objects and makes it available across a network for authentication and authorisation. In Windows networks the standard is **Active Directory Domain Services (AD DS)**, organised into a **forest**, **domains**, **organisational units (OUs)** and **sites**. In Linux environments, **LDAP** (Lightweight Directory Access Protocol) provides a similar directory, often paired with **Kerberos** for authentication.\n\nThe **domain controller** holds the directory database and authenticates logons. Multiple domain controllers replicate the database so that a failure does not lock users out. **Group Policy** in Active Directory lets administrators push settings such as password rules, drive mappings and software restrictions to many computers at once. **Organisational units** are containers used to group objects so that policy and administration can be delegated, for example an OU for each department in a Nigerian polytechnic.\n\nKey management practices:\n- **Least privilege**: users get only the rights their job needs.\n- **Role-based groups**: permissions are assigned to groups, and users are placed in groups.\n- **Strong password and lockout policy**: set minimum length, complexity and account lockout thresholds.\n- **Account lifecycle**: disable accounts promptly when staff leave; stale accounts are a common security weakness.\n- **Auditing**: log successful and failed logons so incidents can be investigated.\n\nA concrete example: a hospital in Abuja creates an OU per department (Records, Laboratory, Finance). Nurses are placed in a Nurses group that has read access to patient folders; only the IT group can reset passwords. When a nurse resigns, the account is disabled the same day, preserving the audit trail rather than deleting it.\n\nDirectory design decisions, such as how many domains and OUs to create, should follow the organisation's administrative structure, not its physical building layout.",
+   "workedExample": "A company wants Finance staff to access the payroll folder but no one else, and wants only two IT officers to be able to reset passwords. Describe the directory design.\n\nStep 1: Create an OU called Finance and place Finance user accounts and computers in it.\nStep 2: Create a global group Finance-Staff and add the Finance users.\nStep 3: On the payroll folder, grant the Finance-Staff group modify permission and remove inherited access for other users.\nStep 4: Create a group Helpdesk-Admins containing the two IT officers and delegate only the reset-password task on the relevant OUs.\nAnswer: group-based permissions plus delegated control give Finance access to payroll and restrict password resets to the two named officers.",
+   "keyTerms": [
+    {
+     "term": "Directory service",
+     "definition": "A centralised store of network objects such as users and computers used for authentication and authorisation."
+    },
+    {
+     "term": "Domain controller",
+     "definition": "A server that hosts the directory database and authenticates logon requests in a Windows domain."
+    },
+    {
+     "term": "Organisational unit",
+     "definition": "A container in a directory used to group objects for administration and policy."
+    },
+    {
+     "term": "Group Policy",
+     "definition": "A Windows mechanism for applying standard settings and restrictions to users and computers centrally."
+    },
+    {
+     "term": "LDAP",
+     "definition": "A protocol for accessing and maintaining directory information services."
+    }
+   ]
+  },
+  {
+   "title": "Virtualisation, Storage and Backup",
+   "explanation": "**Virtualisation** lets one physical server run several independent **virtual machines (VMs)**, each with its own operating system. A **hypervisor** manages the VMs; **Type 1** hypervisors run directly on hardware (for example VMware ESXi, Microsoft Hyper-V, KVM) and are used in servers, while **Type 2** hypervisors run on a desktop OS. Virtualisation improves **server utilisation** (most physical servers are lightly loaded), speeds up provisioning and enables **snapshots** before changes. **Containers** are a lighter alternative that share the host kernel.\n\nStorage for servers is organised in layers. **Direct-attached storage** is inside the server; **NAS** provides file-level sharing over the network; **SAN** provides block-level storage over a dedicated network. **RAID** combines disks for performance or protection: RAID 0 stripes with no redundancy, RAID 1 mirrors, RAID 5 stripes with one parity disk, RAID 10 mirrors and stripes. RAID protects against disk failure but is not a backup, because deletion or corruption is copied to every disk.\n\n**Backup** is a separate discipline. The **3-2-1 rule** says keep three copies, on two different media, with one off-site. Backups may be **full**, **incremental** (only changes since the last backup) or **differential** (changes since the last full backup). **Restore testing** is essential: an untested backup is only a hope. In places where power and connectivity are unreliable, an off-site copy in another city or cloud storage adds real protection.\n\nA concrete example: a Lagos accounting firm virtualises three old physical servers onto one host, stores nightly backups on a NAS, and copies the weekly full backup to cloud storage.",
+   "workedExample": "A server has four 2 TB disks. Compare usable capacity and fault tolerance for RAID 5 and RAID 10.\n\nStep 1: RAID 5 uses the capacity of one disk for parity, so usable space is (4 - 1) x 2 TB = 6 TB. It survives one disk failure.\nStep 2: RAID 10 mirrors pairs and then stripes, so usable space is half the raw capacity: (4 / 2) x 2 TB = 4 TB. It can survive one failure in each mirrored pair, and rebuilds faster.\nStep 3: Compare. RAID 5 gives more space but slower rebuilds and risk during rebuild; RAID 10 gives better performance and resilience at the cost of capacity.\nAnswer: RAID 5 gives 6 TB and tolerates one failure; RAID 10 gives 4 TB with better performance and faster recovery.",
+   "keyTerms": [
+    {
+     "term": "Hypervisor",
+     "definition": "Software that creates and runs virtual machines on a physical host."
+    },
+    {
+     "term": "RAID",
+     "definition": "A method of combining multiple disks for redundancy, performance or both."
+    },
+    {
+     "term": "NAS",
+     "definition": "Network-attached storage, a device that shares files over the network at file level."
+    },
+    {
+     "term": "Incremental backup",
+     "definition": "A backup that copies only data changed since the most recent backup of any kind."
+    },
+    {
+     "term": "3-2-1 rule",
+     "definition": "A backup guideline: three copies of data, on two media types, with one copy off-site."
+    }
+   ]
+  },
+  {
+   "title": "Server Security, Monitoring and Troubleshooting",
+   "explanation": "Servers concentrate valuable data, so they are prime targets. **Hardening** means reducing the attack surface: remove unused roles and software, disable unnecessary services and accounts, apply **patches** promptly, and restrict remote access. **Firewalls** should allow only the ports each role needs (for example 443 for a web server, 53 for DNS). **Updates** should be tested then rolled out on a schedule, because unpatched servers are the most common route to compromise.\n\n**Authentication and access control** matter as much as network defence. Use strong passwords or **multi-factor authentication** for administrative accounts, separate administrator accounts from everyday accounts, and log all administrative actions. **Encryption** protects data in transit (TLS, SSH) and at rest (disk encryption).\n\n**Monitoring** means collecting and reviewing information about server health and security. **Logs** from the operating system, applications and services should be centralised so they survive a server failure. Monitor **CPU, memory, disk space, disk health, service status and network throughput**. Set **alerts** for thresholds such as disk usage above 85 percent, so problems are found before users report them. **Uptime** and **response time** are the measures users care about.\n\n**Troubleshooting** should be systematic, working from the bottom of the stack upward:\nStep 1: Confirm the scope of the problem (one user, one service, or everyone).\nStep 2: Check physical and network basics: power, link lights, IP configuration, ping.\nStep 3: Check the service itself: is it running, is it listening on the right port, are logs showing errors?\nStep 4: Check dependencies: DNS, authentication, storage and database.\nStep 5: Fix, document and monitor to confirm the fix holds.\n\nA common Nigerian scenario: users cannot reach the intranet. Ping by IP works but by name fails, which points to DNS rather than the web server.",
+   "workedExample": "Users report that the company website is slow, but only from outside the office. Internal access is fast. Diagnose.\n\nStep 1: Scope the problem. Internal users are fine, so the web server and application are running.\nStep 2: Check the path. External traffic passes through the firewall and the internet link, which internal traffic does not.\nStep 3: Check the link. Measure throughput and latency on the internet connection; a saturated upload link is a likely cause.\nStep 4: Check the firewall and any proxy for rules or logging that throttle external connections.\nStep 5: Confirm by testing from an external network at different times.\nAnswer: the fault is most likely in the internet link or firewall path, not the server, because only external users are affected.",
+   "keyTerms": [
+    {
+     "term": "Hardening",
+     "definition": "The process of reducing a server's attack surface by removing unnecessary software, services and access."
+    },
+    {
+     "term": "Firewall",
+     "definition": "A device or software that filters network traffic according to rules."
+    },
+    {
+     "term": "Log centralisation",
+     "definition": "Collecting logs from many systems into one store so they can be reviewed and preserved."
+    },
+    {
+     "term": "Multi-factor authentication",
+     "definition": "Authentication that requires two or more independent forms of proof before access is granted."
+    },
+    {
+     "term": "Patch management",
+     "definition": "The process of testing and applying software updates to close vulnerabilities."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which characteristic most clearly distinguishes a server from a typical desktop computer?",
+   "options": [
+    "It always has a larger monitor",
+    "It does not need an operating system",
+    "It cannot run a graphical interface",
+    "It is designed for continuous availability and redundancy"
+   ],
+   "answer": 3,
+   "why": "Servers are built and configured for uptime and redundancy, unlike desktops intended for individual use."
+  },
+  {
+   "q": "A Windows file share grants the Everyone group Read, but NTFS permissions give a user Modify. What effective access does the user have?",
+   "options": [
+    "Full control, because the user is in two permission sets",
+    "Read, because the most restrictive permission applies",
+    "Modify, because NTFS overrides share permissions",
+    "No access, because the permissions conflict"
+   ],
+   "answer": 1,
+   "why": "When share and file-system permissions differ, the effective access is the most restrictive combination."
+  },
+  {
+   "q": "Which DNS record type maps a domain name to an IPv4 address?",
+   "options": [
+    "PTR",
+    "CNAME",
+    "A",
+    "MX"
+   ],
+   "answer": 2,
+   "why": "An A record maps a name to an IPv4 address; MX is for mail and PTR is for reverse lookup."
+  },
+  {
+   "q": "In the DHCP process, what does the client send first?",
+   "options": [
+    "Offer",
+    "Acknowledge",
+    "Discover",
+    "Request"
+   ],
+   "answer": 2,
+   "why": "The DORA sequence begins with the client broadcasting a Discover message to find a server."
+  },
+  {
+   "q": "Why is RAID 1 not a substitute for backup?",
+   "options": [
+    "It cannot be used on servers",
+    "It copies deletions and corruption to both disks",
+    "It slows down disk reads too much",
+    "It only works with three or more disks"
+   ],
+   "answer": 1,
+   "why": "Mirroring protects against disk failure but replicates any data loss or corruption instantly."
+  },
+  {
+   "q": "A company wants permissions managed by job function rather than per person. What is the best approach?",
+   "options": [
+    "Create role-based groups and assign permissions to the groups",
+    "Give all users administrator rights",
+    "Share one account among the team",
+    "Assign permissions directly to each user account"
+   ],
+   "answer": 0,
+   "why": "Group-based, role-based permission assignment scales and follows least privilege."
+  },
+  {
+   "q": "Users can ping an intranet server by IP address but not by its hostname. What is the most likely cause?",
+   "options": [
+    "The web server is stopped",
+    "The firewall blocks all traffic",
+    "The network cable is unplugged",
+    "DNS resolution is failing"
+   ],
+   "answer": 3,
+   "why": "Name resolution depends on DNS; IP connectivity working shows the network path is fine."
+  },
+  {
+   "q": "Which backup type copies only data changed since the last full backup, regardless of later backups?",
+   "options": [
+    "Snapshot",
+    "Differential",
+    "Incremental",
+    "Full"
+   ],
+   "answer": 1,
+   "why": "A differential backup captures everything changed since the last full backup, unlike incremental which uses the last backup of any kind."
+  },
+  {
+   "q": "What is the main security benefit of a headless or server core installation?",
+   "options": [
+    "It automatically encrypts all disks",
+    "It reduces the attack surface by removing the graphical environment",
+    "It removes the need for patches",
+    "It runs faster games"
+   ],
+   "answer": 1,
+   "why": "Fewer installed components mean fewer potential vulnerabilities and less maintenance."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why servers are designed differently from desktop computers, giving two design features and the reason for each.",
+   "modelAnswer": "Servers are designed for continuous availability, so they often include redundant power supplies and RAID disk arrays that let the system keep running when a component fails. They are also built for remote manageability and scalability, with more memory, multiple network interfaces and management interfaces, because they serve many clients and are usually administered without a local screen.",
+   "why": "The marker looks for two named server design features linked to a clear reason, not just a list of hardware."
+  },
+  {
+   "q": "Describe the DORA process and explain why servers are usually given static addresses rather than DHCP leases.",
+   "modelAnswer": "In DORA the client broadcasts a Discover, a DHCP server sends an Offer, the client sends a Request for the offered address, and the server returns an Acknowledge with the lease and options. Servers are given static addresses because clients and other servers must reliably find them by a fixed address, and a changed or expired lease would break DNS, directory and other dependent services.",
+   "why": "The marker wants the four messages in order and a reason tied to service reliability and dependency."
+  },
+  {
+   "q": "A web server is reachable internally but not from the internet. Outline the checks you would make and the likely causes.",
+   "modelAnswer": "First confirm the service is running and listening on the correct port, then check that the firewall allows inbound traffic on ports 80 and 443. Next verify the public IP or DNS record points to the server and that any router port forwarding or NAT rule is correct. Likely causes are a blocked firewall port, missing port forwarding, or an incorrect public DNS record.",
+   "why": "The marker looks for a layered, ordered check from service to firewall to NAT and DNS, with causes matched to the checks."
+  }
+ ],
+ "examTips": [
+  "Learn the purpose and default port of each role you study (DNS 53, HTTP 80, HTTPS 443, SMB 445), because questions often test whether you can identify a service from its port or symptom.",
+  "Distinguish clearly between similar concepts: share versus NTFS permissions, RAID versus backup, incremental versus differential backup, and DNS versus DHCP. These pairs are the most common source of lost marks.",
+  "For troubleshooting questions, structure answers as scope, then physical/network, then service, then dependencies, then fix and verify; markers reward a systematic order over a lucky guess.",
+  "When asked to design something (a directory, a DHCP scope, a RAID set), state the requirement first, then the configuration choice, then the reason, and show any capacity arithmetic such as usable RAID space.",
+  "Memorise the DORA sequence and the 3-2-1 backup rule exactly, and be ready to explain in one sentence why each step or rule exists."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

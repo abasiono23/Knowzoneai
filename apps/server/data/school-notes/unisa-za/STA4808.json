@@ -1,0 +1,336 @@
+{
+ "code": "STA4808",
+ "school": "unisa-za",
+ "title": "Survival Analysis",
+ "summary": "STA4808 introduces the statistical analysis of time-to-event data, where the event of interest (death, relapse, failure of a machine, time until a customer leaves) may not be observed for every subject before the study ends. It covers censoring, survival and hazard functions, nonparametric estimators, regression models and the design and interpretation of clinical trials, giving students the tools to use incomplete follow-up data correctly. The methods matter across medicine, public health, engineering, demography and social research, and are central to evidence-based decisions in African health systems and beyond.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Why Survival Analysis? Time-to-Event Data and Censoring",
+   "explanation": "Many research questions are about **how long until something happens**: how long a patient survives after diagnosis, how long a drug extends life, how long until a machine fails, or how long a student takes to complete a degree. In such studies the outcome is a **time-to-event** (also called failure time or survival time), measured from a defined starting point (diagnosis, randomisation, treatment start) to the event of interest.\n\nThe defining difficulty is **censoring**. In a clinical trial, some patients die during follow-up, but others are still alive when the trial ends, or are lost to follow-up, or withdraw. For these people we do not know the exact event time; we only know it is later than the last time they were observed. This is **right censoring**, and it is the most common form. Ignoring censored cases throws away information and biases results; treating their last observed time as the event time also biases results. Survival analysis is the family of methods designed to use all the information correctly, including the partial information carried by censored observations.\n\nA second feature is that survival times are usually **skewed** (many short times, a long right tail) and non-negative, so normal-theory methods such as ordinary regression or t-tests are inappropriate. Also, the **hazard** — the instantaneous risk of the event given survival so far — often changes over time, so a single summary such as a mean is not enough.\n\nExample: a South African cohort of patients starting antiretroviral therapy is followed for 24 months. Some die, some transfer out, and many are still alive at 24 months. The deaths give exact times; the others give censored times. Survival analysis combines both to estimate the survival curve and compare treatment groups without discarding anyone.",
+   "workedExample": "A study follows 5 patients after surgery for 10 months. Patient A dies at month 3; B is alive at month 10; C dies at month 6; D is lost to follow-up at month 4; E dies at month 8. Classify each observation.\n\nStep 1: Identify the event (death) and the start (surgery).\nStep 2: For A, C and E the event is observed, so their times are exact: 3, 6 and 8 months (uncensored).\nStep 3: B was still alive when the study closed at 10 months, so B is right-censored at 10.\nStep 4: D left the study at 4 months with no death recorded, so D is right-censored at 4.\nAnswer: three uncensored times (3, 6, 8) and two right-censored times (10 and 4). All five observations are used in the analysis.",
+   "keyTerms": [
+    {
+     "term": "Time-to-event outcome",
+     "definition": "The length of time from a defined starting point until the event of interest occurs."
+    },
+    {
+     "term": "Right censoring",
+     "definition": "A situation where the event time is known only to be greater than the last time the subject was observed."
+    },
+    {
+     "term": "Event",
+     "definition": "The outcome whose timing is being studied, such as death, relapse or failure."
+    },
+    {
+     "term": "Follow-up time",
+     "definition": "The period during which a subject is observed from the start of the study until the event, censoring or study end."
+    },
+    {
+     "term": "Hazard",
+     "definition": "The instantaneous risk of experiencing the event at a given time, given that the subject has survived until then."
+    }
+   ]
+  },
+  {
+   "title": "Survival and Hazard Functions",
+   "explanation": "The two central functions of survival analysis describe the same process from different angles. The **survival function** S(t) is the probability that a subject survives beyond time t, that is, S(t) = P(T > t), where T is the event time. It starts at 1 at time 0 and decreases towards 0 as t grows. The **hazard function** h(t) is the instantaneous rate of the event at time t among those still at risk: roughly, the probability of the event in a very short interval after t, divided by the length of that interval, conditional on survival to t.\n\nThe two are linked: the hazard determines how fast survival falls. Formally, S(t) = exp(-H(t)), where H(t) is the **cumulative hazard**, the integral of h(u) from 0 to t. This means that a higher hazard at any period produces a steeper drop in the survival curve. The **cumulative hazard** is also useful because it can be estimated directly and plotted.\n\nHazards can take different shapes: constant (exponential model), increasing (ageing or disease progression), decreasing (high early risk that falls, as after surgery), or **bathtub-shaped** (high infant mortality, low middle period, rising old age). Recognising the shape helps choose a model and interpret results.\n\nThe **median survival time** is the time at which S(t) = 0.5, often reported instead of a mean because of skewness and censoring. Example: if a cohort of tuberculosis patients has S(12 months) = 0.80, about 80% are expected to survive beyond one year; the median is the time when the curve crosses 0.5.",
+   "workedExample": "Suppose the hazard is constant at h = 0.02 per month. Find the survival probability at 12 months and the median survival time.\n\nStep 1: With constant hazard, the cumulative hazard at t is H(t) = h × t = 0.02 × 12 = 0.24.\nStep 2: S(t) = exp(-H(t)) = exp(-0.24) ≈ 0.787. So about 79% survive past 12 months.\nStep 3: The median satisfies S(t) = 0.5, so exp(-0.02t) = 0.5, giving 0.02t = ln 2 ≈ 0.693.\nStep 4: t = 0.693 / 0.02 ≈ 34.7 months.\nAnswer: S(12) ≈ 0.79 and median survival ≈ 35 months.",
+   "keyTerms": [
+    {
+     "term": "Survival function S(t)",
+     "definition": "The probability that the event time exceeds t, starting at 1 and decreasing over time."
+    },
+    {
+     "term": "Hazard function h(t)",
+     "definition": "The instantaneous event rate at time t among subjects still at risk at that time."
+    },
+    {
+     "term": "Cumulative hazard H(t)",
+     "definition": "The total hazard accumulated from time 0 to t, equal to the integral of the hazard function."
+    },
+    {
+     "term": "Median survival time",
+     "definition": "The time at which the survival function equals 0.5."
+    },
+    {
+     "term": "Bathtub hazard",
+     "definition": "A hazard shape with high early risk, a low middle period and rising risk later."
+    }
+   ]
+  },
+  {
+   "title": "Estimating the Survival Curve: Kaplan-Meier and Life Tables",
+   "explanation": "The **Kaplan-Meier (product-limit) estimator** is the standard nonparametric way to estimate S(t) from individual data with censoring. At each distinct event time, it multiplies the current estimate by the proportion of those at risk who did not experience the event: S(t) = product over event times up to t of (1 - d_i / n_i), where d_i is the number of events at that time and n_i is the number at risk just before it. Censored subjects contribute to n_i while they are under observation but are removed at their censoring time without counting as events.\n\nThe result is a step function that falls at each event time and stays flat between events. Censored times are often marked with small tick marks on the plot. The **life-table (actuarial) estimator** does the same job for data grouped into intervals, which is common in demography and official statistics; it assumes events and censoring are spread evenly within each interval.\n\nStandard errors come from **Greenwood's formula**, and confidence bands (often log-log transformed) are drawn around the curve. The curve can be summarised by median survival and by survival probabilities at fixed times, such as one-year or five-year survival.\n\nExample: a Nigerian cancer registry reports five-year survival for breast cancer patients using Kaplan-Meier; the curve shows the probability of surviving five years after diagnosis, with censored patients included up to their last contact. Comparisons between subgroups are then made with log-rank tests rather than by eye.",
+   "workedExample": "Six patients have times (months) and status (1 = event, 0 = censored): 2(1), 4(0), 5(1), 7(1), 9(0), 12(1). Estimate S(t) by Kaplan-Meier.\n\nStep 1: At t = 2, n = 6, d = 1, so S = 1 × (1 - 1/6) = 0.833.\nStep 2: At t = 4 a patient is censored, so the risk set falls to 4 after that time (no change to S).\nStep 3: At t = 5, n = 4, d = 1, so S = 0.833 × (1 - 1/4) = 0.625.\nStep 4: At t = 7, n = 3, d = 1, so S = 0.625 × (1 - 1/3) ≈ 0.417.\nStep 5: At t = 9 a patient is censored, leaving n = 1; at t = 12, n = 1, d = 1, so S = 0.417 × 0 = 0.\nAnswer: S(2) ≈ 0.83, S(5) ≈ 0.63, S(7) ≈ 0.42, S(12) = 0.",
+   "keyTerms": [
+    {
+     "term": "Kaplan-Meier estimator",
+     "definition": "A product-limit nonparametric estimator of the survival function that uses all event and censoring times."
+    },
+    {
+     "term": "Risk set",
+     "definition": "The set of subjects still under observation and event-free just before a given time."
+    },
+    {
+     "term": "Life-table estimator",
+     "definition": "An actuarial method for estimating survival from data grouped into time intervals."
+    },
+    {
+     "term": "Greenwood's formula",
+     "definition": "A standard method for estimating the variance of the Kaplan-Meier survival estimate."
+    },
+    {
+     "term": "Censoring tick mark",
+     "definition": "A small mark on a survival plot showing where a subject was censored."
+    }
+   ]
+  },
+  {
+   "title": "Comparing Groups: Log-Rank and Related Tests",
+   "explanation": "A common question is whether survival differs between groups, such as two treatments, two regions or two exposure groups. The **log-rank test** compares the observed number of events in each group with the number expected if the groups had the same survival experience. At each event time it forms the risk sets, computes the expected events in each group under the null hypothesis of equal hazard, and sums the differences over all event times. The test statistic is approximately chi-squared with degrees of freedom equal to the number of groups minus one.\n\nThe log-rank test is most powerful when the **hazard ratio** between groups is roughly constant over time (proportional hazards). If curves cross or hazards differ mainly early or late, the **Wilcoxon (Breslow) test**, which weights early events more heavily, may be preferred. **Stratified** versions of the log-rank test control for a confounding variable such as site or age band by comparing within strata and pooling.\n\nA test alone is not enough: always report the survival curves, the number at risk at several time points, median survival per group and an estimate of effect size such as the hazard ratio with a confidence interval. A significant p-value with a tiny difference may be clinically unimportant, and a non-significant result in a small sample may reflect low power.\n\nExample: comparing two clinics offering different tuberculosis treatment support, the log-rank test gives p = 0.03, but the curves show the difference arises only in the first three months; the report should say so and present early hazard ratios rather than a single overall claim.",
+   "workedExample": "Two groups are compared at a single event time. Group A has 20 at risk and 4 events; group B has 30 at risk and 3 events. Compute the expected events for group A under equal survival.\n\nStep 1: Total at risk = 20 + 30 = 50; total events = 4 + 3 = 7.\nStep 2: Expected events in A = (events total) × (A at risk / total at risk) = 7 × (20/50) = 2.8.\nStep 3: Observed minus expected for A = 4 - 2.8 = 1.2.\nStep 4: The log-rank statistic accumulates the square of such differences divided by their variances over all event times; here the single-time contribution is (1.2)² / variance, which is small.\nAnswer: group A had 2.8 events expected but 4 observed, a positive excess of 1.2 at this time; the full test sums such contributions across all event times.",
+   "keyTerms": [
+    {
+     "term": "Log-rank test",
+     "definition": "A test comparing observed and expected event counts over time to assess equality of survival between groups."
+    },
+    {
+     "term": "Hazard ratio",
+     "definition": "The ratio of the hazard in one group to the hazard in another, a measure of relative risk over time."
+    },
+    {
+     "term": "Proportional hazards",
+     "definition": "The assumption that the hazard ratio between groups is constant over time."
+    },
+    {
+     "term": "Wilcoxon (Breslow) test",
+     "definition": "A survival comparison test that gives more weight to early events than the log-rank test."
+    },
+    {
+     "term": "Stratified test",
+     "definition": "A test that compares groups within strata and pools the results to control confounding."
+    }
+   ]
+  },
+  {
+   "title": "Cox Proportional Hazards Regression",
+   "explanation": "The **Cox proportional hazards model** is the workhorse of survival regression. It models the hazard of subject i as h_i(t) = h_0(t) × exp(b1x1 + b2x2 + ... + bpxp), where h_0(t) is an unspecified **baseline hazard** and the x's are covariates. The key feature is that the baseline hazard is left free, so no distributional assumption about survival times is needed; the model is **semi-parametric**. The covariates act multiplicatively on the hazard, and exp(b) is the **hazard ratio** for a one-unit increase in that covariate, holding others fixed.\n\nEstimation uses **partial likelihood**, which compares, at each event time, the covariate values of the subject who had the event with those of everyone still at risk. This clever device removes the baseline hazard from the estimating equations. Ties in event times are handled by standard approximations (Breslow or Efron).\n\nThe critical assumption is **proportional hazards**: the hazard ratio between any two covariate profiles must be constant over time. This is checked with **Schoenfeld residuals**, by plotting log(-log S(t)) against log(t) for groups, or by including time-by-covariate interactions. If violated, options include stratification on the offending variable, time-varying coefficients, or a different model.\n\nExample: in a cohort of hypertensive patients in Ghana, a Cox model with age, sex and treatment gives a hazard ratio of 0.70 for the new treatment, meaning treated patients have 30% lower hazard of the event at any time, assuming proportional hazards.",
+   "workedExample": "A Cox model of time to death gives coefficient b = -0.357 for a new drug (coded 1 = treated, 0 = control). Interpret it and find the hazard ratio.\n\nStep 1: The hazard ratio is exp(b) = exp(-0.357) ≈ 0.70.\nStep 2: Since the value is below 1, the treated group has lower hazard: about 30% lower at any given time.\nStep 3: A 95% confidence interval would be obtained from exp(b ± 1.96 × SE); if it excludes 1, the effect is statistically significant.\nStep 4: State the proportional hazards assumption explicitly, since the single number is only meaningful if the ratio is constant over time.\nAnswer: hazard ratio ≈ 0.70, a 30% reduction in hazard for treated patients, subject to checking proportional hazards.",
+   "keyTerms": [
+    {
+     "term": "Cox proportional hazards model",
+     "definition": "A semi-parametric regression model in which covariates multiply an unspecified baseline hazard."
+    },
+    {
+     "term": "Baseline hazard",
+     "definition": "The hazard when all covariates are zero or at their reference levels."
+    },
+    {
+     "term": "Partial likelihood",
+     "definition": "The estimation method that compares covariates of cases with those at risk at each event time, avoiding the baseline hazard."
+    },
+    {
+     "term": "Hazard ratio",
+     "definition": "The multiplicative effect of a covariate on the hazard, equal to exp(coefficient)."
+    },
+    {
+     "term": "Schoenfeld residuals",
+     "definition": "Residuals used to check the proportional hazards assumption of a Cox model."
+    }
+   ]
+  },
+  {
+   "title": "Parametric Models, Study Design and Reporting",
+   "explanation": "When a distributional form for survival is plausible, **parametric models** are more efficient and give directly interpretable quantities. The **exponential** model assumes a constant hazard, so survival is S(t) = exp(-λt) and the hazard ratio is a simple ratio of rates. The **Weibull** model allows the hazard to rise or fall steadily: h(t) = λp t^(p-1), where p > 1 means increasing hazard and p < 1 decreasing. The **Gompertz** model has exponentially increasing hazard and is common in demography and ageing research. **Accelerated failure time (AFT)** models regress log survival time on covariates and are often easier to explain to non-statisticians.\n\nGood analysis begins with good **design**. The starting point must be defined, follow-up must be complete and censoring reasons recorded. In clinical trials, **randomisation** balances groups, and the **sample size** must allow for the expected number of events, not just the number of patients, because power depends on events. The **Kaplan-Meier plot with numbers at risk**, median survival, hazard ratios with confidence intervals and a clear statement of assumptions form a complete report.\n\nExample: a Kenyan programme evaluating a new malaria prevention intervention reports the survival curve, the number at risk each year, the hazard ratio from a Cox model and a sensitivity analysis using a Weibull model to show conclusions are robust.",
+   "workedExample": "Under a Weibull model with λ = 0.01 and p = 2 (time in months), find the hazard at 6 months and the survival at 6 months.\n\nStep 1: The hazard is h(t) = λp t^(p-1) = 0.01 × 2 × 6^1 = 0.12 per month.\nStep 2: The cumulative hazard is H(t) = λ t^p = 0.01 × 6² = 0.36.\nStep 3: Survival is S(t) = exp(-H(t)) = exp(-0.36) ≈ 0.698.\nStep 4: Since p = 2 > 1, the hazard is increasing over time, consistent with a condition whose risk grows.\nAnswer: hazard ≈ 0.12 per month at 6 months and survival ≈ 0.70.",
+   "keyTerms": [
+    {
+     "term": "Exponential model",
+     "definition": "A parametric survival model assuming a constant hazard over time."
+    },
+    {
+     "term": "Weibull model",
+     "definition": "A parametric model whose hazard changes as a power of time, allowing increasing or decreasing risk."
+    },
+    {
+     "term": "Accelerated failure time model",
+     "definition": "A parametric model in which covariates multiply or divide the survival time rather than the hazard."
+    },
+    {
+     "term": "Number at risk",
+     "definition": "The count of subjects still under observation and event-free at a given time, usually shown under a survival plot."
+    },
+    {
+     "term": "Event-driven sample size",
+     "definition": "Sample size planning based on the number of events needed for power rather than the number of subjects."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What distinguishes survival analysis from ordinary regression on time-to-event outcomes?",
+   "options": [
+    "It can only be used in clinical trials",
+    "It handles censored observations correctly",
+    "It requires normally distributed event times",
+    "It ignores the timing of events"
+   ],
+   "answer": 1,
+   "why": "The central problem survival analysis solves is censoring, where the event time is only partly known; ordinary regression cannot use such data properly."
+  },
+  {
+   "q": "A patient is alive when a 24-month study ends. Their observation is:",
+   "options": [
+    "An exact event time",
+    "Left-censored",
+    "Right-censored at 24 months",
+    "Missing and should be deleted"
+   ],
+   "answer": 2,
+   "why": "The event time is known only to exceed 24 months, which is right censoring; deleting the case would waste information and bias results."
+  },
+  {
+   "q": "If the hazard is constant at 0.05 per year, what is the survival at 10 years?",
+   "options": [
+    "exp(-5) ≈ 0.007",
+    "exp(-0.5) ≈ 0.61",
+    "0.50",
+    "0.95"
+   ],
+   "answer": 1,
+   "why": "With constant hazard, S(t) = exp(-h t) = exp(-0.05 × 10) = exp(-0.5) ≈ 0.61."
+  },
+  {
+   "q": "In the Kaplan-Meier estimator, what happens to the estimate at a censoring time?",
+   "options": [
+    "It stays unchanged, but the risk set shrinks",
+    "It rises",
+    "It falls by the proportion censored",
+    "It becomes undefined"
+   ],
+   "answer": 0,
+   "why": "Censored subjects do not count as events, so the curve does not drop; they simply leave the risk set for later times."
+  },
+  {
+   "q": "The log-rank test is most powerful when:",
+   "options": [
+    "There is no censoring",
+    "The hazard ratio is roughly constant over time",
+    "Survival curves cross repeatedly",
+    "Groups are of very unequal size"
+   ],
+   "answer": 1,
+   "why": "The log-rank test targets a constant hazard ratio; crossing curves or time-varying effects reduce its power."
+  },
+  {
+   "q": "In a Cox model, a coefficient of 0.693 corresponds to a hazard ratio of about:",
+   "options": [
+    "1.69",
+    "2.00",
+    "0.69",
+    "0.50"
+   ],
+   "answer": 1,
+   "why": "The hazard ratio is exp(0.693) ≈ 2, meaning double the hazard per unit increase in the covariate."
+  },
+  {
+   "q": "Which check is used for the proportional hazards assumption?",
+   "options": [
+    "Life-table grouping",
+    "Kaplan-Meier tick marks",
+    "Greenwood's formula",
+    "Schoenfeld residuals"
+   ],
+   "answer": 3,
+   "why": "Schoenfeld residuals reveal whether covariate effects change over time, which would violate proportional hazards."
+  },
+  {
+   "q": "A Weibull model with shape p = 0.5 implies the hazard is:",
+   "options": [
+    "Increasing over time",
+    "Bathtub-shaped",
+    "Decreasing over time",
+    "Constant"
+   ],
+   "answer": 2,
+   "why": "With p < 1 the hazard falls as a power of time, so risk is highest early and declines."
+  },
+  {
+   "q": "Why is the number at risk shown beneath a Kaplan-Meier plot?",
+   "options": [
+    "To display the p-value",
+    "To show how many subjects remain under observation at each time",
+    "To replace the confidence interval",
+    "To list censoring reasons"
+   ],
+   "answer": 1,
+   "why": "It shows the precision of the curve at later times; small risk sets mean unstable estimates."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain right censoring and why simply discarding censored observations is a bad idea.",
+   "modelAnswer": "Right censoring occurs when the event time is known only to be greater than the last observation time, for example when a patient is still alive at the end of a trial or is lost to follow-up. Discarding these cases wastes information and biases the estimate, because censored subjects tend to be those who survived longer, so removing them makes survival look worse than it is. Survival methods such as Kaplan-Meier use the partial information from censored cases up to their censoring time.",
+   "why": "A marker looks for a correct definition of right censoring, an explicit statement of the bias direction (long survivors removed), and mention of a method that uses censored data."
+  },
+  {
+   "q": "State the Cox proportional hazards model and interpret a hazard ratio of 0.75 for a treatment covariate.",
+   "modelAnswer": "The model is h_i(t) = h_0(t) exp(b1x1 + ... + bpxp), where h_0(t) is an unspecified baseline hazard and covariates act multiplicatively. A coefficient giving hazard ratio 0.75 means treated subjects have 75% of the hazard of controls at any given time, that is, a 25% reduction in the instantaneous risk of the event, assuming proportional hazards hold. The interpretation is conditional on the other covariates in the model.",
+   "why": "A marker checks the correct model form with the unspecified baseline hazard, correct numerical interpretation (25% lower hazard, not 25% longer survival) and the proportional hazards caveat."
+  },
+  {
+   "q": "Describe how the Kaplan-Meier estimator handles an event time and a censoring time, using a small example.",
+   "modelAnswer": "At each event time the estimator multiplies the previous estimate by (1 - d/n), where d is the number of events and n the number at risk just before that time. At a censoring time the estimate does not change, but the censored subject is removed from the risk set for later times. For example, with 6 at risk and 1 event, S falls to 5/6; if one subject is then censored, the next event time uses a risk set of 4 rather than 5.",
+   "why": "A marker looks for the product-limit formula, the rule that censoring changes the risk set but not the curve, and a concrete illustration."
+  }
+ ],
+ "examTips": [
+  "Always state the starting point, the event and the censoring mechanism before analysing any dataset; many marks are lost for vague definitions of time origin.",
+  "Memorise the key formulas and their meaning: S(t) = exp(-H(t)), the Kaplan-Meier product, the Cox model and exp(coefficient) as a hazard ratio. Be able to compute them by hand for small datasets.",
+  "Distinguish clearly between hazard, hazard ratio, relative risk and median survival; examiners test whether you interpret a hazard ratio as a change in instantaneous risk, not in survival time.",
+  "When comparing groups, do not rely on a p-value alone: describe the curves, numbers at risk, median survival and effect size, and comment on whether proportional hazards is plausible.",
+  "For regression questions, always state and check the proportional hazards assumption, and mention at least one remedy (stratification, time-varying coefficient) if it fails."
+ ],
+ "readings": [
+  {
+   "title": "Statistics: Introduction: Statistics Subjects",
+   "url": "https://en.wikibooks.org/wiki/Statistics/Introduction/Statistics_Subjects",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Learning Statistics with R - A tutorial for Psychology Students and other Beginners: 18: Epilogue",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Learning_Statistics_with_R_-_A_tutorial_for_Psychology_Students_and_other_Beginners_(Navarro)/18%3A_Epilogue",
+   "kind": "chapter",
+   "by": "LibreTexts (DJ Navarro)",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Kaplan-Meier Curves and Log-rank Test - [Survival Analysis 4/8]",
+   "url": "https://www.youtube.com/watch?v=lxoWsVco_iM",
+   "kind": "video",
+   "by": "zedstatistics"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Statistics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Statistics",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Learning Statistics with R - A tutorial for Psychology Students and other Beginners (LibreTexts (DJ Navarro))",
+   "url": "https://stats.libretexts.org/Bookshelves/Applied_Statistics/Learning_Statistics_with_R_-_A_tutorial_for_Psychology_Students_and_other_Beginners_(Navarro)",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
+}

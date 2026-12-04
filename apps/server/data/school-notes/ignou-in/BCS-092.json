@@ -2,99 +2,337 @@
  "code": "BCS-092",
  "school": "ignou-in",
  "title": "Introduction to Databases",
- "summary": "This course introduces the fundamentals of database systems, from their history and data modeling to the relational model, normalization, and SQL. It equips you to design, query, and reason about databases using entity-relationship diagrams, integrity constraints, and functional dependencies, and places database work within the software development life cycle. These skills are foundational for building reliable, efficient applications and managing data in any organization.",
- "keyTopics": [
+ "summary": "BCS-092 introduces the fundamentals of database systems: their history and generations, data modelling with the entity-relationship model, integrity rules, relational design and redundancy, functional dependencies and normalization, and the SQL language (DDL, DML, joins) plus the software development life cycle. It matters because almost every application a mobile developer builds must store, retrieve and protect data reliably, and good schema design prevents the anomalies and duplication that plague poorly planned systems.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database Systems and Data Modeling",
-   "notes": "A **database** is an organized collection of related data, and a **database management system (DBMS)** is software that stores, retrieves, and manages that data while controlling access. Unlike a file-based system, a DBMS reduces redundancy, enforces consistency, supports concurrent users, and provides recovery and security.\n\n**Data modeling** is the process of creating an abstract representation of data and its relationships before building the database. The main model used in this course is the **relational model**, where data is stored in tables (relations) of rows (tuples) and columns (attributes). Other models include hierarchical, network, and object-oriented.\n\nA **schema** describes the structure of the database (tables, columns, types), while an **instance** is the actual data at a given moment. For example, a Nigerian university might model students, courses, and enrolments: the schema defines the tables and their columns, and the instance is the current set of student records.\n\nGood data modeling matters because errors at this stage are expensive to fix later. It forces you to identify entities, attributes, and relationships clearly, which leads to a design that supports correct queries and avoids anomalies."
+   "title": "Database Systems and Their History",
+   "explanation": "A **database** is an organised collection of related data stored so that it can be retrieved and updated efficiently. A **database management system (DBMS)** is the software layer that stores, retrieves, secures and controls concurrent access to that data. The earliest computer applications were built to store large amounts of data on mass storage and fetch it later; over time users demanded random access, concurrent writing, recovery after failures, high performance and scalability, and the industry developed techniques to meet these demands.\n\nDBMS designs evolved in generations. **Hierarchical DBMS** store data as a tree where each child has exactly one parent (the root has none); child rows are physically stored after the parent, so hierarchical processing is fast, but deviating from the hierarchy is slow, many-to-many relations cannot be modelled, and you must traverse the hierarchy to reach lower levels. IBM's IMS is the best-known example. **Network DBMS** model data as a network of links from one or more parents to one or more children, cycles allowed, no single root; links are physical, so following them is fast. **Relational DBMS** model data as relations (tables) with attributes (columns), with relationships based purely on content and evaluated at runtime by matching values; the model is declarative and based on relational algebra, and relational products dominated the market from the 1980s. **Object-oriented DBMS** were built to close the gap between object-oriented languages and pure relational systems, and some of their ideas entered the SQL standard. **NoSQL** systems relax the ACID paradigm and fixed schemas to achieve fault tolerance, distribution and huge volume, and do not offer SQL. **NewSQL** seeks NoSQL-style scalability while keeping ACID, the relational model and SQL.\n\nIn Nigeria, a bank's core banking platform, a university's student records system and a mobile money service all rest on a DBMS; choosing the right generation (relational for ledger accuracy, NoSQL for a high-volume logging service) is an architectural decision with real consequences.",
+   "workedExample": "A state government wants to store citizens' records: each citizen has one local government of residence, but each local government has many citizens, and citizens may belong to several cooperatives while each cooperative has many citizens. Which DBMS generation fits, and why? A hierarchical DBMS can store the one-to-many link (local government as parent, citizens as children) efficiently, but it cannot model the many-to-many citizen-cooperative relationship, and reaching a citizen requires walking down from the root. A network DBMS can model many-to-many links but its physical pointers make the design rigid. A relational DBMS handles both: a citizen table, a local government table with a foreign key in citizen, and a membership table holding citizen_id and cooperative_id. Answer: relational DBMS, because it supports both one-to-many and many-to-many relationships through content-based keys.",
+   "keyTerms": [
+    {
+     "term": "Database",
+     "definition": "An organised collection of related data stored for efficient retrieval and update."
+    },
+    {
+     "term": "DBMS",
+     "definition": "Software that stores, retrieves, secures and manages access to a database."
+    },
+    {
+     "term": "Hierarchical DBMS",
+     "definition": "A DBMS that stores data as a tree in which every child has exactly one parent."
+    },
+    {
+     "term": "Relational DBMS",
+     "definition": "A DBMS that stores data as tables and links them by matching data values at runtime."
+    },
+    {
+     "term": "NoSQL",
+     "definition": "A class of DBMS that relaxes ACID and schema requirements to achieve distribution and scale."
+    }
+   ]
   },
   {
-   "title": "Entity Relationship Model and Integrity Rules",
-   "notes": "The **Entity-Relationship (ER) model** represents data as **entities** (things with independent existence, such as Student or Course), **attributes** (properties of entities, such as name or matriculation number), and **relationships** (associations between entities, such as Enrols between Student and Course).\n\nEntities have **keys**: a **superkey** uniquely identifies a tuple; a **candidate key** is a minimal superkey; the **primary key** is the chosen candidate key. Relationships have **cardinality** (one-to-one, one-to-many, many-to-many) and **participation** (total or partial). In an ER diagram, rectangles are entities, diamonds are relationships, and ellipses are attributes; primary keys are underlined.\n\n**Integrity rules and constraints** keep data valid. **Domain constraints** restrict column values to allowed types or ranges. **Entity integrity** requires primary keys to be unique and not null. **Referential integrity** requires a foreign key value to match an existing primary key value or be null. For example, an enrolment record must reference a student that exists; otherwise the database rejects it.\n\nThese rules are enforced by the DBMS and are essential for trustworthiness: they prevent orphan records and inconsistent data, which is especially important in systems like banking or student records."
+   "title": "Data Modelling Concepts and the Entity-Relationship Model",
+   "explanation": "**Data modelling** is the process of producing an abstract description of the data an organisation needs, before any table is created. The **entity-relationship (ER) model** is the standard tool: it describes the world in terms of **entities** (things with independent existence, such as Student, Course, Customer), **attributes** (properties of an entity, such as matriculation number or name), and **relationships** (associations between entities, such as a student enrolling in a course). Each entity has a **key** attribute that uniquely identifies its instances.\n\nRelationships have **cardinality**: one-to-one (1:1), one-to-many (1:m) and many-to-many (n:m). They also have **participation**: total (every instance must take part) or partial. In an ER diagram, entities are rectangles, relationships are diamonds (or lines with crow's-foot notation), and attributes are ovals, with the key underlined.\n\nThe cardinality decides how the model becomes tables. A 1:m relationship is implemented by putting the primary key of the \"one\" side as a **foreign key** in the table of the \"many\" side; for example, contact data for persons is kept in its own table with a person_id column, because storing many phone numbers and emails in the person table would create missing values, multiplicities and future extension problems. An n:m relationship cannot be stored in two tables; it needs a **junction (table-in-the-middle)** holding the keys of both sides, as person_hobby does with person_id and hobby_id. A 1:1 relationship is implemented by a foreign key on either side, usually with a uniqueness constraint.\n\nA concrete African example: a Lagos ride-hailing startup models Rider, Driver and Trip. Rider to Trip is 1:m (a rider makes many trips), Driver to Trip is 1:m, and the Trip table carries rider_id and driver_id as foreign keys. If riders can save many favourite places, that is another 1:m and gets its own table.",
+   "workedExample": "Model a clinic: a patient may book many appointments, each appointment is with exactly one doctor, and a doctor has many appointments. Draw the tables. Entities: Patient (patient_id key, name, phone), Doctor (doctor_id key, name, speciality), Appointment (appointment_id key, date, time). Relationships: Patient 1:m Appointment, Doctor 1:m Appointment. Implementation: put patient_id as a foreign key in Appointment (the many side of the first relationship) and doctor_id as a foreign key in Appointment (the many side of the second). Appointment therefore has three foreign keys plus its own key. No junction table is needed because neither relationship is many-to-many. Answer: three tables, with Appointment as the connecting table holding both parent keys.",
+   "keyTerms": [
+    {
+     "term": "Entity",
+     "definition": "A thing of independent interest about which data is kept, such as Student or Course."
+    },
+    {
+     "term": "Attribute",
+     "definition": "A property of an entity or relationship, such as name or date."
+    },
+    {
+     "term": "Cardinality",
+     "definition": "The number of instances of one entity that can be associated with instances of another (1:1, 1:m, n:m)."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute in one table whose values must match the primary key values of another table."
+    },
+    {
+     "term": "Junction table",
+     "definition": "A table holding the keys of two entities to implement a many-to-many relationship."
+    }
+   ]
   },
   {
-   "title": "Relational Design, Redundancy, and Functional Dependencies",
-   "notes": "A good relational design avoids **redundancy** (storing the same fact multiple times) and the **anomalies** it causes: insertion anomalies, deletion anomalies, and update anomalies. For example, if a student's department name is stored with every course enrolment, changing the department name requires updating many rows and risks inconsistency.\n\n**Functional dependency (FD)** is a relationship between attributes: X -> Y means that whenever two tuples agree on X, they must agree on Y. For example, StudentID -> StudentName. FDs capture business rules and guide decomposition.\n\n**Armstrong's axioms** (reflexivity, augmentation, transitivity) let you infer all FDs implied by a given set. A **closure** of a set of attributes is all attributes functionally determined by it. A **candidate key** can be found as a minimal set of attributes whose closure includes all attributes.\n\n**Normalization** uses FDs to decompose tables and remove redundancy. The goal is lossless decomposition and dependency preservation. Understanding FDs is therefore the foundation for designing schemas that remain correct as data changes, which is critical for large systems such as national identity databases."
+   "title": "Integrity Rules and Constraints",
+   "explanation": "**Integrity rules** are the conditions that keep data correct and consistent; a DBMS enforces them so that bad data cannot enter. The central rules are: the **domain constraint** (each column accepts only values of its declared type and allowed range), the **entity integrity rule** (a primary key can never be null and must be unique, so every row is identifiable), and the **referential integrity rule** (a foreign key value must either match an existing primary key value in the referenced table or be null if allowed). **Business rules** such as \"contact_type must be one of fixed line, mobile, email, icq or skype\" are enforced with CHECK constraints.\n\nConstraints are declared when the table is created. A primary key is declared with PRIMARY KEY; a foreign key with FOREIGN KEY ... REFERENCES, optionally with ON DELETE and ON UPDATE actions (CASCADE, SET NULL, RESTRICT). A CHECK constraint limits values; NOT NULL forbids missing values; UNIQUE forbids duplicates; DEFAULT supplies a value when none is given. Naming constraints (for example person_hobby_fk_1) makes later error messages and maintenance clearer.\n\nWhy it matters: without referential integrity, deleting a person could leave contact rows pointing at a person that no longer exists (orphan rows), and reports would silently join to nothing. With it, the DBMS rejects the delete or cascades it according to the declared action. In a Nigerian mobile money database, a transaction row whose account_id does not exist in the accounts table would corrupt balances; a foreign key makes that impossible.\n\nA practical point: constraints are cheaper than application code because they hold for every program, every import and every manual edit, not just the one path the developer tested.",
+   "workedExample": "The table contact has columns id, person_id, contact_type, contact_value. Write constraints so that id is the key, person_id must reference person(id), contact_type defaults to 'email' and must be one of fixed line, mobile, email, icq, skype, and contact_value cannot be null. Solution: declare id DECIMAL NOT NULL with CONSTRAINT contact_pk PRIMARY KEY (id); person_id DECIMAL NOT NULL with CONSTRAINT contact_fk FOREIGN KEY (person_id) REFERENCES person(id); contact_type VARCHAR(25) DEFAULT 'email' NOT NULL with CONSTRAINT contact_check CHECK (contact_type IN ('fixed line','mobile','email','icq','skype')); contact_value VARCHAR(50) NOT NULL. Answer: four constraints — primary key, foreign key, check and not-null/default — together guarantee identity, referential integrity and valid contact types.",
+   "keyTerms": [
+    {
+     "term": "Entity integrity",
+     "definition": "The rule that a primary key is unique and never null."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "The rule that a foreign key value must match an existing primary key value or be null."
+    },
+    {
+     "term": "CHECK constraint",
+     "definition": "A rule limiting a column to a listed set or condition of values."
+    },
+    {
+     "term": "Domain constraint",
+     "definition": "The rule that values in a column belong to its declared type and allowed range."
+    },
+    {
+     "term": "Orphan row",
+     "definition": "A row whose foreign key points to a parent row that no longer exists."
+    }
+   ]
   },
   {
-   "title": "Normalization: 1NF, 2NF, 3NF, and BCNF",
-   "notes": "**Normalization** is a step-by-step process of organizing attributes into tables to minimize redundancy and anomalies. Each **normal form** imposes stricter conditions.\n\n**First Normal Form (1NF)** requires atomic attribute values: no repeating groups or multivalued attributes in a single column. For example, storing multiple phone numbers in one cell violates 1NF; they should be separate rows or a separate table.\n\n**Second Normal Form (2NF)** requires 1NF and that every non-prime attribute is fully functionally dependent on the whole primary key, not part of a composite key. This matters when a table has a composite key.\n\n**Third Normal Form (3NF)** requires 2NF and that no non-prime attribute is transitively dependent on the primary key. In other words, non-key attributes should depend only on the key. For example, if StudentID -> DepartmentID and DepartmentID -> DepartmentName, then DepartmentName is transitively dependent and should be moved to a Department table.\n\n**Boyce-Codd Normal Form (BCNF)** is a stronger version of 3NF: every determinant must be a candidate key. Normalization reduces anomalies but may require joins; the aim is a balance between redundancy and performance."
+   "title": "Relational Design, Redundancy and Functional Dependencies",
+   "explanation": "A **relation** is a table with a fixed set of attributes; a **tuple** is a row; the **degree** is the number of attributes and the **cardinality** is the number of rows. Good relational design stores each fact once. **Redundancy** means the same fact is stored in several places, which invites **anomalies**: an insert anomaly (you cannot record a fact without inventing unrelated data), an update anomaly (changing a fact in one row leaves copies inconsistent) and a delete anomaly (deleting one row destroys the only copy of another fact).\n\nA **functional dependency (FD)** is a statement that one set of attributes determines another: X -> Y means that any two tuples agreeing on X must agree on Y. For example, in a table recording student, course and lecturer, student_id, course_id -> lecturer_id holds if each course has one lecturer, while lecturer_id -> lecturer_name holds if names are unique to lecturers. FDs are properties of the real world, discovered by asking users, not invented by the designer.\n\nFrom FDs we derive **keys**. A **superkey** is any set of attributes that determines all attributes of the relation. A **candidate key** is a minimal superkey (no attribute can be removed and still determine all). One candidate key is chosen as the **primary key**; the others are **alternate keys**. Attributes that appear in some candidate key are **prime attributes**; the rest are non-prime.\n\nA **partial dependency** exists when a non-prime attribute depends on only part of a composite candidate key; a **transitive dependency** exists when a non-prime attribute depends on another non-prime attribute rather than directly on a key. These two are the defects normalization removes. Example: a table Enrolment(student_id, course_id, student_name, lecturer_id) has candidate key (student_id, course_id); student_name depends on student_id alone (partial) and lecturer_id depends on course_id alone (partial), so the table is badly designed.",
+   "workedExample": "Given R(StudentID, CourseID, StudentName, LecturerName) with FDs StudentID -> StudentName and CourseID -> LecturerName, find the candidate key and the dependencies. Step 1: the only attributes that appear on the left of FDs are StudentID and CourseID, so any key must contain both. Step 2: together they determine StudentName (via StudentID) and LecturerName (via CourseID), so (StudentID, CourseID) is a superkey. Step 3: neither alone determines all attributes, so it is minimal, hence the candidate key. Step 4: StudentName depends on part of the key (StudentID) — partial dependency; LecturerName depends on part of the key (CourseID) — partial dependency. Answer: candidate key (StudentID, CourseID); two partial dependencies, so the relation is not in second normal form.",
+   "keyTerms": [
+    {
+     "term": "Functional dependency",
+     "definition": "A rule that any two rows agreeing on attribute set X must agree on attribute set Y, written X -> Y."
+    },
+    {
+     "term": "Candidate key",
+     "definition": "A minimal set of attributes that determines every attribute of a relation."
+    },
+    {
+     "term": "Redundancy",
+     "definition": "Storage of the same fact in more than one place, which invites update anomalies."
+    },
+    {
+     "term": "Partial dependency",
+     "definition": "A non-prime attribute depending on only part of a composite candidate key."
+    },
+    {
+     "term": "Transitive dependency",
+     "definition": "A non-prime attribute depending on another non-prime attribute rather than directly on a key."
+    }
+   ]
   },
   {
-   "title": "SQL, DDL/DML, Joins, and SDLC Basics",
-   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases. It has several parts: **DDL** (Data Definition Language) for defining schema objects, **DML** (Data Manipulation Language) for querying and changing data, and DCL for permissions.\n\n**DDL** commands include CREATE TABLE, ALTER TABLE, and DROP TABLE. For example: CREATE TABLE Student (StudentID INT PRIMARY KEY, Name VARCHAR(50));\n\n**DML** includes SELECT, INSERT, UPDATE, and DELETE. A basic query: SELECT Name FROM Student WHERE StudentID = 101;\n\n**Joins** combine rows from two or more tables based on a related column. An **inner join** returns only matching rows; a **left outer join** returns all rows from the left table plus matches. For example, joining Student and Enrolment on StudentID lists each student with their courses.\n\n**SDLC (Software Development Life Cycle)** is the process of planning, analyzing, designing, implementing, testing, and maintaining software. Database design fits mainly in the design phase, but requirements gathering and testing involve databases too. Understanding SDLC helps place database work in the larger project context, ensuring the database supports application needs."
+   "title": "Normalization",
+   "explanation": "**Normalization** is the step-by-step process of decomposing relations to remove redundancy and anomalies, guided by functional dependencies. Each **normal form** is a condition a relation must satisfy.\n\n**First normal form (1NF)**: every attribute holds a single atomic value; no repeating groups or lists in a cell. A table with columns phone_1, phone_2, phone_3 or with several values in one cell is not in 1NF; the fix is a separate table, as contact does for persons.\n\n**Second normal form (2NF)**: the relation is in 1NF and every non-prime attribute is fully functionally dependent on the whole of every candidate key — no partial dependencies. A relation whose key is a single attribute is automatically in 2NF.\n\n**Third normal form (3NF)**: the relation is in 2NF and no non-prime attribute transitively depends on a key — every non-prime attribute depends directly on a key and nothing else. The rule of thumb: every non-key attribute must depend on the key, the whole key and nothing but the key.\n\n**Boyce-Codd normal form (BCNF)**: a stricter version of 3NF in which the left side of every non-trivial FD is a superkey.\n\nThe procedure: Step 1, list all attributes and the FDs. Step 2, find the candidate keys. Step 3, check 1NF (atomic values). Step 4, remove partial dependencies by projecting them into new relations (2NF). Step 5, remove transitive dependencies the same way (3NF). Step 6, verify that the decomposition is lossless (a natural join of the pieces recovers the original rows) and preserves dependencies.\n\nNormalization is not free: more tables mean more joins, so very high-volume reporting systems sometimes denormalize deliberately. For a mobile app's local database, 3NF is the normal target. Example: in Enrolment(student_id, course_id, student_name, lecturer_name), decompose into Student(student_id, student_name), Course(course_id, lecturer_name) and Enrolment(student_id, course_id).",
+   "workedExample": "Normalize R(StudentID, CourseID, StudentName, LecturerName) to 3NF. Step 1: FDs are StudentID -> StudentName and CourseID -> LecturerName; candidate key is (StudentID, CourseID). Step 2: 1NF holds (all values atomic). Step 3: StudentName depends on StudentID alone, a partial dependency, so R is not in 2NF. Step 4: decompose on the partial dependencies: Student(StudentID, StudentName), Course(CourseID, LecturerName), Enrolment(StudentID, CourseID). Step 5: in each new relation the only non-key attribute depends on the whole key and nothing else, so all three are in 3NF (indeed BCNF). Step 6: joining Enrolment to Student and Course on the keys recovers the original rows, so the decomposition is lossless. Answer: three relations in 3NF.",
+   "keyTerms": [
+    {
+     "term": "Normalization",
+     "definition": "Decomposing relations to remove redundancy and anomalies using functional dependencies."
+    },
+    {
+     "term": "1NF",
+     "definition": "The normal form in which every attribute value is atomic, with no repeating groups."
+    },
+    {
+     "term": "2NF",
+     "definition": "1NF plus the condition that no non-prime attribute partially depends on a candidate key."
+    },
+    {
+     "term": "3NF",
+     "definition": "2NF plus the condition that no non-prime attribute transitively depends on a key."
+    },
+    {
+     "term": "BCNF",
+     "definition": "A stricter 3NF in which the left side of every non-trivial functional dependency is a superkey."
+    }
+   ]
+  },
+  {
+   "title": "SQL, DDL, DML, Joins and the SDLC",
+   "explanation": "**SQL (Structured Query Language)** is the standard language for relational databases, divided into sublanguages. **DDL (data definition language)** defines structures: CREATE TABLE, ALTER TABLE, DROP TABLE. **DML (data manipulation language)** works on rows: INSERT, UPDATE, DELETE, and the SELECT query. **DCL** controls privileges (GRANT, REVOKE) and **TCL** controls transactions (COMMIT, ROLLBACK).\n\nA CREATE TABLE statement names the columns with their types and adds constraints: NOT NULL, DEFAULT, PRIMARY KEY, FOREIGN KEY ... REFERENCES and CHECK. Data can be loaded from CSV or Excel files, through APIs or gateways, but the standard route is the INSERT command, available on all systems; a single INSERT can add one row or many rows in one statement.\n\nQueries use SELECT with FROM, WHERE, GROUP BY, HAVING and ORDER BY. **Joins** combine rows from two or more tables on a matching condition. An **inner join** returns only matching rows; a **left outer join** returns all rows of the left table plus matches; a **right outer join** does the reverse; a **full outer join** returns all rows from both sides. A join between person and contact on person.id = contact.person_id brings each person together with their contact data, and a three-table join through person_hobby brings persons and hobbies together. A **cartesian product** (cross join) pairs every row with every row and is almost always a mistake when a join condition is forgotten.\n\nThe **software development life cycle (SDLC)** is the structured process for building systems: requirements gathering, analysis and design (where the ER model and normalization happen), implementation (where DDL and DML are written), testing, deployment and maintenance. Database design is not a separate activity bolted on at the end; the data model is agreed during design, and changes afterwards are expensive. In a typical Nigerian fintech project, the SDLC ensures the schema is reviewed before code is written, so that constraints and keys are correct from day one.",
+   "workedExample": "Write SQL to list each person's name with every email contact, including persons who have no email. Solution: SELECT person.name, contact.contact_value FROM person LEFT JOIN contact ON person.id = contact.person_id AND contact.contact_type = 'email'; The LEFT JOIN keeps every person row; the ON condition matches only email contacts, so persons without one appear with a null contact_value. If an inner join were used instead, persons with no email would disappear from the result. Answer: a left outer join with the contact_type filter in the ON clause gives the complete list.",
+   "keyTerms": [
+    {
+     "term": "DDL",
+     "definition": "The SQL sublanguage for defining structures, such as CREATE, ALTER and DROP TABLE."
+    },
+    {
+     "term": "DML",
+     "definition": "The SQL sublanguage for manipulating rows, such as INSERT, UPDATE, DELETE and SELECT."
+    },
+    {
+     "term": "Inner join",
+     "definition": "A join that returns only rows with matching values in both tables."
+    },
+    {
+     "term": "Left outer join",
+     "definition": "A join that returns all rows of the left table plus matching rows of the right table."
+    },
+    {
+     "term": "SDLC",
+     "definition": "The structured life cycle of requirements, design, implementation, testing, deployment and maintenance."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which of the following best describes the main purpose of a database management system (DBMS)?",
+   "q": "Which DBMS generation stores data as a tree in which every child has exactly one parent?",
    "options": [
-    "To design entity-relationship diagrams automatically",
-    "To replace all application programs",
-    "To provide controlled, consistent, and secure access to organized data",
-    "To store data in flat files without any control"
+    "NoSQL",
+    "Network",
+    "Hierarchical",
+    "Relational"
    ],
    "answer": 2,
-   "why": "A DBMS manages storage, access, concurrency, recovery, and security for organized data, unlike uncontrolled flat files."
+   "why": "The hierarchical model is defined by the parent/child tree with a single root and one parent per child."
   },
   {
-   "q": "In an ER model, what does a diamond symbol represent?",
+   "q": "A many-to-many relationship between Person and Hobby is best implemented by:",
    "options": [
-    "A primary key",
-    "An attribute",
-    "A relationship",
-    "An entity"
+    "Storing both keys in a single column separated by commas",
+    "Adding a person column to the hobby table",
+    "Creating a junction table holding person_id and hobby_id",
+    "Adding a hobby column to the person table"
    ],
    "answer": 2,
-   "why": "In standard ER notation, rectangles are entities, ellipses are attributes, and diamonds are relationships."
+   "why": "An n:m relationship needs a table-in-the-middle whose rows pair one key from each side."
   },
   {
-   "q": "A table has a composite primary key (StudentID, CourseID) and a non-key attribute StudentName that depends only on StudentID. Which normal form does this violate?",
+   "q": "The rule that a foreign key value must match an existing primary key value or be null is called:",
    "options": [
-    "Second Normal Form (2NF)",
-    "Boyce-Codd Normal Form (BCNF)",
-    "First Normal Form (1NF)",
-    "Third Normal Form (3NF)"
-   ],
-   "answer": 0,
-   "why": "2NF requires every non-prime attribute to be fully functionally dependent on the whole primary key; a partial dependency violates it."
-  },
-  {
-   "q": "Which SQL statement is a DDL command?",
-   "options": [
-    "CREATE TABLE",
-    "SELECT",
-    "INSERT",
-    "UPDATE"
-   ],
-   "answer": 0,
-   "why": "DDL defines or changes schema objects; CREATE TABLE is DDL, while SELECT, INSERT, and UPDATE are DML."
-  },
-  {
-   "q": "Consider the functional dependency StudentID -> DepartmentID and DepartmentID -> DepartmentName. Which normalization step removes the transitive dependency?",
-   "options": [
-    "Converting to 2NF by removing partial dependencies",
-    "Converting to BCNF by removing all functional dependencies",
-    "Converting to 1NF by making attributes atomic",
-    "Converting to 3NF by removing transitive dependencies"
+    "Domain integrity",
+    "Normalization",
+    "Entity integrity",
+    "Referential integrity"
    ],
    "answer": 3,
-   "why": "3NF eliminates transitive dependencies of non-prime attributes on the primary key, such as DepartmentName depending on DepartmentID rather than directly on StudentID."
+   "why": "Referential integrity governs the link between a foreign key and the parent key it references."
   },
   {
-   "q": "In a relational database, referential integrity ensures that:",
+   "q": "A relation with candidate key (StudentID, CourseID) has StudentName dependent on StudentID alone. This is:",
    "options": [
-    "Every table has at least one row",
-    "A foreign key value matches an existing primary key value or is null",
-    "All attribute values are atomic",
-    "Every primary key is unique"
+    "A multivalued dependency",
+    "A transitive dependency",
+    "A partial dependency",
+    "A full functional dependency"
+   ],
+   "answer": 2,
+   "why": "Depending on only part of a composite candidate key is the definition of a partial dependency."
+  },
+  {
+   "q": "Which normal form requires that no non-prime attribute transitively depends on a key?",
+   "options": [
+    "2NF",
+    "BCNF",
+    "1NF",
+    "3NF"
+   ],
+   "answer": 3,
+   "why": "3NF removes transitive dependencies of non-prime attributes on keys; BCNF is a stricter condition on all determinants."
+  },
+  {
+   "q": "Which statement is DDL rather than DML?",
+   "options": [
+    "SELECT name FROM person",
+    "UPDATE contact SET contact_value = 'x' WHERE id = 2",
+    "CREATE TABLE person (id DECIMAL NOT NULL, name VARCHAR(50))",
+    "INSERT INTO person VALUES (1, 'Ada')"
+   ],
+   "answer": 2,
+   "why": "DDL defines structures such as tables; INSERT, UPDATE and SELECT operate on rows."
+  },
+  {
+   "q": "A query must list all persons, including those with no contact record. Which join is correct?",
+   "options": [
+    "Cross join",
+    "Left outer join from person",
+    "Right outer join from person",
+    "Inner join"
    ],
    "answer": 1,
-   "why": "Referential integrity constrains foreign keys to valid referenced values, preventing orphan records; uniqueness of primary keys is entity integrity."
+   "why": "A left outer join keeps every row of the left table even when no matching right row exists."
+  },
+  {
+   "q": "Storing the same lecturer name in every enrolment row for that lecturer mainly risks:",
+   "options": [
+    "A loss of referential integrity",
+    "Update anomalies and wasted storage",
+    "The inability to use SQL",
+    "A violation of 1NF"
+   ],
+   "answer": 1,
+   "why": "Repeated facts create redundancy; changing one copy and not others produces an update anomaly."
+  },
+  {
+   "q": "In the SDLC, the entity-relationship model and normalization are produced mainly during:",
+   "options": [
+    "Maintenance",
+    "Design",
+    "Testing",
+    "Requirements gathering"
+   ],
+   "answer": 1,
+   "why": "Data modelling and normalization are design activities that precede implementation."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a candidate key and a primary key, and state the condition for a set of attributes to be a candidate key.",
+   "modelAnswer": "A candidate key is a minimal set of attributes that functionally determines every attribute of the relation; a primary key is the one candidate key chosen to identify rows in the table. The other candidate keys become alternate keys. A set is a candidate key only if it determines all attributes (it is a superkey) and no proper subset of it does (it is minimal).",
+   "why": "The marker looks for the definition of determination, the minimality condition, and the distinction that the primary key is a chosen candidate key."
+  },
+  {
+   "q": "Why is a separate contact table preferred to adding email, phone and other contact columns to the person table?",
+   "modelAnswer": "Contact data has missing values (many persons have no value for most contact types), multiplicities (some persons have several emails or phone numbers) and future extensions (new contact types appear later). Separate columns would create a sparse table, an arbitrary limit on the number of values, and repeated schema changes. A separate contact table with person_id as a foreign key handles all three cases without altering the person table.",
+   "why": "The marker looks for the three named problems and the foreign-key solution that keeps the design flexible."
+  },
+  {
+   "q": "Describe the steps you would follow to normalize a relation to third normal form.",
+   "modelAnswer": "List the attributes and functional dependencies, then find the candidate keys. Check 1NF and move any repeating groups into separate relations. Remove partial dependencies by projecting them into new relations to reach 2NF. Remove transitive dependencies the same way to reach 3NF. Finally verify that joining the resulting relations recovers the original rows without loss.",
+   "why": "The marker looks for the ordered procedure: FDs and keys, 1NF, 2NF, 3NF, and a check that the decomposition is lossless."
+  }
+ ],
+ "examTips": [
+  "Memorise the normal form definitions as conditions on dependencies (1NF atomic values, 2NF no partial dependency, 3NF no transitive dependency, BCNF every determinant a superkey) and practise stating which condition a given relation violates.",
+  "When asked to design tables from a scenario, first list entities, then cardinalities, then keys; show the foreign keys explicitly, because most marks are lost by omitting them or by putting a foreign key on the wrong side of a 1:m relationship.",
+  "For SQL questions, write the clauses in the fixed order SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, and remember that a filter on the outer side of an outer join belongs in the ON clause, not the WHERE clause.",
+  "Distinguish DDL from DML and name the constraint types (PRIMARY KEY, FOREIGN KEY, CHECK, NOT NULL, UNIQUE, DEFAULT) with a one-line purpose for each; examiners often ask for constraints by name.",
+  "For history and architecture questions, compare DBMS generations on modelling power (can it represent n:m?), access path and market role, rather than listing product names alone."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: Example Database Structure",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Example_Database_Structure",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: Example Database Data",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Example_Database_Data",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

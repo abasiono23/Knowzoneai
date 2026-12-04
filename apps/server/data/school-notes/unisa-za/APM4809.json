@@ -1,0 +1,303 @@
+{
+ "code": "APM4809",
+ "school": "unisa-za",
+ "title": "Optimal Control",
+ "summary": "APM4809 introduces the theory and computation of optimal control for continuous-time dynamical systems, with emphasis on the calculus of variations, Pontryagin's maximum principle, the Hamilton-Jacobi-Bellman equation and linear-quadratic (LQ) optimal control. It matters because engineers, economists, ecologists and astronomers routinely need to steer a system (a vehicle, a reservoir, an orbit, an epidemic) at minimum cost or maximum benefit, and the same mathematics underlies modern numerical optimal-control solvers.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Formulation of optimal control problems",
+   "explanation": "An **optimal control problem** asks you to choose a control function u(t) that steers a **state** x(t), governed by the **state equation** x-dot = f(x, u, t), from a given initial state x(0) = x0 to some target condition, while minimising a **cost functional** J = phi(x(T), T) + integral from 0 to T of L(x, u, t) dt. The term phi is the **terminal cost** and L is the **running cost** (or Lagrangian). The time interval [0, T] may be fixed or free, and the final state may be fixed, free, or constrained to a surface.\n\nA control is **admissible** if it is piecewise continuous (or measurable) and keeps the state and control within any stated bounds. Bounds such as |u| <= 1 make the problem a **bounded control** problem, and the optimum often sits on the boundary, which is why the maximum principle is stated with a pointwise maximisation rather than a derivative condition.\n\nThe first modelling skill is to translate words into (f, L, phi, constraints). For example, a dam operator in the Niger basin wants to release water u(t) from a reservoir so as to keep the stored volume x(t) near a target x* while minimising released water and deviation: x-dot = inflow - u, J = integral of [(x - x*)^2 + c u^2] dt. Nothing exotic is needed: identify state, control, dynamics and cost, then state the boundary conditions.\n\nBefore solving, check **existence and well-posedness**: is f Lipschitz in x so solutions exist, is the cost bounded below, is the admissible set non-empty? A problem with no admissible control has no optimum, and a problem with unbounded control may have infimum minus infinity. Also note whether the problem is **autonomous** (no explicit t) or time-varying, since this affects the Hamiltonian.\n\nFinally, distinguish **open-loop** controls u(t) computed in advance from **closed-loop** (feedback) controls u = k(x, t). Open-loop answers are easier to derive; feedback answers are what a real controller needs, and the Hamilton-Jacobi-Bellman approach delivers them.",
+   "workedExample": "A rocket sled on a test track has state x1 = position, x2 = velocity, control u = acceleration, with x1-dot = x2, x2-dot = u, x1(0) = x2(0) = 0. We want to reach x1(1) = 1, x2(1) = 0 while minimising J = one half integral from 0 to 1 of u^2 dt. Write the state equation in vector form, identify L = u^2/2, phi = 0, T = 1, and the terminal constraints x1(1) = 1, x2(1) = 0. This is a fixed-time, fixed-endpoint problem with a quadratic control cost and no state cost. The formulation is complete once the two scalar terminal conditions are listed alongside the two first-order state equations, giving a two-state, one-control problem with four boundary conditions (two initial, two terminal) — exactly the data a maximum-principle or Riccati solution needs.",
+   "keyTerms": [
+    {
+     "term": "State equation",
+     "definition": "The differential equation x-dot = f(x, u, t) that describes how the system evolves under the control."
+    },
+    {
+     "term": "Cost functional",
+     "definition": "The scalar J to be minimised, made up of a terminal cost plus an integral of the running cost."
+    },
+    {
+     "term": "Admissible control",
+     "definition": "A control function satisfying the stated regularity and bound constraints of the problem."
+    },
+    {
+     "term": "Running cost",
+     "definition": "The integrand L(x, u, t) penalising state and control over the whole interval."
+    },
+    {
+     "term": "Terminal cost",
+     "definition": "The function phi(x(T), T) penalising the final state and/or final time."
+    }
+   ]
+  },
+  {
+   "title": "Calculus of variations and the Euler-Lagrange equation",
+   "explanation": "The **calculus of variations** finds functions that minimise an integral. For the simplest problem, minimise J = integral from 0 to T of L(x, x-dot, t) dt with x(0) and x(T) fixed, the answer satisfies the **Euler-Lagrange equation**: d/dt of (partial L / partial x-dot) minus (partial L / partial x) = 0. The derivation uses the **first variation**: perturb x by epsilon times a test function eta vanishing at both ends, differentiate J with respect to epsilon at epsilon = 0, integrate by parts, and set the result to zero for every eta. The boundary terms vanish because eta(0) = eta(T) = 0, leaving the Euler-Lagrange equation.\n\nWhen the final state is free, the boundary term does not vanish and gives a **natural boundary condition**, partial L / partial x-dot = 0 at T. When L does not depend explicitly on t, there is a **first integral** (Beltrami identity): L minus x-dot times (partial L / partial x-dot) = constant. When L does not depend on x, the equation reduces to d/dt(partial L / partial x-dot) = 0, so partial L / partial x-dot is constant.\n\nThese tools handle unconstrained problems with a single scalar function. Optimal control generalises them by allowing vector states, controls appearing in the dynamics, and constraints, which is why the maximum principle is needed. But the variational machinery is the foundation and is still the fastest route for classical problems such as the **brachistochrone** or the shortest path between two points in a plane.\n\nA useful African illustration: a farmer irrigating a field wants to choose a water-application rate profile to minimise total pumped volume subject to a required final soil moisture. If the dynamics are x-dot = u - evaporation(x) and cost is integral of u dt, the Euler-Lagrange equation gives the condition that the marginal cost of water is equalised over time, adjusted for evaporation losses.\n\nRemember the two standard pitfalls: differentiating L with respect to x-dot and then with respect to t is not the same as differentiating with respect to x, and the equation is second order in x, so two boundary conditions are needed.",
+   "workedExample": "Minimise J = integral from 0 to 1 of (x-dot squared + x) dt with x(0) = 0, x(1) = 1. Here L = x-dot^2 + x, so partial L / partial x-dot = 2 x-dot and partial L / partial x = 1. Euler-Lagrange gives d/dt(2 x-dot) - 1 = 0, so 2 x-double-dot = 1 and x-double-dot = 1/2. Integrate twice: x-dot = t/2 + C1 and x = t^2/4 + C1 t + C2. Apply x(0) = 0, giving C2 = 0. Apply x(1) = 1, giving 1/4 + C1 = 1, so C1 = 3/4. The extremal is x(t) = t^2/4 + 3t/4. Check: x-dot = t/2 + 3/4, x-double-dot = 1/2, satisfying the equation, and both boundary values hold.",
+   "keyTerms": [
+    {
+     "term": "First variation",
+     "definition": "The derivative of the cost with respect to a small perturbation of the curve, set to zero at an extremum."
+    },
+    {
+     "term": "Euler-Lagrange equation",
+     "definition": "The second-order differential equation d/dt(partial L/partial x-dot) - partial L/partial x = 0 satisfied by an extremal."
+    },
+    {
+     "term": "Natural boundary condition",
+     "definition": "A condition such as partial L/partial x-dot = 0 at a free endpoint, arising from the boundary term in the integration by parts."
+    },
+    {
+     "term": "Beltrami identity",
+     "definition": "The first integral L - x-dot(partial L/partial x-dot) = constant, valid when L has no explicit time dependence."
+    },
+    {
+     "term": "Extremal",
+     "definition": "A function satisfying the Euler-Lagrange equation, which may be a minimum, maximum or saddle."
+    }
+   ]
+  },
+  {
+   "title": "Pontryagin's maximum principle",
+   "explanation": "The **maximum principle** handles the general optimal control problem with dynamics x-dot = f(x, u, t) and cost phi(x(T)) + integral of L(x, u, t) dt. Introduce the **costate** (adjoint) p(t) and the **Hamiltonian** H(x, u, p, t) = L(x, u, t) + p-transpose f(x, u, t). The necessary conditions are: the state equation x-dot = partial H / partial p; the **costate equation** p-dot = -partial H / partial x; the **stationarity or maximisation condition** that u minimises H pointwise (equivalently maximises -H, which is why it is called the maximum principle); and the **transversality condition** p(T) = partial phi / partial x at T (or p(T) = 0 if the terminal state is free and phi = 0). If the final state is fixed, p(T) is free.\n\nThe Hamiltonian plays the role of a Lagrangian multiplier for the differential constraint, and p(t) is the **shadow price** of the state: it measures the marginal change in the optimal cost per unit change in x(t). This economic reading is often the quickest way to sanity-check a sign.\n\nFor bounded controls, the maximisation condition is applied over the admissible set, so u may sit at a bound. If H is linear in u, the optimum is **bang-bang**: u switches between bounds, and the switching function is the coefficient of u in H. Singular arcs occur when that coefficient vanishes over an interval and need extra analysis.\n\nThe maximum principle gives necessary conditions, not sufficiency. A candidate must still be checked, for example by convexity of H in (x, u) or by comparison with a known feasible control. In practice you solve the two-point boundary value problem formed by the state and costate equations with mixed boundary conditions.\n\nExample: for a car with x-dot = u, |u| <= 1, minimising time to travel a distance D from rest to rest, H = 1 + p u, so u = +1 when p < 0 and u = -1 when p > 0; the costate is constant, giving full acceleration then full braking, the classic bang-bang profile.",
+   "workedExample": "Minimise J = one half integral from 0 to 1 of u^2 dt subject to x-dot = u, x(0) = 0, x(1) = 1. Hamiltonian: H = u^2/2 + p u. Costate: p-dot = -partial H/partial x = 0, so p = c constant. Stationarity: partial H/partial u = u + p = 0, so u = -p = -c, constant. State: x-dot = -c, so x(t) = -c t + d. Apply x(0) = 0, giving d = 0. Apply x(1) = 1, giving -c = 1, so c = -1 and u = 1. The optimal control is u(t) = 1 for all t, and x(t) = t. The costate is p = -1 throughout, confirming that the marginal cost of the terminal state is negative one.",
+   "keyTerms": [
+    {
+     "term": "Hamiltonian",
+     "definition": "H = L + p-transpose f, the function whose pointwise minimisation in u gives the optimal control."
+    },
+    {
+     "term": "Costate (adjoint) variable",
+     "definition": "The multiplier p(t) satisfying p-dot = -partial H/partial x, interpreted as the shadow price of the state."
+    },
+    {
+     "term": "Transversality condition",
+     "definition": "The terminal condition on p, such as p(T) = partial phi/partial x when the final state is free."
+    },
+    {
+     "term": "Bang-bang control",
+     "definition": "A control that switches between its upper and lower bounds, arising when H is linear in u."
+    },
+    {
+     "term": "Two-point boundary value problem",
+     "definition": "The coupled state and costate equations with conditions split between t = 0 and t = T."
+    }
+   ]
+  },
+  {
+   "title": "Linear-quadratic optimal control and the Riccati equation",
+   "explanation": "The **linear-quadratic (LQ) problem** has linear dynamics x-dot = A x + B u and quadratic cost J = one half x(T)-transpose S x(T) + one half integral from 0 to T of (x-transpose Q x + u-transpose R u) dt, with Q and S positive semidefinite and R positive definite. It is the workhorse of control because it has an explicit solution and because nonlinear problems are often linearised about a trajectory to give an LQ problem.\n\nFor the finite-horizon problem with free final state, the optimal control is **state feedback** u = -R-inverse B-transpose P(t) x, where P(t) solves the **Riccati differential equation**: P-dot = -A-transpose P - P A + P B R-inverse B-transpose P - Q, with terminal condition P(T) = S. The optimal cost from state x at time t is one half x-transpose P(t) x, so P is the **value function** Hessian. For the **infinite-horizon** regulator (T infinite, S = 0), P becomes constant and solves the **algebraic Riccati equation** A-transpose P + P A - P B R-inverse B-transpose P + Q = 0; the stabilising positive-definite solution gives a constant gain K = R-inverse B-transpose P and closed-loop dynamics x-dot = (A - B K) x.\n\nWhy does this work? Substituting the quadratic value function V = one half x-transpose P x into the Hamilton-Jacobi-Bellman equation and minimising over u gives both the feedback law and the Riccati equation. The matrix R penalises control effort, Q penalises state deviation, and their relative size sets the trade-off: large R gives gentle control and slow response, large Q gives aggressive control.\n\nA practical African example is a hydro-turbine governor: linearise the turbine and penstock about an operating point, choose Q to penalise frequency deviation and R to penalise gate movement, then solve the algebraic Riccati equation once to obtain a constant gain that can be implemented in the plant.",
+   "workedExample": "Consider x-dot = u (so A = 0, B = 1) with infinite-horizon cost one half integral of (x^2 + u^2) dt, so Q = 1, R = 1. The algebraic Riccati equation is A-transpose P + P A - P B R-inverse B-transpose P + Q = 0, which with A = 0, B = 1, R = 1, Q = 1 becomes -P^2 + 1 = 0. The positive solution is P = 1 (the negative root is discarded because P must be positive semidefinite). The gain is K = R-inverse B-transpose P = 1, so the optimal feedback is u = -x and the closed-loop dynamics are x-dot = -x, which is stable with time constant one. The optimal cost from initial state x0 is one half x0^2.",
+   "keyTerms": [
+    {
+     "term": "Riccati equation",
+     "definition": "The matrix differential (or algebraic) equation solved by P, encoding the optimal feedback gain and value function."
+    },
+    {
+     "term": "State feedback",
+     "definition": "A control of the form u = -K x that uses the measured state rather than a precomputed open-loop profile."
+    },
+    {
+     "term": "Algebraic Riccati equation",
+     "definition": "The steady-state version of the Riccati equation used for infinite-horizon LQ problems."
+    },
+    {
+     "term": "Weighting matrices",
+     "definition": "The matrices Q, R and S that trade off state deviation, control effort and terminal state in the LQ cost."
+    },
+    {
+     "term": "Regulator problem",
+     "definition": "The LQ problem of driving the state to zero while keeping control effort finite."
+    }
+   ]
+  },
+  {
+   "title": "The Hamilton-Jacobi-Bellman equation and dynamic programming",
+   "explanation": "**Dynamic programming** attacks the optimal control problem by defining the **value function** V(x, t) as the minimum cost-to-go from state x at time t. The **principle of optimality** says that an optimal policy has the property that whatever the initial state and decision, the remaining decisions must be optimal for the remaining problem. Applying this over a small time step and letting the step tend to zero yields the **Hamilton-Jacobi-Bellman (HJB) equation**: minus partial V / partial t = min over u of [ L(x, u, t) + (partial V / partial x)-transpose f(x, u, t) ], with terminal condition V(x, T) = phi(x, T).\n\nThe HJB equation is a first-order nonlinear partial differential equation. Solving it gives both the optimal cost (the value function) and the optimal feedback control as the u attaining the minimum. In the LQ case, guessing V = one half x-transpose P x reduces HJB to the Riccati equation, which is why the two methods agree.\n\nHJB gives **sufficient** conditions under smoothness assumptions: if a smooth V solves HJB with the right terminal condition, the feedback law it generates is optimal. This is a real advantage over the maximum principle, which only gives necessary conditions. The price is that HJB is usually harder to solve than the two-point boundary value problem, and smooth solutions may fail to exist (viscosity solutions are needed in general).\n\nFor numerical work, HJB underlies **grid-based dynamic programming**: discretise the state space, work backwards in time, and compute the minimum over a discretised control set at each node. This is feasible for one or two state dimensions and is used in resource management, for example scheduling releases across a cascade of dams on the Zambezi to maximise hydropower value subject to flood constraints.\n\nA useful check: the costate of the maximum principle equals the gradient of the value function, p = partial V / partial x. If your maximum-principle solution and your HJB solution disagree on p, one of them is wrong.",
+   "workedExample": "Solve by HJB: minimise J = integral from 0 to T of u^2 dt subject to x-dot = u, x(0) = x0, with free final state and no terminal cost. Propose V(x, t) = a(t) x^2. Then minus partial V/partial t = -a-dot x^2 and partial V/partial x = 2 a x. The HJB minimisation is over u of [u^2 + 2 a x u], whose minimiser satisfies 2u + 2 a x = 0, so u = -a x, and the minimum value is -a^2 x^2. HJB becomes -a-dot x^2 = -a^2 x^2, so a-dot = a^2 with a(T) = 0. Separating variables gives a(t) = 0 for all t, hence V = 0 and u = 0. This is correct: with no terminal cost and a control cost, doing nothing is optimal.",
+   "keyTerms": [
+    {
+     "term": "Value function",
+     "definition": "V(x, t), the minimum cost-to-go from state x at time t under the optimal policy."
+    },
+    {
+     "term": "Principle of optimality",
+     "definition": "The statement that the tail of an optimal policy is itself optimal for the remaining problem."
+    },
+    {
+     "term": "HJB equation",
+     "definition": "The partial differential equation satisfied by the value function, obtained from dynamic programming over an infinitesimal time step."
+    },
+    {
+     "term": "Feedback policy",
+     "definition": "A rule u = k(x, t) giving the control as a function of the current state."
+    },
+    {
+     "term": "Cost-to-go",
+     "definition": "The cost accumulated from the current time to the final time under a given policy."
+    }
+   ]
+  },
+  {
+   "title": "Numerical methods and applications",
+   "explanation": "Most real optimal control problems have no closed-form solution, so numerical methods are essential. The two main families are **indirect methods**, which solve the maximum-principle two-point boundary value problem, and **direct methods**, which discretise the control (and sometimes the state) and hand the resulting finite-dimensional optimisation to a nonlinear programming solver.\n\nFor indirect methods, the shooting method guesses the missing initial costate p(0), integrates the state and costate equations forward, and adjusts the guess until the terminal conditions hold; a Newton or quasi-Newton iteration on the residual is standard. Shooting is sensitive to initial guesses and to instability in the costate equation, so **multiple shooting** splits the interval into segments with continuity conditions. The **collocation** approach represents states and controls by polynomials on a mesh and enforces the dynamics at collocation points, giving a large sparse system.\n\nFor direct methods, **single shooting** optimises over a parametrised control, **multiple shooting** over segment states and controls with continuity constraints, and **direct collocation** over both, with dynamics imposed as defect constraints. Direct methods are more robust to poor initial guesses and are what most engineering software uses, at the cost of larger problems and only approximate satisfaction of the necessary conditions.\n\nPractical modelling matters as much as the algorithm: scale variables to comparable magnitudes, provide a feasible initial guess, and check the solution against the necessary conditions (costate equation, transversality, stationarity) even when using a direct solver.\n\nApplications across the programmes include spacecraft trajectory and orbit transfer design (relevant to the astronomy stream), epidemic control with vaccination and isolation as bounded controls, fisheries and wildlife harvesting with sustainability constraints, and energy scheduling. In each case the workflow is the same: model, formulate, choose a method, solve, verify, and interpret the costate as a marginal price.",
+   "workedExample": "A one-dimensional indirect shooting problem: minimise one half integral from 0 to 1 of u^2 dt subject to x-dot = u, x(0) = 0, x(1) = 1. From the maximum principle, p is constant, u = -p, and x(t) = -p t. The terminal condition x(1) = 1 gives -p = 1, so p = -1 and u = 1. Now suppose we instead guess p(0) = s and integrate: x(1) = -s. The shooting residual is r(s) = x(1) - 1 = -s - 1. Newton's method with derivative -1 gives s_new = s - r(s)/(-1) = s - (-s - 1)/(-1) = s - (s + 1) = -1. One step converges to s = -1, recovering u = 1. This illustrates how a shooting iteration turns the boundary value problem into root finding.",
+   "keyTerms": [
+    {
+     "term": "Indirect method",
+     "definition": "A numerical method that solves the maximum-principle boundary value problem rather than optimising the cost directly."
+    },
+    {
+     "term": "Shooting method",
+     "definition": "An iterative method that guesses missing initial conditions and corrects them until terminal conditions are met."
+    },
+    {
+     "term": "Direct collocation",
+     "definition": "A discretisation that represents states and controls by polynomials and imposes the dynamics as constraints at collocation points."
+    },
+    {
+     "term": "Nonlinear programming",
+     "definition": "The finite-dimensional constrained optimisation problem produced by discretising an optimal control problem."
+    },
+    {
+     "term": "Scaling",
+     "definition": "Rescaling states, controls and time so that numerical magnitudes are comparable, improving solver robustness."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the optimal control formulation, the function L(x, u, t) inside the integral of the cost functional is called the:",
+   "options": [
+    "running cost",
+    "terminal cost",
+    "Hamiltonian",
+    "costate"
+   ],
+   "answer": 0,
+   "why": "The integrand penalising state and control over time is the running cost, while the terminal cost depends only on the final state."
+  },
+  {
+   "q": "For the problem of minimising the integral of L(x, x-dot, t) dt with both endpoints fixed, the Euler-Lagrange equation is:",
+   "options": [
+    "d/dt(partial L/partial x-dot) - partial L/partial x = 0",
+    "d/dt(partial L/partial x) - partial L/partial x-dot = 0",
+    "partial L/partial x = 0",
+    "partial L/partial x-dot = 0"
+   ],
+   "answer": 0,
+   "why": "The standard Euler-Lagrange equation differentiates the x-dot derivative with respect to time and subtracts the x derivative."
+  },
+  {
+   "q": "In the maximum principle, the costate equation is:",
+   "options": [
+    "p-dot = -partial H/partial x",
+    "p-dot = partial H/partial u",
+    "p-dot = -partial H/partial p",
+    "p-dot = partial H/partial x"
+   ],
+   "answer": 0,
+   "why": "The costate evolves as the negative gradient of the Hamiltonian with respect to the state, mirroring the state equation's positive gradient with respect to p."
+  },
+  {
+   "q": "If the Hamiltonian is linear in the control and the control is bounded, the optimal control is typically:",
+   "options": [
+    "a quadratic function of time",
+    "constant",
+    "bang-bang, switching between bounds",
+    "always zero"
+   ],
+   "answer": 2,
+   "why": "A linear Hamiltonian is minimised at a bound, so the control switches between bounds according to the sign of the switching function."
+  },
+  {
+   "q": "For the infinite-horizon LQ problem with A = 0, B = 1, Q = 1, R = 1, the algebraic Riccati equation reduces to:",
+   "options": [
+    "2P - P^2 + 1 = 0",
+    "P^2 - 2P - 1 = 0",
+    "P^2 + 1 = 0",
+    "-P^2 + 1 = 0"
+   ],
+   "answer": 3,
+   "why": "Substituting A = 0, B = 1, R = 1, Q = 1 into A-transpose P + P A - P B R-inverse B-transpose P + Q = 0 leaves -P^2 + 1 = 0."
+  },
+  {
+   "q": "In the LQ regulator, the optimal control has the form:",
+   "options": [
+    "u = -P B x",
+    "u = R B P x",
+    "u = -Q x",
+    "u = -R-inverse B-transpose P x"
+   ],
+   "answer": 3,
+   "why": "Minimising the Hamiltonian over u gives u = -R-inverse B-transpose P x, a state feedback using the Riccati solution."
+  },
+  {
+   "q": "The Hamilton-Jacobi-Bellman equation is a:",
+   "options": [
+    "first-order nonlinear partial differential equation",
+    "linear ordinary differential equation",
+    "second-order linear partial differential equation",
+    "system of algebraic equations"
+   ],
+   "answer": 0,
+   "why": "HJB involves the time derivative and the gradient of the value function together with a pointwise minimum, making it first-order and nonlinear."
+  },
+  {
+   "q": "The costate p(t) in the maximum principle can be interpreted as:",
+   "options": [
+    "the gradient of the value function with respect to the state",
+    "the terminal cost",
+    "the control effort at time t",
+    "the switching function"
+   ],
+   "answer": 0,
+   "why": "The costate equals the sensitivity of the optimal cost to the state, that is the gradient of the value function."
+  },
+  {
+   "q": "A key advantage of the HJB approach over the maximum principle is that it provides:",
+   "options": [
+    "sufficient conditions for optimality under smoothness assumptions",
+    "a way to avoid modelling the dynamics",
+    "necessary conditions only",
+    "a guarantee that no numerical method is needed"
+   ],
+   "answer": 0,
+   "why": "A smooth solution of HJB with the correct terminal condition certifies optimality, whereas the maximum principle gives only necessary conditions."
+  }
+ ],
+ "written": [
+  {
+   "q": "State the maximum principle for the problem of minimising phi(x(T)) + integral of L(x, u, t) dt subject to x-dot = f(x, u, t), and explain the role of each condition.",
+   "modelAnswer": "Define H = L + p-transpose f. The conditions are the state equation x-dot = partial H/partial p, the costate equation p-dot = -partial H/partial x, the pointwise minimisation of H over admissible u, and the transversality condition p(T) = partial phi/partial x at T. The state and costate equations propagate the dynamics and the shadow price, the minimisation selects the control, and transversality supplies the missing terminal data.",
+   "why": "A marker looks for the Hamiltonian definition, all four conditions stated correctly with signs, and a sentence on what each condition does."
+  },
+  {
+   "q": "Explain why the LQ optimal control is a state feedback and how the Riccati equation arises.",
+   "modelAnswer": "For linear dynamics and quadratic cost, the value function is quadratic, V = one half x-transpose P x. Substituting into the HJB equation and minimising over u gives u = -R-inverse B-transpose P x, a feedback law. The remaining terms give the Riccati differential equation for P with terminal condition P(T) = S. Thus the feedback gain comes from the Riccati solution, and the closed loop is x-dot = (A - B R-inverse B-transpose P) x.",
+   "why": "A marker looks for the quadratic value-function ansatz, the minimisation step producing the feedback law, and the Riccati equation with its terminal condition."
+  },
+  {
+   "q": "Compare indirect and direct numerical methods for optimal control, giving one advantage and one drawback of each.",
+   "modelAnswer": "Indirect methods solve the maximum-principle boundary value problem, for example by shooting, and give accurate satisfaction of the necessary conditions, but they need good initial guesses for the costate and can be numerically unstable. Direct methods discretise the control and/or state and solve a nonlinear program, which is robust to poor guesses and easy to constrain, but the problem is large and the necessary conditions hold only approximately.",
+   "why": "A marker looks for a correct description of each family, a genuine advantage and drawback for each, and recognition that both need verification of the solution."
+  }
+ ],
+ "examTips": [
+  "Memorise the sign conventions: p-dot = -partial H/partial x, u minimises H, and p(T) = partial phi/partial x. Most lost marks in this subject come from a dropped minus sign in the costate equation.",
+  "When a question says 'formulate', list state, control, dynamics, cost, time horizon and boundary conditions explicitly before attempting any solution; markers award these separately.",
+  "For LQ problems, always state which Riccati equation applies (differential for finite horizon with P(T) = S, algebraic for infinite horizon) and discard non-positive-semidefinite roots with a stated reason.",
+  "Check every candidate solution against the necessary conditions and, where possible, against a simple feasible control; the maximum principle gives necessary conditions only, so a stationary point is not automatically optimal.",
+  "In numerical-method questions, describe the algorithm as a sequence of steps (guess, integrate, compute residual, update) and mention scaling and verification, since marks are given for method rather than for arithmetic."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

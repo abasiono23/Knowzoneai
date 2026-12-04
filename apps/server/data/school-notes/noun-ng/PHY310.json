@@ -2,88 +2,335 @@
  "code": "PHY310",
  "school": "noun-ng",
  "title": "Electronics II",
- "summary": "PHY310 Electronics II extends the transistor and amplifier ideas of Electronics I into practical analogue circuit design: biasing, small-signal models, multistage amplifiers, feedback, and operational amplifiers. It matters because almost every sensor, power supply, radio and instrument in modern electronics depends on these building blocks, and the course gives the analysis tools engineers use to predict gain, input and output resistance, bandwidth and stability before building a circuit.",
- "keyTopics": [
+ "summary": "PHY310 Electronics II builds on basic device physics to show how transistors and FETs are combined into practical circuits: multistage amplifiers, power amplifier classes, active and passive filters, and stabilised power supplies. It matters because almost every electronic system — from a phone charger in Lagos to a radio transmitter — depends on these blocks working efficiently and cleanly.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Bipolar Junction Transistor Biasing and DC Analysis",
-   "notes": "A BJT must be held in the forward-active region for use as an amplifier: the base-emitter junction forward biased (about 0.7 V for silicon) and the collector-base junction reverse biased. The DC operating point (quiescent point, Q-point) sets collector current IC and collector-emitter voltage VCE, and it must sit near the middle of the load line so the output can swing both ways without clipping.\n\nCommon biasing schemes:\n\n- **Fixed bias**: one base resistor from VCC. Simple, but IC = beta x IB, so the Q-point drifts badly with temperature and transistor-to-transistor beta spread.\n- **Collector-to-base (feedback) bias**: a resistor from collector to base; negative feedback stabilises the Q-point.\n- **Voltage-divider (emitter) bias**: two resistors set the base voltage and an emitter resistor RE provides DC negative feedback. If the divider current is much larger than IB, the base voltage is nearly fixed, so IC is approximately (VB - 0.7)/RE and almost independent of beta. This is the standard robust bias.\n\nExample: with VCC = 12 V, divider giving VB = 2.7 V and RE = 1 kOhm, IC is about (2.7 - 0.7)/1 kOhm = 2 mA, largely regardless of the transistor's beta."
+   "title": "Multistage Amplifiers and Coupling",
+   "explanation": "A single transistor stage rarely gives enough gain, so real amplifiers cascade several stages: the output of one feeds the input of the next. The overall voltage gain is the product of the individual stage gains, A_total = A1 x A2 x A3, but only when each later stage does not load the earlier one. In practice the input resistance of stage 2 appears in parallel with the output resistance of stage 1, so the actual gain per stage is reduced; this is called **loading**. Designers therefore place a high-input-resistance stage first and a low-output-resistance stage last.\n\nStages are joined by **coupling networks**. RC coupling uses a capacitor that blocks DC while passing AC, so each stage keeps its own bias point; its drawback is a low-frequency cut-off set by the coupling capacitor and the input resistance of the next stage. Transformer coupling gives good impedance matching and high efficiency but is bulky and has a poor frequency response. Direct (DC) coupling removes the capacitor entirely, giving response down to zero frequency, which is essential in operational amplifiers and instrumentation, but it lets DC offsets and drift pass from stage to stage.\n\nA typical two-stage voltage amplifier uses a common-emitter stage for gain followed by an emitter follower (common collector) as a **buffer**. The emitter follower has voltage gain near 1 but high input and low output resistance, so it drives a load without stealing signal from the gain stage. Gain is often quoted in decibels: A_dB = 20 log10(A). Cascading stages adds their decibel gains, which is why dB is convenient.\n\n**Bandwidth** also matters. Each stage has its own upper cut-off frequency f_H. When n identical stages are cascaded, the overall upper cut-off falls: f_H(total) = f_H x sqrt(2^(1/n) - 1). So cascading buys gain at the cost of bandwidth — the **gain-bandwidth trade-off**.\n\nIn Nigeria, a community radio station's microphone preamplifier is a good picture: a low-noise first stage, a gain stage, and an emitter-follower output driving a long cable to the transmitter.",
+   "workedExample": "**Problem:** Three identical stages, each with mid-band gain 10 and upper cut-off frequency 200 kHz, are cascaded. Find the overall gain in dB and the overall upper cut-off frequency.\n\n**Step 1:** Overall gain A = 10 x 10 x 10 = 1000.\n\n**Step 2:** In decibels, A_dB = 20 log10(1000) = 20 x 3 = 60 dB.\n\n**Step 3:** For n = 3, the factor is sqrt(2^(1/3) - 1). Now 2^(1/3) = 1.260, so 2^(1/3) - 1 = 0.260, and sqrt(0.260) = 0.510.\n\n**Step 4:** f_H(total) = 200 kHz x 0.510 = 102 kHz.\n\n**Answer:** Overall gain 60 dB; overall upper cut-off about 102 kHz — bandwidth has roughly halved.",
+   "keyTerms": [
+    {
+     "term": "Cascade",
+     "definition": "Connecting amplifier stages in series so that the output of one drives the input of the next."
+    },
+    {
+     "term": "Loading",
+     "definition": "The reduction in a stage's gain caused by the finite input resistance of the following stage drawing signal current."
+    },
+    {
+     "term": "Emitter follower",
+     "definition": "A common-collector stage with voltage gain near unity, used as a buffer because of its high input and low output resistance."
+    },
+    {
+     "term": "Coupling capacitor",
+     "definition": "A capacitor between stages that passes AC signal while blocking DC so each stage keeps its own bias."
+    },
+    {
+     "term": "Upper cut-off frequency",
+     "definition": "The frequency at which a stage's gain falls to 1/sqrt(2) (about 70.7%) of its mid-band value."
+    }
+   ]
   },
   {
-   "title": "Small-Signal Models and Single-Stage Amplifiers",
-   "notes": "For AC signals, the transistor is replaced by a **small-signal model** linearised around the Q-point. The hybrid-pi model uses transconductance gm = IC/VT (VT about 26 mV at room temperature), input resistance r_pi = beta/gm, and output resistance ro. From these come the key amplifier figures of merit: voltage gain Av, current gain Ai, input resistance Rin and output resistance Rout.\n\nThe three standard configurations behave differently:\n\n- **Common emitter (CE)**: high voltage gain, moderate input resistance, output inverted (180 degrees phase shift). Av is approximately -gm x (RC parallel RL).\n- **Common collector (emitter follower)**: voltage gain slightly below 1, no inversion, very high input resistance and low output resistance, so it is used as a buffer.\n- **Common base (CB)**: low input resistance, high output resistance, good high-frequency behaviour, used in cascodes and RF stages.\n\nExample: a CE stage with IC = 1 mA has gm = 1 mA/26 mV = about 38 mS; with a 2 kOhm collector resistor the gain magnitude is about 38 mS x 2 kOhm = 76."
+   "title": "Power Amplifier Classes",
+   "explanation": "Power amplifiers deliver large signals to a load such as a loudspeaker, so **efficiency** and **linearity** become the central trade-off. The class letter describes how long the output transistor conducts in one cycle of the sine wave.\n\n**Class A** conducts for the full 360 degrees: the transistor is biased on all the time. It is the most linear class, reproducing the whole waveform with low distortion, but it is the least efficient — averaging only about 20%, so for every watt of output it may waste four or five watts as heat. Class A amplifiers run hot, need large heat sinks and ventilation, and are heavy and costly.\n\n**Class B** conducts for 180 degrees; two transistors in push-pull each handle half the cycle. Efficiency is much higher (theoretical maximum 78.5%) but crossover distortion appears at the hand-over point.\n\n**Class AB** conducts for slightly more than 180 degrees, removing most crossover distortion while keeping efficiency around 40-80%. It is the industry standard for audio push-pull amplifiers. It produces mostly odd-order distortion, which can be reduced with a simple negative feedback loop, but still needs substantial heat sinking.\n\n**Class C** conducts for much less than 180 degrees and is highly efficient but very distorted; it is used for radio-frequency tuned circuits where the resonant load restores the waveform.\n\n**Class D** is a switching amplifier, not a digital one — the D is simply the next letter. Two MOSFETs in series, one p-channel and one n-channel, are driven by a **pulse-width modulated (PWM)** signal. Each MOSFET is either fully on (voltage across it near zero) or fully off (current zero), so wasted heat is minimal; practical efficiency is 80-90%. Because the analogue signal is converted to PWM, some distortion occurs, but it is reduced by switching much faster than the signal: for audio up to about 20 kHz, a minimum switching frequency of 40 kHz is needed, and designers often use around 400 kHz. Class D amplifiers are small, cheap and efficient, which is why they dominate mobile devices; the main concern is **electromagnetic emission** from the switching signal, which must be suppressed.",
+   "workedExample": "**Problem:** A Class A amplifier delivers 5 W of audio output and is 20% efficient. Find the DC input power and the power wasted as heat. A Class D amplifier with the same 5 W output is 85% efficient — compare.\n\n**Step 1:** Efficiency = P_out / P_DC, so P_DC = P_out / efficiency = 5 / 0.20 = 25 W.\n\n**Step 2:** Heat wasted = P_DC - P_out = 25 - 5 = 20 W.\n\n**Step 3:** For Class D, P_DC = 5 / 0.85 = 5.88 W, so heat = 5.88 - 5 = 0.88 W.\n\n**Answer:** Class A draws 25 W and wastes 20 W; Class D draws about 5.9 W and wastes under 1 W — the reason Class D suits battery-powered devices.",
+   "keyTerms": [
+    {
+     "term": "Conduction angle",
+     "definition": "The portion of an input cycle, in degrees, during which the output transistor conducts current."
+    },
+    {
+     "term": "Efficiency",
+     "definition": "The ratio of signal power delivered to the load to the DC power drawn from the supply, usually expressed as a percentage."
+    },
+    {
+     "term": "Crossover distortion",
+     "definition": "Distortion at the point where one transistor of a push-pull pair hands over to the other, caused by the bias being too low."
+    },
+    {
+     "term": "PWM",
+     "definition": "Pulse-width modulation: encoding a signal as the varying width of fixed-frequency pulses, used to drive Class D switches."
+    },
+    {
+     "term": "Heat sink",
+     "definition": "A metal structure that conducts heat away from power transistors to keep their junction temperature safe."
+    }
+   ]
   },
   {
-   "title": "Multistage Amplifiers, Coupling and Frequency Response",
-   "notes": "Practical amplifiers are built from several stages: a high-input-resistance first stage, gain stages, and a low-output-resistance buffer last. Stages are joined by **coupling**: RC coupling (a capacitor blocks DC between stages), direct coupling (used in ICs, no blocking capacitor), or transformer coupling.\n\nGains multiply when stages are cascaded, but loading matters: the input resistance of the next stage loads the output of the previous one, so the overall gain is not simply the product of the unloaded gains. Overall voltage gain in decibels is the sum of the stage gains in dB: Av(dB) = 20 log10(Av).\n\n**Frequency response**: coupling and bypass capacitors cause gain to fall at low frequencies, while transistor internal capacitances (C_pi, C_mu, plus Miller multiplication of C_mu) cause it to fall at high frequencies. The **bandwidth** is the range between the lower and upper cutoff frequencies where gain falls to 1/sqrt(2) (about 70.7 percent, or -3 dB) of midband gain. The **gain-bandwidth product** of a stage is roughly constant, so raising gain narrows bandwidth.\n\nExample: two cascaded stages of 20 dB each give 40 dB overall, but if the second stage's input resistance is low it reduces the first stage's effective gain."
+   "title": "Passive Filters",
+   "explanation": "A **filter** passes a chosen band of frequencies and attenuates the rest. Passive filters use only resistors, capacitors and inductors — no transistors and no external power — so they are simple, cheap and reliable, but they cannot provide gain and they load the circuits connected to them.\n\nThe key idea is **reactance**. A capacitor's reactance is X_C = 1/(2 pi f C), falling as frequency rises; an inductor's is X_L = 2 pi f L, rising with frequency. A **low-pass filter** therefore uses a series resistor with a shunt capacitor: at low frequency the capacitor is nearly open and the signal passes; at high frequency it is nearly a short and the signal is shunted to ground. A **high-pass filter** swaps them — series capacitor, shunt resistor. A **band-pass filter** combines a low-pass and a high-pass section, and a **band-stop** (notch) filter rejects a narrow band.\n\nThe simplest RC low-pass has a cut-off (corner) frequency f_c = 1/(2 pi R C), the point where output falls to 70.7% of input, i.e. -3 dB. Beyond f_c the response falls at 20 dB per decade (first order); each additional reactive element adds another 20 dB per decade, giving second-order, third-order and so on. The **roll-off rate** is thus 20n dB/decade for an n-th order filter.\n\nA practical Nigerian example: mains hum at 50 Hz contaminating an audio lead can be removed with a high-pass RC filter whose cut-off sits above 50 Hz but below the audio band, while a tweeter's high-pass network protects it from bass. Passive LC filters are also used in radio receivers to select a station. Their weakness — no gain, and a gradual roll-off unless many sections are used — is exactly what active filters overcome.",
+   "workedExample": "**Problem:** Design an RC low-pass filter with a cut-off frequency of 5 kHz using a 10 nF capacitor. Find R and the attenuation at 50 kHz.\n\n**Step 1:** f_c = 1/(2 pi R C), so R = 1/(2 pi f_c C) = 1/(2 pi x 5000 x 10 x 10^-9).\n\n**Step 2:** Denominator = 2 pi x 5000 x 10^-8 = 3.1416 x 10^-4, so R = 3183 ohms (about 3.2 kohm).\n\n**Step 3:** At 50 kHz, f/f_c = 10. For a first-order filter, gain = 1/sqrt(1 + (f/f_c)^2) = 1/sqrt(101) = 0.0995, i.e. about -20 dB.\n\n**Answer:** R is about 3.2 kohm; at 50 kHz the output is about one-tenth of the input (-20 dB), consistent with 20 dB per decade.",
+   "keyTerms": [
+    {
+     "term": "Cut-off frequency",
+     "definition": "The frequency at which a filter's output falls to 1/sqrt(2) of its pass-band value, i.e. the -3 dB point."
+    },
+    {
+     "term": "Reactance",
+     "definition": "The frequency-dependent opposition a capacitor or inductor offers to alternating current."
+    },
+    {
+     "term": "Roll-off rate",
+     "definition": "How steeply a filter attenuates beyond its cut-off, quoted in dB per decade or dB per octave."
+    },
+    {
+     "term": "Band-pass filter",
+     "definition": "A filter that passes frequencies between a lower and an upper cut-off while rejecting both below and above."
+    },
+    {
+     "term": "Passive filter",
+     "definition": "A filter built only from resistors, capacitors and inductors, requiring no power supply or active devices."
+    }
+   ]
   },
   {
-   "title": "Feedback, Oscillators and Stability",
-   "notes": "**Negative feedback** takes a fraction beta of the output back to the input and subtracts it. It reduces gain by the factor (1 + A x beta), the **loop gain**, but in exchange it stabilises gain against device and temperature variation, reduces distortion, widens bandwidth and changes input and output resistances (series feedback raises them, shunt feedback lowers them). The four topologies are voltage-series, voltage-shunt, current-series and current-shunt.\n\nToo much feedback causes **instability**: if the loop gain has 180 degrees of phase shift while its magnitude is still at least 1, the circuit oscillates. The **Barkhausen criterion** states that sustained oscillation requires loop gain magnitude of 1 and total phase shift of 0 or 360 degrees at the oscillation frequency. This is deliberately exploited in oscillators: the Wien-bridge and RC phase-shift oscillators, and the LC Colpitts and Hartley oscillators, each set their resonant network to satisfy Barkhausen at one frequency.\n\nExample: an RC phase-shift oscillator uses three RC sections giving 180 degrees plus an inverting amplifier giving another 180 degrees, satisfying the phase condition at one design frequency."
+   "title": "Active Filters",
+   "explanation": "An **active filter** uses an operational amplifier together with resistors and capacitors, so it can provide gain as well as frequency selection. Because the op-amp buffers the network, the filter does not load the preceding stage, and because there are no inductors, active filters are small, light and easy to tune — a big advantage over bulky LC passive designs.\n\nThe op-amp is used in two main configurations. The **Sallen-Key** topology places the RC network around a non-inverting amplifier and gives a second-order response with only one op-amp; the **multiple-feedback** topology uses an inverting amplifier and is preferred for narrow band-pass sections. The filter's order sets the roll-off: 20 dB per decade per pole, so a second-order active low-pass falls at 40 dB per decade.\n\nKey performance parameters are the cut-off frequency f_c (for a simple RC section, f_c = 1/(2 pi R C)), the **quality factor Q**, which describes how peaked the response is near cut-off, and the **damping**. A Butterworth response has maximally flat pass-band (Q = 0.707); a Chebyshev response has ripple in the pass-band but a sharper roll-off; a Bessel response gives the most linear phase and best pulse fidelity.\n\nActive filters are limited by the op-amp's **gain-bandwidth product** and slew rate: at high frequencies the op-amp runs out of gain, so practical active filters rarely work much above a few hundred kilohertz. They also need a power supply, unlike passive filters.\n\nApplications are everywhere: anti-aliasing filters before an analogue-to-digital converter, tone controls on a mixer, a 50 Hz notch filter to remove mains hum from an ECG in a Nigerian hospital, and band-pass stages in a radio receiver.",
+   "workedExample": "**Problem:** A Sallen-Key second-order low-pass uses equal resistors R = 10 kohm and equal capacitors C = 10 nF. Find the cut-off frequency and state the roll-off.\n\n**Step 1:** For equal-component Sallen-Key, f_c = 1/(2 pi R C).\n\n**Step 2:** R C = 10 x 10^3 x 10 x 10^-9 = 1 x 10^-4 s.\n\n**Step 3:** f_c = 1/(2 pi x 1 x 10^-4) = 1/(6.283 x 10^-4) = 1592 Hz, about 1.6 kHz.\n\n**Step 4:** Second order means 40 dB per decade beyond cut-off.\n\n**Answer:** f_c is about 1.6 kHz with a 40 dB/decade roll-off — twice as steep as a single RC section.",
+   "keyTerms": [
+    {
+     "term": "Operational amplifier",
+     "definition": "A high-gain differential voltage amplifier used as the active element in active filters and many other circuits."
+    },
+    {
+     "term": "Quality factor Q",
+     "definition": "A measure of how sharply a filter resonates near cut-off; higher Q gives a more peaked response."
+    },
+    {
+     "term": "Butterworth response",
+     "definition": "A filter response with a maximally flat pass-band, obtained with Q = 0.707 for a second-order section."
+    },
+    {
+     "term": "Sallen-Key",
+     "definition": "A popular single-op-amp second-order active filter topology using an RC network around a non-inverting amplifier."
+    },
+    {
+     "term": "Gain-bandwidth product",
+     "definition": "The constant product of an op-amp's gain and the frequency at which that gain falls to unity, limiting high-frequency performance."
+    }
+   ]
   },
   {
-   "title": "Operational Amplifiers and Their Applications",
-   "notes": "The **op-amp** is a high-gain differential amplifier with very high input resistance and low output resistance. In the ideal model, gain is infinite, input current is zero, and the two inputs are at the same voltage when negative feedback is applied (the **virtual short**). These two assumptions (no input current, zero differential input voltage) make analysis simple.\n\nStandard configurations:\n\n- **Inverting amplifier**: Av = -Rf/Rin; input resistance equals Rin.\n- **Non-inverting amplifier**: Av = 1 + Rf/R1; very high input resistance.\n- **Voltage follower**: Av = 1, used as a buffer.\n- **Summing amplifier**: output proportional to the weighted sum of inputs.\n- **Integrator and differentiator**: capacitor in the feedback or input path.\n- **Comparator**: open-loop use, output saturates to the supply rails.\n\nReal op-amps have finite gain, finite bandwidth (gain-bandwidth product), input offset voltage, bias current and a limited **slew rate** (maximum dV/dt), which distort fast or large signals.\n\nExample: an inverting amplifier with Rin = 1 kOhm and Rf = 10 kOhm gives a gain of -10, so a 0.2 V input produces a 2 V inverted output."
+   "title": "Transistor Stabilised Power Supplies",
+   "explanation": "A power supply must deliver a steady DC voltage even when the input mains varies and the load current changes. The basic chain is: transformer (step down and isolate) -> rectifier (convert AC to pulsating DC) -> filter capacitor (smooth the ripple) -> **regulator** (hold the output constant). Without regulation, the output sags as load current rises because of the transformer's and rectifier's internal resistance, and it follows mains fluctuations.\n\nThe simplest regulator is a **Zener diode** with a series resistor: the Zener holds a roughly constant voltage across the load, but its output varies with load current and it cannot supply large currents. A **series transistor regulator** improves this: a transistor is placed in series with the load and its base is held at a reference voltage (often a Zener). If the output tries to fall, the base-emitter voltage rises, the transistor conducts harder, and the output is restored — this is **negative feedback**. The series pass transistor carries the load current, so the Zener only supplies the small base current.\n\nA **shunt regulator** places the control transistor in parallel with the load instead, diverting excess current; it is simpler but wastes more power. The **three-terminal integrated regulator** (the 78xx family for positive outputs, 79xx for negative) packages the reference, error amplifier and pass transistor in one device and adds current limiting and thermal shutdown; a 7805 gives a fixed 5 V output.\n\nImportant specifications are **line regulation** (change in output for a given change in input), **load regulation** (change in output for a given change in load current), **ripple rejection**, and **dropout voltage** — the minimum input-output difference needed to keep regulating. A Nigerian example is the common 12 V bench supply built from a transformer, bridge rectifier, smoothing capacitor and a 7812 regulator with a heat sink.",
+   "workedExample": "**Problem:** A 12 V supply uses a bridge rectifier and a 2200 microfarad smoothing capacitor feeding a load drawing 0.5 A at 50 Hz mains. Estimate the ripple voltage.\n\n**Step 1:** For a full-wave (bridge) rectifier the ripple frequency is twice mains, f_r = 100 Hz.\n\n**Step 2:** Approximate ripple V_r = I / (f_r x C).\n\n**Step 3:** V_r = 0.5 / (100 x 2200 x 10^-6) = 0.5 / 0.22 = 2.27 V.\n\n**Step 4:** The regulator must therefore accept at least about 2.3 V of ripple above its dropout voltage.\n\n**Answer:** Ripple is roughly 2.3 V peak-to-peak; a larger capacitor or a regulator with good ripple rejection is needed for a clean output.",
+   "keyTerms": [
+    {
+     "term": "Ripple",
+     "definition": "The small residual AC variation superimposed on the DC output of a rectified and smoothed supply."
+    },
+    {
+     "term": "Series regulator",
+     "definition": "A regulator in which the control transistor is in series with the load, dropping excess voltage to hold the output constant."
+    },
+    {
+     "term": "Line regulation",
+     "definition": "The change in output voltage caused by a specified change in the input (mains) voltage."
+    },
+    {
+     "term": "Load regulation",
+     "definition": "The change in output voltage caused by a specified change in load current."
+    },
+    {
+     "term": "Dropout voltage",
+     "definition": "The minimum input-to-output voltage difference a regulator needs to maintain regulation."
+    }
+   ]
+  },
+  {
+   "title": "Field Effect Transistors",
+   "explanation": "A **field effect transistor (FET)** controls the width of a conducting channel with an electric field, and so controls current, rather than controlling it with base current as a bipolar transistor does. Because only one type of charge carrier is involved, the FET is called a **unipolar** device, in contrast to the bipolar junction transistor.\n\nThe common **MOSFET** is built with two n-type regions, the **source** and the **drain**, separated by a p-type region, with a thin oxide insulator under a metal **gate**. With a voltage between source and drain, no current flows because one of the p-n junctions is reverse-biased. When a positive voltage is applied to the gate, electrons are attracted to it and the surface of the p-region is locally **inverted** to n-type, forming a channel; current then flows easily between source and drain. The gate current is tiny, while the source-drain current can be many times larger, so the device amplifies. This is an **NMOS** transistor; in a **PMOS** device the source and drain are p-type and the gate is n-type. **CMOS** logic uses both, arranged so that static power consumption is very low.\n\nThe FET is used as a **switch** (fully on or fully off, as in Class D amplifiers and digital logic) and as an **amplifier**, biased in the region where a small gate voltage produces a large change in drain current. Key parameters are the **transconductance** g_m (change in drain current per change in gate voltage), the **threshold voltage**, and the **subthreshold slope** — ideally one decade of current per 60 mV of gate bias, typically about 70 mV. The subthreshold slope is limited by gate capacitance: a thin oxide gives high capacitance and good control but more leakage, a thick oxide the reverse. This trade-off is a central challenge as transistors are scaled ever smaller.",
+   "workedExample": "**Problem:** An NMOS transistor has a transconductance g_m = 5 mA/V. A small signal of 0.2 V peak is applied to the gate. Find the peak drain current change, and state what happens if the device is used as a switch instead.\n\n**Step 1:** For a small-signal amplifier, the drain current change is I_d = g_m x V_gs.\n\n**Step 2:** I_d = 5 mA/V x 0.2 V = 1 mA peak.\n\n**Step 3:** As a switch, the gate is driven fully to the supply rail or to ground, so the device is either fully on (channel open, current set by the load) or fully off (no current).\n\n**Answer:** The amplifier gives a 1 mA peak drain current change; as a switch the same device carries load current when on and none when off, dissipating almost no power in either state.",
+   "keyTerms": [
+    {
+     "term": "MOSFET",
+     "definition": "Metal-oxide-semiconductor field effect transistor, in which an insulated gate controls a conducting channel."
+    },
+    {
+     "term": "Unipolar",
+     "definition": "Describing a device whose current is carried by only one type of charge carrier, as in a FET."
+    },
+    {
+     "term": "Threshold voltage",
+     "definition": "The gate-source voltage at which a conducting channel begins to form and drain current starts to flow."
+    },
+    {
+     "term": "Transconductance",
+     "definition": "The ratio of change in drain current to change in gate-source voltage, measuring the FET's amplifying ability."
+    },
+    {
+     "term": "CMOS",
+     "definition": "Complementary MOS: circuits using both NMOS and PMOS transistors to achieve very low static power consumption."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a voltage-divider biased BJT circuit, why is the collector current largely independent of the transistor's beta?",
+   "q": "In a Class A power amplifier, the output transistor conducts for what portion of the input cycle?",
    "options": [
-    "Because the base voltage is fixed by the divider and IC is set mainly by (VB - 0.7)/RE",
-    "Because the emitter resistor is removed at AC",
-    "Because the collector resistor sets the base current",
-    "Because beta increases with temperature"
+    "360 degrees",
+    "180 degrees",
+    "Much less than 180 degrees",
+    "Slightly more than 180 degrees"
    ],
    "answer": 0,
-   "why": "When the divider current greatly exceeds the base current, the base voltage is nearly fixed, so the emitter voltage and hence the emitter and collector currents are determined by RE rather than by beta."
+   "why": "Class A is biased on continuously, so it conducts over the entire cycle and is the most linear but least efficient class."
   },
   {
-   "q": "Two identical amplifier stages each have a voltage gain of 20 dB. The overall gain of the cascade, ignoring loading, is:",
+   "q": "A Class D amplifier is best described as which kind of circuit?",
    "options": [
-    "22 dB",
-    "40 dB",
-    "400 dB",
-    "10 dB"
+    "A switching amplifier using pulse-width modulation",
+    "A digital amplifier processing binary data",
+    "A linear amplifier biased at 180 degrees",
+    "A tuned radio-frequency amplifier"
+   ],
+   "answer": 0,
+   "why": "The D does not stand for digital; the output MOSFETs switch on and off at high frequency under PWM control."
+  },
+  {
+   "q": "Why does cascading identical amplifier stages reduce the overall bandwidth?",
+   "options": [
+    "The supply voltage drops as stages are added",
+    "Each stage adds DC offset",
+    "Coupling capacitors short out at high frequency",
+    "The overall gain falls with frequency and the combined response reaches the -3 dB point sooner"
+   ],
+   "answer": 3,
+   "why": "The gains multiply, so the combined response drops to 0.707 of mid-band at a lower frequency than any single stage."
+  },
+  {
+   "q": "An RC low-pass filter has R = 1 kohm and C = 100 nF. Its cut-off frequency is about:",
+   "options": [
+    "16 kHz",
+    "1.6 MHz",
+    "1.6 kHz",
+    "160 Hz"
+   ],
+   "answer": 2,
+   "why": "f_c = 1/(2 pi R C) = 1/(2 pi x 1000 x 100 x 10^-9), which is about 1592 Hz."
+  },
+  {
+   "q": "What is the main advantage of an active filter over a passive one?",
+   "options": [
+    "It needs no power supply",
+    "It uses inductors for sharper response",
+    "It can provide gain and avoids loading the source",
+    "It works at much higher frequencies"
+   ],
+   "answer": 2,
+   "why": "The op-amp buffers the network and can amplify, whereas passive filters cannot provide gain and do load the source."
+  },
+  {
+   "q": "In a series transistor voltage regulator, the output is held constant by:",
+   "options": [
+    "Positive feedback from the load",
+    "A large smoothing capacitor alone",
+    "The transformer turns ratio",
+    "Negative feedback comparing the output with a reference"
+   ],
+   "answer": 3,
+   "why": "The pass transistor adjusts its conduction to correct any difference between the output and the reference voltage."
+  },
+  {
+   "q": "A MOSFET is called a unipolar device because:",
+   "options": [
+    "Its current is carried by only one type of charge carrier",
+    "It has a single gate terminal",
+    "It has only one p-n junction",
+    "It can only be used with one polarity of supply"
+   ],
+   "answer": 0,
+   "why": "Unlike a bipolar transistor, the FET's channel current involves only electrons or only holes."
+  },
+  {
+   "q": "For a second-order active low-pass filter, the roll-off beyond cut-off is:",
+   "options": [
+    "60 dB per decade",
+    "6 dB per octave",
+    "20 dB per decade",
+    "40 dB per decade"
+   ],
+   "answer": 3,
+   "why": "Each pole contributes 20 dB per decade, so a second-order filter gives 40 dB per decade."
+  },
+  {
+   "q": "Why is a Class D amplifier well suited to a battery-powered portable device?",
+   "options": [
+    "It uses no transistors",
+    "It is 80-90% efficient and needs little heat sinking",
+    "It operates without any bias supply",
+    "It has the lowest distortion of all classes"
    ],
    "answer": 1,
-   "why": "Cascaded gains multiply as ratios, which corresponds to adding their decibel values, so 20 dB plus 20 dB gives 40 dB."
-  },
-  {
-   "q": "The Barkhausen criterion for a circuit to sustain oscillation is that the loop gain magnitude equals 1 and the total loop phase shift is:",
-   "options": [
-    "0 or 360 degrees",
-    "90 degrees",
-    "270 degrees",
-    "180 degrees"
-   ],
-   "answer": 0,
-   "why": "Sustained oscillation needs the feedback to reinforce the input, meaning the returned signal is in phase with the input, which corresponds to 0 or 360 degrees of total loop phase shift."
-  },
-  {
-   "q": "An ideal op-amp is connected as an inverting amplifier with Rin = 2 kOhm and Rf = 20 kOhm. A 0.1 V input gives an output of:",
-   "options": [
-    "+1 V",
-    "-10 V",
-    "-1 V",
-    "-0.01 V"
-   ],
-   "answer": 2,
-   "why": "The inverting gain is -Rf/Rin = -10, so 0.1 V times -10 gives -1 V, inverted as expected for this configuration."
-  },
-  {
-   "q": "Negative feedback is applied to an amplifier with open-loop gain A and feedback fraction beta. Which set of effects is standard?",
-   "options": [
-    "Gain increases and bandwidth narrows",
-    "Gain is unchanged but distortion rises",
-    "Gain falls by (1 + A x beta) while bandwidth widens and distortion falls",
-    "Gain falls and bandwidth also narrows"
-   ],
-   "answer": 2,
-   "why": "Negative feedback reduces gain by the loop-gain factor but in exchange improves gain stability, reduces distortion and extends bandwidth, which is why it is used so widely."
+   "why": "Because the MOSFETs are either fully on or fully off, very little power is wasted as heat, so the amplifier is small and efficient."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why a Class AB amplifier is the industry standard for audio power amplifiers, referring to efficiency and distortion.",
+   "modelAnswer": "Class AB conducts for slightly more than 180 degrees, so each transistor of the push-pull pair overlaps the other slightly at the hand-over point, which removes most crossover distortion. Its efficiency, typically 40-80%, is far better than the roughly 20% of Class A, so it wastes less power and needs smaller heat sinks. It produces mostly odd-order distortion, which can be reduced with a simple negative feedback loop, making it a good compromise between linearity and efficiency.",
+   "why": "A good answer must mention the conduction angle above 180 degrees, the removal of crossover distortion, the 40-80% efficiency figure, and the role of negative feedback."
+  },
+  {
+   "q": "Describe how an NMOS transistor conducts, starting from the unbiased state.",
+   "modelAnswer": "With source and drain both n-type and the substrate p-type, applying a drain-source voltage alone leaves one p-n junction reverse-biased, so no current flows. A positive gate voltage attracts electrons to the oxide interface and locally inverts the p-region to n-type, forming a channel between source and drain. Once the gate voltage exceeds the threshold, current flows through this channel, and a small gate voltage produces a large drain current, so the device amplifies.",
+   "why": "The marker looks for the reverse-biased junction in the off state, the inversion layer formed by the gate field, the threshold voltage, and the amplifying action."
+  },
+  {
+   "q": "A student builds a 5 V supply from a transformer, bridge rectifier, capacitor and 7805 regulator. Explain the purpose of each block and one specification that matters for the regulator.",
+   "modelAnswer": "The transformer steps the mains down to a safe AC level and isolates the circuit from the mains. The bridge rectifier converts this AC into pulsating DC, and the capacitor smooths the pulses into a DC level with some ripple. The 7805 regulator holds the output at 5 V despite mains and load changes, and its dropout voltage and ripple rejection determine how much input variation and ripple it can tolerate.",
+   "why": "Each block must be given its correct function, and the answer must name a real regulator specification such as dropout voltage, ripple rejection, line regulation or load regulation."
+  }
+ ],
+ "examTips": [
+  "Memorise the conduction angle, typical efficiency and main distortion of each amplifier class (A: 360 degrees, about 20%; AB: over 180 degrees, 40-80%; D: switching, 80-90%) — exam questions often ask you to compare them in a table-like answer.",
+  "When a question says 'compare', give both the advantage and the disadvantage: for example, Class A is linear but inefficient, Class D is efficient but switching distortion and EMI are concerns.",
+  "Show the formula before substituting numbers in filter and amplifier calculations (f_c = 1/(2 pi R C), A_dB = 20 log10 A, f_H(total) = f_H sqrt(2^(1/n) - 1)), and state units at every step to avoid losing marks.",
+  "For regulator and filter questions, sketch the block or circuit diagram first and label each component's function; markers award marks for correct topology as well as for the final value.",
+  "Distinguish clearly between bipolar and field-effect devices: base current versus gate voltage, bipolar versus unipolar conduction, and current-controlled versus voltage-controlled operation."
+ ],
+ "readings": [
+  {
+   "title": "Electronics: Amplifiers",
+   "url": "https://en.wikibooks.org/wiki/Electronics/Amplifiers",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Inorganic Chemistry: 10: Electronic Properties of Materials - Superconductors and Semiconductors",
+   "url": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Introduction_to_Inorganic_Chemistry_(Wikibook)/10%3A_Electronic_Properties_of_Materials_-_Superconductors_and_Semiconductors",
+   "kind": "chapter",
+   "by": "LibreTexts (Wikibook)",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "MOSFET Common Source Amplifier - Small Signal Analysis ( Voltage Divider Bias )",
+   "url": "https://www.youtube.com/watch?v=T-0X1N9N5V8",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Electronics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Electronics",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Inorganic Chemistry (LibreTexts (Wikibook))",
+   "url": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Introduction_to_Inorganic_Chemistry_(Wikibook)",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

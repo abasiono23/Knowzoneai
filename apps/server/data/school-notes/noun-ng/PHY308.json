@@ -2,99 +2,330 @@
  "code": "PHY308",
  "school": "noun-ng",
  "title": "Electronics I",
- "summary": "PHY308 Electronics I covers the building blocks of analogue electronics: how amplifiers are classified and modelled, how transistors are biased and kept stable, how oscillators generate signals, how power supplies convert AC to steady DC, and how op amps and regulators are used in linear integrated circuits. These ideas underpin almost every electronic device, from radio receivers to phone chargers, and give you the tools to analyse and design practical circuits.",
- "keyTopics": [
+ "summary": "PHY308 Electronics I covers the core building blocks of analogue electronics: how amplifiers are classified and biased, how transistors are modelled as equivalent circuits, how oscillators use feedback to generate signals, how power supplies convert AC to DC, and how op-amps and voltage regulators are applied. It matters because every electronic system — from a phone charger in Lagos to a radio transmitter — depends on these circuits working reliably.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Classification of Amplifiers and Transistor Equivalent Circuits",
-   "notes": "An **amplifier** increases the amplitude of a signal while drawing power from a DC supply. Amplifiers are classified in several ways:\n\n- **By frequency range:** audio (about 20 Hz to 20 kHz), radio-frequency (RF, hundreds of kHz upward), and wideband amplifiers.\n- **By coupling:** RC-coupled, transformer-coupled, and direct-coupled (DC) amplifiers.\n- **By class of operation (conduction angle):** Class A conducts for the full 360-degree cycle (low distortion, low efficiency, maximum about 25 percent with resistive load); Class B conducts for 180 degrees (efficiency up to about 78.5 percent but crossover distortion); Class AB is a compromise; Class C conducts for less than 180 degrees (high efficiency, used in RF power stages with tuned loads).\n\nFor analysis, a transistor is replaced by a small-signal **equivalent circuit**. The hybrid-pi model represents the transistor with a input resistance r_pi, a dependent current source g_m * v_be, and an output resistance r_o. The simpler **h-parameter model** uses h_ie (input resistance), h_fe (current gain, roughly beta), h_re (reverse voltage feedback) and h_oe (output admittance). These models are valid only for small signals around the bias point, because the transistor is nonlinear.\n\nExample: a Class C amplifier is common in FM transmitter output stages in Nigerian campus radio stations because its high efficiency suits continuous RF power."
+   "title": "Classification of Amplifiers",
+   "explanation": "Amplifiers are classified by how their output transistors conduct over one full cycle of the input sine wave, and this choice trades **linearity** against **efficiency**. The conduction angle is the fraction of the 360-degree cycle during which the active device carries current.\n\n**Class A**: the transistor conducts for the whole 360 degrees. It is the most linear and produces very little distortion, but it is the least efficient, averaging only about 20%. For every watt of output it may waste 4–5 watts as heat, so it runs hot and needs large heat sinks. **Class B**: each transistor conducts for exactly 180 degrees, so two devices are needed in a **push-pull** arrangement, one handling the positive half and the other the negative half. It runs cooler and is more efficient, but suffers **crossover distortion** as one device turns off and the other turns on. **Class AB**: each device conducts for slightly more than 180 degrees, with a small bias current keeping both devices just on. This almost eliminates the crossover distortion of Class B while keeping efficiency around 50% (typically 40–80%), which is why it is the industry standard for audio amplifiers. **Class C** conducts for much less than 180 degrees and is used in tuned radio-frequency circuits where high efficiency matters more than fidelity. **Class D** is a switching amplifier: two MOSFETs are driven by a pulse-width-modulated (PWM) signal so each device is either fully on (voltage across it near zero) or fully off (current zero), so almost no power is wasted as heat. Theoretical efficiency is 100%, and practical efficiency is 80–90%, but at the cost of high fidelity. Because audio needs only about 20 kHz, a PWM switching frequency above 40 kHz satisfies the sampling theorem, and designers often use around 400 kHz to reduce distortion. Class D amps are small and cheap, ideal for mobile devices, but need care to limit electromagnetic emissions.\n\nExample: a Lagos audio repair shop replacing a bulky Class A hi-fi amplifier with a penny-sized 50 W Class D module that needs no heat sink.",
+   "workedExample": "A Class A amplifier delivers 10 W of useful audio output. Its efficiency is about 20%. Find the DC power drawn from the supply and the power wasted as heat.\n\nStep 1: Efficiency = output power / DC input power, so DC input = output / efficiency = 10 W / 0.20 = 50 W.\nStep 2: Wasted power = DC input − output = 50 W − 10 W = 40 W.\nStep 3: Check against the rule of thumb: 4–5 watts wasted per watt of output gives 40–50 W, consistent with the answer.\n\nAnswer: the supply must deliver 50 W, of which 40 W becomes heat, so a large heat sink is essential.",
+   "keyTerms": [
+    {
+     "term": "Conduction angle",
+     "definition": "The portion of a full 360-degree signal cycle during which the amplifying device carries current."
+    },
+    {
+     "term": "Push-pull",
+     "definition": "An output stage using two devices, one pushing the signal on the positive half-cycle and the other pulling it on the negative half."
+    },
+    {
+     "term": "Crossover distortion",
+     "definition": "Distortion at the instant one output device turns off and the other turns on in a Class B amplifier."
+    },
+    {
+     "term": "PWM",
+     "definition": "Pulse-width modulation, a switching scheme in which the width of fixed-frequency pulses represents the analogue signal."
+    },
+    {
+     "term": "Efficiency",
+     "definition": "The ratio of useful output power to the DC power drawn from the supply, usually expressed as a percentage."
+    }
+   ]
   },
   {
-   "title": "Operating Point and Bias Stability",
-   "notes": "The **operating point (quiescent point, Q-point)** is the DC collector current I_C and collector-emitter voltage V_CE that exist when no signal is applied. It must lie in the active region: the base-emitter junction forward biased and the collector-base junction reverse biased.\n\nBias circuits set the Q-point. The simplest, **fixed bias**, uses one base resistor; it gives poor stability because I_C = beta * I_B, and beta varies widely between transistors and with temperature. **Collector-to-base bias** feeds back some collector voltage to the base, improving stability. **Voltage-divider (self) bias with an emitter resistor** is the standard workhorse: the base voltage is fixed by the divider, and the emitter resistor provides negative feedback so that if I_C rises, V_E rises, V_BE falls, and I_C is pulled back. This is **bias stability**.\n\nKey effects to control:\n- **Temperature:** I_CBO (leakage) roughly doubles every 10 degrees Celsius, and V_BE falls about 2 mV per degree, both raising I_C.\n- **Beta spread:** production transistors may differ by a factor of three or more.\n\nA stability factor S = dI_C/dI_CO measures sensitivity to leakage; smaller S means better stability. The voltage-divider circuit with a stiff divider (divider current much larger than I_B) and a suitable emitter resistor gives a low S and a Q-point almost independent of beta.\n\nExample: in a simple battery-powered lantern driver in a Nigerian workshop, fixed bias causes the lamp brightness to drift as the transistor warms; emitter-resistor bias keeps it steady."
+   "title": "Transistor Equivalent Circuits and the Operating Point",
+   "explanation": "To analyse a transistor amplifier we separate the **DC bias** from the **AC signal**. The DC analysis fixes the **operating point** (quiescent point, Q-point): the steady collector current IC and collector-emitter voltage VCE that exist when no signal is applied. The AC analysis replaces the transistor by a small-signal **equivalent circuit** so that gains and impedances can be calculated with linear circuit theory.\n\nThe most common small-signal model is the hybrid-pi (or h-parameter) model. For a bipolar transistor it contains:\n\n- **r_pi** (or hie), the base-emitter input resistance, typically a few kilohms;\n- **gm**, the transconductance, where the collector current change is gm times the base-emitter voltage change;\n- **r_o** (or 1/hoe), the output resistance, usually large and often neglected;\n- for a field-effect transistor, the gate is insulated by a thin oxide layer, so the input resistance is extremely high and the controlling parameter is gm alone.\n\nWhy do this? Because a transistor is nonlinear, but over a small swing around the Q-point its behaviour is almost linear, so superposition works: DC sources are set to zero (voltage sources shorted, current sources opened) and the signal sees only the small-signal resistances. The voltage gain of a common-emitter stage is approximately Av = −gm × (RC parallel RL), the negative sign showing phase inversion. Input resistance is roughly r_pi, and output resistance roughly RC.\n\nThe Q-point must sit in the active region: the base-emitter junction forward biased (about 0.7 V for silicon) and the collector-base junction reverse biased. If the Q-point drifts too close to saturation or cut-off, the output waveform **clips**. A practical example is a microphone preamplifier in a Nigerian campus radio station: the design engineer first sets the DC Q-point with bias resistors, then uses the hybrid-pi model to choose the collector resistor for the required gain.",
+   "workedExample": "A common-emitter amplifier has gm = 40 mS, collector resistor RC = 2.2 kΩ and load RL = 10 kΩ. Estimate the voltage gain.\n\nStep 1: The AC load is RC in parallel with RL: (2.2 × 10) / (2.2 + 10) = 22 / 12.2 = 1.80 kΩ.\nStep 2: Gain magnitude = gm × AC load = 0.040 S × 1800 Ω = 72.\nStep 3: The common-emitter stage inverts, so Av ≈ −72.\n\nAnswer: a voltage gain of about −72 (a phase inversion of 180 degrees with a magnitude of 72).",
+   "keyTerms": [
+    {
+     "term": "Q-point",
+     "definition": "The steady DC collector current and collector-emitter voltage of a transistor when no signal is applied."
+    },
+    {
+     "term": "Small-signal model",
+     "definition": "A linear equivalent circuit that represents a transistor's behaviour for small swings around its operating point."
+    },
+    {
+     "term": "Transconductance (gm)",
+     "definition": "The ratio of change in output current to change in input voltage, measured in siemens."
+    },
+    {
+     "term": "Clipping",
+     "definition": "Flattening of the output waveform when the signal drives the transistor into saturation or cut-off."
+    },
+    {
+     "term": "Hybrid-pi model",
+     "definition": "A small-signal transistor model using input resistance r_pi, transconductance gm and output resistance r_o."
+    }
+   ]
+  },
+  {
+   "title": "Bias Stability and the Operating Point",
+   "explanation": "**Bias** is the steady DC current and voltage that set the transistor's operating point. Bias stability means keeping that Q-point fixed despite changes in temperature, supply voltage and transistor current gain (beta). This matters because the Q-point determines whether the amplifier can handle the full signal swing without clipping.\n\nThe main enemy of stability is **thermal runaway**. Collector current generates heat, heat raises the collector current (because leakage current and base-emitter voltage change with temperature), and the extra current generates more heat. A badly biased circuit can destroy itself. Beta also varies widely between transistors of the same type and with temperature, so a design that depends directly on beta is unreliable.\n\nThe standard cure is **emitter degeneration**: a resistor RE in the emitter leg. If the collector current tries to rise, the emitter voltage rises, reducing the base-emitter voltage and opposing the change — **negative feedback** at DC. The bias is then set mainly by the resistor ratio rather than by beta. The **voltage-divider bias** circuit uses two resistors from the supply to the base plus RE, and is the most widely used arrangement because it gives good stability with a single supply.\n\nOther methods include fixed bias (simple but poor stability), collector-to-base feedback bias (a resistor from collector to base), and emitter bias with two supplies. Design rules of thumb: make the current through the divider at least ten times the base current, and allow about one-third of the supply across RE, one-third across the transistor and one-third across RC. In Africa, where mains voltage fluctuates and equipment runs in hot rooms, stable biasing is not optional — a public-address amplifier in a Kano market must not drift and distort as it warms up.",
+   "workedExample": "A silicon transistor is biased with a voltage divider: R1 = 47 kΩ from VCC = 12 V to base, R2 = 10 kΩ from base to ground, RE = 1 kΩ, and beta is large. Find the emitter current.\n\nStep 1: Base voltage VB ≈ VCC × R2 / (R1 + R2) = 12 × 10 / 57 = 2.11 V.\nStep 2: Emitter voltage VE = VB − 0.7 V = 1.41 V.\nStep 3: Emitter current IE = VE / RE = 1.41 / 1 kΩ = 1.41 mA.\n\nAnswer: IE ≈ 1.4 mA, and because beta is large the collector current is almost the same. Note the result depends on the resistor ratio, not on beta — that is bias stability.",
+   "keyTerms": [
+    {
+     "term": "Bias",
+     "definition": "The steady DC voltages and currents applied to a transistor to set its operating point."
+    },
+    {
+     "term": "Thermal runaway",
+     "definition": "A self-reinforcing rise in collector current and temperature that can destroy a transistor."
+    },
+    {
+     "term": "Emitter degeneration",
+     "definition": "Using an emitter resistor to provide DC negative feedback that stabilises the operating point."
+    },
+    {
+     "term": "Voltage-divider bias",
+     "definition": "A bias arrangement using two resistors across the supply to fix the base voltage independently of beta."
+    },
+    {
+     "term": "Beta",
+     "definition": "The DC current gain of a bipolar transistor, the ratio of collector current to base current."
+    }
+   ]
   },
   {
    "title": "Small-Signal and RF Amplifiers",
-   "notes": "A **small-signal amplifier** handles signals small enough that the transistor behaves almost linearly around its Q-point. Analysis proceeds in steps: find the DC Q-point, replace the transistor with its h-parameter or hybrid-pi model, then compute **voltage gain** A_v = v_out / v_in, **current gain** A_i, **input resistance** R_in and **output resistance** R_out.\n\nFor a common-emitter amplifier with emitter bypassed, A_v is approximately -h_fe * (R_C parallel R_L) / h_ie; the minus sign means phase inversion. The **common-collector (emitter follower)** has gain slightly below 1 but high input and low output resistance, so it works as a buffer. The **common-base** stage has low input resistance and is useful at high frequencies.\n\nAt high frequencies the internal capacitances (C_be and C_bc) reduce gain; the **gain-bandwidth product** f_T is the frequency where current gain falls to unity. The Miller effect multiplies C_bc by the gain, dominating the input capacitance.\n\n**RF amplifiers** must handle tuned loads. A parallel **LC tank** resonates at f = 1 / (2 * pi * sqrt(L * C)), selecting one frequency and rejecting others. Impedance matching (for example with transformers or tapped coils) transfers maximum power. Neutralisation or neutralising capacitors cancel internal feedback that would otherwise cause oscillation.\n\nExample: a shortwave receiver built by a hobbyist in Enugu uses a tuned RF stage with an LC tank to pick out a station while rejecting adjacent broadcast signals."
+   "explanation": "A **small-signal amplifier** handles inputs small enough that the transistor stays linear around its Q-point — microphone signals, sensor outputs, the front end of a receiver. Its design targets voltage gain, input resistance, output resistance and bandwidth. **Multistage** amplifiers cascade stages to multiply gains; the overall gain is the product of stage gains, but the bandwidth shrinks, and the overall gain in decibels is the sum of the stage gains in decibels. Coupling between stages is by capacitors (blocking DC) or transformers.\n\nAn **RF amplifier** works at radio frequencies, from hundreds of kilohertz to gigahertz. At these frequencies the small-signal model must include **parasitic capacitances** between transistor terminals, because they shunt signals and limit gain at high frequency. The figure of merit is the **gain-bandwidth product**: gain falls as frequency rises, and the product is roughly constant. RF amplifiers are usually **tuned**: an LC resonant circuit in the collector or drain selects one frequency and rejects others, giving selectivity. Because the tuned circuit presents a high impedance only at resonance, the gain is high only in a narrow band.\n\nKey practical points:\n\n- **Impedance matching** is essential; a mismatch reflects power and wastes it.\n- **Neutralisation** or careful layout counters unwanted feedback from collector to base capacitance, which can cause oscillation.\n- **Class C** operation is common in RF power stages because high efficiency matters more than linearity.\n\nExample: a campus FM transmitter in Nigeria uses a tuned Class C RF amplifier at about 100 MHz, with an LC tank and impedance matching to the antenna, so that most of the power reaches the air rather than heating the transistor.",
+   "workedExample": "Two cascaded small-signal stages have gains of 20 (26 dB) and 50 (34 dB). Find the overall gain in decibels and as a ratio.\n\nStep 1: Overall ratio = 20 × 50 = 1000.\nStep 2: Overall dB = 20 log10(1000) = 60 dB, or simply 26 dB + 34 dB = 60 dB.\nStep 3: Interpret: a 1 mV input becomes 1 V at the output.\n\nAnswer: overall gain is 1000, i.e. 60 dB. This shows why decibels are convenient — cascaded gains add.",
+   "keyTerms": [
+    {
+     "term": "Small-signal amplifier",
+     "definition": "An amplifier whose input is small enough that the transistor behaves linearly about its Q-point."
+    },
+    {
+     "term": "Gain-bandwidth product",
+     "definition": "The roughly constant product of an amplifier's voltage gain and the frequency at which that gain falls to a defined level."
+    },
+    {
+     "term": "Tuned amplifier",
+     "definition": "An RF amplifier using a resonant LC circuit to amplify a narrow band of frequencies."
+    },
+    {
+     "term": "Impedance matching",
+     "definition": "Making source and load impedances equal or conjugate so that maximum power transfers without reflection."
+    },
+    {
+     "term": "Decibel",
+     "definition": "A logarithmic unit, 20 log10 of a voltage ratio, used to express gain or loss."
+    }
+   ]
   },
   {
-   "title": "Feedback, Oscillators: LC and RC Types",
-   "notes": "**Negative feedback** returns a fraction of the output to the input in antiphase. It reduces gain by the factor (1 + A*beta), where A is open-loop gain and beta the feedback fraction, but in exchange it widens bandwidth, reduces distortion and noise, stabilises gain and changes input and output impedances. **Positive feedback** returns the signal in phase; too much causes oscillation.\n\nAn **oscillator** is an amplifier with positive feedback whose loop gain A*beta equals 1 and whose loop phase shift is 0 or 360 degrees (the **Barkhausen criterion**). In practice A*beta is made slightly greater than 1 so oscillation starts from noise and then amplitude limiting (by transistor cut-off or automatic bias) holds it steady.\n\n**LC oscillators** use a tuned tank to set frequency:\n- **Hartley:** feedback tapped from a tapped inductor; two inductors and one capacitor.\n- **Colpitts:** feedback from a capacitive divider; two capacitors and one inductor.\n- **Tuned-collector/tuned-base:** transformer-coupled tank.\n\nTheir frequency is f = 1 / (2 * pi * sqrt(L_eq * C_eq)), suitable from tens of kHz to hundreds of MHz.\n\n**RC oscillators** avoid bulky coils and suit audio frequencies:\n- **Phase-shift oscillator:** three RC sections give 180 degrees, plus 180 from the amplifier.\n- **Wien bridge:** a series RC and parallel RC network gives zero phase shift at f = 1 / (2 * pi * R * C).\n\nExample: a Wien-bridge oscillator with R = 10 kohm and C = 10 nF oscillates near 1.6 kHz, a useful audio test tone."
+   "title": "Feedback, LC and RC Oscillators",
+   "explanation": "An **oscillator** generates a continuous AC output from a DC supply without any input signal. It does this by taking part of its output, feeding it back to the input, and arranging for that feedback to reinforce the signal — **positive feedback**.\n\nThe **Barkhausen criterion** states the conditions for sustained oscillation: the loop gain must have a magnitude of at least 1, and the total phase shift around the loop must be 0 or a multiple of 360 degrees at the oscillation frequency. In practice the loop gain is set slightly above 1 so oscillation starts, and the amplifier's own nonlinearity reduces it to exactly 1, giving a stable amplitude. **Negative feedback**, by contrast, subtracts a fraction of the output from the input; it reduces gain but improves bandwidth, linearity and stability, and is the basis of most amplifier design.\n\nOscillator types:\n\n- **LC oscillators** use an inductor and capacitor tank whose resonant frequency is f = 1 / (2 × pi × sqrt(L × C)). The Hartley oscillator taps the inductor, the Colpitts oscillator taps the capacitor, and the tuned-collector and tuned-base types use a transformer. They are used at radio frequencies because a small LC tank gives a high, stable frequency.\n- **RC oscillators** use resistor-capacitor networks for the frequency-determining phase shift, because at low audio frequencies inductors would be too large and costly. The **phase-shift oscillator** uses three RC sections giving 180 degrees, plus an inverting amplifier for the other 180. The **Wien bridge oscillator** uses a series RC and a parallel RC in a bridge, with a non-inverting amplifier, and oscillates at f = 1 / (2 × pi × R × C); it is the classic audio sine-wave source.\n\nExample: a physics laboratory in Nigeria building a Wien bridge oscillator with R = 10 kΩ and C = 10 nF to produce a 1.6 kHz test tone for loudspeaker experiments.",
+   "workedExample": "A Colpitts oscillator uses L = 100 microhenry and C = 100 picofarad. Find the oscillation frequency.\n\nStep 1: f = 1 / (2 × pi × sqrt(L × C)).\nStep 2: L × C = 100 × 10^-6 × 100 × 10^-12 = 1 × 10^-14.\nStep 3: sqrt(1 × 10^-14) = 1 × 10^-7. So f = 1 / (2 × 3.1416 × 1 × 10^-7) = 1 / (6.283 × 10^-7).\nStep 4: f ≈ 1.59 × 10^6 Hz.\n\nAnswer: about 1.6 MHz, a typical medium-wave radio frequency.",
+   "keyTerms": [
+    {
+     "term": "Positive feedback",
+     "definition": "Feeding a fraction of the output back in phase with the input so that the signal reinforces itself."
+    },
+    {
+     "term": "Barkhausen criterion",
+     "definition": "The condition for oscillation: loop gain magnitude at least one and total loop phase shift of 0 or 360 degrees."
+    },
+    {
+     "term": "LC oscillator",
+     "definition": "An oscillator whose frequency is set by an inductor-capacitor resonant tank."
+    },
+    {
+     "term": "RC oscillator",
+     "definition": "An oscillator whose frequency is set by resistor-capacitor networks, used mainly at audio frequencies."
+    },
+    {
+     "term": "Negative feedback",
+     "definition": "Feeding back a fraction of the output in antiphase, reducing gain but improving linearity and bandwidth."
+    }
+   ]
   },
   {
-   "title": "Rectifiers, Filters, Op Amps and Voltage Regulators",
-   "notes": "A **DC power supply** converts mains AC (230 V, 50 Hz in Nigeria) into steady DC. Stages: transformer (step down and isolate), **rectifier**, **filter**, then **regulator**.\n\nRectifiers:\n- **Half-wave:** one diode, conducts one half-cycle; output ripple frequency equals supply frequency, poor efficiency.\n- **Full-wave centre-tap:** two diodes, ripple at twice supply frequency.\n- **Bridge:** four diodes, no centre tap needed, ripple at twice supply frequency, most common.\n\nPerformance measures: rectification efficiency, ripple factor r = (ripple RMS)/(DC value), and peak inverse voltage. A capacitor-input **filter** charges near the peak and discharges through the load, reducing ripple; larger C and lighter load give smaller ripple. A choke (inductor) filter smooths current. Ripple voltage is roughly V_r = I_load / (f_ripple * C).\n\nThe **op amp** is a high-gain differential amplifier with very high input impedance. With negative feedback it implements: inverting amplifier (gain = -R_f / R_in), non-inverting amplifier (gain = 1 + R_f / R_in), voltage follower (gain 1, buffer), summing amplifier, integrator and differentiator. Ideal assumptions: infinite gain, infinite input impedance, zero output impedance.\n\n**Voltage regulators** keep output constant despite input and load changes. The series pass regulator uses a transistor as a variable resistor controlled by feedback; the three-terminal IC regulator (for example the 7805 giving 5 V) is the practical form. Dropout voltage, line regulation and load regulation describe performance.\n\nExample: a 9 V battery eliminator for a radio uses a bridge rectifier, a 1000 microfarad capacitor and a 7809 regulator."
+   "title": "Rectifiers, Filters, Op-Amps and Voltage Regulators",
+   "explanation": "A **DC power supply** converts mains AC into steady DC. The first stage is a **transformer** that steps the voltage down and isolates the circuit. The second stage is a **rectifier**, which converts AC to DC (to rectify means to convert AC current to DC current).\n\nRectifier types:\n\n- **Half-wave**: one diode conducts on one half-cycle only. Simple and cheap, but the output has a low ripple frequency (equal to the mains frequency) and poor transformer utilisation.\n- **Full-wave centre-tap**: two diodes and a centre-tapped transformer; ripple frequency is twice the mains frequency.\n- **Bridge**: four diodes, no centre tap needed; the standard choice.\n\nA **filter**, usually a large capacitor across the load, smooths the pulsating DC by charging on the peaks and discharging between them. The **ripple voltage** is roughly Vripple = Iload / (f × C) for a full-wave rectifier, so a bigger capacitor or a higher ripple frequency gives smoother DC. A **voltage regulator** then holds the output constant despite changes in load current or mains voltage.\n\nThe **op-amp** (operational amplifier) is a high-gain differential amplifier that amplifies the voltage between its two inputs. With **negative feedback** it becomes a predictable building block: the inverting amplifier has gain −Rf/Rin, the non-inverting amplifier has gain 1 + Rf/Rin, and the voltage follower has gain 1 with very high input impedance. Op-amps also make comparators, summing amplifiers and active filters. A series voltage regulator can be built from an op-amp, a reference voltage and a pass transistor: the op-amp compares a fraction of the output with the reference and drives the pass transistor to correct any error. In Nigeria, where mains can sag to 180 V or spike, a well-designed regulated supply protects expensive laboratory equipment.",
+   "workedExample": "A full-wave bridge rectifier supplies a 12 V, 1 A load from a 50 Hz mains. Choose the filter capacitor for a ripple of about 1 V.\n\nStep 1: For full-wave, ripple frequency f = 2 × 50 = 100 Hz.\nStep 2: Vripple ≈ Iload / (f × C), so C = Iload / (f × Vripple).\nStep 3: C = 1 A / (100 Hz × 1 V) = 0.01 F = 10,000 microfarad.\n\nAnswer: a 10,000 microfarad capacitor. A larger value gives less ripple; this is why power supplies in student projects use big electrolytic capacitors.",
+   "keyTerms": [
+    {
+     "term": "Rectifier",
+     "definition": "A circuit of diodes that converts alternating current into direct current."
+    },
+    {
+     "term": "Ripple",
+     "definition": "The small residual AC variation superimposed on the DC output of a power supply."
+    },
+    {
+     "term": "Filter",
+     "definition": "A capacitor or inductor network that smooths the pulsating output of a rectifier."
+    },
+    {
+     "term": "Op-amp",
+     "definition": "A high-gain differential amplifier that amplifies the voltage between its two inputs and is used with feedback as a building block."
+    },
+    {
+     "term": "Voltage regulator",
+     "definition": "A circuit that holds the output voltage constant despite changes in load or input voltage."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which class of amplifier conducts for the full 360 degrees of the signal cycle?",
+   "q": "Which amplifier class conducts for the entire 360 degrees of the input cycle?",
    "options": [
     "Class B",
     "Class A",
-    "Class C",
+    "Class D",
     "Class AB"
    ],
    "answer": 1,
-   "why": "Class A keeps the transistor conducting throughout the whole cycle, giving low distortion but low efficiency."
+   "why": "Class A keeps its transistor on for the whole cycle, giving the best linearity but the poorest efficiency, around 20%."
   },
   {
-   "q": "Why does voltage-divider bias with an emitter resistor give a stable Q-point?",
+   "q": "A Class AB amplifier is preferred for audio because it",
    "options": [
-    "It forces the transistor into saturation",
-    "It uses negative feedback so a rise in collector current reduces base-emitter voltage",
-    "It removes the need for a collector supply",
-    "It makes beta increase with temperature"
+    "operates only as a switch",
+    "combines good efficiency with almost no crossover distortion",
+    "needs no bias current at all",
+    "has the highest possible efficiency of all classes"
    ],
    "answer": 1,
-   "why": "The emitter resistor raises emitter voltage when current rises, lowering V_BE and opposing the increase, which is negative feedback."
+   "why": "Class AB conducts slightly more than 180 degrees, removing most crossover distortion while keeping efficiency around 50%."
   },
   {
-   "q": "A common-emitter amplifier has a voltage gain of -50. What does the negative sign indicate?",
+   "q": "The main purpose of an emitter resistor in a bias circuit is to",
    "options": [
-    "The amplifier is oscillating",
-    "The transistor is cut off",
-    "The output is inverted relative to the input",
-    "The output is 50 times smaller"
-   ],
-   "answer": 2,
-   "why": "The minus sign in the gain expression means the output signal is 180 degrees out of phase with the input."
-  },
-  {
-   "q": "Which condition must hold for a feedback circuit to sustain oscillation?",
-   "options": [
-    "Loop gain equal to zero",
-    "Negative feedback with loop gain much greater than one",
-    "Loop gain less than one and 90 degrees phase shift",
-    "Loop gain equal to one and zero or 360 degrees loop phase shift"
-   ],
-   "answer": 3,
-   "why": "The Barkhausen criterion requires unity loop gain with in-phase feedback so the returned signal reinforces the input."
-  },
-  {
-   "q": "In a bridge rectifier fed from a 50 Hz mains supply, at what frequency does the output ripple occur?",
-   "options": [
-    "100 Hz",
-    "25 Hz",
-    "50 Hz",
-    "200 Hz"
+    "stabilise the operating point against temperature and beta changes",
+    "increase distortion",
+    "reduce the supply voltage",
+    "increase the AC voltage gain"
    ],
    "answer": 0,
-   "why": "A full-wave bridge rectifier produces two output pulses per input cycle, so ripple is twice the 50 Hz supply frequency."
+   "why": "The emitter resistor provides DC negative feedback, so a rise in current reduces the base-emitter voltage and opposes the change."
   },
   {
-   "q": "An inverting op amp amplifier has R_f = 100 kohm and R_in = 10 kohm. What is its voltage gain?",
+   "q": "In the hybrid-pi model, the parameter gm relates",
    "options": [
-    "+10",
-    "-10",
-    "+11",
-    "-0.1"
+    "base current to collector voltage",
+    "frequency to gain",
+    "output current change to input voltage change",
+    "output voltage to input current"
+   ],
+   "answer": 2,
+   "why": "Transconductance gm is the ratio of a change in collector current to the change in base-emitter voltage that causes it."
+  },
+  {
+   "q": "The Barkhausen criterion for oscillation requires a loop gain magnitude of at least",
+   "options": [
+    "beta",
+    "zero",
+    "one",
+    "infinity"
+   ],
+   "answer": 2,
+   "why": "Sustained oscillation needs loop gain magnitude of at least 1 and a loop phase shift of 0 or 360 degrees."
+  },
+  {
+   "q": "An LC oscillator with L = 1 mH and C = 1 nF oscillates at approximately",
+   "options": [
+    "1.59 MHz",
+    "15.9 kHz",
+    "159 kHz",
+    "159 Hz"
+   ],
+   "answer": 2,
+   "why": "f = 1/(2 pi sqrt(LC)) = 1/(2 pi × 3.16 × 10^-6) ≈ 159 kHz."
+  },
+  {
+   "q": "A bridge rectifier differs from a half-wave rectifier in that it",
+   "options": [
+    "uses four diodes and rectifies both half-cycles",
+    "uses only one diode",
+    "produces a ripple frequency equal to the mains frequency",
+    "needs a centre-tapped transformer"
+   ],
+   "answer": 0,
+   "why": "The bridge uses four diodes and conducts on both half-cycles, giving twice the ripple frequency and better transformer use."
+  },
+  {
+   "q": "Increasing the filter capacitor in a power supply will",
+   "options": [
+    "increase the ripple voltage",
+    "change AC into DC",
+    "increase the transformer output",
+    "reduce the ripple voltage"
+   ],
+   "answer": 3,
+   "why": "Ripple is roughly Iload/(f × C), so a larger C discharges more slowly between peaks and the ripple falls."
+  },
+  {
+   "q": "An op-amp connected as a non-inverting amplifier with Rin = 1 kΩ and Rf = 9 kΩ has a voltage gain of",
+   "options": [
+    "0.9",
+    "10",
+    "9",
+    "−9"
    ],
    "answer": 1,
-   "why": "For the inverting configuration the gain is -R_f / R_in, which here equals -100 kohm divided by 10 kohm."
+   "why": "Non-inverting gain is 1 + Rf/Rin = 1 + 9 = 10, and the output is in phase with the input."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why Class A amplifiers are the most linear but least efficient, and why Class AB is usually chosen for audio.",
+   "modelAnswer": "Class A keeps its transistor conducting for the full 360-degree cycle, so the output follows the input waveform continuously and distortion is very low; but the device carries current even with no signal, so efficiency averages only about 20% and most power becomes heat. Class AB biases each device to conduct slightly more than 180 degrees, which removes the crossover distortion of Class B while raising efficiency to roughly 50%, so it gives good linearity at reasonable cost and heat.",
+   "why": "A marker looks for the 360-degree conduction and low distortion of Class A, its ~20% efficiency and heat, and the >180-degree conduction of Class AB with its balance of linearity and efficiency."
+  },
+  {
+   "q": "State the Barkhausen criterion and explain how it applies to an RC phase-shift oscillator.",
+   "modelAnswer": "The Barkhausen criterion requires the loop gain magnitude to be at least 1 and the total loop phase shift to be 0 or a multiple of 360 degrees at the oscillation frequency. In an RC phase-shift oscillator, three RC sections each contribute 60 degrees at the design frequency, giving 180 degrees, and the inverting amplifier adds another 180 degrees, so the total is 360 degrees. The amplifier gain must be at least 29 to overcome the attenuation of the RC network.",
+   "why": "The marker wants both conditions of the criterion, the 180 + 180 degree phase argument, and the minimum gain needed to start oscillation."
+  },
+  {
+   "q": "Describe the stages of a regulated DC power supply and the function of each.",
+   "modelAnswer": "A transformer steps the mains voltage down and provides isolation. A rectifier, usually a four-diode bridge, converts the AC into pulsating DC. A filter capacitor smooths the pulses into a steadier DC with small ripple. Finally a voltage regulator holds the output constant when the load current or mains voltage changes, protecting the equipment. Together these stages turn unreliable mains into a stable supply for electronic circuits.",
+   "why": "A marker looks for the four stages in order, the correct function of each, and the reason regulation matters when the mains varies."
+  }
+ ],
+ "examTips": [
+  "Memorise the conduction angle and typical efficiency of each amplifier class (A: 360 degrees, ~20%; B: 180 degrees; AB: >180 degrees, ~50%; D: switching, 80–90%) — these are standard short-answer questions.",
+  "For bias questions, always show the DC path first: find base voltage from the divider, subtract 0.7 V for a silicon transistor, then divide by the emitter resistor. State that the result is independent of beta.",
+  "In oscillator questions, quote the Barkhausen criterion explicitly and check the phase shift around the loop; for LC and RC circuits write the frequency formula before substituting numbers, and keep units in scientific notation.",
+  "For power-supply questions, draw the block diagram (transformer, rectifier, filter, regulator) and label the waveform at each stage; mention ripple frequency doubling for full-wave rectifiers.",
+  "When calculating gains, remember the common-emitter stage inverts (negative gain) and that cascaded gains multiply while decibel gains add — a common source of lost marks."
+ ],
+ "readings": [
+  {
+   "title": "Electronics: Amplifiers",
+   "url": "https://en.wikibooks.org/wiki/Electronics/Amplifiers",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Electronics: Definitions",
+   "url": "https://en.wikibooks.org/wiki/Electronics/Definitions",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "MOSFET Common Source Amplifier - Small Signal Analysis ( Voltage Divider Bias )",
+   "url": "https://www.youtube.com/watch?v=T-0X1N9N5V8",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Electronics (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Electronics",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

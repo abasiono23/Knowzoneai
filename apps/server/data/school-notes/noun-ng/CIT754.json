@@ -2,99 +2,285 @@
  "code": "CIT754",
  "school": "noun-ng",
  "title": "Digital Communication",
- "summary": "This course examines the principles and practices of digital communication systems, from source coding and modulation to error control and multiple access. It matters because modern networks—mobile, satellite, and data—depend on reliable and efficient transmission of digital information over noisy channels.",
- "keyTopics": [
+ "summary": "CIT754 introduces the principles and practice of digital communication: how information is represented, modulated, transmitted and received over digital links, and how communication systems and networks are built from those links. It matters because modern services — mobile networks, the internet, broadcasting and satellite links — rest on these fundamentals, and postgraduate students need both the theory and the ability to reason quantitatively about system performance.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Digital Communication System Model and Sampling",
-   "notes": "A digital communication system converts an analog source into a digital bit stream, transmits it over a channel, and reconstructs the message at the receiver. The standard blocks are **source**, **source encoder**, **channel encoder**, **modulator**, **channel**, **demodulator**, **channel decoder**, **source decoder**, and **sink**.\n\n**Sampling** turns a continuous-time signal into discrete-time samples. The **Nyquist–Shannon sampling theorem** states that a signal bandlimited to B Hz can be perfectly reconstructed if sampled at a rate fs > 2B. The minimum rate 2B is the **Nyquist rate**. If fs is too low, **aliasing** occurs: high-frequency components fold into lower frequencies and corrupt the signal. An anti-aliasing low-pass filter before the sampler prevents this.\n\n**Quantization** then maps each sample to a finite set of levels, introducing **quantization noise**. With n bits per sample, the number of levels is L = 2^n, and the signal-to-quantization-noise ratio improves by about 6 dB per additional bit.\n\nExample: a speech signal bandlimited to 4 kHz must be sampled at more than 8 kHz; telephone systems commonly use 8 kHz sampling with 8-bit quantization, giving 64 kbps per voice channel."
+   "title": "Signals, Information and Digital Representation",
+   "explanation": "Digital communication begins by converting a physical quantity — sound, an image, a sensor reading — into a sequence of discrete symbols, usually bits. An analogue **signal** is continuous in time and amplitude; a **digital signal** takes values from a finite set at discrete instants. The bridge between them is **sampling** and **quantisation**: the **Nyquist–Shannon sampling theorem** states that a signal band-limited to B hertz can be reconstructed exactly if sampled at more than 2B samples per second, and quantisation maps each sample to the nearest of a finite number of levels. Quantisation introduces **quantisation noise**, which sets a ceiling on the signal-to-noise ratio achievable by simply adding more bits.\n\nWhy go digital at all? Digital representation allows **error control**, encryption, compression, storage and regeneration. A repeater can detect and recreate a clean bit stream, so noise does not accumulate across a long link the way it does in analogue repeaters. Digital systems also tolerate imperfect components and permit flexible software-defined processing.\n\n**Source coding** removes redundancy (compression), while **channel coding** adds controlled redundancy so that errors can be detected or corrected. **Information** in the Shannon sense measures uncertainty: a source emitting symbols with probabilities p_i has entropy H = -sum p_i log2 p_i bits per symbol, and the entropy is the theoretical minimum average number of bits needed to represent it. A fair coin carries 1 bit per toss; a heavily biased coin carries far less.\n\nExample: a Nigerian FM station's audio is band-limited to about 15 kHz, so faithful digitisation needs a sampling rate above 30 kHz; telephony instead limits speech to 3.4 kHz and samples at 8 kHz, which is why a phone call sounds narrower than music. Bit rate follows from samples per second times bits per sample: 8000 samples/s at 8 bits gives 64 kbit/s, the classic PCM telephone channel.\n\nKey relationships to remember: bit rate R_b = f_s x n for n bits per sample; Nyquist rate = 2B; Shannon capacity C = B log2(1 + S/N) bits per second for a noisy channel of bandwidth B.",
+   "workedExample": "A sensor signal is band-limited to 4 kHz and must be digitised with a signal-to-quantisation-noise ratio of at least 48 dB.\n\nStep 1: Minimum sampling rate by Nyquist: f_s > 2 x 4000 = 8000 samples/s, so use 8000 samples/s.\nStep 2: For a uniformly quantised signal, SQNR is approximately 6.02n + 1.76 dB for n bits per sample. Set 6.02n + 1.76 >= 48.\nStep 3: 6.02n >= 46.24, so n >= 7.68; round up to n = 8 bits per sample.\nStep 4: Bit rate R_b = 8000 x 8 = 64 000 bit/s = 64 kbit/s.\n\nAnswer: sample at 8 kHz with 8-bit quantisation, giving a 64 kbit/s stream and an SQNR of about 50 dB, which meets the requirement.",
+   "keyTerms": [
+    {
+     "term": "Sampling theorem",
+     "definition": "A band-limited signal must be sampled at more than twice its highest frequency to be reconstructed without aliasing."
+    },
+    {
+     "term": "Quantisation",
+     "definition": "Mapping each continuous sample value to one of a finite set of discrete levels, which introduces quantisation noise."
+    },
+    {
+     "term": "Entropy",
+     "definition": "The average information per symbol of a source, measured in bits and equal to the minimum average code length."
+    },
+    {
+     "term": "Channel capacity",
+     "definition": "The maximum error-free data rate a channel can support, given by C = B log2(1 + S/N)."
+    }
+   ]
   },
   {
-   "title": "Source Coding and Information Theory Basics",
-   "notes": "**Source coding** (data compression) reduces redundancy so that fewer bits represent the source. **Entropy** H, measured in bits per symbol, is the average information per source symbol and sets the theoretical minimum average code length for lossless coding: H = -Σ p_i log2(p_i).\n\nA **prefix code** assigns codewords such that no codeword is a prefix of another, allowing unique decoding without separators. **Huffman coding** builds an optimal prefix code for a known symbol probability distribution by repeatedly merging the two least probable symbols. **Shannon–Fano coding** is a related top-down method. **Run-length coding** replaces runs of repeated symbols with a count and symbol, useful for fax and simple images.\n\n**Lossless** coding preserves the exact data (text, files); **lossy** coding discards perceptually unimportant detail (audio, video) to achieve much higher compression.\n\nExample: in a source with probabilities 0.5, 0.25, 0.125, 0.125, the entropy is 1.75 bits/symbol, and Huffman coding can achieve an average length of 1.75 bits/symbol, matching the entropy bound."
+   "title": "Analogue and Digital Modulation",
+   "explanation": "**Modulation** is the process of varying a carrier wave so that it carries information, and it exists because antennas are efficient only when their size is comparable to the wavelength, and because many signals must share a medium. In **analogue modulation** the carrier parameter varies continuously: **amplitude modulation (AM)** varies carrier amplitude, **frequency modulation (FM)** varies carrier frequency, and phase modulation varies phase. FM gives wider signal bandwidth but far better immunity to amplitude noise, which is why FM radio sounds cleaner than AM.\n\nIn **digital modulation** the carrier is switched between a finite set of states, each state representing one or more bits. With **amplitude-shift keying (ASK)** the amplitude takes discrete values; with **frequency-shift keying (FSK)** the frequency does; with **phase-shift keying (PSK)** the phase does. **BPSK** uses two phases and carries 1 bit per symbol; **QPSK** uses four phases and carries 2 bits per symbol; **16-QAM** combines amplitude and phase levels to carry 4 bits per symbol. The general rule is that M states carry log2(M) bits per symbol, so the symbol rate R_s and bit rate R_b relate by R_b = R_s log2(M).\n\nThere is a trade-off. Higher-order modulation packs more bits into each symbol, saving bandwidth, but the states lie closer together, so the scheme needs a higher signal-to-noise ratio to keep errors low. This is why QPSK is robust and used in difficult links, while 64-QAM or 256-QAM appear only on good channels.\n\nExample: a microwave link in Lagos carrying 40 Mbit/s using 16-QAM needs a symbol rate of 40/4 = 10 Msymbol/s. If the same link used QPSK, it would need 20 Msymbol/s, twice the bandwidth for the same bit rate. Digital modulation also enables the shift from analogue broadcasting to digital terrestrial television, where several programmes share one channel that once carried a single analogue service.",
+   "workedExample": "A digital link must carry 24 Mbit/s over a channel whose symbol rate is limited to 8 Msymbol/s. Choose a modulation order.\n\nStep 1: Bits per symbol needed = R_b / R_s = 24 000 000 / 8 000 000 = 3 bits per symbol.\nStep 2: Required states M = 2^3 = 8.\nStep 3: Check available schemes: BPSK gives 1 bit, QPSK gives 2, 8-PSK gives 3, 16-QAM gives 4. 8-PSK exactly meets the requirement.\nStep 4: If the channel is noisy, 16-QAM would give 4 bits per symbol and a margin, but at a higher SNR requirement; if the link is marginal, keep 8-PSK.\n\nAnswer: use 8-PSK (or 8-QAM) to carry 3 bits per symbol at 8 Msymbol/s.",
+   "keyTerms": [
+    {
+     "term": "Modulation",
+     "definition": "The process of varying a carrier wave's amplitude, frequency or phase to carry information."
+    },
+    {
+     "term": "QAM",
+     "definition": "Quadrature amplitude modulation, a scheme combining amplitude and phase levels to carry several bits per symbol."
+    },
+    {
+     "term": "Symbol rate",
+     "definition": "The number of modulation states transmitted per second, also called the baud rate."
+    },
+    {
+     "term": "Constellation diagram",
+     "definition": "A plot of the allowed carrier states, whose spacing indicates noise immunity."
+    }
+   ]
   },
   {
-   "title": "Digital Modulation Techniques",
-   "notes": "**Modulation** maps bits onto a carrier for transmission. **ASK** (amplitude shift keying) varies carrier amplitude; **FSK** varies frequency; **PSK** varies phase; **QAM** varies both amplitude and phase, giving higher spectral efficiency.\n\n**BPSK** uses two phases (0° and 180°) and carries 1 bit per symbol. **QPSK** uses four phases and carries 2 bits per symbol. **M-ary QAM** uses M = 2^k symbols, carrying k bits per symbol; 16-QAM carries 4 bits and 64-QAM carries 6 bits per symbol. Higher-order modulation increases bit rate for a given bandwidth but reduces **noise immunity**, so the symbols are closer together and more prone to error.\n\nKey performance measures are **bandwidth efficiency** (bits per second per hertz) and **power efficiency** (energy per bit relative to noise, Eb/N0, needed for a target error rate). There is a trade-off: QPSK is more robust than 64-QAM but carries fewer bits per symbol.\n\nExample: digital terrestrial television and Wi-Fi adapt modulation order to channel conditions—falling back from 64-QAM to QPSK when signal quality drops—to maintain reliable reception."
+   "title": "Transmission Media and Channel Impairments",
+   "explanation": "A **channel** is the physical path between transmitter and receiver: copper cable, optical fibre, free space, or a waveguide. **Guided media** confine the signal — twisted pair, coaxial cable and optical fibre. Fibre offers enormous bandwidth and immunity to electromagnetic interference, which is why backbone and submarine links use it. **Unguided media** radiate through space: radio, microwave and satellite links. Each medium has a characteristic bandwidth, attenuation and susceptibility to interference, and the choice is an engineering trade-off between capacity, distance, cost and installation difficulty.\n\nEvery channel impairs the signal. **Attenuation** is loss of power with distance, usually expressed in decibels: loss in dB = 10 log10(P_in/P_out). **Noise** comes from thermal agitation, interference from other transmitters, and impulse sources such as motors and lightning. **Distortion** arises because the channel's amplitude and phase response vary with frequency, smearing pulses so that they overlap — **intersymbol interference**. **Fading** is the slow or rapid variation of received power in radio channels due to multipath and obstruction.\n\nA key practical tool is the **decibel**, a logarithmic ratio that turns multiplication of gains and losses into addition. A link budget adds transmitted power, subtracts cable and path losses, and adds antenna gains to find the received power, which must exceed the receiver sensitivity plus a margin.\n\nExample: a microwave link between two sites in Ibadan has 30 dBm transmit power, 2 dB cable loss at each end, 25 dBi antenna gain at each end, and 120 dB free-space path loss. Received power = 30 - 2 + 25 - 120 + 25 - 2 = -44 dBm. If receiver sensitivity is -80 dBm, the margin is 36 dB, which is generous and could support higher-order modulation or a longer hop.",
+   "workedExample": "A fibre link has 0.35 dB/km attenuation. Transmitter output is 0 dBm, connector and splice losses total 4 dB, and the receiver needs at least -28 dBm.\n\nStep 1: Available loss budget = 0 - (-28) = 28 dB.\nStep 2: Subtract fixed losses: 28 - 4 = 24 dB left for fibre.\nStep 3: Maximum distance = 24 / 0.35 = 68.6 km.\nStep 4: Add a design margin of 3 dB: 21 / 0.35 = 60 km.\n\nAnswer: the link can span about 68 km on paper, but a practical design with margin should not exceed roughly 60 km without a repeater or amplifier.",
+   "keyTerms": [
+    {
+     "term": "Attenuation",
+     "definition": "Reduction in signal power as it travels along a medium, measured in decibels per unit length."
+    },
+    {
+     "term": "Intersymbol interference",
+     "definition": "Overlap of neighbouring pulses caused by channel distortion, which increases the error rate."
+    },
+    {
+     "term": "Fading",
+     "definition": "Variation in received signal strength in radio channels caused by multipath and obstruction."
+    },
+    {
+     "term": "Link budget",
+     "definition": "An accounting of all gains and losses from transmitter to receiver used to check that received power meets sensitivity."
+    }
+   ]
   },
   {
-   "title": "Channel Coding and Error Control",
-   "notes": "**Channel coding** adds controlled redundancy so the receiver can detect or correct errors caused by noise. **Block codes** operate on fixed-length blocks of k message bits producing n coded bits, denoted (n, k); the code rate is R = k/n. **Convolutional codes** encode a continuous stream using shift registers and are often decoded with the **Viterbi algorithm**.\n\n**Error detection** schemes include **parity checks**, **checksums**, and **cyclic redundancy checks (CRC)**. A single parity bit detects an odd number of bit errors but cannot correct them. **Error correction** allows the receiver to recover the original bits; the **Hamming distance** d_min between codewords determines capability: detection of up to d_min − 1 errors and correction of up to floor((d_min − 1)/2) errors.\n\n**Automatic repeat request (ARQ)** uses error detection plus retransmission (stop-and-wait, go-back-N, selective repeat). **Forward error correction (FEC)** corrects errors without retransmission, essential for real-time and satellite links where retransmission delay is unacceptable.\n\nExample: a (7,4) Hamming code adds 3 parity bits to 4 data bits, giving d_min = 3, so it can correct any single-bit error in a 7-bit block."
+   "title": "Error Detection and Correction",
+   "explanation": "Digital links make errors when noise flips bits. **Error detection** lets the receiver know a block is corrupted so it can be retransmitted; **error correction** lets the receiver repair errors without retransmission, which matters when retransmission is impossible or slow, as on satellite links or in stored data. The cost is added redundancy: extra bits that carry no user information.\n\nCommon schemes: a **parity bit** detects any odd number of bit errors in a block but not even numbers. A **checksum** sums the data and transmits the sum. A **cyclic redundancy check (CRC)** treats the bit block as a polynomial, divides it by a generator polynomial, and transmits the remainder; it catches bursts and is standard in data links. For correction, **Hamming codes** add parity bits at positions that let the receiver locate and fix a single error; a code with m check bits covers up to 2^m - 1 positions. **Forward error correction** schemes such as convolutional codes and Reed–Solomon codes are used in mobile, satellite and storage systems.\n\nThe central trade-off is between redundancy and protection. More check bits improve detection or correction but reduce the information rate, defined as k/n for a code taking k data bits into n transmitted bits. A code's **Hamming distance** — the minimum number of bit positions in which any two valid codewords differ — determines how many errors can be detected (d - 1) or corrected (floor((d - 1)/2)).\n\nExample: a bank transferring transaction records over a noisy leased line uses a CRC on each frame plus automatic repeat request: when the CRC fails, the frame is resent. A deep-space probe instead uses powerful forward error correction, because a retransmission would take hours.",
+   "workedExample": "A Hamming code uses 4 data bits and 3 parity bits, giving 7-bit codewords with minimum distance 3.\n\nStep 1: Errors correctable = floor((d - 1)/2) = floor(2/2) = 1.\nStep 2: Errors detectable without correction = d - 1 = 2.\nStep 3: Code rate = k/n = 4/7, so about 57 percent of transmitted bits are user data.\nStep 4: If a single bit is flipped in transit, the syndrome computed from the parity checks points to its position, and the receiver inverts it.\n\nAnswer: the code corrects one error per codeword and detects two, at the cost of three redundant bits in every seven.",
+   "keyTerms": [
+    {
+     "term": "CRC",
+     "definition": "A cyclic redundancy check that detects errors by transmitting the remainder of a polynomial division of the data."
+    },
+    {
+     "term": "Hamming distance",
+     "definition": "The number of bit positions in which two codewords differ, which sets the detection and correction capability."
+    },
+    {
+     "term": "Forward error correction",
+     "definition": "Coding that lets the receiver correct errors without retransmission."
+    },
+    {
+     "term": "Code rate",
+     "definition": "The ratio of data bits to total transmitted bits in a coded block."
+    }
+   ]
   },
   {
-   "title": "Multiple Access, Multiplexing and Digital Networks",
-   "notes": "**Multiplexing** combines several signals onto one medium. **FDM** assigns different frequency bands; **TDM** assigns different time slots; **WDM** uses different optical wavelengths in fibre. **Multiple access** lets many users share a channel: **FDMA**, **TDMA**, **CDMA** (users separated by orthogonal spreading codes), and **OFDMA** (subcarriers allocated to users, used in LTE and 5G).\n\n**CDMA** spreads each user's signal with a unique pseudo-random code; because codes are near-orthogonal, users can transmit simultaneously in the same band. **OFDM** divides the band into many narrow, overlapping subcarriers, each modulated at low rate, which combats multipath fading and simplifies equalization; **OFDMA** extends this to multiple users.\n\n**Duplexing** separates uplink and downlink: **FDD** uses paired frequency bands, while **TDD** shares one band with alternating time slots. **Circuit switching** reserves a path for the call duration; **packet switching** sends data as independently routed packets, which is more efficient for bursty traffic and underlies the Internet.\n\nExample: GSM uses a combination of FDMA and TDMA, while Nigerian mobile networks deploying 4G and 5G rely on OFDMA for both downlink and uplink."
+   "title": "Digital Communication Systems and Multiple Access",
+   "explanation": "A communication system is more than a link: it is a chain of source encoder, channel encoder, modulator, channel, demodulator, decoder and source decoder, with synchronisation and control around it. Real networks let many users share one medium, and the method of sharing is **multiple access**. **FDMA** gives each user a separate frequency band; **TDMA** gives each a repeating time slot; **CDMA** lets users transmit simultaneously in the same band, separated by distinct spreading codes. **OFDMA**, used in LTE and 5G, divides the band into many narrow subcarriers and allocates subsets to users, which suits wideband mobile channels.\n\nGenerations illustrate the progression. 2G (GSM) was digital and voice-centric, using TDMA and GMSK modulation. 2.5G added packet data through GPRS and EDGE, so mobile data existed before 3G. 3G introduced wideband code-division schemes (W-CDMA and CDMA2000) with much higher data rates and IP-based services; W-CDMA uses QPSK modulation with spreading, not CDMA as a modulation in itself. 4G LTE moved to OFDMA with adaptive modulation and MIMO, and 5G extends this with wider bandwidths, massive antenna arrays and network slicing.\n\nBeyond the radio link, **protocol layering** organises the system: the physical layer moves bits, the data link layer frames and error-checks them, the network layer routes packets, and higher layers handle transport and applications. Layering lets each part be designed and replaced independently.\n\nExample: a Nigerian mobile operator serving dense Lagos traffic uses OFDMA in the downlink so that subcarriers can be scheduled to users according to channel quality, and a call to a rural base station falls back to more robust modulation when the signal is weak.",
+   "workedExample": "A TDMA system has a 200 kHz carrier, a frame of 4.615 ms and 8 time slots per frame. Each slot carries one user's burst.\n\nStep 1: Slot duration = 4.615 ms / 8 = 0.577 ms.\nStep 2: Each user transmits for 0.577 ms in every 4.615 ms frame, so the duty cycle is 1/8.\nStep 3: If each slot carries 114 bits, the user's effective bit rate = 114 / 4.615 ms = about 24.7 kbit/s.\nStep 4: The carrier supports 8 simultaneous users, so the aggregate rate is about 8 x 24.7 = 198 kbit/s.\n\nAnswer: TDMA gives each user a 0.577 ms slot and roughly 24.7 kbit/s, with eight users sharing the carrier.",
+   "keyTerms": [
+    {
+     "term": "Multiple access",
+     "definition": "A scheme that lets several users share one communication medium, by frequency, time, code or subcarrier."
+    },
+    {
+     "term": "OFDMA",
+     "definition": "Orthogonal frequency-division multiple access, which allocates subsets of narrow subcarriers to different users."
+    },
+    {
+     "term": "Protocol layering",
+     "definition": "Organising a communication system into layers, each providing services to the layer above."
+    },
+    {
+     "term": "MIMO",
+     "definition": "Multiple-input multiple-output, using several antennas at each end to increase capacity and reliability."
+    }
+   ]
+  },
+  {
+   "title": "Digital Broadcasting, Networks and Regulation",
+   "explanation": "Digital communication reshaped broadcasting and public information. **Digital terrestrial television** compresses and multiplexes several programmes into one channel that analogue transmission used for a single service, and it supports high-definition pictures and interactivity. Radio followed with digital audio broadcasting and, in many markets, satellite radio that beams digital programming from orbit, removing the need for local towers and greatly expanding the number of channels. Streaming over the internet has made broadcasting a subset of networked communication.\n\nThe internet itself is a **packet-switched** network: data is broken into packets that are routed independently and reassembled at the destination, which is more efficient than reserving a circuit for the whole session. **Internet service providers** connect homes and institutions to backbone networks, and in Nigeria and across Africa much of the international capacity arrives by submarine fibre and is distributed inland by terrestrial fibre and microwave, with mobile networks carrying a large share of access.\n\nRegulation matters because spectrum is scarce and communication shapes public life. The **Federal Communications Commission** in the United States, created by the Communications Act of 1934, assigns frequencies, sets standards and regulates indecency on public airwaves; earlier, the Radio Act of 1927 had created the Federal Radio Commission to tackle overlapping frequencies. Equivalent national regulators exist elsewhere, and international coordination of spectrum is handled through bodies such as the ITU. Regulatory concepts include the **digital paywall**, **equal-time** provisions for political candidates, and content rules, all of which balance access, fairness and commercial viability.\n\nExample: the switch from analogue to digital television in Nigeria freed spectrum for mobile broadband, illustrating how a technical change in broadcasting has direct economic consequences.",
+   "workedExample": "A broadcaster has one 8 MHz television channel. Analogue transmission carries one programme. With digital compression at 4 Mbit/s per standard-definition programme and a usable payload of 24 Mbit/s, how many programmes fit, and what happens if two are upgraded to high definition at 10 Mbit/s each?\n\nStep 1: Total capacity = 24 Mbit/s.\nStep 2: If all are standard definition: 24 / 4 = 6 programmes.\nStep 3: Two HD programmes consume 2 x 10 = 20 Mbit/s, leaving 4 Mbit/s.\nStep 4: The remainder carries 4 / 4 = 1 standard-definition programme.\n\nAnswer: six standard-definition programmes, or two HD plus one standard-definition programme in the same 8 MHz channel that analogue used for one service.",
+   "keyTerms": [
+    {
+     "term": "Packet switching",
+     "definition": "Breaking data into independently routed packets that are reassembled at the destination."
+    },
+    {
+     "term": "Multiplexing",
+     "definition": "Combining several signals or programmes into one transmission channel."
+    },
+    {
+     "term": "Spectrum regulation",
+     "definition": "Government allocation of radio frequencies and standards to prevent interference and serve the public interest."
+    },
+    {
+     "term": "Digital paywall",
+     "definition": "A requirement for a paid subscription to access published online content."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A signal is bandlimited to 6 kHz. According to the Nyquist–Shannon sampling theorem, what is the minimum sampling rate needed for perfect reconstruction?",
+   "q": "A signal is band-limited to 5 kHz. What is the minimum sampling rate for exact reconstruction?",
    "options": [
-    "3 kHz",
-    "12 kHz",
-    "24 kHz",
-    "6 kHz"
+    "2500 samples/s",
+    "10000 samples/s",
+    "20000 samples/s",
+    "5000 samples/s"
    ],
    "answer": 1,
-   "why": "The Nyquist rate is twice the highest frequency, so 2 × 6 kHz = 12 kHz. Sampling at exactly this rate (or above) avoids aliasing."
+   "why": "The Nyquist rate is twice the highest frequency, so more than 10 000 samples/s is required."
   },
   {
-   "q": "Which statement best explains why 64-QAM is less robust than QPSK?",
+   "q": "Which modulation scheme carries 3 bits per symbol?",
    "options": [
-    "QPSK requires more transmit power because it uses four phases.",
-    "64-QAM uses a lower carrier frequency, which attenuates faster.",
-    "64-QAM cannot be used with channel coding.",
-    "64-QAM carries more bits per symbol, so symbol points are closer and more easily corrupted by noise."
-   ],
-   "answer": 3,
-   "why": "Higher-order modulation packs more bits into each symbol, reducing the distance between constellation points and making the signal more vulnerable to noise for a given power."
-  },
-  {
-   "q": "A (7,4) Hamming code has minimum Hamming distance d_min = 3. How many bit errors can it correct in a received block?",
-   "options": [
-    "2",
-    "0",
-    "3",
-    "1"
-   ],
-   "answer": 3,
-   "why": "The number of correctable errors is floor((d_min − 1)/2) = floor(2/2) = 1. It can detect up to 2 errors but correct only 1."
-  },
-  {
-   "q": "In a source with symbol probabilities 0.5, 0.25, 0.125 and 0.125, what is the entropy in bits per symbol?",
-   "options": [
-    "2.0",
-    "1.75",
-    "1.25",
-    "1.5"
-   ],
-   "answer": 1,
-   "why": "Entropy H = −Σ p_i log2(p_i) = 0.5(1) + 0.25(2) + 0.125(3) + 0.125(3) = 1.75 bits per symbol."
-  },
-  {
-   "q": "Which multiple-access technique separates users by assigning each a unique spreading code so they can transmit simultaneously in the same frequency band?",
-   "options": [
-    "CDMA",
-    "OFDMA",
-    "FDMA",
-    "TDMA"
+    "8-PSK",
+    "BPSK",
+    "16-QAM",
+    "QPSK"
    ],
    "answer": 0,
-   "why": "CDMA uses near-orthogonal pseudo-random codes to distinguish users, allowing simultaneous transmission in the same band. TDMA and FDMA separate users by time and frequency respectively."
+   "why": "The number of bits per symbol is log2 of the number of states, and 8 states give 3 bits."
   },
   {
-   "q": "Why is packet switching generally more efficient than circuit switching for bursty data traffic?",
+   "q": "Why does higher-order QAM require a better signal-to-noise ratio?",
    "options": [
-    "It requires no addressing or routing information.",
-    "It guarantees a fixed delay for every packet.",
-    "It reserves a dedicated path for the entire duration of a session.",
-    "It shares network capacity among many users, so idle periods are not wasted."
+    "Its constellation points are closer together",
+    "It cannot be used with error correction",
+    "It uses lower carrier frequencies",
+    "It transmits fewer bits per symbol"
+   ],
+   "answer": 0,
+   "why": "Packing more states into the same signal space reduces the distance between points, so noise more easily causes errors."
+  },
+  {
+   "q": "A link has 20 dBm transmit power, 3 dB cable loss, 10 dBi antenna gain and 100 dB path loss, with a 10 dBi receiving antenna and 3 dB receive cable loss. What is the received power?",
+   "options": [
+    "-66 dBm",
+    "-56 dBm",
+    "-46 dBm",
+    "-76 dBm"
+   ],
+   "answer": 0,
+   "why": "Adding gains and subtracting losses: 20 - 3 + 10 - 100 + 10 - 3 = -66 dBm."
+  },
+  {
+   "q": "A CRC is best described as a scheme that:",
+   "options": [
+    "encrypts the data before transmission",
+    "compresses the data to save bandwidth",
+    "detects errors using a polynomial remainder",
+    "corrects all burst errors automatically"
+   ],
+   "answer": 2,
+   "why": "The CRC divides the data block by a generator polynomial and transmits the remainder for checking at the receiver."
+  },
+  {
+   "q": "A code with minimum Hamming distance 5 can correct how many errors per codeword?",
+   "options": [
+    "5",
+    "4",
+    "1",
+    "2"
    ],
    "answer": 3,
-   "why": "Packet switching statistically multiplexes traffic, so capacity is used only when data is actually sent, unlike circuit switching which reserves resources even during idle periods."
+   "why": "Correction capability is floor((d - 1)/2) = floor(4/2) = 2."
+  },
+  {
+   "q": "Which statement about mobile data is correct?",
+   "options": [
+    "Mobile data only became possible with 4G LTE",
+    "2G GSM carried packet data natively from the start",
+    "3G was the first technology to provide any mobile data service",
+    "2.5G technologies such as GPRS introduced packet data before 3G"
+   ],
+   "answer": 3,
+   "why": "GPRS and EDGE delivered packet data on 2G networks before 3G arrived, so data did not begin with 3G."
+  },
+  {
+   "q": "In OFDMA, users are separated mainly by:",
+   "options": [
+    "subsets of subcarriers",
+    "distinct spreading codes only",
+    "different time slots only",
+    "different polarisations"
+   ],
+   "answer": 0,
+   "why": "OFDMA allocates groups of narrow orthogonal subcarriers to different users, scheduling them according to channel conditions."
+  },
+  {
+   "q": "What is the main advantage of packet switching over circuit switching?",
+   "options": [
+    "It shares capacity efficiently among many users",
+    "It guarantees a fixed delay for every packet",
+    "It reserves a dedicated path for each session",
+    "It removes the need for any addressing"
+   ],
+   "answer": 0,
+   "why": "Packets are routed independently and links are shared statistically, so capacity is used more efficiently than with a reserved circuit."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why digital transmission can span long distances with less accumulated noise than analogue transmission.",
+   "modelAnswer": "In analogue systems each amplifier boosts both the signal and the noise, so the signal-to-noise ratio degrades at every stage and cannot be recovered. In a digital system a regenerator decides whether each received bit is a 0 or a 1 and retransmits a clean pulse, so noise added before the regenerator is removed rather than amplified. Errors still occur, but they can be detected and corrected with coding, which keeps quality under control.",
+   "why": "A marker looks for the contrast between amplifying noise in analogue repeaters and regenerating clean bits, plus mention of error control."
+  },
+  {
+   "q": "A system must send 60 Mbit/s using 64-QAM. What symbol rate is needed, and what does this imply about the channel?",
+   "modelAnswer": "64-QAM carries log2(64) = 6 bits per symbol, so the symbol rate is 60/6 = 10 Msymbol/s. The channel must support at least 10 Msymbol/s of bandwidth-efficient transmission, and because 64 states are closely spaced, the link needs a high signal-to-noise ratio to keep the error rate acceptable.",
+   "why": "A marker checks the correct bits-per-symbol value, the division, and awareness of the SNR trade-off."
+  },
+  {
+   "q": "Outline the main functions of a national spectrum regulator and give one reason regulation is necessary.",
+   "modelAnswer": "A regulator assigns frequencies and licences, sets technical standards to prevent interference, and enforces content and fairness rules on broadcasters. Regulation is necessary because the radio spectrum is a scarce shared resource: without coordination, transmitters would overlap and interfere, as happened before the Radio Act of 1927 created the Federal Radio Commission to set frequencies and standards.",
+   "why": "A marker looks for allocation, standards and enforcement functions, plus a clear scarcity or interference argument."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas and their units: Nyquist rate 2B, C = B log2(1 + S/N), R_b = R_s log2(M), SQNR about 6.02n + 1.76 dB, and decibel conversions. Numericals are usually where marks are lost.",
+  "Keep modulation and multiple access separate in your answers. QPSK and 16-QAM are modulation schemes; FDMA, TDMA, CDMA and OFDMA are ways of sharing a medium. Confusing the two is a common error.",
+  "When describing generations of mobile systems, be precise: 2.5G (GPRS/EDGE) introduced packet data before 3G, and 3G's W-CDMA uses QPSK modulation with spreading rather than CDMA as a modulation scheme.",
+  "For link budget questions, write the gain and loss terms in a single line with signs, then compute; state the margin against receiver sensitivity explicitly.",
+  "In essay-style answers, define each term before using it and support the argument with one concrete system or deployment example, then state the trade-off involved."
+ ],
+ "readings": [
+  {
+   "title": "Introduction to Analog and Digital Communication | The Basic Block Diagram of Communication System",
+   "url": "https://www.youtube.com/watch?v=qhjj6WG7Rgc",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

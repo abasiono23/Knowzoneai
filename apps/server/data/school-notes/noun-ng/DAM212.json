@@ -2,99 +2,314 @@
  "code": "DAM212",
  "school": "noun-ng",
  "title": "Database Laboratory",
- "summary": "DAM212: Database Laboratory is a practical, hands-on course that teaches students how to design, create, populate, query and maintain relational databases using a database management system such as MySQL or SQL Server. It builds the practical skills that support database theory: writing SQL, building tables with proper keys and constraints, and producing simple reports from data. The course matters because almost every real information system in banking, education, health and government depends on a well-built relational database, and employers expect graduates to be able to work with one confidently.",
- "keyTopics": [
+ "summary": "DAM212: Database Laboratory is a practical, hands-on companion to the database theory courses at 200 level. It takes students from installing and configuring a relational database management system through writing SQL queries, designing and normalising small schemas, and building simple applications that store and retrieve data reliably. The skills matter because almost every modern information system in banking, health, education and government depends on a well-designed database, and employers expect graduates to be able to create tables, load data, query it correctly and protect its integrity.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Relational Database Concepts and the DBMS Environment",
-   "notes": "A **relational database** stores data in **tables** (relations) made of **rows** (records/tuples) and **columns** (fields/attributes). Each table represents one entity, such as Students or Courses, and each row is one instance of that entity.\n\nKey terms you must know:\n- **Primary key**: a column (or set of columns) that uniquely identifies each row; it cannot be NULL and cannot repeat.\n- **Foreign key**: a column that refers to the primary key of another table, creating a **relationship** and enforcing **referential integrity**.\n- **Candidate key**: any column that could serve as primary key; one is chosen, the rest become **alternate keys**.\n- **NULL**: means unknown or not applicable, not zero and not blank.\n\nA **DBMS** (Database Management System) is the software that stores, manages and secures the data, e.g. MySQL, PostgreSQL, Oracle, SQL Server. A **database server** holds the data; a **client** (command line, workbench, or an application) sends SQL to it.\n\nExample: in a Nigerian university records system, a Students table has StudentID as primary key, and an Enrolments table stores StudentID and CourseCode as foreign keys pointing to Students and Courses. This prevents enrolling a student who does not exist."
+   "title": "Database environments and SQL tooling",
+   "explanation": "A **database laboratory** is where theory becomes practice: you install a **relational database management system (RDBMS)** such as MySQL, PostgreSQL or SQLite, connect to it, and run commands against real data. The RDBMS stores data in **tables** made of rows (records) and columns (attributes), and enforces rules so that the data stays consistent. In the lab you normally work through a client tool: a command-line shell, a graphical client such as phpMyAdmin or DBeaver, or a programming language driver.\n\nThe first practical skill is **connecting and authenticating**. You create a user account, grant it privileges on a specific database, and log in. This teaches the principle of **least privilege**: an application user should be able to read and write its own tables but not drop the whole schema. A common Nigerian lab setup is a local MySQL server on a laptop, with a database named after the student's matriculation number so that work is easy to identify and submit.\n\nNext you learn **data definition** commands: CREATE DATABASE, CREATE TABLE, ALTER TABLE and DROP TABLE. Each column needs a **data type** (INT, VARCHAR, DATE, DECIMAL) and optional **constraints** such as PRIMARY KEY, NOT NULL, UNIQUE and FOREIGN KEY. Choosing types well saves space and prevents errors; storing a phone number as INT, for example, loses leading zeros.\n\nYou also practise **loading and exporting data**: INSERT statements for small volumes, and bulk tools such as LOAD DATA or CSV import for larger files. Always check row counts after a load, because a silent partial import is a classic lab error. Finally, keep a **script file** of every command you run so your work is reproducible and can be re-run on a fresh machine.\n\nTypical lab workflow:\n- Start the server and confirm it is running.\n- Create the database and user, then connect as that user.\n- Write and save a schema script, run it, and inspect the result with DESCRIBE.\n- Load sample data and verify counts and sample rows.",
+   "workedExample": "A student creates a database `school` and a table `students` with columns id INT PRIMARY KEY, name VARCHAR(60) NOT NULL, level INT, and email VARCHAR(80) UNIQUE. Running DESCRIBE students shows four columns with the declared types and keys. The student then inserts three rows, one of which repeats an existing email. The insert fails with a duplicate-key error, proving the UNIQUE constraint is active. The student removes the duplicate, re-runs the insert, and confirms with SELECT COUNT(*) that exactly three rows exist. The lesson: constraints catch bad data at entry time rather than after it has spread.",
+   "keyTerms": [
+    {
+     "term": "RDBMS",
+     "definition": "A database management system that stores data in related tables and enforces constraints, such as MySQL or PostgreSQL."
+    },
+    {
+     "term": "Schema",
+     "definition": "The structured definition of a database: its tables, columns, data types and constraints."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule attached to a column or table, such as PRIMARY KEY or NOT NULL, that restricts what data may be stored."
+    },
+    {
+     "term": "Least privilege",
+     "definition": "The principle that each user or application is given only the permissions it genuinely needs."
+    },
+    {
+     "term": "Data type",
+     "definition": "The category of values a column may hold, such as INT, VARCHAR or DATE, which determines storage and allowed operations."
+    }
+   ]
   },
   {
-   "title": "Creating and Modifying Tables with SQL (DDL)",
-   "notes": "**DDL (Data Definition Language)** commands define and change the structure of the database. The main ones are CREATE, ALTER, DROP and TRUNCATE.\n\nCreating a table:\nCREATE TABLE Students (\n  StudentID CHAR(8) PRIMARY KEY,\n  FullName VARCHAR(60) NOT NULL,\n  State VARCHAR(20),\n  YearAdmitted INT\n);\n\nImportant **constraints**:\n- **NOT NULL** forces a value to be supplied.\n- **UNIQUE** forbids duplicate values.\n- **CHECK** restricts allowed values, e.g. CHECK (YearAdmitted >= 2000).\n- **DEFAULT** supplies a value when none is given.\n- **FOREIGN KEY ... REFERENCES** links to another table.\n\nALTER TABLE adds, removes or changes columns, e.g. ALTER TABLE Students ADD Email VARCHAR(50); DROP TABLE deletes the whole table; TRUNCATE removes all rows but keeps the structure.\n\nChoosing correct **data types** matters: INT for whole numbers, DECIMAL for money (never FLOAT for naira amounts, because of rounding), VARCHAR for variable text, DATE for dates. Example: a Fees table should use DECIMAL(10,2) for Amount so that 25000.50 is stored exactly."
+   "title": "Writing SQL queries: SELECT, filtering and sorting",
+   "explanation": "**SQL (Structured Query Language)** is the standard language for talking to relational databases. The **SELECT** statement is the workhorse of the laboratory: it retrieves rows from one or more tables. Its basic shape is SELECT columns FROM table WHERE condition ORDER BY column. Understanding the logical order of evaluation helps you debug: the database first identifies the source tables, then filters rows with WHERE, then groups, then computes the selected expressions, then sorts with ORDER BY, and finally limits output with LIMIT.\n\n**Filtering** uses comparison operators (=, <, >, <=, >=, <>) combined with AND, OR and NOT. NULL is special: it means unknown, so you test it with IS NULL or IS NOT NULL, never with = NULL. The **LIKE** operator supports pattern matching with % (any sequence) and _ (one character), so name LIKE 'A%' finds names beginning with A. **BETWEEN** gives an inclusive range, and **IN** tests membership in a list.\n\n**Sorting** with ORDER BY accepts ASC or DESC and can use several columns, applied left to right. **LIMIT** (or TOP/FETCH in other systems) restricts the number of rows returned, which is useful for previewing large tables.\n\n**Aggregate functions** — COUNT, SUM, AVG, MIN, MAX — collapse many rows into one value. They are usually paired with **GROUP BY**, which forms groups of rows sharing values in the grouping columns, and **HAVING**, which filters groups after aggregation (WHERE filters rows before). A classic exam distinction is WHERE versus HAVING: WHERE cannot use aggregate results, HAVING can.\n\nPractical habits in the lab: select only the columns you need rather than SELECT *, test a WHERE clause on a small table first, and always ask whether NULLs could change your result. For a Nigerian records office, a query like SELECT level, COUNT(*) FROM students GROUP BY level HAVING COUNT(*) > 50 quickly shows which levels are overcrowded.",
+   "workedExample": "A table `payments` has columns student_id, amount, and pay_date. Find the total amount paid by each student in 2024, showing only students who paid more than 50,000, sorted from highest to lowest. Solution: SELECT student_id, SUM(amount) AS total FROM payments WHERE pay_date >= '2024-01-01' AND pay_date < '2025-01-01' GROUP BY student_id HAVING SUM(amount) > 50000 ORDER BY total DESC. The WHERE clause restricts rows to 2024 before grouping; GROUP BY forms one group per student; SUM adds each group; HAVING removes small groups; ORDER BY sorts the survivors. The answer is the ranked list of high-paying students.",
+   "keyTerms": [
+    {
+     "term": "SELECT",
+     "definition": "The SQL statement that retrieves rows and columns from one or more tables."
+    },
+    {
+     "term": "WHERE clause",
+     "definition": "The part of a query that filters individual rows before any grouping or aggregation."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM or AVG that reduces a set of rows to a single value."
+    },
+    {
+     "term": "GROUP BY",
+     "definition": "A clause that partitions rows into groups sharing the same values in the listed columns."
+    },
+    {
+     "term": "HAVING",
+     "definition": "A clause that filters groups after aggregation, unlike WHERE which filters rows before."
+    },
+    {
+     "term": "NULL",
+     "definition": "A marker for an unknown or missing value, tested with IS NULL rather than equality."
+    }
+   ]
   },
   {
-   "title": "Data Manipulation: INSERT, UPDATE, DELETE",
-   "notes": "**DML (Data Manipulation Language)** commands change the data inside tables: INSERT, UPDATE and DELETE.\n\nInserting rows:\nINSERT INTO Students (StudentID, FullName, State, YearAdmitted)\nVALUES ('NOU00123', 'Amina Bello', 'Kano', 2023);\n\nYou can insert several rows in one statement by separating value lists with commas. If column names are omitted, values must follow the table's column order exactly, which is risky and discouraged.\n\nUpdating rows:\nUPDATE Students SET State = 'Kaduna' WHERE StudentID = 'NOU00123';\n\nDeleting rows:\nDELETE FROM Students WHERE YearAdmitted < 2015;\n\n**The WHERE clause is critical.** Without WHERE, UPDATE changes every row and DELETE removes every row. Always test the WHERE clause with a SELECT first.\n\nA **transaction** groups statements so they succeed or fail together; COMMIT saves the changes and ROLLBACK undoes uncommitted ones. Foreign keys affect deletion: deleting a parent row that is still referenced by child rows is blocked unless you delete the children first or define ON DELETE CASCADE. Example: you cannot delete a Course row while Enrolments rows still refer to it."
+   "title": "Joins and multi-table queries",
+   "explanation": "Real databases rarely keep everything in one table; they split data to avoid repetition, so retrieving meaningful answers requires **joins**. A join combines rows from two or more tables based on a related column, usually a **primary key** in one table matched to a **foreign key** in another. If `students` has student_id as primary key and `enrolments` has student_id as a foreign key, joining on that column pairs each enrolment with its student.\n\nThe **INNER JOIN** returns only rows with matches in both tables. The **LEFT JOIN** returns all rows from the left table plus matches from the right, filling NULLs where there is no match — useful for finding students with no enrolments. The **RIGHT JOIN** mirrors this, and the **FULL OUTER JOIN** keeps unmatched rows from both sides. A **CROSS JOIN** produces every combination and is rarely wanted accidentally; a missing join condition silently creates one, which is a common lab bug.\n\nYou can join more than two tables by chaining JOIN clauses, and you can join a table to itself (**self-join**) to compare rows within it, for example finding students who share a guardian phone number. **Aliases** (students s, enrolments e) keep queries readable. When column names repeat across tables, qualify them with the table alias to avoid ambiguity.\n\nPerformance matters even at this level: join on indexed key columns, filter early with WHERE, and avoid selecting columns you do not need. A join that returns far more rows than expected usually signals a missing or wrong join condition.\n\nExample: to list each course with the number of enrolled students, join `courses` to `enrolments` on course_id, group by course title, and count. Courses with zero enrolments appear only if you use a LEFT JOIN from courses.",
+   "workedExample": "Tables: `students(student_id, name)` and `scores(student_id, course, mark)`. List every student and their mark in DAM212, including students who did not sit it. Solution: SELECT s.name, sc.mark FROM students s LEFT JOIN scores sc ON s.student_id = sc.student_id AND sc.course = 'DAM212'. The LEFT JOIN keeps all students; the extra condition on course is placed in the ON clause so that non-sitting students are not filtered out. Their mark column shows NULL, which you can convert with COALESCE(sc.mark, 0). If the course condition were in WHERE instead, the NULL rows would be discarded and the query would behave like an inner join.",
+   "keyTerms": [
+    {
+     "term": "Join",
+     "definition": "An operation that combines rows from two or more tables based on a related column."
+    },
+    {
+     "term": "Inner join",
+     "definition": "A join that returns only rows having matching values in both joined tables."
+    },
+    {
+     "term": "Left join",
+     "definition": "A join that returns all rows from the left table and matching rows from the right, with NULLs where there is no match."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column whose values must match a primary key in another table, enforcing referential integrity."
+    },
+    {
+     "term": "Self-join",
+     "definition": "A join in which a table is joined to itself, using aliases to distinguish the two roles."
+    },
+    {
+     "term": "Alias",
+     "definition": "A short temporary name given to a table or column in a query for readability."
+    }
+   ]
   },
   {
-   "title": "Querying with SELECT: Filtering, Sorting and Functions",
-   "notes": "**SELECT** retrieves data. Basic form:\nSELECT columns FROM table WHERE condition ORDER BY column ASC|DESC;\n\nFiltering with **operators**: =, <>, >, <, >=, <=, BETWEEN, IN, LIKE, IS NULL. Combine conditions with AND, OR, NOT; use brackets to control precedence.\n- LIKE uses wildcards: 'A%' means starts with A, '%ade' means ends with ade, '_b%' means second character is b.\n- IS NULL tests for missing values; = NULL never works.\n\n**Sorting**: ORDER BY sorts results; ASC is ascending (default), DESC descending. You can sort by several columns.\n\n**Aggregate functions** summarise many rows into one value: COUNT, SUM, AVG, MIN, MAX. They ignore NULLs (except COUNT(*)).\n\n**GROUP BY** groups rows so aggregates apply per group, and **HAVING** filters those groups (WHERE filters rows before grouping).\n\nExample: to find the number of students per state:\nSELECT State, COUNT(*) AS NumStudents FROM Students GROUP BY State HAVING COUNT(*) > 10;\n\n**DISTINCT** removes duplicate rows from output. Aliases with AS rename columns in the result for readability."
+   "title": "Data modification and transactions",
+   "explanation": "Laboratory work is not only reading data; you must also change it safely. **INSERT** adds rows, **UPDATE** changes existing rows, and **DELETE** removes rows. The dangerous part is the WHERE clause: an UPDATE or DELETE without one affects every row in the table. Before running either, run the equivalent SELECT with the same WHERE clause to confirm exactly which rows will be touched, and keep a backup or script so the change can be undone.\n\nA **transaction** groups several statements into one all-or-nothing unit. The commands are BEGIN (or START TRANSACTION), then COMMIT to make changes permanent, or ROLLBACK to undo everything since the begin. Transactions obey **ACID** properties: Atomicity (all or nothing), Consistency (rules preserved), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive failure). The classic example is a bank transfer: debit one account and credit another must both succeed or neither should.\n\n**Concurrency** introduces problems such as dirty reads (reading uncommitted data), non-repeatable reads (the same row changes between two reads) and phantom reads (new rows appear). Isolation levels trade correctness against speed. Locks and row versions manage this; in the lab you can demonstrate a problem by opening two sessions and stepping through them.\n\n**Referential integrity** constrains deletions: deleting a parent row that children reference will fail unless you delete children first, cascade the delete, or set the foreign key to NULL. Choose deliberately; cascading deletes can wipe large amounts of data.\n\nGood lab practice: wrap risky changes in a transaction, test on a copy, and commit only after verifying results with a SELECT.",
+   "workedExample": "A clerk must move 5,000 naira from account A to account B. Step 1: BEGIN TRANSACTION. Step 2: UPDATE accounts SET balance = balance - 5000 WHERE account_id = 'A'. Step 3: check that the affected row count is 1 and the balance is not negative. Step 4: UPDATE accounts SET balance = balance + 5000 WHERE account_id = 'B'. Step 5: SELECT both balances to confirm the total is unchanged. Step 6: COMMIT. If step 3 or 4 fails, run ROLLBACK so neither account changes. The answer: the transfer is atomic — money is never lost or created, even if the system fails midway.",
+   "keyTerms": [
+    {
+     "term": "Transaction",
+     "definition": "A group of SQL statements executed as a single all-or-nothing unit of work."
+    },
+    {
+     "term": "COMMIT",
+     "definition": "The command that makes a transaction's changes permanent."
+    },
+    {
+     "term": "ROLLBACK",
+     "definition": "The command that undoes all changes made since the transaction began."
+    },
+    {
+     "term": "ACID",
+     "definition": "The four properties of reliable transactions: atomicity, consistency, isolation and durability."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "The rule that foreign key values must match existing primary key values or be NULL."
+    }
+   ]
   },
   {
-   "title": "Joins, Views and Basic Database Security",
-   "notes": "Real queries usually need data from more than one table, so you combine tables with **joins** using matching key columns.\n\n- **INNER JOIN**: returns only rows with matches in both tables.\n- **LEFT JOIN**: all rows from the left table plus matches from the right; unmatched right columns are NULL.\n- **RIGHT JOIN**: the reverse of LEFT JOIN.\n- **FULL OUTER JOIN**: all rows from both tables (not supported directly in MySQL).\n\nExample:\nSELECT s.FullName, c.CourseTitle\nFROM Students s\nINNER JOIN Enrolments e ON s.StudentID = e.StudentID\nINNER JOIN Courses c ON e.CourseCode = c.CourseCode;\n\nA **view** is a saved query that behaves like a virtual table:\nCREATE VIEW ScienceStudents AS SELECT * FROM Students WHERE Programme = 'Science';\nViews simplify repeated queries and can hide sensitive columns.\n\n**Security basics**: create separate **users** and grant only the privileges they need (GRANT SELECT ON db.* TO user; REVOKE ... removes them). Use strong passwords, back up regularly, and never store passwords in plain text; store a hash instead. This **principle of least privilege** limits damage if an account is compromised."
+   "title": "Schema design and normalisation",
+   "explanation": "Before writing queries you must design the tables. A good schema stores each fact once, avoids contradictions, and makes queries simple. The design process starts with **requirements**: what entities exist (students, courses, payments), what attributes describe them, and how they relate (one-to-many, many-to-many). You then draw an **entity-relationship (ER) diagram** with entities, attributes and relationships, and convert it into tables. A many-to-many relationship becomes a **junction table** holding the two foreign keys.\n\n**Normalisation** is the step-by-step removal of redundancy and update anomalies. **First normal form (1NF)** requires atomic values: no repeating groups or lists in a cell. **Second normal form (2NF)** requires 1NF plus no **partial dependency**, meaning non-key attributes depend on the whole composite key, not part of it. **Third normal form (3NF)** requires 2NF plus no **transitive dependency**, meaning non-key attributes depend only on the key, not on other non-key attributes. A common violation is storing a lecturer's office in the enrolment table: office depends on lecturer, not on the enrolment.\n\nWhy it matters: if a student's address is stored in every enrolment row, changing it means updating many rows and risking inconsistency. Normalisation moves the address to the student table once. Over-normalisation can make queries join-heavy, so practical designs sometimes **denormalise** deliberately for performance, but only after understanding the trade-off.\n\nIn the lab, you test a design by loading sample data and asking whether any update would need to touch more than one place to stay correct. If yes, the schema probably violates a normal form.",
+   "workedExample": "A table `enrol(student_id, course_code, course_title, lecturer, lecturer_office, mark)` has a composite key (student_id, course_code). course_title depends only on course_code, a partial dependency, so the table is not in 2NF. lecturer_office depends on lecturer, a transitive dependency, so it is not in 3NF either. Decompose into: `students(student_id)`, `courses(course_code, course_title, lecturer)`, `lecturers(lecturer, lecturer_office)`, and `enrol(student_id, course_code, mark)`. Now each fact appears once. Changing a lecturer's office updates one row in lecturers, and every course taught by that lecturer reflects it automatically through the join.",
+   "keyTerms": [
+    {
+     "term": "Normalisation",
+     "definition": "The process of organising tables to reduce redundancy and prevent update anomalies."
+    },
+    {
+     "term": "First normal form",
+     "definition": "The requirement that every column holds atomic values and no repeating groups."
+    },
+    {
+     "term": "Partial dependency",
+     "definition": "A situation where a non-key attribute depends on only part of a composite primary key, violating 2NF."
+    },
+    {
+     "term": "Transitive dependency",
+     "definition": "A situation where a non-key attribute depends on another non-key attribute, violating 3NF."
+    },
+    {
+     "term": "Junction table",
+     "definition": "A table that resolves a many-to-many relationship by holding foreign keys to both sides."
+    },
+    {
+     "term": "ER diagram",
+     "definition": "A diagram showing entities, their attributes and the relationships between them."
+    }
+   ]
+  },
+  {
+   "title": "Views, indexes and connecting an application",
+   "explanation": "A **view** is a saved query that behaves like a virtual table. It does not store data itself (unless materialised); it runs the underlying query each time it is used. Views simplify complex joins, hide sensitive columns, and give applications a stable interface even when base tables change. For example, a view `pass_list` could select only student_id and mark from results where mark >= 50, letting a department see passes without exposing full records. Views can often be updated, but complex ones with joins or aggregates are usually read-only.\n\nAn **index** is a separate structure, typically a balanced tree, that speeds up lookups on a column. Without an index, finding a row means scanning the whole table. With one, the database navigates directly. Indexes are created on columns used often in WHERE, JOIN and ORDER BY. The cost is space and slower INSERT, UPDATE and DELETE, because the index must be maintained. Primary keys are indexed automatically; foreign keys usually should be. Too many indexes on a write-heavy table is a common mistake.\n\nMost laboratory courses end by **connecting a program** to the database. A Python script using a driver, or a PHP page, opens a connection, sends SQL, reads results and closes the connection. Two rules protect the application: use **parameterised queries** (placeholders) rather than string concatenation, which prevents **SQL injection**; and handle errors so that a failed query does not crash the program silently. Credentials should live in configuration, not in source code.\n\nA simple lab project: a form that inserts a student record, a page that lists students with a search box, and a report that counts enrolments per course. Test with hostile input such as a quote character to confirm parameterisation works.",
+   "workedExample": "A login page builds SQL by joining strings: \"SELECT * FROM users WHERE name = '\" + input + \"'\". An attacker enters the text ' OR '1'='1, producing a WHERE clause that is always true, and the page logs them in without a password. Fix: use a parameterised query, SELECT * FROM users WHERE name = ? AND password_hash = ?, and pass the input as a bound parameter. The database treats the input as data, never as SQL syntax, so the quote characters are harmless. The answer: parameterisation, not manual escaping, is the reliable defence against SQL injection.",
+   "keyTerms": [
+    {
+     "term": "View",
+     "definition": "A named saved query that acts like a virtual table and is evaluated when used."
+    },
+    {
+     "term": "Index",
+     "definition": "A data structure that speeds up row lookup on a column at the cost of extra storage and slower writes."
+    },
+    {
+     "term": "SQL injection",
+     "definition": "An attack in which user input is interpreted as SQL code, allowing unauthorised queries."
+    },
+    {
+     "term": "Parameterised query",
+     "definition": "A query with placeholders whose values are supplied separately, preventing injected input from becoming SQL."
+    },
+    {
+     "term": "Connection",
+     "definition": "A session between an application and the database server through which queries are sent and results returned."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which column property guarantees that no two rows share the same value and that the value is never empty?",
+   "q": "Which SQL clause filters individual rows before grouping takes place?",
    "options": [
-    "Check constraint",
-    "Primary key",
-    "Default value",
-    "Foreign key"
-   ],
-   "answer": 1,
-   "why": "A primary key uniquely identifies each row and cannot contain NULL or duplicate values, while foreign keys only link to other tables."
-  },
-  {
-   "q": "A Fees table stores naira amounts. Which data type is most appropriate for the Amount column?",
-   "options": [
-    "FLOAT",
-    "VARCHAR(10)",
-    "DECIMAL(10,2)",
-    "DATE"
-   ],
-   "answer": 2,
-   "why": "DECIMAL stores exact values with a fixed number of decimal places, avoiding the rounding errors that FLOAT can introduce with money."
-  },
-  {
-   "q": "What happens if you run DELETE FROM Students; with no WHERE clause?",
-   "options": [
-    "The table itself is removed from the database",
-    "Every row in the table is deleted but the table structure remains",
-    "Only the first row is deleted",
-    "An error occurs because WHERE is required"
-   ],
-   "answer": 1,
-   "why": "Without a WHERE clause, DELETE applies to all rows; the table and its columns still exist, unlike DROP TABLE."
-  },
-  {
-   "q": "Which clause filters groups produced by GROUP BY?",
-   "options": [
-    "ORDER BY",
+    "GROUP BY",
     "WHERE",
-    "DISTINCT",
+    "ORDER BY",
     "HAVING"
    ],
-   "answer": 3,
-   "why": "WHERE filters individual rows before grouping, whereas HAVING filters the grouped results after aggregation."
+   "answer": 1,
+   "why": "WHERE filters rows before aggregation, while HAVING filters groups after aggregation."
   },
   {
-   "q": "You want all students listed, including those who have not enrolled in any course, with NULL in the course columns for those students. Which join do you use?",
+   "q": "A student table has a UNIQUE constraint on email. What happens when an INSERT repeats an existing email?",
    "options": [
-    "INNER JOIN",
-    "CROSS JOIN",
-    "LEFT JOIN from Students to Enrolments",
-    "RIGHT JOIN from Students to Enrolments"
+    "The row is inserted with a warning",
+    "The duplicate email is set to NULL",
+    "The insert is rejected with an error",
+    "The old row is overwritten"
    ],
    "answer": 2,
-   "why": "A LEFT JOIN keeps every row from the left table (Students) and fills unmatched right-side columns with NULL, which INNER JOIN would drop."
+   "why": "A UNIQUE constraint rejects any value already present, so the insert fails rather than silently modifying data."
   },
   {
-   "q": "Which statement best applies the principle of least privilege?",
+   "q": "Which join returns all students, including those with no matching enrolment record?",
    "options": [
-    "Sharing one administrator password among all staff",
-    "Giving a reporting user only SELECT permission on the tables they need",
-    "Granting every user full administrative rights so nobody is blocked",
-    "Storing user passwords in plain text for easy recovery"
+    "LEFT JOIN from students",
+    "CROSS JOIN",
+    "INNER JOIN",
+    "RIGHT JOIN from enrolments"
+   ],
+   "answer": 0,
+   "why": "A LEFT JOIN keeps every row of the left table and fills NULLs where the right table has no match."
+  },
+  {
+   "q": "What is the correct way to test whether a column contains no value?",
+   "options": [
+    "WHERE column IS NULL",
+    "WHERE column = NULL",
+    "WHERE column == NULL",
+    "WHERE column <> NULL"
+   ],
+   "answer": 0,
+   "why": "NULL represents an unknown value, so equality comparisons with it do not work; IS NULL is the correct test."
+  },
+  {
+   "q": "Which command makes the changes of a transaction permanent?",
+   "options": [
+    "ROLLBACK",
+    "SAVEPOINT",
+    "BEGIN",
+    "COMMIT"
+   ],
+   "answer": 3,
+   "why": "COMMIT ends the transaction and durably saves its changes, whereas ROLLBACK undoes them."
+  },
+  {
+   "q": "A table stores course_title alongside course_code in every enrolment row. Which normal form does this most directly violate?",
+   "options": [
+    "3NF, because course_title depends on the student",
+    "2NF, because course_title depends on part of the composite key",
+    "1NF, because values are not atomic",
+    "BCNF, because of a multivalued dependency"
    ],
    "answer": 1,
-   "why": "Least privilege means granting each user only the permissions required for their task, which limits the damage a compromised account can cause."
+   "why": "course_title depends only on course_code, part of the composite key, which is a partial dependency barred by 2NF."
+  },
+  {
+   "q": "Why should an application use parameterised queries instead of building SQL strings?",
+   "options": [
+    "They automatically normalise the schema",
+    "They remove the need for a database user account",
+    "They prevent user input from being executed as SQL",
+    "They run faster on every database"
+   ],
+   "answer": 2,
+   "why": "Bound parameters are treated as data, so injected syntax such as quotes cannot alter the query's logic."
+  },
+  {
+   "q": "What is the main cost of adding many indexes to a table?",
+   "options": [
+    "The table can no longer have a primary key",
+    "Foreign keys stop working",
+    "INSERT, UPDATE and DELETE become slower",
+    "SELECT queries become slower"
+   ],
+   "answer": 2,
+   "why": "Every index must be updated on each write, so write operations slow down and storage grows."
+  },
+  {
+   "q": "An UPDATE statement is issued with no WHERE clause. What is the effect?",
+   "options": [
+    "The statement is rolled back automatically",
+    "No rows are changed and an error occurs",
+    "Only the first row is changed",
+    "Every row in the table is changed"
+   ],
+   "answer": 3,
+   "why": "Without a WHERE clause the update applies to all rows, which is why a test SELECT should precede risky changes."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between WHERE and HAVING, giving a short example of when each is needed.",
+   "modelAnswer": "WHERE filters individual rows before any grouping or aggregation, so it cannot refer to aggregate results. HAVING filters groups after GROUP BY and aggregation, so it can test values such as COUNT(*) or SUM(amount). For example, to count students per level but show only levels with more than 50 students, WHERE could restrict to active students first, while HAVING COUNT(*) > 50 removes small groups.",
+   "why": "The marker looks for the timing distinction (before versus after grouping), the rule that WHERE cannot use aggregates, and a correct example placing each clause appropriately."
+  },
+  {
+   "q": "Describe how you would safely perform a bulk update of student records in the laboratory.",
+   "modelAnswer": "First back up the table or work on a copy, then write the UPDATE with a precise WHERE clause and run the matching SELECT to confirm exactly which rows will change. Wrap the update in a transaction with BEGIN, execute it, verify the affected row count and a sample of results, and only then COMMIT; if anything is wrong, ROLLBACK. Keep the script saved so the operation can be repeated or audited.",
+   "why": "The marker wants evidence of a verification step before changing data, use of a transaction with COMMIT and ROLLBACK, and awareness of the danger of a missing or loose WHERE clause."
+  },
+  {
+   "q": "Why is normalisation important, and what is one situation where denormalisation might be justified?",
+   "modelAnswer": "Normalisation stores each fact once, which prevents update, insert and delete anomalies and keeps data consistent; for example, a student's address should live in the student table, not be repeated in every enrolment row. Denormalisation may be justified when read performance is critical and frequent joins are expensive, such as a reporting table that pre-computes totals, provided the duplication is deliberate and kept in sync.",
+   "why": "The marker looks for the anomaly argument (update, insert, delete), a concrete example of redundancy, and a balanced acknowledgement that denormalisation is a deliberate performance trade-off rather than carelessness."
+  }
+ ],
+ "examTips": [
+  "Memorise the logical order of query evaluation (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT) because many questions test why a clause fails in a particular position.",
+  "Practise writing complete SQL by hand, including semicolons and correct quoting of strings and dates; small syntax errors lose marks even when the logic is right.",
+  "When asked to normalise, show each step explicitly: state the key, identify the dependency, name the normal form violated, then write the decomposed tables with their keys.",
+  "For transaction questions, always mention both COMMIT and ROLLBACK and tie them to a concrete example such as a transfer, since markers reward the all-or-nothing reasoning.",
+  "Distinguish clearly between similar terms — WHERE versus HAVING, INNER versus LEFT JOIN, primary versus foreign key — because exam questions frequently pair them to test precision."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

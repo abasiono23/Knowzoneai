@@ -2,99 +2,302 @@
  "code": "DAM401",
  "school": "noun-ng",
  "title": "Oracle Applications",
- "summary": "DAM401: Oracle Applications introduces the Oracle E-Business Suite (EBS) as an integrated enterprise resource planning (ERP) system, covering its architecture, the core application modules used by organisations, and the technical and administrative skills needed to support them. It matters because many large African organisations — banks, oil companies, government agencies and universities — run Oracle EBS for finance, HR and supply chain, so graduates need to understand how these systems are structured, configured, secured and maintained.",
- "keyTopics": [
+ "summary": "DAM401: Oracle Applications introduces the architecture, administration, and customisation of Oracle E-Business Suite (EBS) and related Oracle enterprise applications, with emphasis on how Nigerian and African organisations deploy them for finance, HR, and supply chain. It matters because most large enterprises and public agencies in the region run Oracle applications, and graduates need to understand how these systems are structured, secured, extended, and supported in practice.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Oracle Applications Architecture and the E-Business Suite",
-   "notes": "**Oracle Applications** (now branded **Oracle E-Business Suite**, EBS) is a suite of integrated business applications built on a shared database and a common technology stack. Its architecture has three classic tiers:\n\n- **Database tier**: an Oracle Database holding the application data and the APPLSYSPUB/APPS schemas. The **APPS** schema is a synonym-based schema that points to the individual product schemas (e.g. GL, AP, HR).\n- **Application (middle) tier**: Oracle Forms services, Apache/HTTP services, Concurrent Managers and the **Oracle Application Server** (or, in later releases, Fusion Middleware). Forms-based screens and web pages are served from here.\n- **Desktop/client tier**: the user's browser or Java applet (Forms client).\n\nKey supporting components include the **Concurrent Manager**, which runs long-running batch programs, and **Autoconfig**, which generates configuration files. The **file system** (APPL_TOP, ORACLE_HOME) stores product code and log files.\n\nExample: a Nigerian bank running EBS keeps its general ledger data in the database tier, its forms and concurrent processing on the application tier, and tellers and finance staff access screens from desktop browsers — one integrated stack rather than separate systems per department."
+   "title": "Oracle Applications Architecture and Components",
+   "explanation": "Oracle Applications, most commonly Oracle E-Business Suite (EBS), is a suite of integrated enterprise resource planning (ERP) modules built on a multi-tier architecture. The **database tier** runs an Oracle Database instance that stores all application data and the metadata defining the applications. The **application tier** (middle tier) runs the Forms server, Web server, Concurrent Manager, and other services that execute business logic. The **desktop tier** is the client browser or Java applet that presents forms and web pages. Understanding this split is essential because most administration tasks target one specific tier.\n\nKey components include the **Oracle Home** directories (one for the database, one or more for the application tier), the **APPL_TOP** where product files live, and the **ORACLE_HOME** for binaries. The **Concurrent Manager** schedules and runs long-running batch jobs such as payroll runs, invoice validation, and report generation; its workers are defined in **concurrent programs** and **request sets**. The **Forms Server** serves the Java-based forms used by most EBS modules, while **Oracle HTTP Server** serves the web pages and self-service interfaces.\n\nA typical Nigerian deployment illustrates the tiers: a university or bank might run the database on a central server in Lagos, the application tier on a separate server, and staff access HR and finance forms from desktop browsers in Abuja and Port Harcourt. When a user complains that a report is stuck, the administrator checks the Concurrent Manager queue, not the database, because the report is a concurrent request.\n\nImportant architectural terms to know:\n- **Two-tier vs three-tier**: older client-server versus modern web-based deployment.\n- **Node**: a physical or virtual server hosting one or more tiers.\n- **Services**: OS-level processes (listeners, managers) that must be started in the correct order.\n- **File system layout**: APPL_TOP, COMMON_TOP, and ORACLE_HOME.\n\nWhy it matters: troubleshooting, patching, and cloning all depend on knowing which tier holds which component. A patch applied to the wrong tier can break the system, and a backup that omits the application tier files cannot restore a working environment.",
+   "workedExample": "A support ticket reports that month-end financial reports are not appearing. The administrator checks the database and finds it healthy, then inspects the Concurrent Manager. The manager shows the report request with status Pending and no active workers. Step 1: confirm the Concurrent Manager service is running on the application tier. Step 2: check that at least one worker process is defined and enabled for the report's manager. Step 3: restart the manager if it is down, then resubmit the request. The answer: the fault is in the application tier's Concurrent Manager, not the database, and the fix is to restore worker capacity and resubmit.",
+   "keyTerms": [
+    {
+     "term": "Oracle E-Business Suite (EBS)",
+     "definition": "An integrated set of Oracle ERP applications covering finance, HR, supply chain, and related business functions."
+    },
+    {
+     "term": "Concurrent Manager",
+     "definition": "The application-tier service that schedules and executes long-running batch programs and reports."
+    },
+    {
+     "term": "APPL_TOP",
+     "definition": "The directory on the application tier that holds the product-specific files and code for each installed application."
+    },
+    {
+     "term": "Three-tier architecture",
+     "definition": "A deployment model separating the database, application, and desktop client layers."
+    },
+    {
+     "term": "Concurrent program",
+     "definition": "A defined executable or report that the Concurrent Manager can run as a request."
+    }
+   ]
   },
   {
-   "title": "Core Financial Modules: GL, AP, AR and FA",
-   "notes": "The financial modules share one ledger and post journals to the **General Ledger (GL)**.\n\n- **General Ledger**: defines the **chart of accounts** (segments such as company, cost centre, account), **ledgers**, journals and period close. Journals from sub-ledgers are transferred and posted here.\n- **Payables (AP)**: manages supplier invoices, payments and holds. An invoice is matched to a purchase order (two-way) or receipt (three-way) before payment.\n- **Receivables (AR)**: manages customer invoices, receipts and collections; **AutoInvoice** imports transactions and **AutoAccounting** derives accounts.\n- **Fixed Assets (FA)**: tracks assets, depreciation and transfers; depreciation runs post to GL.\n\n**Sub-ledger accounting (SLA)** generates the accounting entries from sub-ledger transactions before they reach GL.\n\nExample: a Lagos manufacturing firm records a supplier invoice in AP, matches it to a purchase order, pays it, and the resulting journal flows through SLA into GL — the same ledger that receives AR receipts and FA depreciation."
+   "title": "Oracle Applications File System and Environment",
+   "explanation": "The Oracle Applications file system is organised into a small number of top-level directories whose names appear constantly in administration work. The **ORACLE_HOME** contains the database or application binaries and libraries. The **APPL_TOP** contains product directories such as `gl` for General Ledger, `ap` for Payables, and `hr` for Human Resources, each with its own forms, reports, and SQL files. The **COMMON_TOP** holds shared files used by all products, including the admin scripts and Java classes. The **ORACLE_BASE** is the parent directory for all Oracle software installations on a server.\n\nEnvironment variables tie these directories together. **ORACLE_HOME** points to the current product's home. **APPL_TOP** and **ADMIN_SCRIPTS_HOME** are set by the applications environment file, often called `APPS.env` or set through `appsora.env`. The **APPLSYS** and **APPS** database schemas are the application owner accounts; the APPS schema is the main runtime account that has synonyms to all product schemas. Knowing which environment file to source before running a script prevents the classic error of running a tool against the wrong database.\n\nA practical example: an administrator in a Nigerian bank needs to apply a patch to the Payables module. Step 1: source the applications environment file so that APPL_TOP and ORACLE_HOME point to the correct installation. Step 2: run the AutoPatch utility (`adpatch`) from the ADMIN_SCRIPTS_HOME. Step 3: verify the patch log in the APPL_TOP admin directory. If the environment was not sourced, adpatch may fail or, worse, patch the wrong environment.\n\nKey file system concepts:\n- **Product directories**: each module has its own directory under APPL_TOP.\n- **Admin directory**: holds patch logs, restart files, and configuration.\n- **Environment file**: sets variables such as APPL_TOP, ORACLE_HOME, and PATH.\n- **Symbolic links**: often used to point to the current release or patch level.\n\nWhy it matters: nearly every administrative command depends on correct environment settings, and misplaced files are a common cause of failed patches and startup errors.",
+   "workedExample": "A junior administrator runs a report script and gets \"file not found\" for a Payables report. Step 1: check that the applications environment file was sourced in the current shell. Step 2: echo APPL_TOP and confirm it points to the correct installation. Step 3: locate the report under APPL_TOP/ap and confirm the path used in the script matches. The answer: the script was run without sourcing the environment, so APPL_TOP was unset and the relative path resolved incorrectly; sourcing the environment file and rerunning fixes it.",
+   "keyTerms": [
+    {
+     "term": "ORACLE_HOME",
+     "definition": "The directory containing the Oracle software binaries and libraries for a specific installation."
+    },
+    {
+     "term": "COMMON_TOP",
+     "definition": "The applications directory holding shared files and utilities used across all products."
+    },
+    {
+     "term": "APPS schema",
+     "definition": "The main runtime database schema that owns synonyms to all Oracle Applications product schemas."
+    },
+    {
+     "term": "adpatch",
+     "definition": "The AutoPatch utility used to apply Oracle Applications patches from the admin scripts directory."
+    },
+    {
+     "term": "Environment file",
+     "definition": "A script that sets variables such as APPL_TOP, ORACLE_HOME, and PATH for applications commands."
+    }
+   ]
   },
   {
-   "title": "Supply Chain and Human Resources Modules",
-   "notes": "**Oracle Supply Chain** modules cover procurement and inventory:\n\n- **Purchasing (PO)**: requisitions, purchase orders, approvals and receiving.\n- **Inventory (INV)**: items, subinventories, transactions and on-hand quantities.\n- **Order Management (OM)**: sales orders, pricing and shipping.\n- **Bill of Materials (BOM)** and **Work in Process (WIP)** support manufacturing.\n\n**Oracle Human Resources (HRMS)** covers **Core HR** (employees, assignments, grades, organisations), **Payroll** (element-based earnings and deductions, payroll runs), **Advanced Benefits**, and **Self-Service HR** for employee and manager transactions.\n\nModules integrate: a purchase order receipt updates inventory, and an employee assignment drives payroll and approvals. **Key flexfields** (e.g. accounting flexfield) and **descriptive flexfields** let organisations tailor codes without programming.\n\nExample: a Nigerian university's HR office records a new lecturer in Core HR, assigns a grade and payroll element, and the payroll run computes salary — while the procurement unit uses Purchasing to order laboratory supplies that are received into Inventory."
+   "title": "Oracle Applications Security and User Management",
+   "explanation": "Security in Oracle Applications is layered: **database security** controls who can connect to the database and what they can do there; **application security** controls which responsibilities, menus, functions, and data a business user can access. The central application concept is the **user account**, created in the Users form, which is linked to one or more **responsibilities**. A responsibility is a collection of menus and functions that grants access to a set of forms and reports, for example \"Payables Manager\" or \"HRMS Manager\".\n\nBehind the scenes, each application user maps to a database user, often through the **APPS schema** and a **FND_USER** record. **Menus** are hierarchical lists of functions; **functions** are the actual executable forms or web pages. **Request groups** control which concurrent programs a responsibility can run. **Data security** is enforced through **MO: Operating Unit** and **MO: Security Profile** profile options, which restrict a user to specific legal entities or business units. This is critical in Nigerian organisations with multiple companies or branches under one installation.\n\nA concrete example: a Lagos-based manufacturing group runs one EBS instance for three subsidiaries. The security administrator creates responsibilities for each subsidiary's payables clerk and sets the MO: Operating Unit profile to the correct organisation, so a clerk in Subsidiary A cannot see Subsidiary B's invoices. If the profile is left at the default, the clerk could post transactions to the wrong company, causing reconciliation problems.\n\nKey security steps:\n- Create the user and assign a strong password policy.\n- Assign only the responsibilities needed for the job (least privilege).\n- Set profile options such as MO: Operating Unit and GL: Ledger.\n- Review **FND_USER** and responsibility assignments periodically.\n\nWhy it matters: weak responsibility design is the most common cause of both security breaches and operational errors in ERP systems, and auditors in regulated sectors expect documented segregation of duties.",
+   "workedExample": "An auditor finds that a single user can both create a supplier and approve payment batches. Step 1: list the user's responsibilities and the functions under each. Step 2: identify that the Payables Manager responsibility includes both supplier entry and payment approval functions. Step 3: split the duties by creating two narrower responsibilities and assigning each to different users. Step 4: remove the combined responsibility from the original user. The answer: segregation of duties is restored by redesigning responsibilities so no single user holds both conflicting functions.",
+   "keyTerms": [
+    {
+     "term": "Responsibility",
+     "definition": "A named set of menus and functions that grants a user access to specific application features."
+    },
+    {
+     "term": "Function",
+     "definition": "An executable form or web page that a menu can call and that a responsibility can include."
+    },
+    {
+     "term": "Profile option",
+     "definition": "A configuration setting that controls application behaviour for a user, responsibility, or site."
+    },
+    {
+     "term": "MO: Operating Unit",
+     "definition": "A profile option that restricts a user's transactions to a specific operating unit or legal entity."
+    },
+    {
+     "term": "Segregation of duties",
+     "definition": "The control principle that conflicting tasks, such as creating and approving payments, should be held by different users."
+    }
+   ]
   },
   {
-   "title": "Application Security, Users and Responsibilities",
-   "notes": "Access in Oracle EBS is controlled through a layered model:\n\n- **Users** are database/application accounts (FND_USER).\n- **Responsibilities** are menus of functions granted to a user; they determine what a user can do (e.g. 'Payables Manager').\n- **Menus and Functions** define the actual screens and programs.\n- **Request groups** control which concurrent programs a responsibility can run.\n- **Data security** restricts which records a user sees, using **MO: Security Profiles** (e.g. by operating unit or inventory organisation) and **HR security profiles**.\n\n**Role-Based Access Control (RBAC)** is implemented by grouping functions into roles/responsibilities. **System Administrator** manages users, responsibilities and profiles. Segregation of duties prevents one user from both creating and approving a payment.\n\nExample: in a Nigerian oil company, a payables clerk has a responsibility to enter invoices but not to approve payments; the finance manager holds the approval responsibility, and a security profile limits each to their own operating unit."
+   "title": "Concurrent Processing and Report Management",
+   "explanation": "**Concurrent processing** is the mechanism Oracle Applications uses to run programs that take more than a moment: payroll runs, invoice validation, journal import, and most reports. The **Concurrent Manager** is the service that manages queues of requests; each queue is served by one or more **worker processes**. A **concurrent program** defines what can be run, including its executable, parameters, and output format. A **request** is a single execution of a program by a user. **Request sets** group several programs to run in sequence or in parallel.\n\nThe life cycle of a request is: Pending, Running, Completed (Normal or Error), or Cancelled. Administrators monitor requests in the **Requests** window or the **Concurrent Manager** administration forms, and can view log and output files. **Scheduling** allows a request to run later or repeatedly, which is how nightly interfaces and month-end reports are automated. **Incompatibilities** prevent two programs that would conflict, such as two payroll runs for the same payroll, from running at the same time.\n\nA Nigerian example: a university's bursary runs a nightly student fee statement report. The administrator defines a schedule so the report runs at 2 a.m., assigns it to a queue with enough workers, and sets an incompatibility so it cannot overlap with the fee reconciliation program. If the report fails, the administrator checks the request log, which usually names the missing parameter or the database error.\n\nPractical points:\n- **Queue tuning**: too few workers cause long Pending times; too many can overload the server.\n- **Output and log files**: stored on the application tier and referenced by the request.\n- **Purge programs**: old requests should be purged to keep the tables manageable.\n- **Manager status**: if the manager is down, all requests remain Pending.\n\nWhy it matters: most business-critical batch work in EBS flows through concurrent processing, so diagnosing stuck or failed requests is a core administrator skill.",
+   "workedExample": "A payroll run stays Pending for two hours while other reports complete normally. Step 1: open the request and note which manager and queue it targets. Step 2: check the manager's status and worker count; the payroll queue shows zero active workers. Step 3: start or increase workers for that manager. Step 4: confirm the request moves to Running and then Completed. The answer: the payroll queue had no workers, so the request could not start; restoring workers resolved the delay.",
+   "keyTerms": [
+    {
+     "term": "Concurrent request",
+     "definition": "A single execution of a concurrent program, with its own status, log, and output."
+    },
+    {
+     "term": "Worker process",
+     "definition": "An operating-system process that the Concurrent Manager uses to execute requests in a queue."
+    },
+    {
+     "term": "Request set",
+     "definition": "A group of concurrent programs submitted together to run in a defined sequence or in parallel."
+    },
+    {
+     "term": "Incompatibility",
+     "definition": "A rule that prevents specified concurrent programs from running at the same time."
+    },
+    {
+     "term": "Purge program",
+     "definition": "A concurrent program that removes old request records and their output to control table growth."
+    }
+   ]
   },
   {
-   "title": "Concurrent Processing, Patching and System Administration",
-   "notes": "**Concurrent processing** runs batch jobs (reports, interfaces, programs) asynchronously. Key concepts:\n\n- A **Concurrent Program** is submitted as a **Concurrent Request** by a user.\n- **Concurrent Managers** (e.g. Standard Manager, Inventory Manager) pick up requests from queues and run them.\n- **Conflict domains** prevent incompatible programs running simultaneously.\n- **Output** and **log files** are produced for each request and can be viewed in the Requests window.\n\n**System administration** tasks include registering users, defining responsibilities, setting profile options (which control behaviour of applications), managing printers and monitoring concurrent managers. **Patching** applies Oracle-supplied patches via **ADOP (Online Patching)** or **adpatch**, and **Autoconfig** regenerates configuration after changes. Backups and cloning are essential for safe maintenance.\n\nExample: a Nigerian government agency schedules its month-end payables report as a concurrent request; the Standard Manager runs it overnight, and the administrator reviews the log file the next morning before distributing the output."
+   "title": "Patching, Cloning, and System Maintenance",
+   "explanation": "Oracle Applications maintenance revolves around **patching** and **cloning**. A **patch** is a set of files and instructions that fixes a bug or adds functionality; patches are applied with **AutoPatch (adpatch)** and are driven by a **patch driver** file. Before patching, administrators take a backup, read the patch readme, and check for **prerequisites**. Patches can be **interoperable** (can be applied while users are working) or **non-interoperable** (require the application services to be shut down). The **AD utilities** (adpatch, adadmin, adctrl) are the main tools; **adadmin** compiles invalid objects, generates forms and reports, and maintains the snapshot logs.\n\n**Cloning** creates a copy of an existing applications environment, typically for testing or training. The standard method uses **Rapid Clone**, which copies the database and application tier files and then runs configuration steps to make the clone independent. Cloning is essential before applying a large patch or upgrade, because it lets the team test in a copy without risking production. A Nigerian example: a bank preparing to upgrade its EBS finance modules clones production to a test environment, applies the upgrade patch there, runs user acceptance tests with finance staff, and only then schedules the production upgrade.\n\nKey maintenance practices:\n- **Backup before change**: database and application tier files.\n- **Read the readme**: check prerequisites, disk space, and downtime.\n- **Use adctrl**: monitor and restart failed patch workers.\n- **Check invalid objects**: run adadmin after patching to recompile.\n- **Document**: record patch numbers and dates for audit.\n\nWhy it matters: poorly managed patching is a leading cause of outages, and cloning discipline is what allows an organisation to test changes safely before they reach live financial or payroll data.",
+   "workedExample": "A team must apply a critical tax patch to Payables with minimal downtime. Step 1: take a full backup and clone production to test. Step 2: read the patch readme and confirm it is non-interoperable, so services must be stopped. Step 3: apply the patch with adpatch in test, run adadmin to compile invalid objects, and test invoice tax calculation. Step 4: schedule a downtime window, stop services, apply the patch in production, recompile, restart services, and verify. The answer: the patch is applied safely because testing and recompilation were completed before the production window.",
+   "keyTerms": [
+    {
+     "term": "AutoPatch (adpatch)",
+     "definition": "The Oracle Applications utility that applies patches using a driver file and worker processes."
+    },
+    {
+     "term": "Rapid Clone",
+     "definition": "The standard Oracle method for copying an applications environment to create a test or training instance."
+    },
+    {
+     "term": "Interoperable patch",
+     "definition": "A patch that can be applied while the application services remain running."
+    },
+    {
+     "term": "adadmin",
+     "definition": "The AD utility used for compiling invalid objects, generating forms and reports, and maintaining applications."
+    },
+    {
+     "term": "adctrl",
+     "definition": "The AD utility used to monitor and manage AutoPatch worker processes during a patch run."
+    }
+   ]
+  },
+  {
+   "title": "Oracle Applications Modules and Business Process Integration",
+   "explanation": "Oracle Applications is not one program but a set of integrated modules sharing a common data model. The core **financials** modules are **General Ledger (GL)**, **Payables (AP)**, **Receivables (AR)**, **Assets (FA)**, and **Cash Management (CE)**. **Supply chain** modules include **Purchasing (PO)**, **Inventory (IN)**, and **Order Management (OM)**. **Human Resources (HRMS)** covers employee records, payroll, and self-service. Each module has its own forms and tables, but they post to shared structures such as the **chart of accounts** and the **ledger**.\n\nIntegration works through **subledger accounting**: transactions entered in Payables or Receivables are accounted in a subledger and then transferred to General Ledger through **journal import**. A purchase order in Purchasing leads to a receipt in Inventory, an invoice in Payables, and a payment in Cash Management, with each step creating accounting entries that eventually reach GL. **Workflow** routes approvals, such as invoice or purchase order approvals, using rules and notification lists.\n\nA Nigerian example: a food processing company buys raw materials. Step 1: Purchasing creates a purchase order. Step 2: Inventory records the receipt. Step 3: Payables matches the supplier invoice to the order and receipt (three-way match) and creates an invoice. Step 4: Payment is made and Cash Management records it. Step 5: Subledger accounting transfers the entries to General Ledger, where the finance team reviews the trial balance. If the three-way match fails, the invoice is placed on hold and does not reach GL, which protects the company from paying for goods not received.\n\nKey integration concepts:\n- **Chart of accounts**: the structure of account codes shared across modules.\n- **Subledger accounting**: the layer that generates accounting entries from subledger transactions.\n- **Journal import**: the process that moves subledger journals into GL.\n- **Workflow**: rule-based routing of approvals and notifications.\n\nWhy it matters: ERP value comes from integration, and most operational problems, such as an invoice that will not post, are traced to a break in the chain between modules.",
+   "workedExample": "A supplier invoice for raw materials will not post to General Ledger. Step 1: check the invoice status in Payables; it shows \"On Hold\" with a matching hold. Step 2: compare the invoice quantity and price with the purchase order and receipt; the receipt quantity is lower than the invoiced quantity. Step 3: ask Inventory to confirm the receipt or correct it. Step 4: release the hold and run the Payables accounting process, then journal import. The answer: the three-way match failed because the receipt was short, and correcting the receipt allowed the invoice to account and reach GL.",
+   "keyTerms": [
+    {
+     "term": "General Ledger (GL)",
+     "definition": "The central ledger module that receives journals from subledgers and produces financial statements."
+    },
+    {
+     "term": "Subledger accounting",
+     "definition": "The accounting layer that creates journal entries from transactions in Payables, Receivables, and other subledgers."
+    },
+    {
+     "term": "Three-way match",
+     "definition": "The control that compares a supplier invoice with the purchase order and the goods receipt before payment."
+    },
+    {
+     "term": "Journal import",
+     "definition": "The process that transfers subledger journal entries into the General Ledger."
+    },
+    {
+     "term": "Workflow",
+     "definition": "The rule-based engine that routes approvals and notifications for business transactions."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In Oracle E-Business Suite, which schema is a synonym-based schema that points to the individual product schemas?",
+   "q": "Which tier of an Oracle Applications environment runs the Concurrent Manager?",
    "options": [
-    "APPLSYSPUB",
-    "HR",
-    "APPS",
-    "SYSTEM"
-   ],
-   "answer": 2,
-   "why": "The APPS schema holds synonyms pointing to product schemas such as GL, AP and HR, allowing a single sign-on to access many products."
-  },
-  {
-   "q": "Which module is the central ledger to which sub-ledger journals are transferred and posted?",
-   "options": [
-    "Receivables",
-    "General Ledger",
-    "Payables",
-    "Fixed Assets"
-   ],
-   "answer": 1,
-   "why": "The General Ledger receives journals from sub-ledgers such as AP, AR and FA and is where period close and posting occur."
-  },
-  {
-   "q": "A supplier invoice is matched to a purchase order and a receipt before payment. This is an example of which concept?",
-   "options": [
-    "AutoAccounting",
-    "Sub-ledger accounting",
-    "Three-way matching",
-    "Two-way matching"
-   ],
-   "answer": 2,
-   "why": "Matching an invoice to both a purchase order and a receipt is three-way matching; two-way matching involves only the invoice and the purchase order."
-  },
-  {
-   "q": "What is the primary purpose of a responsibility in Oracle EBS?",
-   "options": [
-    "To hold the chart of accounts",
-    "To run batch reports automatically",
-    "To define which menus, functions and concurrent programs a user can access",
-    "To store the application data"
-   ],
-   "answer": 2,
-   "why": "A responsibility grants a user access to specific menus, functions and request groups, controlling what they can do in the application."
-  },
-  {
-   "q": "Which component picks up and runs submitted concurrent requests?",
-   "options": [
-    "The APPS schema",
-    "The Concurrent Manager",
-    "The Forms server",
-    "Autoconfig"
-   ],
-   "answer": 1,
-   "why": "Concurrent Managers process requests from queues and run the associated concurrent programs, producing output and log files."
-  },
-  {
-   "q": "Why are conflict domains used in concurrent processing?",
-   "options": [
-    "To prevent incompatible concurrent programs from running at the same time",
-    "To encrypt the output files",
-    "To generate configuration files",
-    "To assign users to responsibilities"
+    "The application tier",
+    "The backup tier",
+    "The database tier",
+    "The desktop tier"
    ],
    "answer": 0,
-   "why": "Conflict domains stop programs that would interfere with each other from running simultaneously, protecting data integrity."
+   "why": "The Concurrent Manager is a service on the application (middle) tier that schedules and runs batch requests."
+  },
+  {
+   "q": "A user can see invoices belonging to another subsidiary in the same EBS instance. Which setting most directly controls this?",
+   "options": [
+    "The MO: Operating Unit profile option",
+    "The Concurrent Manager queue",
+    "The user's password profile",
+    "The APPL_TOP directory"
+   ],
+   "answer": 0,
+   "why": "MO: Operating Unit restricts a user's transactions and visibility to a specific operating unit or legal entity."
+  },
+  {
+   "q": "What is the main purpose of the adpatch utility?",
+   "options": [
+    "To schedule concurrent requests",
+    "To clone the application tier",
+    "To apply Oracle Applications patches",
+    "To create database users"
+   ],
+   "answer": 2,
+   "why": "AutoPatch (adpatch) reads a patch driver and applies the patch files and instructions to the applications environment."
+  },
+  {
+   "q": "A concurrent request remains Pending for a long time while other requests complete. What is the most likely cause?",
+   "options": [
+    "The APPL_TOP is missing",
+    "The user's password has expired",
+    "The request's manager has no active workers",
+    "The database is offline"
+   ],
+   "answer": 2,
+   "why": "A request stays Pending when its target manager has no available worker process to run it."
+  },
+  {
+   "q": "Which process moves subledger journal entries into General Ledger?",
+   "options": [
+    "adctrl",
+    "Three-way match",
+    "Journal import",
+    "Rapid Clone"
+   ],
+   "answer": 2,
+   "why": "Journal import transfers journals created by subledger accounting into the General Ledger."
+  },
+  {
+   "q": "Why is cloning production before a major patch considered good practice?",
+   "options": [
+    "It reduces the size of the production database",
+    "It allows the patch to be tested without risking live data",
+    "It automatically fixes invalid objects",
+    "It removes the need for a backup"
+   ],
+   "answer": 1,
+   "why": "A clone gives a safe copy where the patch and its effects can be tested before production is changed."
+  },
+  {
+   "q": "In Oracle Applications security, what is a responsibility?",
+   "options": [
+    "A database tablespace",
+    "A file in the APPL_TOP directory",
+    "A type of concurrent program",
+    "A set of menus and functions granting access to application features"
+   ],
+   "answer": 3,
+   "why": "A responsibility bundles menus and functions so a user can access a defined set of application features."
+  },
+  {
+   "q": "A Payables invoice is on hold because the receipt quantity is less than the invoiced quantity. Which control has failed?",
+   "options": [
+    "Three-way match",
+    "Rapid Clone",
+    "Segregation of duties",
+    "Journal import"
+   ],
+   "answer": 0,
+   "why": "The three-way match compares invoice, purchase order, and receipt; a short receipt causes a matching hold."
+  },
+  {
+   "q": "Which directory holds product-specific files such as forms and reports for each Oracle Applications module?",
+   "options": [
+    "ORACLE_HOME",
+    "The desktop tier",
+    "ORACLE_BASE",
+    "APPL_TOP"
+   ],
+   "answer": 3,
+   "why": "APPL_TOP contains the product directories, such as gl and ap, that hold each module's files."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why Oracle Applications is described as a three-tier architecture and give one administrative task associated with each tier.",
+   "modelAnswer": "It separates the database tier, which stores data and runs the Oracle Database; the application tier, which runs services such as the Concurrent Manager, Forms Server, and web server; and the desktop tier, where users access forms and web pages through a browser. A database task is backup and tablespace management, an application-tier task is starting the Concurrent Manager or applying a patch, and a desktop task is configuring browser access for users.",
+   "why": "The marker looks for correct identification of all three tiers, a task correctly matched to each, and a clear statement that the separation supports scalability and targeted administration."
+  },
+  {
+   "q": "Describe how responsibilities and profile options work together to enforce security in a multi-subsidiary Oracle Applications instance.",
+   "modelAnswer": "A responsibility grants a user access to a set of menus and functions, such as Payables entry. Profile options then refine that access, for example MO: Operating Unit restricts the user to one subsidiary's transactions. Together they ensure the user can perform only the permitted tasks and only for the permitted legal entity, supporting segregation of duties and accurate reporting.",
+   "why": "The marker expects a clear distinction between function-level access (responsibility) and data-level restriction (profile option), plus a statement of the business benefit."
+  },
+  {
+   "q": "Outline the steps an administrator should follow to apply a non-interoperable patch safely in a production Oracle Applications environment.",
+   "modelAnswer": "Take a full backup and clone production to a test environment. Read the patch readme, confirm prerequisites and that the patch is non-interoperable, and apply it in test with adpatch. Run adadmin to compile invalid objects and test the affected business process. Then schedule a downtime window, stop services, apply the patch in production, recompile, restart services, and verify the fix.",
+   "why": "The marker looks for backup, readme and prerequisite checks, testing in a clone, a planned downtime window, use of adpatch and adadmin, and post-patch verification."
+  }
+ ],
+ "examTips": [
+  "Learn the three-tier architecture and be able to name which component (database, Concurrent Manager, Forms Server, desktop) belongs to which tier, because questions often test this mapping.",
+  "Distinguish clearly between a responsibility (function access) and a profile option (behaviour or data restriction); mixing them up is a common error in security answers.",
+  "For patching and cloning questions, always include backup, readme and prerequisite checks, testing in a clone, and post-patch compilation with adadmin; these steps carry marks.",
+  "Memorise the concurrent request life cycle (Pending, Running, Completed Normal or Error, Cancelled) and the meaning of a Pending request with no workers.",
+  "When asked about module integration, trace a transaction through the chain (purchase order, receipt, invoice, payment, subledger accounting, journal import to GL) rather than listing modules in isolation."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,338 @@
  "code": "STT211",
  "school": "noun-ng",
  "title": "Probability Distribution I",
- "summary": "STT211 introduces the basic theory of probability and the standard probability distributions used to model random phenomena. It covers the rules of probability, random variables and their distributions, expectation and variance, and the binomial, Poisson and normal distributions, which are the foundation for statistics and applied modelling in later courses.",
- "keyTopics": [
+ "summary": "STT211 Probability Distribution I introduces the mathematical foundations of probability, from discrete sample spaces and combinatorial counting through conditional probability and Bayes' theorem to the standard discrete and continuous distributions, random variables, expectations, generating functions, and joint distributions. It matters because these tools underpin statistics, computer science (randomised algorithms, machine learning), physics (statistical mechanics), and everyday decision-making under uncertainty.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Basic Probability and Counting",
-   "notes": "Probability measures how likely an event is, on a scale from 0 (impossible) to 1 (certain). A **random experiment** is a process whose outcome cannot be predicted with certainty, the **sample space** S is the set of all possible outcomes, and an **event** is a subset of S.\n\nFor equally likely outcomes, P(A) = (number of outcomes in A) / (total number of outcomes in S). For example, tossing a fair coin twice gives S = {HH, HT, TH, TT}; the event 'exactly one head' is {HT, TH}, so P = 2/4 = 1/2.\n\nKey rules:\n- 0 <= P(A) <= 1 and P(S) = 1.\n- **Addition rule**: P(A or B) = P(A) + P(B) - P(A and B). If A and B are mutually exclusive, P(A and B) = 0.\n- **Complement rule**: P(not A) = 1 - P(A).\n- **Multiplication rule** for independent events: P(A and B) = P(A) x P(B).\n\nCounting helps when the sample space is large. The **permutation** of n objects taken r at a time is nPr = n!/(n-r)!, and the **combination** is nCr = n!/[r!(n-r)!]. Combinations are used when order does not matter, as in choosing 3 students from a class of 40."
+   "title": "Discrete Sample Spaces and Combinatorial Analysis",
+   "explanation": "A **sample space** S is the set of all possible outcomes of a random experiment. When S is finite or countably infinite, we call it a **discrete sample space**. An **event** is a subset of S, and probability is a function P that assigns to each event a number between 0 and 1 such that P(S) = 1 and, for disjoint events A and B, P(A ∪ B) = P(A) + P(B). For equally likely outcomes, P(A) = |A| / |S|, so counting the outcomes in A and in S is the central task.\n\n**Combinatorial analysis** gives us the counting tools. The **multiplication principle** says that if a task can be done in n1 ways and a second in n2 ways, the two together can be done in n1 × n2 ways. A **permutation** is an ordered arrangement: the number of ordered arrangements of r objects chosen from n distinct objects is nPr = n! / (n − r)!. A **combination** is an unordered selection: the number of ways to choose r objects from n is nCr = n! / [r!(n − r)!]. These formulas assume sampling **without replacement**; with replacement, each draw has n possibilities, so ordered samples of size r number n^r.\n\nSampling with and without replacement leads to different probability models. Drawing cards from a deck without replacement changes the composition after each draw, so probabilities are not constant; drawing with replacement keeps the composition fixed. Recognising which model applies is often the first step in a probability problem.\n\nExample: A Nigerian secondary school has 10 prefects, 4 of whom are girls. If a committee of 3 prefects is chosen at random without replacement, the number of possible committees is 10C3 = 120. The number containing exactly 2 girls is 4C2 × 6C1 = 6 × 6 = 36, so the probability is 36/120 = 0.3.",
+   "workedExample": "A bag contains 5 red and 7 green balls. Four balls are drawn without replacement. Find the probability that exactly 2 are red. Total ways to choose 4 from 12: 12C4 = 495. Ways to choose 2 red from 5 and 2 green from 7: 5C2 × 7C2 = 10 × 21 = 210. Probability = 210/495 = 14/33 ≈ 0.4242. Step 1: identify the sample space as all 4-ball subsets. Step 2: count the favourable subsets using combinations. Step 3: divide favourable by total. Answer: 14/33.",
+   "keyTerms": [
+    {
+     "term": "Sample space",
+     "definition": "The set of all possible outcomes of a random experiment."
+    },
+    {
+     "term": "Event",
+     "definition": "A subset of the sample space to which a probability is assigned."
+    },
+    {
+     "term": "Combination",
+     "definition": "An unordered selection of r objects from n distinct objects, counted by nCr = n!/[r!(n−r)!]."
+    },
+    {
+     "term": "Permutation",
+     "definition": "An ordered arrangement of r objects from n distinct objects, counted by nPr = n!/(n−r)!."
+    },
+    {
+     "term": "Sampling without replacement",
+     "definition": "Drawing objects so that each drawn object is not returned before the next draw, changing the composition."
+    }
+   ]
   },
   {
-   "title": "Random Variables and Probability Distributions",
-   "notes": "A **random variable** (rv) is a numerical value assigned to each outcome of a random experiment. If X is the number of heads in two tosses of a coin, then X can be 0, 1 or 2. A random variable is **discrete** if it takes countable values (number of accidents, number of defective items) and **continuous** if it takes any value in an interval (height, waiting time).\n\nA **probability distribution** lists each possible value of a discrete rv together with its probability. It must satisfy two conditions: every probability is between 0 and 1, and the probabilities sum to 1. For the two-coin example, P(X=0)=1/4, P(X=1)=1/2, P(X=2)=1/4, which sum to 1.\n\nThe **cumulative distribution function** is F(x) = P(X <= x). For a continuous rv, probabilities are found from a **probability density function** f(x) by area: P(a <= X <= b) is the area under f(x) between a and b, and the total area under the curve is 1. For a continuous rv, P(X = c) = 0 for any single value c.\n\nExample: if X is the number of defective bulbs in a batch of 3, with probabilities 0.7, 0.2, 0.08 and 0.02 for X = 0,1,2,3, then P(X <= 1) = 0.7 + 0.2 = 0.9."
+   "title": "Conditional Probability, Independence and Bayes' Theorem",
+   "explanation": "**Conditional probability** measures how the probability of an event changes when we know another event has occurred. For events A and B with P(B) > 0, the conditional probability of A given B is P(A | B) = P(A ∩ B) / P(B). Rearranging gives the **multiplication rule** P(A ∩ B) = P(B) P(A | B). Two events are **stochastically independent** if P(A ∩ B) = P(A) P(B), which is equivalent to P(A | B) = P(A) when P(B) > 0: knowing B gives no information about A.\n\nThe **law of total probability** computes the probability of an event by splitting the sample space into cases. If B1, B2, …, Bk are mutually exclusive and exhaustive (they partition S), then P(A) = Σ P(Bi) P(A | Bi). This is the denominator in **Bayes' theorem**, which reverses the conditioning: P(Bj | A) = P(Bj) P(A | Bj) / Σ P(Bi) P(A | Bi). The P(Bj) are called **prior** probabilities; the P(Bj | A) are **posterior** probabilities after observing A.\n\nBayes' theorem is powerful because we often know P(A | Bj) from data or models but need P(Bj | A) for diagnosis or classification. In the continuous case the sums become integrals, but the logic is identical.\n\nExample: A clinic in Lagos uses a rapid test for an infection. Prevalence is 2%, so P(D) = 0.02. The test has sensitivity P(+ | D) = 0.95 and false-positive rate P(+ | no D) = 0.10. Then P(+) = 0.02 × 0.95 + 0.98 × 0.10 = 0.019 + 0.098 = 0.117. Bayes gives P(D | +) = 0.019 / 0.117 ≈ 0.162, so even after a positive test the chance of infection is only about 16%.",
+   "workedExample": "In a university, 60% of students use a certain app and 40% do not. Of app users, 70% pass STT211; of non-users, 50% pass. A student is chosen at random and has passed. Find the probability the student uses the app. Let U = uses app, P = passes. P(U) = 0.6, P(P | U) = 0.7, P(P | U') = 0.5. P(P) = 0.6×0.7 + 0.4×0.5 = 0.42 + 0.20 = 0.62. P(U | P) = 0.42 / 0.62 ≈ 0.677. Answer: about 0.677.",
+   "keyTerms": [
+    {
+     "term": "Conditional probability",
+     "definition": "P(A | B) = P(A ∩ B)/P(B), the probability of A given that B has occurred."
+    },
+    {
+     "term": "Independence",
+     "definition": "Events A and B are independent if P(A ∩ B) = P(A)P(B)."
+    },
+    {
+     "term": "Law of total probability",
+     "definition": "P(A) = Σ P(Bi)P(A | Bi) when the Bi partition the sample space."
+    },
+    {
+     "term": "Bayes' theorem",
+     "definition": "P(Bj | A) = P(Bj)P(A | Bj) / Σ P(Bi)P(A | Bi), reversing the conditioning."
+    },
+    {
+     "term": "Prior and posterior",
+     "definition": "The prior P(Bj) is the probability before observing A; the posterior P(Bj | A) is after observing A."
+    }
+   ]
   },
   {
-   "title": "Expectation and Variance",
-   "notes": "The **expected value** (mean) of a discrete random variable is E(X) = sum of x times P(X=x) over all values x. It is the long-run average value if the experiment is repeated many times. For a continuous rv, E(X) is the integral of x f(x) over all x.\n\nThe expectation operator is linear: E(aX + b) = aE(X) + b, and E(X + Y) = E(X) + E(Y) whether or not X and Y are independent.\n\nThe **variance** measures spread: Var(X) = E[(X - E(X))^2] = E(X^2) - [E(X)]^2. The **standard deviation** is the positive square root of the variance. Also Var(aX + b) = a^2 Var(X); adding a constant shifts the mean but does not change the spread.\n\nExample: a trader in Onitsha earns a profit of 200 naira with probability 0.3, 100 naira with probability 0.5 and a loss of 50 naira with probability 0.2. Then E(X) = 200(0.3) + 100(0.5) + (-50)(0.2) = 60 + 50 - 10 = 100 naira. E(X^2) = 40000(0.3) + 10000(0.5) + 2500(0.2) = 12000 + 5000 + 500 = 17500, so Var(X) = 17500 - 100^2 = 7500."
+   "title": "Discrete Distributions: Binomial, Poisson, Negative Binomial, Hypergeometric and Multinomial",
+   "explanation": "A **discrete distribution** assigns probabilities to a countable set of values. The **binomial distribution** counts successes in n independent trials, each with success probability p: P(X = k) = nCk p^k (1 − p)^(n − k), for k = 0, 1, …, n. Its mean is np and variance np(1 − p). It models sampling with replacement or a fixed number of independent trials.\n\nThe **Poisson distribution** counts events in a fixed interval of time or space when events occur independently at a constant average rate λ: P(X = k) = e^(−λ) λ^k / k!, k = 0, 1, 2, …. Its mean and variance both equal λ. It is often used for arrivals, accidents, or defects.\n\nThe **negative binomial distribution** counts the number of trials needed to get r successes, or equivalently the number of failures before the r-th success, in independent Bernoulli trials with success probability p. The **hypergeometric distribution** counts successes when sampling without replacement from a finite population of size m containing r successes: P(Y = y) = rCy × (m − r)C(n − y) / mCn. Unlike the binomial, trials are not independent, so the variance is smaller.\n\nThe **multinomial distribution** generalises the binomial to more than two categories. If a population has types with proportions p1, …, pk and n independent draws are made, the joint probability of counts (n1, …, nk) with Σ ni = n is n!/(n1! … nk!) × p1^n1 … pk^nk. The bivariate hypergeometric similarly tracks two types in sampling without replacement.\n\nExample: A factory in Aba produces bulbs with defect probability 0.05. In a batch of 20, the number of defective bulbs is Binomial(20, 0.05), with mean 1 and variance 0.95.",
+   "workedExample": "A call centre receives calls at an average rate of 3 per minute. Find the probability of exactly 2 calls in a given minute. Model as Poisson with λ = 3. P(X = 2) = e^(−3) × 3^2 / 2! = e^(−3) × 9 / 2. Using e^(−3) ≈ 0.049787, P ≈ 0.049787 × 4.5 ≈ 0.2240. Step 1: identify λ. Step 2: substitute k = 2 into the Poisson formula. Step 3: evaluate. Answer: about 0.224.",
+   "keyTerms": [
+    {
+     "term": "Binomial distribution",
+     "definition": "Counts successes in n independent trials with constant success probability p."
+    },
+    {
+     "term": "Poisson distribution",
+     "definition": "Counts events in a fixed interval with mean rate λ; mean and variance both equal λ."
+    },
+    {
+     "term": "Hypergeometric distribution",
+     "definition": "Counts successes in sampling without replacement from a finite population."
+    },
+    {
+     "term": "Negative binomial distribution",
+     "definition": "Counts trials or failures until a fixed number r of successes occurs."
+    },
+    {
+     "term": "Multinomial distribution",
+     "definition": "Joint distribution of counts in several categories for n independent draws."
+    }
+   ]
   },
   {
-   "title": "Binomial and Poisson Distributions",
-   "notes": "The **binomial distribution** models the number of successes in n independent trials, each with the same probability p of success. Its probability mass function is P(X = k) = nCk p^k (1-p)^(n-k), for k = 0,1,...,n. The mean is np and the variance is np(1-p).\n\nConditions: a fixed number of trials n, two outcomes per trial (success/failure), constant p, and independent trials. Example: if 10% of items from a factory are defective, the probability that exactly 2 of 8 items are defective is 8C2 (0.1)^2 (0.9)^6.\n\nThe **Poisson distribution** models the number of rare events occurring in a fixed interval of time or space, with P(X = k) = e^(-lambda) lambda^k / k!, where lambda is the average rate. Both the mean and variance equal lambda. Example: if a call centre receives an average of 3 calls per minute, the probability of exactly 5 calls in a minute is e^(-3) 3^5 / 5!.\n\nThe Poisson distribution is often used as an approximation to the binomial when n is large and p is small, taking lambda = np. This is useful for counting rare events such as accidents or printing errors."
+   "title": "Random Variables, Expectations, Variance and Covariance",
+   "explanation": "A **random variable** X is a function from the sample space to the real numbers. It is discrete if it takes countably many values with probabilities summing to 1. The **expectation** (mean) of a discrete X is E(X) = Σ x P(X = x). Expectation is linear: E(aX + b) = aE(X) + b and E(X + Y) = E(X) + E(Y) always, whether or not X and Y are independent.\n\nThe **variance** measures spread: Var(X) = E[(X − E(X))^2] = E(X^2) − [E(X)]^2. Its square root is the **standard deviation**. For constants, Var(aX + b) = a^2 Var(X). If X and Y are independent, Var(X + Y) = Var(X) + Var(Y).\n\nThe **covariance** measures joint variation: Cov(X, Y) = E[(X − E(X))(Y − E(Y))] = E(XY) − E(X)E(Y). If X and Y are independent, Cov(X, Y) = 0, but the converse is not generally true. Covariance is symmetric and bilinear, and Var(X + Y) = Var(X) + Var(Y) + 2Cov(X, Y). The **correlation** ρ = Cov(X, Y) / [σX σY] is a scale-free measure between −1 and 1.\n\n**Chebyshev's inequality** bounds the chance of large deviations from the mean: for any k > 0, P(|X − μ| ≥ kσ) ≤ 1/k^2, or equivalently P(|X − μ| < kσ) ≥ 1 − 1/k^2. It applies to any distribution with finite variance and is useful when the distribution is unknown.\n\nExample: A random variable X takes values 0, 1, 2 with probabilities 0.2, 0.5, 0.3. E(X) = 0×0.2 + 1×0.5 + 2×0.3 = 1.1. E(X^2) = 0 + 0.5 + 1.2 = 1.7. Var(X) = 1.7 − 1.21 = 0.49, so σ = 0.7.",
+   "workedExample": "X and Y have E(X) = 2, E(Y) = 3, Var(X) = 4, Var(Y) = 9, Cov(X, Y) = 2. Find E(3X − 2Y) and Var(3X − 2Y). E(3X − 2Y) = 3(2) − 2(3) = 0. Var(3X − 2Y) = 9Var(X) + 4Var(Y) − 12Cov(X, Y) = 9(4) + 4(9) − 12(2) = 36 + 36 − 24 = 48. Step 1: use linearity for the mean. Step 2: use the variance formula with covariance. Answer: mean 0, variance 48.",
+   "keyTerms": [
+    {
+     "term": "Expectation",
+     "definition": "The probability-weighted average E(X) = Σ x P(X = x) for a discrete random variable."
+    },
+    {
+     "term": "Variance",
+     "definition": "Var(X) = E(X^2) − [E(X)]^2, measuring the spread around the mean."
+    },
+    {
+     "term": "Covariance",
+     "definition": "Cov(X, Y) = E(XY) − E(X)E(Y), measuring joint linear variation."
+    },
+    {
+     "term": "Chebyshev's inequality",
+     "definition": "P(|X − μ| ≥ kσ) ≤ 1/k^2 for any random variable with finite variance."
+    },
+    {
+     "term": "Correlation",
+     "definition": "ρ = Cov(X, Y)/(σX σY), a standardised measure of linear association between −1 and 1."
+    }
+   ]
   },
   {
-   "title": "The Normal Distribution",
-   "notes": "The **normal distribution** is the most important continuous distribution. A random variable X is normal with mean mu and variance sigma^2, written X ~ N(mu, sigma^2), if its density is the symmetric bell-shaped curve centred at mu. The total area under the curve is 1, and about 68% of values lie within one standard deviation of the mean, about 95% within two, and about 99.7% within three.\n\nTo find probabilities, standardise: Z = (X - mu)/sigma, where Z ~ N(0,1) is the **standard normal** variable. Tables give the cumulative probability Phi(z) = P(Z <= z). Then P(X <= x) = Phi((x - mu)/sigma).\n\nExample: if the masses of bags of rice are normally distributed with mean 50 kg and standard deviation 2 kg, the probability a bag is lighter than 47 kg is P(Z < (47-50)/2) = P(Z < -1.5) = Phi(-1.5), which is about 0.0668. By symmetry, Phi(-z) = 1 - Phi(z).\n\nThe normal distribution is also used to approximate the binomial when n is large and p is not close to 0 or 1, applying a continuity correction because a discrete variable is being modelled by a continuous one."
+   "title": "Generating Functions: Probability and Moment Generating Functions",
+   "explanation": "A **probability generating function (PGF)** packages the probabilities of a non-negative integer-valued random variable into one function. For X with support {0, 1, 2, …}, the PGF is G(y) = E(y^X) = Σ y^x P(X = x). It is defined for values of y where the sum converges, in particular for |y| ≤ 1. The coefficient of y^k in the power series is exactly P(X = k), so the PGF 'generates' the probabilities.\n\nDifferentiating the PGF and evaluating at y = 0 recovers probabilities: (1/k!) × (d^k/dy^k G(y)) evaluated at y = 0 equals P(X = k). Differentiating at y = 1 gives moments: G'(1) = E(X) and G''(1) = E[X(X − 1)], so Var(X) = G''(1) + G'(1) − [G'(1)]^2. For independent random variables, the PGF of the sum is the product of the PGFs, which makes the PGF a powerful tool for sums.\n\nThe **moment generating function (MGF)** is M(t) = E(e^(tX)), defined for t in an interval around 0. Its derivatives at t = 0 give the moments: M'(0) = E(X), M''(0) = E(X^2), and generally M^(k)(0) = E(X^k). The MGF uniquely determines the distribution when it exists in a neighbourhood of 0. Like the PGF, the MGF of a sum of independent variables is the product of their MGFs.\n\nExample: For a Bernoulli(p) variable, G(y) = (1 − p) + py. Then G'(y) = p, so E(X) = p, and G''(y) = 0, so Var(X) = 0 + p − p^2 = p(1 − p), as expected.",
+   "workedExample": "X has PGF G(y) = (0.4 + 0.6y)^2. Find P(X = 1) and E(X). Expand: G(y) = 0.16 + 0.48y + 0.36y^2. The coefficient of y^1 is 0.48, so P(X = 1) = 0.48. Differentiate: G'(y) = 2(0.4 + 0.6y)(0.6) = 1.2(0.4 + 0.6y). At y = 1, G'(1) = 1.2(1.0) = 1.2, so E(X) = 1.2. Step 1: expand to read probabilities. Step 2: differentiate and set y = 1 for the mean. Answer: P(X = 1) = 0.48, E(X) = 1.2.",
+   "keyTerms": [
+    {
+     "term": "Probability generating function",
+     "definition": "G(y) = E(y^X) = Σ y^x P(X = x) for a non-negative integer-valued random variable."
+    },
+    {
+     "term": "Moment generating function",
+     "definition": "M(t) = E(e^(tX)), whose derivatives at 0 give the moments of X."
+    },
+    {
+     "term": "Moment",
+     "definition": "A quantity such as E(X) or E(X^2) describing a feature of a distribution."
+    },
+    {
+     "term": "PGF of a sum",
+     "definition": "For independent X and Y, the PGF of X + Y is the product of their PGFs."
+    }
+   ]
+  },
+  {
+   "title": "Continuous Joint Distributions and Approximations",
+   "explanation": "When two continuous random variables X and Y are observed together, their **joint probability density function** f(x, y) satisfies P((X, Y) ∈ A) = ∫∫_A f(x, y) dx dy, with f(x, y) ≥ 0 and total integral 1. The **marginal density** of X is g(x) = ∫ f(x, y) dy over all y, obtained by integrating out Y; similarly the marginal of Y integrates out X.\n\nThe **conditional density** of Y given X = x is h(y | x) = f(x, y) / g(x), defined where g(x) > 0. It is a density in y for each fixed x, and it lets us compute conditional probabilities by integrating h over the relevant set. The **law of total probability** in this setting becomes P(E) = ∫ g(x) P(E | X = x) dx, and **Bayes' theorem** gives the conditional density of X given an event E as proportional to g(x) P(E | X = x), normalised by P(E).\n\nExpectations extend naturally: E[φ(X, Y)] = ∫∫ φ(x, y) f(x, y) dx dy, and Cov(X, Y) = E(XY) − E(X)E(Y).\n\nTwo important approximations link discrete and continuous models. The **normal approximation to the binomial** says that for large n, Binomial(n, p) is approximately Normal with mean np and variance np(1 − p); a continuity correction improves accuracy. The **Poisson approximation to the binomial** says that when n is large and p is small with np = λ moderate, Binomial(n, p) is approximately Poisson(λ). The normal approximation to the Poisson applies when λ is large.\n\nExample: If X ~ Binomial(100, 0.4), then X is approximately Normal with mean 40 and variance 24, so P(X ≤ 45) is approximated using a continuity correction as P(Z ≤ (45.5 − 40)/√24).",
+   "workedExample": "Let f(x, y) = 2 for 0 < x < 1 and 0 < y < x, and 0 otherwise. Find the marginal density of X and the conditional density of Y given X = x. Marginal: g(x) = ∫_0^x 2 dy = 2x for 0 < x < 1. Conditional: h(y | x) = f(x, y)/g(x) = 2/(2x) = 1/x for 0 < y < x. Step 1: integrate over y to get the marginal. Step 2: divide the joint by the marginal. Answer: g(x) = 2x, h(y | x) = 1/x on (0, x).",
+   "keyTerms": [
+    {
+     "term": "Joint density",
+     "definition": "A function f(x, y) whose double integral over a region gives the probability that (X, Y) lies in that region."
+    },
+    {
+     "term": "Marginal density",
+     "definition": "The density of one variable obtained by integrating the joint density over the other variable."
+    },
+    {
+     "term": "Conditional density",
+     "definition": "h(y | x) = f(x, y)/g(x), the density of Y given X = x."
+    },
+    {
+     "term": "Normal approximation to the binomial",
+     "definition": "For large n, Binomial(n, p) is approximately Normal with mean np and variance np(1 − p)."
+    },
+    {
+     "term": "Poisson approximation to the binomial",
+     "definition": "For large n and small p with np = λ, Binomial(n, p) is approximately Poisson(λ)."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "A fair die is rolled once. What is the probability of obtaining an even number?",
+   "q": "How many ways can a committee of 3 be chosen from 8 people?",
    "options": [
-    "2/3",
-    "1/2",
-    "1/6",
-    "1/3"
+    "512",
+    "336",
+    "24",
+    "56"
    ],
-   "answer": 1,
-   "why": "The even outcomes are 2, 4 and 6, giving 3 favourable outcomes out of 6 equally likely outcomes, so the probability is 3/6 = 1/2."
+   "answer": 3,
+   "why": "The number of unordered selections is 8C3 = 8!/(3!5!) = 56."
   },
   {
-   "q": "For a discrete random variable X, which condition must a valid probability distribution satisfy?",
+   "q": "If P(A) = 0.5, P(B) = 0.4 and P(A ∩ B) = 0.2, what is P(A | B)?",
    "options": [
-    "The probabilities must sum to 1.",
-    "The mean must equal the variance.",
-    "The values of X must be equally spaced.",
-    "The probabilities must all be equal."
-   ],
-   "answer": 0,
-   "why": "A probability distribution must assign probabilities between 0 and 1 that add up to exactly 1 over all possible values; the other conditions are not required in general."
-  },
-  {
-   "q": "If E(X) = 5 and Var(X) = 4, what is Var(3X + 2)?",
-   "options": [
-    "36",
-    "38",
-    "12",
-    "14"
-   ],
-   "answer": 0,
-   "why": "For constants a and b, Var(aX + b) = a^2 Var(X). Here a = 3, so Var(3X + 2) = 9 x 4 = 36; the added constant does not affect the variance."
-  },
-  {
-   "q": "A binomial random variable has n = 20 trials and success probability p = 0.3. What are its mean and variance?",
-   "options": [
-    "Mean 20, variance 6",
-    "Mean 0.3, variance 0.21",
-    "Mean 6, variance 4.2",
-    "Mean 6, variance 6"
+    "0.4",
+    "0.8",
+    "0.5",
+    "0.2"
    ],
    "answer": 2,
-   "why": "For a binomial distribution the mean is np = 20 x 0.3 = 6 and the variance is np(1-p) = 20 x 0.3 x 0.7 = 4.2."
+   "why": "P(A | B) = P(A ∩ B)/P(B) = 0.2/0.4 = 0.5."
   },
   {
-   "q": "Calls arrive at a help desk at an average rate of 2 per minute, following a Poisson distribution. What is the probability of exactly 3 calls in a minute?",
+   "q": "A random variable has the Poisson distribution with mean 2. What is its variance?",
    "options": [
-    "e^(-2) 2^3 / 3!",
-    "2^3 / 3!",
-    "e^(-2) 3^2 / 2!",
-    "e^(-3) 2^3 / 3!"
+    "4",
+    "√2",
+    "1",
+    "2"
    ],
-   "answer": 0,
-   "why": "The Poisson probability of k events is e^(-lambda) lambda^k / k!, with lambda = 2 and k = 3, giving e^(-2) 2^3 / 3!."
+   "answer": 3,
+   "why": "For a Poisson distribution the mean and variance are both equal to λ, here 2."
   },
   {
-   "q": "If X is normally distributed with mean 50 and standard deviation 2, what is P(X < 47) in terms of the standard normal cumulative function Phi?",
+   "q": "Sampling without replacement from a finite population with two types of objects leads to which distribution for the number of successes?",
    "options": [
-    "Phi(1.5)",
-    "Phi(-1.5)",
-    "1 - Phi(1.5)",
-    "Phi(-3)"
+    "Negative binomial",
+    "Hypergeometric",
+    "Binomial",
+    "Poisson"
    ],
    "answer": 1,
-   "why": "Standardising gives Z = (47 - 50)/2 = -1.5, so P(X < 47) = P(Z < -1.5) = Phi(-1.5). Note that 1 - Phi(1.5) equals Phi(-1.5), but the direct standardised form is Phi(-1.5)."
+   "why": "The hypergeometric distribution models counts of successes when sampling without replacement, so trials are not independent."
+  },
+  {
+   "q": "If X and Y are independent with Var(X) = 3 and Var(Y) = 5, what is Var(X + Y)?",
+   "options": [
+    "2",
+    "15",
+    "√8",
+    "8"
+   ],
+   "answer": 3,
+   "why": "For independent variables, variances add: Var(X + Y) = Var(X) + Var(Y) = 3 + 5 = 8."
+  },
+  {
+   "q": "For a probability generating function G(y), which expression equals E(X)?",
+   "options": [
+    "G(0)",
+    "G(1)",
+    "G''(1)",
+    "G'(1)"
+   ],
+   "answer": 3,
+   "why": "Differentiating the PGF and evaluating at y = 1 gives the mean: G'(1) = E(X)."
+  },
+  {
+   "q": "Chebyshev's inequality states that P(|X − μ| ≥ kσ) is at most:",
+   "options": [
+    "k^2",
+    "k",
+    "1/k",
+    "1/k^2"
+   ],
+   "answer": 3,
+   "why": "Chebyshev's inequality bounds the tail probability by 1/k^2 for any k > 0."
+  },
+  {
+   "q": "If X ~ Binomial(100, 0.2), which normal distribution approximates X?",
+   "options": [
+    "Normal(20, 4)",
+    "Normal(20, 16)",
+    "Normal(100, 20)",
+    "Normal(80, 16)"
+   ],
+   "answer": 1,
+   "why": "The normal approximation has mean np = 20 and variance np(1 − p) = 100 × 0.2 × 0.8 = 16."
+  },
+  {
+   "q": "For a joint density f(x, y), the marginal density of X is obtained by:",
+   "options": [
+    "Differentiating f with respect to x",
+    "Integrating f over all y",
+    "Dividing f by the marginal of Y",
+    "Integrating f over all x"
+   ],
+   "answer": 1,
+   "why": "The marginal density of X is g(x) = ∫ f(x, y) dy, integrating out the other variable."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "State Bayes' theorem for two events A and B with P(B) > 0, and explain what each term represents.",
+   "modelAnswer": "Bayes' theorem states P(A | B) = P(A) P(B | A) / P(B). Here P(A) is the prior probability of A, P(B | A) is the likelihood of B given A, P(B) is the total probability of B, and P(A | B) is the posterior probability of A after observing B.",
+   "why": "The marker looks for the correct formula, correct identification of prior, likelihood and posterior, and the condition P(B) > 0."
+  },
+  {
+   "q": "Explain the difference between the binomial and hypergeometric distributions, giving one situation where each is appropriate.",
+   "modelAnswer": "The binomial models the number of successes in n independent trials with constant success probability p, which arises when sampling with replacement or when trials are independent. The hypergeometric models the number of successes when sampling without replacement from a finite population, so the success probability changes after each draw. For example, tossing a coin 10 times is binomial, while drawing 5 cards from a deck and counting aces is hypergeometric.",
+   "why": "The marker looks for the independence/with-replacement versus without-replacement distinction and a correct example of each."
+  },
+  {
+   "q": "Define the probability generating function of a discrete random variable X and state how it gives the mean of X.",
+   "modelAnswer": "The probability generating function is G(y) = E(y^X) = Σ y^x P(X = x) for X taking values 0, 1, 2, …. Differentiating gives G'(y) = Σ x y^(x−1) P(X = x), so evaluating at y = 1 gives G'(1) = Σ x P(X = x) = E(X).",
+   "why": "The marker looks for the definition as an expectation or sum, the correct domain of X, and the differentiation step showing G'(1) = E(X)."
+  }
+ ],
+ "examTips": [
+  "Memorise the probability mass functions, means and variances of the binomial, Poisson, hypergeometric and negative binomial distributions, and be ready to state which model fits a given sampling situation.",
+  "In Bayes' theorem problems, always write down the prior, likelihood and total probability explicitly before substituting; most lost marks come from using the wrong denominator.",
+  "For combinatorial probability, identify whether order matters and whether sampling is with or without replacement before choosing permutations, combinations or powers.",
+  "When using the normal approximation to the binomial or Poisson, state the mean and variance, apply a continuity correction, and show the standardisation step clearly.",
+  "For joint density problems, sketch the region of positive density first; it prevents errors in the limits when finding marginals and conditional densities."
+ ],
+ "readings": [
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes: 3: Distributions",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03%3A_Distributions",
+   "kind": "chapter",
+   "by": "LibreTexts (Kyle Siegrist)",
+   "licence": "CC BY 2.0"
+  },
+  {
+   "title": "Probability: Properties of Distributions",
+   "url": "https://en.wikibooks.org/wiki/Probability/Properties_of_Distributions",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes: 4: Expected Value",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/04%3A_Expected_Value",
+   "kind": "chapter",
+   "by": "LibreTexts (Kyle Siegrist)",
+   "licence": "CC BY 2.0"
+  },
+  {
+   "title": "Cumulative Distribution Functions and Probability Density Functions",
+   "url": "https://www.youtube.com/watch?v=3xAIWiTJCvE",
+   "kind": "video",
+   "by": "The Organic Chemistry Tutor"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes (LibreTexts (Kyle Siegrist))",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)",
+   "licence": "CC BY 2.0"
+  },
+  {
+   "title": "Probability (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Probability",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,293 @@
  "code": "BAPC-106",
  "school": "ignou-in",
  "title": "Null",
- "summary": "BAPC-106 introduces the core ideas and institutions of public administration as a field of study, with emphasis on how governments organise, staff, finance and control the delivery of public services. It examines administrative theory, the machinery of government, personnel and financial administration, and accountability mechanisms, using Indian institutions as the main illustrations. The course matters because it equips students to understand how public decisions are implemented and how administrative systems can be made more efficient, accountable and responsive.",
- "keyTopics": [
+ "summary": "BAPC-106 introduces the core ideas of relational databases and SQL that public administration students need to understand how government and organisational data is stored, queried and reported. It covers the relational model, table design, the SELECT statement, filtering and sorting, joins, aggregation, and the special handling of missing data through NULL and three-valued logic. These skills matter because administrative records — payrolls, citizen registers, budget lines — are increasingly held in relational systems, and misreading a query can produce wrong reports.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Nature, Scope and Evolution of Public Administration",
-   "notes": "**Public administration** is the study of how governments organise and manage the implementation of public policy and the delivery of public services. It covers both the **structure** of administrative bodies and the **behaviour** of officials within them.\n\nAs a discipline it has two broad meanings:\n\n- **Narrow view**: the executive branch and the work of civil servants, often called the machinery of government.\n- **Broad view**: all activity aimed at public goals, including public corporations, local bodies and partnerships with non-state actors.\n\nThe field evolved from a **normative, law-and-order focus** toward a **managerial and behavioural** one. Early writers treated administration as a set of universal principles (hierarchy, unity of command, span of control). Later scholars emphasised **human relations**, **decision-making** and **policy implementation**. Contemporary approaches stress **governance**, networks and citizen participation.\n\nPublic administration differs from private administration in its **public accountability**, legal framework and obligation to serve collective rather than profit goals, though both share planning and resource-management techniques.\n\n*Example:* India's **District Collector** combines revenue, law-and-order and development roles, showing how one office blends policy implementation with public accountability."
+   "title": "The Relational Model and Database Concepts",
+   "explanation": "A **relational database** stores data in **tables** (relations) made of **rows** (records) and **columns** (attributes). Each column has a **domain** — the set of allowed values — and each row is one instance of the entity the table describes. A **primary key** is a column or set of columns that uniquely identifies each row; a **foreign key** is a column whose values must match a primary key in another table, creating a link between tables.\n\nThe point of the model is to avoid storing the same fact twice. If a ministry keeps a staff table and a separate payroll table, the staff number appears in both, but the staff member's name and grade appear only once. This reduces **redundancy** and the **update anomalies** that come with it: change a name in one place and every report that joins to that table sees the change.\n\nDesign proceeds by identifying entities (staff, departments, payments), their attributes, and the relationships between them. A one-to-many relationship, such as one department having many staff, is represented by putting the department's key into the staff table. A many-to-many relationship, such as staff belonging to several committees, needs a separate linking table.\n\n**Constraints** enforce the rules: NOT NULL forbids missing values, UNIQUE forbids duplicates, PRIMARY KEY implies both, and FOREIGN KEY prevents a payment being recorded for a staff number that does not exist. A **view** is a stored query that behaves like a table, often used to hide sensitive columns from junior officers.\n\nExample: a state government records payments in a table Payment(payment_id, staff_no, amount, pay_date), where staff_no is a foreign key to Staff(staff_no). Deleting a staff row without handling the payments would break the link, so the constraint protects the data.",
+   "workedExample": "A records office has a flat file: each row holds staff number, staff name, department name and department head. A new staff member joins a department, so the department name and head are retyped. Later the head changes and three rows are updated but two are missed.\n\nStep 1: Identify entities — Staff and Department.\nStep 2: Give each a key — staff_no and dept_id.\nStep 3: Move department name and head into Department, leaving dept_id as a foreign key in Staff.\nStep 4: The head's name now appears once, so one update fixes every report.\nAnswer: two tables, Staff(staff_no, name, dept_id) and Department(dept_id, dept_name, head), with dept_id as a foreign key.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A table of rows and columns in which each row is a single record and each column a single attribute."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A column or combination of columns whose values uniquely identify every row in a table."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column whose values must match values of a primary key in another table, thereby linking the two tables."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule such as NOT NULL, UNIQUE or FOREIGN KEY that the database enforces on stored data."
+    },
+    {
+     "term": "View",
+     "definition": "A named stored query that can be used like a table, often to restrict what a user can see."
+    }
+   ]
   },
   {
-   "title": "Organisation of Government and the Machinery of Administration",
-   "notes": "The **machinery of government** refers to the arrangement of institutions through which public authority is exercised. In a parliamentary system such as India's, power is distributed among the **legislature**, **executive** and **judiciary**, with the executive further divided into **political** and **administrative** wings.\n\nKey organisational forms include:\n\n- **Ministries and departments**: headed by a minister, staffed by civil servants, responsible for policy and administration in a sector.\n- **Attached and subordinate offices**: deliver specific functions under a ministry.\n- **Public corporations and statutory bodies**: semi-autonomous agencies for commercial or regulatory tasks.\n- **Local bodies**: municipalities and panchayats that handle local services.\n\nPrinciples of organisation include **hierarchy**, **division of work**, **unity of command**, **span of control** and **delegation**. A **line agency** has direct authority over operations, while a **staff agency** advises and supports (for example, a finance or personnel unit).\n\n*Example:* A state's **Public Works Department** is a line department executing roads and buildings, while its finance wing acts as staff, advising on budgets and expenditure control."
+   "title": "Creating Tables and Inserting Data",
+   "explanation": "The **CREATE TABLE** statement defines a table by naming it and listing each column with its **data type** and any constraints. Common types are DECIMAL or INTEGER for numbers, VARCHAR(n) for text of up to n characters, DATE for dates, and CHAR(n) for fixed-length text. Choosing a type is a design decision: a phone number stored as INTEGER loses leading zeros, so VARCHAR is safer.\n\nAfter the table exists, **INSERT INTO** adds rows. You may list the columns explicitly, which is good practice because it survives later changes to the table, or omit the list and supply values for every column in table order. Values for text and dates go in single quotes; numbers do not. If a column is not mentioned in the insert, it receives its default value or the NULL marker.\n\n**UPDATE** changes existing rows and **DELETE** removes them; both take a WHERE clause, and omitting the WHERE clause affects every row — a classic and costly mistake. **ALTER TABLE** adds or drops columns, and **DROP TABLE** removes the table entirely.\n\nExample: a local government wants to track bursary awards.\n\nCREATE TABLE Bursary (award_id DECIMAL PRIMARY KEY, student_name VARCHAR(60) NOT NULL, state_code VARCHAR(10), amount DECIMAL, award_date DATE);\n\nINSERT INTO Bursary (award_id, student_name, amount) VALUES (1, 'Adaeze Okonkwo', 50000);\n\nThe state_code and award_date columns are left out, so they hold NULL until filled in. If a second insert reuses award_id 1, the primary key constraint rejects it, which is exactly the protection the design intends.",
+   "workedExample": "Create a table for ward-level immunisation records and insert one row.\n\nStep 1: Name the table and choose columns: record_id, ward_name, children_immunised, record_date.\nStep 2: Assign types and constraints: record_id DECIMAL PRIMARY KEY, ward_name VARCHAR(40) NOT NULL, children_immunised DECIMAL, record_date DATE.\nStep 3: Write the CREATE TABLE statement with these definitions.\nStep 4: Insert: INSERT INTO Immunisation (record_id, ward_name, children_immunised, record_date) VALUES (10, 'Karu Ward', 145, '2024-03-01');\nAnswer: the table exists with one row, and any later row reusing record_id 10 is rejected by the primary key.",
+   "keyTerms": [
+    {
+     "term": "Data type",
+     "definition": "The category of values a column may hold, such as DECIMAL, VARCHAR or DATE."
+    },
+    {
+     "term": "INSERT INTO",
+     "definition": "The SQL statement that adds one or more new rows to a table."
+    },
+    {
+     "term": "Default value",
+     "definition": "The value automatically stored in a column when an insert does not supply one."
+    },
+    {
+     "term": "ALTER TABLE",
+     "definition": "The statement that changes a table's structure, for example by adding a column."
+    }
+   ]
   },
   {
-   "title": "Personnel Administration and the Civil Service",
-   "notes": "**Personnel administration** deals with recruiting, developing, motivating and managing public employees. It aims to build a **merit-based, neutral and efficient** civil service.\n\nCore processes include:\n\n- **Recruitment and selection** through competitive examinations and interviews to ensure merit.\n- **Training** to build competence and adapt to new roles.\n- **Performance appraisal** to assess work and guide promotion.\n- **Compensation and conditions of service**, including pay, pension and leave.\n- **Discipline and grievance handling** to maintain standards and fairness.\n\nA central concept is the **civil service**, a permanent, politically neutral body that advises ministers and implements policy. Its **anonymity** means officials do not publicly defend policy, while **neutrality** means they serve whichever government is in power. **Spoils systems**, where jobs reward political loyalty, are contrasted with **merit systems**.\n\nChallenges include **overstaffing**, **low morale**, **training gaps** and **political interference**.\n\n*Example:* The **Union Public Service Commission** conducts competitive examinations for the Indian civil services, illustrating merit-based recruitment in a large federal system."
+   "title": "Retrieving Data with SELECT, WHERE and ORDER BY",
+   "explanation": "**SELECT** is the statement that reads data. Its basic form names the columns you want, the table they come from, and optionally a **WHERE** clause that filters rows. SELECT * returns every column. Column headings can be renamed with **AS**, and simple arithmetic can appear in the select list, for example amount * 12 AS annual_amount.\n\nThe WHERE clause contains a **predicate** built from the comparison operators <, <=, =, >=, > and <> combined with **AND**, **OR** and **NOT**. AND binds more tightly than OR, so mixed conditions need brackets to say what you mean. **BETWEEN a AND b** is shorthand for a range, and **LIKE** matches text patterns where % stands for any string and _ for a single character: 'Hello%' matches 'Hello World'.\n\n**ORDER BY** sorts the result, ascending by default and descending with DESC. **DISTINCT** removes duplicate rows from the output. **LIMIT** or **FETCH FIRST** caps the number of rows returned, useful for a top-ten report.\n\nExample: to list bursary awards above 40,000 naira in Enugu State, newest first:\n\nSELECT student_name, amount FROM Bursary WHERE state_code = 'EN' AND amount > 40000 ORDER BY award_date DESC;\n\nA common error is using = with NULL; as the next topics show, that comparison never returns a row.",
+   "workedExample": "From Bursary(award_id, student_name, state_code, amount, award_date), list students in state codes EN or KD whose award is at least 30,000, sorted by amount from largest to smallest.\n\nStep 1: Choose columns: student_name, state_code, amount.\nStep 2: Build the filter. The state condition is (state_code = 'EN' OR state_code = 'KD'); the amount condition is amount >= 30000. Bracket the OR so AND applies to the whole state test.\nStep 3: Add sorting: ORDER BY amount DESC.\nStep 4: Statement: SELECT student_name, state_code, amount FROM Bursary WHERE (state_code = 'EN' OR state_code = 'KD') AND amount >= 30000 ORDER BY amount DESC;\nAnswer: only rows meeting both parts appear, largest award first. Without the brackets, a KD row of any amount would pass.",
+   "keyTerms": [
+    {
+     "term": "WHERE clause",
+     "definition": "The part of a SELECT statement that states which rows qualify for the result."
+    },
+    {
+     "term": "Predicate",
+     "definition": "An expression in a WHERE clause that evaluates to true, false or unknown for each row."
+    },
+    {
+     "term": "LIKE",
+     "definition": "A text-matching predicate in which % matches any string and _ matches one character."
+    },
+    {
+     "term": "ORDER BY",
+     "definition": "The clause that sorts the result rows, ascending by default or descending with DESC."
+    },
+    {
+     "term": "DISTINCT",
+     "definition": "A keyword that removes duplicate rows from the query result."
+    }
+   ]
   },
   {
-   "title": "Financial Administration and Budgeting",
-   "notes": "**Financial administration** covers how government raises, allocates, spends and accounts for public money. Its goals are **economy**, **efficiency**, **accountability** and **transparency**.\n\nThe **budget** is the central instrument: a statement of estimated receipts and expenditure for a financial year. The budget cycle has four stages:\n\n- **Preparation**: ministries submit estimates, consolidated by the finance ministry.\n- **Enactment**: the legislature debates and approves the budget.\n- **Execution**: funds are released and spent by departments.\n- **Audit and review**: accounts are checked and reported.\n\nKey controls include **legislative control** (approval and questions), **executive control** (finance ministry oversight) and **audit control** (independent audit). **Public expenditure** is classified as **plan** and **non-plan**, or **revenue** and **capital**. **Public debt** and **deficit financing** are used to meet gaps between receipts and spending.\n\nPrinciples include **canon of economy**, **canon of sanction** and **financial propriety**.\n\n*Example:* India's **Finance Ministry** prepares the Union Budget, which Parliament debates and approves before funds are released to ministries."
+   "title": "Joins and Subqueries",
+   "explanation": "Real questions usually need data from more than one table, and a **join** combines rows from two tables on a matching condition. An **inner join** returns only pairs that match: staff rows with their department rows where dept_id agrees. A **left outer join** keeps every row of the left table and fills the right-hand columns with NULL where no match exists — useful for finding departments with no staff. A **right outer join** does the mirror image, and a **full outer join** keeps unmatched rows from both sides.\n\nThe join condition normally equates a foreign key with a primary key. Writing the tables in the FROM clause separated by commas with the condition in WHERE is the older style; the explicit JOIN ... ON syntax is clearer and less error-prone.\n\nA **subquery** is a SELECT nested inside another statement. In the WHERE clause it can supply a list for **IN**, or a value for a comparison. A **correlated subquery** refers to a column of the outer query and is re-evaluated for each outer row, which is powerful but slower.\n\nExample: to list each staff member with their department name:\n\nSELECT s.name, d.dept_name FROM Staff s INNER JOIN Department d ON s.dept_id = d.dept_id;\n\nTo find departments with nobody posted to them, use a left join and test for NULL in the right table's key.",
+   "workedExample": "Tables: Staff(staff_no, name, dept_id) and Department(dept_id, dept_name). Find every department, including those with no staff, showing dept_name and staff name.\n\nStep 1: A plain inner join would drop empty departments, so choose a left outer join with Department on the left.\nStep 2: Write: SELECT d.dept_name, s.name FROM Department d LEFT JOIN Staff s ON d.dept_id = s.dept_id;\nStep 3: For a department with no staff, the join finds no match and s.name is NULL.\nStep 4: To list only the empty ones, add WHERE s.staff_no IS NULL.\nAnswer: the left join preserves all departments, and the IS NULL test isolates the unmatched ones.",
+   "keyTerms": [
+    {
+     "term": "Inner join",
+     "definition": "A join that returns only row pairs satisfying the join condition."
+    },
+    {
+     "term": "Left outer join",
+     "definition": "A join that returns all rows of the left table, with NULLs where the right table has no match."
+    },
+    {
+     "term": "Join condition",
+     "definition": "The expression, usually an equality of keys, that decides which rows from two tables pair up."
+    },
+    {
+     "term": "Subquery",
+     "definition": "A SELECT statement nested inside another SQL statement."
+    },
+    {
+     "term": "Correlated subquery",
+     "definition": "A subquery that refers to columns of the outer query and is evaluated once per outer row."
+    }
+   ]
   },
   {
-   "title": "Accountability, Control and Administrative Reforms",
-   "notes": "**Accountability** means officials answer for their actions and decisions to superiors, the legislature and the public. **Control** means mechanisms that check administrative power.\n\nForms of accountability include:\n\n- **Political accountability** through ministers to the legislature.\n- **Administrative accountability** through hierarchy and internal supervision.\n- **Legal accountability** through courts and tribunals.\n- **Financial accountability** through audit and legislative committees.\n\nInstitutions that support control in India include the **Central Vigilance Commission** (advises on vigilance and corruption prevention), the **Central Information Commission** (promotes transparency under the right to information), the **Comptroller and Auditor General** (audits public accounts) and the **Central Administrative Tribunal** (adjudicates service disputes). **Administrative reforms** aim to improve efficiency, reduce red tape and make administration citizen-friendly, through measures such as simplification of procedures, e-governance and citizen charters.\n\n*Example:* A citizen can request information from a public authority under the **Right to Information** framework, and the **Central Information Commission** hears appeals when information is denied, illustrating transparency as a control mechanism."
+   "title": "NULL and Three-Valued Logic",
+   "explanation": "When a value is genuinely unknown — a balance not yet recorded, a date not supplied — SQL stores the **NULL marker**, a flag meaning 'no value here'. NULL is not zero and not the empty string; a balance of NULL is different from a balance of 0. Relational systems use this flag rather than rejecting the row or inventing a default, because any default could be a real value.\n\nComparisons with NULL do not yield true or false. 'NULL = 5', 'NULL <= 5' and even 'NULL = NULL' all evaluate to **UNKNOWN**, a third truth value. This is **three-valued logic**: the familiar rule that a statement and its negation are opposites no longer holds, because both 'balance < 5' and 'balance >= 5' are unknown when balance is NULL. NOT UNKNOWN is UNKNOWN; TRUE OR UNKNOWN is TRUE; FALSE AND UNKNOWN is FALSE; other combinations with UNKNOWN give UNKNOWN.\n\nBecause WHERE returns only rows where the predicate is TRUE, rows with NULL are silently dropped by ordinary comparisons. To retrieve them you must use the **IS NULL** predicate, and **IS NOT NULL** for the reverse. No arithmetic operator, and not even the tautology (balance = 0) OR NOT (balance = 0), will find them. The IN predicate never matches NULL either, since 'col = NULL' is always unknown. LIKE returns unknown against a NULL column, so those rows are excluded. EXISTS is different: its subquery yields true or false by whether rows are returned, never unknown.\n\nExample: SELECT * FROM Account WHERE balance IS NULL; returns exactly the accounts whose balance was never recorded.",
+   "workedExample": "Table t1 has col_1 values 1, 2, 3, NULL, NULL. The query SELECT * FROM t1 WHERE col_1 > 5 OR col_1 = 5 OR col_1 < 5; is meant to return everything.\n\nStep 1: For col_1 = 1, the third comparison is true, so the row is returned.\nStep 2: For col_1 = NULL, each comparison against NULL gives UNKNOWN.\nStep 3: UNKNOWN OR UNKNOWN OR UNKNOWN is UNKNOWN, not TRUE.\nStep 4: WHERE keeps only TRUE rows, so both NULL rows are excluded.\nAnswer: the query returns three rows, not five. To get the missing ones, run SELECT * FROM t1 WHERE col_1 IS NULL; which returns exactly the two NULL rows.",
+   "keyTerms": [
+    {
+     "term": "NULL marker",
+     "definition": "A flag stored in a column to show that no value has been recorded, distinct from zero or an empty string."
+    },
+    {
+     "term": "Three-valued logic",
+     "definition": "A logic with the values TRUE, FALSE and UNKNOWN, used by SQL when NULLs take part in comparisons."
+    },
+    {
+     "term": "IS NULL",
+     "definition": "The only predicate that reliably returns true for rows whose column holds the NULL marker."
+    },
+    {
+     "term": "UNKNOWN",
+     "definition": "The third truth value produced whenever a comparison involves NULL."
+    },
+    {
+     "term": "IS NOT NULL",
+     "definition": "A predicate that is true for rows where the column holds an actual value rather than NULL."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best describes the broad view of public administration?",
+   "q": "In a relational table, what does a NULL in the balance column mean?",
    "options": [
-    "It includes all activity directed at public goals, including public corporations and local bodies.",
-    "It is limited to the work of civil servants in ministries.",
-    "It applies only to private companies delivering public services.",
-    "It refers only to the judiciary's administrative functions."
+    "No value has been recorded for that balance",
+    "The balance is zero",
+    "The row has been deleted",
+    "The balance is negative"
    ],
    "answer": 0,
-   "why": "The broad view covers all activity aimed at public goals, not just the narrow executive and civil-service machinery."
+   "why": "NULL is a marker for absence of data, not a numeric value, so it differs from zero."
   },
   {
-   "q": "A finance unit that advises a department on budgets but has no direct authority over operations is an example of which type of agency?",
+   "q": "Which statement best describes the result of the comparison NULL = NULL?",
    "options": [
-    "Staff agency",
-    "Local body",
-    "Line agency",
-    "Public corporation"
-   ],
-   "answer": 0,
-   "why": "Staff agencies advise and support, whereas line agencies have direct authority over operations."
-  },
-  {
-   "q": "Which principle of organisation means that each employee should receive orders from only one superior?",
-   "options": [
-    "Delegation",
-    "Unity of command",
-    "Division of work",
-    "Span of control"
-   ],
-   "answer": 1,
-   "why": "Unity of command avoids conflicting instructions by ensuring a single line of authority for each employee."
-  },
-  {
-   "q": "The anonymity of the civil service means that officials:",
-   "options": [
-    "are elected by the public",
-    "do not publicly defend policy and remain in the background",
-    "cannot receive a salary from the state",
-    "cannot be transferred between departments"
-   ],
-   "answer": 1,
-   "why": "Anonymity keeps officials out of public political defence of policy, while they remain accountable internally."
-  },
-  {
-   "q": "Which body audits the public accounts of the Government of India?",
-   "options": [
-    "Central Information Commission",
-    "Union Public Service Commission",
-    "Central Vigilance Commission",
-    "Comptroller and Auditor General"
+    "FALSE",
+    "It causes an error",
+    "TRUE",
+    "UNKNOWN"
    ],
    "answer": 3,
-   "why": "The Comptroller and Auditor General is the independent audit authority for public accounts."
+   "why": "Every comparison involving the NULL marker evaluates to the third truth value, UNKNOWN."
   },
   {
-   "q": "A citizen is denied information by a public authority and appeals the decision. Which institution is most directly concerned with hearing such appeals?",
+   "q": "A table has 10 rows, 3 of which have NULL in col_1. How many rows does SELECT * FROM t WHERE col_1 < 100 return if every non-NULL value is below 100?",
    "options": [
-    "Central Information Commission",
-    "Central Administrative Tribunal",
-    "Comptroller and Auditor General",
-    "Finance Ministry"
+    "0",
+    "3",
+    "7",
+    "10"
+   ],
+   "answer": 2,
+   "why": "The 3 NULL rows evaluate to UNKNOWN and are excluded, leaving the 7 rows with real values."
+  },
+  {
+   "q": "Which predicate retrieves rows whose phone column holds the NULL marker?",
+   "options": [
+    "phone IS NULL",
+    "phone = NULL",
+    "phone IN (NULL)",
+    "phone <> NULL"
    ],
    "answer": 0,
-   "why": "The Central Information Commission handles appeals under the right-to-information framework, promoting transparency."
+   "why": "IS NULL is the dedicated predicate; equality and IN never return true against NULL."
+  },
+  {
+   "q": "What is the purpose of a foreign key?",
+   "options": [
+    "To ensure values match a primary key in another table, linking the tables",
+    "To store text values of fixed length",
+    "To sort the rows of a table automatically",
+    "To allow duplicate rows in the table"
+   ],
+   "answer": 0,
+   "why": "A foreign key enforces referential linkage between a column and another table's primary key."
+  },
+  {
+   "q": "Which clause filters groups after aggregation?",
+   "options": [
+    "HAVING",
+    "WHERE",
+    "ORDER BY",
+    "GROUP BY"
+   ],
+   "answer": 0,
+   "why": "HAVING tests aggregated groups, while WHERE tests individual rows before grouping."
+  },
+  {
+   "q": "In SELECT d.dept_name, s.name FROM Department d LEFT JOIN Staff s ON d.dept_id = s.dept_id, what appears for a department with no staff?",
+   "options": [
+    "The department appears once for each staff member",
+    "The department appears with NULL in the staff name",
+    "The query fails because of the missing match",
+    "The department is omitted from the result"
+   ],
+   "answer": 1,
+   "why": "A left outer join keeps every left-table row and fills unmatched right columns with NULL."
+  },
+  {
+   "q": "Which query correctly lists states whose total bursary exceeds 1,000,000?",
+   "options": [
+    "SELECT state_code, SUM(amount) FROM Bursary GROUP BY state_code HAVING SUM(amount) > 1000000",
+    "SELECT state_code FROM Bursary WHERE SUM(amount) > 1000000 GROUP BY state_code",
+    "SELECT state_code, SUM(amount) FROM Bursary HAVING SUM(amount) > 1000000",
+    "SELECT state_code FROM Bursary WHERE amount > 1000000"
+   ],
+   "answer": 0,
+   "why": "The aggregate must be grouped by state and tested in HAVING, since WHERE cannot see SUM."
+  },
+  {
+   "q": "Why does the condition col_1 IN (3, 18, NULL) never return rows where col_1 is NULL?",
+   "options": [
+    "Because the comparison col_1 = NULL evaluates to UNKNOWN, never TRUE",
+    "Because IN converts NULL to an empty string",
+    "Because NULL is treated as zero inside IN",
+    "Because IN only accepts numeric literals"
+   ],
+   "answer": 0,
+   "why": "IN expands to a chain of equality tests, and equality with NULL is always UNKNOWN."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why SQL needs a third truth value and why the tautology (balance = 0) OR NOT (balance = 0) does not retrieve rows where balance is NULL.",
+   "modelAnswer": "When balance holds the NULL marker, any comparison with it is neither true nor false, because there is no value to compare. SQL therefore adds UNKNOWN as a third truth value, so that 'balance = 0' and 'balance >= 0' are both unknown rather than arbitrarily true or false. In the tautology, both 'balance = 0' and its negation are UNKNOWN, and UNKNOWN OR UNKNOWN is UNKNOWN. Since WHERE keeps only rows where the condition is TRUE, those rows are excluded.",
+   "why": "The marker wants the reason for three-valued logic (no value to compare), the evaluation of the tautology to UNKNOWN, and the rule that WHERE keeps only TRUE."
+  },
+  {
+   "q": "Distinguish between WHERE and HAVING, and state the order in which the main clauses of a SELECT are evaluated.",
+   "modelAnswer": "WHERE filters individual rows before any grouping, so it cannot contain aggregate functions. HAVING filters groups after GROUP BY and aggregation, so it can test SUM, COUNT and similar functions. The evaluation order is FROM, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY. A row-level condition such as amount >= 20000 belongs in WHERE, while a group condition such as SUM(amount) > 1000000 belongs in HAVING.",
+   "why": "The marker looks for the row-versus-group distinction, the ban on aggregates in WHERE, and the correct clause order."
+  },
+  {
+   "q": "Describe the difference between an inner join and a left outer join, and give an administrative use for each.",
+   "modelAnswer": "An inner join returns only pairs of rows that satisfy the join condition, so staff without a matching department, or departments without staff, disappear. A left outer join keeps every row of the left table and fills the right-hand columns with NULL where no match exists. An inner join suits a report listing each staff member with their department name; a left outer join suits an audit finding departments with no staff, by joining Department to Staff and testing for NULL in the staff key.",
+   "why": "The marker wants the matched-only versus all-left-rows contrast, the NULL filling, and a sensible administrative example of each."
+  }
+ ],
+ "examTips": [
+  "Memorise the clause evaluation order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, because many questions turn on which clause can see an aggregate or a column alias.",
+  "Treat NULL as a distinct topic: be ready to state that comparisons with NULL give UNKNOWN, that IS NULL and IS NOT NULL are the only reliable tests, and that IN and LIKE fail against NULL.",
+  "When writing SQL, bracket mixed AND/OR conditions and check whether the question asks for rows (WHERE) or groups (HAVING); unforced errors here lose easy marks.",
+  "For design questions, always name primary and foreign keys explicitly and say what constraint prevents which anomaly, rather than only drawing the tables.",
+  "In join questions, decide first whether unmatched rows must be kept; if so, say 'left outer join' and explain the NULL test that isolates them."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: SELECT: IS NULL Predicate",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/SELECT:_IS_NULL_Predicate",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: NULLs and the Three Valued Logic",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/NULLs_and_the_Three_Valued_Logic",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

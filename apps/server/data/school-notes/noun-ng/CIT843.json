@@ -2,99 +2,323 @@
  "code": "CIT843",
  "school": "noun-ng",
  "title": "Introduction to Database Management Systems",
- "summary": "This course introduces the principles and practice of database management systems at master's level, covering how data is modelled, stored, queried, and protected in modern organisations. It moves from conceptual data modelling through the relational model and SQL to transaction management, normalisation, and database design, giving students the theoretical grounding and practical skills needed to build and manage reliable information systems.",
- "keyTopics": [
+ "summary": "This course introduces the principles and practice of database management systems at master's level: how data is stored and indexed, how the relational model and SQL work, how transactions preserve the ACID properties under concurrency, and how databases are designed, normalised, tuned and administered. It matters because almost every information system in government, banking, health and education in Nigeria and across Africa depends on reliable, well-designed databases, and graduates must be able to design, query and safeguard them.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Database Concepts and Architecture",
-   "notes": "A **database** is an organised collection of related data, while a **database management system (DBMS)** is the software that stores, retrieves, and controls access to that data. The DBMS insulates users from physical storage details and enforces consistency, security, and concurrent access.\n\nKey advantages of the database approach over file-based processing include controlled **redundancy**, shared data, **data independence**, integrity enforcement, and centralised backup and recovery. The classic **three-schema architecture** separates:\n\n- the **internal (physical) schema** — how data is actually stored;\n- the **conceptual schema** — the logical structure of the whole database;\n- the **external schemas** — tailored views for different user groups.\n\n**Data independence** means changes at one level need not affect the next: physical data independence lets storage change without altering the conceptual schema, and logical data independence lets the conceptual schema evolve without breaking external views.\n\nExample: a Nigerian bank's core banking DBMS may store customer records across many disks (internal level), define accounts and transactions once (conceptual level), and give tellers a limited view showing only balances and names (external level)."
-  },
-  {
-   "title": "Data Models and the Entity-Relationship Model",
-   "notes": "A **data model** is a set of concepts for describing data, relationships, and constraints. Major families are the **hierarchical** and **network** models (early, navigation-based), the **relational** model (tables, dominant today), and **object-oriented** and **NoSQL/document** models for specialised needs.\n\nThe **Entity-Relationship (ER) model** is a conceptual design tool. Its elements are:\n\n- **Entities** — objects of interest (Student, Course), drawn as rectangles;\n- **Attributes** — properties of entities (matric number, title); **key attributes** uniquely identify entities;\n- **Relationships** — associations between entities, with **cardinality** (1:1, 1:N, M:N) and **participation** constraints (total or partial).\n\n**Weak entities** depend on an owner entity for identity (e.g., a dependent identified by employee plus name). **Generalisation** groups similar entities into a superclass, and **specialisation** splits a superclass into subclasses.\n\nExample: in a university system, a Student entity has a 1:N relationship with Department (many students, one department), while Student and Course share an M:N relationship 'enrols', resolved later into a table with composite keys."
+   "title": "Foundations and Architecture of DBMS",
+   "explanation": "A **database** is an organised collection of related data; a **Database Management System (DBMS)** is the software layer that stores, retrieves and controls access to that data. Early computer applications stored large volumes of data on mass storage and read them back later, initially in sequential order. As user requirements grew, systems had to support **random access** to individual records, **concurrent access** by many writing processes, **recovery** after hardware and software failures, high performance and scalability. The DBMS emerged to meet these demands so that each application does not have to solve them again.\n\nThe standard architecture separates three levels. The **internal (physical) level** describes how data is actually stored: files, pages, blocks and indexes. The **conceptual level** describes the whole logical structure of the data, independent of any program. The **external (view) level** gives each user or application only the portion it needs. This separation is called **data independence**: changing storage structures should not force changes to application programs, and changing views should not disturb stored data.\n\nA DBMS also provides **data definition** (creating schemas), **data manipulation** (querying and updating), **security and authorisation**, **integrity enforcement**, **concurrency control**, **recovery** and **catalog/metadata** management. The **data dictionary** or system catalog stores descriptions of tables, columns, constraints and users.\n\nCompare this with a **file-processing system**, where each department keeps its own files. That approach suffers **data redundancy**, **inconsistency**, difficulty in sharing data, weak concurrent-access control and program-data dependence. A DBMS centralises control and reduces these problems.\n\nExample: a Nigerian university that keeps student records in separate files for admissions, exams and fees will store the same student three times and may disagree about the student's name or level. A single database with controlled access keeps one authoritative record, with views for each office.\n\nKey roles include the **database administrator (DBA)**, who designs, tunes, secures and backs up the database, and the **database designer**, who models the data.",
+   "workedExample": "A hospital in Kano keeps patient files in three separate spreadsheets: registration, laboratory results and billing. Staff report that a patient's name is spelled differently in each file and that two clerks sometimes edit the same record, losing one update.\n\nStep 1: Identify the problems. Redundancy (same patient stored three times), inconsistency (different spellings), and lost updates from uncontrolled concurrent editing.\n\nStep 2: Map each problem to the DBMS feature that solves it. Redundancy and inconsistency are reduced by a single integrated schema with a patient identifier; lost updates are prevented by transaction control and concurrency mechanisms; access can be restricted by authorisation.\n\nStep 3: Propose the structure. One patient table keyed by patient ID, with laboratory and billing tables referencing that key, plus views so the laboratory sees clinical data but not payment details.\n\nAnswer: a centralised DBMS with a shared patient key, controlled concurrent transactions and role-based views removes the redundancy, inconsistency and lost-update problems the spreadsheets created.",
+   "keyTerms": [
+    {
+     "term": "DBMS",
+     "definition": "Software that stores, retrieves, secures and controls access to a database and provides facilities for defining and manipulating data."
+    },
+    {
+     "term": "Data independence",
+     "definition": "The property that changes to the physical storage or to external views do not require changes to application programs."
+    },
+    {
+     "term": "Concurrent access",
+     "definition": "Simultaneous reading and writing of the database by multiple users or processes, which the DBMS must control to avoid conflicts."
+    },
+    {
+     "term": "System catalog",
+     "definition": "The metadata store that records definitions of tables, columns, constraints, indexes and users."
+    },
+    {
+     "term": "Database administrator",
+     "definition": "The person responsible for designing, securing, tuning, backing up and recovering the database."
+    }
+   ]
   },
   {
    "title": "The Relational Model and Relational Algebra",
-   "notes": "In the **relational model**, data is stored in **relations** (tables) made of **tuples** (rows) and **attributes** (columns). A **relation schema** names the table and its attributes; a **relation instance** is the current set of rows. A **superkey** uniquely identifies tuples; a **candidate key** is a minimal superkey, and one is chosen as the **primary key**. A **foreign key** references a primary key in another relation and enforces **referential integrity**.\n\n**Relational algebra** is a formal query language with operators that take relations and return relations:\n\n- **Selection** (sigma) filters rows by a condition;\n- **Projection** (pi) keeps chosen columns;\n- **Union, difference, intersection** combine compatible relations;\n- **Cartesian product** and **join** combine relations; the **natural join** matches on common attributes;\n- **Rename** changes attribute or relation names.\n\nExample: to list names of students in the Computer Science department, select Student rows where department = 'Computer Science', then project the name column. Joins let us combine Student and Enrolment to answer questions spanning several tables."
+   "explanation": "The **relational model**, proposed by E. F. Codd, represents data as **relations** (tables). Each relation has a **schema**: a name and a set of **attributes** (columns), each with a **domain** (the set of allowed values). A **tuple** (row) is one record. A **relation instance** is the set of tuples at a given moment. A **key** is a minimal set of attributes that uniquely identifies a tuple; a **primary key** is the chosen identifier, and a **foreign key** is an attribute in one relation that references the primary key of another.\n\nCrucially, the model is **declarative**: you state what result you want, not how to compute it. Relationships are based purely on **content** — matching values — not on physical pointers. So, except for declared foreign keys, there is no parent/child or owner/member meaning, and relationships have no direction. This is the great contrast with hierarchical and network models, which store physical links.\n\n**Relational algebra** is the formal basis of the model and of SQL. Its core operations are:\n\n- **Selection** (sigma): choose rows satisfying a condition, e.g. students whose level is 800.\n- **Projection** (pi): choose specified columns, discarding the rest.\n- **Union, intersection, difference**: set operations on compatible relations.\n- **Cartesian product**: pair every tuple of one relation with every tuple of another.\n- **Join**: combine related tuples, usually on equality of a foreign key and a primary key; a natural join matches on all common attribute names.\n- **Rename** (rho): give a relation or attribute a new name, needed for self-joins.\n\nThese operations compose: a query is an expression built from them. SQL's SELECT-FROM-WHERE corresponds roughly to projection, product and selection, with joins expressed in the FROM or WHERE clause.\n\nExample: in a Lagos retail database, CUSTOMER(customer_id, name, city) and ORDER(order_id, customer_id, amount). Selection finds orders above a threshold; a join with CUSTOMER attaches the customer's city; projection then keeps only name and amount.\n\nIntegrity rules matter: **entity integrity** says a primary key cannot be null; **referential integrity** says a foreign key must match an existing primary key value or be null.",
+   "workedExample": "Relations: STUDENT(matric_no, name, level) and ENROL(matric_no, course_code, score). Find the names of students who scored above 70 in CIT843.\n\nStep 1: Select the relevant enrolment tuples: sigma(score > 70 AND course_code = 'CIT843')(ENROL). This keeps only matric_no, course_code and score for qualifying rows.\n\nStep 2: Join with STUDENT on matric_no. The natural join matches each qualifying enrolment tuple to the student tuple with the same matric number, producing rows with name, matric_no, course_code and score.\n\nStep 3: Project the name column: pi(name)( ... ). Duplicate names are removed because a relation is a set.\n\nAnswer: the expression pi(name)(STUDENT natural join sigma(score > 70 AND course_code = 'CIT843')(ENROL)) returns exactly the required names, and it can be written directly in SQL with SELECT, FROM, WHERE and JOIN.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A table of tuples over a fixed set of attributes, forming the basic data structure of the relational model."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A minimal set of attributes chosen to uniquely identify each tuple in a relation; it cannot be null."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "An attribute or set of attributes in one relation whose values must match a primary key value in another relation or be null."
+    },
+    {
+     "term": "Relational algebra",
+     "definition": "A formal set of operations such as selection, projection and join used to express queries over relations."
+    },
+    {
+     "term": "Declarative query",
+     "definition": "A query that states what result is required without prescribing the access path or algorithm used to compute it."
+    }
+   ]
   },
   {
-   "title": "SQL and Normalisation",
-   "notes": "**SQL (Structured Query Language)** is the standard language for relational databases. It has several parts:\n\n- **DDL** (CREATE, ALTER, DROP) defines schemas and constraints;\n- **DML** (SELECT, INSERT, UPDATE, DELETE) manipulates data;\n- **DCL** (GRANT, REVOKE) controls privileges.\n\nA SELECT query uses FROM, WHERE, GROUP BY, HAVING, and ORDER BY, with **aggregate functions** (COUNT, SUM, AVG, MIN, MAX) and **joins** (INNER, LEFT, RIGHT) to combine tables. **Views** are stored queries that present a virtual table.\n\n**Normalisation** organises relations to reduce redundancy and update anomalies. It proceeds through **normal forms**:\n\n- **1NF** — atomic attribute values, no repeating groups;\n- **2NF** — 1NF plus no **partial dependency** of a non-key attribute on part of a composite key;\n- **3NF** — 2NF plus no **transitive dependency** of non-key attributes on other non-key attributes;\n- **BCNF** — every determinant is a candidate key.\n\nExample: storing student name and department name in every enrolment row repeats data; splitting into Student, Course, and Enrolment relations removes the redundancy."
+   "title": "SQL: Definition, Manipulation and Querying",
+   "explanation": "**SQL (Structured Query Language)** is the standard language for relational databases. It has sublanguages: **DDL** (data definition: CREATE, ALTER, DROP), **DML** (data manipulation: INSERT, UPDATE, DELETE, and SELECT as a query), **DCL** (data control: GRANT, REVOKE) and **TCL** (transaction control: COMMIT, ROLLBACK, SAVEPOINT).\n\nA typical table definition names columns and their data types and declares constraints: PRIMARY KEY, FOREIGN KEY ... REFERENCES, UNIQUE, NOT NULL, CHECK and DEFAULT. Constraints are enforced by the DBMS, so invalid data is rejected at the point of entry rather than discovered later.\n\nThe **SELECT** statement has a logical processing order worth memorising: FROM and JOIN build the working set; WHERE filters rows; GROUP BY forms groups; HAVING filters groups; SELECT computes the output columns; DISTINCT removes duplicates; ORDER BY sorts; LIMIT restricts the count. Because WHERE runs before grouping, aggregate conditions belong in HAVING, not WHERE.\n\n**Aggregate functions** — COUNT, SUM, AVG, MIN, MAX — collapse many rows to one value per group. **NULL** represents unknown or missing data and behaves unusually: comparisons with NULL yield unknown, so you test with IS NULL, and aggregates ignore NULLs except COUNT(*).\n\n**Joins** include INNER JOIN (matching rows only), LEFT/RIGHT OUTER JOIN (keep unmatched rows from one side, filling NULLs), FULL OUTER JOIN and CROSS JOIN. A **subquery** nests a SELECT inside another statement; it may be scalar, return a list for IN, or be correlated with the outer query. **Views** are stored queries that behave like tables and can hide columns for security.\n\nExample: a Nigerian microfinance bank can list each branch with its total deposits using SELECT branch, SUM(amount) FROM deposits GROUP BY branch HAVING SUM(amount) > 1000000, which shows only branches above one million naira.",
+   "workedExample": "Tables: BRANCH(branch_id, branch_name) and DEPOSIT(deposit_id, branch_id, amount). List each branch name with its number of deposits, including branches with no deposits, and show only branches with more than two deposits.\n\nStep 1: Choose the join. A LEFT JOIN from BRANCH to DEPOSIT keeps branches with no deposits; their amount and deposit_id appear as NULL.\n\nStep 2: Group by branch: GROUP BY branch_id, branch_name.\n\nStep 3: Count with COUNT(deposit_id), not COUNT(*), so that a branch with no deposits counts zero rather than one.\n\nStep 4: Filter groups with HAVING COUNT(deposit_id) > 2 — HAVING, because the condition is on an aggregate.\n\nAnswer: SELECT b.branch_name, COUNT(d.deposit_id) FROM BRANCH b LEFT JOIN DEPOSIT d ON b.branch_id = d.branch_id GROUP BY b.branch_id, b.branch_name HAVING COUNT(d.deposit_id) > 2.",
+   "keyTerms": [
+    {
+     "term": "DDL",
+     "definition": "The SQL sublanguage of CREATE, ALTER and DROP used to define and change schema objects."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM, AVG, MIN or MAX that reduces many rows to a single value per group."
+    },
+    {
+     "term": "HAVING",
+     "definition": "The clause that filters groups after GROUP BY, used for conditions on aggregate results."
+    },
+    {
+     "term": "NULL",
+     "definition": "The marker for unknown or missing values, tested with IS NULL and ignored by most aggregates."
+    },
+    {
+     "term": "View",
+     "definition": "A named stored query that behaves like a virtual table and can restrict the columns or rows a user sees."
+    }
+   ]
+  },
+  {
+   "title": "Database Design and Normalisation",
+   "explanation": "Database design moves from requirements to a schema. The **entity-relationship (ER) model** captures the world as **entities** (things with independent existence, such as Customer or Course), **attributes** (properties, with a key underlined) and **relationships** (associations between entities, with cardinality one-to-one, one-to-many or many-to-many). A many-to-many relationship cannot be stored directly in tables; it becomes a **junction (bridge) table** holding the keys of both sides.\n\nThe ER diagram is then mapped to relations: each strong entity becomes a table; a one-to-many relationship is represented by putting the foreign key on the many side; a many-to-many relationship becomes its own table; a weak entity takes the key of its owner plus a partial key.\n\n**Normalisation** is the process of organising attributes into relations to reduce **redundancy** and avoid **update, insert and delete anomalies**. A **functional dependency** X -> Y means each X value determines exactly one Y value.\n\n- **1NF**: all attributes are atomic; no repeating groups or multi-valued cells.\n- **2NF**: in 1NF and every non-key attribute is fully functionally dependent on the whole primary key (no partial dependency).\n- **3NF**: in 2NF and no non-key attribute depends transitively on the key through another non-key attribute.\n- **BCNF**: every determinant is a candidate key.\n\nDenormalisation — deliberately reintroducing redundancy for speed — is a tuning decision made after normalisation, not a substitute for it.\n\nExample: a Nollywood ticketing table (ticket_id, customer_name, customer_phone, film_title, cinema_city) repeats customer and film details on every ticket, so a phone-number correction must be made in many rows. Splitting into CUSTOMER, FILM and TICKET relations removes the anomaly.",
+   "workedExample": "Relation R(student_id, course_code, student_name, lecturer_name) with dependencies student_id -> student_name and course_code -> lecturer_name, and key (student_id, course_code).\n\nStep 1: Check 1NF. All values are atomic, so R is in 1NF.\n\nStep 2: Check 2NF. The key is composite. student_name depends on student_id alone, and lecturer_name depends on course_code alone — both are partial dependencies, so R is not in 2NF.\n\nStep 3: Decompose to remove partial dependencies: STUDENT(student_id, student_name), COURSE(course_code, lecturer_name), and ENROL(student_id, course_code).\n\nStep 4: Check 3NF on each result. In STUDENT the only non-key attribute depends on the key; in COURSE likewise; ENROL has no non-key attributes. No transitive dependencies remain.\n\nAnswer: the decomposition STUDENT, COURSE and ENROL is in 3NF and removes the repetition of names and lecturer details across enrolments.",
+   "keyTerms": [
+    {
+     "term": "Entity-relationship model",
+     "definition": "A design model expressing data as entities, their attributes and the relationships between them with cardinalities."
+    },
+    {
+     "term": "Functional dependency",
+     "definition": "A constraint stating that each value of one attribute set determines exactly one value of another attribute set."
+    },
+    {
+     "term": "Second normal form",
+     "definition": "A relation in 1NF in which every non-key attribute depends on the whole primary key, with no partial dependency."
+    },
+    {
+     "term": "Third normal form",
+     "definition": "A relation in 2NF with no transitive dependency of a non-key attribute on the key via another non-key attribute."
+    },
+    {
+     "term": "Anomaly",
+     "definition": "An insertion, update or deletion problem caused by redundant storage in a poorly designed relation."
+    }
+   ]
   },
   {
    "title": "Transactions, Concurrency Control and Recovery",
-   "notes": "A **transaction** is a logical unit of work that must execute completely or not at all. The DBMS enforces the **ACID properties**:\n\n- **Atomicity** — all-or-nothing;\n- **Consistency** — the database moves between valid states;\n- **Isolation** — concurrent transactions do not interfere;\n- **Durability** — committed changes survive failure.\n\nConcurrency problems include the **lost update**, **dirty read**, and **unrepeatable read**. **Concurrency control** uses **locking** (shared and exclusive locks) or **timestamp ordering**; **two-phase locking** (growing then shrinking phase) guarantees **serialisability**. A **deadlock** occurs when transactions wait on each other's locks and is handled by prevention, detection, or timeout.\n\n**Recovery** restores the database after failure using the **log** and techniques such as **checkpointing**, **undo** of uncommitted transactions, and **redo** of committed ones. **Shadow paging** is an alternative.\n\nExample: a transfer between two bank accounts must debit and credit atomically; if the system crashes mid-transfer, recovery undoes the partial debit so money is not lost."
+   "explanation": "A **transaction** is a logical unit of work: a sequence of operations that must succeed or fail as a whole. The DBMS guarantees the **ACID** properties for all changes made within one transaction in a multi-user environment:\n\n- **Atomic**: all changes take place or none.\n- **Consistent**: changes transform the database from one valid state to another valid state.\n- **Isolated**: transactions of different users working at the same time will not affect each other.\n- **Durable**: the database retains committed changes even if the system crashes.\n\nA transaction ends with **COMMIT** (make changes permanent) or **ROLLBACK** (undo them).\n\nWhen transactions run concurrently, uncontrolled interleaving causes classic problems: the **lost update** (two transactions read and overwrite the same value), the **dirty read** (reading uncommitted data that is later rolled back), the **unrepeatable read** (the same row changes between two reads) and **phantoms** (new rows appear in a repeated range query).\n\n**Concurrency control** prevents these. **Locking** uses shared (read) and exclusive (write) locks; **two-phase locking** requires a growing phase where locks are acquired and a shrinking phase where they are released, which guarantees serialisability but can cause **deadlock**, where transactions wait on each other in a cycle. Deadlock is handled by prevention (ordering resources, timeouts) or detection (wait-for graph, victim rollback). **Timestamp ordering** and **optimistic validation** are alternatives to locking. Isolation levels (READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE) trade consistency against concurrency.\n\n**Recovery** restores the database after failure. The **write-ahead log** records changes before they are applied to the database, and **checkpoints** limit how much log must be reprocessed. After a crash, **UNDO** reverses the effects of uncommitted transactions and **REDO** reapplies committed ones.\n\nExample: a transfer of 50,000 naira between two accounts must debit and credit atomically; a crash between the two writes must not leave money missing, so recovery rolls the partial transaction back.",
+   "workedExample": "Two transactions run concurrently on account A with balance 100,000. T1 reads A (100,000) and intends to add 20,000. T2 reads A (100,000) and intends to subtract 30,000. Both write their results and commit.\n\nStep 1: Trace the interleaving. T1 read 100,000; T2 read 100,000; T1 writes 120,000; T2 writes 70,000. The final value is 70,000.\n\nStep 2: Compute the correct result. If serialised, the balance should be 100,000 + 20,000 - 30,000 = 90,000.\n\nStep 3: Diagnose. The final 70,000 lost T1's update, because T2 overwrote a value computed from a stale read. This is a lost update, a violation of isolation.\n\nStep 4: Fix. Require exclusive locks on A before writing, held until commit (two-phase locking), or use a higher isolation level so T2 cannot read A until T1 commits.\n\nAnswer: the schedule is not serialisable and produces 70,000 instead of 90,000; locking or serialisable isolation restores correctness.",
+   "keyTerms": [
+    {
+     "term": "ACID",
+     "definition": "The four transaction guarantees: atomicity, consistency, isolation and durability."
+    },
+    {
+     "term": "Rollback",
+     "definition": "The operation that undoes all changes made by a transaction so the database returns to its prior state."
+    },
+    {
+     "term": "Deadlock",
+     "definition": "A situation where two or more transactions each wait for a lock held by another, forming a cycle that cannot resolve itself."
+    },
+    {
+     "term": "Write-ahead log",
+     "definition": "A recovery log in which changes are recorded before they are applied to the database, enabling undo and redo."
+    },
+    {
+     "term": "Serialisability",
+     "definition": "The property that the effect of concurrent transactions equals the effect of running them one after another in some order."
+    }
+   ]
+  },
+  {
+   "title": "Storage, Indexing and Physical Database Tuning",
+   "explanation": "Below the logical schema, a DBMS stores data in **files** made of fixed-size **pages** (blocks), and moves pages between disk and memory through a **buffer pool**. Disk input/output dominates cost, so the central aim of physical design is to reduce the number of page reads. Basic bricks for efficient storage — and therefore for all DBMSs — are fast read and write access algorithms to data in central memory and mass storage: routines for **B-trees**, **Index Sequential Access Method (ISAM)** and other indexing techniques, plus buffering of dirty and non-dirty blocks. These algorithms are not unique to DBMSs; file systems, operating systems and application servers use them too.\n\nAn **index** is an auxiliary structure mapping key values to the location of rows. A **dense index** has an entry for every search-key value; a **sparse index** has entries for some values only. A **primary (clustered) index** is built on the ordering key of the file, so at most one exists per table; **secondary indexes** point to rows in any order. A **B+-tree** keeps data balanced and supports equality and range searches in logarithmic time, which suits range queries and ordered output. A **hash index** gives very fast equality lookups but cannot serve range queries. **Composite indexes** on several columns help queries that filter on those columns in order.\n\n**Query processing** parses and rewrites a query, chooses an access plan using the **cost-based optimiser** and statistics in the catalog, then executes it. The optimiser considers table scans versus index scans, join algorithms (**nested loop**, **sort-merge**, **hash join**) and join order.\n\n**Tuning** includes choosing indexes for frequent predicates, avoiding over-indexing (each index slows inserts and updates), rewriting queries to avoid needless sorts, partitioning large tables, and updating statistics. **Physical design** also covers RAID, backup and storage sizing.\n\nExample: a Nigerian bank querying transactions by date range benefits from a B+-tree index on the date column, while lookups by exact account number suit a hash or unique B+-tree index.",
+   "workedExample": "A table TRANSACTION has 1,000,000 rows, each row 200 bytes, and pages of 4,000 bytes, so 20 rows fit per page and the table occupies 50,000 pages. A query filters on account_number, which is unique. Without an index, a full scan reads 50,000 pages.\n\nStep 1: Build a B+-tree index on account_number. Assume each index entry with pointer is 20 bytes, so 200 entries fit per index page. For 1,000,000 entries the leaf level needs about 5,000 pages.\n\nStep 2: Estimate the search cost. A B+-tree of height 3 needs about 3 index page reads to reach the leaf, plus 1 page read for the row.\n\nStep 3: Compare. Full scan: 50,000 page reads. Index search: about 4 page reads.\n\nStep 4: Note the trade-off. The index adds roughly 5,000 pages of storage and must be maintained on every insert, update and delete of account_number.\n\nAnswer: the index reduces this equality lookup from about 50,000 page reads to about 4, a huge gain that justifies its storage and maintenance cost for a frequently searched column.",
+   "keyTerms": [
+    {
+     "term": "B+-tree",
+     "definition": "A balanced multi-level index structure supporting efficient equality and range searches and ordered traversal."
+    },
+    {
+     "term": "Buffer pool",
+     "definition": "The area of main memory where the DBMS caches pages read from disk to reduce input/output."
+    },
+    {
+     "term": "Clustered index",
+     "definition": "An index built on the physical ordering key of the file, of which at most one can exist per table."
+    },
+    {
+     "term": "Query optimiser",
+     "definition": "The DBMS component that chooses an execution plan for a query using cost estimates and catalog statistics."
+    },
+    {
+     "term": "ISAM",
+     "definition": "Index Sequential Access Method, an indexing scheme combining a static index with sequentially ordered records."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which property of the three-schema architecture allows the physical storage of a database to change without altering its logical structure?",
+   "q": "Which property of the ACID paradigm guarantees that a committed change survives a system crash?",
    "options": [
+    "Durability",
     "Atomicity",
-    "Logical data independence",
-    "Referential integrity",
-    "Physical data independence"
-   ],
-   "answer": 3,
-   "why": "Physical data independence means changes at the internal (storage) level do not affect the conceptual schema. Logical data independence concerns changes to the conceptual schema not affecting external views."
-  },
-  {
-   "q": "In an ER model, a relationship in which one department has many students but each student belongs to one department has which cardinality?",
-   "options": [
-    "One-to-one",
-    "Many-to-many",
-    "One-to-many",
-    "Many-to-one from department to student"
-   ],
-   "answer": 2,
-   "why": "One department relates to many students while each student relates to one department, which is a one-to-many relationship from department to student."
-  },
-  {
-   "q": "Which relational algebra operation keeps only selected columns of a relation?",
-   "options": [
-    "Selection",
-    "Union",
-    "Projection",
-    "Natural join"
-   ],
-   "answer": 2,
-   "why": "Projection returns a relation containing only chosen attributes (columns). Selection filters rows by a condition instead."
-  },
-  {
-   "q": "A relation is in 2NF but a non-key attribute depends on another non-key attribute. Which normal form does it violate?",
-   "options": [
-    "3NF",
-    "BCNF",
-    "2NF",
-    "1NF"
+    "Isolation",
+    "Consistency"
    ],
    "answer": 0,
-   "why": "A transitive dependency of a non-key attribute on another non-key attribute violates 3NF. 2NF only forbids partial dependencies on part of a composite key."
+   "why": "Durability means the database retains committed changes even after a crash; atomicity concerns all-or-nothing execution, not persistence after failure."
   },
   {
-   "q": "Two transactions each hold a lock the other needs and neither can proceed. This situation is called:",
+   "q": "In the relational model, relationships between relations are established primarily by:",
    "options": [
-    "A checkpoint",
-    "A dirty read",
-    "A deadlock",
-    "A lost update"
+    "Physical pointers stored in child rows",
+    "A single root node in a tree",
+    "Matching data values at runtime",
+    "Links recorded in the operating system"
    ],
    "answer": 2,
-   "why": "A deadlock is a cycle of transactions each waiting for a lock held by another. A dirty read and lost update are concurrency anomalies, not lock cycles."
+   "why": "The relational model joins relations by evaluating actual data values; physical pointers belong to hierarchical and network models."
   },
   {
-   "q": "After a crash, the recovery manager re-applies the changes of a transaction that had committed before the failure. This action is called:",
+   "q": "A relation has key (student_id, course_code) and the attribute student_name depends only on student_id. Which normal form does it violate?",
    "options": [
-    "Commit",
-    "Rollback",
-    "Undo",
-    "Redo"
+    "First normal form",
+    "Boyce-Codd normal form only",
+    "Second normal form",
+    "Third normal form"
+   ],
+   "answer": 2,
+   "why": "A non-key attribute depending on part of a composite key is a partial dependency, which violates 2NF; 1NF concerns atomic values only."
+  },
+  {
+   "q": "Which SQL clause filters groups after aggregation?",
+   "options": [
+    "ORDER BY",
+    "DISTINCT",
+    "HAVING",
+    "WHERE"
+   ],
+   "answer": 2,
+   "why": "HAVING applies conditions to groups formed by GROUP BY, whereas WHERE filters individual rows before grouping."
+  },
+  {
+   "q": "Two transactions each read the same balance and then write values computed from it, so one update is overwritten. This is called:",
+   "options": [
+    "A deadlock",
+    "A dirty read",
+    "A phantom read",
+    "A lost update"
    ],
    "answer": 3,
-   "why": "Redo re-applies committed changes to ensure durability after a failure. Undo reverses the effects of uncommitted transactions."
+   "why": "The lost update occurs when one transaction overwrites another's committed change computed from a stale read; a dirty read involves uncommitted data."
+  },
+  {
+   "q": "A many-to-many relationship between STUDENT and COURSE is implemented in tables by:",
+   "options": [
+    "Merging both entities into one table",
+    "Creating a junction table holding both keys",
+    "Putting a foreign key for COURSE in STUDENT",
+    "Putting a foreign key for STUDENT in COURSE"
+   ],
+   "answer": 1,
+   "why": "A junction (bridge) table with the keys of both sides is the standard mapping for many-to-many relationships; a single foreign key can only express one-to-many."
+  },
+  {
+   "q": "Which index type is most suitable for a query that retrieves transactions with dates between two values?",
+   "options": [
+    "A hash index on the date column",
+    "A B+-tree index on the date column",
+    "A sparse index on an unrelated column",
+    "No index, because range queries cannot use indexes"
+   ],
+   "answer": 1,
+   "why": "B+-trees keep keys ordered, so they serve range searches efficiently; hash indexes support equality lookups only."
+  },
+  {
+   "q": "In recovery after a crash, the UNDO operation:",
+   "options": [
+    "Rebuilds all secondary indexes",
+    "Deletes the write-ahead log",
+    "Reapplies the effects of committed transactions",
+    "Reverses the effects of uncommitted transactions"
+   ],
+   "answer": 3,
+   "why": "UNDO rolls back transactions that had not committed at the time of failure; REDO reapplies committed ones."
+  },
+  {
+   "q": "Which statement about hierarchical DBMSs is correct?",
+   "options": [
+    "They allow direct navigation to any lower-level record",
+    "They store relationships as value matches at runtime",
+    "Each child record has exactly one parent, except the root",
+    "They model many-to-many relationships directly"
+   ],
+   "answer": 2,
+   "why": "The hierarchical model is a tree in which every child has exactly one parent apart from the root; it cannot model many-to-many relations and requires navigation through the hierarchy."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the three-level architecture of a DBMS and why it supports data independence.",
+   "modelAnswer": "The internal level describes how data is physically stored in files, pages and indexes; the conceptual level describes the whole logical schema; the external level provides tailored views to users and applications. Because applications are written against external views and the conceptual schema, changes to storage structures need not affect them (physical data independence), and changes to one view need not affect other users (logical data independence).",
+   "why": "A strong answer names all three levels, links each to what it describes, and distinguishes physical from logical data independence with a reason."
+  },
+  {
+   "q": "State the ACID properties and explain what problem each one prevents in a multi-user database.",
+   "modelAnswer": "Atomicity ensures all changes in a transaction take place or none, preventing partial updates such as a debit without its credit. Consistency ensures the database moves between valid states, preventing constraint violations. Isolation ensures concurrent transactions do not interfere, preventing lost updates, dirty reads and phantoms. Durability ensures committed changes survive crashes, preventing loss of acknowledged work.",
+   "why": "The marker looks for each property named, correctly defined, and tied to a concrete failure it prevents rather than a bare list."
+  },
+  {
+   "q": "Why is normalisation performed, and why might a designer later denormalise?",
+   "modelAnswer": "Normalisation organises attributes into relations to remove redundancy and the resulting insert, update and delete anomalies, using functional dependencies to reach 2NF, 3NF or BCNF. A designer may later denormalise deliberately by reintroducing controlled redundancy to reduce expensive joins and speed up read-heavy queries, accepting the cost of extra maintenance and possible inconsistency.",
+   "why": "The answer must show the purpose of normalisation (anomaly removal), the mechanism (functional dependencies and normal forms), and the trade-off that justifies later denormalisation."
+  }
+ ],
+ "examTips": [
+  "Memorise the ACID definitions word for word and always attach each to a concrete failure (lost update, dirty read, crash) — questions often ask you to identify which property a scenario violates.",
+  "For normalisation questions, always write the functional dependencies and the key first, then test 1NF, 2NF and 3NF in order, showing the decomposition at each step rather than jumping to an answer.",
+  "Distinguish the data models sharply: hierarchical (tree, one parent, no many-to-many), network (links, cycles allowed), relational (value-based, declarative, no direction), object-oriented (classes, impedance mismatch) — comparison questions reward precise contrasts.",
+  "In SQL questions, state the logical clause order (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY) and use HAVING for aggregate conditions and IS NULL for null tests; these are the most common lost marks.",
+  "When asked about indexing or tuning, give the trade-off, not just the benefit: an index speeds reads but costs storage and slows inserts, updates and deletes."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: Database Management Systems (DBMS)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/Database_Management_Systems_(DBMS)",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Primary Key and Foreign Key Constraints in SQL",
+   "url": "https://www.youtube.com/watch?v=MR0PK0qkCD8",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

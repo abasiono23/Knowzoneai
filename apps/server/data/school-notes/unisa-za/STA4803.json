@@ -1,0 +1,264 @@
+{
+ "code": "STA4803",
+ "school": "unisa-za",
+ "title": "Linear Models",
+ "summary": "STA4803: Linear Models introduces the general linear model as the unifying framework for regression, analysis of variance and experimental design, covering matrix formulation, estimation, inference, model checking and model selection. It matters because almost every applied statistical analysis in science, economics, agriculture and public health rests on fitting and validating linear models, and honours-level work requires understanding the theory behind the software output.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "The Linear Model and Its Matrix Form",
+   "explanation": "A **linear model** expresses a response variable as a linear combination of unknown parameters plus random error. In matrix form the general model is y = Xb + e, where y is an n x 1 vector of observations, X is the n x p **design matrix** whose columns are the predictor variables (including a column of ones for the intercept), b is a p x 1 vector of unknown parameters, and e is an n x 1 vector of random errors.\n\nThe standard assumptions are that E(e) = 0 and Var(e) = sigma^2 I, so E(y) = Xb and Var(y) = sigma^2 I. Sometimes the errors are assumed normal, e ~ N(0, sigma^2 I), which gives exact t and F tests in small samples; without normality the same estimators still have good large-sample properties. The design matrix encodes the model structure: a simple regression has two columns, a one-way classification has indicator (dummy) columns for the groups, and a two-factor experiment has columns for main effects and interactions.\n\n**Rank** matters. If X has full column rank p, the parameters are **estimable** and uniquely estimated. If not (for example, over-parameterised factor models), the columns are linearly dependent and only certain linear combinations of b can be estimated; software imposes constraints such as sum-to-zero or sets one level as a baseline.\n\nExample: an agronomist in Kaduna records maize yield y for plots given different nitrogen levels x. The model y = b0 + b1x + e is written with X having a column of 1s and a column of nitrogen values. Each row of X describes one plot, and b0 is the expected yield at zero nitrogen while b1 is the expected change in yield per additional unit of nitrogen.",
+   "workedExample": "A study records yield y (tonnes/ha) at nitrogen levels x = 0, 1, 2, 3 for four plots. Write the design matrix and state p and n. Solution: each observation gives the row (1, x), so X = [[1,0],[1,1],[1,2],[1,3]], y is 4 x 1, b = (b0, b1)'. Here n = 4 and p = 2. The columns are linearly independent (the second column is not a multiple of the first), so X has full column rank and both parameters are estimable. The first column of ones corresponds to the intercept, and the second column carries the predictor values.",
+   "keyTerms": [
+    {
+     "term": "Design matrix",
+     "definition": "The n x p matrix X whose rows correspond to observations and columns to model terms, including the intercept column of ones."
+    },
+    {
+     "term": "Estimable function",
+     "definition": "A linear combination of parameters that can be uniquely estimated from the data, which requires it to lie in the row space of the design matrix."
+    },
+    {
+     "term": "Full column rank",
+     "definition": "The condition that the columns of X are linearly independent, so the parameter vector is uniquely estimable."
+    },
+    {
+     "term": "Homoscedasticity",
+     "definition": "The assumption that all errors have the same variance sigma^2, so Var(e) = sigma^2 I."
+    }
+   ]
+  },
+  {
+   "title": "Least Squares Estimation",
+   "explanation": "The **ordinary least squares (OLS)** estimator minimises the error sum of squares S(b) = (y - Xb)'(y - Xb). Differentiating with respect to b and setting the derivative to zero gives the **normal equations** X'Xb = X'y, and when X has full column rank the solution is b-hat = (X'X)^-1 X'y.\n\nThe fitted values are y-hat = Xb-hat = Hy, where H = X(X'X)^-1X' is the **hat matrix**. H is symmetric and idempotent (HH = H), and it projects y onto the column space of X. The residuals are e-hat = y - y-hat = (I - H)y. The residual sum of squares is RSS = y'(I - H)y, and the unbiased estimator of the error variance is s^2 = RSS/(n - p), because p degrees of freedom are used by the fitted parameters.\n\nKey properties: under E(e) = 0, E(b-hat) = b, so OLS is unbiased; Var(b-hat) = sigma^2 (X'X)^-1; and by the Gauss-Markov theorem, among all linear unbiased estimators OLS has the smallest variance. If errors are normal, b-hat is also the maximum likelihood estimator and is normally distributed.\n\nSteps for hand computation: Step 1: form X'X and X'y. Step 2: invert X'X (or solve the normal equations). Step 3: compute b-hat. Step 4: compute fitted values and residuals. Step 5: compute RSS and s^2.",
+   "workedExample": "For the four-plot maize data with x = 0,1,2,3 and y = 2.0, 2.8, 3.4, 4.2, compute the OLS line. Solution: sum x = 6, sum y = 12.4, sum x^2 = 14, sum xy = 22.8, n = 4. The slope is b1 = (n sum xy - sum x sum y)/(n sum x^2 - (sum x)^2) = (91.2 - 74.4)/(56 - 36) = 16.8/20 = 0.84. The intercept is b0 = (12.4 - 0.84 x 6)/4 = (12.4 - 5.04)/4 = 1.84. So y-hat = 1.84 + 0.84x, predicting a yield increase of 0.84 tonnes/ha per unit of nitrogen.",
+   "keyTerms": [
+    {
+     "term": "Normal equations",
+     "definition": "The system X'Xb = X'y whose solution gives the least squares parameter estimates."
+    },
+    {
+     "term": "Hat matrix",
+     "definition": "The projection matrix H = X(X'X)^-1X' that maps observed responses to fitted values."
+    },
+    {
+     "term": "Residual sum of squares",
+     "definition": "The quantity RSS = (y - Xb-hat)'(y - Xb-hat), the minimised error sum of squares."
+    },
+    {
+     "term": "Gauss-Markov theorem",
+     "definition": "The result that OLS is the best linear unbiased estimator when errors have zero mean, equal variance and are uncorrelated."
+    },
+    {
+     "term": "Fitted values",
+     "definition": "The predictions y-hat = Xb-hat obtained by applying the estimated model to the observed predictor values."
+    }
+   ]
+  },
+  {
+   "title": "Inference: Tests and Confidence Intervals",
+   "explanation": "Inference in linear models rests on the distribution of b-hat. With normal errors, b-hat ~ N(b, sigma^2 (X'X)^-1). Replacing sigma^2 by s^2 gives the estimated covariance matrix s^2 (X'X)^-1, and the standard error of any coefficient is the square root of the corresponding diagonal element.\n\nA single coefficient is tested with t = (b-hat_j - b_j0)/se(b-hat_j), which follows a t distribution with n - p degrees of freedom under the null hypothesis. A 95% **confidence interval** is b-hat_j plus or minus t(0.975, n-p) times se(b-hat_j). If the interval excludes zero, the predictor has a statistically significant effect at the 5% level.\n\nMore general linear hypotheses are written H0: Cb = d, where C is a matrix of contrasts. The **extra sum of squares** (or F) test compares a full model with a reduced model nested inside it. If RSS_red is the residual sum of squares for the reduced model and RSS_full for the full model, then F = [(RSS_red - RSS_full)/(p - q)] / [RSS_full/(n - p)] follows an F distribution with p - q and n - p degrees of freedom. This single framework covers testing one coefficient, testing a group of coefficients, and testing whether a set of factor levels differs.\n\nFor a one-way classification with k groups, the F test of equal group means is exactly the analysis of variance test, showing that regression and ANOVA are the same linear model viewed differently.",
+   "workedExample": "A model with p = 3 parameters fitted to n = 20 observations gives RSS_full = 48. A reduced model dropping one predictor (q = 2) gives RSS_red = 60. Test the dropped predictor at the 5% level. Solution: F = [(60 - 48)/(3 - 2)] / [48/(20 - 3)] = 12 / 2.8235 = 4.25. The critical value is F(0.95, 1, 17) = 4.45. Since 4.25 < 4.45, we do not reject the null hypothesis: the evidence is insufficient to show the dropped predictor contributes after adjusting for the others.",
+   "keyTerms": [
+    {
+     "term": "Standard error",
+     "definition": "The estimated standard deviation of an estimator, here the square root of the appropriate diagonal entry of s^2 (X'X)^-1."
+    },
+    {
+     "term": "Extra sum of squares test",
+     "definition": "An F test comparing the residual sums of squares of nested models to assess whether the additional terms improve fit."
+    },
+    {
+     "term": "Nested models",
+     "definition": "Two models where one is obtained from the other by setting some parameters to fixed values or removing terms."
+    },
+    {
+     "term": "Contrast",
+     "definition": "A linear combination of parameters whose coefficients sum to zero, used to compare group effects."
+    }
+   ]
+  },
+  {
+   "title": "Analysis of Variance and Experimental Design",
+   "explanation": "Analysis of variance is the linear model applied to designed experiments. In a **one-way classification**, y_ij = mu + tau_i + e_ij, where mu is the overall mean, tau_i is the effect of level i of the factor, and e_ij is error. The total variation is split into a **between-group** sum of squares and a **within-group** sum of squares, and the F ratio of their mean squares tests equality of group means.\n\nIn a **randomised complete block design**, y_ij = mu + tau_i + beta_j + e_ij, where beta_j is the block effect. Blocking removes variability due to a nuisance factor (for example, field position or batch) and increases precision. In a **factorial design**, two or more factors are crossed and an **interaction** term is included: y_ijk = mu + alpha_i + beta_j + (alphabeta)_ij + e_ijk. A significant interaction means the effect of one factor depends on the level of the other, so main effects must be interpreted cautiously.\n\nDegrees of freedom follow the model structure: for a one-way design with k groups and N observations, between groups has k - 1 df, within groups has N - k df, and the F statistic has (k - 1, N - k) df. The expected mean square for the error is sigma^2, and for a fixed-effects factor the between mean square exceeds sigma^2 when the group means differ. All of this is computed from the same normal equations and extra sum of squares machinery as regression.",
+   "workedExample": "Three maize varieties are compared in a randomised complete block design with four blocks. The variety sum of squares is 42 with 2 df, the block sum of squares is 18 with 3 df, and the error sum of squares is 30 with 6 df. Test variety effects. Solution: the variety mean square is 42/2 = 21 and the error mean square is 30/6 = 5. F = 21/5 = 4.2 with (2, 6) df. The 5% critical value is F(0.95, 2, 6) = 5.14. Since 4.2 < 5.14, there is no significant evidence of a variety difference at the 5% level.",
+   "keyTerms": [
+    {
+     "term": "Blocking",
+     "definition": "Grouping experimental units that are similar so that nuisance variation is removed from the error, improving precision."
+    },
+    {
+     "term": "Interaction",
+     "definition": "A term in a factorial model capturing the extent to which the effect of one factor changes across levels of another."
+    },
+    {
+     "term": "Mean square",
+     "definition": "A sum of squares divided by its degrees of freedom, used to form F ratios in the analysis of variance."
+    },
+    {
+     "term": "Randomised complete block design",
+     "definition": "A design in which each treatment appears once in every block, with treatments randomly assigned within blocks."
+    }
+   ]
+  },
+  {
+   "title": "Model Selection and Multicollinearity",
+   "explanation": "With many candidate predictors, the analyst must choose a useful model. **Overfitting** adds noise and unstable estimates; **underfitting** omits real effects and biases predictions. Selection criteria balance fit against complexity. The **coefficient of determination** R^2 = 1 - RSS/TSS always rises when terms are added, so it cannot compare models of different size. **Adjusted R^2** penalises extra parameters, and **Akaike's information criterion** AIC = n log(RSS/n) + 2p and **Bayesian information criterion** BIC = n log(RSS/n) + p log(n) penalise complexity more explicitly; smaller values are preferred.\n\n**Multicollinearity** occurs when predictors are highly correlated, making X'X nearly singular. Then (X'X)^-1 has large diagonal entries, coefficient standard errors inflate, and individual coefficients may be insignificant even when the overall model is significant, with signs that contradict intuition. Variance inflation factors quantify the problem: VIF_j = 1/(1 - R_j^2), where R_j^2 comes from regressing predictor j on the others. Values above about 10 signal serious collinearity.\n\nRemedies include dropping redundant predictors, combining them into an index, or using **ridge regression**, which adds a penalty k to the diagonal of X'X and trades a little bias for much smaller variance. Stepwise selection is common but can be unstable; subject-matter reasoning should guide the final choice.",
+   "workedExample": "A model predicting firm investment uses both total assets and number of employees, which correlate at 0.97. The overall F is significant but neither coefficient is. Diagnose and act. Solution: the high correlation produces large standard errors through near-singular X'X, so the coefficients are poorly determined. Compute VIFs; both will be far above 10. A sensible remedy is to retain only one size measure, or replace both with a single size index, then refit. The overall fit should barely change while the remaining coefficient becomes precisely estimated.",
+   "keyTerms": [
+    {
+     "term": "Adjusted R-squared",
+     "definition": "A version of R-squared that penalises the addition of parameters, allowing comparison of models with different numbers of predictors."
+    },
+    {
+     "term": "Variance inflation factor",
+     "definition": "A measure of how much a coefficient's variance is inflated by correlation with other predictors, equal to 1/(1 - R_j^2)."
+    },
+    {
+     "term": "Ridge regression",
+     "definition": "A biased estimation method that adds a penalty to the diagonal of X'X to stabilise estimates under multicollinearity."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "Fitting a model so complex that it captures random noise, harming prediction on new data."
+    },
+    {
+     "term": "Akaike's information criterion",
+     "definition": "A model selection score combining fit and a penalty of twice the number of parameters, where smaller is better."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "In the model y = Xb + e, what does the matrix X contain?",
+   "options": [
+    "The observed response values",
+    "The predictor values, with a column of ones for the intercept",
+    "The random errors for each observation",
+    "The estimated parameter values"
+   ],
+   "answer": 1,
+   "why": "The design matrix holds the predictor values for each observation and includes a column of ones so the intercept can be estimated; the parameters and errors are separate vectors."
+  },
+  {
+   "q": "When does the OLS estimator b-hat = (X'X)^-1 X'y exist uniquely?",
+   "options": [
+    "Only when the errors are normally distributed",
+    "Whenever the sample size exceeds 30",
+    "When X has full column rank",
+    "Whenever the response is positive"
+   ],
+   "answer": 2,
+   "why": "The inverse of X'X exists exactly when the columns of X are linearly independent, that is, when X has full column rank."
+  },
+  {
+   "q": "What is the unbiased estimator of the error variance in a linear model with n observations and p parameters?",
+   "options": [
+    "RSS/(n - 1)",
+    "RSS/n",
+    "RSS/(n - p)",
+    "TSS/(n - p)"
+   ],
+   "answer": 2,
+   "why": "Dividing the residual sum of squares by n - p corrects for the p degrees of freedom used by the fitted parameters, giving an unbiased estimator."
+  },
+  {
+   "q": "A 95% confidence interval for a regression coefficient excludes zero. What follows at the 5% significance level?",
+   "options": [
+    "The predictor causes the response",
+    "The coefficient is statistically significantly different from zero",
+    "The errors must be normally distributed",
+    "The overall model is definitely adequate"
+   ],
+   "answer": 1,
+   "why": "An interval excluding zero is equivalent to rejecting the null hypothesis that the coefficient is zero; it says nothing about causation or overall model adequacy."
+  },
+  {
+   "q": "In the extra sum of squares F test, what does a large F value indicate?",
+   "options": [
+    "The error variance is zero",
+    "The reduced model fits as well as the full model",
+    "The design matrix is singular",
+    "The additional terms in the full model substantially reduce the residual sum of squares"
+   ],
+   "answer": 3,
+   "why": "A large F arises when removing the extra terms greatly increases RSS, meaning those terms explain real variation beyond the reduced model."
+  },
+  {
+   "q": "A plot of residuals against fitted values shows a funnel widening to the right. Which assumption is most likely violated?",
+   "options": [
+    "Normality of the errors",
+    "Constant error variance",
+    "Independence of the errors",
+    "Linearity of the parameters"
+   ],
+   "answer": 1,
+   "why": "A funnel pattern means the spread of residuals grows with the fitted value, which is heteroscedasticity, a violation of constant error variance."
+  },
+  {
+   "q": "In a one-way analysis of variance with k groups and N observations, what are the degrees of freedom for the F test?",
+   "options": [
+    "(k - 1, N - k)",
+    "(k, N)",
+    "(N - 1, k)",
+    "(N - k, k - 1)"
+   ],
+   "answer": 0,
+   "why": "The between-group sum of squares has k - 1 df and the within-group (error) sum of squares has N - k df, giving the F test those two degrees of freedom."
+  },
+  {
+   "q": "Two predictors correlate at 0.96 in a regression. What is the most likely consequence?",
+   "options": [
+    "The coefficient standard errors become inflated and individual tests lose power",
+    "The intercept is forced to zero",
+    "The errors become independent",
+    "The residual sum of squares becomes negative"
+   ],
+   "answer": 0,
+   "why": "High correlation among predictors makes X'X nearly singular, inflating the variances of the coefficient estimates so that individual effects are hard to detect."
+  },
+  {
+   "q": "Which criterion penalises model complexity most strongly as sample size grows?",
+   "options": [
+    "Residual sum of squares",
+    "R-squared",
+    "The hat matrix trace",
+    "Bayesian information criterion"
+   ],
+   "answer": 3,
+   "why": "BIC adds a penalty of p log(n), which grows with sample size and exceeds the AIC penalty of 2p once n exceeds about 8, so it favours simpler models."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the Gauss-Markov theorem makes OLS a desirable estimator even when the errors are not normal.",
+   "modelAnswer": "Under the assumptions of zero-mean, equal-variance and uncorrelated errors, OLS is unbiased and has the smallest variance among all linear unbiased estimators of the parameters. Normality is not needed for this result; it is only needed for exact t and F distributions in small samples. Hence OLS remains the best linear unbiased choice without normal errors, with asymptotic normality supplying approximate inference in large samples.",
+   "why": "A good answer states the assumptions, the best-linear-unbiased conclusion, and the distinction between estimation properties and exact distributional inference."
+  },
+  {
+   "q": "Describe how you would use residual plots to check the assumptions of a linear model, naming the plots and what each detects.",
+   "modelAnswer": "Plot residuals against fitted values to detect curvature (nonlinearity) and funnel shapes (non-constant variance). Use a normal Q-Q plot to check normality, looking for systematic curvature. Plot residuals against observation order or a lurking variable to check independence. Also examine leverage and Cook's distance to identify influential points that may distort the fit.",
+   "why": "The marker looks for the correct pairing of each plot with the assumption it checks, plus mention of influence measures."
+  },
+  {
+   "q": "Distinguish between a main effect and an interaction in a two-factor factorial experiment, and explain why a significant interaction changes interpretation.",
+   "modelAnswer": "A main effect is the average effect of one factor across all levels of the other. An interaction means the effect of one factor differs depending on the level of the other, so the two factors do not act additively. When the interaction is significant, reporting a single average effect is misleading; the effects must be described level by level, often with an interaction plot.",
+   "why": "The marker wants a clear definition of each term and the practical consequence that main effects cannot be interpreted in isolation when interaction is present."
+  }
+ ],
+ "examTips": [
+  "Memorise the matrix formulas y = Xb + e, b-hat = (X'X)^-1X'y, Var(b-hat) = sigma^2 (X'X)^-1 and s^2 = RSS/(n - p), and be able to derive the normal equations by differentiating the error sum of squares.",
+  "When a question gives sums such as sum x, sum y, sum x^2 and sum xy, show the normal equations explicitly before solving; marks are usually allocated for the setup, not only the final coefficients.",
+  "Always state the degrees of freedom and the null hypothesis before computing an F statistic, and compare against the correct critical value or p-value; a common error is using n - 1 instead of n - p for the error df.",
+  "For diagnostic questions, name the plot, state the pattern that would indicate a problem, and give a concrete remedy such as a transformation or weighted least squares; vague answers like 'check the assumptions' earn little.",
+  "In ANOVA and design questions, write out the full model equation with its terms and error, then build the degrees of freedom from the design structure before computing mean squares."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

@@ -2,99 +2,308 @@
  "code": "CYB226",
  "school": "noun-ng",
  "title": "Introduction to Cryptography",
- "summary": "This course introduces the principles and practice of securing information through cryptography, covering classical ciphers, symmetric and asymmetric encryption, hashing, and basic key management. It matters because every secure online transaction, from mobile banking to government communication, depends on these techniques, and Nigerian students need to understand both the mathematics and the practical risks behind them.",
- "keyTopics": [
+ "summary": "CYB226 introduces the science of keeping messages secret and trustworthy: the four classic security goals, the main families of ciphers (symmetric, asymmetric, digital signatures and hash functions), and the history that shaped them. It matters because every ATM PIN, WhatsApp message and bank transfer in Nigeria depends on these ideas, and because understanding both the strengths and the practical failures of cryptography is essential for anyone working in IT or security.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Foundations and Classical Ciphers",
-   "notes": "Cryptography is the science of protecting information by transforming it so that only authorised parties can read it. The original readable message is called **plaintext**; the transformed message is **ciphertext**. The process of transforming plaintext to ciphertext is **encryption**, and reversing it is **decryption**. A **key** is the secret value that controls these transformations, and **Kerckhoffs's principle** states that a system should remain secure even if everything about it except the key is public.\n\nClassical ciphers illustrate core ideas:\n\n- **Caesar cipher**: each letter is shifted a fixed number of places. With a shift of 3, A becomes D, B becomes E, and so on. 'LAGOS' becomes 'ODJRV'.\n- **Substitution cipher**: each letter is replaced by another according to a fixed mapping. It has 26! possible keys, but frequency analysis breaks it because letter frequencies in the language are preserved.\n- **Transposition cipher**: letters keep their identity but change position, for example writing text in rows and reading down columns.\n\nThese ciphers are insecure today, but they teach two lasting lessons: the key must be secret, and the ciphertext must not leak patterns from the plaintext. A Caesar cipher has only 25 useful keys, so brute force is trivial."
+   "title": "The Four Goals of Cryptography",
+   "explanation": "Cryptography is the science of protecting information so that only the right people can read it and so that tampering or false claims can be detected. At this level you should be able to name and explain the **four main goals** that cryptographic systems aim at.\n\n**Message confidentiality (privacy)** means only an authorised recipient can extract the contents of an encrypted message. Steps are taken to hide, stop or delay free access to the encrypted information. **Message integrity** means the recipient can determine whether the message has been altered in transit. **Sender authentication** means the recipient can verify the identity of the sender, the origin, or the path the message travelled, so as to validate claims made by the sender or the expectations of the recipient. **Sender non-repudiation** means the sender cannot later deny having sent the message.\n\nA crucial point: not every cryptographic system achieves all four goals. A system may provide confidentiality but not authentication, or integrity but not non-repudiation. Some situations even want the opposite of non-repudiation: **repudiation** is desirable when a participant should be able to plausibly deny being the sender or receiver of a message. Related variations include **message access control** (who are the valid recipients) and **message availability** (limiting the validity of a message, channel, sender or recipient in time).\n\nExample: a Nigerian bank sending a transaction alert by SMS wants confidentiality of the details, integrity so the amount cannot be changed, authentication that the alert truly came from the bank, and non-repudiation so the bank cannot deny issuing it. A whistle-blower submitting a tip may instead want anonymity, deliberately giving up authentication and non-repudiation.\n\nWhen you answer exam questions, always tie each goal to a concrete threat: confidentiality against eavesdropping, integrity against modification, authentication against impersonation, non-repudiation against later denial.",
+   "workedExample": "A fintech in Lagos sends loan-approval messages to customers. The company wants: (i) only the customer to read the amount, (ii) the amount to arrive unchanged, (iii) the customer to be sure the message is genuinely from the fintech, and (iv) the fintech to be unable to deny approving the loan later.\n\nStep 1: Confidentiality is met by encrypting the message so only the customer's key decrypts it.\nStep 2: Integrity is met by attaching a digest or checksum that changes if any character changes.\nStep 3: Authentication is met because the message carries proof tied to the fintech's secret signing key.\nStep 4: Non-repudiation is met because only the fintech holds that signing key, so it cannot deny the signature.\n\nAnswer: all four goals are needed here, and each maps to a different mechanism.",
+   "keyTerms": [
+    {
+     "term": "Confidentiality",
+     "definition": "The goal that only an authorised recipient can extract the contents of an encrypted message."
+    },
+    {
+     "term": "Integrity",
+     "definition": "The goal that the recipient can determine whether a message has been altered."
+    },
+    {
+     "term": "Authentication",
+     "definition": "The goal that the recipient can verify the identity, origin or path of the sender."
+    },
+    {
+     "term": "Non-repudiation",
+     "definition": "The goal that the sender cannot later deny having sent the message."
+    },
+    {
+     "term": "Repudiation",
+     "definition": "A situation where a participant can plausibly deny being the sender or receiver of a message."
+    }
+   ]
   },
   {
-   "title": "Symmetric Encryption and the One-Time Pad",
-   "notes": "**Symmetric encryption** uses the same key for encryption and decryption. Both parties must share the key in advance, which creates the **key distribution problem**: how do you get the key to the other person securely?\n\nA **block cipher** processes fixed-size blocks of data (for example 64 or 128 bits) using a key, while a **stream cipher** encrypts data one bit or byte at a time using a keystream. **DES** (Data Encryption Standard) used a 56-bit key and is now considered too weak; **AES** (Advanced Encryption Standard) uses 128, 192 or 256-bit keys and is the modern standard. A mode of operation such as **CBC** (Cipher Block Chaining) combines blocks so that identical plaintext blocks do not produce identical ciphertext blocks.\n\nThe **one-time pad** is the only cipher proven perfectly secure: the key must be truly random, as long as the message, used once, and kept secret. Encryption is plaintext XOR key. Its weakness is practicality, since huge random keys must be distributed and never reused.\n\nExample: a bank in Lagos encrypting customer records with AES-256 in CBC mode protects the data at rest, but the same secret key must be stored and shared securely between systems."
+   "title": "Symmetric (Private-Key) Ciphers",
+   "explanation": "A **symmetric key cipher** is one where the sender and the recipient must have the same key to encode or decode the protected information. Everyone uses the same key for the same message, so these are also called **private key** or **secret key** ciphers.\n\nThe great advantage is speed and simplicity: one shared secret, one algorithm. The great problem is **key distribution**: the secret key must somehow be given to both sender and recipient privately. If you can securely deliver the key, you could securely deliver the message, so the whole problem is shifted rather than solved. In practice keys are exchanged in person, by courier, or by using an asymmetric method first.\n\nClassical examples include the **Caesar cipher**, which shifts each letter by a fixed number of places (shift 3 turns A into D), and the **Atbash cipher**, a simple substitution used by Hebrew scholars in which the alphabet is reversed. Modern symmetric ciphers work on blocks or streams of bits with keys of 128 or 256 bits, but the principle is the same: one shared secret.\n\nExample from Nigeria: a state electoral office and its district officers could share a single secret key to encrypt result summaries before transmission. If one officer's key leaks, every message protected by that key is exposed, which shows why keys must be changed and kept per group.\n\nRemember the trade-off for exams: symmetric ciphers are fast and suit bulk data, but they scale badly because n users need roughly n(n-1)/2 pairwise keys, and they give confidentiality and some integrity but not, by themselves, non-repudiation, since both parties hold the same key.",
+   "workedExample": "Encrypt the word BAD with the Caesar cipher using a shift of 3, then explain the key distribution problem for a network of 5 officers sharing one key.\n\nStep 1: Write the alphabet positions: B = 2, A = 1, D = 4.\nStep 2: Add the shift: 2+3 = 5 (E), 1+3 = 4 (D), 4+3 = 7 (G).\nStep 3: The ciphertext is EDG. Decryption subtracts 3.\nStep 4: With 5 officers sharing one key, any officer who leaves the group forces a new key for all, and any leak compromises every message.\n\nAnswer: EDG, protected by a single shared secret whose distribution and rotation are the weak points.",
+   "keyTerms": [
+    {
+     "term": "Symmetric key cipher",
+     "definition": "A cipher in which sender and recipient use the same key to encrypt and decrypt."
+    },
+    {
+     "term": "Key distribution",
+     "definition": "The problem of delivering a shared secret key privately to both sender and recipient."
+    },
+    {
+     "term": "Caesar cipher",
+     "definition": "A classical substitution cipher that shifts each letter by a fixed number of places."
+    },
+    {
+     "term": "Atbash cipher",
+     "definition": "A simple substitution cipher that reverses the alphabet, used by Hebrew scholars."
+    }
+   ]
   },
   {
-   "title": "Asymmetric Encryption and Public-Key Infrastructure",
-   "notes": "**Asymmetric (public-key) encryption** uses a **key pair**: a public key that anyone may know and a private key kept secret. Data encrypted with the public key can only be decrypted with the matching private key. This solves key distribution, because no secret needs to be shared beforehand.\n\n**RSA** is the best-known scheme. Its security rests on the difficulty of factoring the product of two large primes. **Diffie-Hellman** key exchange lets two parties agree on a shared secret over an insecure channel, and **elliptic curve cryptography (ECC)** offers similar security with much shorter keys, which suits mobile devices.\n\nAsymmetric cryptography is slow compared with symmetric methods, so real systems use **hybrid encryption**: a symmetric session key is generated, encrypted with the recipient's public key, and used for the bulk data.\n\nA **digital certificate** binds a public key to an identity, signed by a trusted **certificate authority**. This is the basis of **Public Key Infrastructure (PKI)** and of the padlock in a web browser. Example: when a student in Abuja logs into a banking website over HTTPS, the server presents a certificate, the browser verifies it, and a shared session key is negotiated."
+   "title": "Asymmetric (Public-Key) Encryption",
+   "explanation": "An **asymmetric key cipher** is one where the sender and recipient have different keys corresponding to the roles they play: one key for encoding and a different key for decoding the same message. It is also called **public key encryption**, because the user publicly distributes one of the keys without caring about secrecy.\n\nThe mechanism: each user has a **key pair**, a public key and a private key. For a confidential message to a user, you encrypt with that user's public key; only their private key can decrypt. The security rests on the fact that possession of the encryption key does not reveal the decryption key. This solves the key distribution problem of symmetric ciphers, because the public key can be published in a directory or on a website.\n\nAsymmetric encryption is much slower than symmetric encryption, so real systems use a **hybrid** approach: asymmetric methods exchange or agree a session key, and symmetric ciphers protect the bulk data.\n\nExample: a Nigerian student sending a transcript request to a university portal can encrypt it with the portal's published public key. Even if the request passes through a cybercafé network, only the portal's private key opens it. Note the caveat: the public key must genuinely belong to the portal, otherwise an attacker could substitute their own key. That is why public keys are bound to identities by certificates.\n\nFor exams, be ready to contrast the two families: symmetric uses one shared secret, is fast, and scales poorly; asymmetric uses a pair, is slow, and scales well but needs trust in the public key's ownership.",
+   "workedExample": "Ada wants to send a confidential salary figure to her employer's HR system using public-key encryption. The HR system publishes key P and keeps key S secret.\n\nStep 1: Ada obtains the HR public key P from the official directory.\nStep 2: She encrypts the salary figure with P. Anyone intercepting it sees only ciphertext.\nStep 3: The HR system decrypts with S, its private key, which was never transmitted.\nStep 4: If an attacker had published a fake key pretending to be HR, Ada would encrypt to the wrong key, so she must verify the key's ownership.\n\nAnswer: encryption uses the public key, decryption uses the private key, and security depends on the private key staying secret and the public key being authentic.",
+   "keyTerms": [
+    {
+     "term": "Asymmetric key cipher",
+     "definition": "A cipher using different keys for encryption and decryption."
+    },
+    {
+     "term": "Public key",
+     "definition": "The key that may be distributed openly and is used to encrypt messages to its owner."
+    },
+    {
+     "term": "Private key",
+     "definition": "The secret key of a key pair, never distributed, used to decrypt or sign."
+    },
+    {
+     "term": "Hybrid encryption",
+     "definition": "Combining asymmetric methods for key exchange with fast symmetric ciphers for bulk data."
+    }
+   ]
   },
   {
-   "title": "Hash Functions and Message Integrity",
-   "notes": "A **hash function** takes any input and produces a fixed-length output called a **digest**. A **cryptographic** hash must be:\n\n- **Preimage resistant**: given a digest, it is infeasible to find the input.\n- **Second preimage resistant**: given an input, it is infeasible to find a different input with the same digest.\n- **Collision resistant**: it is infeasible to find any two inputs with the same digest.\n\n**SHA-256** is a widely used secure hash producing 256-bit digests. MD5 and SHA-1 are now considered broken for security purposes because collisions have been demonstrated.\n\nHashes support **integrity checking**: if a downloaded file's digest matches the published one, the file is unchanged. They also underpin **password storage**: systems store a hash of the password, often with a random **salt** added, so that stolen databases do not reveal passwords and identical passwords produce different hashes.\n\nA **Message Authentication Code (MAC)** combines a hash with a shared secret key to prove both integrity and authenticity. Example: a university portal can store salted SHA-256 hashes of student passwords so that even an administrator cannot read them."
+   "title": "Digital Signatures and Hash Functions",
+   "explanation": "**Digital signatures** are a form of authentication with parallels to public-key encryption. The two keys are the **public verification key** and the **secret signature key**. As in public-key encryption, the verification key can be distributed to other people, with the caveat that the distribution process should in some way authenticate the owner of the secret key. Security relies on the fact that possession of the verification key will not reveal the signature key.\n\nThe direction is reversed compared with encryption: the signer uses the secret key to produce a signature, and anyone with the public verification key can check it. Because only the signer holds the secret key, a valid signature supports **non-repudiation**: the signer cannot credibly deny signing.\n\n**Hash functions** are unkeyed message digests with special properties. A hash takes any input and produces a fixed-length output (the digest). Good cryptographic hashes are one-way (you cannot feasibly recover the input from the digest) and collision-resistant (it is infeasible to find two inputs with the same digest). Hashes are used for integrity checks and, combined with a secret or a signature key, for message authentication.\n\nIn practice a signature is computed over the hash of the message, not the whole message, because hashing compresses long data to a short fixed value.\n\nExample: a Nigerian university issuing electronic certificates can publish its verification key. An employer hashes the certificate and checks the signature; if a single grade is altered, the hash changes and verification fails.",
+   "workedExample": "A Lagos certificate board signs a result slip. The slip's hash is H, and the board signs H with its secret signature key.\n\nStep 1: The board computes the hash of the slip, giving a short fixed-length digest.\nStep 2: It signs the digest with the secret signature key and attaches the signature.\nStep 3: An employer computes the hash of the received slip and verifies the signature with the board's public verification key.\nStep 4: If an attacker changes one grade, the recomputed hash differs from the signed digest, so verification fails.\n\nAnswer: hashing gives a compact fingerprint, the signature binds it to the board, and any alteration is detected.",
+   "keyTerms": [
+    {
+     "term": "Digital signature",
+     "definition": "A cryptographic authentication mechanism using a secret signing key and a public verification key."
+    },
+    {
+     "term": "Hash function",
+     "definition": "An unkeyed message digest function producing a fixed-length output with one-way and collision-resistant properties."
+    },
+    {
+     "term": "Verification key",
+     "definition": "The public key used to check a digital signature."
+    },
+    {
+     "term": "Collision resistance",
+     "definition": "The property that it is infeasible to find two different inputs with the same hash output."
+    }
+   ]
   },
   {
-   "title": "Digital Signatures, Key Management and Applications",
-   "notes": "A **digital signature** uses the sender's private key to sign a hash of a message; anyone with the sender's public key can verify it. This provides **authentication**, **integrity** and **non-repudiation** (the signer cannot later deny signing). Note the reversal of encryption: signing uses the private key, verification uses the public key.\n\n**Key management** covers generating, distributing, storing, rotating and revoking keys. Poor key management defeats strong algorithms. Practical rules include using adequate key lengths, protecting private keys, and planning for key compromise.\n\nCryptography in everyday use:\n\n- **HTTPS/TLS** secures web traffic using hybrid encryption and certificates.\n- **Mobile money and banking apps** rely on TLS and stored-key encryption.\n- **End-to-end encrypted messaging** protects message content between users.\n- **Blockchain and cryptocurrencies** use hash functions and digital signatures to link and authorise transactions.\n\nCryptography also has limits: it cannot stop a user from revealing a password, and implementation bugs can undermine mathematically sound designs. Example: a Nigerian fintech app signing transaction requests with a private key lets the server verify that the request genuinely came from that user's device and was not altered in transit."
+   "title": "History of Cryptography and Cryptanalysis",
+   "explanation": "Cryptography has a long history, but it was not until the 19th century that it developed anything more than ad hoc approaches to encryption or **cryptanalysis**, the science of finding weaknesses in crypto systems.\n\nEarliest evidence: non-standard hieroglyphs carved into monuments of Egypt's Old Kingdom, about 4500 years ago. These are not thought to be serious secret communications but attempts at mystery, intrigue or amusement for literate onlookers. Hebrew scholars used simple substitution ciphers such as **Atbash** from perhaps 500 to 600 BCE. The Greeks knew of ciphers, including the **scytale** transposition cipher claimed to have been used by the Spartan military, and Herodotus describes messages hidden under wax on tablets or tattooed on a slave's head. The Romans used the **Caesar cipher** and its variations.\n\nIn India, cryptography was apparently well known and recommended in the Kama Sutra as a technique by which lovers could communicate without being discovered, which may imply that cryptanalytic techniques were less developed there around 500 CE. In Europe during and after the Renaissance, Italian states including the Papacy drove improvements such as **polyalphabetic ciphers**, invented by Leon Alberti around 1465. In the Arab world, religiously motivated textual analysis of the Koran led to the invention of **frequency analysis** for breaking monoalphabetic substitution ciphers around 1000 CE.\n\nMathematical cryptanalysis advanced with Charles Babbage's Crimean War era work on polyalphabetic ciphers, repeated publicly later by the Prussian Kasiski, and Auguste Kerckhoffs' writings in the late nineteenth century. After World War I, Marian Rejewski in Poland broke the early German Army **Enigma** system using theoretical mathematics in 1932; his work was extended by Alan Turing, Gordon Welchman and others at Bletchley Park from 1939. US Navy cryptographers broke Japanese Navy systems, famously contributing to the US victory at Midway, and the US Army's SIS broke the Japanese diplomatic cipher machine called Purple. The British called intelligence from cryptanalysis **Ultra**.",
+   "workedExample": "A monoalphabetic ciphertext reads: WKH VXQ LV KRW. Identify the cipher and decrypt it using frequency analysis.\n\nStep 1: The most frequent three-letter word is WKH, and the most common English three-letter word is THE. So W maps to T, K maps to H, H maps to E.\nStep 2: Applying the shift of 3 backwards: W->T, K->H, H->E confirms a Caesar shift of 3.\nStep 3: Decrypt VXQ: V->S, X->U, Q->N, giving SUN.\nStep 4: Decrypt LV: L->I, V->S, giving IS. Decrypt KRW: K->H, R->O, W->T, giving HOT.\n\nAnswer: the plaintext is THE SUN IS HOT, found by frequency analysis of a Caesar cipher.",
+   "keyTerms": [
+    {
+     "term": "Cryptanalysis",
+     "definition": "The science of finding weaknesses in cryptographic systems."
+    },
+    {
+     "term": "Frequency analysis",
+     "definition": "A technique of breaking substitution ciphers by studying how often letters occur."
+    },
+    {
+     "term": "Polyalphabetic cipher",
+     "definition": "A cipher using multiple substitution alphabets, invented by Leon Alberti around 1465."
+    },
+    {
+     "term": "Enigma",
+     "definition": "A German electromechanical rotor cipher machine broken by Rejewski and later at Bletchley Park."
+    },
+    {
+     "term": "Scytale",
+     "definition": "A transposition cipher claimed to have been used by the Spartan military."
+    }
+   ]
+  },
+  {
+   "title": "Crypto Systems in Practice and Their Limits",
+   "explanation": "Good algorithms, good protocols, good system design and good implementation do not alone, nor even in combination, provide security. Careful thought is required about the entire **crypto system** and its use in actual production by real people on real equipment running production system software. Too often this is absent or insufficient in practice.\n\nPoorly designed or poorly implemented crypto systems achieve their goals only by accident, bluff, or lack of interest on the part of the opposition. Users can, and regularly do, find weaknesses in even well-designed schemes from high reputation.\n\nEven with well-designed, well-implemented and properly used systems, some goals are not practical or desirable in some contexts. A sender may wish to be anonymous and deliberately forgo non-repudiation. A system may target an environment with limited computing resources, or message confidentiality may not be an issue at all.\n\nIn classical cryptography, messages are typically enciphered and transmitted from one person or group to another. In modern cryptography there are many possible senders and recipients: a computer program running on a local computer; a program on a nearby computer providing security services for other systems; or a human being at the keyboard. Even in the last case, the human does not generally encrypt or sign or decrypt or authenticate anything; he or she instructs a computer program to do so. This blurred separation of human action from actions presumed to have been done by a human is a source of problems.\n\nWhen confusion on these points is present, at design, implementation or after installation, failures in reaching the stated goals can occur easily, often without notice to any human involved, even given a perfect cryptosystem. Such failures are most often due to **extra-cryptographic issues**.",
+   "workedExample": "A small business in Kano installs an encrypted messaging app but staff share one login and write passwords on a noticeboard.\n\nStep 1: The algorithm may be strong, so confidentiality of the ciphertext is intact.\nStep 2: But shared logins destroy authentication: the system cannot tell which staff member sent a message.\nStep 3: Passwords on a noticeboard destroy confidentiality of the key material, so an outsider can read everything.\nStep 4: These are extra-cryptographic failures: the mathematics is fine, the human and system process is not.\n\nAnswer: the system fails its goals despite a sound cipher, because design and use around the algorithm were neglected.",
+   "keyTerms": [
+    {
+     "term": "Crypto system",
+     "definition": "The complete system of algorithms, protocols, keys, software and human procedures used to protect information."
+    },
+    {
+     "term": "Extra-cryptographic issue",
+     "definition": "A failure of security caused by design, implementation or human factors rather than the cipher itself."
+    },
+    {
+     "term": "Anonymity",
+     "definition": "Deliberately forgoing authentication and non-repudiation so the sender cannot be identified."
+    },
+    {
+     "term": "Kerckhoffs' writings",
+     "definition": "Late nineteenth-century cryptographic principles marking the shift toward systematic, non-ad hoc practice."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In a Caesar cipher with a shift of 3, what does the plaintext 'ABUJA' become?",
+   "q": "Which goal ensures that a sender cannot later deny having sent a message?",
    "options": [
-    "DEXMD",
-    "DEWJD",
-    "XYSGX",
-    "ABUJA"
-   ],
-   "answer": 0,
-   "why": "Each letter moves three places forward: A to D, B to E, U to X, J to M, A to D, giving DEXMD."
-  },
-  {
-   "q": "Why does a one-time pad provide perfect secrecy?",
-   "options": [
-    "Because its key is shorter than the message and reused safely",
-    "Because the key is truly random, as long as the message, and used only once",
-    "Because it relies on the difficulty of factoring large numbers",
-    "Because it uses two different keys for encryption and decryption"
+    "Confidentiality",
+    "Non-repudiation",
+    "Authentication",
+    "Integrity"
    ],
    "answer": 1,
-   "why": "Perfect secrecy requires a random key at least as long as the message that is never reused, so ciphertext reveals nothing about plaintext."
+   "why": "Non-repudiation specifically prevents the sender from denying the message later, unlike authentication which only verifies identity at the time."
   },
   {
-   "q": "What is the main advantage of asymmetric encryption over symmetric encryption?",
+   "q": "A cipher where sender and recipient must hold the same key is called:",
    "options": [
-    "It encrypts bulk data much faster",
-    "It guarantees perfect secrecy like a one-time pad",
-    "It never requires a private key",
-    "It removes the need to share a secret key in advance"
+    "Asymmetric",
+    "Symmetric",
+    "A digital signature",
+    "A hash function"
    ],
-   "answer": 3,
-   "why": "Public-key methods let parties communicate without first sharing a secret, solving the key distribution problem; they are slower, not faster."
+   "answer": 1,
+   "why": "Symmetric ciphers use one shared secret key for both encryption and decryption."
   },
   {
-   "q": "A website download comes with a published SHA-256 digest. What does matching the digest confirm?",
+   "q": "The main practical problem with symmetric ciphers is:",
    "options": [
-    "That the file was encrypted with AES",
-    "That the file is free of malware",
-    "That the file was signed by a certificate authority",
-    "That the file's content is unchanged"
-   ],
-   "answer": 3,
-   "why": "A matching hash confirms integrity, meaning the content was not altered; it says nothing about malware, encryption or signatures."
-  },
-  {
-   "q": "Which property is required for a cryptographic hash to resist finding two different inputs with the same digest?",
-   "options": [
-    "Preimage resistance",
-    "Key rotation",
-    "Collision resistance",
-    "Non-repudiation"
+    "They are too slow for bulk data",
+    "They require a public directory",
+    "Secure distribution of the shared key",
+    "They cannot provide confidentiality"
    ],
    "answer": 2,
-   "why": "Collision resistance means it is infeasible to find any two distinct inputs producing the same hash output."
+   "why": "Both parties must receive the secret key privately, which is the key distribution problem."
   },
   {
-   "q": "A fintech app signs each transaction with the user's private key. What does the server gain by verifying with the public key?",
+   "q": "In public-key encryption, a message intended for a user is encrypted with:",
    "options": [
-    "Proof the request came from the key holder and was not altered",
-    "Perfect forward secrecy for all past sessions",
-    "A shorter key length for faster encryption",
-    "Confidentiality of the transaction amount"
+    "The recipient's private key",
+    "The sender's private key",
+    "A shared session password",
+    "The recipient's public key"
+   ],
+   "answer": 3,
+   "why": "Only the recipient's private key can decrypt, so encryption uses their published public key."
+  },
+  {
+   "q": "Which property is NOT expected of a cryptographic hash function?",
+   "options": [
+    "Collision resistance",
+    "Fixed-length output",
+    "One-wayness",
+    "Revealing the original input on demand"
+   ],
+   "answer": 3,
+   "why": "A hash must not allow feasible recovery of the input; that one-way property is central."
+  },
+  {
+   "q": "Digital signatures primarily support which goal?",
+   "options": [
+    "Non-repudiation and authentication",
+    "Key distribution",
+    "Compression of large files",
+    "Confidentiality of the message body"
    ],
    "answer": 0,
-   "why": "A valid signature proves authenticity and integrity, giving non-repudiation; it does not by itself hide the transaction content."
+   "why": "A valid signature proves who signed and prevents later denial, since only the signer holds the secret key."
+  },
+  {
+   "q": "Frequency analysis was developed in the Arab world around 1000 CE mainly to break:",
+   "options": [
+    "The Enigma machine",
+    "Monoalphabetic substitution ciphers",
+    "Polyalphabetic ciphers",
+    "Modern block ciphers"
+   ],
+   "answer": 1,
+   "why": "Frequency analysis exploits the letter frequencies of monoalphabetic substitution ciphers."
+  },
+  {
+   "q": "Marian Rejewski's 1932 achievement was:",
+   "options": [
+    "Writing the Kama Sutra",
+    "Designing the Purple machine",
+    "Breaking the early German Army Enigma system",
+    "Inventing the Caesar cipher"
+   ],
+   "answer": 2,
+   "why": "Rejewski used theoretical mathematics to break the early Enigma variant in Poland."
+  },
+  {
+   "q": "A team uses a strong cipher but writes the shared password on a public noticeboard. This failure is best described as:",
+   "options": [
+    "A key-length problem",
+    "A failure of hash collision resistance",
+    "An extra-cryptographic issue",
+    "A weakness in the cipher algorithm"
+   ],
+   "answer": 2,
+   "why": "The algorithm is sound; the failure comes from human and procedural practice around the system."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain the difference between message integrity and sender authentication, giving one mechanism for each.",
+   "modelAnswer": "Integrity lets the recipient detect whether a message has been altered, for example by comparing a hash digest computed before and after transmission. Authentication lets the recipient verify who sent the message or where it came from, for example by checking a digital signature with the sender's public verification key. Integrity alone does not prove origin, since anyone could recompute a digest.",
+   "why": "A marker looks for a clear distinction between detecting change and proving origin, plus a correct mechanism for each."
+  },
+  {
+   "q": "Why do real systems often combine asymmetric and symmetric cryptography?",
+   "modelAnswer": "Asymmetric encryption solves key distribution because public keys can be published, but it is slow. Symmetric ciphers are fast and suit bulk data but need a shared secret. A hybrid system uses asymmetric methods to establish or exchange a session key, then symmetric ciphers protect the actual traffic.",
+   "why": "A marker looks for the key distribution advantage of asymmetric, the speed advantage of symmetric, and the hybrid session-key idea."
+  },
+  {
+   "q": "State two reasons why a well-designed cryptosystem can still fail to deliver its goals in practice.",
+   "modelAnswer": "First, extra-cryptographic issues such as shared passwords, misconfiguration or unclear human roles can defeat a sound algorithm. Second, some goals may be deliberately unwanted, for example a sender choosing anonymity and therefore forgoing non-repudiation. Failures can occur without notice to any human involved.",
+   "why": "A marker looks for at least two distinct causes, ideally one about implementation or human factors and one about context or design choices."
+  }
+ ],
+ "examTips": [
+  "Memorise the four goals as a fixed list (confidentiality, integrity, authentication, non-repudiation) and practise matching each to a mechanism and a threat.",
+  "For any cipher question, state whether it is symmetric or asymmetric first, then say which keys are used for encryption and decryption; most lost marks come from mixing the directions.",
+  "Learn the classical history in a timeline: Egypt hieroglyphs, Atbash, scytale, Caesar, Alberti's polyalphabetic ciphers, Arab frequency analysis, Rejewski and Enigma, Bletchley Park and Ultra.",
+  "When asked to evaluate a system, separate cryptographic from extra-cryptographic factors; examiners reward answers that mention human and implementation failures, not just algorithm strength.",
+  "Show Caesar and substitution cipher calculations step by step, writing the shift or mapping explicitly, so the method is visible even if an arithmetic slip occurs."
+ ],
+ "readings": [
+  {
+   "title": "Cryptography: Introduction",
+   "url": "https://en.wikibooks.org/wiki/Cryptography/Introduction",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Cryptography: History",
+   "url": "https://en.wikibooks.org/wiki/Cryptography/History",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Cryptography (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Cryptography",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

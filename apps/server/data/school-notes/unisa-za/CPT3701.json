@@ -1,0 +1,292 @@
+{
+ "code": "CPT3701",
+ "school": "unisa-za",
+ "title": "Chemical Engineering Computational Techniques II",
+ "summary": "CPT3701 develops the computational toolkit a chemical engineer needs to turn process models into numbers: numerical solution of nonlinear equations, linear systems, interpolation and curve fitting, numerical differentiation and integration, and the numerical treatment of ordinary differential equations, all applied to material and energy balances, reaction kinetics and process equipment. It matters because real plant data and real process models rarely have clean analytical answers, so graduates must be able to select a method, implement it reliably (by hand or in a spreadsheet/script), and judge whether the answer is trustworthy.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Errors, accuracy and the numerical mindset",
+   "explanation": "Every numerical result is an approximation, so the first skill is knowing how wrong it might be. **Round-off error** comes from representing numbers with a finite number of digits; **truncation error** comes from replacing an exact mathematical process (a limit, an infinite series) with a finite one. **Absolute error** is |approximate - true| and **relative error** is that divided by the true value, usually expressed as a percentage; in practice the true value is unknown, so we monitor the change between successive iterates and stop when it falls below a **tolerance**.\n\n**Significant figures** matter in engineering: a balance reading of 12.4 kg does not justify reporting a computed flow of 12.43726 kg/s. Carrying too few digits through intermediate steps causes **loss of significance**, especially when subtracting two nearly equal numbers, and dividing by a very small number amplifies any error already present. A computation is **well-conditioned** if small input errors cause small output errors, and an algorithm is **stable** if it does not magnify errors as it proceeds.\n\nThe standard workflow for any problem in this course is: Step 1: state the model and the unknowns clearly. Step 2: choose a method suited to the structure (single equation, system, data set, differential equation). Step 3: estimate the result roughly first, by graph or by physical reasoning. Step 4: iterate to a stated tolerance. Step 5: check the answer against the rough estimate, against the physics (mass and energy must balance, mole fractions must lie between 0 and 1) and against a second method or a finer step size.\n\nExample: a Nigerian bottling plant meters syrup by difference between two large tank masses. Subtracting 502.3 kg from 502.4 kg to get 0.1 kg leaves only one significant figure, so the relative error in the syrup mass is large even though each weighing was accurate. Weighing the syrup directly, or using a smaller tare, is the engineering fix.\n\nMarks in this course are lost far more often through unexamined answers than through arithmetic slips, so always state the tolerance and comment on plausibility.",
+   "workedExample": "A student computes the molar volume of a gas as 0.02431 m3/mol using an iterative method stopped after four steps, and as 0.02428 m3/mol using a much finer calculation taken as the true value. Find the absolute and percentage relative error, and say whether the result is acceptable if the tolerance is 0.2 percent.\n\nStep 1: absolute error = |0.02431 - 0.02428| = 0.00003 m3/mol.\nStep 2: relative error = 0.00003 / 0.02428 = 0.001236.\nStep 3: as a percentage, 0.001236 x 100 = 0.1236 percent.\nStep 4: compare with tolerance: 0.1236 percent is less than 0.2 percent, so the four-step result is acceptable.\n\nAnswer: absolute error 3.0 x 10^-5 m3/mol, relative error about 0.12 percent, within tolerance.",
+   "keyTerms": [
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced by replacing an exact infinite or limiting process with a finite approximation, such as cutting a series after a few terms."
+    },
+    {
+     "term": "Relative error",
+     "definition": "The absolute error divided by the true value, usually quoted as a percentage, which allows accuracy to be judged independently of scale."
+    },
+    {
+     "term": "Tolerance",
+     "definition": "The small threshold on error or on the change between successive iterates at which an iterative calculation is stopped."
+    },
+    {
+     "term": "Loss of significance",
+     "definition": "The severe loss of accurate digits that occurs when two nearly equal numbers are subtracted or when a small number is divided into a large one."
+    },
+    {
+     "term": "Stability",
+     "definition": "The property of an algorithm whereby errors already present are not amplified as the computation proceeds."
+    }
+   ]
+  },
+  {
+   "title": "Solving nonlinear equations",
+   "explanation": "Chemical engineering is full of equations that cannot be rearranged for the unknown: the Colebrook equation for friction factor, the Soave-Redlich-Kwong or Peng-Robinson cubic for compressibility, equilibrium relations with activity coefficients, and dew-point and bubble-point conditions. The general form is f(x) = 0, and we want a **root**.\n\n**Bracketing methods** start from two values a and b with f(a) and f(b) of opposite sign, which guarantees a root between them by the intermediate value theorem. **Bisection** repeatedly halves the interval, keeping the half in which the sign change lies; it always converges but slowly, roughly one binary digit per step. **False position (regula falsi)** replaces the curve by the chord joining the endpoints and takes its x-intercept, which is usually faster but can stall on one side.\n\n**Open methods** need a good starting guess but converge much faster. **Newton-Raphson** uses x_new = x - f(x)/f'(x), i.e. it follows the tangent line to the axis; it is quadratic near the root but fails if the derivative is near zero or the guess is poor. The **secant method** replaces the derivative by a finite difference between the last two iterates, so no calculus is needed. **Fixed-point iteration** rewrites f(x) = 0 as x = g(x) and iterates; it converges only if |g'(x)| is less than 1 near the root.\n\nPractical rules: sketch f(x) first to locate roots and spot multiple roots; for polynomials, remove known factors or use the fact that a cubic in compressibility has one or three physical roots; stop when |x_new - x_old| or |f(x)| is below tolerance, and always substitute back.\n\nAfrican example: sizing a gravity thickener or a packed absorber often requires solving for a mole fraction in an equation containing both x and exp(x); Newton-Raphson with a starting value from the ideal estimate converges in three or four steps.",
+   "workedExample": "Find the root of f(x) = x^2 - 2x - 3 = 0 near x = 4 using Newton-Raphson, to three decimal places.\n\nStep 1: f'(x) = 2x - 2.\nStep 2: at x0 = 4, f = 16 - 8 - 3 = 5 and f' = 6, so x1 = 4 - 5/6 = 3.1667.\nStep 3: at x1, f = 10.0278 - 6.3333 - 3 = 0.6944 and f' = 4.3333, so x2 = 3.1667 - 0.1603 = 3.0064.\nStep 4: at x2, f = 9.0384 - 6.0128 - 3 = 0.0256 and f' = 4.0128, so x3 = 3.0064 - 0.0064 = 3.0000.\n\nAnswer: x = 3.000 (the other root is -1). Convergence was quadratic, with the error roughly squaring each step.",
+   "keyTerms": [
+    {
+     "term": "Root",
+     "definition": "A value of the unknown that makes the function equal zero, i.e. a solution of f(x) = 0."
+    },
+    {
+     "term": "Bisection",
+     "definition": "A bracketing method that repeatedly halves an interval whose endpoints have function values of opposite sign."
+    },
+    {
+     "term": "Newton-Raphson method",
+     "definition": "An open iterative method using x_new = x - f(x)/f'(x), which converges rapidly when the starting guess is close to the root."
+    },
+    {
+     "term": "Secant method",
+     "definition": "An open method that replaces the derivative in Newton-Raphson with a finite difference between the two most recent iterates."
+    },
+    {
+     "term": "Convergence criterion",
+     "definition": "The test, such as a small change between iterates or a small residual, used to decide when to stop an iterative solution."
+    }
+   ]
+  },
+  {
+   "title": "Linear systems and matrix methods",
+   "explanation": "Steady-state material and energy balances over several interconnected units give sets of simultaneous linear equations: component balances around a flowsheet, stage balances in a distillation or extraction train, and linearised energy balances in a heat-exchanger network. Written in matrix form as **A x = b**, they are solved either directly or iteratively.\n\nDirect methods give the answer in a fixed number of operations. **Gaussian elimination** uses row operations to reduce A to upper triangular form, then **back-substitution** finds the unknowns from the bottom up. **Partial pivoting** (swapping rows so the largest available pivot is used) is essential in practice because dividing by a tiny pivot magnifies round-off error. **LU decomposition** factors A into a lower and an upper triangular matrix once, so that many right-hand sides b, such as the same flowsheet at different feed rates, can be solved cheaply afterwards. **Cramer's rule** is elegant but far too slow for more than a few equations.\n\nIterative methods suit large, sparse systems, which is what stagewise and finite-difference models produce. **Jacobi** updates every unknown from the previous sweep; **Gauss-Seidel** uses each newly updated value immediately, so it usually converges about twice as fast. Both require **diagonal dominance** (the diagonal entry larger in magnitude than the sum of the others in its row) for guaranteed convergence, and a **relaxation factor** can be used to speed up or damp the iteration.\n\nChecking: compute the **residual** b - A x for your answer; it should be near zero. Also check that the **determinant** is not zero, since a singular matrix means the equations are dependent and either no solution or infinitely many exist, which physically signals an under- or over-specified flowsheet.\n\nExample: a South African brewery balances four streams around a blending and fermentation section; the 4x4 coefficient matrix is solved by Gauss-Seidel in a spreadsheet, and the residual check confirms the mass balance closes.",
+   "workedExample": "Solve by Gauss-Seidel, to two decimal places, the system 4x + y = 11 and x + 3y = 9, starting from x = 0, y = 0.\n\nStep 1: rearrange: x = (11 - y)/4 and y = (9 - x)/3.\nStep 2: first sweep: x = (11 - 0)/4 = 2.750; y = (9 - 2.750)/3 = 2.083.\nStep 3: second sweep: x = (11 - 2.083)/4 = 2.229; y = (9 - 2.229)/3 = 2.257.\nStep 4: third sweep: x = (11 - 2.257)/4 = 2.186; y = (9 - 2.186)/3 = 2.271.\nStep 5: fourth sweep: x = 2.182, y = 2.273; changes are below 0.01.\n\nAnswer: x = 2.18, y = 2.27. The matrix is diagonally dominant, so convergence is assured.",
+   "keyTerms": [
+    {
+     "term": "Gaussian elimination",
+     "definition": "A direct method that uses row operations to reduce the coefficient matrix to upper triangular form before back-substitution."
+    },
+    {
+     "term": "Partial pivoting",
+     "definition": "Swapping rows during elimination so that the largest available element is used as pivot, reducing round-off error."
+    },
+    {
+     "term": "LU decomposition",
+     "definition": "Factorising the coefficient matrix into lower and upper triangular matrices so that repeated solutions with different right-hand sides are cheap."
+    },
+    {
+     "term": "Gauss-Seidel method",
+     "definition": "An iterative method that updates each unknown in turn using the most recently computed values of the others."
+    },
+    {
+     "term": "Diagonal dominance",
+     "definition": "The condition that each diagonal element exceeds in magnitude the sum of the other elements in its row, which guarantees convergence of Jacobi and Gauss-Seidel."
+    }
+   ]
+  },
+  {
+   "title": "Interpolation and curve fitting",
+   "explanation": "Engineers work with data: steam-table values, viscosity versus temperature, calibration curves, plant logs. Two different jobs must not be confused. **Interpolation** passes a curve exactly through the given points to estimate values between them; **curve fitting (regression)** finds the best single curve when data are scattered and no curve should pass through every point.\n\nFor interpolation, **linear interpolation** between the two nearest points is quick and adequate for small intervals. **Newton's divided-difference** and **Lagrange** forms fit a polynomial through all the points; they are exact at the nodes but high-degree polynomials can oscillate wildly between points (Runge's phenomenon), so many small intervals, or **cubic splines** which join cubics smoothly, are preferred for smooth physical property data. Interpolation must never be used to **extrapolate** far outside the data range, since the curve there is unconstrained.\n\nFor fitting, the standard method is **least squares**: choose the parameters that minimise the sum of squared residuals. For a straight line y = a + b x, the slope is b = (n*sum(xy) - sum(x)*sum(y)) / (n*sum(x^2) - (sum(x))^2) and the intercept a = mean(y) - b*mean(x). The **correlation coefficient** r measures how well the line fits, and the **coefficient of determination** r^2 is the fraction of variance explained. Many engineering relations are linearised before fitting: exponential decay by taking logarithms, power laws by a log-log plot, the Arrhenius equation by plotting ln k against 1/T.\n\nExample: a Nigerian cement kiln is calibrated by measuring exit-gas temperature against fuel rate at five settings; a least-squares line through the points lets the operator set fuel rate for a target temperature, and r^2 near 1 confirms the relationship is usable.",
+   "workedExample": "Fit a straight line by least squares to the calibration data (x, y) = (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8).\n\nStep 1: n = 4; sum x = 10; sum y = 20.0; sum xy = 2.1 + 7.8 + 18.6 + 31.2 = 59.7; sum x^2 = 1 + 4 + 9 + 16 = 30.\nStep 2: b = (4 x 59.7 - 10 x 20.0) / (4 x 30 - 100) = (238.8 - 200) / 20 = 1.94.\nStep 3: mean x = 2.5, mean y = 5.0, so a = 5.0 - 1.94 x 2.5 = 0.15.\nStep 4: the fitted line is y = 0.15 + 1.94x; at x = 2.5 it gives 5.0, matching the mean point as least squares requires.\n\nAnswer: y = 0.15 + 1.94x.",
+   "keyTerms": [
+    {
+     "term": "Interpolation",
+     "definition": "Estimating a value between known data points by a curve that passes exactly through those points."
+    },
+    {
+     "term": "Least squares",
+     "definition": "A fitting method that chooses parameters minimising the sum of the squared differences between observed and fitted values."
+    },
+    {
+     "term": "Coefficient of determination",
+     "definition": "r^2, the proportion of the variation in the data explained by the fitted model, used to judge fit quality."
+    },
+    {
+     "term": "Cubic spline",
+     "definition": "A piecewise cubic interpolating function joined so that the curve and its first two derivatives are continuous at the nodes."
+    },
+    {
+     "term": "Extrapolation",
+     "definition": "Estimating a value outside the range of the available data, which is unreliable because the fitted curve is unconstrained there."
+    }
+   ]
+  },
+  {
+   "title": "Numerical differentiation and integration",
+   "explanation": "Many process quantities are defined by derivatives or integrals that cannot be evaluated analytically: reaction rates from concentration-time data, heat-transfer coefficients from temperature gradients, reactor residence-time distributions, and the area under a chromatogram or a pump curve.\n\n**Numerical differentiation** approximates the derivative from discrete values. The **forward difference** (f(x+h) - f(x))/h and **backward difference** (f(x) - f(x-h))/h are first-order accurate; the **central difference** (f(x+h) - f(x-h))/(2h) is second-order accurate and is preferred when points on both sides are available. The **second derivative** is approximated by (f(x+h) - 2f(x) + f(x-h))/h^2. Differentiation amplifies noise, so h should not be made too small: round-off then dominates, and the error actually grows. Data should be smoothed or fitted first.\n\n**Numerical integration (quadrature)** approximates the area under a curve. The **trapezoidal rule** joins successive points by straight lines, giving h/2 times (first + last + 2 x sum of interior ordinates); it is exact for straight lines. **Simpson's 1/3 rule** fits a parabola through pairs of intervals, giving h/3 times (first + last + 4 x odd ordinates + 2 x even interior ordinates), and requires an even number of intervals; it is exact for cubics and much more accurate than the trapezoidal rule for smooth data. **Simpson's 3/8 rule** uses groups of three intervals. For unevenly spaced data, the trapezoidal rule applied interval by interval is the practical choice.\n\nAccuracy improves rapidly as h is reduced, and comparing results at two step sizes gives an error estimate (Richardson extrapolation). Always check the sign and units of the result.\n\nExample: the area under a batch-reactor concentration-time curve gives the mean residence time; Simpson's rule on hourly samples from a Namibian leaching test is far closer to the analytical value than the trapezoidal rule on the same data.",
+   "workedExample": "Estimate the integral of f(x) = x^2 from x = 0 to x = 2 using Simpson's 1/3 rule with four intervals (h = 0.5).\n\nStep 1: ordinates: f(0) = 0, f(0.5) = 0.25, f(1.0) = 1.00, f(1.5) = 2.25, f(2.0) = 4.00.\nStep 2: odd-index ordinates (0.5 and 1.5) sum to 0.25 + 2.25 = 2.50; even-index interior ordinate (1.0) is 1.00.\nStep 3: integral = (h/3) x [first + last + 4 x odd sum + 2 x even sum] = (0.5/3) x [0 + 4.00 + 4 x 2.50 + 2 x 1.00] = (0.1667) x [4.00 + 10.00 + 2.00] = 0.1667 x 16.00.\nStep 4: integral = 2.6667.\n\nAnswer: 2.667, exactly the analytical value 8/3, because Simpson's rule is exact for cubics and x^2 is a quadratic.",
+   "keyTerms": [
+    {
+     "term": "Central difference",
+     "definition": "The derivative approximation (f(x+h) - f(x-h))/(2h), which is second-order accurate."
+    },
+    {
+     "term": "Trapezoidal rule",
+     "definition": "An integration rule that approximates the area under a curve by joining successive data points with straight lines."
+    },
+    {
+     "term": "Simpson's 1/3 rule",
+     "definition": "An integration rule fitting a parabola through pairs of intervals, requiring an even number of intervals and exact for cubics."
+    },
+    {
+     "term": "Step size",
+     "definition": "The spacing h between successive data points or evaluation points, which controls the accuracy of both differentiation and integration."
+    },
+    {
+     "term": "Quadrature",
+     "definition": "The general term for numerical evaluation of a definite integral from discrete values of the integrand."
+    }
+   ]
+  },
+  {
+   "title": "Numerical solution of ordinary differential equations",
+   "explanation": "Dynamic process models are differential equations: batch-reactor concentration versus time, tank level versus time, a thermocouple or a heat exchanger responding to a step change, and plug-flow reactor profiles in distance. Only a few have analytical solutions, so **initial value problems** of the form dy/dx = f(x, y) with y(x0) = y0 are solved step by step.\n\n**Euler's method** is the simplest: y_new = y_old + h*f(x_old, y_old). It follows the tangent line over each step, is first-order accurate, and needs small h to be usable. The **modified Euler (Heun) method** predicts with a full Euler step and then corrects using the average of the slopes at the start and the predicted end, giving second-order accuracy. The **fourth-order Runge-Kutta (RK4)** method evaluates the slope four times per step and combines them with weights 1/6, 2/6, 2/6, 1/6; it is the standard workhorse because it gives high accuracy at modest step size. **Step size** controls both accuracy and stability: too large a step gives drift, oscillation or blow-up, especially for **stiff** systems where fast and slow dynamics coexist, which need implicit methods.\n\nFor higher-order equations, convert to a system of first-order equations. For example, a second-order equation becomes two coupled first-order equations, one for the variable and one for its derivative, and the same stepping methods are applied to the vector. **Boundary value problems**, where conditions are given at both ends (such as a catalyst pellet with a centre and a surface condition), are handled by shooting: guess the missing initial slope, integrate, and adjust the guess until the far boundary condition is met.\n\nAlways check the numerical solution against limiting behaviour: does it approach the expected steady state, and does halving h change the answer appreciably?\n\nExample: a Zambian copper-solvent-extraction mixer-settler is modelled as a first-order lag; RK4 with a step of 0.1 min reproduces the measured step response, while Euler with the same step overshoots.",
+   "workedExample": "Solve dy/dx = x + y with y(0) = 1 from x = 0 to x = 0.2 using Euler's method with h = 0.1.\n\nStep 1: at x = 0, y = 1: slope = 0 + 1 = 1, so y(0.1) = 1 + 0.1 x 1 = 1.1.\nStep 2: at x = 0.1, y = 1.1: slope = 0.1 + 1.1 = 1.2, so y(0.2) = 1.1 + 0.1 x 1.2 = 1.22.\nStep 3: check against the analytical solution y = 2exp(x) - x - 1, which gives y(0.2) = 2 x 1.22140 - 1.2 = 1.2428.\nStep 4: the Euler error is about 0.023, roughly 1.8 percent, which is typical of a first-order method with a coarse step.\n\nAnswer: y(0.2) is approximately 1.22 by Euler; halving h would bring it much closer to 1.243.",
+   "keyTerms": [
+    {
+     "term": "Initial value problem",
+     "definition": "A differential equation together with the value of the unknown at one starting point, solved by stepping forward from that point."
+    },
+    {
+     "term": "Euler's method",
+     "definition": "A first-order stepping method that advances along the tangent line: y_new = y_old + h*f(x_old, y_old)."
+    },
+    {
+     "term": "Runge-Kutta method",
+     "definition": "A family of stepping methods, the fourth-order version being standard, that combine several slope evaluations per step for high accuracy."
+    },
+    {
+     "term": "Step size",
+     "definition": "The increment h taken per step, which must be small enough for accuracy and stability but not so small that computation is wasted."
+    },
+    {
+     "term": "Stiff system",
+     "definition": "A system containing both very fast and very slow dynamics, which requires small steps or implicit methods for stable solution."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A calculation is stopped when the change between successive iterates falls below 0.001. What is this threshold called?",
+   "options": [
+    "The residual",
+    "The tolerance",
+    "The truncation error",
+    "The condition number"
+   ],
+   "answer": 1,
+   "why": "The tolerance is the chosen stopping threshold on error or on the change between iterates; truncation error is a source of error, not a stopping rule."
+  },
+  {
+   "q": "Which method is guaranteed to converge to a root provided the function is continuous and the two starting values give function values of opposite sign?",
+   "options": [
+    "Fixed-point iteration",
+    "Newton-Raphson",
+    "The secant method",
+    "Bisection"
+   ],
+   "answer": 3,
+   "why": "A sign change brackets a root, and bisection keeps halving that bracket, so it cannot fail; the open methods can diverge from a poor guess."
+  },
+  {
+   "q": "Newton-Raphson is applied to f(x) = x^2 - 9 starting at x = 4. What is the next iterate?",
+   "options": [
+    "3.125",
+    "3.250",
+    "3.000",
+    "2.500"
+   ],
+   "answer": 0,
+   "why": "f(4) = 7 and f'(4) = 8, so x_new = 4 - 7/8 = 3.125; the other values come from using the wrong derivative or the wrong formula."
+  },
+  {
+   "q": "Why is partial pivoting used in Gaussian elimination?",
+   "options": [
+    "It makes the coefficient matrix symmetric",
+    "It reduces the number of equations to be solved",
+    "It guarantees that the determinant is positive",
+    "It avoids dividing by a very small pivot, which magnifies round-off error"
+   ],
+   "answer": 3,
+   "why": "Swapping rows so the largest available element is the pivot keeps divisors large and round-off error small; it does not change the number of equations or the determinant's sign."
+  },
+  {
+   "q": "In a Gauss-Seidel solution of a linear system, which condition guarantees convergence?",
+   "options": [
+    "The matrix is symmetric",
+    "The matrix is diagonally dominant",
+    "The determinant is zero",
+    "All right-hand side values are positive"
+   ],
+   "answer": 1,
+   "why": "Diagonal dominance ensures the iteration contracts towards the solution; a zero determinant means the system is singular and has no unique solution."
+  },
+  {
+   "q": "Data are given at x = 1, 2, 3, 4 and a value at x = 2.5 is required. What is this task called?",
+   "options": [
+    "Extrapolation",
+    "Interpolation",
+    "Regression",
+    "Differentiation"
+   ],
+   "answer": 1,
+   "why": "The required point lies between known data points, which is interpolation; extrapolation would be outside the data range, and regression fits scattered data rather than passing through the points."
+  },
+  {
+   "q": "Simpson's 1/3 rule is applied to a data set. What requirement must the data satisfy?",
+   "options": [
+    "The function must be a straight line",
+    "The ordinates must all be positive",
+    "There must be at least ten points",
+    "The intervals must be evenly spaced and even in number"
+   ],
+   "answer": 3,
+   "why": "Simpson's 1/3 rule pairs intervals and weights odd and even ordinates, so it needs an even number of equal intervals; it is exact for cubics, not restricted to straight lines."
+  },
+  {
+   "q": "A numerical solution of a differential equation is recomputed with half the step size and the answer changes appreciably. What does this indicate?",
+   "options": [
+    "The method is unstable and must be abandoned",
+    "The differential equation has no solution",
+    "The original step size was too large for the required accuracy",
+    "The initial condition was wrong"
+   ],
+   "answer": 2,
+   "why": "A large change on refining the step shows the coarse result had not converged; the remedy is a smaller step or a higher-order method, not abandoning the method."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between truncation error and round-off error, and state one practical way of reducing each.",
+   "modelAnswer": "Truncation error arises because an exact mathematical process, such as a limit or an infinite series, is replaced by a finite approximation, for example using the tangent line over a step in Euler's method. It is reduced by using a smaller step size or a higher-order method such as Runge-Kutta. Round-off error arises because numbers are stored to a finite number of digits, and it is reduced by avoiding subtraction of nearly equal numbers and by using pivoting or more digits in intermediate calculations.",
+   "why": "The marker looks for both definitions correctly contrasted, plus a reduction strategy that matches each error type rather than a generic statement about being careful."
+  },
+  {
+   "q": "A colleague solves a flowsheet balance by Gauss-Seidel and the iteration diverges. Give two likely causes and the checks you would make.",
+   "modelAnswer": "The most likely cause is that the coefficient matrix is not diagonally dominant, so the iteration does not contract; reordering the equations so that each unknown's largest coefficient is on the diagonal often fixes this. Another cause is a singular or near-singular system, meaning the flowsheet is over- or under-specified, which a zero or very small determinant would reveal. I would also check for a data-entry error and compute the residual of any trial solution.",
+   "why": "The marker wants the convergence condition named, a physically meaningful diagnosis (specification problem), and a concrete check such as the determinant or residual."
+  },
+  {
+   "q": "Why should interpolation not be used to estimate a property well outside the range of the available data, and what should be done instead?",
+   "modelAnswer": "Outside the data range the interpolating polynomial or spline is unconstrained by any points, so it can bend sharply and give values with no physical basis; this is extrapolation. Instead, a physically based model such as the Arrhenius or Antoine equation should be fitted to the data and used to extrapolate, or further data should be obtained, and the result should be checked against known limiting behaviour.",
+   "why": "The marker looks for the term extrapolation, the reason (the curve is unconstrained outside the nodes), and a sound alternative such as a physically based correlation rather than blind extrapolation."
+  }
+ ],
+ "examTips": [
+  "Memorise the formulas that carry marks: Newton-Raphson, the trapezoidal and Simpson 1/3 rules with their weighting patterns, Euler and RK4, and the least-squares slope and intercept. Write the formula before substituting numbers so method marks are visible even if arithmetic slips.",
+  "Show every iteration in a table with the iterate, the function value and the error, and state the stopping criterion you used. Marks are awarded for the procedure and the convergence check, not only the final root.",
+  "Check units, signs and physical plausibility at the end: mole fractions between 0 and 1, mass balances closing, positive flows, and a result close to a rough graphical or ideal estimate. An unexamined answer is the most common lost mark.",
+  "When asked to compare methods, answer in terms of order of accuracy, convergence guarantees, number of function evaluations and stability, and give a one-line reason why one suits a particular problem such as a stiff reactor model or a bracketed friction-factor equation.",
+  "For data-based questions, state whether the task is interpolation, fitting or integration before calculating, and comment on the quality of the fit (r^2) or the effect of step size, since examiners set these to test judgement as well as computation."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

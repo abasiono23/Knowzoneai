@@ -2,99 +2,305 @@
  "code": "MCS-224",
  "school": "ignou-in",
  "title": "Artificial Intelligence and Machine Learning",
- "summary": "This course introduces the core ideas of artificial intelligence and machine learning: how problems are framed and solved computationally, and how knowledge is represented so machines can reason with it. It covers logic-based formalisms (propositional and predicate logic), rule-based systems, semantic networks and frames, then moves to supervised and unsupervised learning. These ideas underpin modern intelligent systems, from diagnostic tools to recommendation engines and fraud detection.",
- "keyTopics": [
+ "summary": "This course introduces the core ideas of artificial intelligence and machine learning: how to represent knowledge so machines can reason with it, and how machines can learn from data. It covers logical and structured knowledge representation formalisms (propositional logic, first-order predicate logic, rules, semantic networks, frames) and the two main learning paradigms, supervised and unsupervised learning. These skills matter because AI and ML now drive real applications across Africa, from credit scoring and crop disease detection to fraud detection and customer segmentation.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "AI Problem Solving and Knowledge Representation Overview",
-   "notes": "**Artificial intelligence (AI)** is the discipline of building systems that solve problems which normally require human intelligence, often by exploiting knowledge of the problem domain to find acceptable solutions within reasonable time. A typical AI problem-solving cycle involves: formulating the problem (states, actions, goal test, cost), searching for a solution, and using knowledge to prune the search.\n\n**Knowledge representation** is the study of how to store what a system knows in a form a computer can use for reasoning. A good representation should be:\n\n- **Explicit** — facts are stated clearly rather than buried in code.\n- **Inferentially adequate** — new facts can be derived from old ones.\n- **Efficient** — reasoning does not become intractable.\n\nDifferent formalisms trade off expressiveness against ease of reasoning: propositional logic is simple but limited; first order logic is more expressive; semantic networks and frames capture structured, object-centred knowledge; rule-based systems capture conditional expertise.\n\n**Example:** A maize disease diagnosis assistant must represent facts (leaf colour, spots), rules linking symptoms to diseases, and a search strategy to reach a diagnosis — this is problem solving plus knowledge representation working together."
+   "explanation": "Artificial intelligence (AI) is the discipline of solving hard problems in reasonable time by exploiting knowledge of the problem domain. A problem is hard when brute-force search explodes: chess has far too many positions to enumerate, and medical diagnosis has too many symptom combinations. The AI approach is to encode what is known about the domain and use it to prune the search or to reason directly.\n\nProblem solving in AI is usually described as: a **state space** (all configurations the problem can be in), an **initial state**, one or more **goal states**, and a set of **operators** (actions) that move between states. A solution is a path from the initial state to a goal. **Search strategies** explore this space: uninformed strategies such as breadth-first and depth-first search use only the structure of the space, while informed strategies such as A* use a heuristic estimate of remaining cost to focus effort. The key insight is that domain knowledge, expressed as a heuristic or as constraints, is what makes hard problems tractable.\n\n**Knowledge representation** is the second pillar. For a machine to reason, knowledge must be written in a formal language with clear syntax (what strings are legal) and semantics (what they mean). Good formalisms are expressive enough to say what is needed, precise enough to support inference, and computable. The course surveys several: propositional logic, first-order predicate logic, rule-based systems, semantic networks and frames. Each trades expressiveness against ease of inference.\n\nExample: a Lagos traffic-routing system models road junctions as states and roads as operators, with travel time as cost; a heuristic such as straight-line distance to the destination guides A* search, and knowledge of road closures is encoded as constraints that remove operators.\n\nKey distinctions to remember: search is about finding a path; representation is about storing facts; inference is about deriving new facts from stored ones.",
+   "workedExample": "Problem: A delivery rider must go from Ikeja to Yaba through a road network. States are junctions, operators are roads, and each road has a travel time. Explain how A* would find the fastest route.\n\nStep 1: Represent each junction as a node and each road as an edge labelled with its travel time g.\nStep 2: Define a heuristic h for each node: the straight-line distance to Yaba divided by the rider's top speed, which never overestimates real travel time.\nStep 3: Start at Ikeja with f = g + h. Expand the node with the smallest f, adding neighbours and recording the cost so far.\nStep 4: Repeat until Yaba is expanded. Because h never overestimates, the first time Yaba is expanded the path found is optimal.\n\nAnswer: A* returns the minimum-travel-time route, using the heuristic to avoid exploring slow detours.",
+   "keyTerms": [
+    {
+     "term": "State space",
+     "definition": "The set of all configurations a problem can be in, connected by operators that transform one state into another."
+    },
+    {
+     "term": "Heuristic",
+     "definition": "A domain-specific estimate of the cost from a state to the goal, used to guide informed search."
+    },
+    {
+     "term": "Knowledge representation",
+     "definition": "A formal language with syntax and semantics used to store facts so that a machine can infer new facts."
+    },
+    {
+     "term": "Inference",
+     "definition": "The process of deriving new conclusions from facts already represented in a knowledge base."
+    }
+   ]
   },
   {
-   "title": "Propositional Logic and First Order Predicate Logic",
-   "notes": "**Propositional logic** treats whole statements as atomic propositions that are either true or false, combined with connectives: NOT (¬), AND (∧), OR (∨), IMPLIES (→), and IFF (↔). A **tautology** is true under every assignment; a formula is **satisfiable** if some assignment makes it true. Reasoning is done by inference rules such as **modus ponens** (from P and P → Q infer Q) and **resolution**.\n\nIts weakness: it cannot express internal structure. \"Every student passed\" and \"Ada is a student\" cannot be linked to conclude \"Ada passed\" without one proposition per student.\n\n**First order predicate logic (FOL)** fixes this with **objects**, **predicates**, **variables**, and **quantifiers**: ∀ (for all) and ∃ (exists). Example: ∀x (Student(x) → Passed(x)) together with Student(Ada) yields Passed(Ada) by universal instantiation and modus ponens. FOL also supports functions (e.g., father(x)) and equality.\n\nKey points:\n\n- Propositional logic is **decidable**; full FOL entailment is only **semi-decidable**.\n- FOL is the standard language for representing domain knowledge before it is encoded into rules or programs.\n\n**Example:** ∀x (Citizen(x, Nigeria) → EligibleToVote(x)) plus Citizen(Chidi, Nigeria) lets a system infer Chidi is eligible to vote."
+   "title": "Propositional Logic",
+   "explanation": "**Propositional logic** is the simplest knowledge representation formalism. A **proposition** is a declarative statement that is either true or false, such as \"it is raining\" or \"the generator is on\". We give each proposition a symbol (P, Q, R) and combine symbols with **connectives**: negation (not P, written ¬P), conjunction (P and Q, P ∧ Q), disjunction (P or Q, P ∨ Q), implication (if P then Q, P → Q), and biconditional (P if and only if Q, P ↔ Q).\n\nThe **syntax** defines which strings are well-formed formulas. The **semantics** is given by truth tables: for example, P → Q is false only when P is true and Q is false. This matters because implication is not causation; it is a truth-functional connective. A **tautology** is true under every assignment, a **contradiction** is false under every assignment, and a formula is **satisfiable** if some assignment makes it true.\n\nInference in propositional logic has two main styles. **Model checking** enumerates all truth assignments and checks whether the query holds in every model of the knowledge base. **Inference rules** derive new sentences: modus ponens (from P and P → Q infer Q), modus tollens (from ¬Q and P → Q infer ¬P), and resolution, which repeatedly combines clauses to derive the empty clause to prove unsatisfiability. Resolution is the basis of practical theorem provers.\n\nThe limitation is **expressiveness**: propositional logic cannot talk about objects, their properties, or relations among them. \"All students pass\" must be written as a separate implication for each student. That limitation motivates first-order predicate logic.\n\nExample: a knowledge base for a hostel has P = \"the water tank is empty\" and Q = \"the pump is switched on\", with the rule P → Q. If we observe P, modus ponens gives Q: the pump must be on.",
+   "workedExample": "Problem: Given the knowledge base (1) P → Q, (2) Q → R, and (3) P, prove R using inference rules.\n\nStep 1: From P and P → Q, apply modus ponens to derive Q.\nStep 2: From Q and Q → R, apply modus ponens again to derive R.\nStep 3: Check soundness: any assignment making P, P → Q and Q → R true must make R true, so the derivation is valid.\n\nAnswer: R is entailed by the knowledge base, derived in two applications of modus ponens.",
+   "keyTerms": [
+    {
+     "term": "Proposition",
+     "definition": "A declarative sentence that is either true or false, represented by a symbol in propositional logic."
+    },
+    {
+     "term": "Tautology",
+     "definition": "A formula that is true under every possible truth assignment to its propositional symbols."
+    },
+    {
+     "term": "Modus ponens",
+     "definition": "The inference rule that from P and P → Q derives Q."
+    },
+    {
+     "term": "Resolution",
+     "definition": "A complete inference rule that combines clauses to derive a contradiction, used to prove entailment."
+    },
+    {
+     "term": "Satisfiable",
+     "definition": "A formula is satisfiable if at least one truth assignment makes it true."
+    }
+   ]
   },
   {
-   "title": "Rule-Based Systems",
-   "notes": "A **rule-based system** (production system) stores knowledge as IF–THEN rules and applies them to a working memory of facts. Its main parts are:\n\n- **Working memory** — current facts.\n- **Rule base** — condition–action rules, e.g., IF fever AND chills THEN suspect malaria.\n- **Inference engine** — decides which rules fire.\n\nTwo reasoning directions matter:\n\n- **Forward chaining** is data-driven: start from known facts and fire rules whose conditions are satisfied, adding conclusions until the goal appears. Used in monitoring and alerting.\n- **Backward chaining** is goal-driven: start from a goal and work backwards to find supporting facts. Used in diagnosis and consultation systems.\n\n**Conflict resolution** chooses among several applicable rules, e.g., by priority or specificity. A known difficulty is the **conflict set** growing large, plus rules becoming inconsistent as knowledge grows.\n\n**Example:** A crop advisory system holds facts such as \"leaves yellow\" and \"soil waterlogged\"; forward chaining fires rules to conclude \"likely nutrient deficiency\" and then recommends drainage and fertiliser. Such systems are transparent because the chain of fired rules explains the conclusion."
+   "title": "First-Order Predicate Logic",
+   "explanation": "**First-order predicate logic** (FOPL) extends propositional logic with **objects**, **properties**, and **relations**, which fixes the expressiveness problem. The vocabulary has **constants** (tunde, lagos), **variables** (x, y), **predicates** (Student(x), LivesIn(x, lagos)), **functions** (fatherOf(x)), and **quantifiers**: the universal quantifier ∀ (for all) and the existential quantifier ∃ (there exists). A **term** is a constant, variable, or function applied to terms; an **atomic formula** is a predicate applied to terms; **complex formulas** combine atoms with connectives and quantifiers.\n\nThe **semantics** is defined over a domain of objects: ∀x P(x) is true when P holds for every object in the domain, and ∃x P(x) is true when P holds for at least one. **Free variables** are not bound by a quantifier; a sentence is a formula with no free variables. Quantifier order matters: ∀x ∃y Loves(x, y) says everyone loves someone, while ∃y ∀x Loves(x, y) says there is one person everyone loves.\n\nInference uses **universal instantiation** (from ∀x P(x) infer P(a) for any constant a), **existential instantiation** (from ∃x P(x) introduce a new constant), and **generalised modus ponens** with **unification**: to apply ∀x (Student(x) → Passes(x)) to Student(ada), unify x with ada and derive Passes(ada). **Unification** finds the substitution that makes two expressions identical. **Resolution** in FOPL combines clauses after unification and is refutation-complete: to prove a query, negate it, add it to the knowledge base, and derive the empty clause.\n\nExample: \"Every student who studies passes.\" Encode ∀x (Student(x) ∧ Studies(x) → Passes(x)). Given Student(chidi) and Studies(chidi), universal instantiation and modus ponens give Passes(chidi).",
+   "workedExample": "Problem: Knowledge base: (1) ∀x (Nigerian(x) → African(x)); (2) Nigerian(ngozi). Prove African(ngozi).\n\nStep 1: Apply universal instantiation to (1) with x = ngozi, giving Nigerian(ngozi) → African(ngozi).\nStep 2: The fact Nigerian(ngozi) is in the knowledge base.\nStep 3: Apply modus ponens to the instantiated implication and the fact, deriving African(ngozi).\n\nAnswer: African(ngozi) is entailed. The proof uses universal instantiation followed by modus ponens, the standard pattern for reasoning with universal rules.",
+   "keyTerms": [
+    {
+     "term": "Universal quantifier",
+     "definition": "The symbol ∀ meaning that a formula holds for every object in the domain."
+    },
+    {
+     "term": "Existential quantifier",
+     "definition": "The symbol ∃ meaning that a formula holds for at least one object in the domain."
+    },
+    {
+     "term": "Unification",
+     "definition": "The process of finding a substitution that makes two logical expressions identical, enabling rule application."
+    },
+    {
+     "term": "Universal instantiation",
+     "definition": "The inference rule that from ∀x P(x) derives P(a) for any constant a in the domain."
+    },
+    {
+     "term": "Resolution",
+     "definition": "A refutation-complete inference method that derives the empty clause from a negated query and the knowledge base."
+    }
+   ]
   },
   {
-   "title": "Semantic Networks and Frames",
-   "notes": "**Semantic networks** represent knowledge as a graph: nodes are concepts or objects, and labelled arcs are relations such as is-a, has-part, and colour. Reasoning exploits **inheritance**: properties attached to a superclass flow down to subclasses unless overridden. Example: \"sparrow is-a bird\", \"bird has-part wings\", so a sparrow inherits wings.\n\nStrengths: intuitive, good for taxonomic knowledge, supports default reasoning. Weaknesses: no formal semantics, so meaning depends on the interpreter; inheritance can create conflicts when a class has multiple parents (the **Nixon diamond** problem).\n\n**Frames** are a structured, object-centred variant: a frame is a record of **slots** with values, defaults, and attached procedures. A frame for \"Lagos\" might have slots: is-a (city), country (Nigeria), population, and transport-links. Frames group related facts and support inheritance through an is-a slot, much like classes in object-oriented programming.\n\nComparison points:\n\n- Semantic networks suit broad relational maps; frames suit detailed descriptions of stereotyped objects.\n- Both are less precise than logic but more natural for human experts to read and edit.\n\n**Example:** A frame for \"cassava plant\" with slots for leaf shape, disease resistance, and maturity period lets an agricultural advisory system inherit general crop properties while storing cassava-specific values."
+   "title": "Rule-Based Systems, Semantic Networks and Frames",
+   "explanation": "**Rule-based systems** (production systems) store knowledge as IF–THEN rules: IF condition THEN action. The **working memory** holds current facts, and the **inference engine** repeatedly matches rules against facts. **Forward chaining** is data-driven: start from known facts and fire rules whose conditions are satisfied, adding conclusions until the goal appears. **Backward chaining** is goal-driven: start from the goal and work backwards, finding rules whose conclusions match it and recursively proving their conditions. Forward chaining suits monitoring and configuration; backward chaining suits diagnosis and query answering.\n\nA key implementation issue is **conflict resolution**: when several rules match, which fires first? Common strategies are priority ordering, recency of facts, and specificity (more specific rules first). Rule-based systems are transparent because each conclusion traces to rules, which matters in medicine and finance, but they become hard to maintain when rules interact or contradict.\n\n**Semantic networks** represent knowledge as a graph: nodes are concepts or individuals, and labelled edges are relations such as is-a, has-part, and colour. **Inheritance** lets a node inherit properties from its is-a parents: if a bus is-a vehicle and a vehicle has wheels, the bus inherits wheels. This is efficient and intuitive but inheritance can conflict when a node has multiple parents with clashing properties.\n\n**Frames** are a structured, object-like version of semantic networks: a frame has a name and a set of **slots** with values and defaults. A frame for a student might have slots for name, matriculation number, department, and level, with defaults such as level = 100. Frames support **procedural attachment**, where a slot can hold a procedure to compute its value, and **inheritance** through an is-a link to a parent frame.\n\nExample: a Nigerian university helpdesk can use forward chaining: IF fees unpaid AND registration deadline passed THEN flag student; IF student flagged THEN send reminder.",
+   "workedExample": "Problem: A backward-chaining system has rules R1: IF fever AND malaria_test_positive THEN malaria. R2: IF malaria THEN prescribe_artemisinin. Facts: fever, malaria_test_positive. Show how the goal prescribe_artemisinin is proved.\n\nStep 1: Goal prescribe_artemisinin. Find a rule whose conclusion matches: R2, requiring malaria.\nStep 2: Sub-goal malaria. Rule R1 concludes malaria, requiring fever and malaria_test_positive.\nStep 3: Both conditions are facts in working memory, so R1 fires and malaria is established.\nStep 4: With malaria proved, R2 fires and prescribe_artemisinin is concluded.\n\nAnswer: The goal is proved by backward chaining through R2 then R1, with the two facts satisfying the base conditions.",
+   "keyTerms": [
+    {
+     "term": "Forward chaining",
+     "definition": "A data-driven inference strategy that fires rules whose conditions match known facts and adds their conclusions."
+    },
+    {
+     "term": "Backward chaining",
+     "definition": "A goal-driven inference strategy that works backwards from a goal, proving the conditions of rules that could conclude it."
+    },
+    {
+     "term": "Semantic network",
+     "definition": "A graph representation of knowledge in which nodes are concepts and labelled edges are relations such as is-a."
+    },
+    {
+     "term": "Frame",
+     "definition": "A structured knowledge unit with named slots and values, supporting defaults and inheritance from parent frames."
+    },
+    {
+     "term": "Inheritance",
+     "definition": "The mechanism by which a concept acquires properties from its is-a parents in a network or frame system."
+    }
+   ]
   },
   {
-   "title": "Supervised and Unsupervised Learning Concepts",
-   "notes": "**Machine learning** builds models from data rather than hand-coding rules. In **supervised learning**, training data are labelled pairs (input, correct output), and the model learns a mapping to predict labels for new inputs.\n\n- **Classification** predicts discrete labels (e.g., spam vs not spam); **regression** predicts continuous values (e.g., crop yield).\n- The goal is **generalisation** to unseen data, so data are split into training and test sets; **overfitting** means fitting training noise and performing poorly on test data.\n- Common algorithms: decision trees, k-nearest neighbours, linear/logistic regression, neural networks.\n\nIn **unsupervised learning**, data have no labels; the model finds structure.\n\n- **Clustering** groups similar items (e.g., k-means).\n- **Dimensionality reduction** compresses features (e.g., PCA).\n- **Association rules** find co-occurrence patterns (e.g., market-basket analysis).\n\nEvaluation differs: supervised models are scored against known labels (accuracy, precision, recall); unsupervised results are judged by internal measures or domain interpretation.\n\n**Example:** A mobile-money provider can use supervised learning to flag fraudulent transactions from labelled past cases, and unsupervised clustering to segment customers by spending behaviour for targeted products."
+   "title": "Supervised Learning Concepts",
+   "explanation": "**Supervised learning** trains a model on labelled examples: each input comes with the correct output. The goal is to learn a mapping from inputs to outputs that generalises to unseen data. If the output is a category, the task is **classification** (spam or not spam, crop disease type); if it is a number, the task is **regression** (predicting maize yield or house price).\n\nThe workflow has clear steps. Step 1: collect and clean data. Step 2: split into **training set** and **test set** (and often a validation set). Step 3: choose a model family, such as decision trees, k-nearest neighbours, naive Bayes, or linear regression. Step 4: train by minimising a **loss function** on the training data. Step 5: evaluate on the test set using metrics such as accuracy, precision, recall, and F1 for classification, or mean squared error for regression.\n\nThe central tension is **overfitting** versus **underfitting**. An overfitted model memorises training noise and fails on new data; an underfitted model is too simple to capture the pattern. **Regularisation**, more data, and cross-validation help control overfitting. The **bias–variance trade-off** frames this: simple models have high bias, complex models have high variance, and good generalisation balances them.\n\nEvaluation must respect class imbalance. If 95 percent of transactions are legitimate, a model predicting \"legitimate\" always gets 95 percent accuracy but catches no fraud. **Precision** (of predicted positives, how many are correct) and **recall** (of actual positives, how many were found) expose this. **Cross-validation**, such as k-fold, gives a more reliable estimate by rotating which fold is held out.\n\nExample: a Nigerian bank trains a classifier on past transactions labelled fraudulent or legitimate, using features such as amount, time, location, and transaction history, then evaluates recall on fraud cases because missing fraud is costly.",
+   "workedExample": "Problem: A classifier is tested on 100 transactions. It flags 20 as fraud; 15 of those are truly fraud. There are 25 actual fraud cases in total. Compute precision and recall.\n\nStep 1: Precision = true positives / predicted positives = 15 / 20 = 0.75.\nStep 2: Recall = true positives / actual positives = 15 / 25 = 0.60.\nStep 3: Interpret: three in four fraud alerts are correct, but the model finds only 60 percent of all fraud.\n\nAnswer: Precision is 0.75 and recall is 0.60. If missing fraud is costly, the bank should tune the model to raise recall, accepting lower precision.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Learning a mapping from inputs to outputs using a labelled training dataset."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model fits training data too closely, including noise, and generalises poorly to new data."
+    },
+    {
+     "term": "Precision",
+     "definition": "The fraction of predicted positive cases that are actually positive."
+    },
+    {
+     "term": "Recall",
+     "definition": "The fraction of actual positive cases that the model correctly identifies."
+    },
+    {
+     "term": "Cross-validation",
+     "definition": "A resampling method that rotates held-out folds to estimate generalisation performance more reliably."
+    }
+   ]
+  },
+  {
+   "title": "Unsupervised Learning Concepts",
+   "explanation": "**Unsupervised learning** works with unlabelled data: there is no correct output to learn from, so the goal is to discover structure. The two main tasks are **clustering** (grouping similar items) and **dimensionality reduction** (compressing many features into fewer informative ones).\n\n**Clustering** partitions data so that items within a cluster are more similar to each other than to items in other clusters. **k-means** is the classic algorithm: choose k, initialise k centroids, assign each point to the nearest centroid, recompute each centroid as the mean of its points, and repeat until assignments stop changing. It is fast but sensitive to initialisation and assumes roughly spherical clusters; **k-means++** improves initialisation. **Hierarchical clustering** builds a tree (dendrogram) by repeatedly merging the closest clusters, and **DBSCAN** finds dense regions and labels sparse points as noise, which suits irregular shapes. Similarity is measured by a **distance metric** such as Euclidean or Manhattan distance, and features must usually be **normalised** first so that large-scale features do not dominate.\n\n**Dimensionality reduction** addresses the curse of dimensionality: as features grow, data becomes sparse and distances lose meaning. **Principal component analysis (PCA)** finds new axes (principal components) that capture the most variance, allowing projection onto a few dimensions with minimal information loss. It is used for visualisation and for speeding up downstream models.\n\nChoosing k in k-means is a practical problem; the **elbow method** plots within-cluster sum of squares against k and looks for the bend, and the **silhouette score** measures how well each point fits its cluster versus the next nearest.\n\nExample: a Lagos retail chain clusters customer purchase records by spend, frequency, and recency to design targeted promotions, without any pre-existing customer labels.",
+   "workedExample": "Problem: Apply one iteration of k-means with k = 2 to points A(1,1), B(2,1), C(8,8), D(9,8). Initial centroids are m1 = A and m2 = D.\n\nStep 1: Assign each point to the nearer centroid. A, B are nearer m1; C, D are nearer m2.\nStep 2: Recompute centroids. New m1 = mean of A and B = (1.5, 1). New m2 = mean of C and D = (8.5, 8).\nStep 3: Check assignments with the new centroids: distances still put A, B with m1 and C, D with m2, so the algorithm has converged.\n\nAnswer: Clusters are {A, B} and {C, D}, with centroids (1.5, 1) and (8.5, 8).",
+   "keyTerms": [
+    {
+     "term": "Clustering",
+     "definition": "Grouping unlabelled data so that items in the same group are more similar than items in different groups."
+    },
+    {
+     "term": "k-means",
+     "definition": "An iterative clustering algorithm that assigns points to the nearest of k centroids and recomputes centroids as cluster means."
+    },
+    {
+     "term": "Dimensionality reduction",
+     "definition": "Transforming data from many features to fewer informative features while preserving as much structure as possible."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "A dimensionality reduction method that projects data onto axes capturing maximum variance."
+    },
+    {
+     "term": "Silhouette score",
+     "definition": "A measure of how similar a point is to its own cluster compared with the nearest other cluster, used to judge clustering quality."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which inference rule allows us to conclude Q from the premises P and P → Q?",
+   "q": "In A* search, what role does the heuristic play?",
    "options": [
-    "Modus ponens",
-    "Resolution",
-    "Abduction",
-    "Universal instantiation"
+    "It guarantees that every node in the state space is expanded exactly once.",
+    "It estimates the remaining cost to the goal, focusing search on promising paths.",
+    "It stores the path from the initial state so that operators need not be defined.",
+    "It replaces the need for a goal test because the heuristic identifies the goal directly."
    ],
-   "answer": 0,
-   "why": "Modus ponens states that if P is true and P implies Q, then Q follows. The other rules either combine clauses, substitute terms for variables, or reason non-deductively."
+   "answer": 1,
+   "why": "A heuristic is a domain-specific estimate of cost to the goal; A* uses it to prioritise which nodes to expand. It does not remove the need for a goal test or operators."
   },
   {
-   "q": "Why can first order predicate logic express knowledge that propositional logic cannot?",
+   "q": "Which formula is a tautology?",
    "options": [
-    "It removes the need for inference rules",
-    "It restricts reasoning to a finite set of facts",
-    "It allows variables, predicates and quantifiers over objects",
-    "It permits statements that are neither true nor false"
+    "P or not P",
+    "P and Q",
+    "P and not P",
+    "P implies Q"
+   ],
+   "answer": 0,
+   "why": "P or not P is true under every truth assignment, so it is a tautology. P and not P is a contradiction, and the other two are true only under some assignments."
+  },
+  {
+   "q": "From the formulas P → Q and ¬Q, which conclusion follows by modus tollens?",
+   "options": [
+    "P",
+    "P or Q",
+    "¬P",
+    "Q"
    ],
    "answer": 2,
-   "why": "FOL represents internal structure of statements using objects, predicates, variables and quantifiers, enabling general statements like 'all students pass'. Propositional logic treats whole statements as atoms."
+   "why": "Modus tollens says that from P → Q and ¬Q we infer ¬P. Concluding P or Q would contradict the premises."
   },
   {
-   "q": "A diagnostic system starts from observed symptoms and fires rules to add conclusions until a diagnosis appears. This is:",
+   "q": "Why is first-order predicate logic more expressive than propositional logic?",
    "options": [
+    "It allows truth tables with more rows than propositional logic.",
+    "It restricts statements to a finite domain so that all queries are decidable.",
+    "It can represent objects, properties, relations, and quantified statements.",
+    "It removes the need for any inference rules because formulas are self-proving."
+   ],
+   "answer": 2,
+   "why": "FOPL adds constants, variables, predicates, functions, and quantifiers, letting it say things like 'every student passes'. Propositional logic cannot express relations or quantification."
+  },
+  {
+   "q": "A system starts from known facts and fires every rule whose conditions are satisfied, adding conclusions until the goal appears. This is:",
+   "options": [
+    "Unification",
+    "Resolution",
     "Forward chaining",
-    "Unsupervised clustering",
-    "Resolution refutation",
     "Backward chaining"
    ],
-   "answer": 0,
-   "why": "Forward chaining is data-driven: it begins with known facts and applies rules to derive new facts. Backward chaining instead starts from a goal and seeks supporting facts."
+   "answer": 2,
+   "why": "Forward chaining is data-driven, moving from facts to conclusions. Backward chaining instead starts from the goal and proves its conditions."
   },
   {
-   "q": "In a semantic network, a sparrow node linked by an is-a arc to bird inherits the property 'has wings'. This mechanism is called:",
+   "q": "In a semantic network, a bus node linked by an is-a edge to a vehicle node that has a wheels property will:",
    "options": [
-    "Inheritance",
-    "Backpropagation",
-    "Resolution",
-    "Generalisation error"
+    "Require a separate rule to copy the property manually.",
+    "Inherit the wheels property through the is-a link.",
+    "Treat the is-a link as a contradiction and refuse inference.",
+    "Lose the wheels property because only the vehicle node owns it."
+   ],
+   "answer": 1,
+   "why": "Semantic networks support inheritance along is-a links, so the bus inherits properties of the vehicle. No manual copying or contradiction handling is involved."
+  },
+  {
+   "q": "A model scores 99 percent accuracy on training data but only 60 percent on test data. The most likely problem is:",
+   "options": [
+    "Underfitting, because the model is too simple.",
+    "Overfitting, because the model has memorised training noise.",
+    "A missing loss function, which prevents training.",
+    "Class imbalance, which always lowers test accuracy to 60 percent."
+   ],
+   "answer": 1,
+   "why": "A large gap between training and test performance is the signature of overfitting. Underfitting would show poor performance on both sets."
+  },
+  {
+   "q": "A fraud detector flags 40 transactions; 30 are truly fraudulent, and there are 60 fraud cases in total. What are precision and recall?",
+   "options": [
+    "Precision 0.75, recall 0.50",
+    "Precision 0.50, recall 0.50",
+    "Precision 0.75, recall 0.75",
+    "Precision 0.50, recall 0.75"
    ],
    "answer": 0,
-   "why": "Semantic networks pass properties from superclasses to subclasses along is-a links, which is inheritance. The other terms belong to logic, statistics or neural network training."
+   "why": "Precision is 30/40 = 0.75 and recall is 30/60 = 0.50. The other pairs swap the numerator or use the wrong denominator."
   },
   {
-   "q": "A model achieves 99% accuracy on training data but only 60% on test data. This most likely indicates:",
+   "q": "Which statement best describes k-means clustering?",
    "options": [
-    "A clustering problem",
-    "Missing labels",
-    "Underfitting",
-    "Overfitting"
+    "It iteratively assigns points to the nearest centroid and recomputes centroids as cluster means.",
+    "It requires labelled data and minimises classification error.",
+    "It builds a dendrogram by merging the two farthest clusters at each step.",
+    "It projects data onto principal components before any grouping occurs."
    ],
-   "answer": 3,
-   "why": "Overfitting occurs when a model captures noise in the training set and fails to generalise to unseen data, producing a large train-test gap. Underfitting would show poor performance on both sets."
-  },
-  {
-   "q": "A retailer groups customers by purchase behaviour without using any predefined labels. This task is:",
-   "options": [
-    "Supervised regression",
-    "Supervised classification",
-    "Rule-based forward chaining",
-    "Unsupervised learning by clustering"
-   ],
-   "answer": 3,
-   "why": "No labels are used, and the aim is to discover natural groups, which is clustering, a form of unsupervised learning. Supervised tasks require labelled outputs, and rule-based systems use hand-written rules rather than learned grouping."
+   "answer": 0,
+   "why": "k-means alternates assignment and centroid recomputation on unlabelled data. It does not use labels, merge farthest clusters, or require PCA."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between forward chaining and backward chaining in a rule-based system, and give one application suited to each.",
+   "modelAnswer": "Forward chaining is data-driven: it starts from facts in working memory and fires rules whose conditions are satisfied, adding conclusions until the goal is reached. It suits monitoring and alerting, such as flagging students with unpaid fees after a deadline. Backward chaining is goal-driven: it starts from a goal and finds rules that could conclude it, recursively proving their conditions. It suits diagnosis, such as proving that a patient has malaria from symptoms and test results.",
+   "why": "A good answer defines both directions of reasoning, contrasts data-driven with goal-driven, and gives a plausible application for each. Marks are lost for confusing the two or giving no application."
+  },
+  {
+   "q": "Why does first-order predicate logic need quantifiers, and what is the difference between ∀x ∃y R(x, y) and ∃y ∀x R(x, y)?",
+   "modelAnswer": "Quantifiers let FOPL make statements about all objects or some object without listing them individually, which propositional logic cannot do. ∀x ∃y R(x, y) means every x is related to some y, possibly a different y for each x. ∃y ∀x R(x, y) means there is a single y that is related to every x. The order of quantifiers therefore changes the meaning.",
+   "why": "The marker looks for the purpose of quantifiers (generality over objects) and a correct contrast in quantifier order with an example of the meaning difference."
+  },
+  {
+   "q": "A model has high precision but low recall on a fraud detection task. Explain what this means and why accuracy alone can be misleading on imbalanced data.",
+   "modelAnswer": "High precision means most transactions flagged as fraud really are fraud, while low recall means many actual fraud cases are missed. On imbalanced data, such as 5 percent fraud, a model that never flags fraud still achieves 95 percent accuracy, so accuracy hides the failure to catch fraud. Precision and recall reveal the trade-off between false alarms and missed cases.",
+   "why": "The answer must interpret both metrics correctly and explain the imbalanced-data problem with a concrete contrast. Simply defining precision and recall without the accuracy argument earns only partial credit."
+  }
+ ],
+ "examTips": [
+  "Distinguish clearly between representation formalisms: when a question asks why FOPL is needed, contrast it with propositional logic's inability to express objects, relations, and quantification.",
+  "For inference questions, name the rule you use at each step (modus ponens, modus tollens, universal instantiation, resolution) rather than just stating the conclusion; marks are often for the derivation.",
+  "Memorise the forward versus backward chaining contrast as data-driven versus goal-driven, and be ready to trace a small rule set in either direction.",
+  "In machine learning questions, always separate training from test evaluation and mention overfitting when training performance greatly exceeds test performance.",
+  "For clustering and classification metrics, write the formula before substituting numbers: precision = true positives / predicted positives, recall = true positives / actual positives."
+ ],
+ "readings": [
+  {
+   "title": "Machine Learning Fundamentals: Cross Validation",
+   "url": "https://www.youtube.com/watch?v=fSytzGwwBVw",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  }
+ ],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

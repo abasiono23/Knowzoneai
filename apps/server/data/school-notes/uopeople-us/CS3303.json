@@ -2,99 +2,353 @@
  "code": "CS3303",
  "school": "uopeople-us",
  "title": "Data Structures",
- "summary": "CS3303 introduces the core data structures used to organise and process data in software — recursion, stacks, queues, linked lists, hash tables, trees and graphs — together with the basics of analysing algorithm efficiency. It matters because choosing the right structure and understanding its cost is what separates code that scales from code that collapses under real workloads, from mobile money systems to hospital records.",
- "keyTopics": [
+ "summary": "CS3303 introduces the fundamental data structures — stacks, queues, linked lists, hash tables, trees, and graphs — together with recursion and the basics of algorithmic analysis. It emphasises how these structures are implemented, the operations they support, and how to reason about their running times, so that you can choose the right structure for a problem and justify that choice.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Recursion and the Call Stack",
-   "notes": "**Recursion** is a technique where a function solves a problem by calling itself on a smaller version of the same problem. Every recursive solution needs two parts: a **base case** that stops the recursion, and a **recursive case** that moves toward the base case. Without a correct base case, the function recurses forever until the program crashes with a stack overflow.\n\nEach call is placed on the **call stack**, a region of memory holding one frame per active call (parameters, local variables, return address). When a call finishes, its frame is popped and control returns to the caller. This is why recursion uses memory proportional to the depth of calls.\n\nExample: computing the factorial of n.\n\n- factorial(0) = 1  (base case)\n- factorial(n) = n * factorial(n - 1)  (recursive case)\n\nfactorial(4) expands to 4 * 3 * 2 * 1 = 24. A Nigerian fintech app might use recursion to walk a tree of agent-to-agent referrals, but for very deep chains an iterative loop is safer because it avoids stack growth. Recursion is elegant for naturally self-similar problems: tree traversal, divide-and-conquer sorting, and parsing nested structures."
+   "title": "Recursion Basics",
+   "explanation": "**Recursion** is a problem-solving technique in which a function solves a problem by calling itself on a smaller version of the same problem. Every recursive method needs two parts: a **base case** that stops the recursion, and a **recursive case** that reduces the problem toward the base case. Without a base case, or with a recursive case that does not shrink the input, the calls never stop and the program crashes with a stack overflow.\n\nRecursion works because each call is placed on the **call stack**, a region of memory that stores the return address and local variables for each active call. When a call finishes, control returns to the previous call. This is why recursion and stacks are studied together: the runtime uses a stack to manage recursive calls, and any recursive algorithm can be rewritten iteratively using an explicit stack.\n\nA classic example is the **Towers of Hanoi** puzzle. To move n disks from tower a to tower b using tower c as intermediate storage, you move the top n-1 disks from a to c, move the largest disk from a to b, then move the n-1 disks from c to b. Each of those moves is itself a Towers of Hanoi problem with n-1 disks. The number of moves satisfies T(n) = 2T(n-1) + 1, which solves to 2^n - 1, so the algorithm is O(2^n). For 64 disks the count is 18,446,744,073,709,551,615 moves — far too many to finish in practice, which shows that a correct recursive solution can still be computationally hopeless.\n\nRecursion is also natural for tree traversal, graph search, and parsing nested expressions. When you write a recursive function, ask three questions: what is the base case, does each call make progress toward it, and what is the cost of one call plus the cost of the subcalls?",
+   "workedExample": "Problem: How many moves does the Towers of Hanoi need for 5 disks?\n\nStep 1: The recurrence is T(n) = 2T(n-1) + 1 with T(1) = 1.\nStep 2: Expand: T(1)=1, T(2)=2(1)+1=3, T(3)=2(3)+1=7, T(4)=2(7)+1=15, T(5)=2(15)+1=31.\nStep 3: Recognise the closed form T(n) = 2^n - 1, so T(5) = 32 - 1 = 31.\n\nAnswer: 31 moves. The count doubles plus one at each level, which is why the algorithm is exponential and only practical for small n.",
+   "keyTerms": [
+    {
+     "term": "Base case",
+     "definition": "The condition under which a recursive function returns a result directly without calling itself, stopping the recursion."
+    },
+    {
+     "term": "Recursive case",
+     "definition": "The part of a recursive function that calls itself on a smaller or simpler version of the input."
+    },
+    {
+     "term": "Call stack",
+     "definition": "The runtime structure that stores one frame per active function call, including local variables and return addresses."
+    },
+    {
+     "term": "Stack overflow",
+     "definition": "An error that occurs when recursion is too deep or never terminates, exhausting the call stack's memory."
+    },
+    {
+     "term": "Recurrence relation",
+     "definition": "An equation that expresses the cost of a recursive algorithm in terms of the cost of smaller inputs, such as T(n) = 2T(n-1) + 1."
+    }
+   ]
   },
   {
    "title": "Stacks and Queues",
-   "notes": "A **stack** is a linear structure with **LIFO** (last in, first out) access: insertion (**push**) and removal (**pop**) both happen at one end, the top. A **queue** is **FIFO** (first in, first out): insertion (**enqueue**) at the rear, removal (**dequeue**) from the front.\n\nBoth support O(1) push/pop or enqueue/dequeue when implemented with an array plus an index, or with a linked list. Key operations to know: push, pop, peek/top (stack); enqueue, dequeue, front (queue). A **circular queue** reuses array space by wrapping the rear index around, avoiding wasted slots.\n\nWhy they matter:\n\n- Stacks power **function calls**, **undo** features, bracket matching, and depth-first search.\n- Queues power **printers**, **task scheduling**, buffering, and breadth-first search.\n\nConcrete example: a Lagos ride-hailing service queues trip requests so the earliest request is assigned first (fairness, FIFO), while its in-app \"undo last destination change\" uses a stack. Choosing wrongly breaks behaviour: serving ride requests from a stack would starve early customers. A **deque** (double-ended queue) allows insertion and removal at both ends and underlies sliding-window algorithms."
+   "explanation": "A **stack** is a linear structure in which insertion and deletion both happen at one end, called the **top**. It follows **LIFO** (Last In, First Out): the most recently pushed item is the first one removed, like a pile of plates. The core operations are **push** (add to the top), **pop** (remove the top), **top** or **peek** (read the top without removing), **is-empty**, **is-full**, and **get-size**. All of these run in O(1) time except get-size, which in a simple linked implementation may be O(N).\n\nA stack is easy to implement with a **singly linked list**: push prepends a node to the front, pop removes the first node, and top reads the first node's value. Because linked lists are effectively unlimited in size, is-full always returns false. An array-based implementation is also common, with a variable tracking the index of the top element.\n\nA **queue** follows **FIFO** (First In, First Out): items are inserted at the rear and removed from the front, like a line at a bank. A **deque** (double-ended queue) is a homogeneous list in which insertion and deletion can happen at both ends. Variants include the **input-restricted deque**, which allows insertion at only one end, and the **output-restricted deque**, which allows deletion at only one end.\n\nStacks have many applications. Compilers use them to parse expressions and program blocks. Calculators that use **reverse Polish notation** (postfix) hold operands on a stack. Converting between prefix, infix, and postfix notation is done with a stack. To evaluate a fully parenthesised infix expression such as (((2 * 5) - (1 * 2)) / (9 - 7)), push every symbol; on a closing bracket, pop the right operand, the operator, and the left operand, evaluate, and push the result. The final pop gives the answer, 4.",
+   "workedExample": "Problem: Evaluate the postfix expression 5 3 + 8 2 - * using a stack.\n\nStep 1: Read 5, push it. Stack: [5].\nStep 2: Read 3, push it. Stack: [5, 3].\nStep 3: Read +, pop 3 and 5, compute 5 + 3 = 8, push 8. Stack: [8].\nStep 4: Read 8, push it. Stack: [8, 8].\nStep 5: Read 2, push it. Stack: [8, 8, 2].\nStep 6: Read -, pop 2 and 8, compute 8 - 2 = 6, push 6. Stack: [8, 6].\nStep 7: Read *, pop 6 and 8, compute 8 * 6 = 48, push 48. Stack: [48].\n\nAnswer: 48. The stack holds intermediate operands, and each operator consumes the two most recent ones.",
+   "keyTerms": [
+    {
+     "term": "Stack",
+     "definition": "A LIFO linear structure where insertion and deletion occur only at the top."
+    },
+    {
+     "term": "Queue",
+     "definition": "A FIFO linear structure where insertion happens at the rear and deletion at the front."
+    },
+    {
+     "term": "Deque",
+     "definition": "A double-ended queue that allows insertion and deletion at both ends."
+    },
+    {
+     "term": "Push",
+     "definition": "The stack operation that adds a new item on top of the stack."
+    },
+    {
+     "term": "Pop",
+     "definition": "The stack operation that removes and returns the most recently pushed item."
+    },
+    {
+     "term": "Postfix notation",
+     "definition": "An expression form in which each operator follows its operands, allowing evaluation with a single stack."
+    }
+   ]
   },
   {
    "title": "Linked Lists",
-   "notes": "A **linked list** stores elements in **nodes**, each holding a value and a **pointer** (reference) to the next node; the last node points to null. A **singly linked list** has one forward link; a **doubly linked list** also links backward; a **circular list** links the last node back to the first.\n\nCompared with arrays:\n\n- Insertion or deletion at a known node is O(1) — just relink pointers — whereas an array may need shifting elements (O(n)).\n- Access by index is O(n) because you must walk from the head; arrays give O(1) indexing.\n- Linked lists use extra memory for pointers and have poorer cache locality.\n\nCommon operations: traverse, insert at head/tail, delete a node, search (O(n)). A **sentinel/dummy head** node simplifies edge cases such as inserting into or deleting from an empty list.\n\nExample: a university in Nairobi storing a waiting list of students for hostel rooms can insert or remove a student in the middle cheaply with a linked list, since no shifting is needed once the position is found. Linked lists also build the buckets of a hash table and the adjacency lists of a graph, and they underlie the stack and queue implementations."
+   "explanation": "A **linked list** is a linear data structure made of **nodes**, where each node stores a value and one or more references (links) to other nodes. Unlike an array, the elements are not stored in contiguous memory, so the list can grow and shrink without reallocating a block or shifting elements. The cost is that you cannot jump directly to the k-th element; you must follow links from the start.\n\nIn a **singly linked list**, each node has a value and a next pointer. The list is accessed through a **head** pointer; the last node's next pointer is null. Inserting at the front takes O(1) time: create a node, point its next at the old head, and update head. Deleting the first node is also O(1). Searching for a value, or inserting before a given node, takes O(N) because you may have to walk the list. A **doubly linked list** adds a previous pointer to each node, so you can traverse backwards and delete a node given only a pointer to it, at the cost of extra memory per node.\n\nLinked lists are the natural backing store for stacks and queues. A stack pushes by prepending and pops by removing the first node. A queue can enqueue at the tail and dequeue at the head if it keeps both a head and a tail pointer. In the study of data structures, linked lists also illustrate **iterators**, objects that walk through a structure one element at a time without exposing its internal representation.\n\nCompared with arrays, linked lists trade random access for flexible size. Choose an array when you need fast indexing and know the size; choose a linked list when you need frequent insertion and deletion at known positions, such as maintaining a list of students in a registration queue that changes constantly.",
+   "workedExample": "Problem: Starting with an empty singly linked list, perform insert-front(10), insert-front(20), insert-front(30), then delete-front, and state the final list from head to tail.\n\nStep 1: insert-front(10): head -> 10 -> null.\nStep 2: insert-front(20): head -> 20 -> 10 -> null.\nStep 3: insert-front(30): head -> 30 -> 20 -> 10 -> null.\nStep 4: delete-front removes 30: head -> 20 -> 10 -> null.\n\nAnswer: 20 -> 10. Each front insertion is O(1), and the deletion is O(1) because only the head pointer changes.",
+   "keyTerms": [
+    {
+     "term": "Node",
+     "definition": "A unit of a linked list that stores a value and links to one or more other nodes."
+    },
+    {
+     "term": "Head",
+     "definition": "The pointer to the first node of a linked list, used as the entry point for traversal."
+    },
+    {
+     "term": "Singly linked list",
+     "definition": "A linked list in which each node has exactly one next pointer, allowing traversal in one direction only."
+    },
+    {
+     "term": "Doubly linked list",
+     "definition": "A linked list in which each node has both next and previous pointers, allowing traversal in both directions."
+    },
+    {
+     "term": "Iterator",
+     "definition": "An object that provides sequential access to the elements of a structure without revealing its internal layout."
+    }
+   ]
   },
   {
    "title": "Hash Tables",
-   "notes": "A **hash table** maps keys to values using a **hash function** that converts a key into an array index, giving average O(1) insertion, search and deletion. The array of slots is often called the **bucket array**.\n\nCollisions — two keys mapping to the same index — are unavoidable and handled mainly by:\n\n- **Chaining**: each slot holds a linked list (or similar) of entries.\n- **Open addressing**: probe other slots (linear probing, quadratic probing, double hashing) until a free one is found.\n\nPerformance depends on the **load factor** alpha = n / m (entries divided by slots). As alpha grows, collisions rise; tables **resize/rehash** when alpha crosses a threshold (commonly around 0.7 for open addressing). Worst case is O(n) when everything collides, so a good hash function spreads keys uniformly.\n\nExample: a Ghanaian mobile money service storing customer records keyed by phone number can look up a balance in roughly constant time instead of scanning millions of rows. Hash tables also implement dictionaries, caches, and duplicate detection. They do not keep keys ordered, so range queries need a tree instead."
+   "explanation": "A **hash table** stores key-value pairs in an array and uses a **hash function** to map each key to an array index, so that lookup, insertion, and deletion are O(1) on average. The hash function turns a key into an integer, and a compression step (often a modulus by the table size) reduces it to a valid index. A good hash function distributes keys evenly across the table.\n\nBecause different keys can hash to the same index, hash tables must handle **collisions**. **Separate chaining** stores a linked list of entries at each index; **open addressing** probes other slots in a fixed sequence until an empty one is found. The **load factor** (number of entries divided by table size) measures how full the table is; as it rises, collisions increase and performance degrades, so tables are usually resized when the load factor crosses a threshold.\n\nFor very large datasets stored on disk, ordinary hashing is less suitable because resizing means rehashing every record. **Extendible hashing** and **linear hashing** solve this by growing the address space incrementally. In extendible hashing, a bit mask selects a directory entry, and each directory entry points to a block of key-value pairs; when a block overflows, the mask length increases by one, doubling the directory. In linear hashing, the hash value is masked, and if the result is below a **split variable**, a longer mask is used to address newly added blocks. The split variable ranges from 0 up to the maximum mask value and increases the level when it passes that maximum.\n\nHash tables are widely used in databases for index structures. A query such as SELECT * FROM customer, orders WHERE customer.cust_id = orders.cust_id AND cust_id = X can locate matching order records in roughly constant time if orders has a hash index on cust_id, because the hash function jumps straight to the block holding those records.",
+   "workedExample": "Problem: Insert keys 12, 22, and 32 into a hash table of size 10 using h(k) = k mod 10 with separate chaining. Show the table.\n\nStep 1: h(12) = 12 mod 10 = 2. Slot 2: [12].\nStep 2: h(22) = 22 mod 10 = 2. Collision at slot 2; chain it. Slot 2: [12, 22].\nStep 3: h(32) = 32 mod 10 = 2. Collision again. Slot 2: [12, 22, 32].\n\nAnswer: Slot 2 holds the chain 12 -> 22 -> 32; all other slots are empty. Lookup of 22 requires scanning the chain at slot 2, which is why a low load factor and a good hash function matter.",
+   "keyTerms": [
+    {
+     "term": "Hash function",
+     "definition": "A function that converts a key into an integer index into a hash table."
+    },
+    {
+     "term": "Collision",
+     "definition": "The situation in which two different keys hash to the same table index."
+    },
+    {
+     "term": "Separate chaining",
+     "definition": "A collision-resolution method that keeps a linked list of entries at each table index."
+    },
+    {
+     "term": "Load factor",
+     "definition": "The ratio of stored entries to table size, indicating how full the table is."
+    },
+    {
+     "term": "Extendible hashing",
+     "definition": "A dynamic hashing scheme that uses a bit mask and a directory of pointers to blocks, doubling the directory when a block overflows."
+    },
+    {
+     "term": "Linear hashing",
+     "definition": "A dynamic hashing scheme that adds blocks incrementally, using a split variable to decide when a longer bit mask applies."
+    }
+   ]
   },
   {
-   "title": "Trees, Graphs and Algorithmic Analysis",
-   "notes": "A **tree** is a connected acyclic structure of nodes with parent-child links; the top is the **root**, nodes without children are **leaves**. A **binary tree** has at most two children per node; a **binary search tree (BST)** keeps left keys smaller and right keys larger than the parent, giving O(log n) search when balanced but O(n) when skewed. **Traversals**: inorder (sorted order for a BST), preorder, postorder, and level-order (using a queue). **Heaps** are complete binary trees used for priority queues.\n\nA **graph** is a set of **vertices** joined by **edges**, directed or undirected, possibly weighted. Representations: **adjacency list** (space O(V + E), good for sparse graphs) and **adjacency matrix** (O(V^2), fast edge checks). **BFS** explores level by level with a queue; **DFS** goes deep with a stack or recursion. Both run in O(V + E) on adjacency lists.\n\n**Algorithmic analysis** measures cost with **Big O** notation for growth as input n grows: O(1) < O(log n) < O(n) < O(n log n) < O(n^2). Example: a Kano logistics firm routing deliveries models towns as vertices and roads as weighted edges, then runs BFS for fewest hops or Dijkstra's algorithm for shortest distance."
+   "title": "Trees",
+   "explanation": "A **tree** is a hierarchical data structure of nodes connected by edges, with one **root** node and no cycles. Each node except the root has exactly one **parent**, and nodes may have zero or more **children**. A node with no children is a **leaf**. The **depth** of a node is the number of edges from the root to it, and the **height** of the tree is the maximum depth. Trees model hierarchies naturally: file systems, organisational charts, and the parse trees compilers build from expressions.\n\nA **binary tree** restricts each node to at most two children, called left and right. A **binary search tree** (BST) adds the ordering rule that every key in a node's left subtree is smaller than the node's key, and every key in the right subtree is larger. This makes search efficient: at each node you compare and discard one subtree. In a balanced BST, search, insertion, and deletion take O(log N); in the worst case, when keys are inserted in sorted order, the tree degenerates into a linked list and operations become O(N).\n\nTree **traversal** visits every node exactly once. **In-order** traversal (left, node, right) of a BST produces the keys in sorted order. **Pre-order** (node, left, right) is useful for copying a tree, and **post-order** (left, right, node) for deleting it. **Level-order** traversal uses a queue to visit nodes level by level. All of these are naturally recursive except level-order.\n\nA **heap** is a complete binary tree with the heap property: in a min-heap every parent is smaller than its children, and in a max-heap every parent is larger. Heaps support finding the minimum or maximum in O(1) and inserting or removing it in O(log N), which makes them the basis of priority queues. In Nigeria, a hospital triage system could use a min-heap keyed on severity score to always treat the most urgent patient next.",
+   "workedExample": "Problem: Insert 50, 30, 70, 20, 40, 60, 80 into an empty binary search tree, then give the in-order traversal.\n\nStep 1: 50 becomes the root.\nStep 2: 30 < 50, so it becomes the left child of 50.\nStep 3: 70 > 50, so it becomes the right child of 50.\nStep 4: 20 < 50 and < 30, so left child of 30.\nStep 5: 40 < 50 and > 30, so right child of 30.\nStep 6: 60 > 50 and < 70, so left child of 70.\nStep 7: 80 > 50 and > 70, so right child of 70.\n\nIn-order traversal visits left subtree, node, right subtree: 20, 30, 40, 50, 60, 70, 80.\n\nAnswer: the traversal is sorted, confirming the BST ordering property.",
+   "keyTerms": [
+    {
+     "term": "Root",
+     "definition": "The topmost node of a tree, which has no parent."
+    },
+    {
+     "term": "Leaf",
+     "definition": "A tree node with no children."
+    },
+    {
+     "term": "Binary search tree",
+     "definition": "A binary tree in which every left-subtree key is smaller and every right-subtree key is larger than the node's key."
+    },
+    {
+     "term": "In-order traversal",
+     "definition": "A traversal that visits the left subtree, then the node, then the right subtree, producing sorted order in a BST."
+    },
+    {
+     "term": "Heap",
+     "definition": "A complete binary tree satisfying the heap property, used to implement priority queues."
+    },
+    {
+     "term": "Height",
+     "definition": "The maximum number of edges on a path from the root to a leaf."
+    }
+   ]
+  },
+  {
+   "title": "Graphs and Algorithmic Analysis Basics",
+   "explanation": "A **graph** G = (V, E) consists of a set of **vertices** and a set of **edges** connecting pairs of vertices. Graphs model networks: roads between cities, friendships, and course prerequisites. An edge can be **directed** (one-way) or **undirected** (two-way), and **weighted** if it carries a cost such as distance or fare. A **path** is a sequence of vertices connected by edges; a **cycle** is a path that returns to its start. A graph with no cycles is a tree or forest.\n\nGraphs are stored in two main ways. An **adjacency matrix** is a V-by-V grid where entry (i, j) records whether an edge exists; it supports O(1) edge lookup but uses O(V^2) space. An **adjacency list** stores, for each vertex, a list of its neighbours; it uses O(V + E) space and is preferred for sparse graphs. **Breadth-first search** explores level by level using a queue and finds shortest paths in unweighted graphs in O(V + E). **Depth-first search** explores as far as possible before backtracking, using recursion or an explicit stack, and is the basis for cycle detection and topological sorting.\n\n**Algorithmic analysis** asks how an algorithm's cost grows with input size. **Big-O** notation gives an upper bound on growth: O(1) constant, O(log N) logarithmic, O(N) linear, O(N log N), O(N^2) quadratic, and O(2^n) exponential. We usually count the dominant term and ignore constants. For example, a loop over N items inside another loop over N items is O(N^2), while binary search halves the range each step and is O(log N).\n\nChoosing a data structure is an analysis decision. Searching an unsorted array is O(N), a balanced BST is O(log N), and a hash table is O(1) on average. A route-planning app for Lagos traffic would represent intersections as vertices and roads as weighted edges, then run a shortest-path algorithm whose cost depends on the graph's size and representation.",
+   "workedExample": "Problem: A graph has vertices A, B, C, D and edges A-B, A-C, B-D, C-D. Run BFS from A and give the visit order and the distance to each vertex.\n\nStep 1: Enqueue A; distance 0. Queue: [A].\nStep 2: Dequeue A, enqueue its unvisited neighbours B and C with distance 1. Queue: [B, C].\nStep 3: Dequeue B, enqueue unvisited neighbour D with distance 2. Queue: [C, D].\nStep 4: Dequeue C; D is already discovered. Queue: [D].\nStep 5: Dequeue D; all neighbours visited.\n\nAnswer: visit order A, B, C, D; distances A=0, B=1, C=1, D=2. BFS finds shortest path lengths in an unweighted graph.",
+   "keyTerms": [
+    {
+     "term": "Vertex",
+     "definition": "A node of a graph representing an entity such as a city or a person."
+    },
+    {
+     "term": "Edge",
+     "definition": "A connection between two vertices, possibly directed and possibly carrying a weight."
+    },
+    {
+     "term": "Adjacency list",
+     "definition": "A graph representation storing a list of neighbours for each vertex, using O(V + E) space."
+    },
+    {
+     "term": "Breadth-first search",
+     "definition": "A graph traversal that explores vertices level by level using a queue, finding shortest paths in unweighted graphs."
+    },
+    {
+     "term": "Big-O notation",
+     "definition": "A notation describing an upper bound on how an algorithm's running time grows with input size."
+    },
+    {
+     "term": "Cycle",
+     "definition": "A path in a graph that starts and ends at the same vertex."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which pair correctly describes the access order of a stack and a queue?",
+   "q": "Which structure removes the most recently added item first?",
    "options": [
-    "Both are LIFO",
-    "Both are FIFO",
-    "Stack is LIFO; queue is FIFO",
-    "Stack is FIFO; queue is LIFO"
+    "Hash table",
+    "Deque with output restriction",
+    "Stack",
+    "Queue"
    ],
    "answer": 2,
-   "why": "A stack removes the most recently added item (last in, first out), while a queue removes the earliest added item (first in, first out)."
+   "why": "A stack is LIFO, so the last item pushed is the first popped; a queue is FIFO."
   },
   {
-   "q": "A recursive function has no base case. What is the most likely result?",
+   "q": "In a singly linked list, what is the time complexity of inserting a new node at the front?",
    "options": [
-    "It returns 0 automatically",
-    "It recurses until the call stack overflows and the program crashes",
-    "It converts itself into an iterative loop",
-    "It runs faster because fewer checks are made"
-   ],
-   "answer": 1,
-   "why": "Without a base case the recursive calls never stop, so frames keep accumulating on the call stack until memory is exhausted."
-  },
-  {
-   "q": "You must insert and delete items frequently in the middle of a large list, and you already hold a reference to the node involved. Which structure is most efficient for those operations?",
-   "options": [
-    "A linked list, because relinking pointers is O(1)",
-    "A hash table, because lookups are O(1)",
-    "A stack, because push and pop are O(1)",
-    "A sorted array, because indexing is O(1)"
+    "O(1)",
+    "O(N)",
+    "O(N^2)",
+    "O(log N)"
    ],
    "answer": 0,
-   "why": "With a reference to the node, a linked list inserts or deletes by changing a few pointers, while an array must shift elements."
+   "why": "Front insertion only creates a node and updates the head pointer, regardless of list length."
   },
   {
-   "q": "In a hash table with chaining, what happens when two different keys hash to the same index?",
+   "q": "A hash table of size 10 uses h(k) = k mod 10 with separate chaining. Where does key 47 go?",
    "options": [
-    "The hash function is recomputed until the indexes differ",
-    "Both entries are stored in that slot's chain and found by comparing keys",
-    "The table converts itself into a binary search tree",
-    "The table rejects the second key"
+    "Slot 7",
+    "Slot 10",
+    "Slot 0",
+    "Slot 4"
    ],
-   "answer": 1,
-   "why": "Chaining stores colliding entries together in a list at that slot, and lookups compare keys to find the right entry."
+   "answer": 0,
+   "why": "47 mod 10 equals 7, so the key is placed in slot 7, chained with any other keys hashing there."
   },
   {
-   "q": "Which traversal of a binary search tree visits keys in ascending sorted order?",
+   "q": "What does an in-order traversal of a binary search tree produce?",
    "options": [
-    "Level-order",
-    "Preorder",
-    "Postorder",
-    "Inorder"
+    "The keys in sorted order",
+    "The keys in insertion order",
+    "Only the leaf keys",
+    "The keys in reverse sorted order"
+   ],
+   "answer": 0,
+   "why": "In-order visits left subtree, node, right subtree, and the BST ordering rule makes this ascending sorted order."
+  },
+  {
+   "q": "Which traversal uses a queue rather than recursion or a stack?",
+   "options": [
+    "Post-order",
+    "Pre-order",
+    "In-order",
+    "Level-order"
    ],
    "answer": 3,
-   "why": "Inorder visits the left subtree, then the node, then the right subtree, which yields keys from smallest to largest in a BST."
+   "why": "Level-order visits nodes level by level and needs a queue to hold the next level's nodes."
   },
   {
-   "q": "A graph has V vertices and E edges and is stored as an adjacency list. What is the running time of breadth-first search, and which structure does it use to track the frontier?",
+   "q": "What is the space complexity of an adjacency matrix for a graph with V vertices?",
    "options": [
-    "O(V + E) using a queue",
-    "O(V * E) using a hash table",
-    "O(E log V) using a priority queue",
-    "O(V^2) using a stack"
+    "O(V)",
+    "O(log V)",
+    "O(V^2)",
+    "O(V + E)"
+   ],
+   "answer": 2,
+   "why": "The matrix has V rows and V columns, so it uses V squared cells regardless of the number of edges."
+  },
+  {
+   "q": "The Towers of Hanoi recurrence T(n) = 2T(n-1) + 1 solves to which growth?",
+   "options": [
+    "O(2^n)",
+    "O(N log N)",
+    "O(N)",
+    "O(N^2)"
    ],
    "answer": 0,
-   "why": "BFS visits each vertex and edge once on an adjacency list, giving O(V + E), and it processes vertices level by level with a queue."
+   "why": "The closed form is 2^n - 1, an exponential number of moves, which is why only small n is practical."
+  },
+  {
+   "q": "Which deque variant permits deletion at only one end?",
+   "options": [
+    "Output-restricted deque",
+    "Circular queue",
+    "Priority queue",
+    "Input-restricted deque"
+   ],
+   "answer": 0,
+   "why": "An output-restricted deque limits deletion to one end while still allowing insertion at both ends."
+  },
+  {
+   "q": "In linear hashing, what happens when the split variable passes the maximum current mask value?",
+   "options": [
+    "The table is emptied and rebuilt from scratch",
+    "Collisions are no longer possible",
+    "The hash function is replaced by a tree index",
+    "The level increases by one and the split variable resets"
+   ],
+   "answer": 3,
+   "why": "When the split variable reaches one past the maximum mask value, the level rises by one, doubling the addressing range for the next round."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why a recursive function needs a base case, and what happens at runtime if it is missing.",
+   "modelAnswer": "A base case is the condition under which the function returns a value without calling itself, so it stops the chain of recursive calls. Each call is stored as a frame on the call stack, holding its local variables and return address. Without a base case, or if the recursive case does not shrink the input, calls continue indefinitely, the stack fills, and the program fails with a stack overflow.",
+   "why": "The marker looks for the definition of a base case, the role of the call stack, and the consequence of unbounded recursion."
+  },
+  {
+   "q": "Compare an adjacency matrix and an adjacency list for storing a graph, and say when each is preferable.",
+   "modelAnswer": "An adjacency matrix is a V-by-V grid that records whether each pair of vertices is connected, so edge lookup is O(1) but space is O(V^2). An adjacency list stores each vertex's neighbours in a list, using O(V + E) space, which is much smaller for sparse graphs. Use a matrix for dense graphs or when constant-time edge checks matter; use a list for sparse graphs and traversals such as BFS and DFS.",
+   "why": "The marker expects both space complexities, the trade-off between lookup speed and memory, and a clear recommendation for sparse versus dense graphs."
+  },
+  {
+   "q": "Describe how a stack is used to evaluate a fully parenthesised infix expression, using a short example.",
+   "modelAnswer": "Read symbols left to right and push each opening bracket, number, and operator onto a character stack. On a closing bracket, pop the right operand, then the operator, then the left operand, discard the opening bracket, evaluate the operation, and push the result. For example, in ((2 * 5) - (1 * 2)), the inner products reduce to 10 and 2, and the final subtraction gives 8.",
+   "why": "The marker looks for the push rules, the pop-and-evaluate rule on closing brackets, and a correct worked reduction."
+  }
+ ],
+ "examTips": [
+  "Memorise the operation sets and time complexities for each structure (stack push/pop O(1), BST search O(log N) balanced and O(N) worst case, hash lookup O(1) average) — questions often test the contrast directly.",
+  "For recursion questions, always state the base case and the recursive case explicitly, then derive or quote the recurrence before giving the Big-O; a correct answer without the recurrence often loses method marks.",
+  "When asked to trace an algorithm (BFS, in-order traversal, postfix evaluation, hash insertion), draw the structure after each step rather than only giving the final result, because markers award step marks.",
+  "Distinguish LIFO from FIFO and stack from queue in every answer, and remember that a deque allows operations at both ends while input-restricted and output-restricted deques limit one side.",
+  "For graph questions, state the representation you assume (adjacency matrix or list) before analysing complexity, since the space and time bounds depend on that choice."
+ ],
+ "readings": [
+  {
+   "title": "Data Structures: Stacks and Queues",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures/Stacks_and_Queues",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Data Structures: Hash Tables",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures/Hash_Tables",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Open Data Structures",
+   "url": "https://opendatastructures.org/",
+   "kind": "book",
+   "by": "Author site",
+   "licence": "CC BY 2.5 CA"
+  },
+  {
+   "title": "Big O Notation and Binary Search",
+   "url": "https://www.youtube.com/watch?v=lot4gypa8Es",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Data Structures (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Data_Structures",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

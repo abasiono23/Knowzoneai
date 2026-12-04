@@ -1,0 +1,293 @@
+{
+ "code": "APM4802",
+ "school": "unisa-za",
+ "title": "Continuous Time Stochastic Processes",
+ "summary": "APM4802 develops the theory of stochastic processes that evolve in continuous time, with emphasis on continuous-time Markov chains, their generators, transition semigroups and the Kolmogorov equations. It builds the tools needed to model queues, populations, epidemics, reliability and finance, and to compute long-run behaviour and hitting probabilities rigorously.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Probability spaces, filtrations and path regularity",
+   "explanation": "A continuous-time stochastic process is a family X = {X_t : t in [0, infinity)} of random variables on a probability space (Omega, F, P), taking values in a **state space** S. In this course S is usually countable (finite or countably infinite) with the power set as its sigma-algebra, so every subset is measurable and integrals over S become sums. Time is continuous, indexed by [0, infinity) with the Borel sigma-algebra.\n\nThe **natural filtration** is F_t^0 = sigma{X_s : 0 <= s <= t}: everything the process has revealed up to time t. Often we enlarge it slightly to a filtration F_t containing F_t^0, and we say X is **adapted** if X_t is F_t-measurable. The future sigma-algebra G_t = sigma{X_s : s >= t} formalises 'what happens from t onward', and the Markov property is a conditional independence statement relating past and future given the present.\n\nBecause S carries the discrete topology, **right continuity** of paths is very strong: for each t and omega there is epsilon > 0 with X_{t+s}(omega) = X_t(omega) for 0 <= s < epsilon. So a right-continuous chain cannot jump infinitely often in a finite window ending at t. **Left limits** mean t -> X_t(omega) has a limit from the left at every t > 0. A process that is right continuous with left limits is called a **cadlag** process; these are the standard path assumptions for continuous-time chains.\n\nWhy bother? Path regularity is what makes hitting times, jump counts and the strong Markov property well defined. Without it, expressions like 'the time of the next jump' can fail to be stopping times. Standard practice is to work only with **regular** chains, which are right continuous, have left limits, and make only finitely many jumps in finite time.\n\nExample: in a Lagos call-centre model, X_t is the number of busy agents. Right continuity says that immediately after an arrival or departure the count is already at its new value, and left limits say the count just before a departure equals the count during the preceding interval.",
+   "workedExample": "Let S = {0,1,2,...} and suppose X_t counts arrivals in a Poisson process of rate 3 per hour, so X_t ~ Poisson(3t). (a) Is X right continuous? (b) Compute P(X_2 = 0).\n\nStep 1: Poisson paths are constant between arrival times and jump up by 1 at each arrival; the jump times are distinct with probability 1, so the path is constant on [T_n, T_{n+1}) and equals n there. Hence X is right continuous with left limits.\n\nStep 2: X_2 ~ Poisson(6), so P(X_2 = 0) = exp(-6) = 0.00248.\n\nAnswer: cadlag paths; probability about 0.0025 that no arrival occurs in two hours.",
+   "keyTerms": [
+    {
+     "term": "Filtration",
+     "definition": "An increasing family of sigma-algebras F_t representing the information available up to time t."
+    },
+    {
+     "term": "Adapted",
+     "definition": "A process X is adapted to F_t if X_t is measurable with respect to F_t for every t."
+    },
+    {
+     "term": "Cadlag",
+     "definition": "A path that is right continuous and has left limits at every point."
+    },
+    {
+     "term": "State space",
+     "definition": "The countable set S of values the process can take."
+    },
+    {
+     "term": "Markov property",
+     "definition": "Given the present state, the future is conditionally independent of the past."
+    }
+   ]
+  },
+  {
+   "title": "The Q-matrix, transition semigroup and Kolmogorov equations",
+   "explanation": "The **transition probabilities** are P(t)(x,y) = P(X_t = y | X_0 = x). As matrices they form a **semigroup**: P(s+t) = P(s)P(t) for s, t >= 0, and P(0) = I. Each row is a probability distribution and P(t)(x,x) -> 1 as t -> 0.\n\nThe **generator** (or Q-matrix) is Q = P'(0), with entries q(x,y) for x != y being the rate of direct jumps from x to y, and q(x,x) = -lambda(x) where lambda(x) = sum over y != x of q(x,y). Thus rows of Q sum to zero and off-diagonal entries are non-negative. For the jump-chain description, q(x,y) = lambda(x) Q(x,y).\n\nThe **Kolmogorov forward equation** is P'(t) = P(t)Q, and the **backward equation** is P'(t) = QP(t), both with P(0) = I. For a uniform (bounded-rate) chain the unique solution is the matrix exponential P(t) = exp(Qt) = sum over n of (Qt)^n / n!. For a regular chain with unbounded rates the minimal solution is still given by this exponential series, and it is the unique solution among honest transition functions; only for non-regular (explosive) chains can the exponential fail to be a conservative transition function, and then the Kolmogorov equations may admit more than one solution. Standard practice is to restrict attention to regular chains, where P(t) = exp(Qt) is the transition semigroup.\n\nA distribution pi is **stationary** if piQ = 0 (equivalently piP(t) = pi for all t). For an irreducible, positive recurrent chain the stationary distribution is unique and equals the limiting distribution.\n\nExample: for the two-state chain with rates q(0,1) = a and q(1,0) = b, Q = [[-a, a],[b, -b]]. Solving piQ = 0 gives pi = (b/(a+b), a/(a+b)), the long-run fraction of time in each state.",
+   "workedExample": "A two-state chain on {0,1} has generator Q = [[-3, 3],[1, -1]]. Find P(t) and the stationary distribution.\n\nStep 1: eigenvalues are 0 and -(3+1) = -4, so P(t) = A + B exp(-4t) with A + B = I.\n\nStep 2: using P(t) = exp(Qt) and the stationary row pi = (1/4, 3/4) (solve piQ = 0), we get P(t)(0,0) = 1/4 + (3/4)exp(-4t) and P(t)(0,1) = 3/4 - (3/4)exp(-4t).\n\nStep 3: P(t)(1,0) = 1/4 - (1/4)exp(-4t), P(t)(1,1) = 3/4 + (1/4)exp(-4t).\n\nAnswer: P(t) converges to rows (1/4, 3/4) as t -> infinity, matching the stationary distribution.",
+   "keyTerms": [
+    {
+     "term": "Generator (Q-matrix)",
+     "definition": "The matrix of transition rates, with off-diagonal entries q(x,y) >= 0 and rows summing to zero."
+    },
+    {
+     "term": "Semigroup property",
+     "definition": "The identity P(s+t) = P(s)P(t) satisfied by transition matrices."
+    },
+    {
+     "term": "Kolmogorov forward equation",
+     "definition": "The differential equation P'(t) = P(t)Q for the transition matrices."
+    },
+    {
+     "term": "Matrix exponential",
+     "definition": "exp(Qt) = sum over n of (Qt)^n/n!, the transition matrix of a uniform chain."
+    },
+    {
+     "term": "Stationary distribution",
+     "definition": "A probability vector pi with piQ = 0, invariant under the transition semigroup."
+    }
+   ]
+  },
+  {
+   "title": "Birth-death chains and the logistic chain",
+   "explanation": "A **birth-death chain** on S = {0,1,2,...} or a finite interval has jumps only to neighbouring states. From state x the chain jumps to x+1 at rate alpha(x) (a birth) and to x-1 at rate beta(x) (a death), so lambda(x) = alpha(x) + beta(x). These chains model populations, queues with finite buffers, and many reliability systems.\n\nFor a finite state space the chain is automatically regular. The stationary distribution, when the chain is irreducible, satisfies the **detailed balance** equations pi(x)alpha(x) = pi(x+1)beta(x+1), giving pi(x) proportional to the product of alpha(k)/beta(k+1) over k from the minimum state up to x-1. This product form is the workhorse for computing long-run occupancy.\n\nThe **logistic chain** is a birth-death chain on {m, m+1, ..., n} with alpha(x) = a x (n - x) and beta(x) = b x (x - m), where a, b > 0. It is the stochastic counterpart of the logistic differential equation: births slow as the population approaches the ceiling n, deaths slow as it approaches the floor m. Because the state space is finite, the chain is regular and has a unique stationary distribution, which can be found from the detailed balance recursion.\n\nInterpretation: individuals act independently and identically, so the total birth rate is x times the per-individual rate a(n-x), and the total death rate is x times b(x-m). The chain therefore captures density dependence: growth is fastest at intermediate population sizes and vanishes at both boundaries.\n\nExample: fish in a managed dam with m = 10 and n = 500, a = 0.0002 and b = 0.0001 per individual per day. The stationary distribution concentrates near the level where births balance deaths, giving fisheries managers a long-run target stock.",
+   "workedExample": "A logistic chain has m = 1, n = 3, a = 1, b = 1. So alpha(1) = 2, alpha(2) = 2; beta(2) = 1, beta(3) = 2. Find the stationary distribution.\n\nStep 1: set pi(1) = c. Detailed balance: pi(2) = pi(1)alpha(1)/beta(2) = 2c.\n\nStep 2: pi(3) = pi(2)alpha(2)/beta(3) = 2c * 2/2 = 2c.\n\nStep 3: normalise: c + 2c + 2c = 5c = 1, so c = 0.2.\n\nAnswer: pi = (0.2, 0.4, 0.4) on states 1, 2, 3.",
+   "keyTerms": [
+    {
+     "term": "Birth-death chain",
+     "definition": "A CTMC whose only jumps are up by one (birth) or down by one (death)."
+    },
+    {
+     "term": "Birth rate function",
+     "definition": "The rate alpha(x) at which the chain moves from x to x+1."
+    },
+    {
+     "term": "Detailed balance",
+     "definition": "The condition pi(x)q(x,y) = pi(y)q(y,x) that guarantees stationarity."
+    },
+    {
+     "term": "Logistic chain",
+     "definition": "A birth-death chain on a finite interval with alpha(x) = a x (n-x) and beta(x) = b x (x-m)."
+    },
+    {
+     "term": "Density dependence",
+     "definition": "Rates that depend on the current population size, as in the logistic chain."
+    }
+   ]
+  },
+  {
+   "title": "Poisson processes and uniformisation",
+   "explanation": "The **Poisson process** with rate lambda is the simplest nontrivial CTMC: N_t counts events, N_0 = 0, increments over disjoint intervals are independent, and N_t - N_s ~ Poisson(lambda(t-s)). Its holding times are i.i.d. Exp(lambda), and its generator has q(x,x+1) = lambda and q(x,x) = -lambda. It is the building block for the whole subject.\n\n**Uniformisation** (also called randomisation) turns a uniform CTMC into a discrete-time chain run on a Poisson clock. If lambda is bounded with sup lambda(x) <= Lambda, let P = I + Q/Lambda. Then P is a stochastic matrix, and the chain can be represented as X_t = Y_{N_t}, where N is a Poisson process of rate Lambda and Y is a discrete-time chain with transition matrix P, independent of N. Equivalently, P(t) = exp(Qt) = sum over n of exp(-Lambda t)(Lambda t)^n/n! times P^n.\n\nThis representation is powerful: it converts continuous-time computations into sums over a Poisson number of discrete steps, which is easy to implement and to analyse. It also proves that uniform chains are regular and gives series expansions for hitting probabilities and expected hitting times.\n\nFor unbounded rates, uniformisation fails globally but can be applied locally by truncating the state space, which is a standard numerical technique.\n\nExample: a Lagos ride-hailing app has at most 5 pending requests. Arrivals occur at rate 2 per minute and each request is cleared at rate 1 per minute. With Lambda = 2 + 5 = 7, uniformisation lets an analyst simulate or compute P(t) using a Poisson(7t) number of discrete steps of the embedded random walk.",
+   "workedExample": "Let N be a Poisson process of rate 2. Find P(N_3 = 4) and E[N_3].\n\nStep 1: N_3 ~ Poisson(2 * 3) = Poisson(6).\n\nStep 2: P(N_3 = 4) = exp(-6) * 6^4 / 4! = 0.002479 * 1296/24 = 0.002479 * 54 = 0.1339.\n\nStep 3: E[N_3] = 6.\n\nAnswer: probability about 0.134 of exactly four events; expected count 6.",
+   "keyTerms": [
+    {
+     "term": "Poisson process",
+     "definition": "A counting process with independent stationary Poisson-distributed increments."
+    },
+    {
+     "term": "Uniformisation",
+     "definition": "Representing a uniform CTMC as a discrete-time chain observed at the jump times of an independent Poisson process."
+    },
+    {
+     "term": "Uniform chain",
+     "definition": "A CTMC whose exponential parameter function lambda is bounded."
+    },
+    {
+     "term": "Independent increments",
+     "definition": "Counts over disjoint time intervals are independent random variables."
+    }
+   ]
+  },
+  {
+   "title": "Long-run behaviour, hitting times and applications",
+   "explanation": "Two questions dominate applications: where does the chain settle in the long run, and how long does it take to reach a target set?\n\n**Classification.** A state y is reachable from x if P(t)(x,y) > 0 for some t. An irreducible chain has all states communicating. A state is **recurrent** if the chain returns to it with probability 1, **transient** otherwise; positive recurrence means finite expected return time. For finite irreducible chains every state is positive recurrent, so a unique stationary distribution pi exists and P(t)(x,y) -> pi(y) as t -> infinity, independent of the starting state. For infinite chains, transience and null recurrence are possible and must be checked, typically via the birth-death ratio test.\n\n**Hitting times.** For a target set A, let h(x) = E[T_A | X_0 = x] with T_A the first hitting time. Conditioning on the first jump gives the linear system: for x not in A, lambda(x) h(x) = 1 + sum over y != x of q(x,y) h(y), with h(x) = 0 for x in A. Similarly the hitting probability u(x) satisfies lambda(x) u(x) = sum over y != x of q(x,y) u(y), with u(x) = 1 on A. These are finite or countable linear systems solved by substitution or standard numerical linear algebra.\n\n**Applications.** Queueing (M/M/1 and finite-buffer variants), epidemic SIS models, machine reliability, and population dynamics all reduce to CTMCs. In each case the workflow is: identify states, write down rates, form Q, solve piQ = 0 or the hitting-time system, and interpret the answer in the application's units.\n\nExample: a Lagos supermarket with 4 tills and a finite waiting room is modelled as a birth-death chain; the stationary distribution gives the long-run probability that a customer is turned away, which is exactly the service-level metric management cares about.",
+   "workedExample": "A chain on {0,1,2} has q(0,1) = 2, q(1,0) = 1, q(1,2) = 1, q(2,1) = 1. Find the expected time to reach state 2 from state 0.\n\nStep 1: lambda(0) = 2, lambda(1) = 2. Let h(0), h(1) be the expected hitting times; h(2) = 0.\n\nStep 2: from state 0: 2 h(0) = 1 + 2 h(1). From state 1: 2 h(1) = 1 + 1 h(0) + 1 h(2) = 1 + h(0).\n\nStep 3: substitute h(1) = (1 + h(0))/2 into the first: 2h(0) = 1 + 1 + h(0), so h(0) = 2 and h(1) = 1.5.\n\nAnswer: the expected hitting time of state 2 from state 0 is 2 time units.",
+   "keyTerms": [
+    {
+     "term": "Irreducible",
+     "definition": "A chain in which every state is reachable from every other state."
+    },
+    {
+     "term": "Positive recurrent",
+     "definition": "A recurrent state whose expected return time is finite."
+    },
+    {
+     "term": "Hitting time",
+     "definition": "The first time the chain enters a given target set."
+    },
+    {
+     "term": "Limiting distribution",
+     "definition": "The limit of P(t)(x,y) as t tends to infinity, equal to the stationary distribution in the positive recurrent case."
+    },
+    {
+     "term": "Transient",
+     "definition": "A state to which the chain returns only finitely often with positive probability."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "For a CTMC with exponential parameter function lambda, what is the distribution of the time spent in state x before the next jump?",
+   "options": [
+    "Poisson with mean lambda(x)",
+    "Uniform on [0, lambda(x)]",
+    "Deterministic, equal to 1/lambda(x)",
+    "Exponential with rate lambda(x)"
+   ],
+   "answer": 3,
+   "why": "The memoryless property forces holding times to be exponential, with rate equal to the total jump rate out of the state."
+  },
+  {
+   "q": "Which condition guarantees that a continuous-time Markov chain on a countable state space has no instantaneous states?",
+   "options": [
+    "The jump chain is transient",
+    "The state space is infinite",
+    "lambda(x) is finite for every state x",
+    "The chain has an absorbing state"
+   ],
+   "answer": 2,
+   "why": "Finiteness of each lambda(x) rules out infinitely many jumps in an instant; explosion is a separate issue about the sum of holding times."
+  },
+  {
+   "q": "A uniform CTMC has generator Q and sup lambda(x) <= Lambda. Which representation is correct?",
+   "options": [
+    "X_t = N_t Q with N a Poisson process",
+    "X_t = Y_{N_t} with N a Poisson process of rate Lambda and Y having transition matrix I + Q/Lambda",
+    "X_t = exp(Q) N_t",
+    "X_t = Y_t with Y a discrete-time chain"
+   ],
+   "answer": 1,
+   "why": "Uniformisation runs the discrete chain with matrix I + Q/Lambda on a Poisson clock of rate Lambda."
+  },
+  {
+   "q": "For a finite irreducible CTMC, the stationary distribution pi satisfies which equation?",
+   "options": [
+    "Qpi = pi",
+    "pi = Q^T pi",
+    "piQ = 0 with pi a probability vector",
+    "piQ = pi"
+   ],
+   "answer": 2,
+   "why": "Stationarity means the row vector of probabilities is annihilated by the generator, so piQ = 0."
+  },
+  {
+   "q": "In the logistic chain with alpha(x) = a x (n-x) and beta(x) = b x (x-m), why is the chain regular?",
+   "options": [
+    "Because the state space is finite, so the rates are bounded",
+    "Because a = b",
+    "Because the birth rate is decreasing",
+    "Because the chain has no absorbing states"
+   ],
+   "answer": 0,
+   "why": "A finite state space makes lambda bounded, and bounded rates imply regularity."
+  },
+  {
+   "q": "Which equation is the Kolmogorov backward equation for the transition matrices P(t)?",
+   "options": [
+    "P'(t) = P(t)^2",
+    "P'(t) = Q + P(t)",
+    "P'(t) = QP(t)",
+    "P'(t) = P(t)Q"
+   ],
+   "answer": 2,
+   "why": "The backward equation differentiates with respect to the initial state, giving Q on the left."
+  },
+  {
+   "q": "A birth-death chain on {0,1,2} has alpha(0) = 2, alpha(1) = 1, beta(1) = 1, beta(2) = 2. What is the stationary distribution?",
+   "options": [
+    "(0.5, 0.25, 0.25)",
+    "(0.25, 0.5, 0.25)",
+    "(0.2, 0.4, 0.4)",
+    "(1/3, 1/3, 1/3)"
+   ],
+   "answer": 1,
+   "why": "Detailed balance gives pi(1) = 2pi(0) and pi(2) = pi(1)/2 = pi(0), so normalising gives (0.25, 0.5, 0.25)."
+  },
+  {
+   "q": "If N is a Poisson process of rate 5, what is P(N_2 = 3)?",
+   "options": [
+    "exp(-2) 2^3 / 3!",
+    "exp(-5) 5^3 / 3!",
+    "exp(-10) 10^3 / 3!",
+    "exp(-10) 2^3 / 3!"
+   ],
+   "answer": 2,
+   "why": "N_2 is Poisson with mean 5 times 2 = 10, so the probability is exp(-10) 10^3/3!."
+  },
+  {
+   "q": "For a regular chain with generator Q, the transition semigroup is given by which expression?",
+   "options": [
+    "P(t) = exp(Q) t",
+    "P(t) = exp(Qt)",
+    "P(t) = Q^t",
+    "P(t) = I + Qt only"
+   ],
+   "answer": 1,
+   "why": "For regular chains the matrix exponential exp(Qt) is the transition semigroup and solves both Kolmogorov equations."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain why the holding times of a continuous-time Markov chain must be exponentially distributed.",
+   "modelAnswer": "The Markov property says the future depends only on the present state, so the remaining time in a state cannot depend on how long the chain has already been there. The only continuous distribution with this memoryless property is the exponential. Hence each holding time is exponential with rate lambda(x), the total rate of leaving x.",
+   "why": "A marker looks for the link between the Markov property and memorylessness, and the identification of the exponential as the unique memoryless continuous law."
+  },
+  {
+   "q": "State the Kolmogorov forward and backward equations and explain the difference between them.",
+   "modelAnswer": "The forward equation is P'(t) = P(t)Q and the backward equation is P'(t) = QP(t), both with P(0) = I. The forward equation differentiates with respect to the final time and state, while the backward equation differentiates with respect to the initial time and state. For a uniform chain both have the same unique solution P(t) = exp(Qt).",
+   "why": "A marker wants both equations stated correctly with the initial condition, plus a clear statement of which variable each differentiates."
+  },
+  {
+   "q": "Describe how to compute the expected time to reach a target set A from a state x, and why the resulting system is linear.",
+   "modelAnswer": "Let h(x) be the expected hitting time of A from x, with h(x) = 0 for x in A. Condition on the first jump: the chain waits Exp(lambda(x)) and then jumps to y with probability q(x,y)/lambda(x). This gives lambda(x)h(x) = 1 + sum over y != x of q(x,y)h(y) for x not in A. The equations are linear because expectations of sums of indicator-type terms are linear in the unknowns h(y).",
+   "why": "A marker looks for the first-step conditioning argument, the boundary condition on A, and the resulting linear system."
+  }
+ ],
+ "examTips": [
+  "Memorise the two equivalent descriptions of a CTMC (holding times plus jump chain, and the Q-matrix) and be able to convert between them: q(x,y) = lambda(x)Q(x,y) and lambda(x) = -q(x,x).",
+  "Always check regularity before quoting P(t) = exp(Qt). State clearly that bounded rates or a finite state space guarantee regularity, and that explosive chains are excluded from the standard theory.",
+  "When solving for stationary distributions, write piQ = 0 together with the normalisation sum pi(x) = 1, and show the detailed balance step for birth-death chains rather than guessing the answer.",
+  "In hitting-time questions, set up the first-step equations with the correct boundary conditions and state the units of the answer; markers penalise solutions that never interpret the number.",
+  "Show the matrix exponential or uniformisation series explicitly in at least one line, since many marks are awarded for demonstrating that P(t) solves both Kolmogorov equations."
+ ],
+ "readings": [
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes: 16.15: Introduction to Continuous-Time Markov Chains",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/16%3A_Markov_Processes/16.15%3A_Introduction_to_Continuous-Time_Markov_Chains",
+   "kind": "chapter",
+   "by": "LibreTexts (Kyle Siegrist)",
+   "licence": "CC BY 2.0"
+  },
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes: 16.21: Continuous-Time Birth-Death Chains",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/16%3A_Markov_Processes/16.21%3A_Continuous-Time_Birth-Death_Chains",
+   "kind": "chapter",
+   "by": "LibreTexts (Kyle Siegrist)",
+   "licence": "CC BY 2.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Probability, Mathematical Statistics, and Stochastic Processes (LibreTexts (Kyle Siegrist))",
+   "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)",
+   "licence": "CC BY 2.0"
+  }
+ ],
+ "basis": "open",
+ "reviewer": "qwen3.8-27b"
+}

@@ -2,99 +2,279 @@
  "code": "CIT411",
  "school": "noun-ng",
  "title": "Micro-Computers and Micro-Processors",
- "summary": "CIT411 covers how a microprocessor works from the inside out: the digital logic it is built from, its architecture and instruction set, how it talks to memory and peripherals, and how programs are written for it in assembly language. The course matters because nearly every embedded system used in Nigeria and across Africa, from prepaid electricity meters to POS terminals and phone chargers, is built around a microprocessor, so understanding its architecture, I/O and interrupt behaviour is the foundation for designing and debugging real systems.",
- "keyTopics": [
+ "summary": "CIT411 covers how a microprocessor works from the inside out: the digital logic it is built from, its architecture and instruction set, how it talks to memory and peripherals, and how it is programmed in assembly language. The course then extends this to interrupts, DMA, multi-chip and single-chip systems, and real-time interfacing, which is the foundation for embedded design and computer organisation work in Nigeria and beyond.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Digital Electronics Review and Microprocessor Architecture",
-   "notes": "A microprocessor is a programmable digital device built from combinational and sequential logic. **Combinational logic** (gates, adders, multiplexers) produces outputs that depend only on present inputs; **sequential logic** (flip-flops, registers, counters) stores state and changes on a clock edge. A microprocessor packages an **ALU**, a **control unit**, registers and buses on one chip.\n\nThe classic internal blocks are:\n- **Program counter (PC)**: holds the address of the next instruction.\n- **Instruction register (IR)** and **decoder**: hold and interpret the current instruction.\n- **Accumulator and general registers**: hold operands and results.\n- **ALU**: performs arithmetic and logic, setting status flags (zero, carry, sign, overflow).\n- **Control unit**: sequences fetch, decode and execute, and drives the control lines.\n\nThe **fetch-decode-execute cycle** repeats: the PC is placed on the address bus, the instruction is read from memory into the IR, decoded, then executed, and the PC is incremented. The **address bus** is unidirectional (CPU to memory), while the **data bus** is bidirectional. Bus width limits capability: an 8-bit data bus moves one byte per transfer, and a 16-bit address bus can address 2^16 = 65,536 locations. Example: a simple meter controller uses a flip-flop to latch a pulse count and an ALU operation to compare it with a threshold."
+   "title": "Digital Electronics Review for Microprocessors",
+   "explanation": "A microprocessor is a digital system, so before studying its architecture you must be fluent in the building blocks. **Logic gates** (AND, OR, NOT, NAND, NOR, XOR) implement Boolean functions; any combinational circuit can be built from NAND or NOR gates alone, which is why chip designers call NAND the universal gate. **Combinational logic** has no memory: outputs depend only on present inputs. **Sequential logic** adds state through flip-flops, so outputs depend on inputs and on the stored past.\n\nThe **flip-flop** is the one-bit memory cell. A D flip-flop copies its input to the output on a clock edge; a JK flip-flop toggles or holds according to J and K. Registers are groups of flip-flops sharing a clock, and a **counter** is a register that increments on each clock pulse. These are exactly the structures inside a CPU: the program counter is a counter, the instruction register is a parallel-load register, and the accumulator is a register with arithmetic logic attached.\n\n**Number systems** matter constantly. Binary, octal and hexadecimal are positional systems; hexadecimal is used because one hex digit maps exactly to four bits, so 8-bit values are written as two hex digits (1111 1010 = FA). Negative numbers are represented in **two's complement**: invert all bits and add one, so 8-bit -5 is 1111 1011. Two's complement makes subtraction the same hardware operation as addition, which is why processors use it.\n\n**Combinational building blocks** reappear in the CPU datapath: the **multiplexer** selects one of several inputs (used to choose ALU operands), the **decoder** activates one output line from an n-bit code (used to select registers or memory chips), and the **adder** performs arithmetic. A half-adder adds two bits producing sum and carry; a full-adder adds two bits plus a carry-in, and chaining full-adders gives a ripple-carry adder.\n\nExample: a Nigerian telecom equipment bench uses a 74HC138 3-to-8 decoder to select one of eight peripheral chips from a 3-bit address. Understanding that the decoder asserts exactly one active-low output for each input code explains why address decoding prevents two devices from driving the bus at once.",
+   "workedExample": "Problem: Express the decimal number -18 as an 8-bit two's complement value, and show what 25 + (-18) gives in 8-bit two's complement arithmetic.\n\nStep 1: Write +18 in 8-bit binary: 0001 0010.\nStep 2: Invert all bits: 1110 1101.\nStep 3: Add 1: 1110 1110. So -18 = 1110 1110 (EE in hex).\nStep 4: Write +25 = 0001 1001.\nStep 5: Add: 0001 1001 + 1110 1110 = 1 0000 0111. Discard the carry out of bit 7, leaving 0000 0111 = +7.\nStep 6: Check: 25 - 18 = 7. Correct.\nAnswer: -18 is 1110 1110, and 25 + (-18) = 0000 0111 (+7) with the carry out discarded.",
+   "keyTerms": [
+    {
+     "term": "Two's complement",
+     "definition": "A binary representation of signed integers in which the negative of a number is formed by inverting all bits and adding one, allowing subtraction to be done by addition."
+    },
+    {
+     "term": "Flip-flop",
+     "definition": "A bistable sequential logic circuit that stores one bit and changes state only in response to a clock or control input."
+    },
+    {
+     "term": "Multiplexer",
+     "definition": "A combinational circuit that selects one of several data inputs and routes it to a single output under the control of select lines."
+    },
+    {
+     "term": "Decoder",
+     "definition": "A combinational circuit that takes an n-bit input code and activates exactly one of its 2^n output lines."
+    }
+   ]
   },
   {
-   "title": "Instruction Sets, Addressing Modes and Assembly Language",
-   "notes": "An **instruction set** is the vocabulary of a processor: data-transfer instructions (MOV, LOAD, STORE), arithmetic (ADD, SUB, INC), logic (AND, OR, XOR), control transfer (JMP, CALL, RET) and I/O instructions (IN, OUT). **CISC** designs offer many complex instructions of variable length; **RISC** designs favour few, simple, fixed-length instructions that usually complete in one cycle and rely on many registers.\n\n**Addressing modes** say where an operand is:\n- **Immediate**: the operand is in the instruction, e.g. MOV A, #25.\n- **Direct**: the operand's memory address is in the instruction.\n- **Register**: the operand is in a register.\n- **Register indirect**: a register holds the address, e.g. MOV A, @R0.\n- **Indexed**: base register plus offset, used for arrays.\n\n**Assembly language** uses mnemonics instead of binary opcodes; an **assembler** translates it to machine code. The **stack** is a LIFO area of memory pointed to by the stack pointer; PUSH and POP save and restore data. **Subroutines** are called with CALL (which pushes the return address) and ended with RET (which pops it), enabling reusable code.\n\nExample: a loop that adds ten bytes stored in memory uses register indirect addressing with an incrementing pointer, a counter register and a conditional jump."
+   "title": "Microprocessor Architecture and Functions",
+   "explanation": "A **microprocessor** is a single integrated circuit that fetches, decodes and executes instructions. Its **architecture** is the programmer-visible organisation: registers, instruction set, addressing modes and memory map. Its **organisation** is the internal hardware that implements that architecture: the ALU, control unit, registers and buses.\n\nThe classic internal blocks are the **arithmetic logic unit (ALU)**, which performs arithmetic and logic operations and sets status flags (zero, carry, sign, overflow); the **control unit**, which sequences every operation by decoding the instruction and generating control signals; the **register file**, fast storage inside the chip; and the **buses** — the internal data bus, address bus and control lines. The **program counter (PC)** holds the address of the next instruction, the **instruction register (IR)** holds the instruction being executed, and the **stack pointer (SP)** tracks the top of the stack in memory.\n\nExecution follows the **fetch-decode-execute cycle**. Step 1: the PC is placed on the address bus and the instruction is read into the IR; the PC increments. Step 2: the control unit decodes the opcode. Step 3: operands are fetched from registers or memory. Step 4: the ALU or another unit executes. Step 5: results are written back and flags updated. This repeats for every instruction, and the clock rate limits how many cycles per second are possible.\n\nArchitectures are compared by two big choices. **CISC** (complex instruction set computer) has many powerful, variable-length instructions that may take several cycles, reducing program size; **RISC** (reduced instruction set computer) has few simple fixed-length instructions that mostly execute in one cycle, relying on pipelining and many registers. **Von Neumann** architecture shares one memory for instructions and data, creating a bottleneck; **Harvard** architecture has separate instruction and data memories, allowing simultaneous fetch and operand access, which is why many microcontrollers use it.\n\nExample: in a Lagos traffic-light controller built around a small microcontroller, the fetch-decode-execute cycle runs continuously, reading the timer and switching the lamp outputs; the PC, IR and ALU described above are all inside that one chip.",
+   "workedExample": "Problem: A microprocessor executes a program of 5,000 instructions. 40 percent of instructions take 4 clock cycles and the rest take 2 cycles. The clock is 8 MHz. Find the execution time.\n\nStep 1: Cycles for the 4-cycle instructions: 0.40 x 5,000 = 2,000 instructions x 4 = 8,000 cycles.\nStep 2: Cycles for the 2-cycle instructions: 0.60 x 5,000 = 3,000 instructions x 2 = 6,000 cycles.\nStep 3: Total cycles = 8,000 + 6,000 = 14,000 cycles.\nStep 4: Clock period = 1 / 8,000,000 s = 0.125 microseconds.\nStep 5: Time = 14,000 x 0.125 microseconds = 1,750 microseconds = 1.75 ms.\nAnswer: about 1.75 milliseconds.",
+   "keyTerms": [
+    {
+     "term": "Program counter",
+     "definition": "The register that holds the memory address of the next instruction to be fetched."
+    },
+    {
+     "term": "Instruction register",
+     "definition": "The register that holds the instruction currently being decoded and executed."
+    },
+    {
+     "term": "CISC",
+     "definition": "A processor design with many complex, variable-length instructions that may need several clock cycles each."
+    },
+    {
+     "term": "RISC",
+     "definition": "A processor design with a small set of simple, fixed-length instructions that usually complete in one cycle and suit pipelining."
+    },
+    {
+     "term": "Von Neumann architecture",
+     "definition": "A design in which instructions and data share the same memory and bus, so only one can be transferred at a time."
+    }
+   ]
   },
   {
-   "title": "I/O Organisation, Bus Control and Data Transfer",
-   "notes": "The CPU must exchange data with peripherals such as keypads, displays, sensors and SD cards. **I/O addressing** is either **memory-mapped** (peripherals share the memory address space and use normal load/store instructions) or **isolated/port-mapped** (a separate I/O space with IN/OUT instructions).\n\nTransfer techniques, from simplest to most efficient:\n- **Programmed I/O (polling)**: the CPU repeatedly tests a status flag; simple but wastes processor time.\n- **Interrupt-driven I/O**: the peripheral signals the CPU when ready, so the CPU does useful work meanwhile.\n- **DMA (Direct Memory Access)**: a DMA controller moves blocks between memory and a device without CPU involvement, raising an interrupt when finished. This suits disk and network transfers.\n\n**Bus control** decides who drives the bus. In **daisy chaining**, a grant signal passes from device to device along a chain, and the first requesting device takes it; priority depends on position. **Handshaking** uses request and acknowledge lines so a fast CPU and slow device agree on when data is valid, avoiding lost data. Example: a POS terminal reading a card uses handshaking with the card reader and DMA to move a transaction log to memory while the CPU updates the display."
+   "title": "Comparing Microprocessors, Single-Chip and Multi-Chip Systems",
+   "explanation": "Microprocessors are compared on measurable characteristics. **Word size** (8, 16, 32 or 64 bits) sets the width of data the ALU handles in one operation and often the address width. **Clock speed** gives cycles per second, but performance also depends on cycles per instruction, so a 1 GHz processor with 4 cycles per instruction is not automatically faster than a 600 MHz one with 1 cycle per instruction. **Address bus width** limits memory: n address lines give 2^n directly addressable locations, so 16 lines give 65,536 bytes and 32 lines give about 4 gigabytes. **Cache size**, **number of cores**, **instruction set family** and **power consumption** complete the comparison.\n\nA **multi-chip system** spreads the CPU, memory, input/output and support logic across several ICs on a board. The original 8085 and 8086 systems were like this: the CPU chip needed separate ROM, RAM, latches and peripheral chips. Advantages are flexibility, easier repair and upgrade, and larger memory; disadvantages are more board space, higher cost, slower inter-chip communication and more power.\n\nA **single-chip system**, or **microcontroller**, puts CPU, memory (ROM/flash and RAM), timers, serial ports and I/O on one die. The 8051 is the classic teaching example: 4 KB program memory, 128 bytes RAM, two timers, four 8-bit ports. Advantages are small size, low cost, low power and high reliability; disadvantages are limited memory and fixed peripherals. This is why washing machines, prepaid meters and POS terminals use microcontrollers while desktop computers use multi-chip designs.\n\nComparison must be application-driven. A designer asks: how much memory, how many I/O lines, what speed, what power budget, what temperature range, and what production volume? A single-chip part wins for high-volume embedded control; a multi-chip or system-on-chip approach wins where expandability and computing power matter.\n\nExample: a Nigerian prepaid electricity meter needs a small CPU, a real-time clock, a display driver and tamper detection. A single-chip microcontroller with integrated timers and serial port fits the cost and power budget far better than a multi-chip board.",
+   "workedExample": "Problem: A microprocessor has a 20-bit address bus and a 16-bit data bus. (a) What is its maximum directly addressable memory? (b) A designer wants 512 KB of ROM and 512 KB of RAM. Is this possible, and how many address lines go to each if the ROM occupies the lowest addresses?\n\nStep 1: Addressable locations = 2^20 = 1,048,576 = 1 MB (since each location is one byte on an 8-bit-wide memory, and with a 16-bit data bus each address still names a byte or word depending on design; here take byte addressing).\nStep 2: 512 KB = 512 x 1,024 = 524,288 bytes = 2^19 bytes. So each block needs 19 address lines.\nStep 3: ROM at the lowest addresses uses lines A0-A18 with A19 = 0; RAM uses A0-A18 with A19 = 1.\nStep 4: Total used = 1 MB, exactly the address space, so it fits.\nAnswer: 1 MB maximum; yes, 512 KB ROM plus 512 KB RAM fits, with A19 selecting between them.",
+   "keyTerms": [
+    {
+     "term": "Word size",
+     "definition": "The number of bits a processor's ALU and registers handle as one unit, such as 8, 16, 32 or 64 bits."
+    },
+    {
+     "term": "Microcontroller",
+     "definition": "A single integrated circuit containing a CPU, memory, timers and input/output peripherals for embedded control."
+    },
+    {
+     "term": "Address bus width",
+     "definition": "The number of address lines, which determines the maximum memory a processor can directly address as 2^n locations."
+    },
+    {
+     "term": "Multi-chip system",
+     "definition": "A computer built from separate CPU, memory and peripheral integrated circuits connected on a board."
+    }
+   ]
   },
   {
-   "title": "Interrupts, DMA and System Structures",
-   "notes": "An **interrupt** is a signal that makes the CPU suspend its current program, save context (PC and flags) on the stack, run an **interrupt service routine (ISR)**, then return. Interrupts may be **maskable** (can be disabled) or **non-maskable** (reserved for critical events such as power failure). They can be **hardware** (external device) or **software** (an instruction such as INT).\n\nWhen several devices interrupt at once, priority is resolved by:\n- **Vectoring**: each source supplies its ISR address through a vector table.\n- **Priority encoders** or **daisy-chained grant lines**, where the nearest device in the chain wins.\n\n**DMA** works in three phases: the CPU programs the DMA controller (source, destination, count), the controller requests the bus and transfers data directly, then it interrupts the CPU on completion. This frees the CPU during large transfers.\n\nMicrocomputer systems are **single-chip** (CPU, memory and I/O on one die, as in most microcontrollers) or **multi-chip** (separate CPU, RAM, ROM and interface chips on a board, easier to expand). Example: a campus access-control reader uses a single-chip microcontroller, while a laboratory trainer built from separate CPU, RAM and PIO chips is multi-chip."
+   "title": "Input/Output Organisation, Bus Control and Data Transfer",
+   "explanation": "The processor must move data to and from peripherals such as keyboards, sensors, displays and disk controllers. **I/O organisation** covers how devices are addressed and how the transfer is synchronised. In **memory-mapped I/O**, device registers occupy addresses in the same space as memory and are accessed with ordinary load and store instructions; in **isolated (port-mapped) I/O**, a separate address space and special instructions (IN, OUT) are used.\n\nThe **bus** carries address, data and control signals. **Bus control** decides who is master: the CPU normally drives the bus, but a DMA controller or another processor may request it through **bus request** and **bus grant** lines. **Bus arbitration** can be centralised or distributed. **Daisy chaining** is a simple priority scheme: a grant signal passes from device to device along a chain, and the first device that requested the bus keeps the grant and does not pass it on, so devices nearer the CPU have higher priority.\n\nSynchronisation uses **handshaking**: the sender asserts a strobe or request, the receiver replies with an acknowledge, and the transfer completes. This allows fast and slow devices to work together without a fixed timing assumption. **Programmed I/O** (polling) has the CPU repeatedly test a status flag; it is simple but wastes processor time. **Interrupt-driven I/O** lets the device signal the CPU when ready, freeing the CPU in between. **DMA** lets a controller move blocks directly between memory and a device without the CPU copying each byte.\n\nExample: a Nigerian bank's cheque-scanning station transfers large image files from a scanner to memory. Polling would stall the CPU for every byte, so a DMA controller requests the bus, the CPU grants it, and the controller writes the block to memory, interrupting only when the whole block is done.",
+   "workedExample": "Problem: A device transfers data in blocks of 512 bytes. With programmed I/O the CPU spends 20 microseconds per byte. With DMA, setup takes 50 microseconds and the CPU is free during the transfer, after which a 10-microsecond interrupt is serviced. Compare CPU time for one block.\n\nStep 1: Programmed I/O time = 512 x 20 microseconds = 10,240 microseconds.\nStep 2: DMA CPU time = 50 + 10 = 60 microseconds.\nStep 3: Time saved = 10,240 - 60 = 10,180 microseconds per block.\nStep 4: Ratio = 10,240 / 60, about 171 times less CPU involvement.\nAnswer: DMA reduces CPU time per block from 10,240 to 60 microseconds, so the CPU can do other work during the transfer.",
+   "keyTerms": [
+    {
+     "term": "Memory-mapped I/O",
+     "definition": "A scheme in which device registers are assigned addresses in the normal memory space and accessed with ordinary load and store instructions."
+    },
+    {
+     "term": "Handshaking",
+     "definition": "A synchronisation protocol in which a sender signals that data is ready and the receiver acknowledges before the transfer is completed."
+    },
+    {
+     "term": "Daisy chaining",
+     "definition": "A bus arbitration method in which a grant signal passes along a chain of devices, giving earlier devices higher priority."
+    },
+    {
+     "term": "Programmed I/O",
+     "definition": "A transfer method in which the CPU repeatedly polls a device status register and moves each data item itself."
+    }
+   ]
   },
   {
-   "title": "Comparing Microprocessors and Real-Time Applications",
-   "notes": "Microprocessors differ in **word length** (8, 16, 32, 64-bit), **clock speed**, **address space**, **instruction set style** (CISC vs RISC), **register count**, **cache size** and **power consumption**. Wider words and more address lines mean more data per operation and more memory reachable; higher clock speed means more cycles per second, though performance also depends on instructions per cycle and memory access.\n\nFamilies you should be able to compare:\n- **8-bit classics** such as the 8085 and 8051: small address space, simple, low power, still common in appliances.\n- **16-bit** parts such as the 8086: wider data path and segmented addressing.\n- **32/64-bit RISC** parts such as ARM: many registers, pipelining, low power, dominant in phones and embedded boards.\n\n**Real-time control** requires the system to respond within a guaranteed deadline. **Interfacing** means connecting sensors and actuators through ports, often with latches, buffers and level shifting. Networking links microcomputers so they share data, for example over serial links or Ethernet.\n\nExample: a solar-powered irrigation controller might use a low-power 32-bit microcontroller with an ADC for soil-moisture sensing, a relay output for the pump and a serial link to a farm PC, chosen over an 8-bit part because of its memory and peripheral needs."
+   "title": "Assembly Language, Instruction Sets and Addressing Modes",
+   "explanation": "**Assembly language** is a symbolic representation of machine code: each mnemonic (MOV, ADD, JMP) corresponds to one machine instruction, and labels replace numeric addresses. An **assembler** translates it, resolving labels and producing object code. Assembly is used where timing, size or direct hardware control matters, such as device drivers and embedded firmware.\n\nAn **instruction set** is the collection of operations a processor can perform. It is classified into **data transfer** (MOV, LOAD, STORE), **arithmetic** (ADD, SUB, INC), **logic** (AND, OR, XOR, NOT), **control transfer** (JMP, JZ, CALL, RET) and **machine control** (HLT, NOP). Instructions are described by their **format**: opcode plus operand fields. A **one-address** machine uses an implicit accumulator; a **two-address** machine names source and destination; a **three-address** machine names two sources and a destination.\n\n**Addressing modes** specify how an operand's location is found. **Immediate** mode puts the value in the instruction. **Direct** mode gives the operand's memory address. **Indirect** mode gives the address of the address. **Register** mode names a register. **Register indirect** uses a register as a pointer. **Indexed** mode adds an index register to a base address, which is how arrays are walked. **Relative** mode gives an offset from the program counter, used for branches.\n\nThe **stack** is a last-in-first-out area of memory pointed to by the stack pointer. PUSH decrements the pointer and stores; POP loads and increments. Stacks store return addresses during **subroutine** calls: CALL pushes the return address and jumps, RET pops it back. This nesting is what makes reusable subroutines possible.\n\nExample: a Nigerian university's digital-clock project uses indexed addressing to read a table of seven-segment codes: the base address of the table plus the digit value gives the code to output.",
+   "workedExample": "Problem: Trace this program, assuming the accumulator starts at 0 and memory locations 20H, 21H and 22H hold 5, 3 and 0 respectively.\n\nLDA 20H\nADD 21H\nSTA 22H\nHLT\n\nStep 1: LDA 20H uses direct addressing; the accumulator becomes 5.\nStep 2: ADD 21H adds the contents of 21H (3) to the accumulator: 5 + 3 = 8.\nStep 3: STA 22H stores the accumulator into 22H, so 22H becomes 8.\nStep 4: HLT stops the processor.\nAnswer: memory location 22H ends holding 8, and the accumulator holds 8.",
+   "keyTerms": [
+    {
+     "term": "Assembler",
+     "definition": "A program that translates assembly language mnemonics and labels into machine code."
+    },
+    {
+     "term": "Addressing mode",
+     "definition": "The rule that specifies how the operand of an instruction is located, such as immediate, direct, indirect, register or indexed."
+    },
+    {
+     "term": "Stack",
+     "definition": "A last-in-first-out memory area managed by a stack pointer, used for return addresses and temporary data."
+    },
+    {
+     "term": "Subroutine",
+     "definition": "A reusable block of code called by a program, with the return address saved on the stack so execution can resume afterwards."
+    },
+    {
+     "term": "Opcode",
+     "definition": "The part of an instruction that specifies the operation to be performed."
+    }
+   ]
+  },
+  {
+   "title": "Interrupts, DMA and Real-Time Interfacing",
+   "explanation": "An **interrupt** is a signal that causes the processor to suspend its current program and run a service routine. Interrupts may be **maskable** (can be disabled by software) or **non-maskable** (reserved for critical events such as power failure). They may be **hardware** interrupts from pins or **software** interrupts from instructions. The sequence is: the current instruction finishes, the processor saves context (PC and flags) on the stack, it looks up the **interrupt vector** to find the service routine address, runs the handler, then restores context and returns with an instruction such as RETI.\n\n**Interrupt priority** decides which of several simultaneous requests is served first. **Daisy chaining** resolves priority in hardware: the grant passes down a chain and the first requesting device wins. **Nested interrupts** allow a higher-priority interrupt to interrupt a lower-priority handler; the stack makes this possible.\n\n**DMA (direct memory access)** transfers blocks between memory and a device without the CPU copying each item. The DMA controller requests the bus, the CPU grants it and releases the bus, the controller moves the data and increments addresses, then signals completion with an interrupt. This is essential for disk, network and scanner transfers.\n\n**Real-time interfacing** means the system must respond within a guaranteed time. Sensors and actuators connect through ports, analogue signals pass through an ADC, and timing is kept with timers and interrupts. A real-time system is **hard** if missing a deadline is a failure and **soft** if late response only degrades quality. **Microcomputer networking** extends this: controllers exchange data over serial links such as RS-485 or CAN, and protocols define addressing and error checking.\n\nExample: in a Nigerian bottling plant, a microcontroller reads a level sensor every 10 ms via a timer interrupt, and if the level is low it drives a relay to start the pump; the deadline is hard because overflow would spill product.",
+   "workedExample": "Problem: A system has three interrupt sources: A (highest priority), B and C (lowest). A and B arrive together, then C arrives while B is being serviced. Describe the order of servicing with nested interrupts and with a non-nesting scheme.\n\nStep 1: With nesting, A is served first because it has highest priority.\nStep 2: After A finishes, B is served. While B runs, C arrives; C has lower priority than B, so it waits.\nStep 3: B finishes, then C is served. Order: A, B, C.\nStep 4: Without nesting, once B starts, C waits until B completes regardless of priority; A would have been served first only if it arrived before B started. Order is still A, B, C here, but a higher-priority arrival during B would be delayed.\nAnswer: nested order A, B, C; non-nesting risks delaying urgent requests that arrive during a handler.",
+   "keyTerms": [
+    {
+     "term": "Interrupt vector",
+     "definition": "The memory location or table entry that holds the address of the service routine for a particular interrupt."
+    },
+    {
+     "term": "Maskable interrupt",
+     "definition": "An interrupt that software can temporarily disable so that it is ignored until re-enabled."
+    },
+    {
+     "term": "DMA",
+     "definition": "Direct memory access, a method in which a controller moves data between memory and a device without the CPU copying each item."
+    },
+    {
+     "term": "Real-time system",
+     "definition": "A system whose correctness depends on producing responses within specified time deadlines."
+    },
+    {
+     "term": "Context saving",
+     "definition": "Storing the processor's registers and flags, usually on the stack, so that an interrupted program can resume correctly."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In the fetch-decode-execute cycle, what does the program counter hold?",
+   "q": "In two's complement, what is the 8-bit representation of -6?",
    "options": [
-    "The address of the next instruction to be fetched",
-    "The number of instructions executed so far",
-    "The data read from the data bus",
-    "The result of the last ALU operation"
+    "1111 1010",
+    "1000 0110",
+    "0000 0110",
+    "1111 1001"
    ],
    "answer": 0,
-   "why": "The PC always points to the next instruction address, which is placed on the address bus during fetch and then incremented."
+   "why": "+6 is 0000 0110; inverting gives 1111 1001, and adding 1 gives 1111 1010."
   },
   {
-   "q": "An instruction MOV A, @R0 uses which addressing mode?",
+   "q": "Which register holds the address of the next instruction to be fetched?",
    "options": [
-    "Immediate",
+    "Program counter",
+    "Accumulator",
+    "Stack pointer",
+    "Instruction register"
+   ],
+   "answer": 0,
+   "why": "The program counter supplies the address of the next instruction; the instruction register holds the instruction already fetched."
+  },
+  {
+   "q": "Which design keeps instructions and data in separate memories so both can be accessed at once?",
+   "options": [
+    "Von Neumann architecture",
+    "Daisy-chain architecture",
+    "CISC architecture",
+    "Harvard architecture"
+   ],
+   "answer": 3,
+   "why": "Harvard architecture separates instruction and data memory, allowing simultaneous access; Von Neumann shares one memory."
+  },
+  {
+   "q": "An instruction that contains the operand value itself uses which addressing mode?",
+   "options": [
+    "Direct",
+    "Indirect",
     "Indexed",
-    "Register indirect",
-    "Direct"
+    "Immediate"
    ],
-   "answer": 2,
-   "why": "The @ symbol means the register holds the address of the operand rather than the operand itself, which is register indirect addressing."
+   "answer": 3,
+   "why": "Immediate mode embeds the value in the instruction; direct mode gives the address of the value."
   },
   {
-   "q": "Which data transfer method frees the CPU from moving each byte during a large block transfer?",
+   "q": "What does the CALL instruction push onto the stack?",
    "options": [
-    "Interrupt-driven I/O",
-    "Daisy chaining",
-    "DMA",
-    "Polled programmed I/O"
-   ],
-   "answer": 2,
-   "why": "A DMA controller moves blocks directly between memory and the device, interrupting the CPU only when the transfer completes."
-  },
-  {
-   "q": "In a daisy-chained bus grant scheme, which device gets the bus first?",
-   "options": [
-    "The device nearest the CPU in the chain",
-    "The device that has waited longest",
-    "The slowest device in the chain",
-    "The device with the largest address"
+    "The return address",
+    "The status flags",
+    "The stack pointer value",
+    "The accumulator contents"
    ],
    "answer": 0,
-   "why": "The grant signal propagates along the chain, so the closest requesting device captures it first, giving it the highest priority."
+   "why": "CALL saves the address of the next instruction so RET can resume execution there."
   },
   {
-   "q": "Which statement correctly distinguishes single-chip from multi-chip microcomputer systems?",
+   "q": "Which transfer method frees the CPU during a block transfer and interrupts only at completion?",
    "options": [
-    "Single-chip systems have no memory at all",
-    "Multi-chip systems cannot use interrupts",
-    "Single-chip systems integrate CPU, memory and I/O on one die",
-    "Multi-chip systems place CPU, memory and I/O on one die"
+    "DMA",
+    "Memory-mapped I/O",
+    "Software interrupt",
+    "Programmed I/O polling"
    ],
-   "answer": 2,
-   "why": "A single-chip microcontroller integrates processor, memory and peripherals on one die, while multi-chip systems use separate chips on a board."
+   "answer": 0,
+   "why": "A DMA controller moves the block itself and signals the CPU when finished, unlike polling, which occupies the CPU throughout."
   },
   {
-   "q": "A non-maskable interrupt is best described as one that",
+   "q": "In daisy-chain bus arbitration, which device has the highest priority?",
    "options": [
-    "can be disabled by the programmer at any time",
-    "always has the lowest priority in the system",
-    "cannot be disabled and is used for critical events",
-    "is generated only by software instructions"
+    "The slowest device",
+    "The device with the largest address",
+    "The device nearest the CPU in the chain",
+    "The device farthest from the CPU"
    ],
    "answer": 2,
-   "why": "Non-maskable interrupts cannot be masked off by the CPU and are reserved for urgent conditions such as power failure."
+   "why": "The grant signal passes along the chain, so the first device that requested it keeps it, giving devices nearer the CPU priority."
+  },
+  {
+   "q": "Why must an interrupt handler save the processor flags before doing its work?",
+   "options": [
+    "So the stack pointer can be reset",
+    "So the interrupted program resumes with its original status",
+    "So the interrupt vector can be changed",
+    "So the handler can run faster"
+   ],
+   "answer": 1,
+   "why": "The handler's operations alter flags and registers; restoring them lets the interrupted program continue correctly."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the fetch-decode-execute cycle and state the role of the program counter and instruction register in it.",
+   "modelAnswer": "The processor places the program counter on the address bus and reads the instruction into the instruction register, then increments the program counter. The control unit decodes the opcode, operands are fetched, the operation executes, and results are written back with flags updated. The cycle repeats for each instruction.",
+   "why": "A marker looks for the correct sequence, the roles of PC and IR, and the mention of incrementing the PC and repeating."
+  },
+  {
+   "q": "Compare programmed I/O, interrupt-driven I/O and DMA in terms of CPU involvement.",
+   "modelAnswer": "In programmed I/O the CPU polls the device and moves every item, so it is fully occupied. In interrupt-driven I/O the device signals readiness and the CPU transfers one item per interrupt, freeing it between events. In DMA a controller moves a whole block while the CPU does other work, interrupting only at completion.",
+   "why": "A marker wants all three methods distinguished and the progression of decreasing CPU involvement made explicit."
+  },
+  {
+   "q": "Why is a microcontroller often preferred over a multi-chip system for embedded control?",
+   "modelAnswer": "A microcontroller integrates CPU, memory, timers and I/O on one chip, giving small size, low cost, low power and high reliability with fewer interconnections. A multi-chip system offers more memory and flexibility but costs more, uses more board space and power, and is slower between chips. For high-volume embedded control, the single-chip solution fits the budget and power constraints.",
+   "why": "A marker looks for the integration advantages and a balanced mention of multi-chip flexibility versus cost and size."
+  }
+ ],
+ "examTips": [
+  "Memorise the fetch-decode-execute cycle and the register roles (PC, IR, SP, accumulator) precisely; questions often ask what each register holds at a given step.",
+  "For addressing-mode questions, practise identifying the mode from a short instruction and stating where the operand is found, not just naming the mode.",
+  "In comparison questions (CISC versus RISC, single-chip versus multi-chip, programmed I/O versus DMA), give at least two advantages and two disadvantages for each side to earn full marks.",
+  "Show calculations for memory size (2^n), execution time (instructions x cycles x clock period) and two's complement conversions step by step; method marks are often awarded separately from the final answer.",
+  "When describing interrupts, always mention context saving, the vector, priority handling and the return instruction; omitting context saving is a common loss of marks."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

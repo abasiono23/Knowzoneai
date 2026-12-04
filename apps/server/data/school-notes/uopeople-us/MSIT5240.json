@@ -2,99 +2,302 @@
  "code": "MSIT5240",
  "school": "uopeople-us",
  "title": "Foundations of AI",
- "summary": "This course introduces the core principles and methods of artificial intelligence, with emphasis on knowledge-based systems, computational logic, and practical implementation in Python. It connects AI theory to real applications in smart cities and industrial automation, and gives a foundation in machine learning and neural networks alongside current and emerging AI trends. It matters because AI is reshaping public services, industry, and research across Africa and the world, and graduates need both conceptual understanding and hands-on coding skills.",
- "keyTopics": [
+ "summary": "This course introduces the principles and methods of artificial intelligence, with emphasis on knowledge-based systems, computational logic, smart-city and industrial automation applications, and Python as the implementation tool. It also covers the basics of neural networks and machine learning and looks at current and future AI trends. It matters because graduates must be able to reason about AI problems, choose suitable techniques, and build small working systems, not just discuss AI in the abstract.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "AI Principles and Methods",
-   "notes": "Artificial intelligence is the field of building systems that perform tasks we associate with human intelligence: reasoning, learning, perception, planning, and language use. Two broad traditions shape the field. **Symbolic AI** represents knowledge explicitly with rules, logic, and search, and works well when problems are well defined. **Sub-symbolic AI** (machine learning, neural networks) learns patterns from data and excels at perception tasks such as image or speech recognition.\n\nCore methods include:\n- **Search**: exploring states to reach a goal, as in route planning or puzzle solving.\n- **Inference**: deriving new facts from known facts and rules.\n- **Learning**: improving performance from examples or experience.\n- **Optimisation**: finding the best solution under constraints.\n\nA useful distinction is between **narrow AI**, which targets a specific task (spam filtering, disease diagnosis from images), and **general AI**, a hypothetical system with broad human-like capability. Most deployed systems today are narrow.\n\nExample: a Lagos traffic app that recommends a route is applying search and optimisation over a road network graph, not human-like reasoning. Understanding which method fits a problem is the central skill of AI engineering."
+   "explanation": "Artificial intelligence is the branch of computing that builds systems able to perform tasks that normally require human intelligence: reasoning, learning, perception, planning and language use. This topic gives you the map of the field before you touch code. The classic distinction is between **symbolic AI**, where knowledge is written down explicitly as rules and symbols, and **sub-symbolic AI**, where behaviour is learned from data, as in neural networks. Neither is universally better: symbolic systems are transparent and explainable but brittle outside their rules, while learned systems are flexible but opaque and data-hungry.\n\nA second key idea is the **problem-solving framing**. Most AI methods can be described as search through a space of states: you define states, actions, a goal test and a cost, then use uninformed search (breadth-first, depth-first) or informed search such as A* with a heuristic. A heuristic is an estimate of remaining cost; it must be admissible (never overestimate) for A* to be optimal. This framing underlies planning, game playing and route finding.\n\nA third idea is the **agent view**: an agent perceives its environment through sensors and acts through actuators, and a rational agent chooses actions that maximise expected performance. Environments are described as fully or partially observable, deterministic or stochastic, static or dynamic. Knowing the environment type tells you which methods are realistic.\n\nFinally, AI engineering is about **representation**: choosing how to encode a problem so that a method can work on it. A timetable, a delivery route or a diagnosis can each be represented as states, constraints or logical formulas, and the representation often matters more than the algorithm.\n\nExample: a Lagos ride-hailing service can model road junctions as states and roads as actions with travel-time costs, then use A* with straight-line distance as a heuristic to suggest fast routes.",
+   "workedExample": "Problem: A delivery robot must move from a depot (D) to a shop (S). Roads are D-A (cost 2), D-B (cost 5), A-B (cost 1), A-S (cost 6), B-S (cost 2). Straight-line heuristic estimates to S: h(D)=6, h(A)=4, h(B)=2, h(S)=0. Use A* and state whether the result is optimal.\n\nStep 1: Start at D with g=0, f=0+6=6. Expand D: A has g=2, f=2+4=6; B has g=5, f=5+2=7.\nStep 2: Expand A (lowest f=6). B via A has g=3, f=3+2=5, better than 7, so update B. S via A has g=8, f=8+0=8.\nStep 3: Expand B (f=5). S via B has g=5, f=5+0=5, better than 8, so update S.\nStep 4: Expand S with f=5; goal reached.\n\nAnswer: path D-A-B-S with cost 5, and it is optimal because the heuristic never overestimates.",
+   "keyTerms": [
+    {
+     "term": "Symbolic AI",
+     "definition": "An approach in which knowledge is represented explicitly as symbols and rules that a program manipulates."
+    },
+    {
+     "term": "Heuristic",
+     "definition": "An estimate of the cost from a state to the goal that guides informed search."
+    },
+    {
+     "term": "Admissible heuristic",
+     "definition": "A heuristic that never overestimates the true remaining cost, which guarantees A* optimality."
+    },
+    {
+     "term": "Rational agent",
+     "definition": "A system that selects actions expected to maximise its performance measure given its perceptions."
+    },
+    {
+     "term": "State space",
+     "definition": "The set of all configurations a problem can be in, linked by actions."
+    }
+   ]
   },
   {
-   "title": "Knowledge-Based Systems and Computational Logic",
-   "notes": "A **knowledge-based system** (KBS) separates domain knowledge from the reasoning engine. The knowledge is stored in a **knowledge base** as facts and rules, and an **inference engine** applies them to answer queries or give advice. Classic KBS types include rule-based expert systems, which use IF-THEN rules.\n\n**Computational logic** supplies the formal backbone. In **propositional logic**, statements are true or false and are combined with AND, OR, and NOT. **First-order logic** adds objects, properties, and relations, plus quantifiers: for all and there exists. Inference rules such as **modus ponens** (from P and P implies Q, conclude Q) let a system derive conclusions mechanically. **Forward chaining** starts from known facts and fires rules to reach conclusions; **backward chaining** starts from a goal and works back to supporting facts.\n\nExample: an agricultural advisory system for smallholder farmers could hold rules such as: if leaves show yellow patches and rainfall has been low, then suspect nutrient deficiency. Given observations, forward chaining suggests a diagnosis and recommended action. The strength of KBS is transparency, since every conclusion traces to explicit rules; the weakness is that knowledge must be hand-coded and maintained."
+   "title": "Knowledge-Based Systems",
+   "explanation": "A **knowledge-based system** (KBS) is a program that solves problems by reasoning over an explicit body of knowledge rather than by fixed procedural code. The knowledge is separated from the inference engine, which is the part that applies it. This separation is the central design idea: domain experts supply facts and rules, and the engine reasons with them.\n\nThe classic architecture has a **knowledge base** holding facts and rules, an **inference engine** that applies rules, a **working memory** holding current facts about the case, and an **explanation facility** that can justify conclusions. Many systems also have a user interface and a knowledge-acquisition component used to add rules.\n\nTwo inference strategies dominate. **Forward chaining** is data-driven: start from known facts and fire rules whose conditions are satisfied, adding conclusions until nothing new appears. It suits monitoring and configuration. **Backward chaining** is goal-driven: start from a goal, find rules that conclude it, and recursively try to prove their conditions. It suits diagnosis, where you test hypotheses.\n\nRules are usually written as IF condition THEN conclusion. A rule set must be checked for **conflict** (two rules fire with different conclusions), **redundancy** and **circularity**. Real systems also handle uncertainty, for example with certainty factors or probabilities, because expert knowledge is rarely exact.\n\nThe weakness of KBS is the **knowledge-acquisition bottleneck**: extracting and maintaining rules is slow and expensive, and the system fails on cases outside its rules. This is why modern practice often combines rules with learned models.\n\nExample: a cassava disease adviser holds rules such as IF leaves have mosaic pattern AND stems are stunted THEN suspect mosaic disease, and forward-chains from farmer-reported symptoms to a recommendation to consult an extension officer.",
+   "workedExample": "Problem: Rules: R1 IF fever AND rash THEN measles. R2 IF measles THEN isolate patient. R3 IF fever AND stiff neck THEN meningitis. Facts: fever, rash. Run forward chaining and state the conclusions.\n\nStep 1: Working memory = {fever, rash}.\nStep 2: Check R1: both conditions present, so fire R1 and add measles.\nStep 3: Check R2: measles now present, so fire R2 and add isolate patient.\nStep 4: Check R3: stiff neck absent, so it does not fire. No further rules apply.\n\nAnswer: conclusions are measles and isolate patient, reached in two inference steps. Backward chaining from the goal measles would instead have asked whether fever and rash were known.",
+   "keyTerms": [
+    {
+     "term": "Knowledge base",
+     "definition": "The stored facts and rules that encode what the system knows about its domain."
+    },
+    {
+     "term": "Inference engine",
+     "definition": "The component that applies rules to facts to derive new conclusions."
+    },
+    {
+     "term": "Forward chaining",
+     "definition": "Data-driven reasoning that fires rules from known facts toward conclusions."
+    },
+    {
+     "term": "Backward chaining",
+     "definition": "Goal-driven reasoning that works back from a hypothesis to the facts that would support it."
+    },
+    {
+     "term": "Knowledge-acquisition bottleneck",
+     "definition": "The difficulty and cost of extracting and maintaining expert knowledge as rules."
+    }
+   ]
+  },
+  {
+   "title": "Computational Logic Approaches",
+   "explanation": "Computational logic gives AI a precise language for knowledge and a formal notion of what follows from it. **Propositional logic** uses atomic propositions (it is raining) combined with AND, OR, NOT and IMPLIES. **First-order logic** (predicate logic) adds objects, predicates, variables and quantifiers: for all (universal) and there exists (existential). This extra structure lets you say things like every student who passes the exam graduates, which propositional logic cannot express compactly.\n\nThe meaning of a formula is defined by **models**: a formula is satisfiable if some assignment makes it true, and valid if every assignment does. An argument is valid when every model of the premises is a model of the conclusion. **Entailment** (KB entails Q) means Q is true in every model where the knowledge base is true.\n\nReasoning is mechanised in two main ways. **Inference rules** such as modus ponens (from P and P implies Q, derive Q) and resolution build proofs step by step. **Resolution** works on clauses and is refutation-based: to prove Q, add NOT Q and derive the empty clause, which signals contradiction. **Unification** makes first-order resolution practical by matching variables to terms.\n\nLogic programming realises this in code: a Prolog-style program is a set of facts and rules, and a query triggers backward chaining with unification and backtracking. This is the cleanest bridge from logic theory to running systems.\n\nLimits matter too: full first-order entailment is only semi-decidable, so practical systems restrict the language or use heuristics. Logic also struggles with uncertainty and common-sense knowledge, which motivated probabilistic and learned approaches.\n\nExample: facts parent(ada, bello) and parent(bello, chi) with rule ancestor(X,Y) :- parent(X,Y) and ancestor(X,Y) :- parent(X,Z), ancestor(Z,Y) let a query ancestor(ada, chi) succeed by unification.",
+   "workedExample": "Problem: Given clauses (1) NOT P OR Q, (2) NOT Q OR R, (3) P. Prove R by resolution.\n\nStep 1: To prove R, add its negation: (4) NOT R.\nStep 2: Resolve (2) and (4): NOT Q OR R with NOT R yields (5) NOT Q.\nStep 3: Resolve (1) and (5): NOT P OR Q with NOT Q yields (6) NOT P.\nStep 4: Resolve (3) and (6): P with NOT P yields the empty clause.\n\nAnswer: the empty clause is derived, so the negation of R is inconsistent with the premises and R is entailed. Each resolution step eliminates one complementary literal.",
+   "keyTerms": [
+    {
+     "term": "First-order logic",
+     "definition": "A logic with objects, predicates, variables and quantifiers that expresses general statements about individuals."
+    },
+    {
+     "term": "Entailment",
+     "definition": "The relation where a conclusion is true in every model in which the premises are true."
+    },
+    {
+     "term": "Resolution",
+     "definition": "A refutation inference rule that repeatedly combines clauses to derive the empty clause."
+    },
+    {
+     "term": "Unification",
+     "definition": "The process of finding substitutions that make two logical expressions identical."
+    },
+    {
+     "term": "Modus ponens",
+     "definition": "The inference rule that derives Q from P and P implies Q."
+    }
+   ]
   },
   {
    "title": "Python for AI Implementation",
-   "notes": "Python is the dominant language for AI work because of its readable syntax and rich ecosystem. Key libraries:\n- **NumPy** for fast numerical arrays and vectorised maths.\n- **pandas** for tabular data cleaning and analysis.\n- **scikit-learn** for classical machine learning (classification, regression, clustering).\n- **TensorFlow** and **PyTorch** for deep learning.\n- **NetworkX** for graphs used in search problems.\n\nA typical workflow: load and clean data, split into training and test sets, choose a model, train it, evaluate with metrics, then deploy. Even simple logic systems can be coded directly: rules stored as dictionaries or lists, and an inference loop that applies them repeatedly.\n\nExample: a short forward-chaining engine in Python can store rules as pairs of premise and conclusion lists, loop over the rule base, and add any conclusion whose premises are all already known, stopping when nothing new is derived. This shows how the abstract idea of inference becomes executable code. Good practice includes version control, reproducible notebooks, and testing, because AI results are easy to misread without careful evaluation."
+   "explanation": "Python is the working language of this course because it lets you express AI ideas quickly and has mature libraries. You should be fluent in the core language before relying on libraries: variables and types, lists, dictionaries, sets, tuples, functions, classes, modules, file handling and exceptions. Dictionaries matter especially because they implement lookup tables, graphs and working memory naturally.\n\nFor AI work, a few idioms recur. **List comprehensions** build state sets and filtered results concisely. **Generators** and queues support search without holding every node in memory. **Recursion** expresses depth-first search and backward chaining directly, but Python has a recursion limit, so deep searches should use an explicit stack. **Classes** model agents, nodes and rules.\n\nThe standard stack is NumPy for arrays and numerical work, pandas for tabular data, scikit-learn for classical machine learning, and PyTorch or TensorFlow for neural networks. Matplotlib or seaborn handle visualisation. For logic programming you can use a small Prolog implementation or write your own unifier; for rule systems you can encode rules as dictionaries and write a simple forward chainer.\n\nGood practice matters as much as syntax. Write **pure functions** for search and inference so they are testable. Use **type hints** and docstrings. Keep experiments reproducible by fixing random seeds. Handle missing data explicitly rather than letting it crash a pipeline. Version your environments.\n\nA realistic Nigerian example: a student builds a rule-based maize advisory tool that reads farmer responses from a CSV with pandas, applies rules stored in a dictionary, and prints recommendations, all in under a hundred lines.",
+   "workedExample": "Problem: Write and trace a Python function that forward-chains rules given as (conditions, conclusion) pairs over a set of facts.\n\nStep 1: Represent facts as a set and rules as a list of tuples: rules = [({'fever','rash'}, 'measles'), ({'measles'}, 'isolate')].\nStep 2: Loop until no change: for each rule, if conditions are a subset of facts and the conclusion is absent, add it and mark changed.\nStep 3: Trace with facts {'fever','rash'}: pass 1 adds measles, pass 2 adds isolate, pass 3 changes nothing, so stop.\n\nAnswer: the function returns {'fever','rash','measles','isolate'}. The subset test `conds <= facts` is the key line; the loop must repeat because new facts can enable further rules.",
+   "keyTerms": [
+    {
+     "term": "List comprehension",
+     "definition": "A concise Python expression that builds a list by filtering and transforming an iterable."
+    },
+    {
+     "term": "Dictionary",
+     "definition": "A Python mapping of keys to values, used for lookup tables, graphs and rule stores."
+    },
+    {
+     "term": "NumPy",
+     "definition": "A Python library providing fast multidimensional arrays and numerical operations."
+    },
+    {
+     "term": "scikit-learn",
+     "definition": "A Python library offering classical machine-learning algorithms with a consistent interface."
+    },
+    {
+     "term": "Reproducibility",
+     "definition": "The property that an experiment yields the same results when rerun, often ensured by fixed random seeds."
+    }
+   ]
   },
   {
    "title": "Neural Networks and Machine Learning Basics",
-   "notes": "**Machine learning** builds models that improve from data rather than explicit rules. Three main paradigms: **supervised learning** (labelled examples, e.g. classifying emails as spam), **unsupervised learning** (finding structure, e.g. clustering customers), and **reinforcement learning** (learning by reward and penalty through interaction).\n\nA **neural network** is a stack of layers of simple units. Each unit computes a weighted sum of its inputs plus a bias, then applies a non-linear **activation function** such as ReLU. **Weights** are adjusted during training by **gradient descent**, which reduces a **loss function** measuring prediction error; **backpropagation** computes the gradients efficiently. **Deep learning** refers to networks with many layers, powerful for images, speech, and text.\n\nKey cautions: models can **overfit** training data and fail on new data, so evaluation uses held-out test sets and cross-validation. Data quality and representativeness matter enormously.\n\nExample: a model trained on crop leaf images can classify disease, but if trained only on one region's photos it may fail elsewhere, which is why diverse local datasets matter for African deployments."
+   "explanation": "**Machine learning** builds models that improve with data instead of being programmed rule by rule. The three main settings are **supervised learning** (labelled examples, used for classification and regression), **unsupervised learning** (finding structure such as clusters) and **reinforcement learning** (learning actions from reward).\n\nThe workflow is more important than any single algorithm. Step 1: define the task and the target. Step 2: collect and clean data. Step 3: split into training, validation and test sets. Step 4: choose a model and train it. Step 5: evaluate on the test set with a suitable metric. Step 6: iterate on features and hyperparameters. A model that fits training data but fails on test data is **overfitting**; one that is too simple is **underfitting**. **Regularisation**, more data and cross-validation are the standard remedies.\n\nA **neural network** is layers of units, each computing a weighted sum of inputs passed through a non-linear **activation function** such as ReLU or sigmoid. Training adjusts weights by **gradient descent**: compute the loss, backpropagate its gradient through the layers, and update weights by a small step (the learning rate). Deep networks learn feature hierarchies, which is why they excel at images, speech and text.\n\nEvaluation needs care. Accuracy misleads on imbalanced data, so use **precision**, **recall** and **F1**. Always compare against a simple baseline. For small tabular datasets, classical models often beat neural networks.\n\nExample: a model predicting whether a microfinance loan will default can be trained on past loan records; recall matters most because missing a defaulter is costly.",
+   "workedExample": "Problem: A classifier is tested on 100 loan applications. It flags 20 as high risk; 12 of those truly default, and 8 good customers are wrongly flagged. Of the 80 not flagged, 4 actually default. Compute precision and recall for the high-risk class.\n\nStep 1: True positives = 12 (flagged and defaulted). False positives = 8 (flagged but good). False negatives = 4 (not flagged but defaulted).\nStep 2: Precision = TP / (TP + FP) = 12 / 20 = 0.60.\nStep 3: Recall = TP / (TP + FN) = 12 / 16 = 0.75.\nStep 4: F1 = 2 x (0.60 x 0.75) / (0.60 + 0.75) = 0.90 / 1.35 = 0.667.\n\nAnswer: precision 0.60, recall 0.75, F1 about 0.67. The low precision means many flagged customers are actually safe, so the lender should review the threshold.",
+   "keyTerms": [
+    {
+     "term": "Supervised learning",
+     "definition": "Learning a mapping from inputs to outputs using labelled training examples."
+    },
+    {
+     "term": "Overfitting",
+     "definition": "When a model learns training data too closely and generalises poorly to new data."
+    },
+    {
+     "term": "Gradient descent",
+     "definition": "An optimisation method that updates parameters in the direction that reduces the loss."
+    },
+    {
+     "term": "Backpropagation",
+     "definition": "The algorithm that computes gradients of the loss with respect to each network weight."
+    },
+    {
+     "term": "Precision and recall",
+     "definition": "Precision is the share of positive predictions that are correct; recall is the share of true positives found."
+    }
+   ]
   },
   {
-   "title": "Smart Cities, Industrial Automation, and AI Trends",
-   "notes": "**Smart city** applications use sensors and data to improve urban services: adaptive traffic signals, waste collection routing, water leak detection, and public transport prediction. AI contributes by forecasting demand, detecting anomalies, and optimising schedules. Data from cameras, GPS, and meters feeds models that recommend or automate decisions.\n\n**Industrial automation** applies AI to manufacturing and logistics: predictive maintenance (predicting equipment failure from vibration or temperature data before breakdown), quality inspection using computer vision, and robotic control. The value is reduced downtime and consistent quality.\n\nCurrent trends include:\n- **Generative AI** and large language models for text and code.\n- **Edge AI**, running models on devices close to the data.\n- **Explainable AI**, making model decisions interpretable.\n- **Responsible AI**, covering fairness, privacy, and accountability.\n\nExample: a smart water utility in Nairobi could use pressure-sensor data and anomaly detection to locate leaks quickly, saving water and cost. Deployments in Africa often emphasise low-cost sensors, offline capability, and local-language data, because infrastructure and connectivity vary widely."
+   "title": "Smart Cities, Industrial Automation and AI Trends",
+   "explanation": "**Smart city** applications apply sensing, data and AI to urban services. Typical areas are traffic management, public transport, waste collection, water and energy distribution, emergency response and public safety. The pattern is: sensors and citizens generate data, a platform integrates it, models predict or optimise, and actuators or officials act. AI contributes forecasting (traffic or demand), optimisation (routing, scheduling) and detection (anomalies, faults).\n\n**Industrial automation** uses AI for predictive maintenance, quality inspection with computer vision, process optimisation and robotics. Predictive maintenance is often the highest-value application: vibration or temperature data from a machine is used to predict failure before it happens, reducing downtime. Reinforcement learning is used where a policy must be learned by trial, such as robot control, but it needs safe simulation first.\n\nBoth settings raise the same non-technical issues. Data quality and connectivity are often the binding constraint. Privacy and surveillance concerns are serious in smart cities. Safety certification matters in industry. Deployment must include human oversight and a fallback when the model is uncertain.\n\nCurrent **AI trends** include large language models and generative AI, multimodal models, edge AI running on small devices, federated learning that trains across devices without centralising data, explainable AI, and responsible AI frameworks covering fairness, accountability and transparency. For African contexts, trends with high practical value include low-bandwidth edge models, local-language speech and text processing, and AI for agriculture and health.\n\nExample: in a Nigerian city, bus GPS data can feed a model that predicts arrival times and a scheduler that reallocates vehicles, while a hospital uses vibration sensors on generators to schedule maintenance before failures.",
+   "workedExample": "Problem: A factory records motor vibration weekly. Normal motors average 2.0 mm/s with standard deviation 0.4; a motor reads 3.2 mm/s. Using a simple z-score rule with threshold 2.5, decide whether to schedule maintenance and explain the logic.\n\nStep 1: Compute the z-score: z = (3.2 - 2.0) / 0.4 = 3.0.\nStep 2: Compare with the threshold: 3.0 > 2.5, so the reading is anomalous.\nStep 3: Interpret: the motor is three standard deviations above normal, suggesting early wear.\nStep 4: Act: schedule inspection at the next shift rather than waiting for failure.\n\nAnswer: flag the motor for maintenance. The rule is simple but the same logic underlies anomaly-detection models; the threshold trades false alarms against missed failures.",
+   "keyTerms": [
+    {
+     "term": "Predictive maintenance",
+     "definition": "Using sensor data and models to predict equipment failure and schedule maintenance before it happens."
+    },
+    {
+     "term": "Smart city",
+     "definition": "An urban area that uses sensors, data and analytics to improve services and decision-making."
+    },
+    {
+     "term": "Edge AI",
+     "definition": "Running AI models on local devices rather than in a central data centre."
+    },
+    {
+     "term": "Federated learning",
+     "definition": "Training a shared model across many devices without moving their raw data to one place."
+    },
+    {
+     "term": "Explainable AI",
+     "definition": "Methods that make a model's predictions understandable to humans."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best distinguishes symbolic AI from sub-symbolic AI?",
+   "q": "Which property must a heuristic have for A* search to guarantee an optimal path?",
    "options": [
-    "Symbolic AI represents knowledge explicitly with rules and logic, while sub-symbolic AI learns patterns from data.",
-    "Symbolic AI can only solve perception tasks such as image recognition.",
-    "Sub-symbolic AI cannot be implemented in Python.",
-    "Symbolic AI learns patterns from large datasets, while sub-symbolic AI relies on hand-written rules."
+    "It must always equal the true remaining cost",
+    "It must be computed by a neural network",
+    "It must be larger than the true remaining cost",
+    "It must be admissible, never overestimating the true remaining cost"
+   ],
+   "answer": 3,
+   "why": "A* is optimal when the heuristic never overestimates; overestimating can cause it to discard the best path."
+  },
+  {
+   "q": "A rule-based system starts from known facts and repeatedly fires rules whose conditions are satisfied. This is:",
+   "options": [
+    "Backward chaining",
+    "Resolution",
+    "Forward chaining",
+    "Unification"
+   ],
+   "answer": 2,
+   "why": "Forward chaining is data-driven reasoning from facts toward conclusions, unlike goal-driven backward chaining."
+  },
+  {
+   "q": "In first-order logic, what does unification do?",
+   "options": [
+    "It assigns probabilities to predicates",
+    "It converts clauses into propositional symbols",
+    "It finds substitutions that make two expressions identical",
+    "It proves a formula by adding its negation"
+   ],
+   "answer": 2,
+   "why": "Unification computes variable bindings so two expressions match, enabling resolution steps."
+  },
+  {
+   "q": "A model scores 95 percent accuracy on a dataset where 95 percent of cases are negative. What is the main concern?",
+   "options": [
+    "Accuracy can mislead on imbalanced data, so precision and recall are needed",
+    "The model must be overfitted",
+    "The test set was too large",
+    "The model is certainly excellent"
    ],
    "answer": 0,
-   "why": "Symbolic AI encodes knowledge as explicit rules and logic, whereas sub-symbolic approaches such as neural networks learn representations from data."
+   "why": "Predicting the majority class alone gives high accuracy, so class-sensitive metrics are required."
   },
   {
-   "q": "In a rule-based system, what does forward chaining do?",
+   "q": "Which Python structure is most natural for storing a graph as adjacency lists and looking up neighbours quickly?",
    "options": [
-    "It starts from a goal and works backward to find supporting facts.",
-    "It starts from known facts and repeatedly applies rules to derive new conclusions.",
-    "It randomly selects rules until a conclusion appears.",
-    "It converts first-order logic into propositional logic."
+    "A dictionary mapping each node to a list of neighbours",
+    "A while loop",
+    "A string of comma-separated names",
+    "A single integer"
+   ],
+   "answer": 0,
+   "why": "Dictionaries give fast key-based lookup, which suits adjacency-list graphs."
+  },
+  {
+   "q": "A neural network performs very well on training data but poorly on new data. This is:",
+   "options": [
+    "A data-leakage proof",
+    "Overfitting",
+    "A vanishing gradient only",
+    "Underfitting"
    ],
    "answer": 1,
-   "why": "Forward chaining is data-driven: it begins with known facts and fires rules whose premises are satisfied, adding conclusions until nothing new is derived."
+   "why": "Overfitting is fitting training data too closely, which harms generalisation to unseen data."
   },
   {
-   "q": "A system holds the rule 'if P then Q' and knows that P is true. Using modus ponens, what follows?",
+   "q": "Which task is the clearest example of predictive maintenance?",
    "options": [
-    "Nothing can be concluded.",
-    "Q is false.",
-    "P is false.",
-    "Q is true."
-   ],
-   "answer": 3,
-   "why": "Modus ponens states that from P and P implies Q, one can conclude Q."
-  },
-  {
-   "q": "Which Python library is most directly suited to classical machine learning such as classification and clustering?",
-   "options": [
-    "pandas",
-    "scikit-learn",
-    "NumPy",
-    "NetworkX"
+    "Classifying customer reviews by sentiment",
+    "Predicting motor failure from vibration sensor readings",
+    "Generating images from text",
+    "Translating a speech recording"
    ],
    "answer": 1,
-   "why": "scikit-learn provides standard implementations of classical supervised and unsupervised learning algorithms, while the others focus on graphs, data tables, and arrays."
+   "why": "Predictive maintenance forecasts equipment failure from sensor data before it occurs."
   },
   {
-   "q": "During neural network training, what is the role of backpropagation?",
+   "q": "To prove Q by resolution, what must be added to the clause set?",
    "options": [
-    "It splits data into training and test sets.",
-    "It prevents overfitting by removing hidden layers.",
-    "It applies the activation function to the output layer only.",
-    "It computes gradients of the loss with respect to weights so gradient descent can update them."
+    "Q itself",
+    "A heuristic estimate",
+    "The negation of Q",
+    "A new predicate symbol"
    ],
-   "answer": 3,
-   "why": "Backpropagation efficiently computes gradients of the loss function with respect to each weight, which gradient descent then uses to adjust the weights."
+   "answer": 2,
+   "why": "Resolution is refutation-based: adding the negated goal and deriving the empty clause proves entailment."
   },
   {
-   "q": "A city wants to predict equipment failure in its water pumps before breakdown occurs. Which application does this best illustrate?",
+   "q": "Why is recall often prioritised over precision in loan-default prediction?",
    "options": [
-    "Backward chaining in an expert system",
-    "Predictive maintenance in industrial automation",
-    "Unsupervised clustering of customer records",
-    "Generative AI for writing reports"
+    "Missing a true defaulter is usually more costly than reviewing a safe customer",
+    "Recall is always higher than precision",
+    "Precision cannot be computed for loans",
+    "Recall ignores false positives by definition"
    ],
-   "answer": 1,
-   "why": "Predictive maintenance uses sensor data and models to forecast equipment failure before it happens, a core industrial automation use of AI."
+   "answer": 0,
+   "why": "Recall measures how many true defaulters are caught, and a missed default is typically the costlier error."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between forward and backward chaining and give one application suited to each.",
+   "modelAnswer": "Forward chaining is data-driven: it starts from known facts and fires rules whose conditions are satisfied, adding conclusions until no more can be derived; it suits monitoring and configuration, such as flagging crop diseases from reported symptoms. Backward chaining is goal-driven: it starts from a hypothesis and works back to the facts that would support it, which suits diagnosis, such as testing whether a patient has a particular disease.",
+   "why": "A strong answer defines both directions of reasoning, contrasts data-driven with goal-driven, and gives a fitting application for each."
+  },
+  {
+   "q": "Describe the steps you would follow to build and evaluate a supervised machine-learning model, and name one metric choice issue.",
+   "modelAnswer": "Define the task and target, collect and clean data, split into training, validation and test sets, choose a model and train it, then evaluate on the held-out test set and iterate on features and hyperparameters. For imbalanced problems, accuracy can mislead, so precision, recall and F1 should be used, and results compared with a simple baseline.",
+   "why": "The marker looks for a complete pipeline in order, a held-out test set, and awareness that metric choice depends on class balance and error costs."
+  },
+  {
+   "q": "Outline the architecture of a knowledge-based system and explain the knowledge-acquisition bottleneck.",
+   "modelAnswer": "A knowledge-based system separates a knowledge base of facts and rules from an inference engine that applies them, with working memory holding case facts and an explanation facility justifying conclusions. The knowledge-acquisition bottleneck is the difficulty and cost of extracting expert knowledge and keeping the rule base consistent as the domain changes, which limits coverage and maintenance.",
+   "why": "The answer should name the main components, stress the separation of knowledge from inference, and correctly explain the bottleneck as an extraction and maintenance problem."
+  }
+ ],
+ "examTips": [
+  "Distinguish symbolic from sub-symbolic methods and be ready to justify a choice for a given scenario; examiners often reward the justification more than the definition.",
+  "For search questions, show the frontier and the g, h and f values at each expansion step; most lost marks come from skipping the trace, not from the final answer.",
+  "When a question involves logic, state whether you are using forward chaining, backward chaining or resolution before you start, then apply the rule mechanically and show each step.",
+  "Memorise the confusion-matrix formulas for precision, recall and F1 and practise computing them from a small table; also be ready to say when accuracy is misleading.",
+  "For application questions on smart cities or automation, structure answers as data source, model or method, action taken, and risks such as privacy or safety."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

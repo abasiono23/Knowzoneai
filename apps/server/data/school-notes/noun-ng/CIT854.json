@@ -2,99 +2,302 @@
  "code": "CIT854",
  "school": "noun-ng",
  "title": "Network Design and Programming",
- "summary": "This course covers how computer networks are designed, analysed and programmed, moving from requirements and topology through addressing, routing and performance to software-defined and programmable networking. It matters because modern networks must be planned for scale, resilience and security, and increasingly must be automated and controlled by software rather than configured by hand.",
- "keyTopics": [
+ "summary": "CIT854 covers how data networks are designed, analysed and programmed, moving from layered architectures and addressing through to client-server and remote-method programming in Java. It matters because African organisations building campus, banking and government networks need graduates who can both plan a topology and write the software that runs over it.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Requirements Analysis and Network Design Methodology",
-   "notes": "Network design begins with **requirements analysis**: identifying what the network must do before choosing any technology. Standard design methodologies (such as the top-down approach) proceed through phases: gather business and user requirements, define the logical design, then the physical design, and finally test and optimise.\n\nKey requirement categories:\n- **Functional requirements**: services the network must support (file sharing, voice, video, web access).\n- **Performance requirements**: throughput, delay, jitter, reliability targets.\n- **Constraints**: budget, existing infrastructure, geography, regulations.\n- **Scalability and availability goals**: expected growth and acceptable downtime.\n\nA **baseline** of current traffic and utilisation is captured so improvements can be measured. Design trade-offs are explicit: redundancy raises cost, higher capacity raises cost, and security controls add latency.\n\nExample: a Nigerian university planning a campus network first states that 8,000 students and staff need wireless access and that the library and ICT centre need high availability; these requirements drive the later choice of a redundant core and segmented VLANs rather than a single flat LAN."
+   "title": "Network Architectures and the Client-Server Model",
+   "explanation": "**Network architecture** is the overall plan of how computing functions are split between machines and how they talk to each other. The oldest pattern is **mainframe computing**: one large central machine did memory management, processing and almost everything, while attached workstations merely rendered what the mainframe sent. In the mid-1990s, falling prices of Unix servers pushed the industry toward **client-server computing**, in which rich clients run on workstations and communicate with a centralised server that supplies data, business logic or access to other workstations.\n\nThis split created the **front-end / back-end** distinction: the client handles presentation and user interaction, the server handles shared state, storage and rules. The advantage is scalability and reuse — one server can serve many clients — but the cost is that the network becomes a critical dependency, so latency, failure and security must be designed for.\n\nAt 800 level you should be able to justify an architecture, not just name it. Ask: where does state live, how many tiers are there, and what happens when a link fails? A **two-tier** design puts client directly against a database server; a **three-tier** design inserts an application server so that business logic is not duplicated in every client.\n\nConcrete example: a Nigerian university registry system where students check results on a kiosk application. A two-tier design lets each kiosk query the database directly, which is simple but exposes credentials and collapses under registration-week load. A three-tier design puts an application server in between, so the kiosk only calls a service, the rules for result visibility live in one place, and the database sees controlled, pooled connections.\n\nKey design questions to answer in any write-up: what is the unit of distribution (which functions sit on which node), how is shared data kept consistent, and how does the system degrade when a link is slow or down?",
+   "workedExample": "A department has 40 staff clients and one database server. Option A: two-tier, each client opens a direct database connection. Option B: three-tier with one application server.\n\nStep 1: Count connections. Option A needs 40 concurrent database connections; Option B needs 40 client-to-app connections plus a small pool, say 10, from app to database.\n\nStep 2: Assess contention. The database licence and memory cost scale with connections, so Option B reduces database load by roughly the pool ratio (40 down to 10).\n\nStep 3: Assess change cost. A new rule (hide unpaid fees) is coded once in the application server under Option B, but in 40 clients under Option A.\n\nStep 4: Assess failure. Option B adds one failure point but lets clients be retried and queued centrally.\n\nAnswer: recommend the three-tier design, justified by connection pooling, single-point business rules and controlled failure handling.",
+   "keyTerms": [
+    {
+     "term": "Client-server computing",
+     "definition": "An architecture in which client workstations request services and a centralised server supplies data, logic or access to other machines."
+    },
+    {
+     "term": "Front-end",
+     "definition": "The part of a system that handles presentation and user interaction, typically running on the client."
+    },
+    {
+     "term": "Back-end",
+     "definition": "The server-side part of a system that holds shared data, business logic and persistent state."
+    },
+    {
+     "term": "Three-tier architecture",
+     "definition": "A design separating presentation, application logic and data storage into three distinct layers that communicate over a network."
+    },
+    {
+     "term": "Mainframe computing",
+     "definition": "A centralised model where one large computer performs nearly all processing and workstations only render its output."
+    }
+   ]
   },
   {
-   "title": "Topologies, Layered Architecture and Addressing",
-   "notes": "Design maps requirements onto a **topology** and a layered architecture. Common topologies include star, ring, mesh and hierarchical (core-distribution-access), with the hierarchical model standard for enterprise and campus networks because it localises traffic and simplifies growth.\n\nThe **OSI** and **TCP/IP** models guide design by separating concerns: physical media and framing at the lower layers, addressing and routing in the middle, applications at the top. Designers choose devices per layer: switches at access and distribution, routers at the core and WAN edge.\n\n**Addressing** is central. IPv4 subnets are planned with **CIDR** and **VLSM** so each segment gets an appropriate block. For a subnet with prefix /24, usable host addresses = 2^(32-24) - 2 = 254. IPv6 planning uses a /48 or /56 per site and /64 per subnet.\n\nExample: a Lagos-based company with 500 hosts on one site might allocate 10.10.0.0/23 (510 usable addresses) to its main LAN and smaller /26 blocks to branch offices, leaving room for growth and summarising routes at the core."
+   "title": "Layered Models, Protocols and Encapsulation",
+   "explanation": "A **protocol** is an agreed set of rules for exchanging messages: what fields a message has, in what order, and what each side does on receipt. Because a complete communication problem is too complex to solve at once, networks are organised in **layers**, each offering a service to the layer above and using the layer below. The **TCP/IP** model has four layers — application, transport, internet and link — while the seven-layer **OSI** reference model (physical, data link, network, transport, session, presentation, application) is used mainly as a teaching and diagnostic vocabulary.\n\n**Encapsulation** is the mechanism that makes layering work. Each layer takes the payload from above and prepends its own header. An HTTP request becomes a TCP segment (with ports and sequence numbers), then an IP packet (with source and destination addresses), then a frame (with link-layer addresses), then bits on the medium. **Decapsulation** reverses this at the receiver, each layer stripping and acting on its own header. This is why a single application can run unchanged over Wi-Fi, fibre or mobile radio.\n\nTwo ideas follow. First, **service independence**: the transport layer does not know or care whether the application is email or video. Second, **diagnostic reasoning**: when something fails, you localise the fault to a layer — a cable problem is physical/link, an unreachable host is internet layer, a refused connection is transport, a 404 is application.\n\nExample: a student in Lagos opens a portal page hosted in Abuja. The request is encapsulated down the stack, crosses an ISP, is routed hop by hop on destination IP, arrives, and is decapsulated; the reply retraces the path. If the page times out but ping to the server succeeds, the fault is above the internet layer — likely transport (blocked port) or application.",
+   "workedExample": "Trace one HTTP GET from a laptop to a web server and state what each layer adds.\n\nStep 1: Application layer builds the request: GET /results HTTP/1.1 with Host header.\n\nStep 2: Transport layer (TCP) adds source and destination ports and a sequence number, producing a segment; it also guarantees ordered, reliable delivery.\n\nStep 3: Internet layer (IP) adds source and destination IP addresses, producing a packet; routers use only these addresses.\n\nStep 4: Link layer adds source and destination MAC addresses for the next hop, producing a frame; the MAC changes at every hop while the IP pair stays the same end to end.\n\nStep 5: Physical layer transmits bits.\n\nAnswer: four headers are added in order (application data, TCP, IP, link), and the receiver strips them in reverse. The key exam point is that IP addresses are end-to-end while MAC addresses are hop-by-hop.",
+   "keyTerms": [
+    {
+     "term": "Protocol",
+     "definition": "A formal set of rules governing message format, timing and expected behaviour between communicating peers."
+    },
+    {
+     "term": "Encapsulation",
+     "definition": "The process of each layer adding its own header to data received from the layer above before passing it down."
+    },
+    {
+     "term": "OSI reference model",
+     "definition": "A seven-layer conceptual model used to describe and diagnose network functions."
+    },
+    {
+     "term": "TCP/IP model",
+     "definition": "The four-layer practical model (application, transport, internet, link) on which the Internet runs."
+    },
+    {
+     "term": "Decapsulation",
+     "definition": "The receiver-side process of stripping headers layer by layer and passing the payload upward."
+    }
+   ]
   },
   {
-   "title": "Routing, Switching and Internetwork Design",
-   "notes": "At the internetwork level, design decides how packets move between subnets and sites. **Routing** uses static routes for simple or stub networks and dynamic protocols for larger ones: **OSPF** (link-state, interior) and **BGP** (path-vector, between autonomous systems and ISPs).\n\nDesign principles:\n- Keep the core simple and fast; push policy to the edge.\n- Use route summarisation to shrink routing tables.\n- Provide redundant paths, with protocols converging after failure.\n- Segment broadcast domains with VLANs and control traffic with ACLs.\n\n**Switching** design covers VLANs, trunking (802.1Q), and Spanning Tree to prevent loops. For WAN connectivity, options include leased lines, MPLS and internet VPNs, chosen by cost, latency and reliability.\n\nExample: a Nigerian bank connecting branches in Abuja, Kano and Port Harcourt might run OSPF inside each branch and use BGP with two ISPs at the head office, so a single link failure does not isolate the branches."
+   "title": "IP Addressing, Subnetting and Routing",
+   "explanation": "An **IPv4 address** is 32 bits, written as four decimal octets. It splits into a **network portion** and a **host portion**, determined by the **subnet mask** (a run of 1s followed by a run of 0s). Classless design uses **CIDR** notation: 192.168.10.0/24 means 24 network bits and 8 host bits. The number of usable hosts is 2^(host bits) - 2, because the all-zeros address names the network and the all-ones address is the broadcast.\n\n**Subnetting** borrows bits from the host portion to create smaller networks. Borrowing n bits creates 2^n subnets and leaves (host bits - n) bits per subnet. The **block size** trick makes this fast: block size = 256 - (mask octet value). For a /27 mask (255.255.255.224), block size is 32, so subnets start at .0, .32, .64, .96 and so on, each with 30 usable hosts.\n\n**Routing** is the process of choosing a path. A router matches a packet's destination against its **routing table** using **longest prefix match** — the most specific entry wins. Routes are learned statically (configured by hand) or dynamically via protocols such as RIP, OSPF and BGP. **NAT** lets many private hosts share one public address, which is why most Nigerian campus and home networks use private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) behind a single ISP address.\n\nDesign discipline matters here: address plans should leave room for growth, keep management and user subnets separate, and document the allocation so that a new subnet does not collide with an existing one.",
+   "workedExample": "Design subnets for a campus needing 5 subnets with at least 25 hosts each, from 192.168.5.0/24.\n\nStep 1: Host bits needed. 2^h - 2 >= 25, so h = 5 gives 30 usable hosts (h = 4 gives only 14).\n\nStep 2: Prefix length = 32 - 5 = /27, mask 255.255.255.224.\n\nStep 3: Block size = 256 - 224 = 32.\n\nStep 4: List subnets: .0, .32, .64, .96, .128, .160, .192, .224 — eight subnets, so five fit comfortably.\n\nStep 5: Assign ranges. Subnet 1: network 192.168.5.0, usable .1-.30, broadcast .31. Subnet 2: network .32, usable .33-.62, broadcast .63, and so on.\n\nAnswer: use a /27 mask; for example the third subnet is 192.168.5.64/27 with usable hosts .65 to .94 and broadcast .95.",
+   "keyTerms": [
+    {
+     "term": "Subnet mask",
+     "definition": "A 32-bit pattern of leading 1s and trailing 0s that separates the network portion of an address from the host portion."
+    },
+    {
+     "term": "CIDR",
+     "definition": "Classless Inter-Domain Routing notation that writes an address with a slash and the number of network bits, such as /24."
+    },
+    {
+     "term": "Broadcast address",
+     "definition": "The all-ones host address in a subnet, used to reach every host on that subnet."
+    },
+    {
+     "term": "Longest prefix match",
+     "definition": "The routing rule that selects the table entry with the most specific matching network prefix."
+    },
+    {
+     "term": "NAT",
+     "definition": "Network Address Translation, which rewrites addresses so many private hosts can share one public address."
+    }
+   ]
   },
   {
-   "title": "Performance, Reliability and Security in Design",
-   "notes": "A design must meet its performance targets and resist failure and attack. **Performance** is analysed with queuing and capacity models: utilisation above roughly 70 percent on a link causes sharply rising delay, so designers provision headroom. Metrics include throughput, latency, jitter and packet loss; tools include traffic monitoring and simulation before deployment.\n\n**Reliability** is achieved through redundancy (dual links, dual power, redundant core devices), failover mechanisms, and clear recovery objectives such as RTO and RPO. Availability is often expressed as a percentage; 99.9 percent uptime allows about 8.8 hours of downtime per year.\n\n**Security** is designed in, not added later: segmentation and DMZs, firewalls and ACLs, authentication (802.1X), encryption (IPsec, TLS), and logging. Defence in depth assumes any single control can fail.\n\nExample: a hospital network in Nairobi separates clinical devices onto their own VLAN with strict ACLs, keeps patient records servers in a DMZ behind a firewall, and duplicates its WAN link so clinical systems stay available during an outage."
+   "title": "Network Design Methodology: Requirements, Topology and Media",
+   "explanation": "Network design is a **structured engineering process**, not a shopping list. The recognised stages are: gather requirements, characterise the existing network and traffic, design the topology and addressing, verify the design against the requirements, and plan implementation and testing. **Requirements analysis** captures users, applications, peak loads, availability targets, growth forecasts, budget and constraints such as unreliable power.\n\n**Topology** is the arrangement of links and nodes. A **star** centralises traffic on a switch and is easy to troubleshoot; a **mesh** offers redundant paths at high cost; a **ring** survives a single link failure but can be slow to reconverge; a **hierarchical** (core-distribution-access) design scales best for campuses. The **three-tier hierarchical model** keeps access switches cheap and pushes policy to distribution and speed to core.\n\n**Media and devices** follow from the requirement. Twisted-pair copper (Cat5e/Cat6) suits runs up to about 100 m to a desk; fibre suits building-to-building backbones and high interference environments; wireless suits mobility but shares airtime and needs careful channel planning. **Structured cabling** standards and a labelled patch panel save years of fault-finding.\n\n**Redundancy and availability** must be designed explicitly: dual uplinks, redundant power (critical where grid supply is unstable), and UPS sizing. **Scalability** means leaving spare ports, address space and uplink capacity. **Security** is designed in as zones — separate VLANs for staff, students and guests, with filtering between them.\n\nA design document should state assumptions, show a labelled diagram, list the bill of materials, and give an IP allocation table and a test plan.",
+   "workedExample": "Design the access layer for a faculty building with 4 floors, 60 staff and 300 students, on an unreliable power grid.\n\nStep 1: Requirements. Peak 360 devices, growth 20 percent, so plan for about 430 ports. Availability target: staff must work through short outages.\n\nStep 2: Topology. One access switch per floor (24-port, with PoE for access points), uplinked to a distribution switch in the ground-floor comms room in a star.\n\nStep 3: Addressing. Allocate one /24 per floor VLAN plus a separate management VLAN; keep staff and student VLANs distinct.\n\nStep 4: Power. Size a UPS for the distribution switch and one access switch per floor, not for every desk, and specify surge protection on incoming links.\n\nStep 5: Verification. Check port count (4 x 24 = 96 access ports plus wireless coverage) — this is short of 430, so add wireless as the primary student access and reserve wired ports for staff and labs.\n\nAnswer: a star-of-stars hierarchical access design with per-floor VLANs, wireless for students, and UPS protection at distribution and one switch per floor.",
+   "keyTerms": [
+    {
+     "term": "Topology",
+     "definition": "The physical or logical arrangement of nodes and links in a network."
+    },
+    {
+     "term": "Hierarchical design",
+     "definition": "A layered core-distribution-access structure that separates speed, policy and access functions for scalability."
+    },
+    {
+     "term": "Structured cabling",
+     "definition": "A standards-based, labelled cabling system with patch panels and consistent runs that simplifies maintenance."
+    },
+    {
+     "term": "Redundancy",
+     "definition": "Duplication of links, devices or power so that a single failure does not stop service."
+    },
+    {
+     "term": "VLAN",
+     "definition": "A logical grouping of ports into a separate broadcast domain, used to segment traffic and apply policy."
+    }
+   ]
   },
   {
-   "title": "Network Programming, Automation and Software-Defined Networking",
-   "notes": "Modern network design is programmable. **Network programming** means writing software that configures, monitors or controls network behaviour, using sockets and APIs rather than manual CLI configuration.\n\nCore ideas:\n- **Sockets**: programs communicate over TCP or UDP using IP address and port; a simple Python client uses socket.connect((host, port)) then send and recv.\n- **APIs and automation**: RESTCONF, NETCONF and vendor APIs let scripts push configuration and collect telemetry, replacing error-prone manual changes.\n- **SDN**: **Software-Defined Networking** separates the control plane (decisions) from the data plane (forwarding). A central controller programs switches via protocols such as **OpenFlow**, enabling central policy, traffic engineering and rapid reconfiguration.\n- **Network function virtualisation** runs firewalls, routers and other functions as software on commodity servers.\n\nDesign implications: automation requires standard templates, version control and testing; SDN improves flexibility but concentrates risk in the controller, so redundancy of the controller itself is essential.\n\nExample: a campus operator scripts nightly backups of switch configurations and uses an SDN controller to reroute traffic around a failed link within seconds instead of waiting for manual intervention."
+   "title": "Socket Programming in Java: TCP and UDP",
+   "explanation": "A **socket** is the programming abstraction of a network endpoint: an address plus a port. In Java, **TCP** programming uses `ServerSocket` on the server to listen and `Socket` on both ends for the connection; **UDP** uses `DatagramSocket` and `DatagramPacket` for connectionless messages.\n\nThe server procedure is fixed and worth memorising. Step 1: create a `ServerSocket` bound to a port. Step 2: call `accept()`, which blocks until a client connects and returns a new `Socket`. Step 3: obtain input and output streams from that socket. Step 4: read the request, process it, write the response. Step 5: close the streams and socket, and loop back to `accept()` — usually handing each connection to a thread or an executor so one slow client does not block others. The client procedure: create a `Socket` with host and port (this performs the connection), get streams, write the request, read the response, close.\n\nKey correctness points: TCP is a **stream**, not a message channel, so message boundaries must be framed by length prefixes, delimiters or fixed-size records. Always flush buffered output. Use try-with-resources so sockets close on error. Run blocking I/O off the event thread. Choose UDP only where occasional loss is acceptable and low latency matters, such as periodic sensor readings.\n\nExample: a Lagos campus lab writes a result-checking service. The client sends a matriculation number as one line; the server looks it up and returns a line of results. Because TCP gives reliable, ordered delivery, no retransmission logic is needed in the application.",
+   "workedExample": "Write the logic for a TCP server that answers a CGPA query, and explain the framing.\n\nStep 1: `ServerSocket server = new ServerSocket(5000);` binds the port.\n\nStep 2: Loop: `Socket s = server.accept();` blocks for the next client.\n\nStep 3: Wrap streams: `BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream())); PrintWriter out = new PrintWriter(s.getOutputStream(), true);`\n\nStep 4: Read one line: `String matric = in.readLine();` — the newline is the frame delimiter, so the server knows the request ended.\n\nStep 5: Compute or look up the CGPA, then `out.println(cgpa);` and close the socket in a finally block.\n\nAnswer: the server accepts, reads one newline-terminated line, writes one newline-terminated reply, and closes. The framing rule (one line = one message) is what prevents the stream from being misread; without it, two requests sent back to back could be read as one.",
+   "keyTerms": [
+    {
+     "term": "Socket",
+     "definition": "A software endpoint identified by an IP address and a port number through which a program sends and receives data."
+    },
+    {
+     "term": "ServerSocket",
+     "definition": "A Java class that binds a port and blocks in accept() until a client connection arrives."
+    },
+    {
+     "term": "accept()",
+     "definition": "The blocking call that returns a new connected Socket for each incoming client."
+    },
+    {
+     "term": "Datagram",
+     "definition": "A self-contained, connectionless UDP message carrying its own destination address."
+    },
+    {
+     "term": "Framing",
+     "definition": "The rule that lets a receiver tell where one application message ends and the next begins in a byte stream."
+    }
+   ]
+  },
+  {
+   "title": "Remote Method Invocation and Distributed Application Design",
+   "explanation": "**Remote Method Invocation (RMI)** lets a program call a method on an object living in another Java virtual machine as if it were local. The mechanism rests on three pieces. A **remote interface** extends `java.rmi.Remote` and declares methods that throw `RemoteException`. A **server implementation** class implements that interface and is exported and registered with a naming service (`rmiregistry`) under a name. The **client** looks the name up and receives a **stub**.\n\nThe **stub** is the client-side proxy: it serialises the method name and arguments, sends them to the server, waits, and deserialises the return value or rethrows the remote exception. On the server side a **skeleton** (in modern RMI, generated transparently) dispatches the call to the real object. Arguments and return values must be **serialisable** or primitive; objects passed by value are copied, which is a frequent source of confusion — mutations on the copy do not affect the caller's original.\n\nRMI hides marshalling and transport, but it does not hide distribution's hard problems: **latency** (a chatty interface with many small calls is slow), **partial failure** (the network can fail mid-call, so operations should be idempotent or retryable), and **security** (the registry and remote objects must be protected). Design guidance: make interfaces coarse-grained, keep state on the server, define clear failure semantics, and avoid passing large object graphs.\n\nExample: a distributed student-records system exposes `ResultService` with methods `getResults(String matric)` and `submitScore(String matric, String course, int score)`. The registry runs on the department server; clients on staff laptops look up the service by name and call it. Because the interface is coarse-grained, one call returns a whole result set rather than one call per course.",
+   "workedExample": "A team builds an RMI result service. Clients make one call per course to fetch marks, and each call takes 40 ms over the campus network; a student takes 12 courses. They also pass a Student object and mutate it client-side, but the server never sees the change.\n\nStep 1: Quantify latency. 12 calls x 40 ms = 480 ms per student, plus serialisation overhead, versus one call returning all 12 results at about 40-60 ms.\n\nStep 2: Diagnose the mutation bug. RMI passes serialisable objects by value, so the client holds a copy; server state is unchanged.\n\nStep 3: Fix the interface. Replace the per-course method with `getAllResults(String matric)` returning a serialisable list, and add an explicit `updateRecord(...)` method for changes.\n\nStep 4: Fix failure handling. Make `updateRecord` idempotent so a retry after a timeout does not double-apply.\n\nAnswer: a coarse-grained, value-returning interface with explicit update methods cuts round trips roughly twelvefold and removes the silent-copy bug.",
+   "keyTerms": [
+    {
+     "term": "Remote interface",
+     "definition": "A Java interface extending Remote that declares the methods callable from another JVM and throws RemoteException."
+    },
+    {
+     "term": "Stub",
+     "definition": "The client-side proxy that marshals arguments, transmits the call and unmarshals the result."
+    },
+    {
+     "term": "Marshalling",
+     "definition": "Serialising method arguments and return values into a transmittable form and reconstructing them at the far end."
+    },
+    {
+     "term": "Registry",
+     "definition": "The naming service that maps a text name to a remote object reference so clients can look it up."
+    },
+    {
+     "term": "Pass by value",
+     "definition": "The RMI semantics in which serialisable objects are copied to the remote side, so remote mutations are not seen locally."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In the top-down network design approach, which activity comes first?",
+   "q": "In the client-server model that replaced mainframe computing, which statement best describes the division of work?",
    "options": [
-    "Selecting router and switch models",
-    "Gathering business and user requirements",
-    "Configuring dynamic routing protocols",
-    "Assigning IP addresses to subnets"
+    "Clients render output while the mainframe performs all processing",
+    "Clients handle presentation and interaction while a server supplies shared data and logic",
+    "Both client and server must run the same operating system",
+    "The server renders screens and clients store the database"
    ],
    "answer": 1,
-   "why": "Top-down design starts from requirements, and technology choices follow once the needs and constraints are understood."
+   "why": "Client-server computing gives rich clients the presentation role and centralises shared data and business logic on the server."
   },
   {
-   "q": "A subnet uses the prefix /26. How many usable host addresses does it provide?",
+   "q": "A subnet uses the mask 255.255.255.224. How many usable host addresses does each subnet provide?",
    "options": [
-    "64",
-    "126",
-    "30",
-    "62"
+    "14",
+    "62",
+    "32",
+    "30"
    ],
    "answer": 3,
-   "why": "A /26 leaves 6 host bits, giving 2^6 = 64 addresses, minus 2 for the network and broadcast addresses, so 62 are usable."
+   "why": "The mask leaves 5 host bits, and 2^5 - 2 = 30 usable addresses after removing the network and broadcast addresses."
   },
   {
-   "q": "Why is a hierarchical core-distribution-access topology preferred for a large campus network?",
+   "q": "What does encapsulation mean in a layered network model?",
    "options": [
-    "It eliminates the need for IP addressing",
-    "It guarantees that no link will ever fail",
-    "It localises traffic and makes growth and management simpler",
-    "It removes the need for any routing between subnets"
+    "Each layer compresses the data to save bandwidth",
+    "Each layer removes a header before passing data upward",
+    "Each layer adds its own header to data passed down from above",
+    "Each layer encrypts the payload before sending"
    ],
    "answer": 2,
-   "why": "Layering confines traffic to the appropriate level and lets the network expand in a structured way, though it does not remove addressing, routing or failure risk."
+   "why": "Encapsulation is the addition of a layer-specific header as data moves down the stack; removal on receipt is decapsulation."
   },
   {
-   "q": "Which protocol is a path-vector protocol typically used between autonomous systems and ISPs?",
+   "q": "A router's table contains 10.1.0.0/16 and 10.1.5.0/24. A packet is destined for 10.1.5.9. Which entry is used?",
    "options": [
-    "Spanning Tree Protocol",
-    "OSPF",
-    "BGP",
-    "802.1Q"
+    "Neither, because the addresses overlap illegally",
+    "10.1.0.0/16 because it was configured first",
+    "10.1.5.0/24 because longest prefix match selects the most specific route",
+    "The default route, because both entries match"
    ],
    "answer": 2,
-   "why": "BGP exchanges routes between autonomous systems, while OSPF is an interior link-state protocol and the others handle loop prevention and VLAN tagging."
+   "why": "Longest prefix match chooses the entry with the most specific matching prefix, which is the /24."
   },
   {
-   "q": "Why do designers keep link utilisation well below 100 percent?",
+   "q": "Which Java class does a TCP server use to bind a port and wait for incoming connections?",
    "options": [
-    "Because delay rises sharply as utilisation approaches capacity",
-    "Because switches cannot forward frames above 50 percent load",
-    "Because encryption stops working on busy links",
-    "Because IP addresses run out at high utilisation"
+    "DatagramSocket",
+    "Socket",
+    "PrintWriter",
+    "ServerSocket"
    ],
-   "answer": 0,
-   "why": "Queuing theory shows delay growing steeply near saturation, so headroom is provisioned to keep latency and loss within targets."
+   "answer": 3,
+   "why": "ServerSocket binds the port and its accept() method returns a connected Socket for each client."
   },
   {
-   "q": "What is the main function of an SDN controller?",
+   "q": "Why must a TCP application define its own message framing?",
    "options": [
-    "It replaces the need for any IP addressing scheme",
-    "It centrally computes and programs forwarding policy on switches",
-    "It physically forwards every packet in the data plane",
-    "It encrypts all traffic on the network automatically"
+    "Because TCP cannot carry text data",
+    "Because TCP drops every second packet",
+    "Because TCP delivers an unstructured byte stream with no message boundaries",
+    "Because TCP requires encryption before transmission"
    ],
-   "answer": 1,
-   "why": "SDN separates the control plane from forwarding, and the controller makes policy decisions that are installed on the switches, which still forward the packets."
+   "answer": 2,
+   "why": "TCP guarantees reliable ordered bytes but not message boundaries, so the application must delimit or length-prefix messages."
+  },
+  {
+   "q": "In RMI, a client retrieves a Student object, changes its name, and sends nothing back. What does the server observe?",
+   "options": [
+    "The server throws a RemoteException",
+    "The server's object is renamed because RMI passes objects by reference",
+    "The server's object is unchanged because serialisable objects are passed by value",
+    "The change is queued and applied at the next lookup"
+   ],
+   "answer": 2,
+   "why": "RMI copies serialisable arguments and return values, so the client mutates a local copy unless it explicitly calls an update method."
+  },
+  {
+   "q": "A campus needs five subnets with at least 25 hosts each from 192.168.5.0/24. Which mask is the minimum that works?",
+   "options": [
+    "255.255.255.240",
+    "255.255.255.248",
+    "255.255.255.224",
+    "255.255.255.192"
+   ],
+   "answer": 2,
+   "why": "A /27 mask gives eight subnets of 30 usable hosts, satisfying five subnets of at least 25; a /26 gives only four subnets."
+  },
+  {
+   "q": "Which design choice best addresses an unreliable mains supply in a campus access network?",
+   "options": [
+    "Using UDP instead of TCP for management traffic",
+    "Assigning public IP addresses to every client",
+    "Placing UPS protection on distribution and key access switches",
+    "Increasing the number of wireless channels"
+   ],
+   "answer": 2,
+   "why": "Availability under power instability is addressed by redundant power and UPS sizing at critical network nodes, not by protocol or addressing changes."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why a three-tier architecture is often preferred to a two-tier client-server design for a university records system.",
+   "modelAnswer": "In a two-tier design each client connects directly to the database, so connection counts, credentials and business rules are spread across every client. A three-tier design inserts an application server that pools database connections, centralises rules such as result visibility, and lets clients be thin. The trade-off is an extra failure point and more design work, which must be justified by load, change frequency and security requirements.",
+   "why": "A strong answer names both tiers, gives at least two concrete benefits (pooling, centralised logic, security) and acknowledges the added complexity."
+  },
+  {
+   "q": "Describe the steps a Java TCP server follows to serve one client, and state one correctness precaution.",
+   "modelAnswer": "The server creates a ServerSocket bound to a port, then calls accept(), which blocks until a client connects and returns a connected Socket. It obtains input and output streams from that socket, reads the request, processes it, writes and flushes the response, then closes the socket and loops back to accept(). A key precaution is framing: because TCP is a byte stream, the server must use delimiters or length prefixes to know where each message ends, and should handle each connection in a separate thread.",
+   "why": "The marker looks for the ordered sequence bind, accept, streams, read/process/write, close, loop, plus a genuine correctness point such as framing or threading."
+  },
+  {
+   "q": "What are the main risks of using Remote Method Invocation in a distributed application, and how can design reduce them?",
+   "modelAnswer": "RMI hides marshalling but not latency, partial failure or security exposure. Chatty interfaces with many small calls multiply round-trip delay, and a call can fail after the server has acted, so operations should be idempotent or safely retryable. Serialisable objects are copied, so mutations are not shared unless an explicit update method is called. Design should use coarse-grained interfaces, keep state on the server, protect the registry, and define clear failure semantics.",
+   "why": "The marker wants latency, partial failure and pass-by-value identified, each paired with a concrete design response rather than a generic list."
+  }
+ ],
+ "examTips": [
+  "Memorise the subnetting arithmetic cold: host bits, 2^h - 2 usable hosts, and block size = 256 - mask octet. Most lost marks in this course come from arithmetic slips, not from misunderstanding.",
+  "When asked to design, always structure the answer as requirements, topology, addressing, devices and media, then verification. A diagram plus an IP allocation table earns marks that prose alone does not.",
+  "Distinguish TCP from UDP by properties (reliability, ordering, connection, overhead) and then by use case; examiners penalise answers that only say one is faster.",
+  "For socket and RMI questions, write the call sequence explicitly (bind, accept, streams, read, write, close) and mention one failure or correctness issue such as framing, threading or idempotency.",
+  "In layered-model questions, localise faults to a layer and justify with evidence (for example, a successful ping but a refused connection points above the internet layer)."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
 }

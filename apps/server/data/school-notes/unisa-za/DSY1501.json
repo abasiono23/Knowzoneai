@@ -1,0 +1,312 @@
+{
+ "code": "DSY1501",
+ "school": "unisa-za",
+ "title": "Digital systems I",
+ "summary": "DSY1501 introduces digital systems for first-year engineering diploma students: how numbers are represented in binary and other codes, how logic gates and Boolean algebra build combinational and sequential circuits, and how such circuits are implemented in real hardware. It matters because every digital device — from a phone to a power-station controller — is built from these building blocks, and the course also shows how digital systems connect to data-capture technologies used in engineering practice.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Number systems and codes",
+   "explanation": "Digital systems store and process everything as patterns of two voltage levels, called **binary digits** or **bits**. The **decimal** system uses base 10 with digits 0–9; **binary** uses base 2 with digits 0 and 1; **octal** uses base 8 and **hexadecimal** uses base 16, with the letters A–F standing for values 10–15. Octal and hexadecimal are used only as short-hand for humans, because one hex digit maps exactly to four bits and one octal digit to three bits.\n\nTo convert decimal to binary, divide repeatedly by 2 and read the remainders from bottom to top. To convert binary to decimal, add the place values: 1011 = 8 + 0 + 2 + 1 = 11. Grouping bits from the right makes conversion to hex easy: 1011 0111 = B7 in hex.\n\nComputers also need codes for characters and for signed numbers. **BCD** (binary-coded decimal) represents each decimal digit by its own four-bit group, so 29 becomes 0010 1001. **ASCII** assigns seven-bit codes to letters, digits and symbols. For negative numbers, **sign-magnitude** uses the leftmost bit as a sign, while **two's complement** stores a negative number as the inversion of its positive form plus one; this lets the same adder circuit do subtraction. An 8-bit two's complement number ranges from -128 to +127.\n\nExample: a Nigerian electricity meter displays readings in decimal but stores them in binary; a technician reading a fault log in hex must convert to decimal to interpret it.",
+   "workedExample": "Convert the decimal number 45 to binary, then to hexadecimal, and express -45 in 8-bit two's complement.\n\nStep 1: Divide 45 by 2 repeatedly: 45/2 = 22 remainder 1; 22/2 = 11 remainder 0; 11/2 = 5 remainder 1; 5/2 = 2 remainder 1; 2/2 = 1 remainder 0; 1/2 = 0 remainder 1. Reading remainders upwards gives 101101.\n\nStep 2: Pad to 8 bits: 0010 1101. Group in fours: 0010 = 2 and 1101 = D, so the hex value is 2D.\n\nStep 3: For -45, invert 0010 1101 to get 1101 0010, then add 1: 1101 0011. Check: 1101 0011 = -128 + 64 + 16 + 2 + 1 = -45.\n\nAnswer: 45 = 101101 = 2D hex; -45 = 11010011 in two's complement.",
+   "keyTerms": [
+    {
+     "term": "Bit",
+     "definition": "A single binary digit, either 0 or 1, the smallest unit of digital information."
+    },
+    {
+     "term": "Hexadecimal",
+     "definition": "A base-16 number system using digits 0–9 and letters A–F, where each digit represents exactly four bits."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A method of representing signed binary numbers in which a negative value is formed by inverting all bits of the positive value and adding one."
+    },
+    {
+     "term": "BCD",
+     "definition": "Binary-coded decimal, a code in which each decimal digit is stored as a separate four-bit binary group."
+    },
+    {
+     "term": "ASCII",
+     "definition": "A standard seven-bit character code that assigns binary patterns to letters, digits and punctuation."
+    }
+   ]
+  },
+  {
+   "title": "Logic gates and Boolean algebra",
+   "explanation": "A **logic gate** is a circuit that produces an output determined by its inputs according to a fixed rule. The basic gates are **AND** (output 1 only when all inputs are 1), **OR** (output 1 when any input is 1), **NOT** (inverts), **NAND** (AND followed by NOT), **NOR** (OR followed by NOT) and **XOR** (output 1 when inputs differ). Each gate has a **truth table** listing every input combination and the resulting output; a two-input gate has four rows, a three-input gate eight.\n\n**Boolean algebra** is the mathematics used to describe and simplify gate circuits. Its rules include: A AND 1 = A; A AND 0 = 0; A OR 1 = 1; A OR 0 = A; A AND A = A; A OR A = A; A AND (NOT A) = 0; A OR (NOT A) = 1. **De Morgan's theorems** state that NOT(A AND B) = (NOT A) OR (NOT B) and NOT(A OR B) = (NOT A) AND (NOT B); they let a designer replace an AND gate with OR gates and inverters, which matters when only certain chips are available.\n\nSimplification reduces cost, chip count and power. A designer writes the truth table, derives a Boolean expression (sum of products: one AND term per row where the output is 1, all terms OR-ed), then applies the rules to remove redundant terms. **Karnaugh maps** do this graphically for up to about four variables.\n\nNAND and NOR are called **universal gates** because any other gate can be built from them alone, which is why manufacturers fabricate whole circuits from one gate type.",
+   "workedExample": "Simplify F = A·B + A·(NOT B) and draw the resulting circuit.\n\nStep 1: Factor out A: F = A·(B + NOT B).\n\nStep 2: Apply the complement rule B + NOT B = 1, so F = A·1.\n\nStep 3: Apply the identity rule A·1 = A.\n\nAnswer: F = A, so the whole circuit reduces to a single wire carrying input A — no gates at all. This shows why simplification matters: two AND gates, one NOT gate and one OR gate are replaced by nothing, saving cost and removing possible failure points.",
+   "keyTerms": [
+    {
+     "term": "Truth table",
+     "definition": "A table listing every possible combination of inputs to a logic circuit and the corresponding output."
+    },
+    {
+     "term": "De Morgan's theorems",
+     "definition": "Two Boolean rules that allow AND to be converted to OR (and vice versa) by inverting inputs and output."
+    },
+    {
+     "term": "Universal gate",
+     "definition": "A gate type, such as NAND or NOR, from which any other logic function can be constructed."
+    },
+    {
+     "term": "Sum of products",
+     "definition": "A Boolean expression formed by OR-ing together AND terms, one for each input combination that gives an output of 1."
+    }
+   ]
+  },
+  {
+   "title": "Combinational logic circuits",
+   "explanation": "A **combinational circuit** is one whose output depends only on the present inputs — it has no memory. The design procedure is fixed: state the problem, draw the truth table, write the Boolean expression, simplify it, then implement with gates.\n\nCommon combinational blocks are standard building parts. A **half adder** adds two bits and produces a sum (XOR) and a carry (AND). A **full adder** adds three bits (two operands plus a carry-in) and is built from two half adders plus an OR gate; chaining full adders gives a **parallel adder** that adds multi-bit numbers. A **comparator** tests whether two binary numbers are equal or which is larger. A **decoder** takes an n-bit input and activates one of 2^n outputs, used for example to select one memory location or one seven-segment display digit. An **encoder** does the reverse. A **multiplexer** selects one of several data inputs and routes it to a single output, controlled by select lines; it is the digital equivalent of a multi-way switch.\n\nThese blocks appear in real equipment: a digital voltmeter uses a comparator and an encoder to turn an analogue reading into a displayed number, and a traffic-light controller uses decoders to drive the lamps.\n\nDesigners must also watch for **hazards** — brief wrong outputs caused by gates switching at slightly different speeds — and for fan-out limits, the maximum number of gate inputs one output can drive reliably.",
+   "workedExample": "Design a full adder from its truth table.\n\nInputs: A, B and carry-in Cin. Outputs: Sum and carry-out Cout.\n\nStep 1: List rows. When an odd number of inputs is 1, Sum = 1: rows 001, 010, 100, 111. When two or more inputs are 1, Cout = 1: rows 011, 101, 110, 111.\n\nStep 2: Write expressions. Sum = (NOT A)·(NOT B)·Cin + (NOT A)·B·(NOT Cin) + A·(NOT B)·(NOT Cin) + A·B·Cin, which simplifies to Sum = A XOR B XOR Cin. Cout = A·B + A·Cin + B·Cin.\n\nStep 3: Implement. Two XOR gates give the sum; three AND gates and one OR gate give the carry.\n\nAnswer: Sum = A XOR B XOR Cin and Cout = AB + ACin + BCin. Test A=1, B=1, Cin=0: Sum = 0, Cout = 1, which is correct (1+1 = 10 in binary).",
+   "keyTerms": [
+    {
+     "term": "Combinational circuit",
+     "definition": "A logic circuit whose outputs depend only on the current inputs and which stores no previous state."
+    },
+    {
+     "term": "Full adder",
+     "definition": "A circuit that adds two bits plus a carry-in and produces a sum bit and a carry-out bit."
+    },
+    {
+     "term": "Multiplexer",
+     "definition": "A circuit that selects one of several inputs and passes it to a single output under the control of select lines."
+    },
+    {
+     "term": "Decoder",
+     "definition": "A circuit that converts an n-bit binary input into one active output among 2^n possible outputs."
+    },
+    {
+     "term": "Half adder",
+     "definition": "A circuit that adds two single bits, producing a sum (XOR) and a carry (AND)."
+    }
+   ]
+  },
+  {
+   "title": "Sequential logic: flip-flops, registers and counters",
+   "explanation": "A **sequential circuit** has memory: its output depends on present inputs and on the previous state. Memory is provided by **flip-flops**, bistable circuits that hold one bit until told to change. The **SR latch** (set-reset) is the simplest; the **D flip-flop** stores the value on its data input when a clock edge arrives; the **JK flip-flop** can set, reset, hold or toggle, avoiding the invalid state of the SR latch; the **T flip-flop** toggles on every clock pulse.\n\nMost sequential circuits are **clocked**: a **clock** is a periodic square wave that synchronises changes so all parts update together. Flip-flops may respond on the rising edge or falling edge of the clock. **Asynchronous** inputs such as preset and clear act immediately, independent of the clock, and are used for initialisation.\n\nBuilding blocks made from flip-flops include the **register**, a group of flip-flops storing a multi-bit word, and the **shift register**, which moves bits one position per clock, used to convert serial data to parallel and back. A **counter** is a register wired to advance through a sequence on each clock; an asynchronous (ripple) counter chains flip-flops so each clocks the next, which is simple but accumulates delay, while a synchronous counter clocks all flip-flops together for accurate timing.\n\nThese circuits underpin real systems: a digital clock in a Nigerian home counts mains-derived pulses to display time, and a shift register converts the serial bit stream from a keyboard into parallel data a processor can read.",
+   "workedExample": "A 4-bit asynchronous (ripple) counter is driven by a 1 kHz clock and starts at 0000. Find the output after 13 clock pulses and the frequency at the final output.\n\nStep 1: A 4-bit counter counts from 0000 (0) to 1111 (15) and then wraps around. After 13 pulses it holds the binary value 13.\n\nStep 2: Convert: 13 = 8 + 4 + 1 = 1101.\n\nStep 3: Each flip-flop divides frequency by 2, and four stages divide by 16. Output frequency = 1000 Hz / 16 = 62.5 Hz.\n\nAnswer: the counter reads 1101 and the last stage outputs 62.5 Hz. This frequency-division property is why counters are used to derive slow timing signals from fast clocks.",
+   "keyTerms": [
+    {
+     "term": "Flip-flop",
+     "definition": "A bistable circuit that stores one bit and holds it until a clock or control input changes it."
+    },
+    {
+     "term": "Clock",
+     "definition": "A periodic signal that synchronises the operation of sequential logic circuits."
+    },
+    {
+     "term": "Register",
+     "definition": "A group of flip-flops that stores a multi-bit binary word."
+    },
+    {
+     "term": "Shift register",
+     "definition": "A register whose bits move one position per clock pulse, used for serial-to-parallel conversion."
+    },
+    {
+     "term": "Counter",
+     "definition": "A sequential circuit that advances through a defined sequence of binary states on each clock pulse."
+    }
+   ]
+  },
+  {
+   "title": "Digital data capture and conversion",
+   "explanation": "Digital systems rarely work alone: they must take in data from the physical world. **Automated surveying** uses instruments such as theodolites, electronic distance measurement (EDM) systems and **total stations**, which combine angle measurement with distance calculation. Surveyors download distance and direction data directly into vector-based software, though the data usually needs pre-processing before use.\n\n**Photogrammetry** obtains accurate measurements from aerial photographs, determining ground distances, directions, feature heights and terrain elevations, and producing rectified images that can be entered as a layer. **GPS** (Global Positioning System) is a radio-based navigation system in which a receiver computes position from orbiting satellites; a low-cost handheld unit gives accuracy usually within about three metres, while differential GPS (DGPS) or a WAAS-enabled receiver achieves sub-metre accuracy. The U.S. NAVSTAR constellation has at least 24 satellites in six orbital planes, guaranteeing at least four above the horizon — the minimum needed for a fix — at every point on Earth.\n\nThe receiver measures how long each satellite's signal takes to arrive and computes distance, a technique called **trilateration**: one satellite places the receiver on a sphere, a second narrows it to a circle, a third to two points, and a fourth resolves the correct point and corrects timing. Errors arise from clock drift, orbital variation, atmospheric delay and **multipath** (signals bouncing off buildings), and from **Geometric Dilution of Precision** — accuracy falls when few satellites are available or they are clustered together. Logged positions are called **waypoints**.\n\n**LIDAR** uses laser light pulses to measure distance to a surface, producing topographic layers that show the tops of ground features well. Data from non-GIS programs such as CAD systems must be converted, often via a neutral format like DXF, before import.",
+   "workedExample": "A survey team in a hilly district records a boundary with a handheld GPS unit and finds readings jumping by up to 8 m near a cluster of tall buildings. Explain the likely causes and how to improve accuracy.\n\nStep 1: Identify the errors. Near tall buildings, signals reflect off walls before reaching the receiver, producing multipath (ghosting). The buildings also block low satellites, leaving few or closely clustered satellites, which raises Geometric Dilution of Precision.\n\nStep 2: Apply corrections. Use a DGPS or WAAS-enabled receiver to obtain signal corrections, and plan the survey so readings are taken away from walls or at a time when more satellites are well spread above the horizon.\n\nStep 3: Check the fix. The receiver's satellite-status screen should show at least four well-separated satellites before a waypoint is logged.\n\nAnswer: multipath and poor satellite geometry caused the scatter; differential correction and better satellite selection restore accuracy to the metre or sub-metre level.",
+   "keyTerms": [
+    {
+     "term": "Trilateration",
+     "definition": "The method of fixing a position by measuring distances from several known points, such as GPS satellites."
+    },
+    {
+     "term": "Waypoint",
+     "definition": "A single position logged by a GPS receiver, which together with other waypoints describes a feature in the field."
+    },
+    {
+     "term": "Multipath",
+     "definition": "A GPS error in which signals bounce off buildings or cliffs and arrive at the receiver by more than one path."
+    },
+    {
+     "term": "GDOP",
+     "definition": "Geometric Dilution of Precision, a measure of how satellite geometry affects the accuracy of a GPS fix."
+    },
+    {
+     "term": "Total station",
+     "definition": "A surveying instrument combining angle measurement with electronic distance measurement to capture spatial data."
+    }
+   ]
+  },
+  {
+   "title": "Digital systems in context: hardware, signals and the digital divide",
+   "explanation": "Digital circuits must connect to the analogue world and to people. An **analogue signal** varies continuously; a **digital signal** takes discrete levels. The **ADC** (analogue-to-digital converter) samples an analogue input at intervals and quantises each sample into a binary number; the **DAC** reverses this. **Resolution** (bits) and **sampling rate** determine quality: an 8-bit converter divides the range into 256 levels, a 10-bit into 1024.\n\nInside equipment, **integrated circuits** pack thousands of gates onto one chip; **SSI** holds a few gates, **MSI** tens, **LSI** thousands and **VLSI** millions. **TTL** and **CMOS** are the main logic families, differing in speed and power consumption; CMOS dominates because it draws very little current when not switching. **Memory** divides into **RAM**, which is volatile and loses data when power is removed, and **ROM**, which retains it. **Noise margin** and **fan-out** describe how reliably one stage drives the next.\n\nDigital systems also shape access to services. The **digital divide** is the gap between those with affordable, reliable access to digital technology and the internet and those without. In 2020 the World Bank and IMF identified three challenges: lack of infrastructure remains a major barrier to connectivity; greater public–private collaboration is needed; and education and training must help people in underserved communities. The UN Secretary-General called the divide \"a matter of life and death\" during the COVID-19 crisis and set the goal that every person has safe and affordable internet access by 2030. The IMF reported that Kenya, Ghana, Rwanda and Tanzania had made great progress connecting citizens to financial systems by mobile. Providing devices alone is not enough — infrastructure, skills and affordability must all be addressed.",
+   "workedExample": "A rural clinic installs a sensor that outputs 0–5 V, feeding an 8-bit ADC with a 5 V reference. The sensor reads 3.0 V. Find the digital output and the resolution.\n\nStep 1: Resolution = reference voltage / 2^n = 5 V / 256 = 0.01953 V per step (about 19.5 mV).\n\nStep 2: Divide the input by the step size: 3.0 / 0.01953 = 153.6.\n\nStep 3: Round down to the nearest whole step: 153. Convert to binary: 153 = 128 + 16 + 8 + 1 = 10011001.\n\nAnswer: the ADC outputs 10011001, and each step represents about 19.5 mV, so the reading is accurate to within half a step.",
+   "keyTerms": [
+    {
+     "term": "ADC",
+     "definition": "An analogue-to-digital converter, which samples a continuously varying voltage and outputs a binary number."
+    },
+    {
+     "term": "Resolution",
+     "definition": "The number of bits an converter uses, which sets how finely an input range is divided into levels."
+    },
+    {
+     "term": "CMOS",
+     "definition": "A logic family using complementary transistor pairs, valued for very low power consumption."
+    },
+    {
+     "term": "Digital divide",
+     "definition": "The gap between people with affordable access to digital technology and the internet and those without."
+    },
+    {
+     "term": "RAM",
+     "definition": "Volatile read/write memory that loses its contents when power is removed."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "What is the binary equivalent of the decimal number 45?",
+   "options": [
+    "101101",
+    "100101",
+    "101011",
+    "110101"
+   ],
+   "answer": 0,
+   "why": "Repeated division by 2 gives remainders 1,0,1,1,0,1 read upwards, producing 101101, which equals 32+8+4+1."
+  },
+  {
+   "q": "Why is hexadecimal used alongside binary in digital systems?",
+   "options": [
+    "It is the only format logic gates can process",
+    "It allows more values to be stored in memory",
+    "Each hex digit maps exactly to four bits, giving compact notation",
+    "It removes the need for a clock signal"
+   ],
+   "answer": 2,
+   "why": "Hexadecimal is purely a shorthand for humans; four bits correspond to one hex digit, so long binary strings can be written compactly."
+  },
+  {
+   "q": "A NAND gate has inputs A = 1 and B = 1. What is its output?",
+   "options": [
+    "Undefined",
+    "1",
+    "0",
+    "Equal to A OR B"
+   ],
+   "answer": 2,
+   "why": "AND of two 1s gives 1, and the NOT stage inverts it to 0."
+  },
+  {
+   "q": "Which circuit adds two bits plus a carry-in?",
+   "options": [
+    "Multiplexer",
+    "Half adder",
+    "Full adder",
+    "Decoder"
+   ],
+   "answer": 2,
+   "why": "A full adder has three inputs (two operand bits and a carry-in) and produces a sum and a carry-out, unlike the two-input half adder."
+  },
+  {
+   "q": "What distinguishes a sequential circuit from a combinational one?",
+   "options": [
+    "It operates only in hexadecimal",
+    "Its output depends on previous state as well as present inputs",
+    "It uses only NAND gates",
+    "It cannot be clocked"
+   ],
+   "answer": 1,
+   "why": "Sequential circuits contain memory elements such as flip-flops, so past states influence the output; combinational circuits have no memory."
+  },
+  {
+   "q": "In GPS positioning, what does trilateration determine?",
+   "options": [
+    "The satellite's orbital speed",
+    "The receiver's position from measured distances to satellites",
+    "The map projection to use",
+    "The strength of the radio signal only"
+   ],
+   "answer": 1,
+   "why": "Each satellite distance defines a sphere; intersecting spheres from four satellites pinpoints the receiver's location and corrects timing."
+  },
+  {
+   "q": "Which condition would most reduce the accuracy of a handheld GPS reading?",
+   "options": [
+    "Satellites clustered closely together above the receiver",
+    "Using a receiver with a clear view of the sky",
+    "Taking readings at midday",
+    "Logging a waypoint in open ground"
+   ],
+   "answer": 0,
+   "why": "Clustered satellites give poor Geometric Dilution of Precision, so small ranging errors translate into large position errors."
+  },
+  {
+   "q": "A 4-bit ripple counter is clocked at 800 Hz. What is the frequency at the final output?",
+   "options": [
+    "200 Hz",
+    "50 Hz",
+    "400 Hz",
+    "100 Hz"
+   ],
+   "answer": 1,
+   "why": "Four stages divide by 2 four times, i.e. by 16, so 800/16 = 50 Hz."
+  },
+  {
+   "q": "Which statement about the digital divide is supported by the 2020 international discussions?",
+   "options": [
+    "Providing devices alone is sufficient to close the gap",
+    "Lack of infrastructure remains a major barrier to connectivity",
+    "The gap affects only high-income countries",
+    "Education and training play no role in bridging the gap"
+   ],
+   "answer": 1,
+   "why": "Leaders identified infrastructure, public–private collaboration and education as the three challenges, and noted that access alone does not close the divide."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain, using De Morgan's theorems, how the expression NOT(A AND B) can be implemented using OR gates and inverters.",
+   "modelAnswer": "De Morgan's theorem states that NOT(A AND B) equals (NOT A) OR (NOT B). So instead of an AND gate followed by an inverter, the designer inverts each input separately and feeds both into an OR gate. The two circuits give identical truth tables: the output is 1 whenever at least one input is 0. This matters in practice when a designer has spare OR gates and inverters but no NAND gate available.",
+   "why": "A marker looks for the correct statement of the theorem, the equivalent gate arrangement, and a note that the two implementations are logically identical."
+  },
+  {
+   "q": "Describe the steps a GPS receiver follows to compute a position, and name two sources of error.",
+   "modelAnswer": "The receiver picks up the unique radio signal from each satellite and measures the travel time to calculate the distance to that satellite. One distance places the receiver on a sphere, a second narrows it to a circle, a third to two points, and a fourth selects the correct point and corrects timing. Errors include multipath, where signals bounce off buildings, and poor Geometric Dilution of Precision when few or clustered satellites are visible; atmospheric delay and clock errors also contribute.",
+   "why": "A marker looks for the trilateration sequence with four satellites and at least two named, correctly explained error sources."
+  },
+  {
+   "q": "Why is two's complement preferred to sign-magnitude for representing negative binary numbers?",
+   "modelAnswer": "In two's complement a negative number is formed by inverting the positive value and adding one, so subtraction can be performed by adding the complement with the same adder circuit used for addition. Sign-magnitude has two representations of zero and needs separate subtraction circuitry. Two's complement also gives a continuous counting sequence, which suits counters and arithmetic hardware.",
+   "why": "A marker looks for the inversion-plus-one rule, the single-adder advantage, and the problem of two zeros in sign-magnitude."
+  }
+ ],
+ "examTips": [
+  "Memorise the place values and conversion routines for binary, octal and hex, and practise converting both ways until you can do it without a calculator — conversion questions are almost always present.",
+  "Write out a full truth table before attempting any logic design question; marks are usually awarded for the table, the Boolean expression, the simplification and the final gate diagram, so show every stage.",
+  "Learn the standard block definitions (half adder, full adder, multiplexer, decoder, flip-flop types) precisely, since questions often ask you to distinguish between similar-sounding devices.",
+  "For GPS and data-capture questions, use the correct technical vocabulary — trilateration, waypoint, multipath, GDOP — and explain the cause of each error, not just its name.",
+  "In sequential-circuit answers, state whether the circuit is synchronous or asynchronous and identify the clock edge; confusing the two is a common source of lost marks."
+ ],
+ "readings": [
+  {
+   "title": "Discrete control #3: Designing for the zero-order hold",
+   "url": "https://www.youtube.com/watch?v=yetLPW9sQaI",
+   "kind": "video",
+   "by": "Brian Douglas"
+  },
+  {
+   "title": "Introduction to Analog and Digital Communication | The Basic Block Diagram of Communication System",
+   "url": "https://www.youtube.com/watch?v=qhjj6WG7Rgc",
+   "kind": "video",
+   "by": "ALL ABOUT ELECTRONICS"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

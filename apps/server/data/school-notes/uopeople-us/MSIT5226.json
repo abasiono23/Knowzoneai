@@ -2,99 +2,299 @@
  "code": "MSIT5226",
  "school": "uopeople-us",
  "title": "Foundations of Machine Learning",
- "summary": "This course introduces the core ideas and algorithms of machine learning: how a system improves with experience, how to classify and cluster data, how to reduce dimensionality, and how to reason about generalization and online decision-making. It combines mathematical foundations with practical methods such as support vector machines, linear regression, and reinforcement learning, which matter because these techniques underpin modern data-driven systems used across Africa and worldwide.",
- "keyTopics": [
+ "summary": "This course introduces the theory and practice of machine learning: how computers learn patterns from data rather than following hand-written rules. It covers classification, clustering, dimension reduction, support vector machines, learning theory, online algorithms, linear regression and reinforcement learning, with attention to neural networks, optimisation and regularisation. These ideas matter because they underpin modern tools — fraud detection, crop-disease diagnosis, recommendation systems — that African organisations increasingly need to build and evaluate.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Learning from experience: classification and the learning problem",
-   "notes": "Machine learning builds programs whose performance improves with data rather than being hand-coded. The standard setup is **supervised learning**: given a training set of input-output pairs (x, y), learn a function f that predicts y for new x. In **classification**, y is a discrete label; in **regression**, y is continuous.\n\nA **hypothesis class** is the set of functions we allow (e.g., linear classifiers). **Training** selects a hypothesis that fits the data; **testing** on held-out data estimates how well it generalizes. Key concepts:\n- **Features**: measurable inputs (e.g., rainfall, soil pH).\n- **Labels**: the target category (e.g., crop type).\n- **Loss function**: measures prediction error, e.g., 0-1 loss for classification.\n- **Overfitting**: fitting noise in training data, giving poor test performance.\n\n**Example:** A classifier predicting whether a maize field is at risk of drought stress from rainfall and temperature readings is classification; predicting the actual yield in tonnes is regression. The distinction matters because the choice of loss and evaluation metric differs."
+   "title": "Learning from experience: the machine-learning workflow",
+   "explanation": "**Machine learning** is the practice of building models whose behaviour improves with data rather than being fully specified by a programmer. Instead of writing rules, we supply **examples** (a training set) and an algorithm that adjusts internal parameters to fit them. The goal is **generalisation**: doing well on new, unseen cases, not just memorising the training data.\n\nThe standard workflow has clear stages. Step 1: collect and clean data. Step 2: split it into a **training set** and a **test (hold-out) set** — commonly 70/30 or 80/20. Step 3: train the model on the training set only. Step 4: predict on the test set. Step 5: measure error, for example **misclassification rate** (fraction of test cases given the wrong label). Step 6: iterate on features, algorithm and settings.\n\nA crucial trap is **data leakage**: if test data influences training, the error estimate is optimistic. A second trap is a **biased sample**. If the training set over-represents one class, the model learns that class too strongly and test error rises sharply even though nothing is wrong with the algorithm itself.\n\nConsider a Nigerian agricultural startup building a model to flag cassava leaves as healthy or diseased from phone photos. It gathers 2,000 labelled photos, trains on 1,600 and tests on 400. If 92% of test photos are classified correctly, the misclassification rate is 8%. But if 1,500 of the training photos were healthy leaves, the model may simply answer \"healthy\" too often; the fix is balanced sampling, not a new algorithm.\n\nKey vocabulary: **features** (input variables), **labels** (targets), **supervised** learning (labels present), **unsupervised** learning (no labels), and **hyperparameters** (settings chosen before training).",
+   "workedExample": "A team has 500 labelled maize-leaf images: 300 healthy, 200 diseased. They train a classifier on the first 400 and test on the last 100, of which 70 are healthy and 30 diseased. On the test set the model labels 65 healthy and 35 diseased; of the 35 it calls diseased, 25 truly are, and of the 65 it calls healthy, 60 truly are.\n\nStep 1: count correct predictions = 60 + 25 = 85.\nStep 2: misclassification rate = (100 − 85) / 100 = 0.15, i.e. 15%.\nStep 3: note the class imbalance in training (300 vs 200) and that 5 diseased leaves were missed — false negatives, the costly error here.\n\nAnswer: test misclassification is 15%, and the team should rebalance the training set or lower the decision threshold before deployment.",
+   "keyTerms": [
+    {
+     "term": "Training set",
+     "definition": "The portion of labelled data used to fit the model's parameters."
+    },
+    {
+     "term": "Test (hold-out) set",
+     "definition": "Data kept aside and used only to estimate how well the trained model generalises."
+    },
+    {
+     "term": "Generalisation",
+     "definition": "A model's ability to perform well on new examples it was not trained on."
+    },
+    {
+     "term": "Misclassification rate",
+     "definition": "The fraction of predictions on a dataset that carry the wrong class label."
+    },
+    {
+     "term": "Data leakage",
+     "definition": "Any situation where information from the test set influences training, making error estimates too optimistic."
+    }
+   ]
+  },
+  {
+   "title": "Classification: LDA, trees, forests and neural networks",
+   "explanation": "**Classification** assigns each object to one of a fixed set of categories from labelled examples. Three families dominate the classical toolkit.\n\n**Linear discriminant analysis (LDA)** builds linear functions that separate the classes; it needs no feature scaling and often gives a good baseline. Its weakness is that it is parametric and linear, and it can overstate the differences between groups, so its plots look better than its true separation. **Decision trees** split data on feature thresholds; a **random forest** grows many trees on bootstrap resamples of the data and averages their votes — a **bagging ensemble**. Forests also report **variable importance** and **proximities** (similarity between cases), which can feed clustering or visualisation. **Neural networks** stack simple units; for classification the categorical label is converted into **dummy (one-hot) variables**, one output per class, and the class with the highest output is chosen.\n\nEvaluation is the heart of the topic. Report misclassification on held-out data, and inspect the **confusion matrix** to see which classes are confused. In the iris data, LDA misclassified seven Iris virginica; a small three-hidden-unit neural network achieved one of the lowest misclassification errors of the methods compared, but its outputs are fuzzy scores, so a rule such as taking the maximum is needed.\n\nAfrican example: a microfinance lender in Lagos classifies loan applicants as low, medium or high risk. A random forest on repayment history, income and loan size is interpretable enough to justify decisions, while a neural network may predict slightly better but needs a threshold rule and more data. Always hold out a test set: a model that looks perfect in training and fails on new applicants is worse than useless.",
+   "workedExample": "A classifier is tested on 200 applicants: 120 truly low-risk, 80 truly high-risk. It predicts low-risk for 110 people, of whom 100 are truly low-risk; it predicts high-risk for 90 people, of whom 70 are truly high-risk.\n\nStep 1: build the confusion counts. True low predicted low = 100; true low predicted high = 20; true high predicted high = 70; true high predicted low = 10.\nStep 2: correct = 100 + 70 = 170, so misclassification = 30/200 = 15%.\nStep 3: recall for high-risk = 70/80 = 87.5%; 10 high-risk applicants were wrongly approved.\n\nAnswer: 15% misclassification, but the 10 false approvals are the expensive errors, so the lender should lower the threshold for the high-risk class.",
+   "keyTerms": [
+    {
+     "term": "Linear discriminant analysis",
+     "definition": "A classification method that finds linear combinations of features best separating the classes."
+    },
+    {
+     "term": "Random forest",
+     "definition": "A bagging ensemble of many decision trees trained on bootstrap samples, whose votes are combined."
+    },
+    {
+     "term": "Bagging",
+     "definition": "Bootstrap aggregating: training many models on resampled data and averaging their predictions."
+    },
+    {
+     "term": "Dummy variable",
+     "definition": "A 0/1 indicator created for each category of a nominal variable so a model can use it numerically."
+    },
+    {
+     "term": "Confusion matrix",
+     "definition": "A table of predicted versus true classes showing where a classifier succeeds and fails."
+    }
+   ]
   },
   {
    "title": "Clustering and dimension reduction",
-   "notes": "**Clustering** is unsupervised learning: group data so that items in a group are more similar to each other than to items elsewhere. **k-means** alternates two steps: assign each point to the nearest centroid, then move each centroid to the mean of its assigned points. It minimizes within-cluster squared distance but needs k chosen in advance and can converge to local optima.\n\n**Dimension reduction** compresses many features into fewer informative ones. **Principal component analysis (PCA)** finds orthogonal directions of maximum variance; projecting onto the top components retains most variance while reducing noise and computation. It is linear and unsupervised.\n\nWhy they matter:\n- Clustering discovers structure without labels (customer segments, soil zones).\n- Dimension reduction fights the **curse of dimensionality**, where distance-based methods degrade as dimensions grow.\n\n**Example:** An agricultural extension service clusters farms by rainfall, soil type, and plot size to design targeted advice; PCA on many sensor readings can summarize them into two components for visualization. Both are exploratory tools, so results need domain interpretation."
+   "explanation": "**Clustering** is unsupervised: no labels are given, and the algorithm groups objects so that members of a group are more similar to each other than to outsiders. **k-means** alternates between assigning points to the nearest of k centres and recomputing the centres; k must be chosen in advance. **Hierarchical clustering** builds a tree (dendrogram) of merges and lets you cut it at any level. Distance choice matters: Euclidean distance on unscaled features lets large-range variables dominate, so standardise first.\n\n**Dimension reduction** compresses many features into a few informative ones, for visualisation or to remove redundancy. **Principal component analysis (PCA)** finds orthogonal directions of maximum variance; the first two components often suffice for a scatter plot. **Multidimensional scaling (MDS)** instead preserves pairwise distances, so it can display proximity data such as those produced by a random forest.\n\nA powerful practical pattern is to reduce with PCA, then fit a classifier in the reduced space, then paint a **prediction grid**: predict the class at every point of a fine grid and colour it, revealing the decision regions. This is how support vector machine boundaries are usually illustrated.\n\nExample: a Nairobi retailer clusters 5,000 customers by monthly spend, visit frequency and basket size after standardising the three features. Four clusters emerge: weekly small buyers, monthly bulk buyers, seasonal festive buyers, and lapsed customers. Marketing treats each cluster differently. Note that clusters are descriptive, not proven categories — validating them (for instance by checking stability across samples) is part of the job.",
+   "workedExample": "Four customers have standardised scores on two features: A(0,0), B(0,1), C(5,5), D(6,5). Run k-means with k = 2, starting centres at A and C.\n\nStep 1: assign by Euclidean distance. B is distance 1 from A and about 6.4 from C, so B joins A. D is about 6.4 from A and 1 from C, so D joins C.\nStep 2: recompute centres. Cluster 1 = mean of A(0,0) and B(0,1) = (0,0.5). Cluster 2 = mean of C(5,5) and D(6,5) = (5.5,5).\nStep 3: reassign. B is 0.5 from centre 1 and about 7.1 from centre 2, so it stays; D is 0.5 from centre 2 and stays. Assignments are stable.\n\nAnswer: clusters {A, B} and {C, D}; the algorithm has converged after one iteration.",
+   "keyTerms": [
+    {
+     "term": "Clustering",
+     "definition": "Unsupervised grouping of objects so that similar objects fall in the same group."
+    },
+    {
+     "term": "k-means",
+     "definition": "A clustering algorithm that iteratively assigns points to the nearest of k centres and recomputes those centres."
+    },
+    {
+     "term": "Principal component analysis",
+     "definition": "A linear dimension-reduction method producing orthogonal components ordered by variance explained."
+    },
+    {
+     "term": "Multidimensional scaling",
+     "definition": "A method that places objects in a low-dimensional space while preserving their pairwise distances."
+    },
+    {
+     "term": "Dendrogram",
+     "definition": "A tree diagram showing the sequence of merges (or splits) in hierarchical clustering."
+    }
+   ]
   },
   {
-   "title": "Support vector machines and learning theory",
-   "notes": "A **support vector machine (SVM)** finds the separating hyperplane with the **maximum margin** between classes. For linearly separable data, the margin is the distance to the closest points, the **support vectors**. Maximizing it improves robustness. Soft-margin SVMs allow some violations controlled by a parameter C, trading margin width against training errors. The **kernel trick** replaces inner products with a kernel function, e.g., the polynomial kernel (x·z + 1)^2 or the Gaussian kernel exp(-||x-z||^2 / (2 sigma^2)), enabling nonlinear boundaries without explicit high-dimensional mapping.\n\n**Learning theory** explains generalization. **Empirical risk** is average training loss; **true risk** is expected loss on new data. **Probably approximately correct (PAC)** learning bounds the gap between them as a function of sample size and hypothesis-class complexity, often measured by **VC dimension**. Larger classes need more data for the same guarantee.\n\n**Example:** An SVM with an RBF kernel can separate healthy from diseased cassava leaves using pixel-derived features even when the boundary is curved, while theory tells you roughly how many labeled images are needed for reliable accuracy."
+   "title": "Online algorithms and linear regression",
+   "explanation": "**Linear regression** models a numeric target as a weighted sum of features: y = b0 + b1x1 + ... + bpxp, fitted by **least squares** (minimising the sum of squared residuals). It is the foundation of classical statistics and machine learning: interpretable coefficients, fast to fit, and the baseline every fancier model must beat. Extensions include polynomial terms and regularised versions (ridge shrinks coefficients, lasso also selects features).\n\n**Online algorithms** process data one example at a time and update the model incrementally, rather than requiring the whole dataset in memory. This suits streaming settings — mobile-money transactions arriving continuously, sensor readings from a farm, click logs — and very large datasets. The **perceptron** is the classic online classifier: for each example, predict; if wrong, adjust the weights toward the correct class; if right, do nothing. **Stochastic gradient descent** generalises this: take a small step down the gradient of the loss for each example. The **regret** of an online algorithm compares its cumulative loss with that of the best fixed model chosen in hindsight; good algorithms keep regret growing slowly (logarithmically) with the number of rounds.\n\nTrade-offs: online methods adapt to drift and use little memory, but each update is noisy and the order of examples matters. Batch least squares gives a stable single answer but must be recomputed when data changes.\n\nExample: a Lagos ride-hailing firm predicts trip duration from distance and hour of day. A batch linear regression on last month's trips gives the baseline; an online learner updates after each completed trip so that rainy-season slowdowns are absorbed within days rather than waiting for a retrain.",
+   "workedExample": "Fit y = b0 + b1x by least squares to three points: (1,2), (2,3), (3,5).\n\nStep 1: means: x̄ = 2, ȳ = 10/3 ≈ 3.333.\nStep 2: numerator Σ(x−x̄)(y−ȳ) = (−1)(−1.333) + (0)(−0.333) + (1)(1.667) = 1.333 + 0 + 1.667 = 3.0.\nStep 3: denominator Σ(x−x̄)² = 1 + 0 + 1 = 2.\nStep 4: b1 = 3.0/2 = 1.5; b0 = ȳ − b1x̄ = 3.333 − 3 = 0.333.\n\nAnswer: y = 0.333 + 1.5x. Check: predictions 1.833, 3.333, 4.833; residuals 0.167, −0.333, 0.167, which sum to zero as least squares requires.",
+   "keyTerms": [
+    {
+     "term": "Least squares",
+     "definition": "Choosing parameters that minimise the sum of squared differences between predictions and observed values."
+    },
+    {
+     "term": "Online algorithm",
+     "definition": "An algorithm that updates its model incrementally as each example arrives, without storing all data."
+    },
+    {
+     "term": "Perceptron",
+     "definition": "A simple online linear classifier that adjusts its weights only when it makes a mistake."
+    },
+    {
+     "term": "Stochastic gradient descent",
+     "definition": "An optimisation method that updates parameters using the gradient estimated from one example or a small batch at a time."
+    },
+    {
+     "term": "Regret",
+     "definition": "The gap between an online algorithm's cumulative loss and that of the best fixed model in hindsight."
+    }
+   ]
   },
   {
-   "title": "Online algorithms and regularization",
-   "notes": "**Online learning** processes examples one at a time and updates the model immediately, unlike batch training on a full dataset. The **perceptron** algorithm is the classic example: for each example, predict with current weights; if wrong, add the label times the input to the weights. The **mistake bound** states that for separable data with margin, mistakes are bounded, independent of the number of examples.\n\n**Regret** measures how much worse an online algorithm performs than the best fixed hypothesis in hindsight; algorithms like **online gradient descent** achieve sublinear regret.\n\n**Regularization** penalizes model complexity to reduce overfitting:\n- **L2 (ridge)** adds lambda times the squared weight norm.\n- **L1 (lasso)** adds lambda times the absolute weight norm, encouraging sparse weights.\n\n**Example:** A mobile app that flags fraudulent transactions can update its classifier after each transaction (online), and L2 regularization keeps weights small so a few unusual transactions do not destabilize predictions."
-  },
-  {
-   "title": "Linear regression and reinforcement learning",
-   "notes": "**Linear regression** models y as w·x + b, fitted by minimizing **mean squared error**. The **least-squares** solution has a closed form, and **gradient descent** iteratively reduces the loss. It is the foundation for understanding loss surfaces and optimization.\n\n**Reinforcement learning (RL)** involves an **agent** interacting with an **environment**, taking **actions**, receiving **rewards**, and observing **states**, aiming to maximize cumulative reward. Key ideas:\n- **Policy**: mapping from states to actions.\n- **Value function**: expected return from a state.\n- **Exploration vs. exploitation**: trying new actions versus using known good ones.\n- **Q-learning**: updates action-value estimates using reward plus discounted best future value.\n\n**Example:** An RL agent tuning irrigation schedules treats soil moisture as state, water release as action, and crop health as reward; linear regression could first model yield from water and fertilizer to inform the reward design. Both connect optimization to decision-making under uncertainty."
+   "title": "Reinforcement learning and neural-network training",
+   "explanation": "**Reinforcement learning (RL)** trains an **agent** that interacts with an **environment**: at each step it observes a **state**, chooses an **action**, receives a **reward**, and transitions to a new state. The aim is a **policy** (a rule for choosing actions) that maximises long-term reward, not just immediate reward. The **exploration–exploitation** dilemma captures the core difficulty: try new actions to learn, or repeat known-good ones to score. **Q-learning** estimates the value of state–action pairs and updates them from observed rewards and the best estimated value of the next state; **discounting** makes distant rewards count less.\n\nRL differs from supervised learning because no one supplies the correct action — only a scalar reward, often delayed. It suits sequential decisions: inventory control, energy management, adaptive tutoring.\n\n**Neural networks** are trained by **gradient descent** on a **loss function** (for regression, squared error; for classification, cross-entropy). **Backpropagation** computes the gradient of the loss with respect to every weight by the chain rule. Practical controls: a **learning rate** that is too large diverges and too small crawls; **regularisation** (weight decay, dropout, early stopping) fights overfitting; a fixed **random seed** makes runs reproducible. Outputs for classification are often fuzzy scores, so a maximum rule converts them to labels.\n\nExample: a solar mini-grid in Kaduna uses RL to decide each hour how much charge to hold in batteries versus sell. The reward is revenue minus penalties for blackouts; the agent explores policies offline on a year of simulated demand before deployment, because live exploration could cut power to customers.",
+   "workedExample": "A Q-learning agent in a two-state mini-grid problem: from state S (battery full) it can Sell (reward 4, next state E) or Store (reward 1, next state S). From E (battery empty) it can only Buy (reward −2, next state S). Use discount γ = 0.5 and learning rate α = 0.5, with Q(S, Sell) currently 0 and max Q(E, ·) = 0.\n\nStep 1: observe transition S → E with reward 4.\nStep 2: target = reward + γ × max Q(next state) = 4 + 0.5 × 0 = 4.\nStep 3: update Q(S, Sell) = 0 + 0.5 × (4 − 0) = 2.\n\nAnswer: Q(S, Sell) becomes 2. A second identical experience would move it to 3, converging toward the true value of 4 as updates repeat.",
+   "keyTerms": [
+    {
+     "term": "Agent",
+     "definition": "The learner or decision-maker in reinforcement learning that selects actions in an environment."
+    },
+    {
+     "term": "Policy",
+     "definition": "A mapping from states to actions that defines the agent's behaviour."
+    },
+    {
+     "term": "Q-learning",
+     "definition": "A reinforcement-learning method that learns the expected discounted reward of taking an action in a state."
+    },
+    {
+     "term": "Exploration–exploitation",
+     "definition": "The trade-off between trying unfamiliar actions to gain information and using known-good actions to gain reward."
+    },
+    {
+     "term": "Backpropagation",
+     "definition": "The algorithm that computes gradients of the loss with respect to network weights using the chain rule."
+    },
+    {
+     "term": "Learning rate",
+     "definition": "A positive constant controlling how large a step gradient descent takes on each update."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which statement best distinguishes classification from regression?",
+   "q": "A model scores 99% accuracy on its training data but only 62% on held-out data. What is the most likely problem?",
    "options": [
-    "Classification always uses kernels; regression never does.",
-    "Classification uses unsupervised learning; regression uses supervised learning.",
-    "Classification predicts discrete labels; regression predicts continuous values.",
-    "Classification minimizes squared error; regression minimizes 0-1 loss."
-   ],
-   "answer": 2,
-   "why": "The target type defines the task: discrete categories for classification and continuous outputs for regression. The other pairings misstate the learning setting or the typical loss."
-  },
-  {
-   "q": "In k-means clustering, what happens in each iteration?",
-   "options": [
-    "Centroids are randomly reinitialized, then points are discarded.",
-    "Principal components are computed, then points are projected.",
-    "A separating hyperplane is fitted, then the margin is maximized.",
-    "Points are assigned to the nearest centroid, then centroids move to the mean of assigned points."
-   ],
-   "answer": 3,
-   "why": "k-means alternates assignment and centroid update steps to reduce within-cluster squared distance. The other descriptions belong to SVMs or PCA."
-  },
-  {
-   "q": "What is the main purpose of the kernel trick in support vector machines?",
-   "options": [
-    "To reduce the number of training examples needed to zero.",
-    "To compute inner products in a higher-dimensional feature space without explicitly mapping data there.",
-    "To replace the margin with a clustering objective.",
-    "To guarantee that any dataset becomes linearly separable."
+    "Data leakage from the test set into training",
+    "Overfitting, because the model has memorised training noise",
+    "Underfitting, because training accuracy is too high",
+    "The test set is too large relative to the training set"
    ],
    "answer": 1,
-   "why": "Kernels let an SVM act as if data were mapped to a rich feature space while only computing pairwise kernel values. They do not guarantee separability or eliminate data needs."
+   "why": "A large gap between near-perfect training accuracy and much lower test accuracy is the classic signature of overfitting."
   },
   {
-   "q": "A model has very low training error but high test error. What does this indicate?",
+   "q": "In the iris SVM workflow, why is every fifth flower selected for the training set and the rest kept as unknown data?",
    "options": [
-    "Overfitting, where the model captures noise rather than generalizable patterns.",
-    "Underfitting, where the model is too simple.",
-    "That the test set is always unreliable.",
-    "That regularization has been applied too strongly."
+    "To ensure the test set is never used to fit the model",
+    "To convert the categorical species into dummy variables",
+    "Because SVM cannot train on more than 30 examples",
+    "To make the training set larger than the test set"
    ],
    "answer": 0,
-   "why": "A large gap between training and test performance is the classic sign of overfitting. Underfitting would show high error on both sets, and strong regularization typically raises training error."
+   "why": "Holding data out means the model is fitted only on training rows, so test error estimates generalisation."
   },
   {
-   "q": "In the perceptron online algorithm, when is the weight vector updated?",
+   "q": "A random forest is best described as which kind of method?",
    "options": [
-    "Only after the full dataset has been seen once.",
-    "Only when the margin is maximized exactly.",
-    "After every example, regardless of correctness.",
-    "Only when the algorithm makes a prediction mistake."
+    "A bagging ensemble of many trees trained on bootstrap samples",
+    "A single decision tree pruned by cross-validation",
+    "A linear discriminant that assumes equal covariance",
+    "A kernel method that maximises the margin between classes"
    ],
-   "answer": 3,
-   "why": "The perceptron updates weights only on misclassified examples, adding the label times the input. It does not update on correct predictions or wait for a full batch."
+   "answer": 0,
+   "why": "Random forests aggregate many trees grown on bootstrap resamples, which is the definition of bagging."
   },
   {
-   "q": "Which regularization penalty encourages sparse weight vectors?",
+   "q": "Before clustering customers measured in naira spend (thousands) and visit count (single digits), what should be done and why?",
    "options": [
-    "A penalty on the number of training examples.",
-    "L2 penalty, the sum of squared weights.",
-    "No penalty at all.",
-    "L1 penalty, the sum of absolute weights."
+    "Nothing; k-means is scale-invariant",
+    "Standardise the features so no variable dominates the distance",
+    "Convert both features to dummy variables",
+    "Apply PCA first because clustering requires it"
+   ],
+   "answer": 1,
+   "why": "Distance-based clustering is sensitive to scale, so features with larger ranges would dominate unless standardised."
+  },
+  {
+   "q": "What distinguishes the support vectors in an SVM?",
+   "options": [
+    "They are the centroids of the two classes",
+    "They are the features with the largest coefficients",
+    "They are the training points nearest the boundary and they alone determine it",
+    "They are the points misclassified by the final model"
+   ],
+   "answer": 2,
+   "why": "The maximum-margin boundary depends only on the closest points, the support vectors."
+  },
+  {
+   "q": "Which statement about PCA is correct?",
+   "options": [
+    "It is a supervised classifier equivalent to LDA",
+    "It finds orthogonal directions of maximum variance without using labels",
+    "It preserves pairwise distances exactly in two dimensions",
+    "It uses class labels to maximise separation between groups"
+   ],
+   "answer": 1,
+   "why": "PCA is unsupervised and orders components by variance explained; LDA, by contrast, uses labels."
+  },
+  {
+   "q": "An online perceptron processes a training example and predicts the correct class. What does it do?",
+   "options": [
+    "It halves all weights",
+    "It adds the example to a stored support set",
+    "It increases the learning rate",
+    "It leaves the weights unchanged"
    ],
    "answer": 3,
-   "why": "The L1 penalty can drive some weights exactly to zero, producing sparsity. L2 shrinks weights but generally does not zero them out."
+   "why": "The perceptron updates only on mistakes; a correct prediction triggers no change."
+  },
+  {
+   "q": "In Q-learning, what does the discount factor γ control?",
+   "options": [
+    "How many episodes the agent runs",
+    "How much future rewards count relative to immediate rewards",
+    "The fraction of data held out for testing",
+    "The size of the neural network"
+   ],
+   "answer": 1,
+   "why": "A discount factor below one makes rewards further in the future contribute less to the estimated value."
+  },
+  {
+   "q": "A team reports 15% misclassification on a test set, but the training set was 90% one class. What should they check first?",
+   "options": [
+    "Whether PCA reduced the data to two components",
+    "Whether the SVM kernel was radial",
+    "Whether the learning rate was too small",
+    "The per-class errors in the confusion matrix, since the minority class may be badly missed"
+   ],
+   "answer": 3,
+   "why": "With heavy class imbalance, overall accuracy can hide poor minority-class performance, which the confusion matrix reveals."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between training error and test error, and why a low training error alone does not show that a model is good.",
+   "modelAnswer": "Training error is measured on the same examples used to fit the model, so a flexible model can drive it near zero by memorising noise. Test error is measured on held-out examples the model has never seen and therefore estimates generalisation. A model with very low training error but high test error is overfitted; the useful signal is the gap between the two, measured on a properly held-out set.",
+   "why": "A marker looks for the definitions of both errors, the idea of generalisation, and the overfitting gap — not just the words 'training' and 'test'."
+  },
+  {
+   "q": "Describe how a support vector machine decides the boundary between two classes, and what changes when a kernel is used.",
+   "modelAnswer": "An SVM chooses the hyperplane that separates the classes with the widest margin, and only the nearest points, the support vectors, determine it. With overlapping classes a soft margin permits some violations at a cost. When no linear boundary works, a kernel computes similarities as if the data were mapped to a higher-dimensional space, where a linear separator corresponds to a curved boundary in the original space.",
+   "why": "Look for margin maximisation, support vectors, the soft-margin idea, and the role of the kernel as an implicit mapping."
+  },
+  {
+   "q": "Give one reason to prefer an online learning algorithm over batch training, and one cost of that choice.",
+   "modelAnswer": "Online algorithms update incrementally as each example arrives, so they handle streaming or very large data with little memory and adapt to drift, such as changing trip times in the rainy season. The cost is noisier updates whose result depends on example order, and no single stable fit unless learning rates are decayed carefully.",
+   "why": "The answer must name a concrete benefit (memory, streaming, adaptation) and a concrete drawback (noise, order dependence, tuning), not just define 'online'."
+  }
+ ],
+ "examTips": [
+  "Always state whether a dataset is training or test data before quoting an error figure; mixing them is the most common lost mark in evaluation questions.",
+  "Memorise the one-line purpose of each method — LDA linear separation, random forest bagged trees, SVM maximum margin, PCA variance, k-means nearest centres, Q-learning value of actions — and use those lines to open each answer.",
+  "For any calculation, show the intermediate quantities (counts, means, distances, updates) line by line; method marks are awarded for steps, not just the final number.",
+  "When asked to compare methods, structure the answer as criterion by criterion: supervision, linearity, scaling needs, interpretability, data requirements — then give a short verdict.",
+  "Expect questions that hide a trap such as class imbalance, unscaled features or a biased sample; explicitly name the trap and the fix rather than only computing the metric."
+ ],
+ "readings": [
+  {
+   "title": "Visual Statistics Use R!: 7: Multidimensional Data - Analysis of Structure",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)/07%3A_Multidimensional_Data_-_Analysis_of_Structure",
+   "kind": "chapter",
+   "by": "LibreTexts (Alexey Shipunov)",
+   "licence": "Public domain"
+  },
+  {
+   "title": "Machine Learning Fundamentals: Cross Validation",
+   "url": "https://www.youtube.com/watch?v=fSytzGwwBVw",
+   "kind": "video",
+   "by": "StatQuest with Josh Starmer"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Visual Statistics Use R! (LibreTexts (Alexey Shipunov))",
+   "url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Book%3A_Visual_Statistics_Use_R_(Shipunov)",
+   "licence": "Public domain"
+  }
+ ],
+ "basis": "outline+open",
+ "reviewer": "qwen3.8-27b"
 }

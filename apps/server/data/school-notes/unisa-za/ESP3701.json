@@ -1,0 +1,316 @@
+{
+ "code": "ESP3701",
+ "school": "unisa-za",
+ "title": "Digital Signal Processing",
+ "summary": "This course introduces the fundamental concepts and techniques of digital signal processing (DSP): how continuous signals are sampled and converted to digital form, how discrete-time systems are described and analysed, and how tools such as the z-transform, the discrete Fourier transform and digital filters are used to process signals. DSP underpins telecommunications, audio, biomedical and control systems, and is essential for engineers working with modern communication networks, including the mobile and broadband systems widely deployed across Africa.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Signals, Systems and Sampling",
+   "explanation": "A **signal** is a function that carries information, usually varying with time. In DSP we deal with **discrete-time signals**, which are defined only at integer sample instants n = 0, 1, 2, ... A continuous signal x(t) is converted into a discrete sequence x[n] by **sampling** at a uniform rate, x[n] = x(nT), where T is the sampling interval and fs = 1/T is the **sampling frequency**.\n\nThe **Nyquist–Shannon sampling theorem** states that to reconstruct a bandlimited signal without error, the sampling frequency must be at least twice the highest frequency present: fs >= 2fmax. The frequency fs/2 is the **Nyquist frequency**. If fs is too low, high frequencies fold down into lower ones, a distortion called **aliasing**. An anti-aliasing low-pass filter is therefore placed before the sampler to remove components above fs/2.\n\nA **system** maps an input signal to an output signal. A system is **linear** if superposition holds (scaling and adding inputs scales and adds outputs) and **time-invariant** if a time shift in the input produces the same shift in the output. Together these give an **LTI system**, which is completely characterised by its **impulse response** h[n]. The output is the convolution of input and impulse response: y[n] = sum over k of x[k] h[n-k].\n\nExample: a microphone in a Lagos radio studio captures speech up to about 4 kHz. Sampling at 8 kHz satisfies Nyquist exactly; sampling at 6 kHz would alias the 3–4 kHz components and make the speech sound distorted.\n\nKey points:\n- Sampling converts continuous time to discrete time; reconstruction converts back.\n- Aliasing is avoided by pre-filtering and by choosing fs >= 2fmax.\n- LTI systems are described by convolution with h[n].",
+   "workedExample": "A vibration sensor on a turbine at a Nigerian hydroelectric plant produces a signal with components up to 1.2 kHz. The data logger samples at 2 kHz. Is this adequate, and what is the Nyquist frequency?\n\nStep 1: Identify the highest signal frequency, fmax = 1200 Hz.\nStep 2: Apply the Nyquist criterion: fs must be at least 2 x 1200 = 2400 Hz.\nStep 3: The logger samples at 2000 Hz, which is below 2400 Hz, so the criterion is not met.\nStep 4: The Nyquist frequency is fs/2 = 1000 Hz, so components between 1000 Hz and 1200 Hz will alias to 800–1000 Hz.\nAnswer: sampling is inadequate; the logger should sample at 2400 Hz or more, with an anti-aliasing filter below 1000 Hz.",
+   "keyTerms": [
+    {
+     "term": "Sampling frequency",
+     "definition": "The number of samples taken per second, fs = 1/T, where T is the sampling interval."
+    },
+    {
+     "term": "Nyquist criterion",
+     "definition": "The rule that fs must be at least twice the highest frequency in the signal to avoid aliasing."
+    },
+    {
+     "term": "Aliasing",
+     "definition": "Distortion in which high-frequency components appear as false lower frequencies because the sampling rate is too low."
+    },
+    {
+     "term": "LTI system",
+     "definition": "A system that is both linear (obeys superposition) and time-invariant (a shifted input gives a shifted output)."
+    },
+    {
+     "term": "Impulse response",
+     "definition": "The output h[n] of a system when the input is a unit impulse; it fully characterises an LTI system."
+    }
+   ]
+  },
+  {
+   "title": "Discrete-Time Sequences and Operations",
+   "explanation": "A **discrete-time sequence** x[n] is an ordered set of numbers indexed by an integer n. Important elementary sequences include the **unit impulse** delta[n] (1 at n = 0, 0 elsewhere), the **unit step** u[n] (1 for n >= 0, 0 for n < 0), the **exponential** a^n u[n], and the **sinusoid** A cos(omega n + phi), where omega is the **normalised angular frequency** in radians per sample.\n\nBasic operations on sequences are **shifting** (x[n-k] delays by k samples), **scaling** (multiplying by a constant), **addition** (sample-by-sample sum of two sequences) and **time reversal** (x[-n]). These operations are the building blocks of DSP algorithms.\n\nA sequence can be **periodic** with period N if x[n+N] = x[n] for all n. A sinusoid cos(omega n) is periodic only when omega/(2 pi) is a rational number. This differs from continuous-time sinusoids, which are always periodic, and is a common source of confusion.\n\nThe **energy** of a sequence is the sum of |x[n]|^2 over all n, and its **average power** is the energy per sample over a long interval. Finite-energy sequences are called energy signals; periodic sequences have finite power and infinite energy.\n\nExample: a GSM base-station test signal in Abuja might be modelled as x[n] = 0.8^n u[n], a decaying exponential. Its energy is the geometric series sum from n = 0 to infinity of 0.64^n, which equals 1/(1 - 0.64) = 2.78.\n\nKey points:\n- Learn the standard sequences and their graphs.\n- Shifting, scaling and addition are used in every DSP algorithm.\n- Periodicity of discrete sinusoids depends on the frequency ratio.",
+   "workedExample": "Find the energy of x[n] = (0.5)^n u[n].\n\nStep 1: Write the energy definition: E = sum from n = 0 to infinity of |x[n]|^2.\nStep 2: Substitute x[n]: E = sum of (0.5)^(2n) = sum of (0.25)^n.\nStep 3: This is a geometric series with ratio r = 0.25, so E = 1/(1 - 0.25).\nStep 4: Compute: E = 1/0.75 = 4/3 = 1.333.\nAnswer: the sequence has finite energy of about 1.33.",
+   "keyTerms": [
+    {
+     "term": "Unit impulse",
+     "definition": "The sequence delta[n] that equals 1 at n = 0 and 0 at all other indices."
+    },
+    {
+     "term": "Unit step",
+     "definition": "The sequence u[n] that equals 1 for n >= 0 and 0 for n < 0."
+    },
+    {
+     "term": "Normalised frequency",
+     "definition": "The angle omega in radians per sample used in discrete sinusoids, related to physical frequency by omega = 2 pi f/fs."
+    },
+    {
+     "term": "Periodic sequence",
+     "definition": "A sequence for which x[n+N] = x[n] for all n, where N is the period."
+    },
+    {
+     "term": "Energy of a sequence",
+     "definition": "The sum of the squared magnitudes of all samples, a measure of signal strength."
+    }
+   ]
+  },
+  {
+   "title": "The z-Transform and System Functions",
+   "explanation": "The **z-transform** is the discrete-time counterpart of the Laplace transform. For a sequence x[n] it is defined as X(z) = sum from n = -infinity to infinity of x[n] z^(-n), where z is a complex variable. It converts difference equations into algebraic equations, making system analysis much easier.\n\nThe set of z values for which the sum converges is the **region of convergence (ROC)**. For a right-sided sequence the ROC is outside a circle of radius equal to the largest pole magnitude; for a left-sided sequence it is inside a circle. The ROC is essential: the same X(z) with different ROCs corresponds to different sequences.\n\nFor an LTI system, the **system function** (or transfer function) is H(z) = Y(z)/X(z), the z-transform of the impulse response. If the system is described by a difference equation with constant coefficients, H(z) is a ratio of polynomials in z^(-1). The roots of the numerator are **zeros** and the roots of the denominator are **poles**.\n\n**Stability** of a causal LTI system requires all poles to lie strictly inside the unit circle |z| = 1. The **frequency response** is obtained by evaluating H(z) on the unit circle, z = e^(j omega).\n\nExample: a simple digital averager y[n] = 0.5(x[n] + x[n-1]) has H(z) = 0.5(1 + z^(-1)), with a zero at z = -1 and a pole at z = 0, so it is stable. Its frequency response has a maximum at omega = 0 and a null at omega = pi, acting as a crude low-pass filter.\n\nKey points:\n- The z-transform turns convolution into multiplication.\n- The ROC must always be stated with the transform.\n- Pole positions determine stability and frequency response shape.",
+   "workedExample": "A causal system has H(z) = 1/(1 - 0.8 z^(-1)). Find its impulse response and check stability.\n\nStep 1: Recognise the standard pair: 1/(1 - a z^(-1)) corresponds to a^n u[n] when |z| > |a|.\nStep 2: Here a = 0.8, so h[n] = (0.8)^n u[n].\nStep 3: The pole is at z = 0.8, which lies inside the unit circle.\nStep 4: Since the system is causal and all poles are inside |z| = 1, it is stable.\nAnswer: h[n] = (0.8)^n u[n], and the system is stable.",
+   "keyTerms": [
+    {
+     "term": "z-transform",
+     "definition": "The transform X(z) = sum x[n] z^(-n) that maps a discrete sequence to a function of the complex variable z."
+    },
+    {
+     "term": "Region of convergence",
+     "definition": "The set of z values for which the z-transform sum converges; it must accompany every transform."
+    },
+    {
+     "term": "System function",
+     "definition": "The ratio H(z) = Y(z)/X(z), equal to the z-transform of the impulse response."
+    },
+    {
+     "term": "Pole",
+     "definition": "A value of z at which the denominator of H(z) is zero, controlling stability and response shape."
+    },
+    {
+     "term": "Stability criterion",
+     "definition": "A causal LTI system is stable if and only if all its poles lie strictly inside the unit circle."
+    }
+   ]
+  },
+  {
+   "title": "The Discrete Fourier Transform and Frequency Analysis",
+   "explanation": "The **discrete Fourier transform (DFT)** converts a finite-length sequence of N samples into N frequency-domain values: X[k] = sum from n = 0 to N-1 of x[n] e^(-j 2 pi k n / N), for k = 0, 1, ..., N-1. The inverse DFT recovers x[n] from X[k]. The DFT is the practical tool for spectrum analysis because computers can only handle finite data.\n\nEach index k corresponds to a frequency fk = k fs / N, so the DFT gives samples of the spectrum at equally spaced frequencies from 0 to fs. The **fast Fourier transform (FFT)** is an efficient algorithm for computing the DFT, reducing the number of operations from order N^2 to order N log N, which makes real-time spectral analysis feasible.\n\nThe DFT assumes the finite record repeats periodically. If the record does not contain a whole number of cycles, the discontinuity at the edges causes **spectral leakage**, spreading energy into neighbouring bins. Applying a **window** (such as a Hann or Hamming window) reduces leakage at the cost of slightly wider peaks.\n\n**Frequency resolution** is fs/N: longer records give finer resolution. The DFT is used in telecommunications for OFDM modulation, in audio for equalisers, and in biomedical devices for analysing ECG and EEG signals.\n\nExample: a spectrum monitor at a Nigerian telecoms operator samples a 1 kHz test tone at 8 kHz with N = 1024 points. The resolution is 8000/1024 = 7.8 Hz, and the tone appears in the bin near k = 1000/7.8 ≈ 128.\n\nKey points:\n- The DFT maps N time samples to N frequency samples.\n- The FFT makes the DFT practical for real-time systems.\n- Windows trade leakage against resolution.",
+   "workedExample": "A signal is sampled at fs = 8000 Hz and N = 512 samples are transformed. A strong component appears at bin k = 64. What is its frequency, and what is the frequency resolution?\n\nStep 1: Frequency resolution is fs/N = 8000/512 = 15.625 Hz per bin.\nStep 2: The frequency of bin k is fk = k fs/N = 64 x 15.625.\nStep 3: Compute: 64 x 15.625 = 1000 Hz.\nAnswer: the component is at 1 kHz, and the resolution is 15.625 Hz.",
+   "keyTerms": [
+    {
+     "term": "DFT",
+     "definition": "The discrete Fourier transform, which maps N time samples to N frequency-domain values."
+    },
+    {
+     "term": "FFT",
+     "definition": "A fast algorithm for computing the DFT with order N log N operations instead of order N squared."
+    },
+    {
+     "term": "Spectral leakage",
+     "definition": "Spreading of energy into adjacent frequency bins when the record does not contain a whole number of cycles."
+    },
+    {
+     "term": "Window",
+     "definition": "A tapering function applied to a record before the DFT to reduce spectral leakage."
+    },
+    {
+     "term": "Frequency resolution",
+     "definition": "The spacing between DFT bins, equal to fs/N."
+    }
+   ]
+  },
+  {
+   "title": "Digital Filters: FIR and IIR",
+   "explanation": "A **digital filter** is an LTI system that shapes the frequency content of a signal. Filters are classified by their **impulse response**: **FIR (finite impulse response)** filters have h[n] nonzero only over a finite range, while **IIR (infinite impulse response)** filters have h[n] extending indefinitely, usually because of feedback.\n\nAn FIR filter computes y[n] = sum from k = 0 to M of b[k] x[n-k]. It has no feedback, so it is always stable and can be designed with exactly **linear phase**, which preserves waveform shape. The price is that sharp cut-offs need many coefficients (a high order).\n\nAn IIR filter uses feedback: y[n] = sum b[k] x[n-k] - sum a[k] y[n-k]. It can achieve a sharp response with far fewer coefficients, but feedback makes stability a concern and phase is generally nonlinear. Classic designs are Butterworth (maximally flat passband), Chebyshev (ripple in the passband or stopband) and elliptic (ripple in both, sharpest transition).\n\nDesign steps for an FIR low-pass filter using the window method: Step 1: specify the cut-off frequency and the transition width. Step 2: compute the ideal impulse response (a sinc function). Step 3: truncate it to length N and multiply by a window. Step 4: check the resulting frequency response meets the specification.\n\nExample: an anti-aliasing filter ahead of a 16 kHz sampler in a broadband modem must pass speech up to 3.4 kHz and stop by 8 kHz; a windowed FIR design is a common choice because its linear phase avoids distorting the modulated signal.\n\nKey points:\n- FIR: always stable, linear phase, higher order.\n- IIR: efficient, sharp, but stability and phase must be checked.\n- Window method is a standard FIR design procedure.",
+   "workedExample": "A 3-tap FIR filter has coefficients b = [0.25, 0.5, 0.25]. Find the output for the input x = [1, 2, 3, 4] (x[0] = 1 first).\n\nStep 1: Write y[n] = 0.25 x[n] + 0.5 x[n-1] + 0.25 x[n-2], with x[n] = 0 for n < 0.\nStep 2: n = 0: y[0] = 0.25(1) + 0.5(0) + 0.25(0) = 0.25.\nStep 3: n = 1: y[1] = 0.25(2) + 0.5(1) + 0.25(0) = 1.0.\nStep 4: n = 2: y[2] = 0.25(3) + 0.5(2) + 0.25(1) = 2.0.\nStep 5: n = 3: y[3] = 0.25(4) + 0.5(3) + 0.25(2) = 3.0.\nAnswer: y = [0.25, 1.0, 2.0, 3.0].",
+   "keyTerms": [
+    {
+     "term": "FIR filter",
+     "definition": "A digital filter whose impulse response is nonzero only over a finite number of samples, with no feedback."
+    },
+    {
+     "term": "IIR filter",
+     "definition": "A digital filter with feedback, so its impulse response extends indefinitely."
+    },
+    {
+     "term": "Linear phase",
+     "definition": "A phase response that is a linear function of frequency, giving constant delay and no waveform distortion."
+    },
+    {
+     "term": "Cut-off frequency",
+     "definition": "The frequency at which a filter's response begins the transition from passband to stopband."
+    },
+    {
+     "term": "Window method",
+     "definition": "An FIR design procedure that truncates the ideal impulse response and tapers it with a window function."
+    }
+   ]
+  },
+  {
+   "title": "Real-Time DSP Systems and Applications",
+   "explanation": "A **real-time DSP system** must produce each output sample before the next input sample arrives. The time available per sample is the sampling period T = 1/fs, so the processor must complete all operations for one sample within T. This constraint drives the choice of processor, algorithm efficiency and memory architecture.\n\nA typical chain is: **anti-aliasing filter**, **analogue-to-digital converter (ADC)**, **DSP processor**, **digital-to-analogue converter (DAC)**, and **reconstruction (smoothing) filter**. The ADC quantises each sample to a fixed number of bits; the **quantisation noise** sets a limit on the achievable signal-to-noise ratio, roughly 6 dB per bit for a full-scale sinusoid.\n\n**Fixed-point** processors are cheaper and faster but suffer from overflow and require careful scaling; **floating-point** processors handle a wide dynamic range with less design effort but cost more. Many embedded audio and telecom chips use fixed-point arithmetic with block floating-point scaling.\n\nApplications are widespread in Africa's communications sector: OFDM in 4G and 5G base stations, echo cancellation in voice networks, channel equalisation in microwave links, and speech coding in mobile handsets. DSP also appears in medical devices, seismic exploration and power-system monitoring.\n\nExample: a voice codec in a handset samples at 8 kHz, so the processor has 125 microseconds per sample to run the speech-compression algorithm; missing this deadline causes dropped frames and audible glitches.\n\nKey points:\n- Real-time operation imposes a hard deadline of one sample period.\n- The signal chain runs from anti-aliasing filter to reconstruction filter.\n- Quantisation noise limits dynamic range; word length matters.",
+   "workedExample": "A DSP system samples at 16 kHz and needs 200 instruction cycles per sample. What minimum clock rate is required, and what is the time budget per sample?\n\nStep 1: The sampling period is T = 1/16000 = 62.5 microseconds.\nStep 2: The processor must execute 200 cycles within 62.5 microseconds.\nStep 3: Required clock rate = 200 / 62.5 microseconds = 200 x 16000 = 3.2 million cycles per second.\nAnswer: a clock of at least 3.2 MHz is needed, and each sample must be processed within 62.5 microseconds.",
+   "keyTerms": [
+    {
+     "term": "Real-time processing",
+     "definition": "Processing in which each output sample is produced before the next input sample arrives."
+    },
+    {
+     "term": "Anti-aliasing filter",
+     "definition": "An analogue low-pass filter placed before the ADC to remove frequencies above the Nyquist frequency."
+    },
+    {
+     "term": "Quantisation noise",
+     "definition": "Error introduced when continuous sample values are rounded to a finite set of digital levels."
+    },
+    {
+     "term": "ADC",
+     "definition": "An analogue-to-digital converter that turns each sampled voltage into a digital code."
+    },
+    {
+     "term": "Reconstruction filter",
+     "definition": "A smoothing filter after the DAC that removes high-frequency images and recovers the analogue signal."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A signal contains frequencies up to 5 kHz. What is the minimum sampling frequency required to avoid aliasing?",
+   "options": [
+    "10 kHz",
+    "2.5 kHz",
+    "5 kHz",
+    "20 kHz"
+   ],
+   "answer": 0,
+   "why": "The Nyquist criterion requires sampling at least twice the highest frequency, so 2 x 5 kHz = 10 kHz."
+  },
+  {
+   "q": "Which property is guaranteed for an FIR filter with symmetric coefficients?",
+   "options": [
+    "It has feedback",
+    "It requires no multiplications",
+    "It has linear phase",
+    "It is always unstable"
+   ],
+   "answer": 2,
+   "why": "Symmetric FIR coefficients give a linear phase response, which means constant delay and no waveform distortion."
+  },
+  {
+   "q": "The z-transform of a causal system has a pole at z = 1.2. What can be concluded?",
+   "options": [
+    "The system is stable",
+    "The system is linear phase",
+    "The system is unstable",
+    "The system has no zeros"
+   ],
+   "answer": 2,
+   "why": "A causal system is stable only if all poles lie strictly inside the unit circle; a pole at 1.2 is outside, so the system is unstable."
+  },
+  {
+   "q": "A 1024-point DFT is computed on data sampled at 8 kHz. What is the frequency resolution?",
+   "options": [
+    "1024 Hz",
+    "8 Hz",
+    "15.6 Hz",
+    "7.8 Hz"
+   ],
+   "answer": 3,
+   "why": "Resolution equals fs/N = 8000/1024, which is approximately 7.8 Hz."
+  },
+  {
+   "q": "Why is a window function applied before computing a DFT?",
+   "options": [
+    "To make the signal causal",
+    "To increase the sampling rate",
+    "To reduce spectral leakage",
+    "To remove the DC component"
+   ],
+   "answer": 2,
+   "why": "Tapering the ends of the record reduces the discontinuity that causes energy to leak into neighbouring bins."
+  },
+  {
+   "q": "Which statement about IIR filters is correct?",
+   "options": [
+    "They always need more coefficients than FIR filters",
+    "They always have linear phase",
+    "They can be unstable because of feedback",
+    "They have no feedback"
+   ],
+   "answer": 2,
+   "why": "IIR filters use feedback, so poorly placed poles can make them unstable; they are not guaranteed linear phase."
+  },
+  {
+   "q": "A sequence x[n] = (0.5)^n u[n] is passed through a system. What type of sequence is it?",
+   "options": [
+    "A right-sided decaying exponential",
+    "A unit step",
+    "A finite-length sequence",
+    "A periodic sinusoid"
+   ],
+   "answer": 0,
+   "why": "The factor u[n] makes it right-sided (zero for n < 0) and the base 0.5 makes it decay exponentially."
+  },
+  {
+   "q": "In a real-time DSP system sampling at 8 kHz, how long does the processor have to produce each output sample?",
+   "options": [
+    "1 millisecond",
+    "125 microseconds",
+    "800 microseconds",
+    "8 milliseconds"
+   ],
+   "answer": 1,
+   "why": "The sampling period is 1/8000 s = 0.000125 s, which is 125 microseconds."
+  },
+  {
+   "q": "What is the main purpose of an anti-aliasing filter?",
+   "options": [
+    "To convert digital samples to analogue form",
+    "To amplify the signal before sampling",
+    "To remove frequencies above the Nyquist frequency before sampling",
+    "To reduce quantisation noise after the ADC"
+   ],
+   "answer": 2,
+   "why": "It is an analogue low-pass filter placed before the sampler so that high frequencies cannot fold down and alias."
+  }
+ ],
+ "written": [
+  {
+   "q": "State the Nyquist sampling theorem and explain why an anti-aliasing filter is needed in practice.",
+   "modelAnswer": "The Nyquist theorem states that a bandlimited signal with highest frequency fmax can be reconstructed exactly if it is sampled at fs >= 2fmax. In practice real signals contain energy above the band of interest, and if these components are sampled they fold down and corrupt the wanted band, a effect called aliasing. An analogue low-pass anti-aliasing filter before the sampler removes components above fs/2 so that aliasing cannot occur.",
+   "why": "The marker looks for the correct inequality fs >= 2fmax, the term aliasing, and the role of the pre-sampling low-pass filter."
+  },
+  {
+   "q": "Compare FIR and IIR digital filters in terms of stability, phase and design effort.",
+   "modelAnswer": "FIR filters have no feedback, so they are always stable and can be designed with exactly linear phase, but sharp responses need a high order. IIR filters use feedback and can meet a specification with far fewer coefficients, but stability must be checked and their phase is generally nonlinear. The choice depends on whether waveform fidelity or computational efficiency matters more.",
+   "why": "The marker expects the stability and linear-phase advantages of FIR, the efficiency advantage of IIR, and a reasoned comparison rather than a list."
+  },
+  {
+   "q": "Explain what the region of convergence of a z-transform is and why it must be stated.",
+   "modelAnswer": "The region of convergence is the set of z values for which the z-transform sum converges. Different sequences can have the same algebraic expression for X(z) but different regions of convergence, and only the pair (X(z), ROC) identifies the sequence uniquely. For example, a right-sided sequence has an ROC outside its outermost pole, while a left-sided sequence has an ROC inside its innermost pole.",
+   "why": "The marker looks for the definition of convergence, the uniqueness argument, and a correct example of how sidedness determines the ROC."
+  }
+ ],
+ "examTips": [
+  "Memorise the Nyquist criterion, the DFT frequency-resolution formula fs/N and the stability rule that all poles must lie inside the unit circle; these appear in almost every paper.",
+  "When asked to analyse a system, always state the region of convergence alongside the z-transform, and justify stability from pole positions rather than guessing.",
+  "In filter questions, distinguish clearly between FIR and IIR on stability, phase and order, and show the difference-equation form before substituting numbers.",
+  "For numerical problems, write the formula first, substitute values with units, then compute; markers award method marks even when arithmetic slips.",
+  "Sketch time-domain and frequency-domain behaviour where possible (impulse response, pole-zero plot, magnitude response); a correct sketch often earns marks that words alone do not."
+ ],
+ "readings": [
+  {
+   "title": "Digital Signal Processing With Audio Data - Computerphile",
+   "url": "https://www.youtube.com/watch?v=zuZBkTNrv0g",
+   "kind": "video",
+   "by": "Computerphile"
+  },
+  {
+   "title": "Operations on Discrete Time Signals (Time Shifting)",
+   "url": "https://www.youtube.com/watch?v=3Qzpj6UUxhE",
+   "kind": "video",
+   "by": "Neso Academy"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

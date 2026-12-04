@@ -1,0 +1,292 @@
+{
+ "code": "MAT4846",
+ "school": "unisa-za",
+ "title": "Graph Theory II",
+ "summary": "MAT4846 Graph Theory II is an honours-level course that builds on a first course in graph theory, moving from basic definitions and traversal into structural and algebraic graph theory: connectivity and Menger-type results, matchings and coverings, Eulerian and Hamiltonian problems, planarity and colouring, and the algebraic machinery of adjacency and Laplacian matrices with their eigenvalues. The subject matters because graphs are the standard language for networks — roads, power grids, telecommunications, social and biological networks — and because its theorems (Hall's theorem, Euler's formula, the four-colour theorem, spectral bounds) give exact, provable answers to practical design and feasibility questions.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Foundations: graphs, degrees and isomorphism",
+   "explanation": "A **graph** G = (V, E) consists of a set V of **vertices** and a set E of **edges**, each edge joining two vertices (a **loop** joins a vertex to itself, and **multiple edges** are parallel edges between the same pair). A graph with no loops and no multiple edges is **simple**; this is the default setting for most of the course. The **degree** deg(v) of a vertex is the number of edge-ends incident with it, with loops counted twice. The **handshake lemma** states that the sum of all degrees equals twice the number of edges, so the number of odd-degree vertices is always even — a fact used constantly in parity arguments.\n\nTwo graphs are **isomorphic** if there is a bijection between their vertex sets that preserves adjacency; isomorphism is an equivalence relation, and deciding it in general is hard, so we use **invariants** (degree sequence, number of edges, number of components, cycle lengths, connectivity) to prove non-isomorphism. A **subgraph** is obtained by deleting vertices and/or edges; an **induced subgraph** keeps every edge whose ends are both kept. A **walk** is a sequence of vertices with consecutive ones adjacent; a **path** has no repeated vertices; a **cycle** is a closed path. A graph is **connected** if every pair of vertices is joined by a path, and the **components** are its maximal connected subgraphs.\n\nA **tree** is a connected acyclic graph; it has exactly n − 1 edges on n vertices, and every two vertices are joined by a unique path. **Bipartite** graphs have V split into two parts with all edges crossing between them; a graph is bipartite exactly when it has no odd cycle. A **complete graph** Kn has all possible edges, a **complete bipartite graph** Km,n has all edges between the two parts, and the **complement** of G has edges exactly where G does not.\n\nExample: in a rural electrification network modelled on a graph, the handshake lemma immediately tells the planner that the number of villages of odd degree must be even, so poles cannot be laid out with exactly three odd-degree junctions.",
+   "workedExample": "A simple graph on 8 vertices has degree sequence (4, 4, 3, 3, 2, 2, 1, 1). Is this possible, and how many edges does the graph have?\n\nStep 1: Sum the degrees: 4 + 4 + 3 + 3 + 2 + 2 + 1 + 1 = 20.\nStep 2: By the handshake lemma the number of edges is half the degree sum: |E| = 20/2 = 10.\nStep 3: Check parity: the odd degrees are 3, 3, 1, 1 — four of them, an even number, so no parity obstruction exists.\nStep 4: Check the largest degree: 4 ≤ 7 = n − 1, so no vertex claims too many neighbours.\n\nAnswer: the sequence is graphical in principle (the Havel–Hakimi algorithm confirms it), and any such graph has exactly 10 edges.",
+   "keyTerms": [
+    {
+     "term": "Degree",
+     "definition": "The number of edge-ends incident with a vertex, with each loop counting twice."
+    },
+    {
+     "term": "Handshake lemma",
+     "definition": "The sum of all vertex degrees equals twice the number of edges, so odd-degree vertices occur in even numbers."
+    },
+    {
+     "term": "Isomorphism",
+     "definition": "A bijection between vertex sets of two graphs that preserves adjacency and non-adjacency."
+    },
+    {
+     "term": "Tree",
+     "definition": "A connected graph with no cycles, equivalently a connected graph on n vertices with exactly n − 1 edges."
+    },
+    {
+     "term": "Bipartite graph",
+     "definition": "A graph whose vertices can be split into two parts so that every edge joins a vertex of one part to a vertex of the other."
+    }
+   ]
+  },
+  {
+   "title": "Connectivity, cuts and Menger's theorem",
+   "explanation": "**Connectivity** measures how hard a graph is to disconnect. A **cut vertex** (articulation point) is a vertex whose deletion increases the number of components; a **bridge** is an edge with the same property. A graph with no cut vertex is **2-connected** (or biconnected), and every 2-connected graph has an ear decomposition, which is the key tool for proving results about cycles in such graphs.\n\nThe **vertex connectivity** κ(G) is the minimum number of vertices whose removal disconnects G or leaves a single vertex; the **edge connectivity** λ(G) is the analogous minimum for edges. Always κ(G) ≤ λ(G) ≤ δ(G), where δ(G) is the minimum degree, because isolating a minimum-degree vertex costs δ(G) edges and no more. These inequalities are the first thing to check in any numerical connectivity question.\n\n**Menger's theorem** is the central result: for non-adjacent vertices u and v, the maximum number of internally vertex-disjoint u–v paths equals the minimum size of a vertex set separating u from v. The edge version says the maximum number of edge-disjoint u–v paths equals the minimum size of an edge cut separating them. The proof is a max-flow min-cut argument: direct each edge both ways with capacity 1 and apply the integrality of network flows, or argue by induction on the number of edges using a shortest separating set. Menger's theorem globalises: G is k-connected exactly when every pair of vertices is joined by k internally disjoint paths.\n\nA **block** is a maximal 2-connected subgraph (or a bridge, or an isolated vertex); the block-cutpoint tree records how blocks share cut vertices and is used to reduce problems on general graphs to problems on 2-connected pieces.\n\nExample: in a fibre-optic backbone linking Lagos, Ibadan, Abuja and Kano, the edge connectivity tells the operator the minimum number of cable links that must fail before some city is cut off, and Menger guarantees that many independent routes exist.",
+   "workedExample": "In the complete bipartite graph K3,3, find κ(G), λ(G) and verify Menger's theorem for two vertices in the same part.\n\nStep 1: Each vertex has degree 3, so δ = 3, giving κ ≤ λ ≤ 3.\nStep 2: Delete the three neighbours of any vertex u: u becomes isolated, so κ ≤ 3. Since no single vertex or pair disconnects K3,3 (removing two vertices leaves at least one vertex in each part adjacent to everything left), κ = 3.\nStep 3: Removing the three edges at u isolates u, so λ ≤ 3; by the inequality λ ≥ κ = 3, so λ = 3.\nStep 4: Take u and v in the same part. There are exactly 3 internally disjoint u–v paths, each going through one of the three vertices of the other part, and deleting those three vertices separates u from v.\n\nAnswer: κ = λ = 3, and the maximum number of disjoint paths equals the minimum separator, as Menger predicts.",
+   "keyTerms": [
+    {
+     "term": "Cut vertex",
+     "definition": "A vertex whose deletion increases the number of connected components of the graph."
+    },
+    {
+     "term": "Vertex connectivity κ(G)",
+     "definition": "The minimum number of vertices whose removal disconnects the graph or reduces it to one vertex."
+    },
+    {
+     "term": "Menger's theorem",
+     "definition": "For non-adjacent vertices, the maximum number of internally disjoint paths equals the minimum size of a separating vertex set."
+    },
+    {
+     "term": "Bridge",
+     "definition": "An edge whose deletion increases the number of connected components."
+    },
+    {
+     "term": "Block",
+     "definition": "A maximal 2-connected subgraph, or a bridge, or an isolated vertex."
+    }
+   ]
+  },
+  {
+   "title": "Matchings, coverings and Hall's theorem",
+   "explanation": "A **matching** M in a graph is a set of edges no two of which share a vertex; |M| is its size, and a matching is **perfect** if it covers every vertex and **maximum** if it has the largest possible size. The **matching number** ν(G) is that largest size. A vertex cover is a set of vertices meeting every edge, and its minimum size τ(G) satisfies ν(G) ≤ τ(G) ≤ 2ν(G); in bipartite graphs **König's theorem** sharpens this to ν(G) = τ(G).\n\n**Hall's marriage theorem** characterises when a bipartite graph with parts X and Y has a matching saturating X: it does so exactly when, for every subset S of X, the neighbourhood N(S) has size at least |S|. The condition is clearly necessary; sufficiency is proved by induction on |X| or by a minimal-counterexample argument: if some proper nonempty S has |N(S)| = |S|, match S inside N(S) by induction and then match X \\ S to Y \\ N(S); otherwise every set has slack, match one vertex arbitrarily and repair. **Deficiency version:** the maximum matching size equals |X| minus the largest deficit |S| − |N(S)| over all S ⊆ X.\n\nFor general graphs, **Tutte's theorem** gives the condition for a perfect matching: for every vertex set S, the number of odd components of G − S is at most |S|. **Berge's lemma** says a matching is maximum exactly when there is no augmenting path, which is the basis of the augmenting-path algorithm: start with any matching, repeatedly find an M-alternating path beginning and ending at unmatched vertices, and flip its edges.\n\nExample: assigning graduating students to internship placements at Lagos companies is a bipartite matching problem; Hall's condition fails exactly when some group of students collectively applies to fewer companies than its size, which is the practical signal to widen that group's choices.",
+   "workedExample": "A department has four students A, B, C, D and four projects P1–P4. A accepts {P1, P2}; B accepts {P1, P3}; C accepts {P2, P3}; D accepts {P3, P4}. Is a perfect matching possible?\n\nStep 1: Check Hall's condition on the tight set. Take S = {A, B, C}. Their neighbourhood is {P1, P2, P3}, of size 3, equal to |S| — no violation yet.\nStep 2: Take S = {A, B, C, D}. The neighbourhood is {P1, P2, P3, P4}, size 4 = |S|, so Hall's condition is not violated by the whole set.\nStep 3: Try to build the matching: give A–P1, B–P3, C–P2, D–P4. All four students get distinct projects.\n\nAnswer: a perfect matching exists, for example A–P1, B–P3, C–P2, D–P4.",
+   "keyTerms": [
+    {
+     "term": "Matching",
+     "definition": "A set of edges no two of which share an endpoint."
+    },
+    {
+     "term": "Hall's condition",
+     "definition": "For every subset S of one bipartite part, the neighbourhood N(S) has at least |S| vertices."
+    },
+    {
+     "term": "König's theorem",
+     "definition": "In a bipartite graph the maximum matching size equals the minimum vertex cover size."
+    },
+    {
+     "term": "Augmenting path",
+     "definition": "A path that starts and ends at unmatched vertices and alternates between non-matching and matching edges."
+    },
+    {
+     "term": "Tutte's condition",
+     "definition": "A graph has a perfect matching exactly when every vertex set S leaves at most |S| odd components in G − S."
+    }
+   ]
+  },
+  {
+   "title": "Eulerian and Hamiltonian graphs",
+   "explanation": "An **Eulerian circuit** is a closed walk that uses every edge exactly once; a graph is Eulerian if it has one. **Euler's theorem** states that a connected graph is Eulerian exactly when every vertex has even degree, and has an open Eulerian trail (using every edge once, different endpoints) exactly when precisely two vertices have odd degree. The proof is the classic parity argument: entering and leaving a vertex uses edges in pairs, so all degrees in a closed trail are even; conversely, repeatedly extract cycles from the edge set and splice them together at shared vertices. **Fleury's algorithm** and **Hierholzer's algorithm** construct the trail; Hierholzer's (build cycles and merge) is the efficient one.\n\nA **Hamiltonian cycle** visits every vertex exactly once and returns to the start; a graph with one is Hamiltonian. Unlike the Eulerian case there is no simple characterisation — deciding Hamiltonicity is NP-complete. Standard sufficient conditions: **Dirac's theorem** (n ≥ 3 and every degree at least n/2 implies Hamiltonian) and **Ore's theorem** (for every non-adjacent pair u, v, deg(u) + deg(v) ≥ n implies Hamiltonian). Both are proved by taking a longest path or a maximal non-Hamiltonian counterexample and using the degree sums to force a cycle. Necessary conditions include: no cut vertex (for n ≥ 3), and for bipartite graphs the two parts must have equal size.\n\nA classic application is the **travelling salesman problem**, which asks for a minimum-weight Hamiltonian cycle; it is NP-hard, so the course studies exact methods for small instances and heuristics (nearest neighbour, Christofides' 3/2-approximation) for large ones. Eulerian problems, by contrast, are easy: checking even degrees is linear time.\n\nExample: a refuse-collection route in a Nairobi ward that must traverse every street once is an Eulerian-trail question; a school-bus route that must visit every stop once is Hamiltonian.",
+   "workedExample": "A connected graph has 9 vertices with degrees 4, 4, 4, 4, 4, 4, 4, 3, 3. Is it Eulerian? Does Dirac's theorem apply?\n\nStep 1: Count odd-degree vertices: only the two vertices of degree 3 are odd, so the graph has an open Eulerian trail but no Eulerian circuit (a circuit needs all degrees even).\nStep 2: Check Dirac: n = 9, so n/2 = 4.5; the minimum degree is 3 < 4.5, so Dirac's theorem does not apply.\nStep 3: Check Ore on the two degree-3 vertices if they are non-adjacent: 3 + 3 = 6 < 9, so Ore also fails.\n\nAnswer: the graph has an Eulerian trail but not an Eulerian circuit; neither Dirac nor Ore guarantees a Hamiltonian cycle, though one may still exist.",
+   "keyTerms": [
+    {
+     "term": "Eulerian circuit",
+     "definition": "A closed walk using every edge of the graph exactly once."
+    },
+    {
+     "term": "Euler's theorem",
+     "definition": "A connected graph is Eulerian exactly when every vertex has even degree."
+    },
+    {
+     "term": "Hamiltonian cycle",
+     "definition": "A cycle that visits every vertex of the graph exactly once."
+    },
+    {
+     "term": "Dirac's theorem",
+     "definition": "If n ≥ 3 and every vertex has degree at least n/2, the graph is Hamiltonian."
+    },
+    {
+     "term": "Ore's theorem",
+     "definition": "If every pair of non-adjacent vertices has degree sum at least n, the graph is Hamiltonian."
+    }
+   ]
+  },
+  {
+   "title": "Planarity, duality and graph colouring",
+   "explanation": "A graph is **planar** if it can be drawn in the plane with no edge crossings. **Euler's formula** for a connected plane graph states n − m + f = 2, where n is the number of vertices, m the number of edges and f the number of faces (including the unbounded outer face). From it follow the bounds m ≤ 3n − 6 for simple planar graphs with n ≥ 3, and m ≤ 2n − 4 for triangle-free planar graphs; these bounds prove that **K5 and K3,3 are non-planar**, since K5 has 10 > 9 edges and K3,3 has 9 > 8 edges. **Kuratowski's theorem** completes the picture: a graph is planar exactly when it contains no subdivision of K5 or K3,3 as a subgraph.\n\nA **plane graph** is a particular drawing; its **dual** G* has a vertex for each face, with edges joining faces that share an edge. Duality converts problems about faces into problems about vertices, and is used to relate colouring of maps to colouring of planar graphs.\n\nA **proper k-colouring** assigns one of k colours to each vertex so that adjacent vertices differ; the **chromatic number** χ(G) is the least such k. Clearly χ(G) ≥ ω(G) (clique number), and χ(G) ≥ n/α(G) where α is the independence number. **Brooks' theorem** says χ(G) ≤ Δ(G) unless G is complete or an odd cycle. **The four-colour theorem** states every planar graph is 4-colourable; the five-colour proof is examinable: a planar graph has a vertex of degree at most 5, remove it, colour the rest by induction, and use Kempe-chain swapping to free a colour for it. **Vizing's theorem** gives χ'(G) ∈ {Δ, Δ+1} for edge colouring of simple graphs.\n\nExample: colouring the regions of a map of Nigeria's states so that no two sharing a border have the same colour is exactly planar graph colouring, and four colours always suffice.",
+   "workedExample": "A simple connected planar graph has 10 vertices and every face is bounded by a triangle or a quadrilateral. How many edges can it have at most?\n\nStep 1: Use Euler's formula: n − m + f = 2, so with n = 10, f = 12 − m.\nStep 2: Count edge-face incidences. Each face has length at least 3, so 2m ≥ 3f = 3(12 − m).\nStep 3: Solve: 2m ≥ 36 − 3m, so 5m ≥ 36, giving m ≥ 7.2 — a lower bound, not the bound asked for.\nStep 4: For the upper bound use the general planar bound m ≤ 3n − 6 = 30 − 6 = 24.\n\nAnswer: at most 24 edges; the triangle/quadrilateral condition does not lower this general bound, and a triangulated planar graph on 10 vertices attains 24 edges.",
+   "keyTerms": [
+    {
+     "term": "Planar graph",
+     "definition": "A graph that can be drawn in the plane without any edges crossing."
+    },
+    {
+     "term": "Euler's formula",
+     "definition": "For a connected plane graph, n − m + f = 2, counting the outer face."
+    },
+    {
+     "term": "Chromatic number",
+     "definition": "The smallest number of colours needed for a proper vertex colouring."
+    },
+    {
+     "term": "Kuratowski's theorem",
+     "definition": "A graph is planar exactly when it has no subgraph that is a subdivision of K5 or K3,3."
+    },
+    {
+     "term": "Dual graph",
+     "definition": "The graph whose vertices are the faces of a plane graph, with edges between faces sharing an edge."
+    }
+   ]
+  },
+  {
+   "title": "Algebraic graph theory: adjacency and Laplacian spectra",
+   "explanation": "**Algebraic graph theory** attaches matrices to a graph and reads structural information from their eigenvalues. The **adjacency matrix** A has A(i,j) = 1 when vertices i and j are adjacent (0 otherwise); it is symmetric for simple graphs, so its eigenvalues are real. The **spectrum** is the multiset of eigenvalues of A, and it is a graph invariant: isomorphic graphs have equal spectra (the converse fails — cospectral non-isomorphic graphs exist). Key facts: the largest eigenvalue λ1 satisfies Δ ≥ λ1 ≥ average degree, with equality λ1 = Δ exactly when the graph is regular; the number of walks of length k from i to j is the (i,j) entry of A^k; and the graph is bipartite exactly when its spectrum is symmetric about 0.\n\nThe **Laplacian** is L = D − A, where D is the diagonal degree matrix. L is positive semidefinite, its smallest eigenvalue is 0 with eigenvector the all-ones vector, and the multiplicity of 0 equals the number of connected components. The second smallest eigenvalue λ2 (the **algebraic connectivity**, or Fiedler value) measures how well connected the graph is: λ2 > 0 exactly when the graph is connected, and larger λ2 means better expansion. **Cheeger-type inequalities** relate λ2 to edge expansion, which is why spectral methods are used in network design and clustering.\n\nThe **characteristic polynomial** det(xI − A) is computed by expansion or by deletion–contraction; for trees and small graphs it is a standard exam calculation. **Interlacing** says that deleting a vertex shifts eigenvalues in a controlled way, which bounds how spectra change under perturbation.\n\nExample: in a mobile-network graph of base stations, the Fiedler value tells engineers how robustly the network stays connected if links degrade, and the corresponding eigenvector partitions the stations into two well-connected clusters.",
+   "workedExample": "Find the spectrum of the path P3 on vertices 1–2–3 and its algebraic connectivity.\n\nStep 1: Write the adjacency matrix A with rows and columns ordered 1, 2, 3: row 1 is (0,1,0), row 2 is (1,0,1), row 3 is (0,1,0).\nStep 2: Compute det(xI − A) = x(x^2 − 1) − 1·(x) = x^3 − 2x = x(x^2 − 2).\nStep 3: The eigenvalues are 0, √2, −√2, so the spectrum is symmetric about 0, confirming P3 is bipartite.\nStep 4: The Laplacian is D − A with degrees 1, 2, 1: rows (1,−1,0), (−1,2,−1), (0,−1,1). Its eigenvalues are 0, 1, 3, so λ2 = 1 > 0, confirming connectivity.\n\nAnswer: spectrum {√2, 0, −√2}; algebraic connectivity λ2 = 1.",
+   "keyTerms": [
+    {
+     "term": "Adjacency matrix",
+     "definition": "The 0–1 matrix whose (i,j) entry is 1 exactly when vertices i and j are adjacent."
+    },
+    {
+     "term": "Spectrum",
+     "definition": "The multiset of eigenvalues of the adjacency matrix of a graph."
+    },
+    {
+     "term": "Laplacian matrix",
+     "definition": "The matrix L = D − A, where D is the diagonal degree matrix and A the adjacency matrix."
+    },
+    {
+     "term": "Algebraic connectivity",
+     "definition": "The second smallest eigenvalue of the Laplacian, positive exactly when the graph is connected."
+    },
+    {
+     "term": "Cospectral graphs",
+     "definition": "Non-isomorphic graphs that share the same adjacency spectrum."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "Which statement is equivalent to a connected graph being Eulerian?",
+   "options": [
+    "The graph has a Hamiltonian cycle",
+    "Every vertex has even degree",
+    "The graph is 2-connected",
+    "The graph is bipartite"
+   ],
+   "answer": 1,
+   "why": "Euler's theorem characterises Eulerian connected graphs exactly by all degrees being even; the other properties are neither necessary nor sufficient."
+  },
+  {
+   "q": "In K3,3, what is the minimum number of edges whose removal disconnects the graph?",
+   "options": [
+    "2",
+    "3",
+    "1",
+    "6"
+   ],
+   "answer": 1,
+   "why": "Every vertex has degree 3, and removing the three edges at one vertex isolates it, so the edge connectivity is 3."
+  },
+  {
+   "q": "Hall's condition for a bipartite graph with parts X and Y requires that for every S ⊆ X:",
+   "options": [
+    "|N(S)| ≥ |S|",
+    "|S| ≥ |Y|",
+    "|N(S)| ≤ |S|",
+    "N(S) = Y"
+   ],
+   "answer": 0,
+   "why": "Hall's marriage theorem needs every subset of X to have a neighbourhood at least as large as itself."
+  },
+  {
+   "q": "Which pair of graphs is forbidden by Kuratowski's theorem?",
+   "options": [
+    "K2,3 and K4",
+    "Subdivisions of K5 and K3,3",
+    "Petersen graph and K6",
+    "K4 and C5"
+   ],
+   "answer": 1,
+   "why": "Planarity fails exactly when a subdivision of K5 or of K3,3 appears as a subgraph."
+  },
+  {
+   "q": "Euler's formula for a connected plane graph with 6 vertices and 8 edges gives how many faces?",
+   "options": [
+    "4",
+    "6",
+    "3",
+    "5"
+   ],
+   "answer": 0,
+   "why": "n − m + f = 2 gives 6 − 8 + f = 2, so f = 4, including the outer face."
+  },
+  {
+   "q": "Dirac's theorem guarantees a Hamiltonian cycle when, for n ≥ 3, every vertex has degree at least:",
+   "options": [
+    "n − 1",
+    "2",
+    "n/2",
+    "n/3"
+   ],
+   "answer": 2,
+   "why": "Dirac's sufficient condition is minimum degree at least n/2."
+  },
+  {
+   "q": "The multiplicity of the eigenvalue 0 in the Laplacian of a graph equals:",
+   "options": [
+    "The number of connected components",
+    "The number of spanning trees",
+    "The chromatic number",
+    "The number of edges"
+   ],
+   "answer": 0,
+   "why": "Each component contributes exactly one zero eigenvalue to the Laplacian, so the multiplicity counts components."
+  },
+  {
+   "q": "A graph whose adjacency spectrum is symmetric about 0 must be:",
+   "options": [
+    "Bipartite",
+    "Planar",
+    "Regular",
+    "Eulerian"
+   ],
+   "answer": 0,
+   "why": "Spectral symmetry about zero is a known characterisation of bipartite graphs; regularity, planarity and Eulerian status are unrelated to it."
+  }
+ ],
+ "written": [
+  {
+   "q": "State the handshake lemma and use it to explain why no simple graph can have exactly five vertices of odd degree.",
+   "modelAnswer": "The handshake lemma says the sum of all vertex degrees equals twice the number of edges, hence is even. The sum of the even-degree vertices is even, so the sum of the odd-degree vertices must also be even. A sum of five odd numbers is odd, a contradiction, so the number of odd-degree vertices must be even.",
+   "why": "A full answer must state the lemma precisely, note the parity of the degree sum, and conclude that odd-degree vertices come in even numbers."
+  },
+  {
+   "q": "Explain the difference between an Eulerian circuit and a Hamiltonian cycle, and give one reason the two problems have very different computational difficulty.",
+   "modelAnswer": "An Eulerian circuit traverses every edge exactly once and returns to its start, while a Hamiltonian cycle visits every vertex exactly once. Eulerian circuits have a simple characterisation (connected and all degrees even) checkable in linear time, whereas deciding whether a Hamiltonian cycle exists is NP-complete, with only sufficient conditions such as Dirac's and Ore's theorems available.",
+   "why": "The marker looks for correct definitions of both notions and a clear statement that Eulericity has an exact easy criterion while Hamiltonicity is NP-complete."
+  },
+  {
+   "q": "State Menger's theorem for vertex-disjoint paths and explain how it implies that a graph is k-connected exactly when every pair of vertices is joined by k internally disjoint paths.",
+   "modelAnswer": "Menger's theorem says that for non-adjacent u and v the maximum number of internally vertex-disjoint u–v paths equals the minimum size of a vertex set separating u from v. If the graph is k-connected, every separator has at least k vertices, so there are at least k disjoint paths; conversely, if every pair has k disjoint paths, no set of fewer than k vertices can separate any pair, so the graph is k-connected.",
+   "why": "The answer must give the local theorem accurately and then argue both directions of the global equivalence using the minimum separator size."
+  }
+ ],
+ "examTips": [
+  "Memorise the exact hypotheses of each theorem — Dirac needs n ≥ 3 and minimum degree at least n/2, Ore needs degree sums of non-adjacent pairs at least n, and Euler's theorem needs a connected graph with all degrees even. Most lost marks come from applying a theorem outside its hypotheses.",
+  "For counting arguments, always start from the handshake lemma and Euler's formula: write the degree sum or the incidence count explicitly before manipulating inequalities, and state that loops count twice and the outer face is included.",
+  "When asked to prove non-planarity or non-Hamiltonicity, give a structural obstruction (a K5 or K3,3 subdivision, a cut vertex, a violated Hall or Tutte condition) rather than only a numerical bound; numerical bounds such as m ≤ 3n − 6 are necessary but not sufficient.",
+  "In spectral questions, show the matrix explicitly, compute the characteristic polynomial by expansion, and interpret each eigenvalue — λ1 versus maximum degree, symmetry about zero for bipartiteness, and the multiplicity of Laplacian zero for components.",
+  "Structure proof answers as: statement of what is to be shown, the key idea in one sentence, the argument with all cases handled, and a closing sentence. For matching and connectivity questions, name the theorem used (Hall, König, Menger, Tutte) before applying it."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

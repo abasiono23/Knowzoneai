@@ -2,88 +2,280 @@
  "code": "CIT213",
  "school": "noun-ng",
  "title": "Elementary Data Processing",
- "summary": "This course introduces the fundamentals of electronic data processing (EDP): how data is organised into files, records and blocks, how it is stored on magnetic tape and disk, and how it is processed sequentially or randomly. It also introduces business programming with COBOL, Ada and SQL, giving you the vocabulary and concepts needed to work with real business data systems.",
- "keyTopics": [
+ "summary": "CIT213 introduces the foundations of electronic data processing: how data is organised into files, records and blocks, how it is stored on magnetic tape and disk, and how it is processed sequentially or directly. It then shows how these ideas are used in business programming with COBOL, ADA and SQL. The course matters because almost every information system — from a Nigerian bank's customer ledger to a school's result-processing system — depends on choosing the right file organisation and access method.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Basic EDP Concepts: Files, Records and Blocks",
-   "notes": "**Electronic Data Processing (EDP)** is the use of computers to collect, store, manipulate and output data automatically, replacing manual record-keeping. In EDP, data is organised in a hierarchy:\n\n- A **field** (or data item) is the smallest unit, e.g. a student's surname.\n- A **record** is a collection of related fields describing one entity, e.g. one student's matric number, name, sex and state of origin.\n- A **file** is a collection of related records of the same type, e.g. a file of all 200-level students.\n- A **database** is an organised collection of related files.\n\nA **block** is the unit of data transferred between main memory and a storage device in one physical operation. Records are grouped into blocks to reduce the number of input/output operations. If a block holds 10 records, reading one block brings 10 records into memory at once. **Blocking factor** is the number of records per block.\n\nBlocking matters because disk and tape devices are slow compared with the processor; fewer, larger transfers are more efficient. A **fixed-length record** has the same size for every record, which makes blocking simple. A **variable-length record** allows different sizes but complicates blocking. Example: a Nigerian bank's customer file may have fixed-length records of 200 bytes each, blocked 20 per block, so each block is 4000 bytes."
+   "title": "Basic EDP concepts and the data hierarchy",
+   "explanation": "**Electronic Data Processing (EDP)** is the use of computers to collect, store, manipulate and output data with minimal human intervention. Its advantages over manual processing are speed, accuracy, consistency and the ability to handle very large volumes; its risks are dependence on correct input and on reliable machines.\n\nData is organised in a hierarchy. A **field** (or data item) is the smallest unit of meaningful data, such as a student's matriculation number. A **record** is a collection of related fields describing one entity, such as one student's matriculation number, name, course and score. A **file** is a collection of related records of the same type, such as all students registered for CIT213. A **database** is an organised collection of related files. A **block** is the unit of data transferred between the computer and a storage device in one physical operation.\n\nEDP activities follow a cycle: **data capture** (collecting source data), **input** (getting it into the machine), **processing** (sorting, calculating, updating), **output** (reports, files) and **storage** (keeping data for later use). A payroll system in a Nigerian company illustrates the cycle: employee hours are captured on time sheets, keyed in, processed to compute gross and net pay, printed as payslips, and stored for the next month.\n\nTwo ideas run through the whole course. First, the **logical** view of data (fields, records, files) is separate from the **physical** view (blocks, tracks, sectors on a device). Second, the way records are arranged on storage determines how fast they can be found and updated.\n\n- **Field:** smallest named unit of data.\n- **Record:** related fields about one entity.\n- **File:** related records of one type.\n- **Block:** records read or written together as one physical unit.",
+   "workedExample": "A secondary school in Enugu keeps a result file. Each student record has fields: admission number, surname, class, and score in five subjects. The record length is 60 bytes. Records are grouped into blocks of 600 bytes.\n\nStep 1: Find records per block. Records per block = block size / record length = 600 / 60 = 10 records per block.\nStep 2: Find the number of blocks for 1,250 students. Blocks = total records / records per block = 1,250 / 10 = 125 blocks.\nStep 3: Interpret. The school needs 125 blocks of storage, and each read operation brings 10 student records into memory at once, even if only one student is wanted.\n\nAnswer: 10 records per block and 125 blocks.",
+   "keyTerms": [
+    {
+     "term": "Field",
+     "definition": "The smallest unit of named data in a record, such as a name or a score."
+    },
+    {
+     "term": "Record",
+     "definition": "A group of related fields describing one entity, such as one student."
+    },
+    {
+     "term": "File",
+     "definition": "A named collection of related records of the same type."
+    },
+    {
+     "term": "Block",
+     "definition": "A group of records read from or written to a storage device in one physical operation."
+    },
+    {
+     "term": "Electronic Data Processing",
+     "definition": "The use of computers to capture, process, store and output data with little manual intervention."
+    }
+   ]
   },
   {
-   "title": "Basic File Organisation and Magnetic Tape Storage",
-   "notes": "**File organisation** is the way records are arranged on a storage medium and the method used to find them. The main types are:\n\n- **Sequential organisation:** records are stored one after another in a key order (e.g. ascending matric number). To find a record you must read through preceding records.\n- **Direct (random) organisation:** a record's location is computed from its key using a formula or index, so it can be reached without reading others.\n- **Indexed sequential organisation:** records are stored sequentially but an index allows direct access.\n\n**Magnetic tape** is a plastic ribbon coated with magnetic material, wound on a reel or in a cartridge. Data is stored as magnetised spots along parallel **tracks**, and the tape is read by a read/write head. Because the tape moves past the head, access is strictly **sequential**: to reach a record you must wind past all earlier records. Tape is cheap, has large capacity and is good for backup and batch processing, but poor for interactive work.\n\n**Storage density** is the number of bits or characters stored per unit length (e.g. bits per inch, bpi) or per area. Higher density means more data on the same tape. Example: a payroll run for a Nigerian ministry is processed in batch by reading a tape of employee records in order and writing a new tape of payslips."
+   "title": "Files, records and blocks: blocking and record design",
+   "explanation": "A **file** is stored physically as a sequence of **blocks**, and each block holds one or more **records**. **Blocking** is the process of packing several logical records into one physical block. If a block holds exactly one record it is **unblocked**; if it holds more than one it is **blocked**.\n\nThe **blocking factor** is the number of records in a block: B = block size / record size. Blocking matters for three reasons. First, it reduces the number of physical input/output operations, because one read brings many records into memory. Second, it saves storage space, since inter-record gaps and device overheads are shared. Third, it affects the **record buffer** needed in memory. The cost is that reading one record may waste time transferring unwanted records in the same block.\n\nRecord design also matters. A **fixed-length record** has the same size for every record, which makes calculation of positions easy but wastes space when fields are short. A **variable-length record** uses only the space needed but requires length indicators and makes direct calculation of record positions harder. Fields may be **packed** (no gaps) or separated by delimiters.\n\nA practical example: a Lagos microfinance bank stores loan records of 200 bytes each on a disk with 4,000-byte blocks. The blocking factor is 4,000 / 200 = 20 records per block. If the bank has 50,000 loan records, it needs 50,000 / 20 = 2,500 blocks. Reading 20 records at a time is far faster than 20 separate reads.\n\n- **Blocking factor** = block size / record size.\n- **Unblocked file:** one record per block.\n- **Blocked file:** several records per block.\n- **Fixed-length records** simplify address calculation; **variable-length records** save space.",
+   "workedExample": "A file has 8,000 records of 120 bytes each. The disk block size is 1,200 bytes, and each block carries a 48-byte block header.\n\nStep 1: Usable block space = 1,200 - 48 = 1,152 bytes.\nStep 2: Blocking factor = 1,152 / 120 = 9.6, so 9 whole records fit per block.\nStep 3: Blocks needed = 8,000 / 9 = 888.9, so 889 blocks.\nStep 4: Wasted space per block = 1,152 - (9 x 120) = 1,152 - 1,080 = 72 bytes.\n\nAnswer: 9 records per block, 889 blocks, and 72 bytes unused in each block.",
+   "keyTerms": [
+    {
+     "term": "Blocking",
+     "definition": "The process of grouping several logical records into one physical block."
+    },
+    {
+     "term": "Blocking factor",
+     "definition": "The number of records stored in one block, equal to block size divided by record size."
+    },
+    {
+     "term": "Fixed-length record",
+     "definition": "A record whose size is the same for every record in the file."
+    },
+    {
+     "term": "Variable-length record",
+     "definition": "A record whose size depends on the actual data it contains."
+    },
+    {
+     "term": "Record buffer",
+     "definition": "The area of memory that holds a block of records during input or output."
+    }
+   ]
   },
   {
-   "title": "Magnetic Disk Storage: Seek Time and Rotational Latency",
-   "notes": "A **magnetic disk** (hard disk) consists of one or more rigid platters coated with magnetic material, spinning at high speed. Data is stored on concentric circles called **tracks**, each divided into **sectors**. A movable **read/write head** on an arm accesses the surface. Unlike tape, a disk allows **direct access**: the head can move to any track without passing through all earlier data.\n\nAccess time for a disk has two main parts:\n\n- **Seek time:** the time for the head to move to the required track. It depends on how far the arm travels.\n- **Rotational latency:** the time for the spinning disk to bring the required sector under the head. On average this is half a revolution. If the disk rotates at R revolutions per minute, one revolution takes 60/R seconds, so average rotational latency = 30/R seconds.\n\nExample: a disk spinning at 6000 rpm takes 60/6000 = 0.01 s per revolution, so average rotational latency is 0.005 s (5 ms). If seek time is 8 ms, average access time is about 13 ms. Disks are faster for random access than tape and are used for online transaction systems, such as an ATM network in Lagos checking account balances."
+   "title": "Basic file organisation",
+   "explanation": "**File organisation** is the way records are arranged on a storage medium and the rules for locating them. The main types are sequential, direct (random), indexed sequential and relative.\n\nA **sequential file** stores records one after another in a defined order, usually by a key such as account number. To find a record you must read from the start until you reach it, so average search time is about half the file. It is simple, cheap and ideal for batch processing where most records are processed in order, such as monthly salary runs. Inserting a record in the middle is awkward and usually needs a rewrite of the file.\n\nA **direct (random) file** uses a formula, the **hashing** function, to convert the key into a storage address. Access is fast and independent of file size, but collisions (two keys mapping to the same address) must be handled, and the file is harder to process in order.\n\nAn **indexed sequential file** keeps records in key order plus an **index** that points to blocks. You can read it sequentially or jump via the index, so it supports both batch and enquiry processing; it costs extra space and maintenance for the index.\n\nA **relative file** stores records at positions calculated from a relative record number, allowing direct access with simple arithmetic.\n\nChoosing an organisation depends on the access pattern, the volatility of the data, the storage device and the cost. A Nigerian bank's customer master file is often indexed sequential because it needs both overnight batch interest calculation and instant counter enquiries.\n\n- **Sequential:** order-based, cheap, slow for single lookups.\n- **Direct:** hashed, fast lookups, poor for ordered processing.\n- **Indexed sequential:** ordered plus index, flexible but costs space.\n- **Relative:** address from record number, simple direct access.",
+   "workedExample": "A company stores 20,000 employee records sequentially. Each block holds 10 records, and a record is found after reading half the file on average.\n\nStep 1: Number of blocks = 20,000 / 10 = 2,000 blocks.\nStep 2: Average blocks read = 2,000 / 2 = 1,000 blocks.\nStep 3: If each block read takes 10 milliseconds, average search time = 1,000 x 10 ms = 10,000 ms = 10 seconds.\nStep 4: With a direct file, the address is computed and one block is read: about 10 ms.\n\nAnswer: sequential search averages about 10 seconds; direct access about 10 milliseconds. This shows why enquiry systems use direct or indexed files.",
+   "keyTerms": [
+    {
+     "term": "File organisation",
+     "definition": "The arrangement of records on storage and the method used to locate them."
+    },
+    {
+     "term": "Sequential file",
+     "definition": "A file in which records are stored one after another in a defined key order."
+    },
+    {
+     "term": "Direct file",
+     "definition": "A file in which a hashing function converts the key into a storage address."
+    },
+    {
+     "term": "Indexed sequential file",
+     "definition": "A key-ordered file with an index that allows both sequential and direct access."
+    },
+    {
+     "term": "Hashing",
+     "definition": "A calculation that maps a record key to a storage address."
+    }
+   ]
   },
   {
-   "title": "Sequential and Random File Processing",
-   "notes": "**File processing** describes how records are read, written and updated. Two broad modes exist.\n\n**Sequential processing** reads or writes records in the order they are stored. It is used with sequential files and magnetic tape. It suits **batch processing**, where a whole file is processed at once, e.g. computing monthly salaries for all staff. It is efficient when most records must be processed, but slow to reach one record in a large file.\n\n**Random (direct) processing** accesses a record directly by its key, without reading earlier records. It requires direct-access storage such as a disk and a file organisation that supports it (direct or indexed). It suits **transaction processing** and **real-time systems**, e.g. a bank teller updating one customer's account balance immediately, or an airline checking one passenger's booking.\n\nKey comparisons:\n- Sequential: simple, cheap storage, good for batch and backup; poor for single-record queries.\n- Random: fast single-record access, needed for interactive systems; requires disk storage and careful key design.\n\nIn practice many systems combine both: transactions are captured randomly during the day and a sequential master-file update runs at night."
+   "title": "Magnetic tape and magnetic disk storage",
+   "explanation": "**Magnetic tape** is a long plastic ribbon coated with magnetic material, wound on a reel or cartridge. Data is written in **frames** across parallel **tracks**, and records are grouped into **blocks** separated by **inter-block gaps**. Tape is a **sequential-access** medium: to reach a record the tape must be wound forward or backward past earlier records. Its great strength is low cost per byte and high capacity, which makes it suitable for backup, archiving and batch processing.\n\n**Storage density** on tape is measured in bits per inch along a track (bpi) or characters per inch, and **tape density** and speed together give the **transfer rate**. A key formula is: transfer time = number of bytes / transfer rate. Tape also has **start/stop time**, the delay when the drive starts or stops between blocks, which is why large blocks are used.\n\n**Magnetic disk** is a platter coated with magnetic material, divided into concentric **tracks**, each split into **sectors**. A set of tracks at the same position on different platters forms a **cylinder**. Disk is a **direct-access** medium: a read/write **head** moves to the right track and waits for the right sector to rotate under it. Access time has three parts: **seek time** (moving the head to the track), **rotational latency** (waiting for the sector to arrive, on average half a rotation) and **transfer time** (reading the data).\n\nExample: a disk rotating at 6,000 rpm makes one revolution in 60/6,000 seconds = 0.01 s = 10 ms, so average rotational latency is 5 ms. If seek time is 8 ms and transfer time 1 ms, average access time is 8 + 5 + 1 = 14 ms. This is why disks suit interactive systems while tape suits bulk sequential work.\n\n- **Tape:** sequential, cheap, good for backup.\n- **Disk:** direct access, faster for single records.\n- **Seek time + rotational latency + transfer time = disk access time.**",
+   "workedExample": "A tape has a density of 1,600 bytes per inch and moves at 200 inches per second. A file of 640,000 bytes is written in blocks of 1,600 bytes, with a 0.5-inch gap between blocks.\n\nStep 1: Length of one block = 1,600 / 1,600 = 1 inch.\nStep 2: Number of blocks = 640,000 / 1,600 = 400 blocks.\nStep 3: Tape length for data = 400 x 1 = 400 inches; gaps = 400 x 0.5 = 200 inches; total = 600 inches.\nStep 4: Transfer rate = 1,600 x 200 = 320,000 bytes per second. Pure transfer time = 640,000 / 320,000 = 2 seconds, plus gap and start/stop delays.\n\nAnswer: the file occupies 600 inches of tape and transfers in about 2 seconds of data movement.",
+   "keyTerms": [
+    {
+     "term": "Sequential access",
+     "definition": "Reading or writing data in the order in which it is stored, as on magnetic tape."
+    },
+    {
+     "term": "Direct access",
+     "definition": "Going straight to a required record or location without reading earlier ones, as on disk."
+    },
+    {
+     "term": "Seek time",
+     "definition": "The time taken for the disk read/write head to move to the required track."
+    },
+    {
+     "term": "Rotational latency",
+     "definition": "The delay while the disk rotates until the required sector reaches the read/write head."
+    },
+    {
+     "term": "Storage density",
+     "definition": "The amount of data stored per unit length or area of a medium, such as bits per inch on tape."
+    }
+   ]
   },
   {
-   "title": "Business Programming: COBOL, Ada and SQL",
-   "notes": "Business data processing is often implemented with languages designed for it.\n\n**COBOL** (Common Business-Oriented Language) was designed for business data processing. It uses English-like statements and separates program parts into divisions: IDENTIFICATION, ENVIRONMENT, DATA and PROCEDURE. It is strong at handling files and records: the DATA DIVISION describes record layouts with level numbers, and the PROCEDURE DIVISION uses verbs such as READ, WRITE, MOVE and PERFORM. Example: a COBOL program reads a sequential employee file and writes a report of names and salaries.\n\n**Ada** is a structured, strongly typed language developed for reliable, large systems, including safety-critical ones. It enforces strong type checking, supports packages and tasks for concurrency, and is used where correctness matters.\n\n**SQL** (Structured Query Language) is the standard language for relational databases. It defines and manipulates data with statements such as CREATE TABLE, SELECT, INSERT, UPDATE and DELETE. Example: SELECT name FROM students WHERE level = 200; retrieves names of 200-level students.\n\nTogether these show the range of business programming: COBOL for file-based batch processing, Ada for reliable structured programs, and SQL for querying and managing database records."
+   "title": "Sequential and random file processing",
+   "explanation": "**File processing** is the set of operations performed on a file: creating it, reading records, adding, updating, deleting and reorganising. The two main modes are sequential and random.\n\n**Sequential processing** reads records in stored order, one after another. It is used for **batch processing**, where a transaction file is sorted into the same key order as the master file and the two are merged in one pass. Each master record is read, matched with any transactions, updated, and written to a new master file. This is efficient because every block is read once and no time is wasted seeking. Examples include monthly payroll, end-of-semester result compilation and bank interest posting.\n\n**Random (direct) processing** accesses a single record by its key, usually through hashing or an index. It is used for **interactive** or real-time systems, such as an ATM withdrawal or a point-of-sale terminal checking stock. Only the needed block is read and rewritten, so response is fast, but records are not processed in any order.\n\nThe **master file** holds relatively permanent data; the **transaction file** holds changes for a period. In sequential updating, both must be sorted by the same key. A common error is forgetting to sort the transaction file, which causes missed matches. Another is failing to handle unmatched records: transactions with no master record (errors or new records) and master records with no transactions (unchanged, copied forward).\n\nChoosing between the modes depends on the proportion of records affected. If most records change, sequential batch is cheaper; if only a few are touched per request, random access wins.\n\n- **Master file:** standing data.\n- **Transaction file:** changes to apply.\n- **Sequential update:** sort, merge, match, update, write new master.\n- **Random update:** locate by key, change, rewrite.",
+   "workedExample": "A Nigerian bank updates savings accounts. The master file has 100,000 records, blocked 10 per block, and 2,000 transactions arrive in one day.\n\nStep 1: Sequential approach. The master file has 100,000 / 10 = 10,000 blocks, all read once and written once. Transactions must first be sorted. Cost is proportional to the whole file.\nStep 2: Random approach. Each of the 2,000 transactions reads one block and writes one block: 2,000 reads and 2,000 writes.\nStep 3: Compare. Sequential touches 10,000 blocks for reading; random touches 2,000. Since only 2 percent of accounts are affected, random processing is cheaper here.\n\nAnswer: random processing is better for this small daily batch of scattered updates; sequential would be better if most accounts were updated.",
+   "keyTerms": [
+    {
+     "term": "Batch processing",
+     "definition": "Processing accumulated transactions together in one run, usually in key order."
+    },
+    {
+     "term": "Master file",
+     "definition": "A file holding relatively permanent data that is updated by transactions."
+    },
+    {
+     "term": "Transaction file",
+     "definition": "A file holding changes to be applied to a master file."
+    },
+    {
+     "term": "Random processing",
+     "definition": "Accessing and updating individual records directly by key, without following stored order."
+    },
+    {
+     "term": "File updating",
+     "definition": "Applying additions, changes and deletions from a transaction file to a master file."
+    }
+   ]
+  },
+  {
+   "title": "Business programming in COBOL, ADA and SQL",
+   "explanation": "Business data processing is expressed through programming languages with different strengths.\n\n**COBOL** (Common Business-Oriented Language) was designed for business data processing and is still used on mainframes for payroll, banking and insurance. Its structure has four divisions: **IDENTIFICATION** (program name), **ENVIRONMENT** (files and devices), **DATA** (working storage and file records) and **PROCEDURE** (the logic). COBOL is verbose and English-like, which suits record processing. The **FILE SECTION** describes records with level numbers, such as 01 for the record and 05 for fields. The **PIC** clause defines field format: PIC 9(7) for a seven-digit number, PIC X(20) for twenty characters, PIC 9(5)V99 for a number with two decimal places. The **OPEN**, **READ**, **WRITE**, **REWRITE** and **CLOSE** statements handle files, and **PERFORM UNTIL** loops process records until end-of-file.\n\n**ADA** is a strongly typed, structured language designed for reliability and large systems, including safety-critical ones. It enforces explicit data types, packages for modularity and exception handling, which reduces certain classes of error in business and embedded systems.\n\n**SQL** (Structured Query Language) is the standard language for relational databases. Data is stored in tables of rows and columns rather than files of records. **SELECT** retrieves data, **INSERT** adds rows, **UPDATE** changes them and **DELETE** removes them. **WHERE** filters rows, **ORDER BY** sorts, and **GROUP BY** with aggregate functions such as COUNT, SUM and AVG summarises data.\n\nExample: a Lagos retailer's sales table can be queried with SELECT item, SUM(amount) FROM sales WHERE month = 'March' GROUP BY item ORDER BY item; to total March sales by item. This replaces much hand-written file-processing code.\n\n- **COBOL:** file and record processing, batch business systems.\n- **ADA:** strong typing and reliability.\n- **SQL:** declarative queries on relational tables.",
+   "workedExample": "A COBOL-style payroll problem: an employee file has records with fields EMP-ID (PIC 9(4)), NAME (PIC X(20)) and BASIC (PIC 9(6)V99). Compute a 7.5 percent pension deduction and print net pay.\n\nStep 1: Define the record: 01 EMP-REC. 05 EMP-ID PIC 9(4). 05 EMP-NAME PIC X(20). 05 BASIC PIC 9(6)V99.\nStep 2: Define working storage: 01 WS-PENSION PIC 9(6)V99. 01 WS-NET PIC 9(6)V99.\nStep 3: In the procedure, read each record until end-of-file.\nStep 4: Compute WS-PENSION = BASIC * 0.075, then WS-NET = BASIC - WS-PENSION.\nStep 5: Display EMP-ID, EMP-NAME and WS-NET.\n\nAnswer: for BASIC = 120,000.00, pension = 9,000.00 and net pay = 111,000.00. The same result in SQL would use SELECT name, basic * 0.925 AS net FROM employee.",
+   "keyTerms": [
+    {
+     "term": "COBOL divisions",
+     "definition": "The four parts of a COBOL program: IDENTIFICATION, ENVIRONMENT, DATA and PROCEDURE."
+    },
+    {
+     "term": "PICTURE clause",
+     "definition": "A COBOL clause that defines the format and size of a data field."
+    },
+    {
+     "term": "SQL SELECT",
+     "definition": "The SQL statement that retrieves rows and columns from database tables."
+    },
+    {
+     "term": "Strong typing",
+     "definition": "A language rule that requires every value to be of a declared type, as in ADA."
+    },
+    {
+     "term": "Aggregate function",
+     "definition": "A SQL function such as SUM, COUNT or AVG that summarises many rows into one value."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "In EDP, what is a record?",
+   "q": "In the data hierarchy used in EDP, which unit is made up of related fields describing one entity?",
    "options": [
-    "A collection of related fields describing one entity",
-    "The unit of data transferred between memory and disk in one operation",
-    "A collection of all files in a database",
-    "A single character stored on tape"
-   ],
-   "answer": 0,
-   "why": "A record groups related fields about one entity, such as one student's details. A block is the transfer unit, and a file or database is a larger collection."
-  },
-  {
-   "q": "A file has records of 100 bytes each and a blocking factor of 25. What is the block size?",
-   "options": [
-    "125 bytes",
-    "100 bytes",
-    "25 bytes",
-    "2500 bytes"
+    "A block",
+    "A file",
+    "A database",
+    "A record"
    ],
    "answer": 3,
-   "why": "Block size equals record size multiplied by blocking factor: 100 x 25 = 2500 bytes."
+   "why": "A record groups related fields about one entity, such as one student; a file is a collection of such records."
   },
   {
-   "q": "Why is magnetic tape only suitable for sequential access?",
+   "q": "Which file organisation stores records in key order and also keeps a separate structure to locate blocks quickly?",
    "options": [
-    "Tape rotates so any track can be reached instantly",
-    "Tape cannot store more than one file",
-    "Tape sectors are addressed directly by the head",
-    "The tape must pass the head in order, so earlier records are reached first"
+    "Direct file",
+    "Relative file",
+    "Indexed sequential file",
+    "Sequential file"
    ],
-   "answer": 3,
-   "why": "Tape is read as it winds past the head, so records are encountered in stored order. Direct addressing by track and rotation describes disks, not tape."
+   "answer": 2,
+   "why": "An indexed sequential file keeps records in key order and adds an index that points to blocks for faster access."
   },
   {
-   "q": "Which processing mode best suits a bank teller updating one customer's balance immediately?",
+   "q": "Why is magnetic tape unsuitable for an ATM balance enquiry?",
    "options": [
-    "Batch processing of the whole file at night",
-    "Blocking all records into one block first",
-    "Sequential processing on magnetic tape",
-    "Random (direct) processing on disk"
-   ],
-   "answer": 3,
-   "why": "Immediate single-record updates need direct access to the record by key, which disks provide. Sequential tape and overnight batch are too slow for interactive transactions."
-  },
-  {
-   "q": "Which language is the standard for querying and manipulating relational databases?",
-   "options": [
-    "COBOL",
-    "SQL",
-    "Fortran",
-    "Ada"
+    "It has no inter-block gaps",
+    "It is a sequential-access medium, so reaching one record may require winding past many others",
+    "It cannot store numeric data",
+    "It stores too little data"
    ],
    "answer": 1,
-   "why": "SQL uses statements such as SELECT, INSERT and UPDATE to work with relational databases. COBOL and Ada are general business and systems programming languages, not database query standards."
+   "why": "Tape must be read in order, so a single record lookup can be very slow compared with direct-access disk."
+  },
+  {
+   "q": "In sequential file updating, why must the transaction file be sorted by the same key as the master file?",
+   "options": [
+    "To convert the master file into a direct file",
+    "To remove the need for a new master file",
+    "So both files can be merged in one pass, matching records in order",
+    "To reduce the size of the transaction file"
+   ],
+   "answer": 2,
+   "why": "Matching in a single pass requires both files to be in the same key order; otherwise matches are missed."
+  },
+  {
+   "q": "Which COBOL division contains the statements that actually process the records?",
+   "options": [
+    "ENVIRONMENT DIVISION",
+    "IDENTIFICATION DIVISION",
+    "PROCEDURE DIVISION",
+    "DATA DIVISION"
+   ],
+   "answer": 2,
+   "why": "The PROCEDURE DIVISION holds the executable logic such as OPEN, READ, COMPUTE and WRITE."
+  },
+  {
+   "q": "Which SQL clause is used to restrict the rows returned by a SELECT statement?",
+   "options": [
+    "WHERE",
+    "GROUP BY",
+    "ORDER BY",
+    "INSERT"
+   ],
+   "answer": 0,
+   "why": "WHERE filters rows against a condition; ORDER BY only sorts and GROUP BY only summarises."
+  },
+  {
+   "q": "A bank updates only 1,500 of its 200,000 accounts each day, with the updates scattered across the file. Which processing mode is most efficient?",
+   "options": [
+    "Random processing of only the affected records",
+    "Sequential batch processing of the whole master file",
+    "Rewriting the entire master file each day",
+    "Storing the master file on magnetic tape and reading it fully"
+   ],
+   "answer": 0,
+   "why": "When only a small scattered fraction of records changes, direct access to those records avoids reading the whole file."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain the difference between a logical record and a physical block, and state one reason blocking is used.",
+   "modelAnswer": "A logical record is a group of related fields describing one entity, such as one student's details. A physical block is the unit of data transferred between the computer and a storage device in one input/output operation. Several logical records may be packed into one block. Blocking is used to reduce the number of physical input/output operations and to save storage space, since device overheads are shared by many records.",
+   "why": "The marker looks for a clear distinction between logical and physical units, the idea that a block can hold several records, and a valid benefit of blocking."
+  },
+  {
+   "q": "Describe the three components of disk access time and explain which one dominates when records are scattered across a large disk.",
+   "modelAnswer": "Disk access time is made up of seek time, the time to move the head to the correct track; rotational latency, the average wait of half a rotation for the required sector to arrive under the head; and transfer time, the time to read the data. When records are scattered, seek time usually dominates because the head must move a long distance between accesses.",
+   "why": "The marker expects all three components named and correctly defined, plus a reasoned statement that seek time dominates for scattered access."
+  },
+  {
+   "q": "A company wants to process monthly payroll for all employees and also allow staff to check their pay instantly. Recommend a file organisation and processing approach, giving reasons.",
+   "modelAnswer": "An indexed sequential file is suitable because it keeps records in employee-number order for the monthly batch run while its index allows a single employee record to be found quickly for instant enquiries. The payroll itself can be processed sequentially in one pass over the ordered file, and individual lookups use the index. This combines the efficiency of batch processing with fast direct access.",
+   "why": "The marker looks for a justified choice of indexed sequential organisation, a link to both batch and interactive needs, and an explanation of how the index supports quick lookup."
+  }
+ ],
+ "examTips": [
+  "Memorise the core formulas and be ready to show units: blocking factor = block size / record size; average rotational latency = half of one revolution; disk access time = seek time + rotational latency + transfer time.",
+  "For file organisation questions, always answer by comparing access method, speed, cost and suitability for batch versus interactive use, not by listing definitions alone.",
+  "In COBOL questions, name the four divisions and place each statement in the correct division; marks are often lost by putting file descriptions in the PROCEDURE DIVISION.",
+  "When asked to choose between sequential and random processing, estimate the proportion of records affected and justify the choice with that figure.",
+  "Draw a simple diagram for tape (blocks and inter-block gaps) and disk (tracks, sectors, cylinders) where the question allows; labelled diagrams earn marks for showing seek time and rotational latency clearly."
+ ],
+ "readings": [],
+ "sources": [],
+ "basis": "outline",
+ "reviewer": "qwen3.8-27b"
 }

@@ -2,99 +2,324 @@
  "code": "BAPC-105",
  "school": "ignou-in",
  "title": "Null",
- "summary": "BAPC-105 is an introductory public administration course that examines how governments organise, staff, finance and deliver public services, and how citizens hold administrators accountable. It builds the conceptual vocabulary and analytical skills needed for later courses in public policy, governance and administrative theory. The course matters because effective, ethical administration is central to development outcomes across Africa and the world.",
- "keyTopics": [
+ "summary": "This course introduces relational database concepts and practical SQL for public administration students, focusing on how data about citizens, budgets, personnel and service delivery is stored, queried and kept reliable. It covers the relational model, SELECT querying, NULL handling and three-valued logic, joins, aggregation and basic database design, skills that matter because public records, payroll and procurement systems in Nigeria and across Africa depend on trustworthy databases.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
-   "title": "Meaning, Nature and Scope of Public Administration",
-   "notes": "**Public administration** is the study and practice of how government carries out its decisions: the structures, processes and people that convert public policy into services. It is both an **academic discipline** (analysing administration scientifically) and an **activity** (the actual work of public bodies).\n\nIts scope is broad and debated. The **narrow view** limits it to the executive branch and the civil service; the **broad view** includes legislatures, courts, public enterprises and even non-state partners delivering public services. Modern practice leans broad because governance involves many actors.\n\nKey features:\n- It is **public**: funded by taxpayers and answerable to the public interest.\n- It is **rule-bound**: decisions follow law, procedure and due process.\n- It is **service-oriented**: the goal is public value, not profit.\n\nPublic administration differs from **private administration** (business management) in its accountability to citizens, its legal constraints and its non-profit motive. Example: a Nigerian local government chairman coordinating sanitation, markets and primary health is practising public administration, while a supermarket manager doing similar logistics is not."
+   "title": "The Relational Model and Database Concepts",
+   "explanation": "A **database** is an organised collection of related data managed so that many users can store, retrieve and update it without inconsistency. A **database management system (DBMS)** is the software that controls the data, enforces rules and answers queries. The **relational model**, proposed by E. F. Codd, represents data as **relations** (tables) made of **tuples** (rows) and **attributes** (columns). Each table has a **schema** naming its columns and their data types, and each row describes one entity such as one employee, one payment or one citizen record.\n\nKeys give tables their power. A **primary key** is a column or set of columns that uniquely identifies each row and may not be NULL. A **foreign key** is a column in one table that refers to the primary key of another, expressing relationships such as a payment belonging to a supplier. **Referential integrity** means the DBMS refuses to accept a foreign key value that matches no parent row, so orphan records cannot appear.\n\n**Normalisation** is the step-by-step removal of redundancy and update anomalies. First normal form requires atomic values, no repeating groups. Second normal form removes partial dependence on part of a composite key. Third normal form removes transitive dependence of non-key columns on other non-key columns. A payroll table that repeats an employee's department name in every salary row violates third normal form; splitting departments into their own table fixes it.\n\nExample: a Nigerian state ministry keeps a table of staff with staff_id as primary key and department_id as a foreign key to a departments table. If a department is renamed, only one row changes, not hundreds.\n\n- Tables hold rows and columns; keys link them.\n- Integrity rules protect correctness.\n- Normalisation reduces duplication.",
+   "workedExample": "A ministry's records table stores: payment_id, supplier_name, supplier_address, supplier_phone, amount. The same supplier appears in many rows with the address repeated, so a change of address must be made in every row and mistakes creep in. Normalise it.\n\nStep 1: Identify the repeating group: supplier details depend on the supplier, not on the payment.\nStep 2: Create a suppliers table with supplier_id as primary key, plus name, address and phone.\nStep 3: Keep a payments table with payment_id, supplier_id (foreign key), and amount.\nStep 4: Check third normal form: every non-key column now depends only on its own table's key.\n\nAnswer: two tables, suppliers and payments, linked by supplier_id, with no repeated supplier details.",
+   "keyTerms": [
+    {
+     "term": "Relation",
+     "definition": "A table of rows and columns in which each row describes one entity and each column one attribute."
+    },
+    {
+     "term": "Primary key",
+     "definition": "A column or set of columns that uniquely identifies every row of a table and cannot hold NULL."
+    },
+    {
+     "term": "Foreign key",
+     "definition": "A column that refers to the primary key of another table, creating a link between the two tables."
+    },
+    {
+     "term": "Normalisation",
+     "definition": "The process of structuring tables to remove redundancy and update anomalies, usually to third normal form."
+    },
+    {
+     "term": "DBMS",
+     "definition": "Software that stores, manages and queries a database while enforcing integrity and access rules."
+    }
+   ]
   },
   {
-   "title": "Theories and Approaches to Public Administration",
-   "notes": "The field has evolved through several schools of thought.\n\n**Classical theory** (early 20th century) emphasised structure and efficiency. **Scientific management** (Taylor) sought the 'one best way' through time-and-motion study. **Bureaucratic theory** (Weber) described **legal-rational authority**: hierarchy, written rules, division of labour, merit-based appointment and impersonal application of rules. **Administrative management** (Fayol, Gulick) offered principles such as unity of command and span of control.\n\n**Neoclassical or human relations theory** (Mayo, Barnard, Simon) stressed that workers are social beings, informal groups matter, and decisions are bounded by limited information (**bounded rationality**).\n\n**Systems and contingency approaches** treat organisations as open systems interacting with their environment, with no single best structure.\n\n**New Public Management (NPM)** from the 1980s imported market ideas: performance targets, contracting out, customer orientation and managerial autonomy. **New Public Service** and **governance** approaches later re-emphasised citizenship, networks and collaboration.\n\nExample: a state water agency applying fixed procurement rules reflects Weberian bureaucracy, while introducing service charters and performance contracts reflects NPM."
+   "title": "Writing SELECT Queries: Filtering, Sorting and Expressions",
+   "explanation": "The **SELECT** statement is the main tool for reading data. Its basic form is SELECT columns FROM table WHERE condition ORDER BY columns. The **WHERE** clause keeps only rows for which the condition evaluates to TRUE; rows evaluating to FALSE or UNKNOWN are discarded. The **ORDER BY** clause sorts results, ascending by default and descending with DESC.\n\nConditions are built from **comparison predicates** (<, <=, =, >=, >, <>) combined with the **boolean operators** AND, OR and NOT. AND is true only when both sides are true; OR is true when at least one side is true; NOT reverses a truth value. Parentheses control evaluation order, so (a OR b) AND c differs from a OR (b AND c).\n\nSELECT can also compute values. Arithmetic expressions such as amount * 1.075 compute a figure per row, and **aliases** with AS rename output columns. **DISTINCT** removes duplicate result rows. **LIKE** matches text patterns, where % stands for any sequence of characters and _ for a single character, so 'Hello%' matches strings beginning with Hello. The **IN** predicate is shorthand for a chain of OR equalities, and **BETWEEN** tests an inclusive range.\n\nExample: a Nigerian local government wants all contracts above 5,000,000 naira awarded in 2023, sorted by value:\nSELECT contract_id, contractor, amount FROM contracts WHERE amount > 5000000 AND year = 2023 ORDER BY amount DESC;\n\n- WHERE filters rows; ORDER BY arranges them.\n- AND, OR, NOT and parentheses build conditions.\n- LIKE, IN and BETWEEN give flexible matching.",
+   "workedExample": "From a table staff(staff_id, name, grade, salary), list the names of staff on grade 7 or 8 earning more than 200,000, highest paid first.\n\nStep 1: The row filter combines a grade test with a salary test: grade IN (7, 8) AND salary > 200000. Parentheses are needed because OR and AND mix: (grade = 7 OR grade = 8) AND salary > 200000.\nStep 2: Choose the columns: SELECT name.\nStep 3: Add ordering: ORDER BY salary DESC.\nStep 4: Full query: SELECT name FROM staff WHERE (grade = 7 OR grade = 8) AND salary > 200000 ORDER BY salary DESC;\n\nAnswer: only staff on grade 7 or 8 whose salary exceeds 200,000 are returned, highest salary first.",
+   "keyTerms": [
+    {
+     "term": "WHERE clause",
+     "definition": "The part of a SELECT statement that keeps only rows whose condition evaluates to TRUE."
+    },
+    {
+     "term": "Boolean operator",
+     "definition": "AND, OR or NOT, used to combine or reverse conditions in a query."
+    },
+    {
+     "term": "LIKE predicate",
+     "definition": "A pattern-matching test for text, using % for any sequence of characters and _ for one character."
+    },
+    {
+     "term": "Alias",
+     "definition": "A temporary name given to a column or expression in the output of a query using AS."
+    },
+    {
+     "term": "DISTINCT",
+     "definition": "A keyword that removes duplicate rows from a query result."
+    }
+   ]
   },
   {
-   "title": "Organisation and Structure of Government Administration",
-   "notes": "Administrative structure determines who does what and how authority flows.\n\n**Hierarchy** is the chain of command from top to bottom. **Line functions** directly deliver the organisation's mandate; **staff functions** (personnel, finance, legal) advise and support.\n\nKey structural concepts:\n- **Span of control**: the number of subordinates one supervisor manages; a wide span suits simple routine work, a narrow span suits complex work.\n- **Centralisation vs decentralisation**: where decision authority sits. **Deconcentration** moves tasks to field offices of the same ministry; **devolution** transfers real powers to elected local governments; **delegation** assigns specific authority to a subordinate who remains accountable upward.\n\nIn Nigeria, the **federal, state and local government** tiers illustrate constitutional decentralisation, with local governments expected to deliver primary services such as basic education and local roads.\n\n**Coordination** mechanisms include committees, inter-ministerial meetings and clear reporting lines. Poor coordination produces duplication and gaps, a common administrative challenge."
+   "title": "NULL and Three-Valued Logic",
+   "explanation": "Sometimes a value is genuinely unknown when a row is created, for example the balance of a bank account not yet funded. Rejecting the whole row loses useful data, and inventing a default such as 0 is wrong because zero is a real balance. Relational systems therefore use the **NULL marker**, a flag meaning 'no value is stored'. NULL is not zero and not an empty string; it is the absence of data.\n\nBecause NULL means unknown, comparing it with anything cannot give TRUE or FALSE. The rule is simple: **every comparison involving NULL evaluates to UNKNOWN**, including NULL = NULL and NULL <> NULL. SQL therefore uses **three-valued logic (3VL)** with the values TRUE, FALSE and UNKNOWN. NOT UNKNOWN is UNKNOWN. TRUE AND UNKNOWN is UNKNOWN, but FALSE AND UNKNOWN is FALSE, because a false side settles the AND. TRUE OR UNKNOWN is TRUE, but FALSE OR UNKNOWN is UNKNOWN.\n\nThe WHERE clause returns only rows where the condition is TRUE, so rows with NULL in the tested column disappear even from conditions that look exhaustive. The query WHERE col > 5 OR col = 5 OR col < 5 misses rows where col is NULL, and even the tautology (balance = 0) OR NOT (balance = 0) misses them. To find NULLs you must use the special predicate **IS NULL**, which always evaluates to TRUE or FALSE; IS NOT NULL finds rows with a stored value.\n\nExample: a Nigerian microfinance bank querying accounts WHERE balance IS NULL finds exactly the accounts whose balance was never recorded.\n\n- NULL is a marker for missing data, not a value.\n- Any comparison with NULL yields UNKNOWN.\n- Only IS NULL and IS NOT NULL test for NULL reliably.",
+   "workedExample": "Table loans(id, amount, repaid). Rows: (1, 50000, 20000), (2, 30000, NULL), (3, 10000, 10000). A clerk runs: SELECT id FROM loans WHERE repaid >= 0 OR repaid <= 0; and then SELECT id FROM loans WHERE repaid IS NULL. What does each return?\n\nStep 1: For row 2, repaid is NULL, so repaid >= 0 is UNKNOWN and repaid <= 0 is UNKNOWN. UNKNOWN OR UNKNOWN is UNKNOWN, so row 2 is not returned by the first query.\nStep 2: Rows 1 and 3 have real values, so one of the two comparisons is TRUE and they are returned.\nStep 3: The second query tests IS NULL, which is TRUE only for row 2.\n\nAnswer: the first query returns ids 1 and 3; the second returns id 2.",
+   "keyTerms": [
+    {
+     "term": "NULL marker",
+     "definition": "A flag stored in a column to indicate that no value exists for that row, distinct from zero or an empty string."
+    },
+    {
+     "term": "Three-valued logic",
+     "definition": "A logic with the truth values TRUE, FALSE and UNKNOWN, used by SQL because comparisons with NULL cannot be decided."
+    },
+    {
+     "term": "IS NULL predicate",
+     "definition": "The only reliable test for the NULL marker; it evaluates to TRUE for rows with no stored value."
+    },
+    {
+     "term": "UNKNOWN",
+     "definition": "The third truth value produced whenever a comparison involves NULL."
+    },
+    {
+     "term": "Tautology",
+     "definition": "A condition that is always true in ordinary two-valued logic, such as (x = 0) OR NOT (x = 0), but not for NULL rows."
+    }
+   ]
   },
   {
-   "title": "Personnel Administration and Financial Administration",
-   "notes": "**Personnel administration** (human resource management in the public sector) covers recruitment, training, discipline, promotion and retirement. The guiding principle is **merit**: appointment and advancement based on ability, usually through competitive examination, rather than patronage.\n\nCore processes:\n- **Recruitment and selection** to fill posts fairly.\n- **Training and development** to build competence.\n- **Performance appraisal** to assess and motivate staff.\n- **Discipline and grievance handling** under clear rules.\n\n**Financial administration** manages public money through the budget cycle: **formulation**, **legislative approval**, **execution**, **accounting and audit**. Principles include **accountability**, **transparency**, **probity** and **value for money** (economy, efficiency, effectiveness).\n\nControls include legislative oversight, the auditor-general, and procurement rules. Example: a ministry that spends without legislative appropriation breaches financial administration, while one that publishes contract awards and passes audit demonstrates accountability."
+   "title": "Joins and Subqueries",
+   "explanation": "Real databases spread data across tables, so queries must combine them. A **join** matches rows from two tables on a related column, usually a foreign key equal to a primary key. An **inner join** returns only rows with matches in both tables. A **left outer join** returns all rows of the left table plus matches from the right, filling NULL where no match exists; a right outer join does the mirror image. A **cross join** pairs every row with every row and is rarely wanted.\n\nExample: SELECT s.name, d.dept_name FROM staff s INNER JOIN departments d ON s.dept_id = d.dept_id; lists each staff member with the department name. A left join would also show staff whose dept_id is NULL or points to a missing department, with a NULL department name.\n\nA **subquery** is a SELECT nested inside another statement. A scalar subquery returns one value and can be used in a comparison. A subquery with IN tests membership in a list of values. The **EXISTS** predicate is different: it evaluates to TRUE if the subquery returns at least one row and FALSE if it returns none, never UNKNOWN, so it is a safe way to test for related records. Correlated subqueries refer to columns of the outer query and are re-evaluated per outer row.\n\nNULL behaviour matters here. A join condition such as a.col = b.col is UNKNOWN when either side is NULL, so those rows drop out of an inner join. The IN predicate containing NULL in its list can never match a NULL column value, because col = NULL is UNKNOWN; IS NULL must be used instead.\n\n- Inner joins keep matches only; outer joins keep unmatched rows too.\n- IN and EXISTS test membership and existence.\n- NULLs silently drop out of equality joins.",
+   "workedExample": "Tables: staff(staff_id, name, dept_id) with rows (1,'Ada',10), (2,'Bola',NULL), (3,'Chidi',20); departments(dept_id, dept_name) with rows (10,'Finance'), (30,'Works'). Find each staff member's department, keeping staff with no department.\n\nStep 1: Choose a left outer join so unmatched staff survive: FROM staff s LEFT JOIN departments d ON s.dept_id = d.dept_id.\nStep 2: Select s.name and d.dept_name.\nStep 3: Evaluate: Ada matches Finance; Bola's dept_id is NULL so the join condition is UNKNOWN and she appears with NULL dept_name; Chidi's dept_id 20 has no department row, so he also appears with NULL dept_name. Works never appears because no staff points to it.\n\nAnswer: Ada–Finance, Bola–NULL, Chidi–NULL.",
+   "keyTerms": [
+    {
+     "term": "Inner join",
+     "definition": "A join that returns only rows having matching values in both joined tables."
+    },
+    {
+     "term": "Left outer join",
+     "definition": "A join that returns all rows of the left table, with NULLs for right-table columns where no match exists."
+    },
+    {
+     "term": "Subquery",
+     "definition": "A SELECT statement nested inside another SQL statement to supply values or test conditions."
+    },
+    {
+     "term": "EXISTS",
+     "definition": "A predicate that is TRUE when its subquery returns at least one row and FALSE otherwise, never UNKNOWN."
+    },
+    {
+     "term": "Correlated subquery",
+     "definition": "A subquery that refers to columns of the outer query and is evaluated for each outer row."
+    }
+   ]
   },
   {
-   "title": "Accountability, Ethics and Citizen-Administration Relations",
-   "notes": "**Accountability** means officials answer for their decisions and face consequences. **Administrative accountability** runs upward (to superiors and legislature), legally (to courts), financially (to auditors) and socially (to citizens and media).\n\n**Ethics** in administration concerns honesty, impartiality, fairness and avoidance of **conflict of interest**. **Corruption**—abuse of public office for private gain—undermines service delivery and trust; countermeasures include codes of conduct, asset declarations, whistleblower protection and transparent procurement.\n\nCitizen-administration relations include:\n- **Right to information** and transparency.\n- **Grievance redress** through complaints mechanisms and ombudsman-type bodies.\n- **Public participation** in planning and budgeting.\n\n**Red tape**—excessive rules and delays—harms service users; **e-government** and simplified procedures can reduce it.\n\nExample: publishing a local government budget and holding public hearings lets residents question spending, strengthening downward accountability."
+   "title": "Aggregation, Grouping and Data Modification",
+   "explanation": "**Aggregate functions** summarise many rows into one value: COUNT counts rows, SUM adds values, AVG averages them, MIN and MAX find extremes. COUNT(*) counts all rows, while COUNT(column) counts only rows where that column is not NULL, so the two can differ. SUM and AVG ignore NULLs entirely, and AVG divides by the number of non-NULL values, which can surprise anyone expecting NULLs to count as zero.\n\n**GROUP BY** partitions rows into groups sharing a value, and the aggregates are computed per group. Any column in the SELECT list that is not inside an aggregate must appear in the GROUP BY clause. The **HAVING** clause then filters groups, just as WHERE filters rows; WHERE runs before grouping, HAVING after. Example: SELECT dept_id, COUNT(*) FROM staff GROUP BY dept_id HAVING COUNT(*) > 5; lists departments with more than five staff.\n\nData changes use three statements. **INSERT** adds rows, listing columns and values; omitting a column leaves it NULL or at its default. **UPDATE** changes existing rows and must carry a WHERE clause unless every row should change. **DELETE** removes rows, again usually with WHERE. A missing WHERE in UPDATE or DELETE affects the whole table, a classic and costly error.\n\n**Transactions** group statements so they succeed or fail together, protected by COMMIT and ROLLBACK, with ACID properties: atomicity, consistency, isolation and durability. A payroll run that debits one account and credits another must be atomic, or money vanishes.\n\n- Aggregates collapse rows; GROUP BY sets the groups.\n- WHERE filters rows, HAVING filters groups.\n- Always check the WHERE on UPDATE and DELETE.",
+   "workedExample": "Table payments(supplier, amount) has rows: (A, 100), (A, 200), (B, 50), (B, NULL), (C, 400). Find total and average payment per supplier, and suppliers whose total exceeds 250.\n\nStep 1: Group by supplier and aggregate: SELECT supplier, SUM(amount), AVG(amount) FROM payments GROUP BY supplier.\nStep 2: A: SUM 300, AVG 150 (two values). B: SUM 50, AVG 50, because the NULL is ignored and only one value counts. C: SUM 400, AVG 400.\nStep 3: Add HAVING SUM(amount) > 250 to keep only A and C.\n\nAnswer: A totals 300 with average 150; C totals 400 with average 400; B is excluded by HAVING. Note that B's average is 50, not 25, because NULL is ignored.",
+   "keyTerms": [
+    {
+     "term": "Aggregate function",
+     "definition": "A function such as COUNT, SUM, AVG, MIN or MAX that summarises many rows into a single value."
+    },
+    {
+     "term": "GROUP BY",
+     "definition": "A clause that partitions rows into groups so aggregates are computed per group."
+    },
+    {
+     "term": "HAVING",
+     "definition": "A clause that filters groups after aggregation, unlike WHERE which filters rows before it."
+    },
+    {
+     "term": "Transaction",
+     "definition": "A group of statements treated as one unit that is either fully committed or fully rolled back."
+    },
+    {
+     "term": "ACID",
+     "definition": "The properties atomicity, consistency, isolation and durability that guarantee reliable transactions."
+    }
+   ]
+  },
+  {
+   "title": "Database Design, Integrity and Administration in Public Systems",
+   "explanation": "Good database design starts with **requirements analysis**: what entities exist, what attributes they have and how they relate. An **entity-relationship (ER) model** draws entities as boxes, attributes as ovals and relationships as diamonds, with cardinality showing whether one or many records participate. The ER model is then translated into tables, with one-to-many relationships handled by placing a foreign key on the many side and many-to-many relationships resolved by a junction table holding both keys.\n\n**Constraints** enforce business rules inside the database. NOT NULL forbids missing values where they are essential, UNIQUE forbids duplicates, CHECK restricts allowed values such as a grade between 1 and 17, PRIMARY KEY and FOREIGN KEY enforce identity and referential integrity. **Views** are stored queries that present a tailored, often restricted, picture of the data, useful for giving a department access to only its own records.\n\n**Security** uses accounts, privileges (GRANT and REVOKE) and the principle of least privilege, so clerks can insert payments but not drop tables. **Backup and recovery** protect against failure: regular backups, transaction logs and tested restore procedures. **Concurrency control** prevents two users overwriting each other's updates, often through locking.\n\nIn African public administration these ideas are practical. A national health insurance register, a state payroll or a voter roll must avoid duplicate identities, keep audit trails and survive power failures. Poorly normalised spreadsheets with repeated names cause ghost workers and double payments; a properly keyed relational database with constraints makes such fraud harder.\n\n- Design from requirements through ER modelling to tables.\n- Constraints encode rules; views and privileges control access.\n- Backups, recovery and concurrency control keep data trustworthy.",
+   "workedExample": "A state scholarship board records awards: student name, school, school address, year, amount. Many awards share a school, and school addresses change. Design tables to third normal form.\n\nStep 1: Identify entities: student, school, award. The award links a student to a school for a year with an amount.\nStep 2: Give each entity a primary key: student_id, school_id, award_id.\nStep 3: Remove the repeated school address from the award table and store it once in the school table, eliminating transitive dependence.\nStep 4: In the award table keep student_id and school_id as foreign keys, plus year and amount, with a CHECK that amount is positive.\n\nAnswer: three tables, students, schools and awards, joined by foreign keys, with no repeated school details and integrity rules enforced by the DBMS.",
+   "keyTerms": [
+    {
+     "term": "ER model",
+     "definition": "A diagram of entities, attributes and relationships used to plan a database before creating tables."
+    },
+    {
+     "term": "Constraint",
+     "definition": "A rule such as NOT NULL, UNIQUE, CHECK or FOREIGN KEY that the DBMS enforces on stored data."
+    },
+    {
+     "term": "View",
+     "definition": "A stored query presented as a virtual table, often used to restrict what a user can see."
+    },
+    {
+     "term": "Referential integrity",
+     "definition": "The guarantee that every foreign key value matches an existing primary key value or is NULL."
+    },
+    {
+     "term": "Least privilege",
+     "definition": "The security principle of granting each user only the rights needed for their tasks."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "Which feature best distinguishes public administration from private business administration?",
+   "q": "What does the NULL marker in a relational database represent?",
    "options": [
-    "It always employs more people",
-    "It never uses budgets",
-    "It is accountable to citizens and constrained by public law",
-    "It does not require coordination"
-   ],
-   "answer": 2,
-   "why": "Public administration is answerable to the public interest and bound by legal procedures, unlike profit-driven private management."
-  },
-  {
-   "q": "Weber's concept of legal-rational authority is most associated with which organisational form?",
-   "options": [
-    "Charismatic leadership",
-    "Traditional kinship rule",
-    "Bureaucracy with written rules and hierarchy",
-    "Market contracting"
-   ],
-   "answer": 2,
-   "why": "Weber described bureaucracy as resting on legal-rational authority, with hierarchy, written rules and impersonal application."
-  },
-  {
-   "q": "A ministry opens district offices that report to headquarters but have no independent legal powers. This is best described as:",
-   "options": [
-    "Devolution",
-    "Privatisation",
-    "Deconcentration",
-    "Deregulation"
-   ],
-   "answer": 2,
-   "why": "Deconcentration shifts tasks to field offices of the same authority, while devolution transfers real powers to separate elected bodies."
-  },
-  {
-   "q": "The principle that public appointments should be based on ability, usually tested by competitive examination, is called:",
-   "options": [
-    "Nepotism",
-    "Merit",
-    "Spoils system",
-    "Patronage"
+    "The number zero",
+    "The absence of any stored value",
+    "An empty text string",
+    "A default value chosen by the user"
    ],
    "answer": 1,
-   "why": "Merit means selection and advancement by ability and fair competition, the opposite of patronage and nepotism."
+   "why": "NULL is a flag meaning no value is stored; it is not zero or an empty string, which are real values."
   },
   {
-   "q": "Which sequence correctly represents the public budget cycle?",
+   "q": "A query runs WHERE balance >= 0 OR balance <= 0 on a table where some balances are NULL. What happens to those rows?",
    "options": [
-    "Formulation, approval, execution, accounting and audit",
-    "Execution, formulation, audit, approval",
-    "Approval, audit, execution, formulation",
-    "Audit, formulation, approval, execution"
-   ],
-   "answer": 0,
-   "why": "Budgets are formulated, approved by the legislature, executed, then accounted for and audited."
-  },
-  {
-   "q": "A citizen group uses a right-to-information law to obtain and question a local government's spending records. This primarily strengthens which kind of accountability?",
-   "options": [
-    "Financial accountability to auditors",
-    "Downward accountability to citizens",
-    "Legal accountability to courts",
-    "Upward accountability to superiors"
+    "They are returned because one comparison must be true",
+    "They are not returned because both comparisons evaluate to UNKNOWN",
+    "They are returned with balance shown as zero",
+    "They cause the query to fail with an error"
    ],
    "answer": 1,
-   "why": "Citizens directly scrutinising public spending exercises downward, social accountability to the public."
+   "why": "Comparisons with NULL yield UNKNOWN, and UNKNOWN OR UNKNOWN is UNKNOWN, so the WHERE clause rejects those rows."
+  },
+  {
+   "q": "Which condition reliably retrieves rows where the column phone has no stored value?",
+   "options": [
+    "phone = NULL",
+    "phone = ''",
+    "phone <> NULL",
+    "phone IS NULL"
+   ],
+   "answer": 3,
+   "why": "Only the IS NULL predicate tests for the NULL marker; equality and inequality with NULL always evaluate to UNKNOWN."
+  },
+  {
+   "q": "In three-valued logic, what is the result of FALSE AND UNKNOWN?",
+   "options": [
+    "It depends on the column type",
+    "UNKNOWN",
+    "FALSE",
+    "TRUE"
+   ],
+   "answer": 2,
+   "why": "A false operand settles an AND regardless of the other side, so the result is FALSE."
+  },
+  {
+   "q": "What does the EXISTS predicate return when its subquery finds no rows?",
+   "options": [
+    "NULL",
+    "FALSE",
+    "An error",
+    "UNKNOWN"
+   ],
+   "answer": 1,
+   "why": "EXISTS evaluates to TRUE if at least one row is returned and FALSE if none is; it never yields UNKNOWN."
+  },
+  {
+   "q": "A table has payments with amounts 100, 200 and NULL for one supplier. What does AVG(amount) return for that supplier?",
+   "options": [
+    "300, because the NULL adds nothing",
+    "150, because the NULL is ignored and two values are averaged",
+    "NULL, because one value is missing",
+    "100, because the NULL is treated as zero"
+   ],
+   "answer": 1,
+   "why": "Aggregates ignore NULLs, so the average is (100 + 200) / 2 = 150."
+  },
+  {
+   "q": "Which clause filters groups after aggregation has taken place?",
+   "options": [
+    "ORDER BY",
+    "HAVING",
+    "WHERE",
+    "GROUP BY"
+   ],
+   "answer": 1,
+   "why": "WHERE filters rows before grouping, while HAVING filters the groups produced by GROUP BY."
+  },
+  {
+   "q": "Two tables are joined with an inner join on a foreign key column that is NULL in some rows. What happens to those rows?",
+   "options": [
+    "They cause a referential integrity error",
+    "They are duplicated once per other-table row",
+    "They are excluded because the join condition is UNKNOWN",
+    "They appear with NULLs from the other table"
+   ],
+   "answer": 2,
+   "why": "The equality condition is UNKNOWN when a side is NULL, so inner joins drop those rows; a left outer join would keep them."
+  },
+  {
+   "q": "Why does normalisation to third normal form improve a payroll database?",
+   "options": [
+    "It encrypts salaries so clerks cannot read them",
+    "It allows NULL values in primary keys",
+    "It automatically creates backup copies of every table",
+    "It removes transitive dependence so repeated details like department names are stored once"
+   ],
+   "answer": 3,
+   "why": "Third normal form eliminates redundancy and update anomalies by ensuring non-key columns depend only on the key."
   }
  ],
- "generated": "2026-11-30",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "title"
+ "written": [
+  {
+   "q": "Explain why SQL needs a third truth value, UNKNOWN, and why ordinary two-valued logic is insufficient when NULLs exist.",
+   "modelAnswer": "When a column holds NULL, its value is unknown, so a comparison such as balance >= 0 cannot be decided as true or false. If we forced it to FALSE, its negation balance < 0 would have to be TRUE, which is equally unjustified. SQL therefore adds UNKNOWN as a third truth value, and every comparison involving NULL evaluates to UNKNOWN, with NOT, AND and OR defined accordingly.",
+   "why": "A marker looks for the argument that both a comparison and its negation are equally undecidable for NULL, forcing a third value, plus the rule that comparisons with NULL give UNKNOWN."
+  },
+  {
+   "q": "A clerk writes UPDATE accounts SET balance = 0; intending to fix one account. Explain the consequence and the correct practice.",
+   "modelAnswer": "Without a WHERE clause the UPDATE applies to every row, so all account balances are set to zero, destroying real data. The correct practice is to include a precise WHERE condition identifying the intended row, for example WHERE account_id = 1042, and to test the condition with a SELECT first. Wrapping the change in a transaction allows a ROLLBACK if the row count is wrong.",
+   "why": "A marker wants the whole-table effect of a missing WHERE, the corrected statement with a key-based condition, and awareness of checking or transactions."
+  },
+  {
+   "q": "Describe how you would design tables for a local government contract register so that contractor details are not repeated in every contract row.",
+   "modelAnswer": "Create a contractors table with contractor_id as primary key plus name, address and registration number, and a contracts table with contract_id as primary key, contractor_id as a foreign key, and columns for amount, award date and description. This removes the repeating contractor details, placing the design in third normal form, and referential integrity ensures every contract points to a registered contractor.",
+   "why": "A marker looks for two linked tables, a primary key on each, a foreign key in the contracts table, and the normalisation rationale of removing repeated details."
+  }
+ ],
+ "examTips": [
+  "Memorise the three-valued logic truth tables for NOT, AND and OR with UNKNOWN, since questions often test FALSE AND UNKNOWN versus TRUE OR UNKNOWN.",
+  "Distinguish clearly between NULL, zero and the empty string in every answer; examiners penalise answers that treat them as the same.",
+  "When writing SQL, always include the WHERE clause on UPDATE and DELETE and state why, and use IS NULL rather than = NULL for missing values.",
+  "For design questions, draw or describe the tables with primary and foreign keys explicitly, then name the normal form achieved and the anomaly removed.",
+  "Remember that aggregates ignore NULLs and that COUNT(*) differs from COUNT(column); be ready to compute a small average or sum by hand to show the effect."
+ ],
+ "readings": [
+  {
+   "title": "Structured Query Language: SELECT: IS NULL Predicate",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/SELECT:_IS_NULL_Predicate",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Structured Query Language: NULLs and the Three Valued Logic",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language/NULLs_and_the_Three_Valued_Logic",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Structured Query Language (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Structured_Query_Language",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

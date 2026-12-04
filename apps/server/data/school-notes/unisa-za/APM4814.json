@@ -1,0 +1,310 @@
+{
+ "code": "APM4814",
+ "school": "unisa-za",
+ "title": "Numerical Methods for Civil Engineers II",
+ "summary": "APM4814 develops the numerical techniques that civil and water engineers use when analytical solutions are impossible: solving linear systems, finding roots, interpolating and fitting data, differentiating and integrating numerically, and solving ordinary and partial differential equations. The emphasis is on choosing a method, judging its accuracy and stability, and applying it to structural and water-engineering problems such as beam deflection, seepage, heat flow and pipe networks.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Error analysis, conditioning and convergence",
+   "explanation": "Numerical work never gives the exact answer, so the first job is to know how wrong an answer can be. **Absolute error** is |true value - computed value|; **relative error** divides that by the true value and is the fairer measure when magnitudes differ. Errors come from three places: **round-off error**, caused by representing numbers to a finite number of digits (a computer stores about 15-16 significant decimal digits in double precision), **truncation error**, caused by replacing an infinite process with a finite one (a Taylor series cut short), and **data error**, inherited from measurements.\n\n**Taylor's theorem** is the engine behind most truncation-error estimates. For a function expanded about x, f(x+h) = f(x) + h f'(x) + (h^2/2) f''(x) + ..., the size of the first omitted term controls the error. A method is **order p** if its error falls like h^p as the step h shrinks; halving h then cuts the error by about 2^p. This is why you should always check a numerical result by repeating it with a smaller step and watching the error drop at the expected rate.\n\n**Conditioning** is a property of the problem, not the method. A problem is **ill-conditioned** if small changes in the input produce large changes in the output; the classic case is solving a linear system whose coefficient matrix is nearly singular, where a tiny rounding in a load value can swing the answer wildly. **Stability** is a property of the algorithm: a stable method keeps round-off from growing as computation proceeds. A method can be stable on an ill-conditioned problem and still give a poor answer, so both ideas matter.\n\n**Convergence** means the sequence of approximations approaches the true value as iterations or steps increase. For iterative schemes the **rate of convergence** matters: a linear (first-order) method such as simple iteration gains a fixed number of correct digits per step, while a quadratic method such as Newton's doubles the correct digits each time.\n\nExample: a surveyor measures a 250 m culvert length as 250.4 m. The absolute error is 0.4 m and the relative error is 0.4/250 = 0.0016, or 0.16%. If the same 0.4 m error occurred on a 5 m dimension, the relative error would be 8%, far more serious.",
+   "workedExample": "A Taylor expansion of f(x) = e^x about x = 0 gives 1 + x + x^2/2 + x^3/6 + ... Estimate e^0.5 using the first three terms and bound the truncation error. The three-term value is 1 + 0.5 + 0.125 = 1.625. The next term is x^3/6 = 0.125/6 = 0.02083, and the remainder after that is bounded by the next term, x^4/24 = 0.0625/24 = 0.0026. So the true value lies between about 1.6458 and 1.6484, and the error of 1.625 is roughly 0.023, dominated by the first omitted term as expected. Adding one more term gives 1.6458, already correct to three decimal places.",
+   "keyTerms": [
+    {
+     "term": "Absolute error",
+     "definition": "The magnitude of the difference between the true value and the computed value."
+    },
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced by replacing an infinite mathematical process with a finite approximation, such as cutting a Taylor series short."
+    },
+    {
+     "term": "Order of a method",
+     "definition": "The power p such that the method's error decreases in proportion to h^p as the step size h is reduced."
+    },
+    {
+     "term": "Ill-conditioning",
+     "definition": "A property of a problem whereby small changes in the input cause disproportionately large changes in the solution."
+    },
+    {
+     "term": "Convergence",
+     "definition": "The property that a sequence of numerical approximations approaches the true solution as more iterations or smaller steps are used."
+    }
+   ]
+  },
+  {
+   "title": "Root finding for nonlinear equations",
+   "explanation": "Engineering design often reduces to solving f(x) = 0: the depth at which a channel carries a given discharge (Manning's equation rearranged), the neutral axis position in a reinforced-concrete section, or the friction factor in the Colebrook-White formula. Such equations rarely solve in closed form, so we use iterative methods.\n\nThe **bisection method** brackets a root between a and b where f(a) and f(b) have opposite signs. Step 1: evaluate f at the midpoint m = (a+b)/2. Step 2: replace whichever of a or b has the same sign as f(m) with m. Step 3: repeat until the interval is smaller than the tolerance. Bisection always converges if the initial bracket is valid, but slowly: each step halves the interval, so about 3.3 steps gain one decimal digit. Its error after n steps is at most (b-a)/2^n.\n\nThe **false-position (regula falsi)** method also keeps a bracket but picks the point where the chord joining (a, f(a)) and (b, f(b)) crosses the axis: x = b - f(b)(b-a)/(f(b)-f(a)). It usually converges faster than bisection but can stall when one end of the bracket barely moves.\n\n**Newton-Raphson** uses the tangent: x(n+1) = x(n) - f(x(n))/f'(x(n)). It is quadratically convergent near a simple root, so the number of correct digits roughly doubles each step, but it needs the derivative, can diverge if the starting guess is poor, and fails where f'(x) = 0. The **secant method** replaces the derivative with a finite difference and converges at order about 1.62 without needing f'.\n\nPractical advice: always bracket first, use bisection to get close, then switch to Newton for speed. Stop on a combined test: |x(n+1) - x(n)| small and |f(x)| small, because a small step alone can be misleading near a flat region.",
+   "workedExample": "Solve f(x) = x^3 - 2x - 5 = 0 by Newton-Raphson from x0 = 2. f'(x) = 3x^2 - 2. Step 1: f(2) = 8 - 4 - 5 = -1, f'(2) = 10, so x1 = 2 - (-1)/10 = 2.1. Step 2: f(2.1) = 9.261 - 4.2 - 5 = 0.061, f'(2.1) = 11.23, so x2 = 2.1 - 0.061/11.23 = 2.09457. Step 3: f(2.09457) = 9.1896 - 4.1891 - 5 = 0.0005, giving x3 = 2.09455. The root is 2.0946 to four decimal places, reached in three iterations because convergence is quadratic.",
+   "keyTerms": [
+    {
+     "term": "Bracket",
+     "definition": "An interval [a, b] in which f changes sign, guaranteeing at least one root inside."
+    },
+    {
+     "term": "Bisection method",
+     "definition": "A bracketing root-finding method that repeatedly halves the interval containing a sign change."
+    },
+    {
+     "term": "Newton-Raphson method",
+     "definition": "An iterative root finder using the tangent line, x(n+1) = x(n) - f(x(n))/f'(x(n)), with quadratic convergence near a simple root."
+    },
+    {
+     "term": "Secant method",
+     "definition": "A derivative-free iterative method that approximates the tangent by the chord through the two most recent points."
+    },
+    {
+     "term": "Quadratic convergence",
+     "definition": "A convergence rate in which the error at each step is proportional to the square of the previous error."
+    }
+   ]
+  },
+  {
+   "title": "Solving systems of linear equations",
+   "explanation": "Stiffness, seepage and pipe-network problems all end as a linear system Ax = b, where A is the coefficient matrix (stiffness or conductance), x the unknowns (displacements or heads) and b the loads or flows. Methods split into **direct** methods, which finish in a fixed number of operations, and **iterative** methods, which refine a guess.\n\n**Gaussian elimination** is the standard direct method. Step 1: form the augmented matrix [A|b]. Step 2: use row operations to eliminate unknowns below the diagonal (forward elimination). Step 3: back-substitute from the last equation upward. Partial **pivoting** (swapping rows so the largest available element is the pivot) controls round-off and avoids division by zero. The operation count is about n^3/3 for elimination, so doubling the number of unknowns multiplies work by eight; this is why large finite-element models use sparse or iterative solvers.\n\n**LU decomposition** factors A = LU once and then solves Ly = b and Ux = y cheaply for each new load vector, which is efficient when many load cases share the same stiffness matrix. **Cholesky** factorisation A = LL^T applies when A is symmetric and positive definite, as stiffness matrices usually are.\n\n**Jacobi** and **Gauss-Seidel** iteration split A and update unknowns repeatedly. Jacobi updates every unknown from the previous sweep; Gauss-Seidel uses each newly computed value immediately, so it usually converges about twice as fast and needs less storage. Both converge for **diagonally dominant** matrices, where the diagonal entry exceeds the sum of the off-diagonal magnitudes in its row, a condition common in structural and groundwater problems.\n\nFor a grid of nodes, the update for node (i,j) is x(i,j) = (x(i+1,j) + x(i-1,j) + x(i,j+1) + x(i,j-1))/4, the average of its four neighbours.",
+   "workedExample": "Solve 4x + y = 9 and x + 3y = 7 by Gauss-Seidel from x = 0, y = 0. Step 1: x = (9 - y)/4 = (9 - 0)/4 = 2.25. Step 2: y = (7 - x)/3 = (7 - 2.25)/3 = 1.5833. Step 3: x = (9 - 1.5833)/4 = 1.8542; y = (7 - 1.8542)/3 = 1.7153. Step 4: x = (9 - 1.7153)/4 = 1.8212; y = (7 - 1.8212)/3 = 1.7263. The exact solution is x = 20/11 = 1.8182, y = 19/11 = 1.7273, so four sweeps already give about three correct digits; the matrix is diagonally dominant, guaranteeing convergence.",
+   "keyTerms": [
+    {
+     "term": "Gaussian elimination",
+     "definition": "A direct method that reduces the coefficient matrix to upper-triangular form by row operations and then back-substitutes."
+    },
+    {
+     "term": "Partial pivoting",
+     "definition": "Swapping rows at each stage so that the largest available element is used as the pivot, improving accuracy."
+    },
+    {
+     "term": "LU decomposition",
+     "definition": "Factorising the coefficient matrix into a lower- and an upper-triangular matrix so that many right-hand sides can be solved cheaply."
+    },
+    {
+     "term": "Gauss-Seidel iteration",
+     "definition": "An iterative solver that updates each unknown in turn using the most recently computed values."
+    },
+    {
+     "term": "Diagonal dominance",
+     "definition": "A condition where each diagonal entry exceeds the sum of the off-diagonal entries in its row, sufficient for Jacobi and Gauss-Seidel convergence."
+    }
+   ]
+  },
+  {
+   "title": "Interpolation and curve fitting",
+   "explanation": "Engineers work from discrete data: rainfall at gauges, settlement readings at points, test results at a few stress levels. **Interpolation** passes a curve exactly through the data points; **curve fitting** finds a simple curve that passes near them, accepting residuals in exchange for smoothness and physical meaning.\n\nThe **Lagrange interpolating polynomial** of degree n through n+1 points is written as a sum of basis polynomials, each equal to one at its own node and zero at the others. It is easy to write down but costly to recompute when a point is added. **Newton's divided-difference form** builds the same polynomial incrementally, so adding a point only adds one term. The error of interpolation at a point x is (f^(n+1)(c)/(n+1)!) times the product of (x - x(i)) over all nodes, which shows that error grows quickly away from the data and with widely spaced nodes.\n\nHigh-degree polynomial interpolation through equally spaced points can oscillate wildly near the ends (**Runge's phenomenon**). The cure is to use **splines**: piecewise low-degree polynomials joined smoothly. A **cubic spline** matches value, first and second derivative at each interior knot and gives the smooth curves used for road vertical alignment and beam deflection tables.\n\nFor noisy data, **least squares** fitting chooses parameters that minimise the sum of squared residuals. For a straight line y = a + bx, the normal equations give b = (n*sum(xy) - sum(x)*sum(y))/(n*sum(x^2) - (sum(x))^2) and a = mean(y) - b*mean(x). The **coefficient of determination** R^2 measures how much of the variation is explained, but a high R^2 never proves the model is physically right.",
+   "workedExample": "Fit a straight line by least squares to three piezometric readings: (0, 10), (1, 12), (2, 15). Here n = 3, sum(x) = 3, sum(y) = 37, sum(xy) = 0 + 12 + 30 = 42, sum(x^2) = 0 + 1 + 4 = 5. Then b = (3*42 - 3*37)/(3*5 - 9) = (126 - 111)/6 = 2.5, and a = 37/3 - 2.5*(3/3) = 12.333 - 2.5 = 9.833. The fitted line is y = 9.833 + 2.5x, predicting a head of 14.833 at x = 2 against the measured 15, a residual of only 0.167.",
+   "keyTerms": [
+    {
+     "term": "Interpolation",
+     "definition": "Constructing a curve that passes exactly through all given data points."
+    },
+    {
+     "term": "Lagrange polynomial",
+     "definition": "An interpolating polynomial written as a weighted sum of basis polynomials, each vanishing at all nodes but one."
+    },
+    {
+     "term": "Runge's phenomenon",
+     "definition": "Large oscillations near the ends of an interval when a high-degree polynomial is fitted through equally spaced points."
+    },
+    {
+     "term": "Cubic spline",
+     "definition": "A piecewise cubic interpolant with continuous value, slope and curvature at the interior knots."
+    },
+    {
+     "term": "Least squares",
+     "definition": "A fitting criterion that minimises the sum of the squared differences between observed and fitted values."
+    }
+   ]
+  },
+  {
+   "title": "Numerical differentiation and integration",
+   "explanation": "Many engineering quantities are defined by derivatives or integrals that cannot be evaluated analytically from the available data: velocity from a table of displacements, the area under a pressure diagram, the work done by a varying force.\n\n**Numerical differentiation** uses finite differences. The forward difference (f(x+h) - f(x))/h and backward difference (f(x) - f(x-h))/h have error of order h; the **central difference** (f(x+h) - f(x-h))/(2h) has error of order h^2 and is preferred when both sides are available. The second derivative is approximated by (f(x+h) - 2f(x) + f(x-h))/h^2. The catch is that differentiation amplifies noise: dividing a small difference of nearly equal numbers by a small h destroys accuracy, so h must be chosen carefully rather than made as small as possible.\n\n**Numerical integration** (quadrature) is better behaved. The **trapezoidal rule** joins successive points by straight lines: over one panel of width h it gives h(f(a) + f(b))/2, and over n panels h/2 times (first + last + 2 times the interior ordinates). Its error is of order h^2. **Simpson's rule** fits a parabola through each pair of panels: over two panels of width h it gives (h/3)(f0 + 4f1 + f2), and over the whole interval (h/3)(f0 + fn + 4 times odd ordinates + 2 times even ordinates). Simpson's rule needs an even number of panels and has error of order h^4, so halving the step cuts its error by about sixteen.\n\n**Gauss quadrature** places the evaluation points at optimal positions rather than equally spaced ones, achieving high accuracy with few evaluations; it is the default in finite-element software. For data that is noisy or known only at irregular times, the trapezoidal rule is the safe choice.",
+   "workedExample": "Estimate the integral of f(x) = 1/(1+x) from 0 to 1 using Simpson's rule with h = 0.25, so the ordinates are f(0) = 1, f(0.25) = 0.8, f(0.5) = 0.6667, f(0.75) = 0.5714, f(1) = 0.5. The rule gives (0.25/3)(1 + 0.5 + 4(0.8 + 0.5714) + 2(0.6667)) = (0.08333)(1.5 + 5.4856 + 1.3334) = 0.08333*8.319 = 0.6933. The exact value is ln 2 = 0.69315, so the error is only about 0.0002, far smaller than the trapezoidal rule would give with the same step.",
+   "keyTerms": [
+    {
+     "term": "Central difference",
+     "definition": "A finite-difference derivative estimate using points on both sides of x, with error of order h^2."
+    },
+    {
+     "term": "Trapezoidal rule",
+     "definition": "A quadrature rule that approximates the area under a curve by a series of trapezoids, with error of order h^2."
+    },
+    {
+     "term": "Simpson's rule",
+     "definition": "A quadrature rule that fits parabolas through pairs of panels, requiring an even number of panels and having error of order h^4."
+    },
+    {
+     "term": "Gauss quadrature",
+     "definition": "A quadrature family that chooses optimal evaluation points and weights to maximise accuracy for a given number of function evaluations."
+    },
+    {
+     "term": "Round-off amplification",
+     "definition": "The loss of accuracy in numerical differentiation caused by subtracting nearly equal numbers and dividing by a small step."
+    }
+   ]
+  },
+  {
+   "title": "Numerical solution of ordinary and partial differential equations",
+   "explanation": "Structural dynamics, beam bending, unsteady flow and heat conduction are governed by differential equations that often resist analytical solution. Numerical methods replace derivatives by finite differences or integrals over small steps.\n\nFor a first-order initial-value problem dy/dx = f(x, y), y(x0) = y0, **Euler's method** takes y(n+1) = y(n) + h f(x(n), y(n)). It is simple but only first-order accurate, and its error accumulates. The **modified Euler (midpoint)** method predicts a half-step, evaluates the slope there and uses it for the full step, giving second-order accuracy. The **fourth-order Runge-Kutta (RK4)** method combines four slope estimates per step with weights 1/6, 2/6, 2/6, 1/6, achieving fourth-order accuracy without needing derivatives; it is the workhorse for initial-value problems.\n\n**Stability** matters: for stiff equations, explicit methods such as Euler and RK4 need tiny steps to avoid blow-up, while implicit methods such as backward Euler, y(n+1) = y(n) + h f(x(n+1), y(n+1)), remain stable with much larger steps at the cost of solving an equation each step.\n\n**Boundary-value problems**, such as beam deflection with supports at both ends, are handled by the **finite-difference method**: divide the span into nodes, replace derivatives by central differences, and solve the resulting linear system. For y'' = g(x) on a grid of spacing h, the equation at an interior node becomes y(i-1) - 2y(i) + y(i+1) = h^2 g(x(i)).\n\n**Partial differential equations** use the same idea in two dimensions. Laplace's equation for steady seepage or heat flow becomes, at each interior node, the average of the four neighbours: T(i,j) = (T(i+1,j) + T(i-1,j) + T(i,j+1) + T(i,j-1))/4. These equations are solved by Gauss-Seidel or successive over-relaxation, sweeping until the change between sweeps falls below a tolerance.",
+   "workedExample": "Use Euler's method with h = 0.1 to solve dy/dx = x + y, y(0) = 1, up to x = 0.2. Step 1: y1 = 1 + 0.1(0 + 1) = 1.1. Step 2: y2 = 1.1 + 0.1(0.1 + 1.1) = 1.1 + 0.12 = 1.22. The exact solution is y = 2e^x - x - 1, giving y(0.2) = 2(1.2214) - 1.2 = 1.2428, so Euler with this step is low by about 0.023. Halving the step would roughly halve this error, confirming first-order accuracy.",
+   "keyTerms": [
+    {
+     "term": "Euler's method",
+     "definition": "A first-order explicit scheme that advances a solution by adding the step times the current slope."
+    },
+    {
+     "term": "Runge-Kutta method",
+     "definition": "A family of one-step schemes that combine several slope estimates per step to achieve higher order without derivatives."
+    },
+    {
+     "term": "Stiff equation",
+     "definition": "An equation containing widely separated time scales, which forces explicit methods to use very small steps for stability."
+    },
+    {
+     "term": "Finite-difference method",
+     "definition": "A technique that replaces derivatives by difference quotients on a grid, turning a differential equation into algebraic equations."
+    },
+    {
+     "term": "Successive over-relaxation",
+     "definition": "An accelerated Gauss-Seidel variant that over-corrects each update to speed convergence of grid solutions."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A length of 250 m is computed as 250.4 m. What is the relative error?",
+   "options": [
+    "0.0016",
+    "0.16 m",
+    "0.4 m",
+    "0.0016%"
+   ],
+   "answer": 0,
+   "why": "Relative error is the absolute error divided by the true value, 0.4/250 = 0.0016, a dimensionless ratio."
+  },
+  {
+   "q": "Which method always converges provided a valid sign-change bracket is given?",
+   "options": [
+    "Newton-Raphson",
+    "Secant method",
+    "Fixed-point iteration",
+    "Bisection"
+   ],
+   "answer": 3,
+   "why": "Bisection keeps the root inside a shrinking interval, so it cannot diverge once the initial bracket is valid; the others can fail with a poor start."
+  },
+  {
+   "q": "Newton-Raphson converges quadratically near a simple root. What does this mean in practice?",
+   "options": [
+    "The number of correct digits roughly doubles each iteration",
+    "The method never needs a derivative",
+    "The method needs two starting guesses",
+    "The error is halved each iteration"
+   ],
+   "answer": 0,
+   "why": "Quadratic convergence makes the new error proportional to the square of the old one, so correct digits roughly double per step."
+  },
+  {
+   "q": "Gauss-Seidel iteration is guaranteed to converge when the coefficient matrix is:",
+   "options": [
+    "Diagonally dominant",
+    "Symmetric",
+    "Singular",
+    "Upper triangular"
+   ],
+   "answer": 0,
+   "why": "Diagonal dominance is the standard sufficient condition for Jacobi and Gauss-Seidel convergence; symmetry and triangularity alone do not guarantee it."
+  },
+  {
+   "q": "Simpson's rule requires the number of panels to be:",
+   "options": [
+    "Odd",
+    "Even",
+    "Any number",
+    "A multiple of three"
+   ],
+   "answer": 1,
+   "why": "Simpson's rule fits a parabola over each pair of panels, so the panels must be grouped in twos, giving an even count."
+  },
+  {
+   "q": "Why is the central difference preferred over the forward difference for estimating a derivative?",
+   "options": [
+    "It needs fewer function evaluations",
+    "Its truncation error is of order h^2 rather than h",
+    "It works without any step size",
+    "It removes all round-off error"
+   ],
+   "answer": 1,
+   "why": "The symmetric stencil cancels the first-order error term, leaving an error of order h^2, though it still uses two evaluations."
+  },
+  {
+   "q": "In least squares fitting of a straight line, the method chooses parameters that minimise:",
+   "options": [
+    "The number of data points",
+    "The sum of squared residuals",
+    "The largest residual",
+    "The sum of the residuals"
+   ],
+   "answer": 1,
+   "why": "Least squares minimises the sum of squared vertical deviations, which is why positive and negative residuals cannot cancel."
+  },
+  {
+   "q": "For steady heat conduction on a square grid, the finite-difference form of Laplace's equation sets each interior nodal value equal to:",
+   "options": [
+    "The maximum of its four neighbours",
+    "The product of its four neighbours",
+    "The sum of its four neighbours",
+    "The average of its four neighbours"
+   ],
+   "answer": 3,
+   "why": "The five-point stencil rearranges to give the node as the arithmetic mean of the values above, below, left and right."
+  },
+  {
+   "q": "Euler's method applied to a stiff equation typically:",
+   "options": [
+    "Remains stable with any step size",
+    "Requires very small steps for stability",
+    "Cannot be applied at all",
+    "Is unconditionally stable but inaccurate"
+   ],
+   "answer": 1,
+   "why": "Explicit Euler has a limited stability region, so stiff problems force impractically small steps unless an implicit method is used."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between truncation error and round-off error, and give one way to reduce each.",
+   "modelAnswer": "Truncation error arises when an infinite mathematical process is replaced by a finite one, for example cutting a Taylor series after a few terms; it is reduced by using a smaller step or a higher-order method. Round-off error arises from representing numbers to a finite number of digits and from subtracting nearly equal quantities; it is reduced by avoiding unnecessary subtraction of close values and by using higher precision or pivoting.",
+   "why": "The marker wants both errors correctly defined, distinguished as method versus machine causes, and one sensible reduction strategy for each."
+  },
+  {
+   "q": "State the condition under which Gauss-Seidel iteration is guaranteed to converge and explain why the condition helps.",
+   "modelAnswer": "Convergence is guaranteed when the coefficient matrix is diagonally dominant, meaning each diagonal entry exceeds the sum of the absolute off-diagonal entries in its row. In that case each update is dominated by its own unknown rather than by the others, so the iteration contracts towards the solution instead of amplifying errors.",
+   "why": "The marker looks for the named condition, a correct statement of diagonal dominance, and a brief reason linking it to contraction of the iteration."
+  },
+  {
+   "q": "Why is numerical integration generally more accurate than numerical differentiation for the same step size?",
+   "modelAnswer": "Integration averages many function values, so random errors tend to cancel and the truncation error falls quickly with step size, as with Simpson's order h^4. Differentiation subtracts nearly equal values and divides by a small step, which amplifies both truncation and round-off error, so accuracy is lost rather than gained.",
+   "why": "The marker wants the contrast between averaging/smoothing in quadrature and difference-amplification in differentiation, ideally with reference to error order."
+  }
+ ],
+ "examTips": [
+  "Always state the method, the formula, the substitution and the stopping criterion before computing; method marks are usually separate from the final numerical answer.",
+  "Memorise the standard stencils and weights: trapezoidal h/2(1,2,...,2,1), Simpson h/3(1,4,2,...,4,1), central differences, the five-point Laplace average, and the RK4 weights 1/6, 2/6, 2/6, 1/6.",
+  "Check diagonally dominant matrices before starting Gauss-Seidel, and check for a sign change before starting any bracketing root finder; stating the check earns credit and catches errors.",
+  "Keep three or four significant figures through intermediate steps and round only at the end; examiners penalise premature rounding, especially in iterative tables.",
+  "For finite-difference grid questions, draw the grid, label boundary nodes with their given values, and write one equation per interior node before solving; this prevents sign and indexing mistakes."
+ ],
+ "readings": [
+  {
+   "title": "Euler's Method Differential Equations, Examples, Numerical Methods, Calculus",
+   "url": "https://www.youtube.com/watch?v=ukNbG7muKho",
+   "kind": "video",
+   "by": "The Organic Chemistry Tutor"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}

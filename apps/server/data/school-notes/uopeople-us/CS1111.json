@@ -2,99 +2,334 @@
  "code": "CS1111",
  "school": "uopeople-us",
  "title": "Introduction to Computer Science",
- "summary": "CS1111 introduces the foundational ideas of computer science: how data is represented with number systems, how logic gates build digital circuits, how operating systems manage hardware and software, how networks move data between machines, and how security and programming tie these together. It matters because these concepts underpin every later computing course and almost every technology students will use or build in their careers.",
- "keyTopics": [
+ "summary": "CS1111 introduces the foundations of computing: how data is represented in binary, how logic gates build circuits, how operating systems and networks work, and how programs and security fit together. It matters because every later computer science course, and every serious technology career, rests on these ideas, and because they help you reason about real systems you use daily.",
+ "generated": "2026-12-03",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
   {
    "title": "Number Systems and Data Representation",
-   "notes": "Computers store everything as binary digits (**bits**), each 0 or 1, because digital circuits have two stable states (low and high voltage). A group of 8 bits is a **byte**.\n\n**Positional number systems** assign each digit a place value that is a power of the base. In base 10, 253 means 2 x 10^2 + 5 x 10^1 + 3 x 10^0. In **binary** (base 2), 1101 means 1 x 2^3 + 1 x 2^2 + 0 x 2^1 + 1 x 2^0 = 13. **Hexadecimal** (base 16) uses digits 0-9 and A-F; each hex digit maps to exactly 4 bits, so it is a compact way to write binary (for example, 1111 1010 = FA).\n\nConversions:\n- Decimal to binary: repeatedly divide by 2 and read remainders bottom-up.\n- Binary to decimal: sum the place values where a 1 appears.\n\nText is encoded with schemes such as **ASCII** and **Unicode**; images, sound and video are also reduced to numbers. Example: a Nigerian student's name typed into a phone is stored as a sequence of character codes, each ultimately a pattern of bits."
+   "explanation": "Computers store everything as **binary digits (bits)**, each holding 0 or 1. A group of bits forms a pattern, and the number of patterns grows as powers of two: 1 bit gives 2 values, 2 bits give 4, 3 bits give 8, and 8 bits give 256. The largest value 8 bits can hold is 11111111 in binary, which equals 255 in decimal. This is why 8 bits, called a **byte**, can count from 0 to 255.\n\nTo convert between bases, use place values. In decimal, 345 means 3×100 + 4×10 + 5×1. In binary, each place doubles: 1, 2, 4, 8, 16, 32, 64, 128. So binary 1011 = 8 + 0 + 2 + 1 = 11. To go the other way, subtract the largest power of two that fits and repeat. Hexadecimal (base 16) is a shorthand: each hex digit stands for 4 bits, so FF = 11111111 = 255.\n\n**Unsigned integers** hold only zero and positive values. For negative numbers, one bit is reserved as a **sign bit**, leaving 7 bits for the value, so 8 bits can hold -128 to 127, still 256 values in total. Modern machines normally use **two's complement**, where the leftmost bit carries a negative weight; this makes addition and subtraction share one circuit.\n\nReal numbers with fractions use **floating point**, which stores a sign, a mantissa and an exponent, much like scientific notation. Floating point cannot represent every fraction exactly, so 0.1 + 0.2 may not equal 0.3 exactly.\n\nExample: a Nigerian bank storing account balances must choose a type carefully. A 32-bit signed integer tops out near 2.1 billion, too small for naira amounts in kobo at national scale, so systems use 64-bit integers or fixed-point decimals.",
+   "workedExample": "Convert decimal 200 to 8-bit binary and state its unsigned range check.\n\nStep 1: Find the largest power of two not exceeding 200. Powers are 128, 64, 32, 16, 8, 4, 2, 1. 128 fits.\nStep 2: 200 - 128 = 72. Next, 64 fits: 72 - 64 = 8.\nStep 3: 32 does not fit, 16 does not fit, 8 fits: 8 - 8 = 0.\nStep 4: Write 1 where used and 0 elsewhere: 128(1) 64(1) 32(0) 16(0) 8(1) 4(0) 2(0) 1(0), giving 11001000.\nStep 5: Check: 128 + 64 + 8 = 200. Since 200 is below 255, it fits in one unsigned byte.",
+   "keyTerms": [
+    {
+     "term": "Bit",
+     "definition": "A single binary digit, either 0 or 1, the smallest unit of data in a computer."
+    },
+    {
+     "term": "Byte",
+     "definition": "A group of 8 bits, able to represent 256 distinct values from 0 to 255 when unsigned."
+    },
+    {
+     "term": "Unsigned integer",
+     "definition": "A whole-number type that stores only zero and positive values, using all bits for magnitude."
+    },
+    {
+     "term": "Two's complement",
+     "definition": "A signed-number scheme in which the leftmost bit has negative weight, allowing one circuit to handle addition and subtraction."
+    },
+    {
+     "term": "Floating point",
+     "definition": "A number format storing sign, mantissa and exponent to represent fractions and very large or small values approximately."
+    }
+   ]
   },
   {
    "title": "Logic Gates and Digital Circuits",
-   "notes": "**Logic gates** are the basic building blocks of digital circuits. Each takes one or more binary inputs and produces one binary output according to a truth table.\n\n- **AND**: output 1 only if all inputs are 1.\n- **OR**: output 1 if at least one input is 1.\n- **NOT**: inverts the input (0 becomes 1, 1 becomes 0).\n- **NAND** and **NOR**: the negations of AND and OR; NAND is especially important because any circuit can be built from NAND gates alone.\n- **XOR**: output 1 when inputs differ.\n\nGates are combined into circuits that perform useful work. A **half adder** adds two bits, producing a sum (via XOR) and a carry (via AND). Chaining adders gives a circuit that adds multi-bit numbers, and this is the basis of the arithmetic logic unit inside a processor.\n\nExample: a simple security alarm might use an AND gate so the siren sounds only when the motion sensor is triggered AND the system is armed. Boolean algebra, with expressions like A AND (NOT B), lets engineers simplify circuits before building them."
+   "explanation": "A **logic gate** is a physical circuit that takes one or more binary inputs and produces one binary output according to a rule. Gates are the building blocks of every processor, and they are described by **truth tables** listing every input combination and its output.\n\nThe basic gates:\n\n- **NOT** (inverter): output is the opposite of the input. 0 becomes 1, 1 becomes 0.\n- **AND**: output is 1 only when all inputs are 1.\n- **OR**: output is 1 when at least one input is 1.\n- **NAND** and **NOR**: the negations of AND and OR; NAND is especially important because any other gate can be built from NAND gates alone.\n- **XOR** (exclusive OR): output is 1 when the inputs differ, and 0 when they are the same.\n\nGates combine into circuits. A **half adder** adds two bits: the sum is A XOR B, and the carry is A AND B. Chaining two half adders with an OR gate gives a **full adder**, which accepts a carry-in; linking full adders builds a circuit that adds whole bytes. This is how arithmetic becomes electricity.\n\n**Boolean algebra** lets you simplify circuits. Rules such as A AND 1 = A, A OR 0 = A, and A AND (NOT A) = 0 reduce gate count, which saves cost and power. **De Morgan's laws** state that NOT (A AND B) equals (NOT A) OR (NOT B), and NOT (A OR B) equals (NOT A) AND (NOT B); these are standard tools for rewriting expressions.\n\nExample: a lecture hall with two doors and a light that should come on if either door opens uses an OR gate. If the light should come on only when both doors are locked, use AND on the locked signals. Security alarms, traffic lights and phone keypads all reduce to such combinations.",
+   "workedExample": "Build the truth table for F = (A AND B) OR (NOT C).\n\nStep 1: List all 8 combinations of A, B, C from 000 to 111.\nStep 2: Compute A AND B for each row. It is 1 only for A=1, B=1.\nStep 3: Compute NOT C, which flips the C value.\nStep 4: OR the two columns.\nRow 000: AND=0, NOT C=1, F=1. Row 001: AND=0, NOT C=0, F=0. Row 010: AND=0, NOT C=1, F=1. Row 011: AND=0, NOT C=0, F=0. Row 100: AND=0, NOT C=1, F=1. Row 101: AND=0, NOT C=0, F=0. Row 110: AND=1, NOT C=1, F=1. Row 111: AND=1, NOT C=0, F=1.\nAnswer: F is 1 for 000, 010, 100, 110 and 111, and 0 otherwise.",
+   "keyTerms": [
+    {
+     "term": "Logic gate",
+     "definition": "A circuit element that computes a Boolean function of one or more binary inputs."
+    },
+    {
+     "term": "Truth table",
+     "definition": "A table listing every possible input combination and the corresponding output of a logic expression."
+    },
+    {
+     "term": "XOR gate",
+     "definition": "A gate whose output is 1 when its inputs differ and 0 when they are equal."
+    },
+    {
+     "term": "Half adder",
+     "definition": "A circuit adding two bits, producing a sum via XOR and a carry via AND."
+    },
+    {
+     "term": "De Morgan's laws",
+     "definition": "Rules showing that NOT (A AND B) = (NOT A) OR (NOT B) and NOT (A OR B) = (NOT A) AND (NOT B)."
+    }
+   ]
   },
   {
    "title": "Operating Systems",
-   "notes": "An **operating system (OS)** is the software that manages a computer's hardware and provides services to application programs. Without it, every program would need to control the disk, memory and screen directly.\n\nCore jobs of an OS:\n- **Process management**: deciding which program runs on the CPU and when, creating and scheduling processes.\n- **Memory management**: allocating RAM to programs and keeping them from overwriting each other.\n- **File systems**: organizing data into files and folders on storage devices.\n- **Device management**: communicating with printers, keyboards and disks through drivers.\n- **User interface**: a graphical interface or a command line.\n\nExamples include Windows, macOS, Linux and Android. Many Nigerian businesses run Linux servers because it is free and open source, while Android dominates the phones most students use. The OS also enforces **protection**, so one user's files are not readable by another, which links directly to security."
+   "explanation": "An **operating system (OS)** is software that manages a computer's hardware and provides services to programs. Without it, every application would need its own driver for every disk, keyboard and network card. The OS sits between users, applications and hardware, and its core, the **kernel**, runs with full privilege.\n\nMain jobs of an OS:\n\n- **Process management**: programs run as **processes**. The OS schedules them on the CPU, switches between them so many appear to run at once, and handles their creation and termination.\n- **Memory management**: it allocates RAM to processes, keeps them from overwriting each other, and uses **virtual memory** to page inactive data to disk.\n- **File systems**: it organises data into files and directories, tracks where blocks live, and enforces permissions.\n- **Device management**: drivers and interrupts let the OS talk to printers, disks and network cards.\n- **User interface**: a command line or graphical shell.\n\nA **process** differs from a **thread**: a process has its own memory space, while threads within a process share memory and are lighter to create. **Concurrency** problems such as race conditions arise when threads touch shared data, so the OS provides locks and semaphores.\n\nExample: a Lagos cybercafé machine running several browser tabs, a printer job and a music player is the OS time-slicing the CPU, swapping memory and queuing the print job. When one tab freezes, the OS can still respond because processes are isolated.",
+   "workedExample": "A student's laptop slows down badly while running a video editor and a browser with 30 tabs.\n\nStep 1: Identify the symptom: the machine is **thrashing**, spending more time moving pages between RAM and disk than computing.\nStep 2: Reason from OS concepts: each tab and the editor are processes competing for limited physical memory, so the memory manager pages data out constantly.\nStep 3: Apply remedies: close unused tabs to reduce the working set, add RAM so fewer pages are evicted, and set the editor's priority higher so the scheduler favours it.\nAnswer: the bottleneck is memory pressure managed by the OS, not a broken CPU; reducing demand or adding memory restores speed.",
+   "keyTerms": [
+    {
+     "term": "Kernel",
+     "definition": "The privileged core of an operating system that directly controls hardware and core services."
+    },
+    {
+     "term": "Process",
+     "definition": "A running program with its own memory space and resources, scheduled by the operating system."
+    },
+    {
+     "term": "Virtual memory",
+     "definition": "A technique giving programs more address space than physical RAM by paging data to disk."
+    },
+    {
+     "term": "Scheduling",
+     "definition": "The OS policy deciding which ready process gets the CPU and for how long."
+    },
+    {
+     "term": "File system",
+     "definition": "The OS component that organises, stores and retrieves files and enforces access permissions."
+    }
+   ]
   },
   {
-   "title": "Computer Networks and the Internet",
-   "notes": "A **computer network** connects devices so they can exchange data. Networks are described by **topology** (how devices are arranged, such as star or bus) and by **scale**: a LAN covers one building, a WAN spans cities or countries, and the Internet is the global network of networks.\n\nKey ideas:\n- **Protocols** are agreed rules for communication. **TCP/IP** is the suite the Internet uses: IP addresses and routes packets, while TCP ensures reliable, ordered delivery.\n- **Packets**: data is split into small chunks that travel independently and are reassembled at the destination.\n- **IP addresses** identify devices; **DNS** translates human-readable names into IP addresses.\n- **Bandwidth** is capacity and **latency** is delay.\n\nThe **client-server** model has requests sent to a server that replies, while **peer-to-peer** networks let devices share directly. Example: when a student in Lagos opens a website, the request is broken into packets, routed through their ISP and undersea cables, and reassembled by the server's reply, all governed by TCP/IP."
+   "title": "Computer Networks",
+   "explanation": "A **computer network** connects devices so they can exchange data. Networks are described by **layers**, each handling one concern and relying on the layer below. The widely taught **TCP/IP model** has four layers: the link layer (physical transmission on a local medium), the internet layer (addressing and routing, chiefly **IP**), the transport layer (**TCP** or **UDP**), and the application layer (HTTP, email, DNS).\n\nKey ideas:\n\n- **IP addresses** identify hosts. IPv4 uses 32 bits written as four numbers, for example 192.168.1.10; IPv6 uses 128 bits.\n- **Packets** are small chunks of data. Routers forward packets hop by hop toward the destination.\n- **TCP** is connection-oriented: it numbers segments, acknowledges them, retransmits losses and delivers in order. **UDP** is connectionless and faster but unreliable, suited to live video.\n- **DNS** translates human names such as a university website into IP addresses.\n- **Bandwidth** is capacity; **latency** is delay. A link can have high bandwidth yet slow responses if latency is high.\n\n**Topologies** describe layout: star (all devices to a central switch), bus, ring and mesh. The internet is a network of networks joined at exchange points.\n\nExample: a student in Nairobi opens a university portal. DNS resolves the name to an IP address, TCP opens a connection, HTTP requests travel as packets through routers, and the server's reply is reassembled in order. If a packet is lost, TCP resends it, which is why a weak connection feels slow rather than garbled.",
+   "workedExample": "Two hosts, A at 10.0.0.5 and B at 10.0.0.9, are on the same local network. A sends a file to B and one packet is lost.\n\nStep 1: A's application passes data to TCP, which splits it into numbered segments.\nStep 2: The internet layer wraps each segment in a packet with source 10.0.0.5 and destination 10.0.0.9.\nStep 3: Because both addresses share the 10.0.0 prefix, the packet stays on the local link and goes directly to B, no router needed.\nStep 4: B acknowledges each segment. The missing number is not acknowledged, so after a timeout A retransmits it.\nStep 5: TCP delivers the data to B's application in the original order.\nAnswer: the loss is repaired by TCP retransmission, and the file arrives intact, just slightly later.",
+   "keyTerms": [
+    {
+     "term": "Protocol",
+     "definition": "An agreed set of rules governing how data is formatted and exchanged between systems."
+    },
+    {
+     "term": "IP address",
+     "definition": "A numeric label identifying a device on a network so packets can be routed to it."
+    },
+    {
+     "term": "Packet",
+     "definition": "A small unit of data carrying addressing information and forwarded independently across a network."
+    },
+    {
+     "term": "TCP",
+     "definition": "A reliable, connection-oriented transport protocol that orders, acknowledges and retransmits data."
+    },
+    {
+     "term": "DNS",
+     "definition": "The system that maps human-readable domain names to IP addresses."
+    }
+   ]
   },
   {
-   "title": "Security Basics and Programming Fundamentals",
-   "notes": "**Computer security** protects data and systems against unauthorized access, alteration and loss. The **CIA triad** names the goals: **confidentiality** (only authorized people can read data), **integrity** (data is not tampered with) and **availability** (systems work when needed).\n\nCommon threats and controls:\n- **Malware** (viruses, worms, ransomware) is countered by antivirus software and updates.\n- **Phishing** tricks users into revealing passwords; awareness and two-factor authentication help.\n- **Encryption** scrambles data so it is unreadable without a key.\n- Strong passwords, firewalls and regular backups reduce risk.\n\n**Programming fundamentals** give the tools to build and secure software. A program is a sequence of instructions. Core constructs are **variables** (named storage), **data types**, **sequence**, **selection** (if/else) and **iteration** (loops), plus **functions** that package reusable code. Example in pseudocode: total = 0; for each score in scores: total = total + score; print total / count. This computes an average and shows how logic from gates and number systems becomes useful software."
+   "title": "Security Basics",
+   "explanation": "**Computer security** protects data and systems against unauthorised access, alteration and destruction. The standard model names three goals, the **CIA triad**: **confidentiality** (only authorised parties read data), **integrity** (data is accurate and unaltered) and **availability** (systems work when needed).\n\nCommon threats:\n\n- **Malware**: viruses attach to files, worms spread by themselves across networks, trojans disguise themselves as useful software, ransomware encrypts data and demands payment.\n- **Phishing**: deceptive messages trick users into revealing passwords or clicking malicious links. This is the most common entry point in many organisations.\n- **Social engineering**: manipulating people rather than machines.\n- **Denial of service**: flooding a service so legitimate users cannot reach it.\n- **Man-in-the-middle**: an attacker intercepts traffic between two parties.\n\nDefences:\n\n- **Authentication** proves identity: passwords, one-time codes, and **multi-factor authentication** combining something you know, have and are.\n- **Encryption** scrambles data so only holders of the key can read it; HTTPS protects web traffic in transit.\n- **Firewalls** filter network traffic by rule; **antivirus** scans for known malicious patterns.\n- **Updates** patch known flaws, and **backups** restore data after loss.\n- **Least privilege** gives users only the access they need.\n\nExample: a Nigerian fintech app combines a password with an SMS one-time code, encrypts traffic with HTTPS, and stores only hashed passwords, so a stolen database does not expose plain passwords.",
+   "workedExample": "A staff member receives an email claiming to be from the bursar, asking urgently for a password reset link to be clicked.\n\nStep 1: Check the sender address carefully; attackers spoof display names but the true domain often differs.\nStep 2: Notice the urgency and the request for credentials, classic **phishing** signals.\nStep 3: Do not click. Verify through an independent channel, such as calling the bursar's office.\nStep 4: Report the message to IT so others are warned and the sender can be blocked.\nStep 5: If credentials were already entered, change the password immediately and enable multi-factor authentication.\nAnswer: the correct response is verify independently, report, and never act on unsolicited credential requests.",
+   "keyTerms": [
+    {
+     "term": "CIA triad",
+     "definition": "The three security goals of confidentiality, integrity and availability."
+    },
+    {
+     "term": "Phishing",
+     "definition": "A deceptive message that tricks a user into revealing credentials or running malicious content."
+    },
+    {
+     "term": "Encryption",
+     "definition": "Transforming data so that only parties holding the correct key can read it."
+    },
+    {
+     "term": "Multi-factor authentication",
+     "definition": "Login requiring two or more independent proofs of identity, such as a password plus a one-time code."
+    },
+    {
+     "term": "Malware",
+     "definition": "Software written to damage, disrupt or gain unauthorised access to a system."
+    }
+   ]
   }
  ],
  "practice": [
   {
-   "q": "What is the decimal value of the binary number 1011?",
+   "q": "How many distinct values can 4 bits represent?",
    "options": [
-    "11",
-    "15",
-    "13",
-    "9"
+    "8",
+    "4",
+    "16",
+    "32"
    ],
-   "answer": 0,
-   "why": "1011 equals 1x8 + 0x4 + 1x2 + 1x1, which sums to 11."
+   "answer": 2,
+   "why": "Each bit doubles the count, so 4 bits give 2 to the power 4, which is 16."
   },
   {
-   "q": "Which logic gate outputs 1 only when both of its inputs are 1?",
+   "q": "What is binary 1101 in decimal?",
+   "options": [
+    "14",
+    "12",
+    "13",
+    "11"
+   ],
+   "answer": 2,
+   "why": "Adding place values 8 + 4 + 0 + 1 gives 13."
+  },
+  {
+   "q": "With 8 bits using one sign bit as described, what range of signed values is available?",
+   "options": [
+    "-127 to 127",
+    "-128 to 127",
+    "0 to 255",
+    "-255 to 255"
+   ],
+   "answer": 1,
+   "why": "One bit marks the sign and 7 bits hold magnitude, giving 256 values from -128 to 127."
+  },
+  {
+   "q": "Which gate outputs 1 only when both inputs are 1?",
    "options": [
     "NOT",
-    "XOR",
     "AND",
+    "XOR",
     "OR"
    ],
-   "answer": 2,
-   "why": "The AND gate requires all inputs to be 1 to produce a 1 output; OR needs only one, and XOR needs differing inputs."
+   "answer": 1,
+   "why": "AND requires all inputs to be 1; OR and XOR also output 1 for mixed inputs."
   },
   {
-   "q": "Which operating system function prevents one program from overwriting another program's data in RAM?",
+   "q": "In a half adder, which gate produces the carry?",
    "options": [
-    "Memory management",
-    "Device management",
-    "File system management",
-    "User interface"
+    "AND",
+    "NOR",
+    "NOT",
+    "XOR"
    ],
    "answer": 0,
-   "why": "Memory management allocates RAM to processes and isolates them so they cannot corrupt each other's memory."
+   "why": "The carry is 1 only when both bits are 1, which is exactly the AND rule."
   },
   {
-   "q": "A company wants reliable, ordered delivery of data across the Internet. Which protocol provides this?",
+   "q": "Which operating system function prevents one program from overwriting another's data in RAM?",
    "options": [
-    "HTTP",
-    "IP",
-    "TCP",
-    "DNS"
+    "Scheduling",
+    "File permissions",
+    "Memory management",
+    "Device drivers"
    ],
    "answer": 2,
-   "why": "TCP handles reliable, ordered delivery and retransmits lost data, while IP only routes packets without guaranteeing delivery."
+   "why": "Memory management isolates processes and allocates RAM, while scheduling concerns CPU time."
   },
   {
-   "q": "Which element of the CIA triad is violated when an attacker secretly alters a bank's transaction records?",
+   "q": "Why does TCP retransmit segments?",
    "options": [
-    "Availability",
-    "Authentication",
-    "Integrity",
-    "Confidentiality"
+    "To reduce bandwidth use",
+    "To ensure reliable, in-order delivery",
+    "To translate domain names",
+    "To encrypt them"
    ],
-   "answer": 2,
-   "why": "Integrity means data has not been tampered with, so unauthorized alteration of records is an integrity breach."
+   "answer": 1,
+   "why": "TCP acknowledges received segments and resends unacknowledged ones so data arrives complete and ordered."
   },
   {
-   "q": "In the pseudocode total = 0; for each score in scores: total = total + score, what programming construct is the repeated addition?",
+   "q": "A message tricks a user into entering a password on a fake page. Which threat is this?",
    "options": [
-    "Selection",
-    "Function definition",
-    "Iteration",
-    "Variable declaration"
+    "Man-in-the-middle",
+    "Phishing",
+    "Denial of service",
+    "Ransomware"
+   ],
+   "answer": 1,
+   "why": "Phishing deceives users into revealing credentials, whereas denial of service blocks access and ransomware encrypts files."
+  },
+  {
+   "q": "In Java, which type best stores a price such as 250.75?",
+   "options": [
+    "char",
+    "int",
+    "double",
+    "boolean"
    ],
    "answer": 2,
-   "why": "A loop that repeats an action for each item is iteration; selection would use if/else to choose between paths."
+   "why": "double holds fractional values, while int stores only whole numbers and boolean and char hold other kinds of data."
   }
  ],
- "generated": "2026-11-26",
- "model": "deepseek-v4.1-flash-1017",
- "checked": true,
- "basis": "outline"
+ "written": [
+  {
+   "q": "Explain why 8 bits can hold exactly 256 values, and why reserving a sign bit changes the range to -128 to 127.",
+   "modelAnswer": "Each bit doubles the number of patterns, so 8 bits give 2 to the power 8, which is 256 patterns, numbered 0 to 255 when unsigned. Reserving the leftmost bit for the sign leaves 7 bits for magnitude, giving 128 negative and 128 non-negative patterns, so the range becomes -128 to 127 while the total stays 256.",
+   "why": "A marker looks for the power-of-two reasoning, the 0 to 255 unsigned range, and the point that the total count is unchanged when one bit becomes a sign."
+  },
+  {
+   "q": "Describe the main responsibilities of an operating system and give one consequence of each for a user.",
+   "modelAnswer": "An operating system manages processes by scheduling the CPU, manages memory by allocating RAM and paging to disk, organises storage through file systems with permissions, and controls devices through drivers. For a user this means several applications appear to run at once, large programs can exceed physical memory, files can be protected from other users, and printers and disks work without each application writing its own driver.",
+   "why": "A marker wants at least three named functions with a matching practical consequence, not just a list of words."
+  },
+  {
+   "q": "A colleague receives an urgent email asking them to reset a password via a link. Explain the risk and the correct response using security concepts.",
+   "modelAnswer": "The message shows classic phishing signs: urgency and a request for credentials through a link. Clicking could lead to a fake page that captures the password or installs malware. The correct response is not to click, to verify the request through an independent channel, to report it to IT, and, if credentials were entered, to change the password and enable multi-factor authentication.",
+   "why": "A marker looks for identification of phishing, an explanation of the harm, and concrete defensive steps including verification and reporting."
+  }
+ ],
+ "examTips": [
+  "Memorise the powers of two up to 2 to the power 10 and practise converting both ways, since number-system questions are quick marks that reward accuracy over speed.",
+  "For logic questions, always draw the full truth table before simplifying; most lost marks come from skipping rows or misreading XOR as OR.",
+  "When asked about layers or OS functions, name the component, state its job, then give one example, because markers award each part separately.",
+  "In security answers, tie every defence to a CIA goal so the reasoning is visible rather than a list of tools.",
+  "For programming questions, write pseudocode with explicit initialisation and an edge-case check such as division by zero, then trace it with one sample input."
+ ],
+ "readings": [
+  {
+   "title": "Java Programming: Primitive Types",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming/Primitive_Types",
+   "kind": "chapter",
+   "by": "Wikibooks",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "title": "Introduction to Computer Science",
+   "url": "https://openstax.org/books/introduction-computer-science/pages/1-introduction",
+   "kind": "book",
+   "by": "OpenStax",
+   "licence": "CC BY-NC-SA 4.0"
+  },
+  {
+   "title": "Computer Networks: A Systems Approach",
+   "url": "https://book.systemsapproach.org/",
+   "kind": "book",
+   "by": "Author site (systemsapproach.org)",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "title": "Computer Networks.  Part One: LANs and WANs",
+   "url": "https://www.youtube.com/watch?v=ApbOARvYZY4",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Computer Networks.  Part Two: Network Hardware",
+   "url": "https://www.youtube.com/watch?v=maG8gHMLfl4",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Memory & Storage: Crash Course Computer Science #19",
+   "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+   "kind": "video",
+   "by": "CrashCourse"
+  },
+  {
+   "title": "Computer Networks.  Part Four: LAN Topology",
+   "url": "https://www.youtube.com/watch?v=b0zX03N-FIU",
+   "kind": "video",
+   "by": "Computer Science Lessons"
+  },
+  {
+   "title": "Computer Networks: Crash Course Computer Science #28",
+   "url": "https://www.youtube.com/watch?v=3QhU9jd03a0",
+   "kind": "video",
+   "by": "CrashCourse"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Java Programming (Wikibooks)",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "basis": "outline+open",
+ "licence": "CC BY-SA 4.0",
+ "reviewer": "qwen3.8-27b"
 }

@@ -1,0 +1,310 @@
+{
+ "code": "APM3715",
+ "school": "unisa-za",
+ "title": "Numerical Methods for Civil Engineers A",
+ "summary": "APM3715 introduces the numerical methods civil engineers use to solve problems that have no neat closed-form answer: root finding, linear systems, interpolation and curve fitting, numerical integration and differentiation, and the numerical solution of ordinary differential equations. The emphasis is on understanding each method's algorithm, applying it by hand in short iterations, and recognising its error and stability behaviour so results from software can be trusted. It matters because real design work — structural analysis, water flow, earthworks, heat and settlement problems — almost always ends in a computation that must be done numerically.",
+ "generated": "2026-12-04",
+ "model": "deepseek-v4.1-flash-1017",
+ "checked": true,
+ "format": "guide",
+ "topics": [
+  {
+   "title": "Errors, accuracy and the numerical approach",
+   "explanation": "Numerical methods replace an exact mathematical problem with a sequence of arithmetic steps that give an answer close enough to be useful. Two ideas drive everything that follows. The first is **error**: the difference between the true value and the computed value. **Absolute error** is the size of that difference; **relative error** expresses it as a fraction of the true value, so it is the fairer measure when numbers are very large or very small. **Round-off error** comes from storing numbers to a fixed number of digits, and it grows when you subtract two nearly equal numbers (loss of significance). **Truncation error** comes from cutting off an infinite process, such as stopping a series after a few terms.\n\nThe second idea is **convergence**. An iterative method produces a sequence of approximations; it converges if the sequence settles towards the true answer. The **order of convergence** tells you how fast the error shrinks from one iteration to the next — a method of order 2 roughly squares the error each step, so the number of correct digits doubles. **Stability** is the related property that small errors in the input do not blow up into large errors in the output; an unstable method can be mathematically correct yet useless in practice.\n\nA practical habit: always estimate the error before trusting an answer. If you iterate until two successive approximations differ by less than a tolerance, you have a stopping rule, not a proof of accuracy. Engineers also ask whether the model itself is adequate — a very accurate solution of the wrong equation is still wrong.\n\nExample: a surveyor measures a distance as 1000 m with an error of 0.5 m, and a second distance as 10 m with an error of 0.5 m. The absolute errors are equal, but the relative errors are 0.05 percent and 5 percent, so the short measurement is far less reliable.",
+   "workedExample": "A quantity is computed as 3.1420 while the true value is 3.1416. Find the absolute error and the relative error as a percentage.\n\nStep 1: Absolute error = |computed - true| = |3.1420 - 3.1416| = 0.0004.\n\nStep 2: Relative error = absolute error / |true value| = 0.0004 / 3.1416 = 0.0001273.\n\nStep 3: As a percentage, multiply by 100: about 0.0127 percent.\n\nAnswer: absolute error 0.0004, relative error about 1.27 x 10^-4 (0.0127 percent). The absolute error is small, and the relative error confirms the result is accurate to roughly four significant figures.",
+   "keyTerms": [
+    {
+     "term": "Absolute error",
+     "definition": "The magnitude of the difference between an approximate value and the true value."
+    },
+    {
+     "term": "Relative error",
+     "definition": "The absolute error divided by the true value, often quoted as a percentage, giving error relative to the size of the quantity."
+    },
+    {
+     "term": "Truncation error",
+     "definition": "The error introduced by replacing an exact infinite process with a finite approximation, such as stopping a series early."
+    },
+    {
+     "term": "Round-off error",
+     "definition": "Error caused by representing numbers to a limited number of digits in computation."
+    },
+    {
+     "term": "Convergence",
+     "definition": "The property that a sequence of approximations approaches a fixed limiting value as the iterations proceed."
+    }
+   ]
+  },
+  {
+   "title": "Solving nonlinear equations: bisection, Newton and secant",
+   "explanation": "Many engineering equations cannot be solved for the unknown directly — for example finding the depth of flow in a channel, the neutral axis of a reinforced section, or the time for a tank to drain. The task is to find a **root** of f(x) = 0. Numerical root finding works by iterating from a starting guess.\n\nThe **bisection method** needs a bracket: two values a and b with f(a) and f(b) of opposite sign, which guarantees a root lies between them by the intermediate value theorem. Step 1: evaluate the midpoint m = (a + b)/2. Step 2: decide which half contains the sign change and keep that half. Step 3: repeat until the interval is narrower than the required tolerance. Bisection always converges but slowly — each iteration roughly halves the error, so it is first order.\n\nThe **Newton-Raphson method** uses the tangent line: x(new) = x - f(x)/f'(x). It is fast (second order near a simple root) but needs the derivative and a good starting guess; it can diverge or cycle if the guess is poor or f'(x) is near zero. The **secant method** replaces the derivative with a finite difference using the last two points, so it needs no calculus but two starting values. It converges faster than bisection but is less certain.\n\nIn practice: bracket first, then polish with Newton. Always check the residual f(x) at the end, and be suspicious of a root where the function merely touches the axis.\n\nExample: to find the root of f(x) = x^2 - 2 near 1.5, Newton gives x = 1.5 - (0.25)/(3) = 1.4167, then 1.41422, converging quickly to the square root of 2.",
+   "workedExample": "Use the bisection method on f(x) = x^3 - x - 2 to three iterations, starting with a = 1 and b = 2.\n\nStep 1: f(1) = 1 - 1 - 2 = -2 and f(2) = 8 - 2 - 2 = 4, so a root lies in [1, 2].\n\nStep 2: m = 1.5, f(1.5) = 3.375 - 1.5 - 2 = -0.125. Negative, so replace a: interval [1.5, 2].\n\nStep 3: m = 1.75, f(1.75) = 5.3594 - 1.75 - 2 = 1.6094. Positive, so replace b: interval [1.5, 1.75].\n\nStep 4: m = 1.625, f(1.625) = 4.2910 - 1.625 - 2 = 0.6660. Positive, so interval [1.5, 1.625].\n\nAnswer: after three iterations the root is bracketed between 1.5 and 1.625, best estimate about 1.56; the true root is near 1.5214.",
+   "keyTerms": [
+    {
+     "term": "Root",
+     "definition": "A value of x for which the function f(x) equals zero."
+    },
+    {
+     "term": "Bisection method",
+     "definition": "A bracketing root-finding method that repeatedly halves an interval known to contain a sign change."
+    },
+    {
+     "term": "Newton-Raphson method",
+     "definition": "An iterative root-finding formula x(new) = x - f(x)/f'(x) based on the tangent to the curve."
+    },
+    {
+     "term": "Secant method",
+     "definition": "A root-finding method that approximates the derivative by a finite difference between the two most recent points."
+    },
+    {
+     "term": "Tolerance",
+     "definition": "The small error level at which an iterative computation is stopped and the answer accepted."
+    }
+   ]
+  },
+  {
+   "title": "Solving systems of linear equations",
+   "explanation": "Civil engineering analysis is full of simultaneous linear equations: nodal equilibrium in trusses and frames, stiffness equations in finite element models, pipe network flows, and slope stability slices. Written in matrix form they are Ax = b, where A is the coefficient matrix, x the unknown vector and b the right-hand side.\n\n**Direct methods** give the answer in a fixed number of steps, up to round-off. **Gaussian elimination** uses row operations to turn A into an upper triangular matrix, then solves by back substitution. **Partial pivoting** — swapping rows so the largest available pivot is used — is essential to avoid dividing by a tiny number and amplifying round-off. **LU decomposition** factors A into a lower and upper triangular matrix once, which is efficient when the same A is solved for many different b vectors, as in load cases.\n\n**Iterative methods** start with a guess and improve it. **Jacobi iteration** computes each new unknown from the old values of all the others; **Gauss-Seidel** uses the newest values immediately, so it usually converges faster. Both need the matrix to be **diagonally dominant** (each diagonal entry larger in magnitude than the sum of the rest of its row) to be sure of convergence. Iteration stops when the change between successive vectors is below a tolerance.\n\nWhich to choose? Direct methods are robust and preferred for small or dense systems; iterative methods are attractive for large sparse systems such as finite element meshes, where they save memory and time. Always check the **residual** b - Ax and, for badly conditioned matrices, remember that a small residual does not guarantee a small error in x.",
+   "workedExample": "Solve by Gauss-Seidel, one iteration, starting from x1 = x2 = 0:\n2x1 + x2 = 4\nx1 + 3x2 = 5\n\nStep 1: From the first equation, x1 = (4 - x2)/2 = (4 - 0)/2 = 2.\n\nStep 2: From the second equation, using the new x1, x2 = (5 - x1)/3 = (5 - 2)/3 = 1.\n\nStep 3: The matrix is diagonally dominant (2 > 1 and 3 > 1), so iteration is safe. The exact solution is x1 = 1.4, x2 = 1.2; the next iteration gives x1 = (4 - 1)/2 = 1.5 and x2 = (5 - 1.5)/3 = 1.1667, moving towards it.\n\nAnswer: after one iteration x1 = 2, x2 = 1, improving towards (1.4, 1.2).",
+   "keyTerms": [
+    {
+     "term": "Gaussian elimination",
+     "definition": "A direct method that uses row operations to reduce a linear system to triangular form before back substitution."
+    },
+    {
+     "term": "Partial pivoting",
+     "definition": "Row swapping during elimination so that the largest available element is used as the pivot, improving numerical stability."
+    },
+    {
+     "term": "Diagonally dominant",
+     "definition": "A matrix property where each diagonal element is larger in magnitude than the sum of the other elements in its row, which guarantees convergence of Jacobi and Gauss-Seidel iteration."
+    },
+    {
+     "term": "Gauss-Seidel iteration",
+     "definition": "An iterative solver that immediately uses each newly computed unknown in the following equations."
+    },
+    {
+     "term": "Residual",
+     "definition": "The vector b - Ax, measuring how well a computed solution satisfies the original equations."
+    }
+   ]
+  },
+  {
+   "title": "Interpolation and curve fitting",
+   "explanation": "Engineers rarely have a formula for every quantity; they have data — a table of rainfall against runoff, a stress-strain test, a set of spot levels. **Interpolation** estimates values between known data points and passes exactly through them. **Curve fitting** (least squares) finds the best overall curve when data are scattered and should not be forced through every noisy point.\n\n**Linear interpolation** joins two neighbouring points with a straight line: y = y1 + (x - x1)(y2 - y1)/(x2 - x1). It is simple and adequate for closely spaced data. **Lagrange interpolation** builds a single polynomial through all the points; it is elegant but can oscillate wildly between widely spaced points (Runge's phenomenon), so it is used with modest numbers of points. **Newton's divided difference** form gives the same polynomial but lets you add a new data point without starting again. **Spline interpolation** (typically cubic) joins low-order pieces smoothly and avoids the oscillation, which is why it is standard in surveying and CAD software.\n\nFor fitting, the **method of least squares** chooses parameters that minimise the sum of squared vertical deviations. For a straight line y = a + bx, the normal equations give b = (n*sum(xy) - sum(x)*sum(y)) / (n*sum(x^2) - (sum(x))^2) and a = mean(y) - b*mean(x). The **coefficient of determination** R^2 indicates how much of the variation is explained.\n\nExample: a hydrologist has runoff measurements at three gauged points on a river and needs a value at an ungauged point between them; linear or spline interpolation gives a defensible estimate, while a least-squares line through all the catchment data gives the general trend.",
+   "workedExample": "Interpolate linearly the value of y at x = 3, given (x, y) = (2, 10) and (5, 25).\n\nStep 1: The slope between the points is (25 - 10)/(5 - 2) = 15/3 = 5.\n\nStep 2: Apply y = y1 + slope*(x - x1) = 10 + 5*(3 - 2).\n\nStep 3: y = 10 + 5 = 15.\n\nAnswer: the interpolated value is 15. Note that x = 3 is one third of the way from 2 to 5, so the value is one third of the way from 10 to 25, which confirms the result.",
+   "keyTerms": [
+    {
+     "term": "Interpolation",
+     "definition": "Estimating an unknown value between known data points with a function that passes through those points."
+    },
+    {
+     "term": "Least squares",
+     "definition": "A fitting method that chooses parameters minimising the sum of squared deviations between data and the fitted curve."
+    },
+    {
+     "term": "Lagrange polynomial",
+     "definition": "A polynomial written as a weighted sum of basis polynomials that passes exactly through a given set of points."
+    },
+    {
+     "term": "Spline",
+     "definition": "A piecewise polynomial that interpolates data with smooth joins between segments."
+    },
+    {
+     "term": "Coefficient of determination",
+     "definition": "R-squared, the fraction of the variation in the data explained by the fitted model."
+    }
+   ]
+  },
+  {
+   "title": "Numerical integration and differentiation",
+   "explanation": "Integrals in engineering often have no elementary antiderivative — the area under a measured load diagram, the volume of an irregular earthwork, the work done by a varying force. Numerical integration (called **quadrature**) approximates the integral by summing areas of simple shapes.\n\nThe **trapezoidal rule** joins successive points with straight lines: for equally spaced points with step h, the integral is approximately h/2 * [f0 + 2(f1 + f2 + ... + f(n-1)) + fn]. It is exact for straight lines and has error of order h^2. **Simpson's rule** fits a parabola through each pair of intervals: integral is approximately h/3 * [f0 + 4(f1 + f3 + ...) + 2(f2 + f4 + ...) + fn], requiring an even number of intervals. It is exact for cubics and has error of order h^4, so halving h cuts the error by about sixteen. That is why Simpson's rule is preferred when the function is smooth.\n\nNumerical **differentiation** goes the other way: the forward difference (f(x+h) - f(x))/h, the backward difference, and the more accurate central difference (f(x+h) - f(x-h))/(2h). Differentiation amplifies noise, so a small step is not always better — round-off in the numerator divided by a tiny h can ruin the answer. There is an optimum step size.\n\nExample: the cross-sectional area of a trench is measured at intervals along its length; the trapezoidal rule converts these areas into a volume, exactly the calculation a quantity surveyor does for earthworks.",
+   "workedExample": "Estimate the integral of f(x) = x^2 from 0 to 2 using Simpson's rule with h = 0.5.\n\nStep 1: The points are x = 0, 0.5, 1.0, 1.5, 2.0, giving f = 0, 0.25, 1, 2.25, 4.\n\nStep 2: There are four intervals, an even number, so Simpson's rule applies: integral = h/3 * [f0 + 4(f1 + f3) + 2(f2) + f4].\n\nStep 3: Bracket = 0 + 4(0.25 + 2.25) + 2(1) + 4 = 0 + 10 + 2 + 4 = 16.\n\nStep 4: Integral = 0.5/3 * 16 = 2.6667.\n\nAnswer: approximately 2.667. The exact value is 8/3 = 2.6667, so Simpson's rule is exact here, as expected for a quadratic.",
+   "keyTerms": [
+    {
+     "term": "Quadrature",
+     "definition": "The numerical approximation of a definite integral by summing weighted function values."
+    },
+    {
+     "term": "Trapezoidal rule",
+     "definition": "An integration rule that approximates the area under a curve by a series of trapezoids between equally spaced points."
+    },
+    {
+     "term": "Simpson's rule",
+     "definition": "An integration rule that fits parabolas through pairs of intervals, giving high accuracy for smooth functions."
+    },
+    {
+     "term": "Step size",
+     "definition": "The spacing h between successive points used in numerical integration or differentiation."
+    },
+    {
+     "term": "Central difference",
+     "definition": "A derivative approximation using points on both sides of x, (f(x+h) - f(x-h))/(2h), which is more accurate than one-sided differences."
+    }
+   ]
+  },
+  {
+   "title": "Numerical solution of ordinary differential equations",
+   "explanation": "Many civil engineering processes are described by differential equations: the settlement of a consolidating clay layer, the drawdown of a reservoir, the vibration of a structure, the cooling of mass concrete. When the equation cannot be solved analytically, we march forward in steps from known initial conditions. This is the **initial value problem**: given dy/dx = f(x, y) and y(x0) = y0, find y at later x.\n\nThe simplest method is **Euler's method**: y(new) = y + h*f(x, y), taking the slope at the start of each step and following it across the step. It is easy but only first order, so errors accumulate and it can be unstable unless h is very small. The **modified Euler (midpoint) method** predicts a value, evaluates the slope there, and averages, improving accuracy. The **Runge-Kutta method** (commonly fourth order, RK4) evaluates the slope four times per step and combines them with weights 1/6, 2/6, 2/6, 1/6; it gives much better accuracy for the same step size and is the workhorse of engineering software.\n\nKey practical points: a smaller step h reduces **local truncation error** but increases round-off and computation; **stability** limits how large h can be for a given equation; and stiff equations (with widely differing rates) need special methods. Always check a numerical solution against an analytical solution where one exists, or against a coarser and finer step to see whether the answer is converging.\n\nExample: radioactive decay or first-order consolidation, dy/dt = -k*y, can be stepped with Euler to show exponential decrease; halving h visibly improves the match to the exact exponential.",
+   "workedExample": "Use one step of Euler's method with h = 0.1 to solve dy/dx = x + y, y(0) = 1, estimating y(0.1).\n\nStep 1: At x = 0, y = 1, the slope is f(0, 1) = 0 + 1 = 1.\n\nStep 2: Euler gives y(new) = y + h*f = 1 + 0.1*1 = 1.1.\n\nStep 3: So y(0.1) is approximately 1.1.\n\nStep 4: Check with the exact solution y = 2e^x - x - 1, which gives y(0.1) = 2(1.10517) - 0.1 - 1 = 1.11034. The Euler estimate is low by about 0.0103, a typical first-order error that shrinks roughly in proportion to h.\n\nAnswer: y(0.1) is approximately 1.1 by Euler's method.",
+   "keyTerms": [
+    {
+     "term": "Initial value problem",
+     "definition": "A differential equation together with the value of the unknown function at a starting point, solved by stepping forward."
+    },
+    {
+     "term": "Euler's method",
+     "definition": "A first-order stepping method that advances the solution along the slope evaluated at the start of each step."
+    },
+    {
+     "term": "Runge-Kutta method",
+     "definition": "A family of stepping methods that combine several slope evaluations per step to achieve higher accuracy."
+    },
+    {
+     "term": "Step size",
+     "definition": "The increment h by which the independent variable is advanced in each step of a numerical solution."
+    },
+    {
+     "term": "Local truncation error",
+     "definition": "The error introduced in a single step of a numerical method, before errors from earlier steps are added."
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "q": "A measured length of 20 m has an absolute error of 0.2 m. What is the relative error?",
+   "options": [
+    "0.1, or 10 percent",
+    "0.01, or 1 percent",
+    "0.02, or 2 percent",
+    "0.2, or 20 percent"
+   ],
+   "answer": 1,
+   "why": "Relative error is absolute error divided by the true value: 0.2/20 = 0.01, which is 1 percent."
+  },
+  {
+   "q": "Which property guarantees that the bisection method will find a root?",
+   "options": [
+    "The starting guess is close to the root",
+    "The derivative is never zero",
+    "The function is differentiable everywhere",
+    "The two starting values give function values of opposite sign"
+   ],
+   "answer": 3,
+   "why": "Bisection relies on a sign change between the endpoints, which by the intermediate value theorem ensures a root lies inside the interval."
+  },
+  {
+   "q": "Why is partial pivoting used in Gaussian elimination?",
+   "options": [
+    "It makes the matrix symmetric",
+    "It removes the need for back substitution",
+    "It reduces the number of equations to be solved",
+    "It avoids dividing by very small pivots and so limits round-off error"
+   ],
+   "answer": 3,
+   "why": "Swapping rows to use the largest available pivot keeps the multipliers small and improves numerical stability; back substitution is still required."
+  },
+  {
+   "q": "For Gauss-Seidel iteration to be guaranteed to converge, the coefficient matrix should be:",
+   "options": [
+    "Diagonally dominant",
+    "Singular",
+    "Upper triangular",
+    "Symmetric"
+   ],
+   "answer": 0,
+   "why": "Diagonal dominance ensures the iteration contracts towards the solution; a singular matrix has no unique solution at all."
+  },
+  {
+   "q": "Linear interpolation between (1, 4) and (4, 16) gives a value at x = 2 of:",
+   "options": [
+    "12",
+    "6",
+    "8",
+    "10"
+   ],
+   "answer": 2,
+   "why": "The slope is (16-4)/(4-1) = 4, so y = 4 + 4(2-1) = 8; x = 2 is one third of the way along, matching one third of the rise."
+  },
+  {
+   "q": "Simpson's rule requires which condition on the data?",
+   "options": [
+    "An even number of intervals",
+    "That the function is a straight line",
+    "An odd number of points",
+    "Equally spaced points only in the y direction"
+   ],
+   "answer": 0,
+   "why": "Simpson's rule fits parabolas over pairs of intervals, so the number of intervals must be even; the number of points is then odd."
+  },
+  {
+   "q": "Compared with Euler's method at the same step size, the fourth-order Runge-Kutta method generally gives:",
+   "options": [
+    "A result that cannot be checked",
+    "A less accurate result but fewer calculations",
+    "Exactly the same result",
+    "A more accurate result because it evaluates the slope several times per step"
+   ],
+   "answer": 3,
+   "why": "RK4 combines four slope estimates per step with weights, giving much smaller truncation error than the single-slope Euler step."
+  },
+  {
+   "q": "A least-squares line is fitted to scattered data. What does a coefficient of determination R^2 close to 1 indicate?",
+   "options": [
+    "Most of the variation in the data is explained by the fitted line",
+    "The data are certainly linear in reality",
+    "The residuals are all negative",
+    "The line passes through every data point"
+   ],
+   "answer": 0,
+   "why": "R-squared measures the proportion of variation explained by the model; it does not require the line to pass through the points or prove the underlying relationship is linear."
+  },
+  {
+   "q": "In numerical differentiation using a central difference, making h extremely small can give a poor answer because:",
+   "options": [
+    "Central differences only work for polynomials",
+    "Round-off error in the numerator is divided by a very small number",
+    "The function is no longer continuous",
+    "The formula becomes invalid for small h"
+   ],
+   "answer": 1,
+   "why": "Subtracting two nearly equal function values loses significant digits, and dividing that noisy difference by a tiny h amplifies the error, so there is an optimum step size."
+  }
+ ],
+ "written": [
+  {
+   "q": "Explain the difference between truncation error and round-off error, and give one way each can be reduced.",
+   "modelAnswer": "Truncation error arises when an exact infinite process is replaced by a finite approximation, for example stopping a series or taking a finite step in a differential equation; it is reduced by using a higher-order method or a smaller step size. Round-off error arises from representing numbers to a limited number of digits and is worsened by subtracting nearly equal quantities; it can be reduced by avoiding such subtractions, using pivoting, or carrying more precision.",
+   "why": "The marker looks for a correct distinction between the two sources of error and a sensible, specific remedy for each, not just a definition."
+  },
+  {
+   "q": "Describe the steps of the bisection method and state one advantage and one disadvantage compared with Newton-Raphson.",
+   "modelAnswer": "Start with a and b such that f(a) and f(b) have opposite signs, so a root is bracketed. Evaluate the midpoint, keep the half interval in which the sign change occurs, and repeat until the interval is below the tolerance. Its advantage is guaranteed convergence once a bracket exists; its disadvantage is slow, first-order convergence, whereas Newton-Raphson converges much faster but needs a derivative and a good starting guess and may diverge.",
+   "why": "The marker wants the bracket-then-halve procedure stated in order, plus a fair comparison of reliability against speed and requirements."
+  },
+  {
+   "q": "Why is Simpson's rule usually preferred to the trapezoidal rule for smooth functions, and what restriction does it impose?",
+   "modelAnswer": "Simpson's rule fits parabolas over pairs of intervals, so its error is of order h^4 compared with h^2 for the trapezoidal rule; halving the step reduces its error far more sharply, giving much better accuracy for the same data. The restriction is that the number of intervals must be even, that is, an odd number of equally spaced points.",
+   "why": "The marker looks for the order-of-error comparison and the even-number-of-intervals requirement, showing understanding rather than a memorised formula."
+  }
+ ],
+ "examTips": [
+  "Show the iteration table: for root finding and iterative solvers, write each step's values and the stopping criterion, because method marks are awarded for the procedure even if the final number slips.",
+  "Memorise the core formulas exactly — Newton-Raphson, the trapezoidal and Simpson brackets, the Euler step, and the least-squares slope — and practise substituting into them with real numbers rather than only reading them.",
+  "Check convergence conditions before iterating: state whether a bracket exists for bisection, whether the matrix is diagonally dominant for Jacobi or Gauss-Seidel, and whether the interval count is even for Simpson's rule.",
+  "Keep units and significant figures consistent, and quote the error or residual at the end; an answer with no accuracy statement loses credibility in a numerical methods question.",
+  "When a question asks you to compare methods, structure the answer as accuracy, convergence or stability, and computational effort, with one concrete reason for each rather than a general description."
+ ],
+ "readings": [
+  {
+   "title": "Euler's Method Differential Equations, Examples, Numerical Methods, Calculus",
+   "url": "https://www.youtube.com/watch?v=ukNbG7muKho",
+   "kind": "video",
+   "by": "The Organic Chemistry Tutor"
+  }
+ ],
+ "sources": [],
+ "basis": "title",
+ "reviewer": "qwen3.8-27b"
+}
