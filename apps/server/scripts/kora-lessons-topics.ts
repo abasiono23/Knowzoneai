@@ -33,6 +33,274 @@ const CYBER_RULES =
 const ETHICAL_HACKING_RULES =
   "This is an educational lesson in ethical hacking and defensive security. Every practical step is performed ONLY on systems the learner owns or has explicit written permission to test, or on purpose-built practice targets and legal training ranges. State clearly, at the start and end, that these techniques are for learning and authorised testing only, and that accessing any computer, network or account without permission is a crime. Teach the method and the defence. Do NOT name or target real people, companies, websites, IP addresses or accounts. Do NOT include instructions for evading detection, stealing data or credentials, deploying malware/ransomware, or attacking anyone. Commands shown operate on the learner's own lab machines (e.g. a local VM) only. Encourage permission, scope and disclosure throughout. The few lab-scoped commands and named practice tools this brief asks for are a required part of the lesson: keep them, always tied to the learner's own lab. The lesson has a hook, the core idea, the walkthrough or worked example, a quick check, common mistakes (including the legal and ethical ones) and a recap.";
 
+/**
+ * The 20 practical, lab-scoped lessons in password cracking, SQL injection and Wi-Fi security.
+ * On TOP of ETHICAL_HACKING_RULES, each brief bakes in a tight legal boundary for its area, said at the
+ * start and the end, and every cluster ends on the defensive lesson (how to stop the attack).
+ */
+const LAB_SCOPE_COMMON =
+  "State the legal and ethical boundary plainly at the START of the lesson and again at the END. No evasion or anti-forensics, no credential theft at scale, no malware, no targeting real people, sites, networks or IP addresses, and nothing optimised for attacking others. Every command runs on the learner's OWN lab machine, their OWN password hashes, their OWN access point, or a purpose-built vulnerable practice app only. Keep real commands minimal and lab-scoped: enough to be genuinely practical, never a step-by-step playbook for attacking others.";
+
+const PW_SCOPE =
+  "HARD BOUNDARY for this password-cracking lesson: cracking is ONLY EVER performed on password hashes the learner GENERATED THEMSELVES — the learner picks a password, makes its hash, then cracks that very hash. NEVER a real account, NEVER a leaked, breached or stolen hash dump, NEVER anyone else's data. The whole point is to prove why long, unique passphrases and good storage (salting and slow hashing) defeat cracking. " +
+  LAB_SCOPE_COMMON;
+
+const SQLI_SCOPE =
+  "HARD BOUNDARY for this SQL-injection lesson: it is ONLY EVER performed on an INTENTIONALLY VULNERABLE practice app the learner installed themselves (DVWA or OWASP Juice Shop) or a legal training range (PortSwigger Web Security Academy, TryHackMe). NEVER a real website, NEVER one you do not own. Always show the flaw and then show the fix. " +
+  LAB_SCOPE_COMMON;
+
+const WIFI_SCOPE =
+  "HARD BOUNDARY for this Wi-Fi lesson: it is ONLY EVER performed on the learner's OWN access point — a router they own and control, on their own property — to prove why a long passphrase and WPA3 matter. NEVER anyone else's network; even probing or capturing from a network you do not own is a crime. " +
+  LAB_SCOPE_COMMON;
+
+const PRACTICAL_SCOPED_TOPICS: Topic[] = [
+  // ── Password cracking (7): ends on pw-defend ──
+  {
+    id: 'pw-hashing',
+    title: 'How passwords are stored: hashing and salting',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `How passwords are stored (password-cracking cluster, lesson 1 of 7). Hook: when you sign up to a site, where does your password go, and what happens if that site is breached? Core idea: a well-built site NEVER stores your password as plain text; it stores a hash, a one-way fingerprint made by a hash function, so the same input always gives the same fixed-length output and you cannot work backwards from the hash to the password. When you log in, the site hashes what you typed and compares fingerprints. Two problems a naive hash still has: identical passwords give identical hashes (so an attacker spots repeats and uses precomputed tables), and fast general-purpose hashes like MD5 or SHA-256 can be tried billions of times a second. The fixes: a SALT, a unique random value added to each password before hashing, so two people with the same password get different hashes and precomputed tables are useless; and a SLOW, purpose-built password hash (bcrypt, scrypt, Argon2) that is deliberately expensive to compute, so guessing is throttled. Worked example, strictly on your OWN data: on your own lab machine pick a throwaway password, compute its SHA-256 hash and look at the fixed-length hex string; change one letter and watch the whole hash change; then note that a salted bcrypt hash of the same password is longer and starts with a cost marker. This is the hash you will later try to crack in this series, and it is always one you made yourself. Quick check: why does adding a salt mean two users with the same password no longer share a hash? (Each gets a different random salt before hashing.) Common mistakes, including the legal ones: storing or 'reversing' plain-text passwords; thinking encoding (base64) or a fast hash alone is safe; and the boundary rule, that you only ever handle hashes you generated yourself, never a real site's user table or a breach dump. Recap: hash not plain text, salt for uniqueness, slow hash to throttle guessing. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-attacks',
+    title: 'Dictionary and brute-force attacks explained',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `How password guessing works, as a concept (password-cracking cluster, lesson 2 of 7). Hook: if a site only keeps hashes, how do attackers still 'crack' passwords? Core idea: cracking is offline guessing. Given a hash you are allowed to test (in this series, one you made yourself), a tool guesses a candidate password, hashes it the same way, and checks for a match. Two broad strategies: a DICTIONARY attack tries a list of likely passwords (common words, names, previous leaks, with small tweaks) and is fast because people pick predictable passwords; a BRUTE-FORCE attack tries every combination of characters up to some length and always works eventually but explodes with length. The key intuition: each extra character multiplies the number of combinations, so length beats complexity; a slow salted hash multiplies the time per guess, so good storage (last lesson) makes both strategies impractical. Worked example, concept only on your OWN hash: estimate guesses for a 4-character lowercase password (26^4, about 460,000) versus a 12-character random one (astronomically larger), and show how a slow hash turning a million guesses a second into a thousand changes the picture. No attack is run here; this lesson is the mental model for the hands-on lessons that follow, all on hashes you generated. Quick check: which grows the search space faster, adding one more character or swapping a letter for a symbol? (Adding a character.) Common mistakes, including the legal ones: believing a 'clever' short password is safe (tools know the tricks); thinking brute force is magic (it is just counting); and the boundary, that these ideas are practised only against your own self-made hashes, never real accounts or stolen dumps. Recap: dictionary first, brute force as fallback, length and slow hashing win. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-hashcat',
+    title: 'Hashcat on a hash you made yourself',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Using hashcat on your OWN hash (password-cracking cluster, lesson 3 of 7). Hook: you have made a hash of a password you chose; how does a real tool recover it, and what does that teach you? Core idea: hashcat is a fast, GPU-capable password-recovery tool used by defenders and auditors; it takes a hash, a hash type, and a source of guesses (a wordlist for a dictionary attack or a mask for brute force), and reports a match if it finds one. In this lesson the ONLY hash used is one the learner generated from a password they picked, on their own lab machine. Worked example, own hash only: on your lab machine, choose a weak demo password, save its MD5 or SHA-256 hash to a file, then run a dictionary attack, e.g. hashcat -m 0 your-hash.txt a-wordlist.txt, where -m 0 names the hash type; watch hashcat report the password you yourself chose, and note the speed. Then redo it with a strong 14-character passphrase of your own and watch the same attack fail within any reasonable time: the point lands. Say commands naturally aloud and let the board show the exact text. Quick check: what does the -m flag tell hashcat? (Which hash type the input is.) Common mistakes, including the legal ones: pointing hashcat at anything other than a hash you generated yourself; downloading or testing real breach dumps (illegal to possess and handle others' data); treating cracking speed as a party trick rather than evidence for strong passphrases. Recap: name the hash type, feed guesses, weak falls fast and strong does not — all on your own hash. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-john',
+    title: 'John the Ripper on your own hashes',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Using John the Ripper on your OWN hashes (password-cracking cluster, lesson 4 of 7). Hook: another classic tool, a slightly different workflow — and the same strict rule that the hashes are yours. Core idea: John the Ripper (JtR) is a long-standing open-source password auditor; it auto-detects many hash formats, runs a 'single' mode and a wordlist mode, and has an incremental (brute-force) mode. Defenders and system administrators use it to audit the strength of accounts ON SYSTEMS THEY RUN; here you use it only on hashes you made yourself on your lab machine. Worked example, own hash only: create a small file containing a username and a hash of a password you chose (the format JtR expects), run john --wordlist=a-wordlist.txt your-hashes.txt to try a dictionary, then john --show your-hashes.txt to display what was cracked — which is the password you picked. Repeat with a long random passphrase of your own and see it resist the same wordlist. Compare the feel of JtR with hashcat from the previous lesson: same lesson, that length and good hashing defeat guessing. Say commands naturally aloud; the board shows the exact text. Quick check: what does john --show do? (Displays the passwords already cracked from that file.) Common mistakes, including the legal ones: running JtR against system password files you do not administer, or any hashes not generated by you; assuming a cracked demo password means you may try the same on real accounts (you may not). Recap: JtR auto-detects, wordlist then incremental, --show reveals results — strictly on your own hashes. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-wordlists',
+    title: 'Wordlists and rules, on your own hashes',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Wordlists and rules (password-cracking cluster, lesson 5 of 7). Hook: why do dictionary attacks crack so many passwords so fast, and what does that reveal about how people choose them? Core idea: a wordlist is just a file of candidate passwords; the famous one used for training, rockyou, is a list of common passwords long used to teach defenders how predictable choices are. RULES are transformations applied to each word to mimic human habits: capitalising the first letter, adding a year or a '!' at the end, swapping letters for look-alike numbers (leetspeak). Rules multiply a modest list into millions of realistic guesses, which is exactly why 'Password1!' is not strong. You apply all of this ONLY to hashes you generated yourself, to feel how a small predictable change is no defence. Worked example, own hash only: on your lab machine, hash a password like your-town-plus-a-year that you chose, then run a wordlist with a simple rule set (e.g. hashcat -m 0 your-hash.txt a-wordlist.txt -r a-rules-file, or John's --rules) and watch the rule-mangled guess match the password you picked; then try a four-random-word passphrase of your own and watch the same rules miss entirely. Quick check: what does a rule do to each word in a wordlist? (Transforms it — e.g. adds numbers or symbols — to mimic common human tweaks.) Common mistakes, including the legal ones: thinking a predictable tweak (a year, a '!') makes a weak base strong; collecting or using wordlists built from real breach data as if they were targets rather than statistics; and testing anything but your own hashes. Recap: wordlist plus rules models human habits, which is why predictable passwords fall; random length does not — all demonstrated on your own hash. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-lab',
+    title: 'Worked lab: crack your own password, speed versus strength',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Worked lab: crack your OWN password and measure speed versus strength (password-cracking cluster, lesson 6 of 7). Hook: put the whole idea to the test on yourself — pick passwords, hash them, crack them, and watch the clock. Core idea: a single, careful lab on your own lab machine that ties the cluster together, using only hashes you generate from passwords you choose. Worked example, own hashes only, step by step: (1) choose three demo passwords of your own — a short simple one, a common word with a year, and a four-random-word passphrase; (2) make a SHA-256 hash of each and save them to a file; (3) run a dictionary-plus-rules attack with hashcat or John against that file; (4) record which fell and roughly how long each took: the short one in moments, the word-plus-year soon after the rules kick in, the passphrase not at all within the time you allow; (5) write one line on what this shows. The lesson is the measurement, not the cracking: speed of guessing versus length of password. Everything here is your own hash on your own machine; nothing leaves the lab. Quick check: in the lab, which password resisted the attack, and what single property made it strong? (The four-random-word passphrase; its length.) Common mistakes, including the legal ones: using a real password you actually use anywhere (pick throwaways), or any hash not made by you; concluding that because you cracked your own demo hash you may try the technique on someone's account — you may not, that is a crime. Recap: you hashed and cracked your own passwords, saw length beat complexity, and proved why the defences in the next lesson matter. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'pw-defend',
+    title: 'Defending passwords: passphrases, managers, 2FA and salted hashing',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Defending against password cracking (password-cracking cluster, lesson 7 of 7 — the defensive lesson the cluster ends on). Hook: you have seen weak passwords fall in your own lab; now make cracking pointless. Core idea: defence has two sides, the user's and the developer's. For everyone: LENGTH first — a passphrase of four or more random words beats a short complex password; UNIQUE passwords for every account so one leak does not open the rest; a PASSWORD MANAGER to generate and remember them behind one strong master password; and TWO-FACTOR authentication (an authenticator app or hardware key, better than SMS) so a stolen password alone is not enough. For developers and anyone running a system: never store plain text; use a SLOW, SALTED password hash (bcrypt, scrypt or Argon2) with sensible cost settings; add rate limiting and lockouts so online guessing is throttled; and support 2FA. Worked example, defensive and on your own data: take the short demo password that fell in the lab lesson, replace it with a four-random-word passphrase, store it as a salted bcrypt hash on your lab machine, and note that the attacks from earlier lessons now fail within any realistic time — the same tools, a different outcome, because of length and slow salted hashing. Quick check: name the single most important property of a strong password, and one thing a developer must add when storing it. (Length; a salt with a slow hash.) Common mistakes: reusing passwords, trusting complexity rules over length, SMS-only 2FA, and (for developers) fast unsalted hashes with no rate limiting. Recap: long unique passphrases, a manager, 2FA, and salted slow hashing — the cluster ends on how to STOP the attack. ${PW_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+
+  // ── SQL injection (7): ends on sqli-defend ──
+  {
+    id: 'sqli-db',
+    title: 'How databases and SQL work',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `How databases and SQL work (SQL-injection cluster, lesson 1 of 7). Hook: when an app shows your profile or your orders, where do those come from, and how does it ask for exactly yours? Core idea: most apps keep data in a relational database — tables of rows and columns, like linked spreadsheets (a users table, an orders table). The app talks to the database in SQL, Structured Query Language. The commands you need to recognise: SELECT columns FROM a table WHERE a condition (reading), plus INSERT, UPDATE and DELETE (writing). A WHERE clause filters rows, e.g. SELECT * FROM users WHERE id = 1 returns one user. The crucial point for later: the app usually builds these queries using values that came from the user (a login box, a search field, a URL parameter), and how it combines code with that user input is exactly where injection will become possible. Worked example, lab only: on an intentionally vulnerable practice app you installed (DVWA), look at a page that fetches a record by id and read the SELECT it runs; trace how the id in the URL becomes part of the WHERE clause. No attack yet — just see query, input, result. Quick check: in SELECT * FROM users WHERE id = 1, what does the WHERE clause do? (Filters to the rows where id equals 1.) Common mistakes, including the legal ones: confusing a database with the website itself; and the boundary, that you only ever inspect apps you installed to be vulnerable or legal training ranges, never a real site's database. Recap: tables and rows, SQL to read and write, WHERE to filter, and user input ends up inside queries. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-what',
+    title: 'What SQL injection is and why it happens',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `What SQL injection is and why it happens (SQL-injection cluster, lesson 2 of 7). Hook: what if the text you type into a search box could change the database command the app runs? That is SQL injection. Core idea: SQLi happens when an app builds a SQL query by gluing user input directly into the query text, so input is treated as CODE instead of as DATA. If a login runs a query that pastes your typed username and password straight in, a crafted input can close the intended string and add the attacker's own SQL — changing WHERE id = '...' into something that is always true, so the condition no longer filters. The root cause is mixing untrusted input with query code; the fix (later lesson) is to keep them separate. Impact in plain terms: reading data you should not see, bypassing a login, or in bad cases changing data. Worked example, lab only, concept not recipe: on DVWA you installed, see how an input field feeds a WHERE clause, and how an input containing a quote breaks the query and produces a database error — the error itself is the clue that input is being treated as code. Stop at the clue; the how-to-read-data comes in the scoped lab lessons that follow, on DVWA only. Quick check: in one phrase, what mistake makes SQLi possible? (Treating user input as part of the SQL code instead of as data.) Common mistakes, including the legal ones: thinking only 'big' sites are affected; and the boundary, that probing for SQLi on any site you do not own or that was not built for practice is a crime even if 'nothing happened'. Recap: input glued into a query becomes code; that is the flaw, and separating them is the fix. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-find',
+    title: 'Finding SQL injection on DVWA',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Finding SQL injection on DVWA (SQL-injection cluster, lesson 3 of 7). Hook: how does a tester tell whether an input is vulnerable, before doing anything more? Core idea: you probe gently and watch for a tell. The classic first test is a single quote: entering a ' into a field or parameter and seeing whether the app returns a database error or behaves oddly suggests your input is reaching the query unescaped. A second test is a logically true versus false condition that changes the results, showing the WHERE clause can be influenced. This is done ONLY on DVWA, the Damn Vulnerable Web Application you installed in your own lab, with its security level set to Low and the View Source button available to read the code behind the page. Worked example, DVWA lab only: open DVWA's SQL Injection page at Low, submit a plain id and note the normal result; submit an id containing a single quote and observe the error or change; open View Source to see the query concatenating your input — the flaw made visible. Keep it to detection; reading out data is the next, still-lab, lesson. Quick check: what does a database error after entering a single quote suggest? (Your input is reaching the SQL query without being safely handled.) Common mistakes, including the legal ones: 'just trying a quote' on a real website (that is unauthorised testing and a crime); exposing DVWA to the internet or a shared network; and assuming an error means you may go further on anything but your own lab app. Recap: a quote or a true/false test reveals injectable input — on DVWA in your own lab, with the source open to show why. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-union',
+    title: 'UNION-based reads on DVWA',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `UNION-based SQL injection on DVWA (SQL-injection cluster, lesson 4 of 7). Hook: once an input is injectable, how can it be used to read data the page was never meant to show — and why does that prove the fix matters? Core idea: SQL's UNION joins the rows of one SELECT onto another, so an injectable query can be extended to also return columns the attacker names, provided the number and types of columns line up. The method in principle: work out how many columns the original query returns (ORDER BY or a series of NULLs), then add a UNION SELECT that returns chosen values. Done ONLY on DVWA you installed, at Low, this demonstrates how a flaw becomes data exposure. Keep the example minimal and lab-scoped: show the shape of a UNION read that returns, say, a version string or a value from the same practice database, not a drawn-out exfiltration recipe. Worked example, DVWA lab only: on DVWA's SQL Injection page at Low, determine the column count, then use a UNION SELECT to display a harmless value (such as the database version) in the page, proving the query was extended; then open View Source to connect what you typed to the query that ran. Quick check: what must match between the original query and your injected SELECT for a UNION to work? (The number of columns.) Common mistakes, including the legal ones: trying UNION tricks on any real site or data you do not own; dumping real personal data even in a lab 'for fun'; memorising a payload instead of understanding the column-count idea. Recap: UNION appends attacker-chosen columns when counts match — shown on DVWA to prove why unseparated input is dangerous. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-blind',
+    title: 'Blind SQL injection concepts on the lab',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Blind SQL injection, concepts (SQL-injection cluster, lesson 5 of 7). Hook: what if the app is vulnerable but shows no error and no data — can injection still leak information? Core idea: in blind SQLi the attacker gets no direct output, so they ask the database true/false questions and read the ANSWER from the app's behaviour. Two flavours, as concepts: boolean-based, where a true condition makes the page respond one way and a false condition another (content differs), and time-based, where a condition tells the database to wait (a sleep) so a slow response means 'true'. Either way, information is recovered one bit at a time by inference. This is taught as a CONCEPT on the lab only, to show that 'no visible output' is not safety; it is slow and noisy, which is itself a defensive lesson (it is detectable and rate-limitable). Worked example, DVWA lab only, illustrative: on DVWA's blind SQL Injection page at Low, submit a condition that is clearly true and note the page's response, then one that is clearly false and note the difference; name how a tester would, in principle, use that difference to infer a single fact — without grinding out a full extraction. Quick check: in blind SQLi, where does the information come from if not from printed data? (From the app's behaviour — different content, or a delayed response — to true/false conditions.) Common mistakes, including the legal ones: assuming an app with no error messages is safe from SQLi; running automated blind extraction against anything but your own lab app; equating the concept with permission to try it elsewhere. Recap: blind SQLi infers data from behaviour, bit by bit — demonstrated as a concept on the lab, pointing straight at the fix. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-sqlmap',
+    title: 'sqlmap against your own DVWA',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Using sqlmap against your OWN DVWA (SQL-injection cluster, lesson 6 of 7). Hook: testers rarely do this by hand — a tool automates the checking, which is powerful and exactly why scope matters. Core idea: sqlmap is an open-source tool that automatically detects and exploits SQL injection; given a request, it probes parameters, works out the injection type, and can enumerate databases. Because it is noisy and automated it must ONLY ever be pointed at a target you own and are authorised to test — in this series, the DVWA instance running in your own lab. Worked example, own DVWA lab only: with DVWA running on your lab machine at Low, run sqlmap against the vulnerable parameter (supplying the request and your DVWA session so it reaches the practice page), and let it confirm the injection and list the practice database names — then stop. The lesson is that a tool makes confirmation trivial and that the only legitimate target is your own lab app; the same command against a site you do not own is a crime. Say the command naturally aloud; the board shows the exact text, pointed at the lab address only. Quick check: what is the ONLY acceptable target for sqlmap in this lesson? (Your own DVWA instance in your own lab.) Common mistakes, including the legal ones: pointing sqlmap at any real or third-party site 'to test it' (unauthorised and illegal, and its traffic is logged); running aggressive options that could damage even a lab app; believing that because the tool is public, using it on others is allowed. Recap: sqlmap automates detection on your OWN DVWA; the boundary, not the command, is the point — and the fix comes next. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'sqli-defend',
+    title: 'Stopping SQL injection: parameterised queries and validation',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Defending against SQL injection (SQL-injection cluster, lesson 7 of 7 — the defensive lesson the cluster ends on). Hook: you have seen injectable input treated as code; now make that impossible. Core idea: the root cause was mixing user input with query code, so the fix keeps them separate. The primary defence is PARAMETERISED QUERIES (prepared statements): the SQL is written once with placeholders, and the user's values are sent separately as parameters, so the database treats them strictly as data and never as code — this alone stops the classic attacks. Supporting defences, in layers: input VALIDATION (accept only what a field should contain, e.g. a numeric id), using safe database-access libraries or an ORM that parameterises by default, LEAST PRIVILEGE for the database account so a flaw cannot do much, and avoiding detailed database errors to users. Worked example, defensive, on the lab: take the DVWA page that was injectable at Low and compare it with DVWA's Impossible level via View Source — see the query rewritten as a prepared statement with a bound parameter and an id that is validated, and confirm that the quote and UNION tests from earlier lessons now do nothing because input is no longer code. Quick check: what is the single most important defence against SQL injection, and why does it work? (Parameterised queries: the database treats user values as data, not code.) Common mistakes: trying to 'escape' or blacklist bad characters instead of parameterising, validating on the client only, running the app's database account as an admin, leaking raw SQL errors. Recap: parameterise, validate, least privilege, quiet errors — the cluster ends on how to STOP the attack. ${SQLI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+
+  // ── Wi-Fi security (6): ends on wifi-defend ──
+  {
+    id: 'wifi-how',
+    title: 'Wi-Fi security explained: WEP, WPA2 and WPA3',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: true,
+    brief: `How Wi-Fi security works (Wi-Fi cluster, lesson 1 of 6). Hook: your Wi-Fi password does more than let you in — it decides whether the air around your home is readable by anyone nearby. Core idea: Wi-Fi sends data as radio, so anyone in range receives the signal; security standards encrypt it so only devices that know the key can understand it. The history, in one line each: WEP, the oldest, is broken and must never be used; WPA2, long the common standard, uses strong AES encryption and a pre-shared key (your Wi-Fi passphrase), but its handshake can be captured and the passphrase guessed offline, so a weak passphrase is the weak point; WPA3, the current standard, replaces that handshake with one (SAE / 'Dragonfly') designed to resist offline guessing even if captured, and is the recommendation today. Key terms: SSID (the network name), the pre-shared key (the passphrase), and the four-way handshake (the exchange when a device joins). Worked example, conceptual and about your OWN network: picture your home router — identify whether it is set to WPA2 or WPA3 in its settings, and note that whichever it is, the strength still rests on a long passphrase. A diagram of a router broadcasting to devices, with the key as a lock, fits here. Quick check: which standard should you avoid entirely, and which is the current best? (Avoid WEP; prefer WPA3.) Common mistakes, including the legal ones: leaving a router on WEP or an old default; thinking the standard alone is enough regardless of passphrase length; and the boundary, that everything hands-on in this cluster is done only on your OWN access point. Recap: Wi-Fi is radio, encryption protects it, WEP is dead, WPA2 leans on your passphrase, WPA3 is best. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'wifi-lab',
+    title: 'Set up your own test access point',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Set up your OWN test access point (Wi-Fi cluster, lesson 2 of 6). Hook: before you can safely learn how Wi-Fi attacks and defences work, you need a network that is unquestionably yours to experiment on. Core idea: the only legal and ethical Wi-Fi target is an access point you own and control, on your own property; this lesson sets one up and keeps it isolated so no one else is affected. Options: use your own home router that you administer, or, better for learning, a spare router or a cheap travel router you dedicate as a test AP, kept separate from the family network and with no important devices attached. Steps, on your OWN equipment: log in to the router's admin page, set a distinct test SSID, choose a known test passphrase that you will later try to recover (so you are only ever attacking your own, known secret), and note whether it offers WPA2 or WPA3. Keep the test AP on its own, away from devices you rely on, and write down the SSID and passphrase so there is no ambiguity that it is yours. Worked example, own AP only: configure a spare router as 'MyTestLab' with a deliberately short WPA2 passphrase for the length demonstration later, record both values, and confirm only a phone you own connects to it. Quick check: what is the one acceptable Wi-Fi network to practise on? (An access point you own and control, on your own property.) Common mistakes, including the legal ones: 'testing' on a shared flat, school, office, cafe or neighbour's network — a crime even to probe; attaching important devices to the test AP; not recording the passphrase so you can prove it is your own secret. Recap: a dedicated, isolated AP you own, with a known SSID and passphrase, is the foundation for every hands-on Wi-Fi lesson that follows. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'wifi-handshake',
+    title: 'Monitor mode and capturing a handshake from your own AP',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Monitor mode and capturing a handshake from your OWN access point (Wi-Fi cluster, lesson 3 of 6). Hook: how does a tester get the data needed to test a passphrase's strength — and why is it only ever their own network's data? Core idea: when a device joins a WPA2 network it performs a four-way handshake; a captured handshake contains enough to let someone test passphrase guesses OFFLINE (the next lesson). To capture it you put a compatible Wi-Fi adapter into MONITOR MODE, which lets it listen to nearby Wi-Fi management frames rather than just its own traffic. In this series the ONLY network listened to is the test AP you set up and own. Worked example, own AP only: with your own adapter, enable monitor mode (conceptually, airmon-ng style), start a capture focused on your test AP's channel, then connect a phone you own to the test AP so the handshake occurs and is recorded to a file. Keep it to capturing your own network's handshake — a single, focused capture of 'MyTestLab' that you own, saved for the cracking-demonstration lesson. Note that capturing frames from networks you do not own is illegal even if you never crack anything. Say commands naturally aloud; the board shows the exact text, aimed at your own AP only. Quick check: what does monitor mode let a Wi-Fi adapter do? (Listen to nearby Wi-Fi frames, not only its own traffic — used here only on your own AP.) Common mistakes, including the legal ones: capturing handshakes from any network you do not own (a crime); forgetting that a capture of someone else's traffic is itself an offence regardless of intent; using the wrong channel so you miss your own handshake. Recap: monitor mode listens, the four-way handshake is the prize, and it is only ever captured from your own test AP. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'wifi-crack',
+    title: 'Cracking your own passphrase to show why length matters',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Cracking your OWN Wi-Fi passphrase to prove why length matters (Wi-Fi cluster, lesson 4 of 6). Hook: you captured your own test AP's handshake — now see first-hand why a short passphrase is no protection and a long one is. Core idea: a captured WPA2 handshake lets a tool test passphrase guesses offline; it hashes each candidate the way WPA2 does and checks against the handshake. This is the same length-beats-complexity lesson as the password cluster, applied to Wi-Fi, and it is done ONLY against the handshake from your OWN test AP, whose passphrase you already know. Worked example, own AP only: take the handshake captured from 'MyTestLab' and run a dictionary attack against it (e.g. aircrack-ng with a wordlist, or hashcat's WPA mode) — because you set a deliberately short/weak test passphrase, the tool recovers the passphrase you yourself chose, demonstrating the risk. Then change your test AP's passphrase to a long four-random-word phrase, capture again, and watch the same attack fail: the point of the whole cluster. You are only ever recovering a secret you set on a network you own. Say commands naturally aloud; the board shows the exact text, against your own capture only. Quick check: after the demo, what single change made your test network uncrackable in practice? (A long passphrase — four or more random words.) Common mistakes, including the legal ones: running this against any handshake not from your own AP (illegal); possessing or using captures of other people's networks; thinking a short 'complex' passphrase is safe. Recap: offline guessing cracks a weak passphrase from a handshake, length defeats it — shown only on your own AP, leading straight to the defences. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'wifi-eviltwin',
+    title: 'Deauth and evil-twin: how they work and how to detect them',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Deauthentication and evil-twin attacks: how they work and how to DETECT and defend (Wi-Fi cluster, lesson 5 of 6). Hook: some Wi-Fi attacks target not the encryption but the people — tricking a device onto a fake network. How do they work, and how do you spot them? Core idea, taught as concepts aimed at DEFENCE, not a recipe: a deauthentication attack sends forged 'disconnect' frames so a device drops off its network (older networks accept these; a protection called management-frame protection, in WPA3 and modern WPA2, blocks them). An evil twin is a rogue access point that copies a real network's name (SSID) to lure devices into connecting, after which the attacker can intercept traffic or phish for the passphrase via a fake login page. The lesson stays on recognition and prevention: you are not told how to run these against others. Worked example, own network and own devices only: on your own test AP, observe the legitimate behaviour (your phone stays connected under management-frame protection), and learn the warning signs of an evil twin — two networks with the same name, an unexpected password prompt on a captive page, a sudden drop then a familiar-looking network appearing. Detection and defence: enable WPA3 or management-frame protection, prefer networks you have saved, do not enter your Wi-Fi passphrase into any web page, and use a VPN on untrusted Wi-Fi. Quick check: what is the giveaway of an evil-twin network? (A duplicate network name, often with an unexpected request to re-enter the passphrase.) Common mistakes, including the legal ones: sending deauth frames or running a rogue AP against anyone — a crime and never demonstrated here against others; trusting a network by name alone; re-entering your Wi-Fi password into a web prompt. Recap: deauth knocks devices off, evil twins impersonate a network; detect them and defend with WPA3/management-frame protection and caution — a defensive lesson by design. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+  {
+    id: 'wifi-defend',
+    title: 'Securing your Wi-Fi: WPA3, long passphrase and router hygiene',
+    subject: 'Cybersecurity',
+    label: 'Ethical hacking',
+    group: 'cyber',
+    skill: 'cybersecurity',
+    exams: [],
+    spelling: 'UK',
+    pictures: false,
+    brief: `Securing your Wi-Fi (Wi-Fi cluster, lesson 6 of 6 — the defensive lesson the cluster ends on). Hook: you have seen a weak passphrase fall and how fake networks lure devices; now lock your own Wi-Fi down for good. Core idea: a short checklist, each item tied to something earlier in the cluster. (1) Use WPA3 if your router and devices support it, or WPA2-AES otherwise, and never WEP or WPA. (2) Set a LONG passphrase — four or more random words — because, as your own-AP demo showed, length is what defeats offline guessing. (3) Change the router's ADMIN password from the default (different from the Wi-Fi passphrase) and keep the router's FIRMWARE updated to fix known flaws. (4) Turn off WPS (the push-button/PIN shortcut), which has known weaknesses. (5) Use a GUEST network for visitors and smart-home gadgets so they are separate from your main devices. (6) Enable management-frame protection where available to blunt deauth and evil-twin tricks, and do not type your Wi-Fi passphrase into web pages. Worked example, own router only: walk your own router's settings top to bottom — confirm WPA3/WPA2-AES, set a four-word passphrase, change the admin password, update firmware, disable WPS, switch on the guest network — the exact opposite of the weak test AP you attacked earlier. Quick check: name the two passwords on a router that should be different, and the encryption to choose. (The Wi-Fi passphrase and the admin password; choose WPA3, or WPA2-AES.) Common mistakes: reusing the admin default, a short passphrase, leaving WPS on, never updating firmware, putting everything on one network. Recap: WPA3, a long passphrase, a changed admin password, updates, no WPS, a guest network — the cluster ends on how to STOP the attacks you studied. ${WIFI_SCOPE} ${ETHICAL_HACKING_RULES}`,
+  },
+];
+
 const SCHOOL_TOPICS: Topic[] = [
   {
     id: 'cybersecurity-basics',
@@ -701,6 +969,7 @@ const SCHOOL_TOPICS: Topic[] = [
     pictures: false,
     brief: "How a data science project works, from question to answer. Cover the steps in order. One, ask a clear question that data can answer and that someone will act on ('Which month do our sales drop, and why?', not 'Tell me about sales'). Two, collect the data, or find existing data, and note where it came from. Three, clean it: missing values, duplicates, wrong formats. Four, explore it: summary numbers such as the mean, median and range, and charts, to see patterns and surprises; this is called exploratory data analysis. Five, analyse or model: find relationships, compare groups, or build a model that predicts; machine learning means a program learns patterns from past examples to make predictions on new data; test a model on data it has not seen. Six, communicate: a clear chart and one or two plain sentences that answer the question, with the limits stated honestly; then someone decides and acts. The steps loop: exploring often sends you back to collect or clean more. Tools: a spreadsheet is enough to start; then the languages Python and R, and SQL for asking questions of databases. Ethics: protect people's personal data, and do not hide results you dislike. Worked example: a school canteen asks 'Which meals are wasted most?'; it records meals served and thrown away for four weeks, cleans the sheet, charts waste by meal, finds one dish wasted twice as much as the others, and changes the menu, then measures again. Quick check: put these in order: clean the data, ask a question, communicate the result, explore the data, collect the data. (Ask, collect, clean, explore, communicate.) Common mistakes: starting with the data instead of the question, skipping cleaning, building a complicated model before a simple chart, reporting numbers without saying what they mean, claiming causes the data cannot show. For a beginner anywhere in the world, from secondary school to university and people learning on their own. Assume no background. Do not name a country's exam.",
   },
+  ...PRACTICAL_SCOPED_TOPICS,
 ];
 
 // ─── University courses ───────────────────────────────────────────────────────
