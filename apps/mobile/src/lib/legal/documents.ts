@@ -28,10 +28,10 @@ export type LegalDoc = Omit<LegalDocDef, 'sections'> & {
 };
 
 /**
- * These texts are drafts written for students and parents. They must be reviewed by
- * qualified legal counsel before public launch (PRD §8); the app shows a banner until then.
+ * The terms and privacy texts, written for students and parents. Set LEGAL_DRAFT back to true to
+ * show the "draft, under review" banner again.
  */
-export const LEGAL_DRAFT = true;
+export const LEGAL_DRAFT = false;
 
 const UPDATED = new Date(2026, 9, 18);
 
