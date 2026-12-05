@@ -43,6 +43,12 @@ const Env = z.object({
   // Cheap, fast model for bulk generation; stronger model for tutoring.
   OPENAI_MODEL_GENERATE: z.string().default('gpt-5-mini'),
   OPENAI_MODEL_TUTOR: z.string().default('gpt-5-mini'),
+  /**
+   * How hard the tutor model thinks before answering (gpt-5 reasoning effort). Lower is faster: tutor
+   * answers are explanations, not hard reasoning. "low" is a good balance; set "minimal" on Render to
+   * make Kora answer sooner if replies feel slow, or "medium" for more careful working.
+   */
+  OPENAI_TUTOR_REASONING: z.enum(['minimal', 'low', 'medium', 'high']).default('low'),
   // Diagrams the tutor draws for an answer. Each one costs the learner 1 AI credit.
   OPENAI_MODEL_IMAGE: z.string().default('gpt-image-1-mini'),
   // Finds and rechecks course videos (YouTube Data API v3). Without it, courses have no video lessons.

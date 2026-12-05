@@ -2,6 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatu
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 
+import { pickVoice, primeVoices } from '../whiteboard/pick-voice';
 import { voiceOf } from './options';
 
 /**
@@ -125,8 +126,16 @@ export const narrator = {
       return;
     }
     const v = voiceOf(voiceId);
+    primeVoices();
+    const picked = pickVoice(v.language);
     try {
-      Speech.speak(text, { language: v.language, pitch: v.pitch, rate: Math.min(2, v.rate * speed) });
+      Speech.speak(text, {
+        language: v.language,
+        // A high-quality installed voice where one exists; otherwise the system default.
+        ...(picked && { voice: picked }),
+        pitch: v.pitch,
+        rate: Math.min(2, v.rate * speed),
+      });
     } catch {
       // No speech engine available (some browsers, headless): captions carry the content.
     }

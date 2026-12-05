@@ -10,6 +10,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
+import { pickVoice, primeVoices } from '@/lib/whiteboard/pick-voice';
 import { MARKERS, writeMs, type BoardLine } from '@/lib/whiteboard/script';
 import { speechLocale } from '@/lib/whiteboard/voice';
 
@@ -50,6 +51,8 @@ type Props = {
  */
 export function Whiteboard({ lines, voice, language, font, onDone, empty, small, stopped = false, onSay }: Props) {
   const { width } = useWindowDimensions();
+  // Load the device's voices once so the first sentence can use a high-quality one.
+  useEffect(() => primeVoices(), []);
   const [line, setLine] = useState(0);
   const [chars, setChars] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -105,8 +108,12 @@ export function Whiteboard({ lines, voice, language, font, onDone, empty, small,
     let guard: ReturnType<typeof setTimeout> | undefined;
     if (!spoke) {
       say.current?.(l.say);
+      const locale = speechLocale(language);
+      const voiceId = pickVoice(locale);
       Speech.speak(l.say, {
-        language: speechLocale(language),
+        language: locale,
+        // A high-quality installed voice where one exists; otherwise the system default (undefined).
+        ...(voiceId && { voice: voiceId }),
         rate: 0.98,
         onDone: said,
         onStopped: said,

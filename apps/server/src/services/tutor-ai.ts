@@ -240,8 +240,9 @@ export async function tutorAnswer(userId: string, input: TutorInput): Promise<Tu
       { role: 'user' as const, content },
     ],
     text: { format: zodTextFormat(answerSchema(await subjectNames()), 'tutor_answer') },
-    // Learners wait in a chat: a little thinking keeps answers accurate without long pauses.
-    reasoning: { effort: 'low' },
+    // Learners wait in a chat, so keep thinking short (configurable via OPENAI_TUTOR_REASONING).
+    // "low" balances speed and accuracy; "minimal" answers fastest.
+    reasoning: { effort: config.OPENAI_TUTOR_REASONING },
   });
   await logUsage(userId, 'tutor_question', model, response.usage);
   const raw = response.output_parsed;
