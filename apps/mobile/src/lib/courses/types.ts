@@ -1,4 +1,5 @@
 import type { Ionicons } from '@expo/vector-icons';
+import type { ImageSourcePropType } from 'react-native';
 
 import i18n, { formatNumber } from '../../i18n';
 import type { Level } from '../catalog';
@@ -95,6 +96,8 @@ export type Course = {
   instructorId: string;
   emoji: string;
   colors: readonly [string, string];
+  /** A cover photo. Built-in courses get theirs from lib/courses/covers; without one the emoji on the gradient shows. */
+  cover?: ImageSourcePropType;
   rating: number;
   ratingCount: number;
   /** Real mode: how many learners gave 1, 2, 3, 4 and 5 stars. */

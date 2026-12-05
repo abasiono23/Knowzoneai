@@ -1,20 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from '@/components/ui/gradient';
+import { InkContext, LinearGradient } from '@/components/ui/gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { ProgressBar, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { formatViews, getSubject, levelLabel, subjectName } from '@/lib/catalog';
+import { courseCover } from '@/lib/courses/covers';
 import { getInstructor } from '@/lib/courses/instructors';
 import { useCourses } from '@/lib/courses/store';
 import { ownExamTags } from '@/lib/region';
 import { allLessons, courseMinutes, formatDuration, formatRating, type Course } from '@/lib/courses/types';
 
-/** Gradient cover with the course emoji and a soft ring pattern. */
+/** The course's cover photo; without one, a gradient with the course emoji and a soft ring pattern. */
 export function CourseCover({
   course,
   height = 140,
@@ -27,6 +28,22 @@ export function CourseCover({
   children?: ReactNode;
 }) {
   const big = height >= 180;
+  const photo = courseCover(course);
+  if (photo) {
+    return (
+      <View style={[styles.cover, { height, width, backgroundColor: course.colors[0] }]}>
+        <Image source={photo} resizeMode="cover" accessible={false} style={styles.photo} />
+        {/* Darkens the top and bottom edges so badges, buttons and anything laid over the photo stay readable. */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0.28)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.42)']}
+          locations={[0, 0.45, 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <InkContext.Provider value="#FFFFFF">{children}</InkContext.Provider>
+      </View>
+    );
+  }
   return (
     <LinearGradient
       colors={course.colors}
@@ -214,6 +231,7 @@ export function CourseCard({ course, variant = 'tile' }: { course: Course; varia
 
 const styles = StyleSheet.create({
   cover: { borderRadius: Radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
   tile: {
     width: 220,
