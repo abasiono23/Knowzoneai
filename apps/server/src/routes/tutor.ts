@@ -447,15 +447,15 @@ tutorRouter.post('/tutor/messages/:id/diagram', aiLimiter, async (req, res) => {
     ? await prisma.tutorMessage.findUnique({ where: { id: message.replyToId }, select: { text: true } })
     : null;
   try {
-    const jpeg = await answerDiagram(user.id, answer, question?.text || answer.summary);
+    const svg = await answerDiagram(user.id, answer, question?.text || answer.summary);
     const file = await prisma.tutorFile.create({
       data: {
         userId: user.id,
         conversationId: message.conversationId,
         token: randomBytes(24).toString('base64url'),
         kind: 'diagram',
-        mimeType: 'image/jpeg',
-        data: new Uint8Array(jpeg),
+        mimeType: 'image/svg+xml',
+        data: new Uint8Array(svg),
       },
     });
     const [, updated] = await prisma.$transaction([
@@ -481,6 +481,8 @@ tutorRouter.get('/tutor/files/:token', async (req, res) => {
   res
     .set({
       'Content-Type': file.mimeType,
+      // Never let a browser sniff a stored file into something executable (matters for SVG especially).
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, max-age=31536000, immutable',
       // The app runs on another origin (and in web views); let it show the image.
       'Cross-Origin-Resource-Policy': 'cross-origin',

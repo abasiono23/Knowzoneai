@@ -581,6 +581,41 @@ function demoCourseBooks(course: string, region: string) {
   }));
 }
 
+/**
+ * A small, correctly-labelled sample diagram (the water cycle) so the "Draw it" flow can be clicked
+ * through in the offline demo. It uses only the safe SVG subset the real server produces and sanitises.
+ */
+export const SAMPLE_DIAGRAM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+  <rect x="0" y="0" width="800" height="600" fill="#ffffff"/>
+  <text x="400" y="46" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="bold" fill="#1b3a5b">The Water Cycle</text>
+  <rect x="0" y="470" width="800" height="130" fill="#bfe0f2"/>
+  <text x="110" y="545" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#0d3b66">Ocean</text>
+  <circle cx="700" cy="120" r="44" fill="#ffd23f" stroke="#f0a202" stroke-width="3"/>
+  <text x="700" y="200" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#946200">Sun</text>
+  <g fill="#dbe9f6" stroke="#7fa8cc" stroke-width="2">
+    <ellipse cx="320" cy="150" rx="95" ry="46"/>
+    <circle cx="268" cy="150" r="40"/>
+    <circle cx="372" cy="150" r="48"/>
+  </g>
+  <text x="320" y="156" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#2b4a63">Condensation</text>
+  <line x1="150" y1="465" x2="250" y2="205" stroke="#2f8f5b" stroke-width="4"/>
+  <polygon points="250,205 240,230 263,224" fill="#2f8f5b"/>
+  <text x="140" y="340" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#2f8f5b">Evaporation</text>
+  <line x1="300" y1="200" x2="288" y2="300" stroke="#2a6fb0" stroke-width="4"/>
+  <line x1="340" y1="200" x2="330" y2="300" stroke="#2a6fb0" stroke-width="4"/>
+  <line x1="380" y1="200" x2="372" y2="300" stroke="#2a6fb0" stroke-width="4"/>
+  <polygon points="288,300 280,278 300,282" fill="#2a6fb0"/>
+  <polygon points="330,300 322,278 342,282" fill="#2a6fb0"/>
+  <polygon points="372,300 364,278 384,282" fill="#2a6fb0"/>
+  <text x="470" y="260" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#2a6fb0">Precipitation</text>
+  <line x1="560" y1="300" x2="600" y2="458" stroke="#6b4fa0" stroke-width="4"/>
+  <polygon points="600,458 584,444 604,438" fill="#6b4fa0"/>
+  <text x="630" y="380" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#6b4fa0">Collection</text>
+</svg>`;
+
+/** The sample diagram as an inline data URI (what the real endpoint would return as a file URL). */
+export const mockDiagram = () => `data:image/svg+xml;utf8,${encodeURIComponent(SAMPLE_DIAGRAM_SVG)}`;
+
 export async function mockRequest<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   // OAuth hand-offs take a moment in real life; keep the demo honest.
   await delay(path === '/auth/social' ? 2600 : 650);

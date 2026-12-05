@@ -78,7 +78,7 @@ type Tutor = State & {
   makeQuiz: (conversationId: string, messageId: string) => Promise<MakeResult>;
   /** Draws a diagram for an answer (1 AI credit). */
   drawDiagram: (conversationId: string, messageId: string) => Promise<MakeResult>;
-  /** Diagrams need the server; the offline demo can't draw. */
+  /** Always true: real mode draws on the server, the offline demo shows a sample diagram. */
   canDraw: boolean;
 };
 
@@ -478,7 +478,13 @@ export function TutorProvider({ enabled = true, children }: { enabled?: boolean;
     makeFlashcards: make('flashcards'),
     makeQuiz: make('quiz'),
     drawDiagram: async (conversationId, messageId) => {
-      if (USE_MOCKS) return 'unavailable';
+      if (USE_MOCKS) {
+        // The offline demo draws a ready sample SVG so the flow can be clicked through.
+        const { mockDiagram } = await import('../mock-api');
+        await new Promise((r) => setTimeout(r, 600));
+        patchAnswer(conversationId, messageId, (m) => ({ ...m, image: mockDiagram() }));
+        return 'ok';
+      }
       try {
         const { image, credits } = await remote.drawDiagram(messageId);
         patchAnswer(conversationId, messageId, (m) => ({ ...m, image }));
@@ -488,7 +494,7 @@ export function TutorProvider({ enabled = true, children }: { enabled?: boolean;
         return (e as ApiError).reason === 'no-credits' ? 'no-credits' : 'error';
       }
     },
-    canDraw: !USE_MOCKS,
+    canDraw: true,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

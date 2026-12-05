@@ -57,9 +57,13 @@ vi.mock('../src/services/tutor-ai.js', async (importOriginal) => {
     answerDiagram: vi.fn(async () => {
       if (ai.fail > 0) {
         ai.fail--;
-        throw new Error('Image failed');
+        throw new Error('Diagram failed');
       }
-      return Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+      // A sanitised SVG, like the real one returns.
+      return Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%"><rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/><text x="400" y="300" font-family="sans-serif">Mole</text></svg>',
+        'utf8',
+      );
     }),
   };
 });
@@ -326,7 +330,10 @@ describe('making things from an answer', () => {
 
     const drawn = await as.post(`/tutor/messages/${replyId}/diagram`).expect(200);
     expect(drawn.body).toMatchObject({ image: expect.stringMatching(/^\/tutor\/files\//), credits: before - 1 });
-    expect((await http().get(drawn.body.image).expect(200)).headers['content-type']).toBe('image/jpeg');
+    const served = await http().get(drawn.body.image).buffer(true).expect(200);
+    expect(served.headers['content-type']).toBe('image/svg+xml');
+    expect(served.headers['x-content-type-options']).toBe('nosniff');
+    expect(Buffer.from(served.body).toString('utf8')).toContain('<svg');
     expect(await prisma.creditEntry.count({ where: { userId: sub, reason: 'spend' } })).toBe(1);
     // Asking again shows the same drawing for free.
     expect((await as.post(`/tutor/messages/${replyId}/diagram`).expect(200)).body.credits).toBe(before - 1);

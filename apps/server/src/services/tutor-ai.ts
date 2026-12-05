@@ -9,6 +9,7 @@ import { CRISIS_RULE } from './crisis.js';
 import { DEFAULT_REGION, OTHER_REGION, REGION_EXAM_NAMES } from '../data/exams.js';
 import { LANGUAGES, type LanguageId } from './personalization.js';
 import type { RelatedLink } from './semantic-search.js';
+import { sanitizeSvg } from './svg-sanitize.js';
 
 const COUNTRY = new Intl.DisplayNames(['en'], { type: 'region' });
 /** Whose curriculum, spelling and examples fit this student. Nothing for "another country". */
@@ -305,33 +306,39 @@ export async function answerQuiz(userId: string, answer: TutorAnswer, language: 
   );
 }
 
-/** A labelled teaching diagram for the answer, as a JPEG. */
+// The subset of SVG the app renders reliably (react-native-svg on phones, an <img>-loaded SVG on web).
+// The server sanitiser (services/svg-sanitize.ts) enforces this too — the prompt just gets a good draft.
+const DIAGRAM_SVG_RULES = [
+  'You draw clear, accurate educational diagrams as a single self-contained SVG, like a school textbook figure.',
+  'Return ONLY the SVG: start with <svg and end with </svg>. No markdown, no code fences, no prose, no explanation.',
+  'The root <svg> must have viewBox="0 0 800 600", width="100%" and height="100%", and a white background rect first.',
+  'Use ONLY these elements: g, rect, circle, ellipse, line, polyline, polygon, path, text, tspan.',
+  'Do NOT use: script, style, foreignObject, image, use, marker, filter, defs, gradients, CSS, <!DOCTYPE>, entities, event handlers, or any external reference.',
+  'Draw arrows as a straight line plus a small filled triangle <polygon> at the tip (never marker-end).',
+  'Colour shapes with the fill/stroke attributes directly (no <style>, no inline style attribute).',
+  'Label everything with short, correctly-spelled English using <text> (font-family="sans-serif", font-size about 16-22, dark fill). Keep labels from overlapping; leave clear spacing.',
+  'Use a small, calm palette and a clean, uncluttered layout that illustrates the idea.',
+].join('\n');
+
+/** A labelled teaching diagram for the answer, as a sanitised SVG (no image model needed). */
 export async function answerDiagram(userId: string, answer: TutorAnswer, question: string) {
-  const model = config.OPENAI_MODEL_IMAGE;
-  let result;
-  try {
-    result = await openaiClient().images.generate({
-      model,
-      prompt: [
-        'A clean, accurate educational diagram for a school textbook, on a white background.',
-        'Clear shapes, arrows and short English labels (spell every label correctly); no decorative text, no watermark.',
-        `Topic (${answer.subject}): ${question.slice(0, 300)}`,
-        `What the diagram must show: ${answer.summary.slice(0, 600)}`,
-      ].join('\n'),
-      size: '1024x1024',
-      quality: 'medium',
-      output_format: 'jpeg',
-      output_compression: 80,
-    });
-  } catch (err) {
-    // Image generation has its own access requirements (an OpenAI org must be identity-verified, and
-    // the key's project must allow the image model). Surface the real reason in the logs.
-    const e = err as { status?: number; code?: string; message?: string };
-    console.error(`answerDiagram image.generate failed (model=${model}): status=${e.status} code=${e.code} ${e.message}`);
-    throw err;
-  }
-  await logUsage(userId, 'tutor_diagram', model);
-  const b64 = result.data?.[0]?.b64_json;
-  if (!b64) throw new Error('The AI returned no image');
-  return Buffer.from(b64, 'base64');
+  const model = config.OPENAI_MODEL_TUTOR;
+  const response = await openaiClient().responses.create({
+    model,
+    instructions: DIAGRAM_SVG_RULES,
+    input: [
+      `Subject: ${answer.subject}`,
+      `Question: ${question.slice(0, 400)}`,
+      `What the diagram must illustrate: ${answer.summary.slice(0, 800)}`,
+      'Draw the diagram now as one SVG.',
+    ].join('\n'),
+    // A diagram is a layout task, not deep reasoning; keep it quick.
+    reasoning: { effort: 'low' },
+  });
+  await logUsage(userId, 'tutor_diagram', model, response.usage);
+  const raw = response.output_text;
+  if (!raw) throw new Error('The AI returned no diagram');
+  // SECURITY: never store or serve model SVG unsanitised. A bad draft throws; the route refunds the credit.
+  const svg = sanitizeSvg(raw);
+  return Buffer.from(svg, 'utf8');
 }
