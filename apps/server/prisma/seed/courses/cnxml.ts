@@ -22,23 +22,25 @@ export type Chapter = { title: string; modules: string[] };
 export function parseCollection(xml: string): { title: string; authors: string; chapters: Chapter[] } {
   const $ = load(xml, { xml: true });
   const chapters: Chapter[] = [];
+  // Most books prefix the structure elements (col:content, col:subcollection, col:module); some
+  // (e.g. Writing Guide) write them in the default collxml namespace with no prefix. Match both.
   const walk = (node: Cheerio<Element>) => {
-    node.children('col\\:content').children('col\\:subcollection').each((_, el) => {
+    node.children('col\\:content, content').children('col\\:subcollection, subcollection').each((_, el) => {
       const sub = $(el);
-      const content = sub.children('col\\:content');
-      if (content.children('col\\:subcollection').length) walk(sub);
+      const content = sub.children('col\\:content, content');
+      if (content.children('col\\:subcollection, subcollection').length) walk(sub);
       else
         chapters.push({
           title: clean(sub.children('md\\:title').text()),
           modules: content
-            .children('col\\:module')
+            .children('col\\:module, module')
             .map((__, m) => $(m).attr('document') ?? '')
             .get()
             .filter(Boolean),
         });
     });
   };
-  walk($.root().children('col\\:collection'));
+  walk($.root().children('col\\:collection, collection'));
   return {
     title: clean($('md\\:title').first().text()),
     authors: clean($('col\\:collection').attr('authors') ?? '').replace(/\s*,\s*/g, ', '),
