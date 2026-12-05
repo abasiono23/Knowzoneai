@@ -6,9 +6,7 @@
  * It adds <amount> to the user's aiCredits and records a CreditEntry so the change is auditable.
  * Run it the same way as migrations, with DATABASE_URL pointing at the target database.
  */
-import { PrismaClient } from '../src/generated/prisma/client.js';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/db.js';
 
 async function main() {
   const [email, amountArg] = process.argv.slice(2);
