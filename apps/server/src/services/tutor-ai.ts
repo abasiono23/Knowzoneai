@@ -308,19 +308,28 @@ export async function answerQuiz(userId: string, answer: TutorAnswer, language: 
 /** A labelled teaching diagram for the answer, as a JPEG. */
 export async function answerDiagram(userId: string, answer: TutorAnswer, question: string) {
   const model = config.OPENAI_MODEL_IMAGE;
-  const result = await openaiClient().images.generate({
-    model,
-    prompt: [
-      'A clean, accurate educational diagram for a school textbook, on a white background.',
-      'Clear shapes, arrows and short English labels (spell every label correctly); no decorative text, no watermark.',
-      `Topic (${answer.subject}): ${question.slice(0, 300)}`,
-      `What the diagram must show: ${answer.summary.slice(0, 600)}`,
-    ].join('\n'),
-    size: '1024x1024',
-    quality: 'medium',
-    output_format: 'jpeg',
-    output_compression: 80,
-  });
+  let result;
+  try {
+    result = await openaiClient().images.generate({
+      model,
+      prompt: [
+        'A clean, accurate educational diagram for a school textbook, on a white background.',
+        'Clear shapes, arrows and short English labels (spell every label correctly); no decorative text, no watermark.',
+        `Topic (${answer.subject}): ${question.slice(0, 300)}`,
+        `What the diagram must show: ${answer.summary.slice(0, 600)}`,
+      ].join('\n'),
+      size: '1024x1024',
+      quality: 'medium',
+      output_format: 'jpeg',
+      output_compression: 80,
+    });
+  } catch (err) {
+    // Image generation has its own access requirements (an OpenAI org must be identity-verified, and
+    // the key's project must allow the image model). Surface the real reason in the logs.
+    const e = err as { status?: number; code?: string; message?: string };
+    console.error(`answerDiagram image.generate failed (model=${model}): status=${e.status} code=${e.code} ${e.message}`);
+    throw err;
+  }
   await logUsage(userId, 'tutor_diagram', model);
   const b64 = result.data?.[0]?.b64_json;
   if (!b64) throw new Error('The AI returned no image');
