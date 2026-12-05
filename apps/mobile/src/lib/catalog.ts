@@ -87,6 +87,15 @@ export const SUBJECTS: Subject[] = [
     topics: ['Matrices', 'Vectors', 'Complex numbers', 'Differentiation'],
   },
   {
+    id: 'statistics',
+    name: 'Statistics & Data',
+    emoji: '📊',
+    category: 'maths',
+    colors: ['#2E2A86', '#6C8CFF'],
+    description: 'Making sense of data: averages, charts, spread and probability.',
+    topics: ['Averages', 'Charts', 'Spread', 'Probability', 'Data handling'],
+  },
+  {
     id: 'physics',
     name: 'Physics',
     emoji: '⚛️',
@@ -220,6 +229,24 @@ export const SUBJECTS: Subject[] = [
     colors: ['#6A45FF', '#2DD4BF'],
     description: 'What AI is, how it works and how to use it well.',
     topics: ['What is AI', 'Machine learning', 'Prompting', 'AI ethics'],
+  },
+  {
+    id: 'web-dev',
+    name: 'Web Development',
+    emoji: '🌐',
+    category: 'tech',
+    colors: ['#0B5FA5', '#36C5F0'],
+    description: 'Build web pages with HTML, CSS and JavaScript.',
+    topics: ['HTML', 'CSS', 'JavaScript', 'Layout', 'Responsive design'],
+  },
+  {
+    id: 'spreadsheets',
+    name: 'Spreadsheets',
+    emoji: '📈',
+    category: 'tech',
+    colors: ['#157347', '#34D399'],
+    description: 'Organise, calculate and analyse data in Excel and Google Sheets.',
+    topics: ['Cells & rows', 'Formulas', 'Functions', 'Charts', 'Google Sheets'],
   },
 ];
 
