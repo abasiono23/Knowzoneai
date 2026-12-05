@@ -7,7 +7,7 @@ Each file is the original cropped to 1000x600 and re-encoded as JPEG. Retrieved 
 | File | Course | Photo | Author | Licence |
 | --- | --- | --- | --- | --- |
 | bio-cells.jpg | Biology: From Cells to Systems | https://unsplash.com/photos/HC4kAQIUrfM | Bioscience Image Library by Fayette Reynolds | Unsplash License |
-| python-101.jpg | Python for Absolute Beginners | https://unsplash.com/photos/laptop-screen-displaying-colorful-code-8qEB0fTe9Vw | Mohammad Rahmani | Unsplash License |
+| python-101.jpg | Python for Absolute Beginners | https://unsplash.com/photos/g5_rxRjvKmg | Artturi Jalli | Unsplash License |
 | waec-maths.jpg | WAEC Maths: Algebra, Trig & Statistics | https://unsplash.com/photos/blackboard-with-complex-mathematical-formulas-and-symbols-aTpgq-1PdrU | Erwan Hesry | Unsplash License |
 | chem-foundations.jpg | Chemistry Foundations | https://unsplash.com/photos/hLyHQx-q__g | Ivona Rož | Unsplash License |
 | ai-literacy.jpg | AI Literacy for Students | https://unsplash.com/photos/close-up-of-dark-blue-circuit-board-pfR18JNEMv8 | Vishnu Mohanan | Unsplash License |
