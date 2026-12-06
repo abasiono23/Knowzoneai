@@ -99,7 +99,20 @@ export type Run = {
 
 export type AvatarConfig = {
   skin: string;
-  hair: 'short' | 'afro' | 'puffs' | 'braids' | 'bun' | 'fade' | 'locs';
+  hair:
+    | 'short'
+    | 'buzz'
+    | 'fade'
+    | 'waves'
+    | 'afro'
+    | 'hightop'
+    | 'puffs'
+    | 'braids'
+    | 'cornrows'
+    | 'locs'
+    | 'bun'
+    | 'ponytail'
+    | 'long';
   hairColor: string;
   eyes: 'round' | 'happy' | 'wink';
   mouth: 'smile' | 'grin' | 'open';
