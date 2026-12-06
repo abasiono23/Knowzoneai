@@ -18,8 +18,7 @@ export const CURRENCIES: Currency[] = ['NGN', 'USD', 'GHS', 'KES'];
  */
 export const PRICES: Record<Currency, Record<PaidPlan, Record<BillingPeriod, number>>> = {
   NGN: {
-    // TEMPORARY: Plus monthly set to ₦100 to test Flutterwave with a small real charge. Revert to 5000.
-    PLUS: { month: 100, term: 13000, year: 43000 },
+    PLUS: { month: 5000, term: 13000, year: 43000 },
     PRO: { month: 9000, term: 23500, year: 77000 },
   },
   USD: {
