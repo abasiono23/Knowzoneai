@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { Checkbox } from '@/components/auth/checkbox';
 import { ResultHero } from '@/components/billing/billing-ui';
-import { DraftBanner, Field, TextArea } from '@/components/help/help-ui';
+import { Field, TextArea } from '@/components/help/help-ui';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Gradients, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
@@ -69,7 +69,6 @@ export default function CopyrightScreen() {
   return (
     <Screen withTabBar={false}>
       <ScreenHeader eyebrow={t('copyright.eyebrow')} title={t('copyright.title')} />
-      <DraftBanner />
       <Text variant="body" color={Colors.textSecondary}>
         {t('copyright.intro')}
       </Text>

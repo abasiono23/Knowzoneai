@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DraftBanner } from '@/components/help/help-ui';
 import { Button, Card, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Gradients, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { formatDate } from '@/i18n';
@@ -46,7 +45,6 @@ export default function LegalDocScreen() {
                 date: formatDate(doc.updated, { day: 'numeric', month: 'long', year: 'numeric' }),
               })}
             </Text>
-            <DraftBanner />
 
             <Card style={{ gap: Spacing.sm, borderColor: Colors.primary + '55' }}>
               <Text variant="label" color={Colors.primary}>
