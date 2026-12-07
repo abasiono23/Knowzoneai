@@ -81,6 +81,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · الإصدار {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'مظهر كورا',
+      auto: 'تلقائي',
+      autoHint: 'نختار لك إحدى صورتَي كورا، وتبقى كما هي دائمًا',
+      light: 'بشرة فاتحة',
+      dark: 'بشرة داكنة',
+      about: 'كورا هي معلمتك في الدروس. تشرح بالطريقة نفسها أيًّا كان المظهر الذي تختاره.',
+    },
     title: 'المظهر',
     theme: 'السمة',
     themeFooter: 'صُمّم Knowzone بالوضع الداكن أولًا ليكون مريحًا للعين ليلًا. السمة الفاتحة قادمة قريبًا.',

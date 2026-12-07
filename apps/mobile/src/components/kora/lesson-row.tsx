@@ -8,9 +8,10 @@ import { Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
+import { useKoraCard } from '@/lib/kora/look';
 import { lessonMinutes, useWatchedLessons, type KoraLessonCard } from '@/lib/kora/lessons';
 
-import { COVERS, KORA } from './lesson-card';
+import { COVERS } from './lesson-card';
 
 /**
  * One of Kora's lessons as a row in a list: her picture where a YouTube lesson has its thumbnail, and
@@ -20,6 +21,7 @@ import { COVERS, KORA } from './lesson-card';
 export function KoraLessonRow({ lesson, title }: { lesson: KoraLessonCard; /** Shown instead of the lesson's own title. */ title?: string }) {
   const { t } = useTranslation('videos');
   const watched = useWatchedLessons().has(lesson.id);
+  const kora = useKoraCard();
   return (
     <Pressable
       onPress={() => router.push(`/kora/${lesson.id}` as Href)}
@@ -27,7 +29,7 @@ export function KoraLessonRow({ lesson, title }: { lesson: KoraLessonCard; /** S
       accessibilityLabel={t('kora.open', { title: lesson.title })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
       <LinearGradient colors={COVERS[lesson.group]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.thumb}>
-        <Image source={KORA} style={styles.kora} contentFit="contain" transition={0} accessible={false} />
+        <Image source={kora} style={styles.kora} contentFit="contain" transition={0} accessible={false} />
         <View style={styles.badge}>
           <Text style={styles.badgeText} color="#160A4D">
             {t('kora.name')}

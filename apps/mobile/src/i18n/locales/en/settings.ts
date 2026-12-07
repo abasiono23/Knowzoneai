@@ -71,6 +71,14 @@ const settings = {
     version: 'Knowzone AI · version {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Kora’s look',
+      auto: 'Auto',
+      autoHint: 'We pick one of the two Koras for you, and she stays the same',
+      light: 'Light skin',
+      dark: 'Dark skin',
+      about: 'Kora is your teacher in lessons. She teaches the same way whichever look you choose.',
+    },
     title: 'Appearance',
     theme: 'Theme',
     themeFooter: 'Knowzone is designed dark-first to be easy on the eyes at night. A light theme is on the way.',

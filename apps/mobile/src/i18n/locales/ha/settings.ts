@@ -73,6 +73,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · siga {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Kamannin Kora',
+      auto: 'Ta atomatik',
+      autoHint: 'Muna zaɓa maka ɗaya daga cikin Kora biyu, kuma ba za ta canza ba',
+      light: 'Fata mai haske',
+      dark: 'Fata mai duhu',
+      about: 'Kora ita ce malamarka a darussa. Tana koyarwa iri ɗaya ko wane kamanni ka zaɓa.',
+    },
     title: 'Kamanni',
     theme: 'Jigo',
     themeFooter:

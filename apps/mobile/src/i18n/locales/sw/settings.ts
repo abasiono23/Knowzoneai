@@ -73,6 +73,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · toleo {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Mwonekano wa Kora',
+      auto: 'Otomatiki',
+      autoHint: 'Tunakuchagulia mmoja kati ya Kora wawili, naye hubaki yuleyule',
+      light: 'Ngozi nyeupe',
+      dark: 'Ngozi nyeusi',
+      about: 'Kora ni mwalimu wako katika masomo. Hufundisha kwa njia ileile kwa mwonekano wowote utakaochagua.',
+    },
     title: 'Mwonekano',
     theme: 'Mandhari',
     themeFooter: 'Knowzone imeundwa kwa mandhari meusi kwanza ili isiumize macho usiku. Mandhari meupe yanakuja.',

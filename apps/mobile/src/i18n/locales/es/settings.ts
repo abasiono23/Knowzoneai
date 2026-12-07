@@ -75,6 +75,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · versión {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Aspecto de Kora',
+      auto: 'Automático',
+      autoHint: 'Elegimos una de las dos Koras para ti, y siempre será la misma',
+      light: 'Piel clara',
+      dark: 'Piel oscura',
+      about: 'Kora es tu profesora en las lecciones. Enseña igual con cualquiera de los dos aspectos.',
+    },
     title: 'Apariencia',
     theme: 'Tema',
     themeFooter:

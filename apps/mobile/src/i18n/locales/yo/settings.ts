@@ -73,6 +73,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · ẹ̀dà {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Ìrísí Kora',
+      auto: 'Aládàáṣe',
+      autoHint: 'A máa yan ọ̀kan nínú Kora méjì fún ọ, kò sì ní yí padà',
+      light: 'Àwọ̀ ara fúnfun',
+      dark: 'Àwọ̀ ara dúdú',
+      about: 'Kora ni olùkọ́ rẹ nínú ẹ̀kọ́. Bákan náà ló ń kọ́ni, ìrísí yòówù tí o bá yàn.',
+    },
     title: 'Ìrísí',
     theme: 'Àwọ̀ ojú-ìwé',
     themeFooter: 'A ṣe Knowzone ní àwọ̀ dúdú lákọ̀ọ́kọ́ kí ó lè rọrùn fún ojú ní alẹ́. Àwọ̀ funfun ń bọ̀ lọ́nà.',

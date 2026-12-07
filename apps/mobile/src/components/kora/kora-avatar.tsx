@@ -3,12 +3,14 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, G, Path } from 'react-native-svg';
 
-import { MOUTH_COLORS as C, REST, VISEMES, mixShapes, mouthPaths, openBy, type MouthShape } from '@/lib/kora/mouth';
+import { useKoraVariant, type KoraVariant } from '@/lib/kora/look';
+import { MOUTH_LOOKS, REST, VISEMES, mixShapes, mouthPaths, openBy, type MouthShape } from '@/lib/kora/mouth';
 
 /**
  * Cartoon Kora. Three body poses (cut-outs with the mouth left blank), a closed-eyes patch for each,
  * and a mouth drawn here as vectors so it can follow her voice: the kit is in assets/kora, made by
  * apps/server/.kora-lessons/kit/compose.py. All measurements are pixels of the 864 × 1152 pictures.
+ * She has two looks (lib/kora/look): the light one is the same pictures recoloured, so one set of measurements fits both.
  */
 export type KoraPose = 'rest' | 'explain' | 'point';
 
@@ -36,6 +38,12 @@ const KIT: Record<KoraPose, { body: number; blink: number; mouth: [number, numbe
     eyes: [274, 284, 554, 366],
   },
 };
+/** The light look's pictures: same file names, same size, same lines. */
+const LIGHT: Record<KoraPose, { body: number; blink: number }> = {
+  rest: { body: require('@/assets/kora-light/rest.webp'), blink: require('@/assets/kora-light/rest-blink.webp') },
+  explain: { body: require('@/assets/kora-light/explain.webp'), blink: require('@/assets/kora-light/explain-blink.webp') },
+  point: { body: require('@/assets/kora-light/point.webp'), blink: require('@/assets/kora-light/point-blink.webp') },
+};
 const POSES = Object.keys(KIT) as KoraPose[];
 
 /** What the mouth should be doing right now: a shape from the mouth set, and how loud the voice is (0 to 1). */
@@ -48,9 +56,13 @@ type Props = {
   speaking?: boolean;
   /** Width in points; the height follows (3:4). */
   width: number;
+  /** Which Kora. Left out, it is the one this person sees everywhere (their setting, or the one picked for them). */
+  variant?: KoraVariant;
 };
 
-export function KoraAvatar({ pose, mouth, speaking = false, width }: Props) {
+export function KoraAvatar({ pose, mouth, speaking = false, width, variant }: Props) {
+  const own = useKoraVariant();
+  const look = variant ?? own;
   const height = (width * H) / W;
   // A pose changes in a single frame, with a small settle. Two poses are never on screen together:
   // fading between different arm positions would show both pairs of hands at once.
@@ -115,27 +127,28 @@ export function KoraAvatar({ pose, mouth, speaking = false, width }: Props) {
       {POSES.map((p) => (
         // Every pose stays mounted, so a change never waits for a picture; only the current one is visible.
         <View key={p} style={[StyleSheet.absoluteFill, { opacity: p === pose ? 1 : 0 }]}>
-          <Layer pose={p} width={width} blink={blink} mouth={p === pose ? mouth : undefined} speaking={speaking && p === pose} />
+          <Layer pose={p} look={look} width={width} blink={blink} mouth={p === pose ? mouth : undefined} speaking={speaking && p === pose} />
         </View>
       ))}
     </Animated.View>
   );
 }
 
-const Layer = memo(function Layer({ pose, width, blink, mouth, speaking }: { pose: KoraPose; width: number; blink: boolean; mouth?: MouthNow; speaking: boolean }) {
+const Layer = memo(function Layer({ pose, look, width, blink, mouth, speaking }: { pose: KoraPose; look: KoraVariant; width: number; blink: boolean; mouth?: MouthNow; speaking: boolean }) {
   const kit = KIT[pose];
+  const art = look === 'light' ? LIGHT[pose] : kit;
   const k = width / W;
   const [x0, y0, x1, y1] = kit.eyes;
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Image source={kit.body} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} />
+      <Image source={art.body} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} />
       <Image
-        source={kit.blink}
+        source={art.blink}
         style={{ position: 'absolute', left: x0 * k, top: y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k, opacity: blink ? 1 : 0 }}
         contentFit="fill"
         transition={0}
       />
-      <Mouth at={kit.mouth} now={mouth} speaking={speaking} />
+      <Mouth at={kit.mouth} look={look} now={mouth} speaking={speaking} />
     </View>
   );
 });
@@ -147,7 +160,8 @@ const same = (a: MouthShape, b: MouthShape) =>
  * The mouth. Each frame it asks what shape the voice needs and glides part of the way there, so the
  * lips move rather than snap; loud syllables open wider. It redraws only while the shape is changing.
  */
-function Mouth({ at, now, speaking }: { at: [number, number, number]; now?: MouthNow; speaking: boolean }) {
+function Mouth({ at, look, now, speaking }: { at: [number, number, number]; look: KoraVariant; now?: MouthNow; speaking: boolean }) {
+  const C = MOUTH_LOOKS[look];
   const [shape, setShape] = useState<MouthShape>(VISEMES[REST]);
   const current = useRef(shape);
   const nowRef = useRef(now);

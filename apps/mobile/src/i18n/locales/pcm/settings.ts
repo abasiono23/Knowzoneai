@@ -73,6 +73,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · version {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'How Kora dey look',
+      auto: 'Auto',
+      autoHint: 'We go pick one of the two Kora for you, and she no go change',
+      light: 'Light skin',
+      dark: 'Dark skin',
+      about: 'Kora na your teacher for lessons. She dey teach the same way, any look wey you choose.',
+    },
     title: 'How e go look',
     theme: 'Theme',
     themeFooter: 'We design Knowzone dark first so e no go hurt your eye for night. Light theme dey come.',

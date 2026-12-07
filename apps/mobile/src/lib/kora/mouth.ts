@@ -124,3 +124,9 @@ export const MOUTH_COLORS = {
   line: '#1C0E0A',
   shine: '#E0957B',
 };
+
+/** Kora has two looks; the mouth is the same shape on both, with lips a shade that suits each skin. */
+export const MOUTH_LOOKS = {
+  dark: MOUTH_COLORS,
+  light: { ...MOUTH_COLORS, upperLip: '#96473B', lowerLip: '#C96F60', shine: '#EFB3A4' },
+};

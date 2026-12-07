@@ -73,6 +73,14 @@ const settings: Translation<typeof en> = {
     version: 'Knowzone AI · ụdị {{version}}',
   },
   appearance: {
+    kora: {
+      title: 'Ọdịdị Kora',
+      auto: 'Akpaaka',
+      autoHint: 'Anyị na-ahọrọ gị otu n’ime Kora abụọ, ọ ga-anọgidekwa otu ahụ',
+      light: 'Akpụkpọ ahụ na-acha ọcha',
+      dark: 'Akpụkpọ ahụ ojii',
+      about: 'Kora bụ onye nkuzi gị n’ihe ọmụmụ. Ọ na-akụzi otu ụzọ ahụ n’ọdịdị ọ bụla ị họọrọ.',
+    },
     title: 'Ọdịdị',
     theme: 'Isiokwu agba',
     themeFooter:

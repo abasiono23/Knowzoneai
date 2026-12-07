@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
+import type { KoraLook } from './kora/look';
 import { storage } from './storage';
 
 const KEY = 'knowzone.appearance';
 
 /** Device-level display preferences (they don't sync between devices on purpose). */
-export type Appearance = { textScale: number; reduceMotion: boolean };
-const DEFAULTS: Appearance = { textScale: 1, reduceMotion: false };
+export type Appearance = { textScale: number; reduceMotion: boolean; /** Which Kora teaches: see lib/kora/look. */ koraLook: KoraLook };
+const DEFAULTS: Appearance = { textScale: 1, reduceMotion: false, koraLook: 'auto' };
 
 /** Text sizes; `key` is translated where shown: t(`appearance.textSizes.${key}`, { ns: 'settings' }). */
 export const TEXT_SCALES = [

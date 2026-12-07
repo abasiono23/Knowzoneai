@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { SettingsChoice, SettingsSection, SettingsToggle } from '@/components/se
 import { Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { TEXT_SCALES, useAppearance } from '@/lib/appearance';
+import { KORA_LOOKS, koraCard, koraVariantFor } from '@/lib/kora/look';
 import { useSession } from '@/lib/session';
 import { useWorld } from '@/lib/world/store';
 
@@ -58,6 +60,31 @@ export default function AppearanceScreen() {
         <Text color={Colors.textSecondary}>{t('appearance.previewBody')}</Text>
       </Card>
 
+      <SettingsSection title={t('appearance.kora.title')}>
+        {KORA_LOOKS.map((look, k) => (
+          <SettingsChoice
+            key={look}
+            label={t(`appearance.kora.${look}`)}
+            hint={look === 'auto' ? t('appearance.kora.autoHint') : undefined}
+            selected={appearance.koraLook === look}
+            onPress={() => update({ koraLook: look })}
+            last={k === KORA_LOOKS.length - 1}
+          />
+        ))}
+      </SettingsSection>
+      <Card style={styles.kora}>
+        <Image
+          source={koraCard(koraVariantFor(appearance.koraLook, user?.id))}
+          style={styles.koraFace}
+          contentFit="contain"
+          transition={0}
+          accessible={false}
+        />
+        <Text color={Colors.textSecondary} style={{ flex: 1 }}>
+          {t('appearance.kora.about')}
+        </Text>
+      </Card>
+
       <SettingsSection title={t('appearance.motion')}>
         <SettingsToggle
           icon="pause-circle-outline"
@@ -88,4 +115,6 @@ export default function AppearanceScreen() {
 
 const styles = StyleSheet.create({
   preview: { gap: Spacing.xs },
+  kora: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  koraFace: { width: 75, height: 80 },
 });

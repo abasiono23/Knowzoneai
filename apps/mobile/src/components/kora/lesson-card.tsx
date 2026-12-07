@@ -9,12 +9,11 @@ import { Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { formatNumber } from '@/i18n';
+import { useKoraCard } from '@/lib/kora/look';
 import { lessonMinutes, useKoraLessons, useWatchedLessons, type KoraLessonCard as Lesson } from '@/lib/kora/lessons';
 import { regionOf } from '@/lib/region';
 import { useSession } from '@/lib/session';
 
-/** Kora, head and shoulders, with her smile drawn in (the lesson player draws her mouth live instead). */
-export const KORA = require('@/assets/kora/card.webp');
 export const COVERS: Record<Lesson['group'], readonly [string, string]> = {
   exam: ['#2A1290', '#6A45FF'],
   cyber: ['#0D2B5E', '#1C82D1'],
@@ -26,6 +25,7 @@ export const COVERS: Record<Lesson['group'], readonly [string, string]> = {
 /** A lesson's card: Kora on its cover, the exam or kind of lesson, its length, and that it is in English. */
 export function KoraLessonCard({ lesson, watched, style }: { lesson: Lesson; watched?: boolean; style?: StyleProp<ViewStyle> }) {
   const { t } = useTranslation('videos');
+  const kora = useKoraCard();
   return (
     <Pressable
       onPress={() => router.push(`/kora/${lesson.id}`)}
@@ -33,7 +33,7 @@ export function KoraLessonCard({ lesson, watched, style }: { lesson: Lesson; wat
       accessibilityLabel={t('kora.open', { title: lesson.title })}
       style={[styles.card, style]}>
       <LinearGradient colors={COVERS[lesson.group]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cover}>
-        <Image source={KORA} style={styles.kora} contentFit="contain" transition={0} />
+        <Image source={kora} style={styles.kora} contentFit="contain" transition={0} />
         <View style={styles.chip}>
           <Text style={styles.chipText} color="#160A4D">
             {lesson.label}
