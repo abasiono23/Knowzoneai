@@ -80,6 +80,13 @@ export function AppleButton({ label, ...props }: ButtonProps) {
 /** Apple requires Sign in with Apple wherever other social logins are offered on iOS. */
 export const showAppleSignIn = Platform.OS === 'ios' || Platform.OS === 'web';
 
+/**
+ * Social sign-in (Google/Apple) is hidden on iOS so the iPhone app offers email only. Apple's
+ * guideline 4.8 requires Sign in with Apple wherever a third-party login (Google) is shown; until
+ * that's set up, the iPhone app shows no social buttons. Google stays on Android and the web.
+ */
+export const showSocialSignIn = Platform.OS !== 'ios';
+
 export function OrDivider({ label }: { label?: string }) {
   const { t } = useTranslation('auth');
   return (

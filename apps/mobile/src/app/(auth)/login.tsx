@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, View, type TextInputInstance } from 'react-native';
 
 import { AuthScreen } from '@/components/auth/auth-screen';
-import { AppleButton, GoogleButton, OrDivider, showAppleSignIn } from '@/components/auth/social-buttons';
+import { AppleButton, GoogleButton, OrDivider, showAppleSignIn, showSocialSignIn } from '@/components/auth/social-buttons';
 import { TextField } from '@/components/auth/text-field';
 import { LogoMark } from '@/components/brand/logo';
 import { Button, Text } from '@/components/ui';
@@ -56,10 +56,14 @@ export default function LoginScreen() {
       footer={
         <>
           <Button title={t('shared.logIn')} onPress={submit} loading={busy} />
-          <OrDivider />
-          <GoogleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'google' } })} />
-          {showAppleSignIn && (
-            <AppleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'apple' } })} />
+          {showSocialSignIn && (
+            <>
+              <OrDivider />
+              <GoogleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'google' } })} />
+              {showAppleSignIn && (
+                <AppleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'apple' } })} />
+              )}
+            </>
           )}
           <Text variant="small" color={Colors.textSecondary} center>
             <Trans

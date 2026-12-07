@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { AuthScreen } from '@/components/auth/auth-screen';
-import { AppleButton, GoogleButton, OrDivider, showAppleSignIn } from '@/components/auth/social-buttons';
+import { AppleButton, GoogleButton, OrDivider, showAppleSignIn, showSocialSignIn } from '@/components/auth/social-buttons';
 import { LogoMark } from '@/components/brand/logo';
 import { Button, Card, Text } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
@@ -25,11 +25,15 @@ export default function GetStartedScreen() {
       subtitle={t('getStarted.subtitle')}
       footer={
         <>
-          <GoogleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'google' } })} />
-          {showAppleSignIn && (
-            <AppleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'apple' } })} />
+          {showSocialSignIn && (
+            <>
+              <GoogleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'google' } })} />
+              {showAppleSignIn && (
+                <AppleButton onPress={() => router.push({ pathname: '/social', params: { provider: 'apple' } })} />
+              )}
+              <OrDivider />
+            </>
           )}
-          <OrDivider />
           <Button
             variant="secondary"
             icon="mail"
