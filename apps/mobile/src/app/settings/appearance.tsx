@@ -6,7 +6,7 @@ import { SettingsChoice, SettingsSection, SettingsToggle } from '@/components/se
 import { Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { TEXT_SCALES, useAppearance } from '@/lib/appearance';
-import { KORA_LOOKS, koraCard, koraVariantFor } from '@/lib/kora/look';
+import { KORA_LOOKS, koraCard } from '@/lib/kora/look';
 import { useSession } from '@/lib/session';
 import { useWorld } from '@/lib/world/store';
 
@@ -73,13 +73,17 @@ export default function AppearanceScreen() {
         ))}
       </SettingsSection>
       <Card style={styles.kora}>
-        <Image
-          source={koraCard(koraVariantFor(appearance.koraLook, user?.id))}
-          style={styles.koraFace}
-          contentFit="contain"
-          transition={0}
-          accessible={false}
-        />
+        {/* Auto shares the lessons between the two, so it shows both. */}
+        {(appearance.koraLook === 'auto' ? (['dark', 'light'] as const) : [appearance.koraLook]).map((look) => (
+          <Image
+            key={look}
+            source={koraCard(look)}
+            style={styles.koraFace}
+            contentFit="contain"
+            transition={0}
+            accessible={false}
+          />
+        ))}
         <Text color={Colors.textSecondary} style={{ flex: 1 }}>
           {t('appearance.kora.about')}
         </Text>
@@ -116,5 +120,5 @@ export default function AppearanceScreen() {
 const styles = StyleSheet.create({
   preview: { gap: Spacing.xs },
   kora: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  koraFace: { width: 75, height: 80 },
+  koraFace: { width: 60, height: 64 },
 });

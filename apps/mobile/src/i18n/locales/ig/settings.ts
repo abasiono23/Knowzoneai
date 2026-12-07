@@ -76,10 +76,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'Ọdịdị Kora',
       auto: 'Akpaaka',
-      autoHint: 'Anyị na-ahọrọ gị otu n’ime Kora abụọ, ọ ga-anọgidekwa otu ahụ',
+      autoHint: 'Ihe ọmụmụ ọ bụla nwere Kora nke ya: onye ọ bụla na-akụzi ihe dị ka ọkara',
       light: 'Akpụkpọ ahụ na-acha ọcha',
       dark: 'Akpụkpọ ahụ ojii',
-      about: 'Kora bụ onye nkuzi gị n’ihe ọmụmụ. Ọ na-akụzi otu ụzọ ahụ n’ọdịdị ọ bụla ị họọrọ.',
+      about: 'Kora bụ onye nkuzi gị. Ọ bụrụ na ị họrọ ọdịdị, ọ ga-enwe ya n’ihe ọmụmụ ọ bụla na vidiyo ọ bụla i mere site na ndetu gị ma ọ bụ akwụkwọ ọgụgụ gị.',
     },
     title: 'Ọdịdị',
     theme: 'Isiokwu agba',

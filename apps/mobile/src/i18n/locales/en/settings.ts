@@ -74,10 +74,10 @@ const settings = {
     kora: {
       title: 'Kora’s look',
       auto: 'Auto',
-      autoHint: 'We pick one of the two Koras for you, and she stays the same',
+      autoHint: 'Each lesson has its own Kora: about half are taught by each',
       light: 'Light skin',
       dark: 'Dark skin',
-      about: 'Kora is your teacher in lessons. She teaches the same way whichever look you choose.',
+      about: 'Kora is your teacher. If you choose a look, she has it in every lesson and in every video you make from your notes or textbooks.',
     },
     title: 'Appearance',
     theme: 'Theme',

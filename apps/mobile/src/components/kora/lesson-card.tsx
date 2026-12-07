@@ -25,7 +25,7 @@ export const COVERS: Record<Lesson['group'], readonly [string, string]> = {
 /** A lesson's card: Kora on its cover, the exam or kind of lesson, its length, and that it is in English. */
 export function KoraLessonCard({ lesson, watched, style }: { lesson: Lesson; watched?: boolean; style?: StyleProp<ViewStyle> }) {
   const { t } = useTranslation('videos');
-  const kora = useKoraCard();
+  const kora = useKoraCard(lesson.id);
   return (
     <Pressable
       onPress={() => router.push(`/kora/${lesson.id}`)}

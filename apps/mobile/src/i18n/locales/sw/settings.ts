@@ -76,10 +76,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'Mwonekano wa Kora',
       auto: 'Otomatiki',
-      autoHint: 'Tunakuchagulia mmoja kati ya Kora wawili, naye hubaki yuleyule',
+      autoHint: 'Kila somo lina Kora wake: kila mmoja hufundisha karibu nusu ya masomo',
       light: 'Ngozi nyeupe',
       dark: 'Ngozi nyeusi',
-      about: 'Kora ni mwalimu wako katika masomo. Hufundisha kwa njia ileile kwa mwonekano wowote utakaochagua.',
+      about: 'Kora ni mwalimu wako. Ukichagua mwonekano, atakuwa nao katika kila somo na kila video unayotengeneza kutoka kwa maelezo yako au vitabu vyako vya kiada.',
     },
     title: 'Mwonekano',
     theme: 'Mandhari',

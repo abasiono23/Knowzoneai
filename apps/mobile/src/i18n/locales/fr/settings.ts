@@ -78,10 +78,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'Apparence de Kora',
       auto: 'Automatique',
-      autoHint: 'Nous choisissons l’une des deux Kora pour toi, et elle reste la même',
+      autoHint: 'Chaque leçon a sa Kora : environ la moitié des leçons pour chacune',
       light: 'Peau claire',
       dark: 'Peau foncée',
-      about: 'Kora est ta professeure dans les leçons. Elle enseigne de la même façon, quelle que soit l’apparence choisie.',
+      about: 'Kora est ta professeure. Si tu choisis une apparence, elle la garde dans chaque leçon et dans chaque vidéo que tu crées à partir de tes notes ou de tes manuels.',
     },
     title: 'Apparence',
     theme: 'Thème',

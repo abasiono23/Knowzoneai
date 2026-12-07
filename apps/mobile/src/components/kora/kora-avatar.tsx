@@ -56,12 +56,14 @@ type Props = {
   speaking?: boolean;
   /** Width in points; the height follows (3:4). */
   width: number;
-  /** Which Kora. Left out, it is the one this person sees everywhere (their setting, or the one picked for them). */
+  /** The lesson she is teaching, if any: under "auto" each lesson has its own Kora (lib/kora/look). */
+  lessonId?: string;
+  /** Which Kora, whatever the setting says. */
   variant?: KoraVariant;
 };
 
-export function KoraAvatar({ pose, mouth, speaking = false, width, variant }: Props) {
-  const own = useKoraVariant();
+export function KoraAvatar({ pose, mouth, speaking = false, width, lessonId, variant }: Props) {
+  const own = useKoraVariant(lessonId);
   const look = variant ?? own;
   const height = (width * H) / W;
   // A pose changes in a single frame, with a small settle. Two poses are never on screen together:

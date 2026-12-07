@@ -76,10 +76,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'Ìrísí Kora',
       auto: 'Aládàáṣe',
-      autoHint: 'A máa yan ọ̀kan nínú Kora méjì fún ọ, kò sì ní yí padà',
+      autoHint: 'Ẹ̀kọ́ kọ̀ọ̀kan ní Kora tirẹ̀: ọ̀kọ̀ọ̀kan wọn ń kọ́ nǹkan bí ìdajì',
       light: 'Àwọ̀ ara fúnfun',
       dark: 'Àwọ̀ ara dúdú',
-      about: 'Kora ni olùkọ́ rẹ nínú ẹ̀kọ́. Bákan náà ló ń kọ́ni, ìrísí yòówù tí o bá yàn.',
+      about: 'Kora ni olùkọ́ rẹ. Tí o bá yan ìrísí kan, òun ni yóò ní nínú gbogbo ẹ̀kọ́ àti gbogbo fídíò tí o bá ṣe láti inú àkọsílẹ̀ tàbí ìwé ẹ̀kọ́ rẹ.',
     },
     title: 'Ìrísí',
     theme: 'Àwọ̀ ojú-ìwé',

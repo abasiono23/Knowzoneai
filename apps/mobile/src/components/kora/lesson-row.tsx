@@ -21,7 +21,7 @@ import { COVERS } from './lesson-card';
 export function KoraLessonRow({ lesson, title }: { lesson: KoraLessonCard; /** Shown instead of the lesson's own title. */ title?: string }) {
   const { t } = useTranslation('videos');
   const watched = useWatchedLessons().has(lesson.id);
-  const kora = useKoraCard();
+  const kora = useKoraCard(lesson.id);
   return (
     <Pressable
       onPress={() => router.push(`/kora/${lesson.id}` as Href)}

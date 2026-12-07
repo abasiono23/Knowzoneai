@@ -77,6 +77,7 @@ export function LessonPlayer({
   moreLabel,
   startAt = 0,
   onTime,
+  own = false,
 }: {
   lesson: KoraLesson;
   onClose: () => void;
@@ -84,6 +85,8 @@ export function LessonPlayer({
   moreLabel?: string;
   startAt?: number;
   onTime?: (seconds: number) => void;
+  /** A video made for this student (from their notes or a textbook): it is taught by the Kora they chose, not the lesson's. */
+  own?: boolean;
 }) {
   const { t } = useTranslation('videos');
   const player = useAudioPlayer(lessonAsset(lesson.id, lesson.audio), { updateInterval: 100 });
@@ -266,7 +269,7 @@ export function LessonPlayer({
     <View style={[styles.card, { width: cardW, height: cardH, borderRadius: wide ? Radius.lg : Radius.md }]}>
       <LinearGradient colors={['#EDE7FF', '#B7A4FF']} style={StyleSheet.absoluteFill} />
       <View style={{ position: 'absolute', left: (cardW - avatarW) / 2, top: wide ? Math.max(cardH - (avatarW * 4) / 3, 0) : -avatarW * 0.03 }}>
-        <KoraAvatar pose={pose} mouth={mouthNow} speaking={phase === 'playing'} width={avatarW} />
+        <KoraAvatar lessonId={own ? undefined : lesson.id} pose={pose} mouth={mouthNow} speaking={phase === 'playing'} width={avatarW} />
       </View>
       <LinearGradient colors={['rgba(22,10,77,0)', 'rgba(22,10,77,0.78)']} style={styles.cardShade} />
       <View style={[styles.nameTag, !wide && { left: 8, bottom: 6, gap: 5 }]}>

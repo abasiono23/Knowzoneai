@@ -46,7 +46,7 @@ export function KoraVideo({
     };
   }, [url, attempt]);
 
-  if (lesson) return <LessonPlayer key={url} lesson={lesson} startAt={startAt} onTime={onTime} onClose={onClose} onMore={onMore} moreLabel={moreLabel} />;
+  if (lesson) return <LessonPlayer key={url} own lesson={lesson} startAt={startAt} onTime={onTime} onClose={onClose} onMore={onMore} moreLabel={moreLabel} />;
   return (
     <View style={styles.center}>
       {failed ? (

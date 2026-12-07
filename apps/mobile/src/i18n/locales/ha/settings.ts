@@ -76,10 +76,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'Kamannin Kora',
       auto: 'Ta atomatik',
-      autoHint: 'Muna zaɓa maka ɗaya daga cikin Kora biyu, kuma ba za ta canza ba',
+      autoHint: 'Kowane darasi yana da Kora tasa: kowacce tana koyar da kusan rabin darussan',
       light: 'Fata mai haske',
       dark: 'Fata mai duhu',
-      about: 'Kora ita ce malamarka a darussa. Tana koyarwa iri ɗaya ko wane kamanni ka zaɓa.',
+      about: 'Kora ita ce malamarka. Idan ka zaɓi kamanni, za ta kasance da shi a kowane darasi da kowane bidiyo da ka ƙirƙira daga bayananka ko littattafan karatunka.',
     },
     title: 'Kamanni',
     theme: 'Jigo',

@@ -76,10 +76,10 @@ const settings: Translation<typeof en> = {
     kora: {
       title: 'How Kora dey look',
       auto: 'Auto',
-      autoHint: 'We go pick one of the two Kora for you, and she no go change',
+      autoHint: 'Every lesson get im own Kora: each one dey teach about half',
       light: 'Light skin',
       dark: 'Dark skin',
-      about: 'Kora na your teacher for lessons. She dey teach the same way, any look wey you choose.',
+      about: 'Kora na your teacher. If you choose one look, na so she go be for every lesson and every video wey you make from your notes or textbooks.',
     },
     title: 'How e go look',
     theme: 'Theme',
