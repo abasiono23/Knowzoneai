@@ -473,8 +473,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Tu contenido',
             body: [
-              'Eres dueño de los apuntes, archivos, preguntas y demás material que añades («tu contenido»). Nos das permiso para guardar y procesar tu contenido solo para que Knowzone funcione para ti: por ejemplo, para crear resúmenes, tarjetas de memoria, quizzes y videos.',
-              'Sube solo material que tengas derecho a usar. No subas información personal de otras personas sin su permiso.',
+              'Conservas la propiedad de los apuntes, cuadernos, tareas, archivos, preguntas y demás material de estudio que añades («tu contenido»).',
+              'Para que Knowzone funcione y mejore, nos concedes una licencia mundial y libre de regalías para guardar, copiar, procesar y adaptar tu contenido — por ejemplo, para crear resúmenes, tarjetas de memoria, quizzes y videos para ti, y para desarrollar y mejorar nuestras funciones de aprendizaje.',
+              'También aceptas que podamos crear materiales de estudio anonimizados y agregados a partir del contenido subido — sin nombres ni datos personales y combinados con el material de otros estudiantes — y que podamos ofrecer o vender esos materiales como parte de Knowzone. No vendemos tus apuntes individuales ni nada que te identifique.',
+              'Sube solo material que hayas creado o que tengas derecho a compartir. No subas obras de otras personas protegidas por derechos de autor (como libros de texto publicados) ni información personal de otras personas sin permiso.',
+              'Si tienes menos de 18 años, tu padre, madre o tutor debe aceptar estos términos, incluido este permiso, antes de que subas contenido.',
+              'Puedes eliminar tu contenido en cualquier momento; a partir de entonces dejamos de usarlo, aunque los materiales anonimizados y agregados que ya se hayan creado pueden conservarse.',
             ],
           },
           ai: {

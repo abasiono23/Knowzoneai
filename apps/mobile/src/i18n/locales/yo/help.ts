@@ -464,8 +464,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Àkóónú rẹ',
             body: [
-              'Ìwọ ló ni àkọsílẹ̀, fáìlì, ìbéèrè àti àwọn ohun èlò mìíràn tí o fi kún un (“àkóónú rẹ”). O fún wa láàyè láti tọ́jú àti ṣiṣẹ́ lórí àkóónú rẹ kìkì láti ṣiṣẹ́ Knowzone fún ọ: fún àpẹẹrẹ, láti ṣe àkópọ̀, káàdì ìrántí, ìdánwò àti fídíò.',
-              'Gbé ohun èlò tí o ní ẹ̀tọ́ láti lò nìkan sókè. Má ṣe gbé ìwífún ara ẹni ti àwọn ẹlòmíì sókè láìsí àṣẹ.',
+              'Ìwọ ló ṣì ni àkọsílẹ̀, ìwé àkọsílẹ̀, iṣẹ́ àmúrelé, fáìlì, ìbéèrè àti àwọn ohun èlò ẹ̀kọ́ mìíràn tí o fi kún un (“àkóónú rẹ”).',
+              'Láti ṣiṣẹ́ Knowzone àti láti mú un dára sí i, o fún wa ní ìwé-àṣẹ káàkiri àgbáyé, láìsí owó-orí ìlò, láti tọ́jú, ṣe ẹ̀dà, ṣiṣẹ́ lórí àti ṣàtúnṣe àkóónú rẹ — fún àpẹẹrẹ, láti ṣe àkópọ̀, káàdì ìrántí, ìdánwò àti fídíò fún ọ, àti láti ṣe ìdàgbàsókè àti ìmúdára àwọn ẹ̀yà ìkẹ́kọ̀ọ́ wa.',
+              'O tún gbà pé a lè ṣẹ̀dá àwọn ohun èlò ẹ̀kọ́ àkópọ̀ tí kò fi ẹni tó ni wọ́n hàn láti inú àkóónú tí a gbé sókè — lẹ́yìn tí a ti yọ orúkọ àti ìwífún ara ẹni kúrò, tí a sì ti pa á pọ̀ mọ́ ohun èlò àwọn akẹ́kọ̀ọ́ mìíràn — àti pé a lè fi àwọn ohun èlò náà lélẹ̀ tàbí tà wọ́n gẹ́gẹ́ bí apá kan Knowzone. A kì í ta àkọsílẹ̀ tìrẹ gan-an tàbí ohunkóhun tó lè fi ẹni tí o jẹ́ hàn.',
+              'Gbé ohun èlò tí o ṣẹ̀dá fúnra rẹ tàbí tí o ní ẹ̀tọ́ láti pín nìkan sókè. Má ṣe gbé iṣẹ́ àwọn ẹlòmíì tó ní ẹ̀tọ́ àwòkọ (bí ìwé ẹ̀kọ́ tí a ti tẹ̀ jáde) tàbí ìwífún ara ẹni ti àwọn ẹlòmíì sókè láìsí àṣẹ.',
+              'Bí o kò bá tíì pé ọmọ ọdún 18, òbí tàbí alágbàtọ́ gbọ́dọ̀ gbà sí àwọn òfin wọ̀nyí, pẹ̀lú àṣẹ yìí, kí o tó gbé ohunkóhun sókè.',
+              'O lè pa àkóónú rẹ rẹ́ nígbàkigbà; nígbà náà a ó dáwọ́ lílò rẹ̀ dúró, bó tilẹ̀ jẹ́ pé àwọn ohun èlò àkópọ̀ tí kò fi ẹni tó ni wọ́n hàn, tí a ti ṣẹ̀dá tẹ́lẹ̀, lè ṣì wà.',
             ],
           },
           ai: {

@@ -470,8 +470,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. O teu conteúdo',
             body: [
-              'És dono dos apontamentos, ficheiros, perguntas e outros materiais que adicionas (“o teu conteúdo”). Autorizas-nos a guardar e processar o teu conteúdo apenas para pôr o Knowzone a funcionar para ti: por exemplo, para criar resumos, flashcards, quizzes e vídeos.',
-              'Carrega apenas material que tenhas o direito de usar. Não carregues informação pessoal de outras pessoas sem autorização.',
+              'Continuas a ser dono dos apontamentos, cadernos, trabalhos de casa, ficheiros, perguntas e outros materiais de estudo que adicionas (“o teu conteúdo”).',
+              'Para pôr o Knowzone a funcionar e o melhorar, concedes-nos uma licença mundial e isenta de royalties para guardar, copiar, processar e adaptar o teu conteúdo — por exemplo, para criar resumos, flashcards, quizzes e vídeos para ti, e para desenvolver e melhorar as nossas funcionalidades de aprendizagem.',
+              'Aceitas também que possamos criar materiais de estudo anonimizados e agregados a partir do conteúdo carregado — sem nomes nem dados pessoais e combinados com material de outros estudantes — e que possamos disponibilizar ou vender esses materiais como parte do Knowzone. Não vendemos os teus apontamentos individuais nem nada que te identifique.',
+              'Carrega apenas material que tenhas criado ou que tenhas o direito de partilhar. Não carregues obras de outras pessoas protegidas por direitos de autor (como manuais escolares publicados) nem informação pessoal de outras pessoas sem autorização.',
+              'Se tens menos de 18 anos, um pai, mãe ou encarregado de educação tem de aceitar estes termos, incluindo esta autorização, antes de carregares conteúdo.',
+              'Podes eliminar o teu conteúdo a qualquer momento; deixamos então de o usar, embora os materiais anonimizados e agregados já criados possam manter-se.',
             ],
           },
           ai: {

@@ -467,8 +467,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Ọdịnaya gị',
             body: [
-              'Ọ bụ gị nwe ndetu, faịlụ, ajụjụ na ihe ndị ọzọ ị tinyere (“ọdịnaya gị”). Ị na-enye anyị ikike ichekwa na ịhazi ọdịnaya gị naanị iji rụọ Knowzone maka gị: dịka, iji mee nchịkọta, flashcard, ajụjụ nyocha na vidiyo.',
-              'Bulite naanị ihe i nwere ikike iji. Ebulitela ozi nkeonwe nke ndị ọzọ na-enweghị ikike.',
+              'Ọ bụ gị ka nwe ndetu, akwụkwọ ndetu, ihe omume ụlọ, faịlụ, ajụjụ na ihe ọmụmụ ndị ọzọ ị tinyere (“ọdịnaya gị”).',
+              'Iji rụọ Knowzone ma mee ka ọ ka mma, ị na-enye anyị ikike zuru ụwa ọnụ, nke a naghị akwụ ụgwọ maka ya, ichekwa, idepụtaghachi, ịhazi na imegharị ọdịnaya gị — dịka, iji meere gị nchịkọta, flashcard, ajụjụ nyocha na vidiyo, na iji wulite ma mee ka njirimara mmụta anyị ka mma.',
+              'Ị kwenyekwara na anyị nwere ike isi n’ọdịnaya e bulitere mepụta ihe ọmụmụ a chịkọtara ọnụ nke na-anaghị egosi onye nwe ya — ebe e wepụrụ aha na ozi nkeonwe, ma jikọta ya na ihe ndị mmụta ndị ọzọ — nakwa na anyị nwere ike inye ma ọ bụ ree ihe ndị ahụ dịka akụkụ nke Knowzone. Anyị anaghị ere ndetu nke gị n’onwe ya ma ọ bụ ihe ọ bụla na-egosi onye ị bụ.',
+              'Bulite naanị ihe i mepụtara ma ọ bụ nke i nwere ikike ikerịta. Ebulitela ọrụ ndị ọzọ nwere ikike nwebiisinka (dịka akwụkwọ ọgụgụ e bipụtara) ma ọ bụ ozi nkeonwe nke ndị ọzọ na-enweghị ikike.',
+              'Ọ bụrụ na ị erubeghị afọ 18, nne ma ọ bụ nna ma ọ bụ onye nlekọta ga-ekwenyerịrị na usoro ndị a, gụnyere ikike a, tupu ị bulite ihe ọ bụla.',
+              'Ị nwere ike ihichapụ ọdịnaya gị mgbe ọ bụla; mgbe ahụ anyị ga-akwụsị iji ya, n’agbanyeghị na ihe a chịkọtara ọnụ nke na-anaghị egosi onye nwe ya, nke e mepụtalarị, nwere ike ịdịgide.',
             ],
           },
           ai: {

@@ -471,8 +471,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Abun cikinka',
             body: [
-              'Kai ne mai rubuce-rubuce, fayiloli, tambayoyi da sauran kayan da ka ƙara (“abun cikinka”). Kana ba mu izinin adanawa da sarrafa abun cikinka ne kawai don gudanar da Knowzone a gare ka: misali, don yin taƙaitattun bayanai, katunan bita, gwaje-gwaje da bidiyo.',
-              'Ka ɗora kayan da kake da haƙƙin amfani da su kawai. Kada ka ɗora bayanan sirri na wasu mutane ba tare da izini ba.',
+              'Kai ne ke ci gaba da mallakar rubuce-rubuce, littattafan rubutu, aikin gida, fayiloli, tambayoyi da sauran kayan karatu da ka ƙara (“abun cikinka”).',
+              'Don gudanar da Knowzone da inganta shi, kana ba mu lasisi na duk duniya, wanda ba a biyan kuɗi a kansa, don adanawa, kwafa, sarrafawa da daidaita abun cikinka — misali, don yi maka taƙaitattun bayanai, katunan bita, gwaje-gwaje da bidiyo, da kuma don haɓakawa da inganta fasalolin koyonmu.',
+              'Ka kuma yarda cewa za mu iya ƙirƙirar kayan karatu da aka tattara, waɗanda ba sa bayyana ko su wane ne masu su, daga abun cikin da aka ɗora — bayan an cire sunaye da bayanan sirri, an kuma haɗa su da kayan wasu ɗalibai — kuma za mu iya bayar da waɗannan kayan ko sayar da su a matsayin wani ɓangare na Knowzone. Ba ma sayar da rubuce-rubucenka na kanka ko wani abu da zai bayyana ko kai wane ne.',
+              'Ka ɗora kayan da ka ƙirƙira kawai ko waɗanda kake da haƙƙin rabawa. Kada ka ɗora ayyukan wasu mutane masu haƙƙin mallaka (kamar littattafan karatu da aka buga) ko bayanan sirri na wasu mutane ba tare da izini ba.',
+              'Idan shekarunka ba su kai 18 ba, dole ne iyaye ko mai kula da kai su amince da waɗannan sharuɗɗan, har da wannan izinin, kafin ka ɗora wani abu.',
+              'Za ka iya goge abun cikinka a kowane lokaci; daga nan za mu daina amfani da shi, ko da yake kayan da aka tattara, waɗanda ba sa bayyana masu su, da aka riga aka ƙirƙira na iya ci gaba da kasancewa.',
             ],
           },
           ai: {

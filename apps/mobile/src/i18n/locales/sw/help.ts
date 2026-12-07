@@ -469,8 +469,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Maudhui yako',
             body: [
-              'Wewe ndiye mmiliki wa madokezo, faili, maswali na vitu vingine unavyoongeza (“maudhui yako”). Unatupa ruhusa ya kuhifadhi na kuchakata maudhui yako kwa ajili tu ya kukuendeshea Knowzone: kwa mfano, kutengeneza muhtasari, kadi za kujifunzia, majaribio na video.',
-              'Pakia tu vitu ambavyo una haki ya kuvitumia. Usipakie taarifa binafsi za watu wengine bila ruhusa.',
+              'Unaendelea kuwa mmiliki wa madokezo, madaftari, kazi za nyumbani, faili, maswali na nyenzo nyingine za kujifunzia unazoongeza (“maudhui yako”).',
+              'Ili kuendesha na kuboresha Knowzone, unatupa leseni ya dunia nzima, isiyo na mrabaha, ya kuhifadhi, kunakili, kuchakata na kurekebisha maudhui yako — kwa mfano, kukutengenezea muhtasari, kadi za kujifunzia, majaribio na video, na kuendeleza na kuboresha vipengele vyetu vya kujifunzia.',
+              'Pia unakubali kwamba tunaweza kutengeneza nyenzo za kujifunzia zilizojumlishwa na zisizomtambulisha mtu kutokana na maudhui yaliyopakiwa — majina na taarifa binafsi zikiwa zimeondolewa, na zikiwa zimeunganishwa na nyenzo za wanafunzi wengine — na kwamba tunaweza kutoa au kuuza nyenzo hizo kama sehemu ya Knowzone. Hatuuzi madokezo yako binafsi wala chochote kinachokutambulisha.',
+              'Pakia tu nyenzo ulizotengeneza mwenyewe au ambazo una haki ya kuzishiriki. Usipakie kazi za watu wengine zenye hakimiliki (kama vitabu vya kiada vilivyochapishwa) wala taarifa binafsi za watu wengine bila ruhusa.',
+              'Ikiwa una umri chini ya miaka 18, mzazi au mlezi lazima akubali masharti haya, ikiwemo ruhusa hii, kabla hujapakia.',
+              'Unaweza kufuta maudhui yako wakati wowote; hapo tunaacha kuyatumia, ingawa nyenzo zilizojumlishwa na zisizomtambulisha mtu ambazo tayari zimetengenezwa zinaweza kubaki.',
             ],
           },
           ai: {

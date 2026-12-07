@@ -464,8 +464,12 @@ const help = {
           content: {
             title: '3. Your content',
             body: [
-              'You own the notes, files, questions and other material you add (“your content”). You give us permission to store and process your content only to run Knowzone for you: for example, to make summaries, flashcards, quizzes and videos.',
-              'Only upload material you have the right to use. Don’t upload other people’s personal information without permission.',
+              'You keep ownership of the notes, notebooks, homework, files, questions and other study material you add (“your content”).',
+              'To run and improve Knowzone, you give us a worldwide, royalty-free licence to store, copy, process and adapt your content — for example to make summaries, flashcards, quizzes and videos for you, and to develop and improve our learning features.',
+              'You also agree that we may create anonymised, aggregated study materials from uploaded content — with names and personal details removed and combined with other learners’ material — and that we may offer or sell those materials as part of Knowzone. We do not sell your individual notes or anything that identifies you.',
+              'Only upload material you created or have the right to share. Do not upload other people’s copyrighted work (such as published textbooks) or other people’s personal information without permission.',
+              'If you are under 18, a parent or guardian must agree to these terms, including this permission, before you upload.',
+              'You can delete your content at any time; we then stop using it, although anonymised, aggregated materials already created may remain.',
             ],
           },
           ai: {

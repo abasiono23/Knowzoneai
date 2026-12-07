@@ -467,8 +467,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Your content',
             body: [
-              'Na you get the notes, files, questions and other material wey you add (“your content”). You give us permission to keep and process your content only to run Knowzone for you: for example, to make summaries, flashcards, quizzes and videos.',
-              'Upload only material wey you get right to use. No upload other people personal information without their permission.',
+              'Na you still get the notes, notebooks, homework, files, questions and other study material wey you add (“your content”).',
+              'To run Knowzone and make am better, you give us worldwide, royalty-free licence to keep, copy, process and adapt your content — for example to make summaries, flashcards, quizzes and videos for you, and to develop and improve our learning features.',
+              'You also agree say we fit create anonymised, aggregated study materials from content wey people upload — we go remove names and personal details and join am with other learners’ material — and say we fit offer or sell those materials as part of Knowzone. We no dey sell your own individual notes or anything wey fit show who you be.',
+              'Upload only material wey you create or wey you get right to share. No upload other people copyrighted work (like published textbooks) or other people personal information without permission.',
+              'If you never reach 18 years, your parent or guardian must agree to these terms, including this permission, before you upload.',
+              'You fit delete your content anytime; we go stop to use am, but anonymised, aggregated materials wey we don already create fit remain.',
             ],
           },
           ai: {

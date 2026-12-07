@@ -475,8 +475,12 @@ const help: Translation<typeof en> = {
           content: {
             title: '3. Ton contenu',
             body: [
-              'Tu es propriétaire des notes, fichiers, questions et autres contenus que tu ajoutes (« ton contenu »). Tu nous autorises à stocker et traiter ton contenu uniquement pour faire fonctionner Knowzone pour toi : par exemple, pour créer des résumés, des cartes mémoire, des quiz et des vidéos.',
-              'N’importe que des contenus que tu as le droit d’utiliser. N’importe pas les informations personnelles d’autres personnes sans leur autorisation.',
+              'Tu restes propriétaire des notes, carnets, devoirs, fichiers, questions et autres supports d’étude que tu ajoutes (« ton contenu »).',
+              'Pour faire fonctionner et améliorer Knowzone, tu nous accordes une licence mondiale et gratuite (sans redevance) pour stocker, copier, traiter et adapter ton contenu — par exemple pour créer des résumés, des cartes mémoire, des quiz et des vidéos pour toi, et pour développer et améliorer nos fonctions d’apprentissage.',
+              'Tu acceptes aussi que nous puissions créer des supports d’étude anonymisés et agrégés à partir des contenus importés — sans les noms ni les informations personnelles, et combinés avec les contenus d’autres apprenants — et que nous puissions proposer ou vendre ces supports dans le cadre de Knowzone. Nous ne vendons pas tes notes individuelles ni quoi que ce soit qui permette de t’identifier.',
+              'N’importe que des contenus que tu as créés ou que tu as le droit de partager. N’importe pas les œuvres d’autres personnes protégées par le droit d’auteur (comme des manuels publiés) ni les informations personnelles d’autres personnes sans autorisation.',
+              'Si tu as moins de 18 ans, un parent ou tuteur légal doit accepter ces conditions, y compris cette autorisation, avant que tu importes du contenu.',
+              'Tu peux supprimer ton contenu à tout moment ; nous cessons alors de l’utiliser, mais les supports anonymisés et agrégés déjà créés peuvent être conservés.',
             ],
           },
           ai: {
