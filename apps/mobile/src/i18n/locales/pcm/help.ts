@@ -441,7 +441,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'LEGAL',
         summary: [
           'You need to be 13 years or pass, or get permission from your parent or guardian.',
-          'Your notes and uploads na still your own. You allow us process dem to make your study material.',
+          'Your notes na still your own. You allow us keep and use dem to run and improve Knowzone and to build anonymised study materials; we no dey ever sell anything wey fit show who you be.',
           'AI fit make mistake. Check important facts before you depend on dem.',
           'Paid plans dey renew until you cancel; we dey refund first payments if you ask inside 7 days.',
           'Dey kind and honest. We fit limit or suspend accounts wey break the rules.',
@@ -546,7 +546,7 @@ const help: Translation<typeof en> = {
         title: 'Privacy Policy',
         eyebrow: 'LEGAL',
         summary: [
-          'We no dey ever sell your data and ads no dey inside lessons.',
+          'We no dey sell anything wey fit show who you be, and ads no dey inside lessons.',
           'We dey use your data to run Knowzone and arrange your learning for you.',
           'We no dey use your material train AI, except you on am.',
           'You fit download or delete your data any time for Settings.',
@@ -577,6 +577,7 @@ const help: Translation<typeof en> = {
             body: ['We dey use your data to:'],
             bullets: [
               'Provide Knowzone and generate your study material',
+              'Create anonymised, aggregated study materials (we go don remove your name and personal details) wey we fit offer or sell; we no dey ever sell anything wey fit show who you be',
               'Arrange recommendations, revision and reminders for you',
               'Keep accounts and the community safe, plus moderation',
               'Process payments and give receipts',

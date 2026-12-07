@@ -441,7 +441,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'IWU',
         summary: [
           'Ị ga-adịrịrị afọ 13 ma ọ bụ karịa, ma ọ bụ nwee ikike nne, nna ma ọ bụ onye nlekọta gị.',
-          'Ndetu na ihe ị bulitere ka bụ nke gị. Ị na-ekwe ka anyị hazie ha iji mee ihe ọmụmụ gị.',
+          'Ndetu gị ka bụ nke gị. Ị na-ekwe ka anyị chekwaa ha ma jiri ha rụọ Knowzone ma mee ka ọ ka mma, nakwa iji mepụta ihe ọmụmụ na-anaghị egosi onye nwe ya; anyị anaghị ere ihe ọ bụla na-egosi onye ị bụ ma ọlị.',
           'AI nwere ike ihie ụzọ. Lelee eziokwu dị mkpa tupu ị dabere na ha.',
           'Atụmatụ a na-akwụ ụgwọ na-emeghari ọhụrụ ruo mgbe akagburu ha; a na-akwụghachi ịkwụ ụgwọ mbụ n’ime ụbọchị 7.',
           'Nwee obiọma ma kwuo eziokwu. Anyị nwere ike imachi ma ọ bụ kwụsịtụ akaụntụ na-emebi iwu.',
@@ -546,7 +546,7 @@ const help: Translation<typeof en> = {
         title: 'Iwu Nzuzo',
         eyebrow: 'IWU',
         summary: [
-          'Anyị anaghị ere data gị, enweghịkwa mgbasa ozi n’ihe ọmụmụ.',
+          'Anyị anaghị ere ihe ọ bụla na-egosi onye ị bụ, enweghịkwa mgbasa ozi n’ihe ọmụmụ.',
           'Anyị na-eji data gị arụ Knowzone ma hazie ọmụmụ gị ka ọ dabara gị.',
           'A naghị eji ihe gị azụ AI belụsọ ma ị gbanyere ya.',
           'Ị nwere ike ibudata ma ọ bụ hichapụ data gị mgbe ọ bụla na Ntọala.',
@@ -577,6 +577,7 @@ const help: Translation<typeof en> = {
             body: ['Anyị na-eji data gị:'],
             bullets: [
               'Nye Knowzone ma mepụta ihe ọmụmụ gị',
+              'Mepụta ihe ọmụmụ a chịkọtara ọnụ nke na-anaghị egosi onye nwe ya (ebe e wepụrụ aha gị na ozi nkeonwe gị) nke anyị nwere ike inye ma ọ bụ ree; anyị anaghị ere ihe ọ bụla na-egosi onye ị bụ ma ọlị',
               'Hazie ntụaro, ngụgharị na ihe ncheta ka ha dabara gị',
               'Chekwaa akaụntụ na obodo, gụnyere nlekọta',
               'Hazie ịkwụ ụgwọ ma nye akwụkwọ nnata',

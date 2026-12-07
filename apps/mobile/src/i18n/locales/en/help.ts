@@ -438,7 +438,7 @@ const help = {
         eyebrow: 'LEGAL',
         summary: [
           'You need to be 13 or older, or have a parent’s or guardian’s permission.',
-          'Your notes and uploads stay yours. You let us process them to make your study material.',
+          'Your notes stay yours. You let us store and use them to run and improve Knowzone and to build anonymised study materials; we never sell anything that identifies you.',
           'AI can make mistakes. Check important facts before you rely on them.',
           'Paid plans renew until cancelled; first payments are refundable within 7 days.',
           'Be kind and honest. We can limit or suspend accounts that break the rules.',
@@ -543,7 +543,7 @@ const help = {
         title: 'Privacy Policy',
         eyebrow: 'LEGAL',
         summary: [
-          'We never sell your data and there are no ads in lessons.',
+          'We don’t sell anything that identifies you, and there are no ads in lessons.',
           'We use your data to run Knowzone and personalise your learning.',
           'Your material isn’t used to train AI unless you turn that on.',
           'You can download or delete your data at any time in Settings.',
@@ -574,6 +574,7 @@ const help = {
             body: ['We use your data to:'],
             bullets: [
               'Provide Knowzone and generate your study material',
+              'Create anonymised, aggregated study materials (with your name and personal details removed) that we may offer or sell; we never sell anything that identifies you',
               'Personalise recommendations, revision and reminders',
               'Keep accounts and the community safe, including moderation',
               'Process payments and provide receipts',

@@ -449,7 +449,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'MENTIONS LÉGALES',
         summary: [
           'Tu dois avoir 13 ans ou plus, ou avoir l’autorisation d’un parent ou tuteur légal.',
-          'Tes notes et fichiers importés restent à toi. Tu nous autorises à les traiter pour créer ton matériel de révision.',
+          'Tes notes restent à toi. Tu nous autorises à les stocker et à les utiliser pour faire fonctionner et améliorer Knowzone, et pour créer des supports d’étude anonymisés ; nous ne vendons jamais rien qui t’identifie.',
           'L’IA peut se tromper. Vérifie les infos importantes avant de t’y fier.',
           'Les forfaits payants se renouvellent jusqu’à leur annulation ; les premiers paiements sont remboursables sous 7 jours.',
           'Sois gentil et honnête. Nous pouvons limiter ou suspendre les comptes qui enfreignent les règles.',
@@ -554,7 +554,7 @@ const help: Translation<typeof en> = {
         title: 'Politique de confidentialité',
         eyebrow: 'MENTIONS LÉGALES',
         summary: [
-          'Nous ne vendons jamais tes données et il n’y a pas de pub dans les leçons.',
+          'Nous ne vendons rien qui t’identifie, et il n’y a pas de pub dans les leçons.',
           'Nous utilisons tes données pour faire fonctionner Knowzone et personnaliser ton apprentissage.',
           'Ton contenu ne sert pas à entraîner l’IA, sauf si tu l’actives.',
           'Tu peux télécharger ou supprimer tes données à tout moment dans Paramètres.',
@@ -585,6 +585,7 @@ const help: Translation<typeof en> = {
             body: ['Nous utilisons tes données pour :'],
             bullets: [
               'Fournir Knowzone et générer ton matériel de révision',
+              'Créer des supports d’étude anonymisés et agrégés (sans ton nom ni tes informations personnelles) que nous pouvons proposer ou vendre ; nous ne vendons jamais rien qui t’identifie',
               'Personnaliser les recommandations, les révisions et les rappels',
               'Protéger les comptes et la communauté, y compris par la modération',
               'Traiter les paiements et fournir des reçus',

@@ -443,7 +443,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'KISHERIA',
         summary: [
           'Unahitaji kuwa na miaka 13 au zaidi, au kuwa na ruhusa ya mzazi au mlezi.',
-          'Madokezo na vitu unavyopakia vinabaki kuwa vyako. Unaturuhusu kuvichakata ili kutengeneza vifaa vyako vya kusoma.',
+          'Madokezo yako yanabaki kuwa yako. Unaturuhusu kuyahifadhi na kuyatumia ili kuendesha na kuboresha Knowzone na kutengeneza nyenzo za kujifunzia zisizomtambulisha mtu; hatuuzi kamwe chochote kinachokutambulisha.',
           'AI inaweza kukosea. Hakiki mambo muhimu kabla ya kuyategemea.',
           'Mipango ya kulipia hujisasisha hadi itakapoghairiwa; malipo ya kwanza yanarejeshwa ndani ya siku 7.',
           'Kuwa mkarimu na mwaminifu. Tunaweza kuzuia au kusimamisha akaunti zinazovunja sheria.',
@@ -548,7 +548,7 @@ const help: Translation<typeof en> = {
         title: 'Sera ya Faragha',
         eyebrow: 'KISHERIA',
         summary: [
-          'Hatuuzi data yako kamwe na hakuna matangazo ndani ya masomo.',
+          'Hatuuzi chochote kinachokutambulisha, na hakuna matangazo ndani ya masomo.',
           'Tunatumia data yako kuendesha Knowzone na kubinafsisha masomo yako.',
           'Vifaa vyako havitumiki kufunza AI isipokuwa ukiwasha kipengele hicho.',
           'Unaweza kupakua au kufuta data yako wakati wowote katika Mipangilio.',
@@ -579,6 +579,7 @@ const help: Translation<typeof en> = {
             body: ['Tunatumia data yako ili:'],
             bullets: [
               'Kutoa Knowzone na kutengeneza vifaa vyako vya kusoma',
+              'Kutengeneza nyenzo za kujifunzia zilizojumlishwa na zisizomtambulisha mtu (jina lako na taarifa zako binafsi zikiwa zimeondolewa) ambazo tunaweza kutoa au kuuza; hatuuzi kamwe chochote kinachokutambulisha',
               'Kubinafsisha mapendekezo, marudio na vikumbusho',
               'Kulinda akaunti na jumuiya, pamoja na usimamizi wa maudhui',
               'Kushughulikia malipo na kutoa risiti',

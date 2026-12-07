@@ -444,7 +444,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'LEGAL',
         summary: [
           'Tens de ter 13 anos ou mais, ou a autorização de um pai, mãe ou encarregado de educação.',
-          'Os teus apontamentos e ficheiros continuam teus. Autorizas-nos a processá-los para criar o teu material de estudo.',
+          'Os teus apontamentos continuam teus. Autorizas-nos a guardá-los e a usá-los para pôr o Knowzone a funcionar e o melhorar, e para criar materiais de estudo anonimizados; nunca vendemos nada que te identifique.',
           'A IA pode cometer erros. Confirma os factos importantes antes de confiares neles.',
           'Os planos pagos renovam até serem cancelados; os primeiros pagamentos são reembolsáveis durante 7 dias.',
           'Sê simpático e honesto. Podemos limitar ou suspender contas que violem as regras.',
@@ -549,7 +549,7 @@ const help: Translation<typeof en> = {
         title: 'Política de Privacidade',
         eyebrow: 'LEGAL',
         summary: [
-          'Nunca vendemos os teus dados e não há anúncios nas lições.',
+          'Não vendemos nada que te identifique e não há anúncios nas lições.',
           'Usamos os teus dados para pôr o Knowzone a funcionar e personalizar a tua aprendizagem.',
           'O teu material não é usado para treinar IA, a não ser que ligues essa opção.',
           'Podes descarregar ou eliminar os teus dados a qualquer momento nas Definições.',
@@ -580,6 +580,7 @@ const help: Translation<typeof en> = {
             body: ['Usamos os teus dados para:'],
             bullets: [
               'Disponibilizar o Knowzone e gerar o teu material de estudo',
+              'Criar materiais de estudo anonimizados e agregados (sem o teu nome nem os teus dados pessoais) que podemos disponibilizar ou vender; nunca vendemos nada que te identifique',
               'Personalizar recomendações, revisões e lembretes',
               'Manter as contas e a comunidade seguras, incluindo a moderação',
               'Processar pagamentos e emitir recibos',

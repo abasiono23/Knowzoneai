@@ -445,7 +445,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'DOKA',
         summary: [
           'Dole ne ka kai shekara 13 ko fiye, ko ka sami izinin iyaye ko mai kula da kai.',
-          'Rubuce-rubucenka da abubuwan da ka ɗora naka ne. Kana ba mu izinin sarrafa su don yin kayan karatunka.',
+          'Rubuce-rubucenka naka ne. Kana ba mu izinin adana su da amfani da su don gudanar da Knowzone da inganta shi, da kuma ƙirƙirar kayan karatu waɗanda ba sa bayyana ko su wane ne masu su; ba ma taɓa sayar da wani abu da zai bayyana ko kai wane ne.',
           'AI na iya yin kuskure. Ka tabbatar da muhimman bayanai kafin ka dogara da su.',
           'Tsare-tsaren biya suna sabuntawa har sai an soke su; ana iya mayar da kuɗin biyan farko cikin kwanaki 7.',
           'Ka zama mai kirki da gaskiya. Za mu iya taƙaita ko dakatar da asusun da suka karya dokoki.',
@@ -550,7 +550,7 @@ const help: Translation<typeof en> = {
         title: 'Manufar Sirri',
         eyebrow: 'DOKA',
         summary: [
-          'Ba ma taɓa sayar da bayananka kuma babu tallace-tallace a cikin darussa.',
+          'Ba ma sayar da wani abu da zai bayyana ko kai wane ne, kuma babu tallace-tallace a cikin darussa.',
           'Muna amfani da bayananka don gudanar da Knowzone da daidaita koyonka da kai.',
           'Ba a amfani da kayanka don horar da AI sai dai idan ka kunna hakan.',
           'Za ka iya sauke ko share bayananka a kowane lokaci a Saituna.',
@@ -581,6 +581,7 @@ const help: Translation<typeof en> = {
             body: ['Muna amfani da bayananka don:'],
             bullets: [
               'Samar da Knowzone da samar da kayan karatunka',
+              'Ƙirƙirar kayan karatu da aka tattara, waɗanda ba sa bayyana ko su wane ne masu su (bayan an cire sunanka da bayanan sirrinka), waɗanda za mu iya bayarwa ko sayarwa; ba ma taɓa sayar da wani abu da zai bayyana ko kai wane ne',
               'Daidaita shawarwari, bita da tunatarwa da kai',
               'Kiyaye asusu da al’umma, har da sa ido',
               'Sarrafa biyan kuɗi da ba da rasit',

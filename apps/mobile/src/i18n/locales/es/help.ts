@@ -447,7 +447,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'LEGAL',
         summary: [
           'Debes tener 13 años o más, o contar con el permiso de tu padre, madre o tutor.',
-          'Tus apuntes y archivos siguen siendo tuyos. Nos permites procesarlos para crear tu material de estudio.',
+          'Tus apuntes siguen siendo tuyos. Nos permites guardarlos y usarlos para que Knowzone funcione y mejore, y para crear materiales de estudio anonimizados; nunca vendemos nada que te identifique.',
           'La IA puede equivocarse. Comprueba los datos importantes antes de fiarte de ellos.',
           'Los planes de pago se renuevan hasta que los canceles; los primeros pagos se reembolsan dentro de los 7 días.',
           'Sé amable y honesto. Podemos limitar o suspender las cuentas que incumplan las normas.',
@@ -552,7 +552,7 @@ const help: Translation<typeof en> = {
         title: 'Política de privacidad',
         eyebrow: 'LEGAL',
         summary: [
-          'Nunca vendemos tus datos y no hay anuncios en las lecciones.',
+          'No vendemos nada que te identifique y no hay anuncios en las lecciones.',
           'Usamos tus datos para que Knowzone funcione y para personalizar tu aprendizaje.',
           'Tu material no se usa para entrenar la IA a menos que lo actives.',
           'Puedes descargar o eliminar tus datos cuando quieras desde Ajustes.',
@@ -583,6 +583,7 @@ const help: Translation<typeof en> = {
             body: ['Usamos tus datos para:'],
             bullets: [
               'Ofrecer Knowzone y generar tu material de estudio',
+              'Crear materiales de estudio anonimizados y agregados (sin tu nombre ni tus datos personales) que podemos ofrecer o vender; nunca vendemos nada que te identifique',
               'Personalizar recomendaciones, repasos y recordatorios',
               'Mantener seguras las cuentas y la comunidad, incluida la moderación',
               'Procesar pagos y emitir recibos',

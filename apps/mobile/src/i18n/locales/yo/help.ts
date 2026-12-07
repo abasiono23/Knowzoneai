@@ -438,7 +438,7 @@ const help: Translation<typeof en> = {
         eyebrow: 'ÒFIN',
         summary: [
           'O gbọ́dọ̀ ti pé ọmọ ọdún 13 tàbí jù bẹ́ẹ̀ lọ, tàbí kí o ní àṣẹ òbí tàbí alágbàtọ́.',
-          'Àkọsílẹ̀ àti ohun tí o gbé sókè jẹ́ tìrẹ. O fún wa láàyè láti ṣiṣẹ́ lórí wọn láti ṣe ohun èlò ẹ̀kọ́ rẹ.',
+          'Àkọsílẹ̀ rẹ jẹ́ tìrẹ. O fún wa láàyè láti tọ́jú wọn àti láti lò wọ́n láti ṣiṣẹ́ Knowzone àti láti mú un dára sí i, àti láti ṣẹ̀dá àwọn ohun èlò ẹ̀kọ́ tí kò fi ẹni tó ni wọ́n hàn; a kì í ta ohunkóhun tó lè fi ẹni tí o jẹ́ hàn láéláé.',
           'AI lè ṣe àṣìṣe. Ṣàyẹ̀wò àwọn òkodoro pàtàkì kí o tó gbára lé wọn.',
           'Ètò ìsanwó ń sọdọ̀tun títí o fi fagilé e; a lè dá ìsanwó àkọ́kọ́ padà láàárín ọjọ́ 7.',
           'Jẹ́ onínúure àti olóòótọ́. A lè dín àkọọ́lẹ̀ tó bá rú òfin kù tàbí dá a dúró.',
@@ -543,7 +543,7 @@ const help: Translation<typeof en> = {
         title: 'Ìlànà Ìpamọ́',
         eyebrow: 'ÒFIN',
         summary: [
-          'A kò ní ta dátà rẹ láéláé, kò sì sí ìpolówó nínú ẹ̀kọ́.',
+          'A kì í ta ohunkóhun tó lè fi ẹni tí o jẹ́ hàn, kò sì sí ìpolówó nínú ẹ̀kọ́.',
           'A ń lo dátà rẹ láti ṣiṣẹ́ Knowzone àti láti ṣe ẹ̀kọ́ rẹ ní ọ̀nà tìrẹ.',
           'A kò ní lo ohun èlò rẹ láti kọ́ AI àyàfi bí o bá tan án.',
           'O lè ṣe ìgbàsílẹ̀ tàbí pa dátà rẹ rẹ́ nígbàkígbà nínú Ètò.',
@@ -574,6 +574,7 @@ const help: Translation<typeof en> = {
             body: ['A ń lo dátà rẹ láti:'],
             bullets: [
               'Pèsè Knowzone kí a sì ṣẹ̀dá ohun èlò ẹ̀kọ́ rẹ',
+              'Ṣẹ̀dá àwọn ohun èlò ẹ̀kọ́ àkópọ̀ tí kò fi ẹni tó ni wọ́n hàn (lẹ́yìn tí a ti yọ orúkọ rẹ àti ìwífún ara ẹni rẹ kúrò) tí a lè fi lélẹ̀ tàbí tà; a kì í ta ohunkóhun tó lè fi ẹni tí o jẹ́ hàn láéláé',
               'Ṣe àbá, àtúnyẹ̀wò àti ìrántí ní ọ̀nà tìrẹ',
               'Pa àwọn àkọọ́lẹ̀ àti àwùjọ mọ́ ní ààbò, títí kan àbójútó',
               'Ṣiṣẹ́ lórí ìsanwó kí a sì pèsè ìwé-ẹ̀rí ìsanwó',
