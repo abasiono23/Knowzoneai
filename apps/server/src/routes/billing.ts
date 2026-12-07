@@ -7,7 +7,8 @@ import { config, corsOrigins } from '../config.js';
 import { CURRENCIES, CURRENCY_NAMES, MOBILE_MONEY, PRICES, PROMOS, fromMinor, toMinor, type BillingPeriod, type Currency, type PaidPlan } from '../data/plans.js';
 import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
-import { COUNTED, STAFF_REVIEW, billingOf, markGoogleRefund, newTicketId, requestRefund, settle, syncGooglePurchase, toPublicPayment } from '../services/billing.js';
+import { COUNTED, STAFF_REVIEW, billingOf, markAppleRefund, markGoogleRefund, newTicketId, requestRefund, settle, syncApplePurchase, syncGooglePurchase, toPublicPayment } from '../services/billing.js';
+import { AppleRejected, appleIapConfigured, decodeNotification } from '../services/apple-store.js';
 import { bankTransfer, currencyRefused, hostedPayment, ussd, validWebhook } from '../services/flutterwave.js';
 import { GooglePlayRejected, googlePlayConfigured, validWebhook as validGoogleWebhook } from '../services/google-play.js';
 import { me, requireAuth } from '../services/sessions.js';
@@ -22,13 +23,18 @@ const Period = z.enum(['month', 'term', 'year']);
 
 const fresh = (id: string) => prisma.user.findUniqueOrThrow({ where: { id } });
 
-/** A Google Play subscription is cancelled, resumed and changed in Google Play, never here. */
-const inGooglePlay = () =>
+/** An app-store subscription is cancelled, resumed and changed in the store, never here. */
+const inStore = (provider?: string) =>
   new AppError(
     409,
-    'Your plan is a Google Play subscription. Manage it in Google Play, under Payments and subscriptions.',
+    provider === 'apple_app_store'
+      ? 'Your plan is an App Store subscription. Manage it in Settings → your Apple ID → Subscriptions.'
+      : 'Your plan is a Google Play subscription. Manage it in Google Play, under Payments and subscriptions.',
     'store-managed',
   );
+
+/** Whether a subscription is managed in an app store (Google Play or the App Store), not in Knowzone. */
+const storeManaged = (provider?: string) => provider === 'google_play' || provider === 'apple_app_store';
 
 /** Subscription management (209), billing history (210) and support requests (218). */
 billingRouter.get('/me/billing', async (req, res) => {
@@ -105,10 +111,10 @@ const Checkout = z.object({
 billingRouter.post('/me/billing/checkout', async (req, res) => {
   const user = me(req);
   const input = Checkout.parse(req.body);
-  // A Google Play subscription that renews by itself would keep charging next to this payment.
+  // An app-store subscription that renews by itself would keep charging next to this payment.
   const running = await prisma.subscription.findUnique({ where: { userId: user.id } });
-  if (running?.provider === 'google_play' && running.status === 'active' && running.currentPeriodEnd.getTime() > Date.now())
-    throw inGooglePlay();
+  if (storeManaged(running?.provider) && running!.status === 'active' && running!.currentPeriodEnd.getTime() > Date.now())
+    throw inStore(running!.provider);
   if (input.currency === 'USD' && input.method.type !== 'card')
     throw new AppError(400, 'Dollar payments are by card. Choose card, or pay in naira.', 'method-currency');
   // Bank transfer and USSD are naira; mobile money (on the payment page) is cedis and shillings.
@@ -374,12 +380,135 @@ billingRouter.post('/webhooks/google-play', async (req, res) => {
   }
 });
 
+// ─── Apple In-App Purchase (the iOS app) ──────────────────────────────────────
+
+const AppleVerify = z.object({
+  /** A transaction id from the StoreKit purchase; Apple's API answers the whole subscription from it. */
+  transactionId: z.string().min(1).max(100),
+});
+
+/** Runs a check with Apple for the signed-in learner, turning Apple's "no" and outages into clear answers. */
+async function checkWithApple(transactionId: string, userId: string) {
+  try {
+    return await syncApplePurchase(transactionId, { userId });
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    if (e instanceof AppleRejected) throw new AppError(400, 'The App Store doesn’t recognise that purchase.', 'store-invalid');
+    console.warn('Apple check failed:', e instanceof Error ? e.message : e);
+    throw new AppError(
+      502,
+      'We couldn’t reach the App Store to confirm your purchase. You won’t be charged twice. Please try again.',
+      'provider',
+    );
+  }
+}
+
+/**
+ * The iOS app bought a plan with StoreKit and sends a transaction id. The plan unlocks only after Apple
+ * itself confirms the subscription: it is for this app and this account, and it has paid-for time left.
+ * The app finishes the StoreKit transaction once this returns (`acknowledged` is always false: Apple has
+ * no server-side acknowledgement). Safe to send twice.
+ */
+billingRouter.post('/me/billing/apple/verify', async (req, res) => {
+  const user = me(req);
+  const input = AppleVerify.parse(req.body);
+  if (!appleIapConfigured())
+    throw new AppError(503, 'Apple purchases aren’t set up on this server yet', 'not-configured');
+  const r = await checkWithApple(input.transactionId, user.id);
+  res.json({
+    status: r.status,
+    // Apple transactions are finished by the app, not the server.
+    acknowledged: false,
+    payment: r.payment ? toPublicPayment(r.payment) : null,
+    billing: await billingOf(user.id),
+    user: toPublicUser(await fresh(user.id)),
+  });
+});
+
+/**
+ * Restore purchases on iOS: the app lists the transaction ids StoreKit holds for the Apple ID, and each
+ * is checked with Apple. A subscription that belongs to another Knowzone account is skipped.
+ */
+billingRouter.post('/me/billing/apple/restore', async (req, res) => {
+  const user = me(req);
+  const { transactions } = z.object({ transactions: z.array(AppleVerify).max(20) }).parse(req.body);
+  let otherAccount = false;
+  if (transactions.length && !appleIapConfigured())
+    throw new AppError(503, 'Apple purchases aren’t set up on this server yet', 'not-configured');
+  for (const tx of transactions) {
+    try {
+      await checkWithApple(tx.transactionId, user.id);
+    } catch (e) {
+      if (e instanceof AppError && e.reason === 'provider') throw e;
+      if (e instanceof AppError && e.reason === 'store-other-account') otherAccount = true;
+    }
+  }
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
+  res.json({
+    restored: !!sub && sub.status !== 'expired' && sub.currentPeriodEnd.getTime() > Date.now(),
+    otherAccount,
+    billing: await billingOf(user.id),
+    user: toPublicUser(await fresh(user.id)),
+  });
+});
+
+/**
+ * App Store Server Notifications V2: Apple POSTs a signed payload each time a subscription changes
+ * (subscribed, renewed, auto-renew turned off, failed to renew, expired, grace period, refund, revoke…).
+ * Apple's signature is the only authentication, and the notice only says "look again": the subscription
+ * is re-read from Apple before anything changes, so a forged or replayed notice can't unlock or end a
+ * plan. Answers 2xx for everything handled or not ours; a bad signature is refused; an outage asks Apple
+ * to retry.
+ */
+billingRouter.post('/webhooks/apple', async (req, res) => {
+  const signedPayload = (req.body as { signedPayload?: unknown }).signedPayload;
+  if (typeof signedPayload !== 'string') {
+    res.json({ ok: true, ignored: 'no-payload' });
+    return;
+  }
+  let notice;
+  try {
+    notice = await decodeNotification(signedPayload);
+  } catch (e) {
+    // Not genuinely from Apple (or unreadable): refuse it.
+    if (e instanceof AppleRejected) {
+      res.status(401).json({ error: 'Invalid signature' });
+      return;
+    }
+    console.warn('Apple notification decode failed:', e instanceof Error ? e.message : e);
+    res.status(503).json({ error: 'Try again' });
+    return;
+  }
+  if (notice.bundleId && notice.bundleId !== config.APPLE_BUNDLE_ID) {
+    res.json({ ok: true, ignored: 'bundle' });
+    return;
+  }
+  if (!notice.transactionId || !appleIapConfigured()) {
+    res.json({ ok: true, ignored: 'not-a-subscription' });
+    return;
+  }
+  try {
+    const r = await syncApplePurchase(notice.transactionId);
+    // A refund or revoke that left no paid time: the receipt shows as refunded.
+    if ((notice.notificationType === 'REFUND' || notice.notificationType === 'REVOKE') && r.status !== 'active')
+      await markAppleRefund(notice.transactionId);
+    res.json({ ok: true, status: r.status });
+  } catch (e) {
+    if (e instanceof AppleRejected || e instanceof AppError) {
+      res.json({ ok: true, ignored: 'unknown-transaction' });
+      return;
+    }
+    console.warn('Apple notification failed:', e instanceof Error ? e.message : e);
+    res.status(503).json({ error: 'Try again' });
+  }
+});
+
 /** Cancel (213): keeps the plan until the end of what's paid; nothing renews by itself anyway. */
 billingRouter.post('/me/billing/cancel', async (req, res) => {
   const user = me(req);
   const { reason } = z.object({ reason: z.string().trim().max(500).default('') }).parse(req.body);
   const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
-  if (sub?.provider === 'google_play' && sub.status === 'active') throw inGooglePlay();
+  if (storeManaged(sub?.provider) && sub!.status === 'active') throw inStore(sub!.provider);
   const { count } = await prisma.subscription.updateMany({
     where: { userId: user.id, status: 'active' },
     data: { status: 'cancelled', autoRenew: false, cancelReason: reason },
@@ -391,7 +520,7 @@ billingRouter.post('/me/billing/cancel', async (req, res) => {
 billingRouter.post('/me/billing/resume', async (req, res) => {
   const user = me(req);
   const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
-  if (sub?.provider === 'google_play' && sub.status === 'cancelled') throw inGooglePlay();
+  if (storeManaged(sub?.provider) && sub!.status === 'cancelled') throw inStore(sub!.provider);
   const { count } = await prisma.subscription.updateMany({
     where: {
       userId: user.id,

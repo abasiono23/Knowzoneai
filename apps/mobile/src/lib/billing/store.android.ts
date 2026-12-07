@@ -1,9 +1,18 @@
 import type { ProductSubscriptionAndroid, Purchase, SubscriptionOffer } from 'expo-iap';
 
+import { api } from '../api';
 import { USE_MOCKS } from '../config';
 import { PLAY_BASE_PLAN, PLAY_PRODUCT, PLAY_SKUS } from './play-products';
 import type { BillingPeriod, PaidPlan } from './plans';
-import { StoreError, type BuyResult, type StorePrice, type StorePrices, type StorePurchase } from './store-types';
+import {
+  StoreError,
+  type BuyResult,
+  type StorePrice,
+  type StorePrices,
+  type StorePurchase,
+  type StoreRestoreResult,
+  type StoreVerifyResult,
+} from './store-types';
 
 export * from './store-types';
 
@@ -122,6 +131,7 @@ export async function loadStorePrices(): Promise<StorePrices | null> {
 const toStorePurchase = (p: Purchase): StorePurchase | null =>
   p.purchaseToken
     ? {
+        platform: 'android',
         purchaseToken: p.purchaseToken,
         productId: p.productId,
         packageName: ('packageNameAndroid' in p && p.packageNameAndroid) || undefined,
@@ -218,4 +228,40 @@ export async function finishPurchase(purchase: StorePurchase): Promise<void> {
   } catch {
     // Already acknowledged, or Play is unreachable: the server tries again when Google next reports on it.
   }
+}
+
+/** Sends a Google Play purchase to the server to check with Google and unlock the plan. */
+export async function verifyPurchase(purchase: StorePurchase): Promise<StoreVerifyResult> {
+  if (purchase.platform !== 'android') throw new StoreError('failed');
+  const { status, acknowledged, payment, user } = await api.verifyGooglePurchase({
+    purchaseToken: purchase.purchaseToken,
+    productId: purchase.productId,
+    packageName: purchase.packageName,
+  });
+  return { status, acknowledged, payment, user };
+}
+
+/** "Restore purchases": checks what the phone's Google account owns against the server. */
+export async function restoreOwned(): Promise<StoreRestoreResult> {
+  const owned = await ownedPurchases();
+  return api.restoreGooglePurchases(
+    owned.flatMap((p) =>
+      p.platform === 'android' ? [{ purchaseToken: p.purchaseToken, productId: p.productId, packageName: p.packageName }] : [],
+    ),
+  );
+}
+
+/**
+ * Picks up any purchase the app paid for but never got to confirm (closed or offline right after),
+ * and asks the server to unlock it. Returns the refreshed user, or null if there was nothing to do.
+ */
+export async function syncUnconfirmed(): Promise<{ user: StoreRestoreResult['user'] } | null> {
+  const waiting = (await ownedPurchases()).filter((p) => !p.acknowledged);
+  if (!waiting.length) return null;
+  const r = await api.restoreGooglePurchases(
+    waiting.flatMap((p) =>
+      p.platform === 'android' ? [{ purchaseToken: p.purchaseToken, productId: p.productId, packageName: p.packageName }] : [],
+    ),
+  );
+  return { user: r.user };
 }

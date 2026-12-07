@@ -10,7 +10,7 @@ import { Colors, Gradients, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
 import { api } from '@/lib/api';
 import { PLANS } from '@/lib/billing/plans';
-import { STORE_PURCHASES, STORE_UI, StoreError, ownedPurchases } from '@/lib/billing/store';
+import { STORE_PURCHASES, STORE_UI, StoreError, restoreOwned } from '@/lib/billing/store';
 import { fmtDate } from '@/lib/billing/use-billing';
 import { useSession } from '@/lib/session';
 
@@ -30,17 +30,9 @@ export default function RestorePurchasesScreen() {
     setBusy(true);
     setError(null);
     try {
-      // Android: what the phone's Google account owns is checked with Google by the server.
+      // iOS/Android: what the phone's store account owns is checked with the store by the server.
       const r =
-        STORE_UI && STORE_PURCHASES
-          ? await api.restoreGooglePurchases(
-              (await ownedPurchases()).map(({ purchaseToken, productId, packageName }) => ({
-                purchaseToken,
-                productId,
-                packageName,
-              })),
-            )
-          : { ...(await api.restorePurchases()), otherAccount: false };
+        STORE_UI && STORE_PURCHASES ? await restoreOwned() : { ...(await api.restorePurchases()), otherAccount: false };
       setUser(r.user);
       if (!r.restored && r.otherAccount) setError(t('store.errors.otherAccount', { store }));
       const sub = r.billing.subscription;

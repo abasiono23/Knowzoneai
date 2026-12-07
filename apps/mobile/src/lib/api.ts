@@ -1228,6 +1228,7 @@ export type ServerNotification = {
 
 export type Billing = { subscription: Subscription | null; payments: Payment[]; tickets: SupportTicket[] };
 export type GooglePurchase = { purchaseToken: string; productId: string; packageName?: string };
+export type ApplePurchaseRef = { transactionId: string };
 
 export type CreditEntry = {
   id: string;
@@ -1427,6 +1428,24 @@ export const api = {
   restoreGooglePurchases: (purchases: GooglePurchase[]) =>
     post<{ restored: boolean; otherAccount: boolean; billing: Billing; user: User }>('/me/billing/google/restore', {
       purchases,
+    }),
+  /**
+   * iOS: an App Store transaction to check and unlock. `active` means the plan is on; `inactive` that the
+   * subscription has no paid time left. `acknowledged` is always false — the app finishes the StoreKit
+   * transaction itself.
+   */
+  verifyApplePurchase: (purchase: ApplePurchaseRef) =>
+    post<{
+      status: 'active' | 'pending' | 'inactive';
+      acknowledged: boolean;
+      payment: Payment | null;
+      billing: Billing;
+      user: User;
+    }>('/me/billing/apple/verify', purchase),
+  /** iOS "Restore purchases": checks the transactions StoreKit holds for the Apple ID. */
+  restoreApplePurchases: (transactions: ApplePurchaseRef[]) =>
+    post<{ restored: boolean; otherAccount: boolean; billing: Billing; user: User }>('/me/billing/apple/restore', {
+      transactions,
     }),
   contactBillingSupport: (input: { topic: SupportTicket['topic']; paymentId?: string; message: string }) =>
     post<{ ticket: SupportTicket; billing: Billing; user: User }>('/me/billing/support', input),

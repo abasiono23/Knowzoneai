@@ -134,6 +134,7 @@ model User {
   payments          Payment[]
   billingTickets    BillingTicket[]
   googlePurchases   GooglePlayPurchase[]
+  applePurchases    ApplePurchase[]
   profilePhoto      ProfilePhoto?
   helpTickets       HelpTicket[]
   helpFiles         HelpFile[]
@@ -956,6 +957,27 @@ model GooglePlayPurchase {
   acknowledged  Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+/// An Apple In-App Purchase subscription (the iOS app), keyed by its stable originalTransactionId.
+model ApplePurchase {
+  originalTransactionId String    @id
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// knowzone_plus_month | knowzone_plus_term | … (plan and period)
+  productId             String
+  /// Apple's subscription status when last checked: 1 active, 2 expired, 3 billing retry, 4 grace, 5 revoked.
+  status                String
+  expiresAt             DateTime?
+  autoRenew             Boolean   @default(false)
+  /// The latest transaction Apple charged for this subscription (the first one equals the original).
+  latestTransactionId   String?
+  /// Production | Sandbox.
+  environment           String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([userId])
 }

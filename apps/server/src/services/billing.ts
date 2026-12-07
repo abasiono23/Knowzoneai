@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import {
+  APPLE_PRODUCTS,
   PERIOD_DAYS,
   MONTHLY_CREDITS,
   PLAY_BASE_PLANS,
@@ -15,6 +16,7 @@ import {
 import { prisma } from '../db.js';
 import type { Payment, Prisma, Subscription } from '../generated/prisma/client.js';
 import { AppError } from '../lib/errors.js';
+import { appleIapConfigured, getSubscriptionStatus, type AppleSubscription } from './apple-store.js';
 import { flutterwaveConfigured, refund, verify } from './flutterwave.js';
 import { acknowledge, getSubscription, googlePlayConfigured, type PlayState } from './google-play.js';
 import { notify } from './notifications.js';
@@ -62,7 +64,7 @@ export function toPublicSubscription(s: Subscription | null) {
     currentPeriodEnd: s.currentPeriodEnd.getTime(),
     autoRenew: s.autoRenew,
     method: s.method,
-    /** Who manages the plan: flutterwave (cancel and renew in Knowzone) | google_play (in Google Play). */
+    /** Who manages the plan: flutterwave (in Knowzone) | google_play (in Google Play) | apple_app_store (in the App Store). */
     provider: s.provider,
     ...(s.cancelReason && { cancelReason: s.cancelReason }),
   };
@@ -110,7 +112,7 @@ async function givePlan(
   tx: Tx,
   p: { userId: string; plan: string; period: string; method: object },
   o: {
-    provider: 'flutterwave' | 'google_play';
+    provider: 'flutterwave' | 'google_play' | 'apple_app_store';
     providerToken?: string;
     periodEnd?: Date;
     autoRenew?: boolean;
@@ -246,7 +248,7 @@ export async function requestRefund(payment: Payment | null): Promise<{ status: 
   const review = { status: 'open' as const, resolution: STAFF_REVIEW };
   if (!payment || payment.status !== 'paid' || payment.renewal || !payment.paidAt) return review;
   if (Date.now() - payment.paidAt.getTime() >= REFUND_DAYS * DAY) return review;
-  // Google Play purchases are refunded through Google Play (by the team, in Play Console), not Flutterwave.
+  // App-store purchases are refunded through the store (Google Play Console / App Store), not Flutterwave.
   if (payment.provider !== 'flutterwave' || !payment.providerRef) return review;
   // First-ever: the account has never paid for anything else, refunded since or not.
   const others = await prisma.payment.count({ where: { userId: payment.userId, id: { not: payment.id }, paidAt: { not: null } } });
@@ -510,6 +512,178 @@ export async function markGoogleRefund(orderId: string) {
   });
 }
 
+// ─── Apple In-App Purchase (the iOS app) ──────────────────────────────────────
+
+/** Stored and returned in English like the other methods; the app shows store names as they are. */
+const APPLE_METHOD = { type: 'store', label: 'App Store' };
+
+/** Apple subscription statuses in which the learner has paid-for time left: active or in a billing-grace period. */
+const APPLE_ENTITLED = [1, 4];
+
+const otherAppleAccount = () =>
+  new AppError(
+    409,
+    'This App Store subscription belongs to another Knowzone account. Sign in to that account, or use a different Apple ID.',
+    'store-other-account',
+  );
+
+export type AppleSync = {
+  /** active: the plan is on. inactive: no paid time (expired, on hold, revoked). unknown: nobody here owns it. */
+  status: 'active' | 'inactive' | 'unknown';
+  userId: string | null;
+  /** The receipt for the latest charge, when the plan is on. */
+  payment: Payment | null;
+};
+
+/**
+ * Asks Apple where a subscription stands (by one of its transaction ids) and makes the account match:
+ * plan on (with the first month's credits and a receipt for each new charge), cancelled-but-running
+ * (auto-renew off), or ended. The app names the account with `claim`; Apple's notifications don't, and
+ * the owner is found from the appAccountToken the app attached when buying, or a purchase already on file.
+ * Safe to run any number of times: each Apple transaction is counted once, and a subscription belongs to
+ * one account only. Throws AppleRejected for a transaction id Apple doesn't know.
+ */
+export async function syncApplePurchase(transactionId: string, claim?: { userId: string }): Promise<AppleSync> {
+  const sub = await getSubscriptionStatus(transactionId);
+  const run = () => applyApplePurchase(sub, claim);
+  let result;
+  try {
+    result = await run();
+  } catch (e) {
+    // The app's check and Apple's notification arrived together: the second starts again and sees the first.
+    if (!isDuplicate(e)) throw e;
+    result = await run();
+  }
+  const { ended, ...sync } = result;
+  if (ended && sync.userId)
+    await notify(sync.userId, {
+      type: 'system',
+      template: 'subscriptionExpired',
+      params: { plan: ended === 'PRO' ? 'Pro' : 'Plus' },
+      href: '/billing/expired',
+    });
+  return sync;
+}
+
+async function applyApplePurchase(
+  sub: AppleSubscription,
+  claim?: { userId: string },
+): Promise<AppleSync & { ended: string | null }> {
+  const none = { userId: null, payment: null, ended: null };
+  const original = sub.originalTransactionId;
+  const known = await prisma.applePurchase.findUnique({ where: { originalTransactionId: original } });
+
+  let userId: string | null;
+  if (claim) {
+    // One subscription, one account: whoever bought it (Apple keeps the token the app attached), or first to claim it.
+    if (known && known.userId !== claim.userId) throw otherAppleAccount();
+    if (sub.accountId && sub.accountId !== claim.userId) throw otherAppleAccount();
+    userId = claim.userId;
+  } else {
+    const buyer = sub.accountId
+      ? await prisma.user.findUnique({ where: { id: sub.accountId }, select: { id: true } })
+      : null;
+    userId = known?.userId ?? buyer?.id ?? null;
+    if (!userId) return { status: 'unknown', ...none };
+  }
+
+  const product = APPLE_PRODUCTS[sub.productId];
+  if (!product) {
+    if (claim) throw new AppError(400, 'That purchase isn’t a Knowzone plan.', 'store-product');
+    return { status: 'unknown', ...none };
+  }
+  const { plan, period } = product;
+
+  const now = Date.now();
+  const entitled = APPLE_ENTITLED.includes(sub.status) && (sub.expiresAt ?? 0) > now;
+  const owner = userId;
+
+  return prisma.$transaction(async (tx) => {
+    const seen = {
+      productId: sub.productId,
+      status: String(sub.status),
+      expiresAt: sub.expiresAt ? new Date(sub.expiresAt) : null,
+      autoRenew: sub.autoRenew,
+      latestTransactionId: sub.transactionId,
+      environment: sub.environment,
+    };
+    await tx.applePurchase.upsert({
+      where: { originalTransactionId: original },
+      create: { originalTransactionId: original, userId: owner, ...seen },
+      update: seen,
+    });
+
+    if (entitled) {
+      // The transaction id is the receipt number; the first one equals the original, renewals differ.
+      const reference = sub.transactionId;
+      let payment = await tx.payment.findUnique({ where: { providerRef: reference } });
+      if (payment && payment.userId !== owner) throw otherAppleAccount();
+      const charged = !payment;
+      payment ??= await tx.payment.create({
+        data: {
+          userId: owner,
+          plan,
+          period,
+          amount: sub.price?.amount ?? toMinor(PRICES.NGN[plan][period]),
+          currency: sub.price?.currency ?? 'NGN',
+          status: 'paid',
+          method: APPLE_METHOD,
+          reference,
+          providerRef: reference,
+          provider: 'apple_app_store',
+          renewal: sub.transactionId !== original,
+          paidAt: new Date(),
+        },
+      });
+      // Auto-renew off means it stays on until the paid time ends, then stops: that's "cancelled" here.
+      const cancelled = !sub.autoRenew;
+      const creditsGranted = await givePlan(
+        tx,
+        { userId: owner, plan, period, method: APPLE_METHOD },
+        {
+          provider: 'apple_app_store',
+          providerToken: original,
+          periodEnd: new Date(sub.expiresAt!),
+          autoRenew: sub.autoRenew,
+          status: cancelled ? 'cancelled' : 'active',
+          credits: charged,
+        },
+      );
+      if (charged) payment = await tx.payment.update({ where: { id: payment.id }, data: { creditsGranted } });
+      return { status: 'active' as const, userId: owner, payment, ended: null };
+    }
+
+    // No paid time (expired, on hold, revoked): the plan ends, if it's the one this subscription gave.
+    const current = await tx.subscription.findUnique({ where: { userId: owner } });
+    let ended: string | null = null;
+    if (
+      current?.provider === 'apple_app_store' &&
+      current.providerToken === original &&
+      current.status !== 'expired'
+    ) {
+      await tx.subscription.update({
+        where: { userId: owner },
+        data: {
+          status: 'expired',
+          autoRenew: false,
+          currentPeriodEnd: new Date(Math.min(current.currentPeriodEnd.getTime(), now)),
+        },
+      });
+      await tx.user.update({ where: { id: owner }, data: { plan: 'FREE' } });
+      ended = current.plan;
+    }
+    return { status: 'inactive' as const, userId: owner, payment: null, ended };
+  });
+}
+
+/** Apple refunded or revoked a transaction: its receipt shows as refunded. */
+export async function markAppleRefund(transactionId: string) {
+  await prisma.payment.updateMany({
+    where: { providerRef: transactionId, provider: 'apple_app_store', status: 'paid' },
+    data: { status: 'refunded', refundedAt: new Date() },
+  });
+}
+
 // ─── Upkeep (hourly) ──────────────────────────────────────────────────────────
 
 const REMINDERS: { key: string; days: number }[] = [
@@ -538,6 +712,17 @@ export async function billingUpkeep(now = Date.now()) {
         if (!after || after.status === 'expired' || after.currentPeriodEnd.getTime() > now) continue;
       } catch {
         // Google unreachable: give it a few days before ending a plan that may well have renewed.
+        if (now - s.currentPeriodEnd.getTime() < 3 * DAY) continue;
+      }
+    }
+    // Apple renews by itself too, and its latest transaction id answers the whole subscription.
+    if (s.provider === 'apple_app_store' && s.providerToken && appleIapConfigured()) {
+      try {
+        await syncApplePurchase(s.providerToken);
+        const after = await prisma.subscription.findUnique({ where: { userId: s.userId } });
+        if (!after || after.status === 'expired' || after.currentPeriodEnd.getTime() > now) continue;
+      } catch {
+        // Apple unreachable: give it a few days before ending a plan that may well have renewed.
         if (now - s.currentPeriodEnd.getTime() < 3 * DAY) continue;
       }
     }

@@ -79,6 +79,23 @@ export const PLAY_PRODUCTS: Record<string, PaidPlan> = { knowzone_plus: 'PLUS', 
 /** Base plan id → period: monthly bills every month (P1M), term every 3 months (P3M), yearly every year (P1Y). */
 export const PLAY_BASE_PLANS: Record<string, BillingPeriod> = { monthly: 'month', term: 'term', yearly: 'year' };
 
+/**
+ * Apple In-App Purchase (the iOS app): one auto-renewable subscription product per plan × period, all in a
+ * single subscription group ("knowzone") so a learner can only hold one at a time (Apple handles the
+ * upgrade/downgrade/crossgrade). The ids are typed into App Store Connect by hand (docs/apple-iap-setup.md)
+ * and can't be renamed there, so change them here and in apps/mobile/src/lib/billing/apple-products.ts only
+ * before launch. iOS has no "base plan" like Google Play; the period lives in the product id itself.
+ */
+export const APPLE_SUBSCRIPTION_GROUP = 'knowzone';
+export const APPLE_PRODUCTS: Record<string, { plan: PaidPlan; period: BillingPeriod }> = {
+  knowzone_plus_month: { plan: 'PLUS', period: 'month' },
+  knowzone_plus_term: { plan: 'PLUS', period: 'term' },
+  knowzone_plus_year: { plan: 'PLUS', period: 'year' },
+  knowzone_pro_month: { plan: 'PRO', period: 'month' },
+  knowzone_pro_term: { plan: 'PRO', period: 'term' },
+  knowzone_pro_year: { plan: 'PRO', period: 'year' },
+};
+
 /** Promo codes: `months` limits a code to some periods; one use per account. */
 export const PROMOS: Record<
   string,

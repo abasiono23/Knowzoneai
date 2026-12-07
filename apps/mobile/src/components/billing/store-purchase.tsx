@@ -6,7 +6,6 @@ import { ResultHero } from '@/components/billing/billing-ui';
 import { ProcessingView } from '@/components/billing/processing-view';
 import { Button, Screen } from '@/components/ui';
 import { Gradients } from '@/constants/theme';
-import { api } from '@/lib/api';
 import { useCheckout } from '@/lib/billing/checkout';
 import {
   STORE_NAME,
@@ -14,6 +13,7 @@ import {
   buyPlan,
   finishPurchase,
   ownedPurchases,
+  verifyPurchase,
   type StorePurchase as Purchase,
 } from '@/lib/billing/store';
 import { goBack } from '@/lib/navigation';
@@ -48,11 +48,7 @@ export function StorePurchase() {
     bought.current = purchase;
     setPhase({ kind: 'working', step: 1 });
     try {
-      const r = await api.verifyGooglePurchase({
-        purchaseToken: purchase.purchaseToken,
-        productId: purchase.productId,
-        packageName: purchase.packageName,
-      });
+      const r = await verifyPurchase(purchase);
       setUser(r.user);
       if (r.status === 'pending') return setPhase({ kind: 'pending' });
       if (r.status !== 'active') return setPhase({ kind: 'error', message: t('store.errors.inactive', { store }) });

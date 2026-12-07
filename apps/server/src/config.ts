@@ -78,6 +78,23 @@ const Env = z.object({
   /** A long random string. Google's notifications must carry it (…/webhooks/google-play?token=…) or they're ignored. */
   GOOGLE_PLAY_WEBHOOK_SECRET: z.string().optional(),
 
+  // Apple In-App Purchase (the iOS app), through the App Store Server API. Without the key the server runs,
+  // and Apple purchases answer 503 "not configured". Setup steps: docs/apple-iap-setup.md.
+  /** The In-App Purchase key's Issuer ID (App Store Connect → Users and Access → Integrations → In-App Purchase). */
+  APPLE_IAP_ISSUER_ID: z.string().optional(),
+  /** The In-App Purchase key's Key ID (shown next to the key you create). */
+  APPLE_IAP_KEY_ID: z.string().optional(),
+  /** The .p8 private key's contents (the whole "-----BEGIN PRIVATE KEY----- …" block, newlines kept or as \n). Never commit it. */
+  APPLE_IAP_PRIVATE_KEY: z.string().optional(),
+  /** The iOS app's bundle id (apps/mobile/app.json → ios.bundleIdentifier). */
+  APPLE_BUNDLE_ID: z.string().default('ai.knowzone.app'),
+  /**
+   * Which App Store environment to check first: "production" (the live App Store) or "sandbox" (TestFlight and
+   * sandbox testers). The server falls back to the other if Apple says the transaction is in it, so either works
+   * for reviews; set "production" once live.
+   */
+  APPLE_ENVIRONMENT: z.enum(['production', 'sandbox']).default('production'),
+
   // Emails the API sends itself (data exports, deletion notices). Sign-up and reset codes are sent by Supabase.
   // Sent through Resend (needs your own domain) or SMTP, e.g. Gmail with an app password. Without either,
   // emails are printed to the server log (development only).

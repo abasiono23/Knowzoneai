@@ -17,6 +17,7 @@ import {
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { useCheckout } from '@/lib/billing/checkout';
+import { legalTitle } from '@/lib/legal/documents';
 import { MONTHLY_CREDITS, PERIOD, PLANS, PROMOS, isMobileMoney, money, promoLabel } from '@/lib/billing/plans';
 import { STORE_NAME, STORE_UI, storeManaged } from '@/lib/billing/store';
 import { fmtDate, useBilling } from '@/lib/billing/use-billing';
@@ -29,6 +30,7 @@ import { useSession } from '@/lib/session';
  */
 export default function CheckoutScreen() {
   const { t } = useTranslation('billing');
+  const { t: tHelp } = useTranslation('help');
   const { user } = useSession();
   const c = useCheckout();
   const plan = PLANS[c.plan];
@@ -226,6 +228,25 @@ export default function CheckoutScreen() {
             ? t('checkout.termsWeb')
             : t('checkout.termsApp')}
       </Text>
+      {STORE_UI && (
+        // Apple and Google require a clear subscription description with links to the Terms and Privacy
+        // Policy on the purchase screen. (Title, price, length and auto-renew are shown in the cards above.)
+        <View style={styles.legal}>
+          <Text variant="small" color={Colors.primary} style={{ fontSize: 12 }} onPress={() => router.push('/legal/terms')}>
+            {legalTitle(tHelp, 'terms')}
+          </Text>
+          <Text variant="small" color={Colors.textMuted} style={{ fontSize: 12 }}>
+            ·
+          </Text>
+          <Text
+            variant="small"
+            color={Colors.primary}
+            style={{ fontSize: 12 }}
+            onPress={() => router.push('/legal/privacy')}>
+            {legalTitle(tHelp, 'privacy')}
+          </Text>
+        </View>
+      )}
     </Screen>
   );
 }
@@ -233,4 +254,5 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   planRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  legal: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: Spacing.xs },
 });

@@ -1,29 +1,59 @@
 import Constants from 'expo-constants';
 import { Linking, Platform } from 'react-native';
 
+import type { Billing, Payment, User } from '../api';
 import { PLAY_PRODUCT } from './play-products';
 import type { BillingPeriod, PaidPlan } from './plans';
 
 /**
- * In-app purchases through the phone's app store. Android uses Google Play Billing (store.android.ts);
- * the web pays with Flutterwave and never loads any of this (store.ts answers "no store").
- * iOS isn't shipped yet: when it is, add store.ios.ts with the same functions (StoreKit through expo-iap),
- * a server check like /me/billing/google/verify, and switch on the screens that test `STORE_UI`.
+ * In-app purchases through the phone's app store. Android uses Google Play Billing (store.android.ts),
+ * iOS uses Apple In-App Purchase / StoreKit (store.ios.ts), both through expo-iap; the web pays with
+ * Flutterwave and never loads any of this (store.ts answers "no store"). Metro picks the file by
+ * platform, so the three keep the same shape: the screens (store-purchase, restore, use-store-sync)
+ * never branch on the store.
  */
 
 /** A plan's price as the store shows it to this person: their currency, tax included. */
 export type StorePrice = { text: string; amount: number; currency: string };
 export type StorePrices = Partial<Record<`${PaidPlan}:${BillingPeriod}`, StorePrice>>;
 
-/** A purchase the store holds for the phone's store account. */
-export type StorePurchase = {
-  purchaseToken: string;
+type StorePurchaseBase = {
   productId: string;
-  packageName?: string;
-  /** Whether the store has been told the purchase was delivered. The server normally does this. */
+  /** Whether the store has been told the purchase was delivered (Android acknowledges; iOS finishes). */
   acknowledged: boolean;
   /** The library's own purchase object, needed to finish the purchase. */
   raw: unknown;
+};
+/** A Google Play purchase: the server checks it with Google by its purchase token. */
+export type AndroidStorePurchase = StorePurchaseBase & {
+  platform: 'android';
+  purchaseToken: string;
+  packageName?: string;
+};
+/** An Apple purchase: the server checks it with the App Store by its transaction id. */
+export type AppleStorePurchase = StorePurchaseBase & {
+  platform: 'ios';
+  transactionId: string;
+};
+/** A purchase the store holds for the phone's store account. */
+export type StorePurchase = AndroidStorePurchase | AppleStorePurchase;
+
+/** What the server says after checking a purchase (same shape whichever store it was). */
+export type StoreVerifyResult = {
+  status: 'active' | 'pending' | 'inactive';
+  /** False when the app must finish/acknowledge the purchase itself (always so on iOS). */
+  acknowledged: boolean;
+  payment: Payment | null;
+  user: User;
+};
+
+/** What the server says after a "Restore purchases". */
+export type StoreRestoreResult = {
+  restored: boolean;
+  /** The store account has a Knowzone subscription, but it belongs to a different Knowzone account. */
+  otherAccount: boolean;
+  billing: Billing;
+  user: User;
 };
 
 export type BuyResult =
@@ -52,8 +82,8 @@ export class StoreError extends Error {
 export const storeManaged = (sub: { provider?: string; method: { type: string } }) =>
   sub.provider === 'google_play' || sub.method.type === 'store';
 
-/** Android shows Google Play's flow and prices; everything else keeps the Flutterwave screens. */
-export const STORE_UI = Platform.OS === 'android';
+/** iOS and Android show the app store's flow and prices; the web keeps the Flutterwave screens. */
+export const STORE_UI = Platform.OS === 'android' || Platform.OS === 'ios';
 export const STORE_NAME = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
 
 const ANDROID_PACKAGE = Constants.expoConfig?.android?.package ?? 'ai.knowzone.app';
