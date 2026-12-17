@@ -3,7 +3,7 @@ import { zodTextFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 
 import { config } from '../config.js';
-import { logUsage, openaiClient } from './ai.js';
+import { logUsage, openaiClient, withModel } from './ai.js';
 import { catalogFor } from './catalog.js';
 import { CRISIS_RULE } from './crisis.js';
 import { DEFAULT_REGION, OTHER_REGION, REGION_EXAM_NAMES } from '../data/exams.js';
@@ -233,18 +233,21 @@ export async function tutorAnswer(userId: string, input: TutorInput): Promise<Tu
       : input.question,
   });
 
-  const response = await openaiClient().responses.parse({
-    model,
-    instructions: instructions(input.mode, input.level, input.language, input.grounding, input.region, input.references),
-    input: [
-      ...input.history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
-      { role: 'user' as const, content },
-    ],
-    text: { format: zodTextFormat(answerSchema(await subjectNames()), 'tutor_answer') },
-    // Learners wait in a chat, so keep thinking short (configurable via OPENAI_TUTOR_REASONING).
-    // "low" balances speed and accuracy; "minimal" answers fastest.
-    reasoning: { effort: config.OPENAI_TUTOR_REASONING },
-  });
+  const schema = answerSchema(await subjectNames());
+  const response = await withModel(model, (m) =>
+    openaiClient().responses.parse({
+      model: m,
+      instructions: instructions(input.mode, input.level, input.language, input.grounding, input.region, input.references),
+      input: [
+        ...input.history.slice(-10).map((msg) => ({ role: msg.role, content: msg.content })),
+        { role: 'user' as const, content },
+      ],
+      text: { format: zodTextFormat(schema, 'tutor_answer') },
+      // Learners wait in a chat, so keep thinking short (configurable via OPENAI_TUTOR_REASONING).
+      // "low" balances speed and accuracy; "minimal" answers fastest.
+      reasoning: { effort: config.OPENAI_TUTOR_REASONING },
+    }),
+  );
   await logUsage(userId, 'tutor_question', model, response.usage);
   const raw = response.output_parsed;
   if (!raw) throw new Error('The AI returned no answer');
@@ -279,26 +282,30 @@ const study = (language: LanguageId) =>
 
 export async function answerFlashcards(userId: string, answer: TutorAnswer, language: LanguageId) {
   const model = config.OPENAI_MODEL_GENERATE;
-  const response = await openaiClient().responses.parse({
-    model,
-    instructions: `${study(language)}\nEach card tests one fact or idea: a short question on the front, a short answer on the back.`,
-    input: `<answer>\n${answerAsText(answer)}\n</answer>`,
-    text: { format: zodTextFormat(Flashcards, 'flashcards') },
-    reasoning: { effort: 'minimal' },
-  });
+  const response = await withModel(model, (m) =>
+    openaiClient().responses.parse({
+      model: m,
+      instructions: `${study(language)}\nEach card tests one fact or idea: a short question on the front, a short answer on the back.`,
+      input: `<answer>\n${answerAsText(answer)}\n</answer>`,
+      text: { format: zodTextFormat(Flashcards, 'flashcards') },
+      reasoning: { effort: 'minimal' },
+    }),
+  );
   await logUsage(userId, 'tutor_flashcards', model, response.usage);
   return (response.output_parsed?.cards ?? []).filter((c) => c.front.trim() && c.back.trim());
 }
 
 export async function answerQuiz(userId: string, answer: TutorAnswer, language: LanguageId) {
   const model = config.OPENAI_MODEL_GENERATE;
-  const response = await openaiClient().responses.parse({
-    model,
-    instructions: `${study(language)}\nExam-style questions with plausible wrong options. Vary which option is correct.`,
-    input: `<answer>\n${answerAsText(answer)}\n</answer>`,
-    text: { format: zodTextFormat(Quiz, 'quiz') },
-    reasoning: { effort: 'minimal' },
-  });
+  const response = await withModel(model, (m) =>
+    openaiClient().responses.parse({
+      model: m,
+      instructions: `${study(language)}\nExam-style questions with plausible wrong options. Vary which option is correct.`,
+      input: `<answer>\n${answerAsText(answer)}\n</answer>`,
+      text: { format: zodTextFormat(Quiz, 'quiz') },
+      reasoning: { effort: 'minimal' },
+    }),
+  );
   await logUsage(userId, 'tutor_quiz', model, response.usage);
   // Drop malformed questions rather than showing a broken quiz.
   return (response.output_parsed?.questions ?? []).filter(
@@ -323,18 +330,20 @@ const DIAGRAM_SVG_RULES = [
 /** A labelled teaching diagram for the answer, as a sanitised SVG (no image model needed). */
 export async function answerDiagram(userId: string, answer: TutorAnswer, question: string) {
   const model = config.OPENAI_MODEL_TUTOR;
-  const response = await openaiClient().responses.create({
-    model,
-    instructions: DIAGRAM_SVG_RULES,
-    input: [
-      `Subject: ${answer.subject}`,
-      `Question: ${question.slice(0, 400)}`,
-      `What the diagram must illustrate: ${answer.summary.slice(0, 800)}`,
-      'Draw the diagram now as one SVG.',
-    ].join('\n'),
-    // A diagram is a layout task, not deep reasoning; keep it quick.
-    reasoning: { effort: 'low' },
-  });
+  const response = await withModel(model, (m) =>
+    openaiClient().responses.create({
+      model: m,
+      instructions: DIAGRAM_SVG_RULES,
+      input: [
+        `Subject: ${answer.subject}`,
+        `Question: ${question.slice(0, 400)}`,
+        `What the diagram must illustrate: ${answer.summary.slice(0, 800)}`,
+        'Draw the diagram now as one SVG.',
+      ].join('\n'),
+      // A diagram is a layout task, not deep reasoning; keep it quick.
+      reasoning: { effort: 'low' },
+    }),
+  );
   await logUsage(userId, 'tutor_diagram', model, response.usage);
   const raw = response.output_text;
   if (!raw) throw new Error('The AI returned no diagram');

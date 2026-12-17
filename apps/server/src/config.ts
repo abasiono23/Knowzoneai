@@ -41,8 +41,16 @@ const Env = z.object({
   // AI. Without a key the server still runs; AI endpoints answer 503 "not configured".
   OPENAI_API_KEY: z.string().optional(),
   // Cheap, fast model for bulk generation; stronger model for tutoring.
-  OPENAI_MODEL_GENERATE: z.string().default('gpt-5-mini'),
-  OPENAI_MODEL_TUTOR: z.string().default('gpt-5-mini'),
+  // NOTE: OpenAI retires model names over time (gpt-5-mini was shut down 11 Dec 2026). When a model
+  // is retired its calls fail with `model_not_found`. The code falls back automatically (see
+  // OPENAI_MODEL_FALLBACKS + withModel in services/ai.ts), but pin the current model here or via the
+  // Render env var once confirmed in the OpenAI dashboard: https://platform.openai.com/docs/deprecations
+  OPENAI_MODEL_GENERATE: z.string().default('gpt-5.4-mini'),
+  OPENAI_MODEL_TUTOR: z.string().default('gpt-5.4-mini'),
+  // Comma-separated models tried in order when the configured model returns `model_not_found`, so a
+  // single retirement can't take the tutor fully offline. The first one that exists in this account
+  // is used (and logged loudly). Keep it to text models that speak the Responses API.
+  OPENAI_MODEL_FALLBACKS: z.string().default('gpt-6.1-terra,gpt-5.6-terra,gpt-5.4,gpt-5-mini,gpt-5'),
   /**
    * How hard the tutor model thinks before answering (gpt-5 reasoning effort). Lower is faster: tutor
    * answers are explanations, not hard reasoning. "low" is a good balance; set "minimal" on Render to

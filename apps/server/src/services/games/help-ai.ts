@@ -1,5 +1,5 @@
 import { config } from '../../config.js';
-import { logUsage, openaiClient } from '../ai.js';
+import { logUsage, openaiClient, withModel } from '../ai.js';
 import { LANGUAGES, type LanguageId } from '../personalization.js';
 
 /** What asking Kora costs in the lab games. */
@@ -13,8 +13,9 @@ const PLACES = { chemistry: 'a chemistry lab game', space: 'a space and physics 
 
 export async function askKora(userId: string, input: { subject: keyof typeof PLACES; context: string; question: string; language: LanguageId }) {
   const model = config.OPENAI_MODEL_TUTOR;
-  const response = await openaiClient().responses.create({
-    model,
+  const response = await withModel(model, (m) =>
+    openaiClient().responses.create({
+    model: m,
     instructions: [
       `You are Kora, a friendly owl who helps Nigerian secondary-school students in ${PLACES[input.subject]}.`,
       `Reply in ${LANGUAGES[input.language]}, in 2 to 4 short sentences a 14-year-old understands. Keep chemical names, formulas, units, and names of people and places in English.`,
@@ -24,7 +25,8 @@ export async function askKora(userId: string, input: { subject: keyof typeof PLA
     ].join(' '),
     input: `The task (with the answer, for you only): ${input.context}\n\nThe student asks: ${input.question || 'Can you give me a hint?'}`,
     reasoning: { effort: 'low' },
-  });
+    }),
+  );
   await logUsage(userId, 'lab_ask', model, response.usage);
   return response.output_text.trim();
 }

@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { logUsage, openaiClient } from './ai.js';
+import { logUsage, openaiClient, withModel } from './ai.js';
 import { CRISIS_RULE } from './crisis.js';
 import { LANGUAGES, type LanguageId } from './personalization.js';
 import { reserveAllowanceFor } from './tutor-allowance.js';
@@ -24,8 +24,9 @@ export async function koraReply(
 
   async function ask() {
   const chat = input.recent.map((m) => `${m.name}: ${m.text}`).join('\n');
-  const response = await openaiClient().responses.create({
-    model,
+  const response = await withModel(model, (mdl) =>
+    openaiClient().responses.create({
+    model: mdl,
     instructions: [
       'You are Kora, the Knowzone AI tutor, answering in a study room chat where friends study together.',
       `The room is "${input.room}"${input.subject ? `, studying ${input.subject}` : ''}. Students are mostly secondary-school and university students in Africa.`,
@@ -42,7 +43,8 @@ export async function koraReply(
     input: `${chat ? `<chat>\n${chat}\n</chat>\n\n` : ''}Question for Kora: ${input.question}`,
     reasoning: { effort: 'low' },
     max_output_tokens: 2000,
-  });
+    }),
+  );
   await logUsage(userId, 'tutor_question', model, response.usage);
   const text = response.output_text?.trim();
   if (!text) throw new Error('Kora returned no answer');
