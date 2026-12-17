@@ -59,15 +59,21 @@ const Env = z.object({
    * the fastest tier), so an existing OPENAI_TUTOR_REASONING=minimal keeps working. See reasoningEffort().
    */
   OPENAI_TUTOR_REASONING: z.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh']).default('low'),
-  // Diagrams the tutor draws for an answer. Each one costs the learner 1 AI credit.
-  OPENAI_MODEL_IMAGE: z.string().default('gpt-image-1-mini'),
+  // Study-pack diagrams and video scene pictures (images.generate). Each one costs the learner 1 AI credit.
+  // NOTE: gpt-image-1-mini was shut down 1 Dec 2026; gpt-image-2 is the drop-in replacement but costs more,
+  // so keep quality "low"/"medium" to economise. Confirm the exact ID in the OpenAI dashboard.
+  OPENAI_MODEL_IMAGE: z.string().default('gpt-image-2'),
   // Finds and rechecks course videos (YouTube Data API v3). Without it, courses have no video lessons.
   YOUTUBE_API_KEY: z.string().optional(),
   // Narration for videos (voices and accents are set per narrator).
+  // NOTE: gpt-4o-mini-tts is deprecated and shuts down 6 Jan 2027. Its replacement (gpt-realtime-2.1-mini)
+  // is NOT a drop-in for /v1/audio/speech — migrating narration needs a separate change before then.
   OPENAI_MODEL_TTS: z.string().default('gpt-4o-mini-tts'),
   // The moving clip that opens a textbook video summary on a paid plan (about $0.80 for 8 seconds).
-  // Set to "off" to stop making clips without a new release.
-  OPENAI_MODEL_VIDEO: z.string().default('sora-2'),
+  // Set to "off" to stop making clips without a new release (clipsOn() in video-ai.ts honours this).
+  // NOTE: OpenAI's Sora 2 / Videos API was shut down 24 Sep 2026 with no replacement, so this is "off"
+  // by default; clips stay disabled until there's a working video model to point it at.
+  OPENAI_MODEL_VIDEO: z.string().default('off'),
   // Vultr Serverless Inference (open models, OpenAI-compatible), used for content written in bulk and stored
   // in the backend, such as course summaries. Without a key the server runs; Vultr features answer 503 "not configured".
   VULTR_INFERENCE_API_KEY: z.string().optional(),
