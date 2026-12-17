@@ -45,7 +45,7 @@ export async function photoQueries(userId: string, descriptions: string[]): Prom
     ].join('\n'),
     input: JSON.stringify(descriptions),
     text: { format: zodTextFormat(Queries, 'photo_queries') },
-    reasoning: { effort: 'minimal' },
+    reasoning: { effort: 'none' },
   });
   await logUsage(userId, 'video_photo_check', model, response.usage);
   const out = response.output_parsed?.queries ?? [];
@@ -79,7 +79,7 @@ export async function pictureQueries(userId: string, descriptions: string[]): Pr
     ].join('\n'),
     input: JSON.stringify(descriptions),
     text: { format: zodTextFormat(PictureQueries, 'picture_queries') },
-    reasoning: { effort: 'minimal' },
+    reasoning: { effort: 'none' },
   });
   await logUsage(userId, 'video_photo_check', model, response.usage);
   const out = response.output_parsed?.pictures ?? [];

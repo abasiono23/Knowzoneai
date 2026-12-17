@@ -52,11 +52,13 @@ const Env = z.object({
   // is used (and logged loudly). Keep it to text models that speak the Responses API.
   OPENAI_MODEL_FALLBACKS: z.string().default('gpt-6.1-terra,gpt-5.6-terra,gpt-5.4,gpt-5-mini,gpt-5'),
   /**
-   * How hard the tutor model thinks before answering (gpt-5 reasoning effort). Lower is faster: tutor
-   * answers are explanations, not hard reasoning. "low" is a good balance; set "minimal" on Render to
+   * How hard the tutor model thinks before answering (reasoning effort). Lower is faster: tutor
+   * answers are explanations, not hard reasoning. "low" is a good balance; set "none" on Render to
    * make Kora answer sooner if replies feel slow, or "medium" for more careful working.
+   * "minimal" is the old (gpt-5) name for "none"; it is accepted and mapped to "none" (gpt-5.4+ renamed
+   * the fastest tier), so an existing OPENAI_TUTOR_REASONING=minimal keeps working. See reasoningEffort().
    */
-  OPENAI_TUTOR_REASONING: z.enum(['minimal', 'low', 'medium', 'high']).default('low'),
+  OPENAI_TUTOR_REASONING: z.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh']).default('low'),
   // Diagrams the tutor draws for an answer. Each one costs the learner 1 AI credit.
   OPENAI_MODEL_IMAGE: z.string().default('gpt-image-1-mini'),
   // Finds and rechecks course videos (YouTube Data API v3). Without it, courses have no video lessons.

@@ -3,7 +3,7 @@ import { zodTextFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 
 import { config } from '../config.js';
-import { logUsage, openaiClient, withModel } from './ai.js';
+import { logUsage, openaiClient, reasoningEffort, withModel } from './ai.js';
 import { catalogFor } from './catalog.js';
 import { CRISIS_RULE } from './crisis.js';
 import { DEFAULT_REGION, OTHER_REGION, REGION_EXAM_NAMES } from '../data/exams.js';
@@ -244,8 +244,8 @@ export async function tutorAnswer(userId: string, input: TutorInput): Promise<Tu
       ],
       text: { format: zodTextFormat(schema, 'tutor_answer') },
       // Learners wait in a chat, so keep thinking short (configurable via OPENAI_TUTOR_REASONING).
-      // "low" balances speed and accuracy; "minimal" answers fastest.
-      reasoning: { effort: config.OPENAI_TUTOR_REASONING },
+      // "low" balances speed and accuracy; "none" answers fastest.
+      reasoning: { effort: reasoningEffort(config.OPENAI_TUTOR_REASONING) },
     }),
   );
   await logUsage(userId, 'tutor_question', model, response.usage);
@@ -288,7 +288,7 @@ export async function answerFlashcards(userId: string, answer: TutorAnswer, lang
       instructions: `${study(language)}\nEach card tests one fact or idea: a short question on the front, a short answer on the back.`,
       input: `<answer>\n${answerAsText(answer)}\n</answer>`,
       text: { format: zodTextFormat(Flashcards, 'flashcards') },
-      reasoning: { effort: 'minimal' },
+      reasoning: { effort: 'none' },
     }),
   );
   await logUsage(userId, 'tutor_flashcards', model, response.usage);
@@ -303,7 +303,7 @@ export async function answerQuiz(userId: string, answer: TutorAnswer, language: 
       instructions: `${study(language)}\nExam-style questions with plausible wrong options. Vary which option is correct.`,
       input: `<answer>\n${answerAsText(answer)}\n</answer>`,
       text: { format: zodTextFormat(Quiz, 'quiz') },
-      reasoning: { effort: 'minimal' },
+      reasoning: { effort: 'none' },
     }),
   );
   await logUsage(userId, 'tutor_quiz', model, response.usage);

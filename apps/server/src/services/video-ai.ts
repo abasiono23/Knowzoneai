@@ -190,7 +190,7 @@ export async function translateScript(userId: string, video: { title: string; de
       })),
     }),
     text: { format: zodTextFormat(TranslatedScenes, 'translated_script') },
-    reasoning: { effort: 'minimal' },
+    reasoning: { effort: 'none' },
   });
   await logUsage(userId, 'video_translate', model, response.usage);
   const out = response.output_parsed;

@@ -59,6 +59,16 @@ export async function withModel<T>(primary: string, run: (model: string) => Prom
 }
 
 /**
+ * Translates a reasoning-effort value to what current OpenAI models accept. OpenAI renamed the
+ * fastest tier from "minimal" (gpt-5) to "none" (gpt-5.4+); our models use the new name, so the
+ * legacy "minimal" — still accepted from config/env for backwards-compatibility — is mapped to
+ * "none". "low"/"medium"/"high" are valid across every model family, so they pass through.
+ */
+export function reasoningEffort(effort: string): 'none' | 'low' | 'medium' | 'high' | 'xhigh' {
+  return effort === 'minimal' ? 'none' : (effort as 'none' | 'low' | 'medium' | 'high' | 'xhigh');
+}
+
+/**
  * Every AI call is logged with its tokens, for cost tracking and the tutor's daily allowance.
  * `model` is OpenAI's name for the model, or "vultr:<model>" for a Vultr call (services/vultr.ts,
  * which also holds Vultr's prices: vultrCost(model, tokens)).
