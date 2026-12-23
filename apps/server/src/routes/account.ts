@@ -241,9 +241,11 @@ accountRouter.post('/me/delete', async (req, res) => {
     prisma.user.update({ where: { id: user.id }, data: { deleteAt } }),
     prisma.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
   ]);
-  await sendEmail({
+  res.json({ deleteAt: deleteAt.getTime() });
+  // Best-effort confirmation email: the deletion is already scheduled, so a mailer outage or timeout
+  // must never surface to the user as a failed deletion.
+  sendEmail({
     to: user.email,
     ...emails.deletion(deleteAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
-  });
-  res.json({ deleteAt: deleteAt.getTime() });
+  }).catch((e) => console.error('Deletion email failed:', e));
 });
