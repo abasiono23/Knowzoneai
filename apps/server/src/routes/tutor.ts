@@ -360,7 +360,7 @@ tutorRouter.post('/tutor/conversations/:id/messages', aiLimiter, upload.single('
   });
   const { saved, updated } = await reply(conversation, question, user);
   // A first answered question is real use of the app: it confirms a pending invite.
-  if (saved.status === 'ok') await confirmReferralIfEligible(user.id);
+  if (saved.status === 'ok') confirmReferralIfEligible(user.id).catch((e) => console.error('Referral confirmation failed:', e));
   res.status(201).json({
     conversation: toPublicConversation(updated),
     question: toPublicMessage(question),

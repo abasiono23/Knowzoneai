@@ -278,7 +278,7 @@ coursesRouter.post('/me/courses/:id/lessons/:lessonId/complete', async (req, res
         { reason: out.completed ? `course:${courseId}` : `course-lesson:${courseId}/${req.params.lessonId}`, tz: requestTimeZone(req) },
       )
     : null;
-  if (out.xp) await confirmReferralIfEligible(userId);
+  if (out.xp) confirmReferralIfEligible(userId).catch((e) => console.error('Referral confirmation failed:', e));
   res.json({ certificate: out.certificate, ...(user && { user: toPublicUser(user) }) });
 });
 
@@ -316,7 +316,7 @@ coursesRouter.post('/me/courses/:id/lessons/:lessonId/attempts', async (req, res
         { reason: out.completed ? `course:${courseId}` : `course-lesson:${courseId}/${lessonId}`, tz: requestTimeZone(req) },
       )
     : null;
-  if (out.xp) await confirmReferralIfEligible(userId);
+  if (out.xp) confirmReferralIfEligible(userId).catch((e) => console.error('Referral confirmation failed:', e));
   res.status(201).json({
     attempt: { id: attempt.id, at: ms(attempt.createdAt), answers, score, total: quiz.length, seconds },
     passed,

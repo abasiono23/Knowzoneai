@@ -599,7 +599,7 @@ materialsRouter.post('/materials/:id/attempts', async (req, res) => {
     { xp: xpEarned, coins: coinsEarned, minutes: Math.max(1, input.seconds / 60) },
     { reason: `quiz:${m.id}`, tz: requestTimeZone(req) },
   );
-  await confirmReferralIfEligible(userId);
+  confirmReferralIfEligible(userId).catch((e) => console.error('Referral confirmation failed:', e));
   res.status(201).json({ attempt: toPublicAttempt(attempt), xpEarned, coinsEarned, user: toPublicUser(user) });
 });
 

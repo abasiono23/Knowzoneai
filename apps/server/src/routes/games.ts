@@ -629,7 +629,7 @@ gamesRouter.post('/me/games/runs/:id/finish', async (req, res) => {
     });
     const minutes = Math.min(15, (Date.now() - run.startedAt.getTime()) / 60_000);
     if (xp || coins) await recordActivity(user.id, { xp, coins, minutes }, { reason: `game:${subjectOf(run.game)}:${run.game}`, tz: requestTimeZone(req) });
-    if (stars > 0) await confirmReferralIfEligible(user.id);
+    if (stars > 0) confirmReferralIfEligible(user.id).catch((e) => console.error('Referral confirmation failed:', e));
     await recordQuestEvent(
       user.id,
       {

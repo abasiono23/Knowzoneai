@@ -74,7 +74,7 @@ libraryRouter.put('/me/lessons/:id/progress', requireAuth, async (req, res) => {
     update: { progress: value, lastViewedAt: now, ...(finished && { completedAt: now }) },
   });
   // A first finished lesson is what qualifies a pending invite.
-  if (finished) await confirmReferralIfEligible(userId);
+  if (finished) confirmReferralIfEligible(userId).catch((e) => console.error('Referral confirmation failed:', e));
   res.json({ progress: value, completed: value >= 1 });
 });
 
