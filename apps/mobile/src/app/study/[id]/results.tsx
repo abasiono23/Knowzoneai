@@ -8,6 +8,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AuthScreen } from '@/components/auth/auth-screen';
 import { ReadyMaterial } from '@/components/materials/ready-material';
 import { Celebration } from '@/components/onboarding/celebration';
+import { InviteNudge } from '@/components/referrals/invite-nudge';
+import { ReviewOnWin } from '@/components/review-on-win';
 import { TutorErrorState } from '@/components/tutor/error-state';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { Colors, Gradients, Radius, Spacing } from '@/constants/theme';
@@ -156,8 +158,10 @@ export default function QuizResultsScreen() {
                   </View>
                 ))}
               </Card>
+              {pct >= 0.8 && <InviteNudge />}
             </AuthScreen>
             {pct >= 0.8 && <Celebration />}
+            {pct >= 0.8 && <ReviewOnWin />}
           </View>
         );
       }}

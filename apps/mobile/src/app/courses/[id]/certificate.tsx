@@ -12,6 +12,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { LogoMark } from '@/components/brand/logo';
 import { CourseRoute } from '@/components/courses/course-route';
+import { InviteNudge } from '@/components/referrals/invite-nudge';
+import { ReviewOnWin } from '@/components/review-on-win';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { currentLanguage, formatDate } from '@/i18n';
@@ -219,11 +221,13 @@ function Cert({ course }: { course: Course }) {
           <Text variant="small">{toast}</Text>
         </Animated.View>
       )}
+      <InviteNudge />
       <Button
         variant="ghost"
         title={t('certificate.backToCourse')}
         onPress={() => router.replace(`/courses/${course.id}`)}
       />
+      <ReviewOnWin />
     </Screen>
   );
 }
