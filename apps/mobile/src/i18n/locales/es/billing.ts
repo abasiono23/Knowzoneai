@@ -274,6 +274,18 @@ const billing: Translation<typeof en> = {
         title: 'Análisis detallado de tu progreso',
         body: 'Pro desglosa tu progreso por curso, mundo y quiz, para que veas qué repasar después.',
       },
+      games: {
+        title: 'Juega a los juegos de todas las materias',
+        body: 'El plan gratuito incluye los juegos de inglés. Plus también desbloquea los de química, espacio, historia, tecnología y negocios.',
+      },
+      futureVideos: {
+        title: 'Videos de habilidades del futuro',
+        body: 'Las lecciones en video de programación, ciberseguridad y otras habilidades del futuro forman parte de Plus.',
+      },
+      createRoom: {
+        title: 'Crea tu propia sala de estudio',
+        body: 'Unirse a una sala siempre es gratis. Crear una para estudiar con amigos forma parte de Plus.',
+      },
       default: {
         title: 'Desbloquea Knowzone Plus',
         body: 'Más tiempo con el tutor, más créditos de IA y explicaciones más largas, por menos que una tarjeta de recarga a la semana.',

@@ -270,6 +270,18 @@ const billing: Translation<typeof en> = {
         title: 'Uchambuzi wa kina wa maendeleo',
         body: 'Pro inachambua maendeleo yako kwa kozi, dunia na jaribio, ili uone cha kurudia baadaye.',
       },
+      games: {
+        title: 'Cheza michezo ya kila somo',
+        body: 'Bila malipo kunajumuisha michezo ya Kiingereza. Plus hufungua pia kemia, anga, historia, teknolojia na biashara.',
+      },
+      futureVideos: {
+        title: 'Video za stadi za baadaye',
+        body: 'Masomo ya video ya uandishi wa programu, usalama wa mtandao na stadi nyingine za baadaye ni sehemu ya Plus.',
+      },
+      createRoom: {
+        title: 'Anzisha chumba chako cha kusoma',
+        body: 'Kujiunga na chumba ni bure daima. Kutengeneza chumba cha kusoma na marafiki ni sehemu ya Plus.',
+      },
       default: {
         title: 'Fungua Knowzone Plus',
         body: 'Muda zaidi na mwalimu, krediti zaidi za AI na maelezo marefu zaidi, kwa bei ndogo kuliko vocha ya simu kwa wiki.',

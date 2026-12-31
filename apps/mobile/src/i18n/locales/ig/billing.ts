@@ -268,6 +268,18 @@ const billing: Translation<typeof en> = {
         title: 'Nghọta ọganihu zuru ezu',
         body: 'Pro na-ekewa ọganihu gị site na kọs, ụwa na ajụjụ nyocha, ka ị hụ ihe ị ga-atụgharị na-esote.',
       },
+      games: {
+        title: 'Gwuo egwuregwu nke isiokwu ọ bụla',
+        body: 'N’efu gụnyere egwuregwu Bekee. Plus na-emepe kemistri, mbara igwe, akụkọ ihe mere eme, teknụzụ na azụmahịa kwa.',
+      },
+      futureVideos: {
+        title: 'Vidiyo nka ọdịnihu',
+        body: 'Ihe nkuzi vidiyo nke mmebe mmemme, nchekwa saịba na nka ọdịnihu ndị ọzọ bụ akụkụ nke Plus.',
+      },
+      createRoom: {
+        title: 'Mepụta ọnụ ụlọ ọmụmụ gị',
+        body: 'Isonye n’ọnụ ụlọ bụ n’efu mgbe niile. Ịmepụta nke iji soro ndị enyi muo ihe bụ akụkụ nke Plus.',
+      },
       default: {
         title: 'Meghee Knowzone Plus',
         body: 'Oge onye nkuzi karịa, kredit AI karịa na vidiyo nkọwa ogologo karị, maka ego na-erughị kaadị recharge kwa izu.',

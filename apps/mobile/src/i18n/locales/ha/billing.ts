@@ -269,6 +269,18 @@ const billing: Translation<typeof en> = {
         title: 'Cikakken bayani kan ci gabanka',
         body: 'Pro yana rarraba ci gabanka bisa kwas, duniya da gwaji, don ka ga abin da za ka sake dubawa na gaba.',
       },
+      games: {
+        title: 'Yi wasannin kowane fanni',
+        body: 'Kyauta ya haɗa da wasannin Turanci. Plus yana buɗe sunadarai, sararin samaniya, tarihi, fasaha da kasuwanci su ma.',
+      },
+      futureVideos: {
+        title: 'Bidiyon ƙwarewar nan gaba',
+        body: 'Darussan bidiyo na shirye-shiryen kwamfuta, tsaron yanar gizo da sauran ƙwarewar nan gaba suna cikin Plus.',
+      },
+      createRoom: {
+        title: 'Ƙirƙiri ɗakin karatunka',
+        body: 'Shiga ɗaki kyauta ne kullum. Ƙirƙirar ɗaki don karatu da abokai yana cikin Plus.',
+      },
       default: {
         title: 'Buɗe Knowzone Plus',
         body: 'Ƙarin lokaci da malami, ƙarin kiredit na AI da bidiyon bayani masu tsawo, ƙasa da kuɗin katin caji na mako guda.',

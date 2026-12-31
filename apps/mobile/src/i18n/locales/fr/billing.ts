@@ -276,6 +276,18 @@ const billing: Translation<typeof en> = {
         title: 'Statistiques de progression détaillées',
         body: 'Pro détaille ta progression par cours, par monde et par quiz, pour que tu voies quoi réviser ensuite.',
       },
+      games: {
+        title: 'Joue aux jeux de toutes les matières',
+        body: 'La version gratuite inclut les jeux d’anglais. Plus débloque aussi la chimie, l’espace, l’histoire, la technologie et le commerce.',
+      },
+      futureVideos: {
+        title: 'Vidéos des compétences du futur',
+        body: 'Les leçons vidéo de code, de cybersécurité et des autres compétences du futur font partie de Plus.',
+      },
+      createRoom: {
+        title: 'Crée ta propre salle d’étude',
+        body: 'Rejoindre une salle est toujours gratuit. En créer une pour réviser avec des amis fait partie de Plus.',
+      },
       default: {
         title: 'Débloque Knowzone Plus',
         body: 'Plus de temps avec le tuteur, plus de crédits IA et des vidéos plus longues, pour moins qu’une carte de recharge par semaine.',

@@ -264,6 +264,18 @@ const billing: Translation<typeof en> = {
         title: 'Detailed progress insights',
         body: 'Pro go break your progress down by course, world and quiz, so you go see wetin to revise next.',
       },
+      games: {
+        title: 'Play games for every subject',
+        body: 'Free get di English games. Plus go unlock chemistry, space, history, tech and business games too.',
+      },
+      futureVideos: {
+        title: 'Future-skills videos',
+        body: 'Di coding, cyber-security and oda Future-skills video lessons na part of Plus.',
+      },
+      createRoom: {
+        title: 'Make your own study room',
+        body: 'To join room dey always free. To create one to study with your friends na part of Plus.',
+      },
       default: {
         title: 'Open Knowzone Plus',
         body: 'More tutor time, more AI credits and longer explainers, e no reach the money for recharge card every week.',

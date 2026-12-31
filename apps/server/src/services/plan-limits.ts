@@ -35,6 +35,12 @@ export type Access = {
   insights: boolean;
   /** Active classes a teacher may have; null means no plan limit. */
   maxClasses: number | null;
+  /** Every game subject, not only the free English games. */
+  games: boolean;
+  /** The Future-skills video lessons (coding, cyber-security …); other library videos are always free. */
+  futureVideos: boolean;
+  /** Making (hosting) a study room; joining a room you're invited to is always free. */
+  createRooms: boolean;
 };
 
 export function accessFor(plan: Plan | undefined): Access {
@@ -48,7 +54,25 @@ export function accessFor(plan: Plan | undefined): Access {
     studyPlans: plus,
     insights: pro,
     maxClasses: plus ? null : FREE_CLASSES,
+    games: plus,
+    futureVideos: plus,
+    createRooms: plus,
   };
+}
+
+/** Throws unless the plan may play games outside the free English set. */
+export function requireAllGames(plan: Plan | undefined) {
+  if (!accessFor(plan).games) throw needsPlan('These games are part of Knowzone Plus.', 'games');
+}
+
+/** Throws unless the plan may watch the Future-skills video lessons. */
+export function requireFutureVideos(plan: Plan | undefined) {
+  if (!accessFor(plan).futureVideos) throw needsPlan('Future-skills videos are part of Knowzone Plus.', 'future-videos');
+}
+
+/** Throws unless the plan may make (host) a study room. Joining a room stays free. */
+export function requireCreateRoom(plan: Plan | undefined) {
+  if (!accessFor(plan).createRooms) throw needsPlan('Making a study room is part of Knowzone Plus.', 'create-room');
 }
 
 /**

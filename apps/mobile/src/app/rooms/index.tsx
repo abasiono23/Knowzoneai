@@ -8,12 +8,15 @@ import { RoomRow } from '@/components/rooms/ui';
 import { Button, Card, Screen, ScreenHeader, Text } from '@/components/ui';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { USE_MOCKS } from '@/lib/config';
 import { roomsApi, type RoomsHome } from '@/lib/rooms';
 
 /** Study Rooms: invitations, your rooms, and joining with a code. */
 export default function RoomsScreen() {
   const { t } = useTranslation('rooms');
+  // Joining a room is free; making one needs a paid plan.
+  const canCreate = useAccess().createRooms;
   const [data, setData] = useState<RoomsHome | null>(null);
   const [error, setError] = useState<string | null>(USE_MOCKS ? t('offline') : null);
   const [code, setCode] = useState('');
@@ -50,7 +53,11 @@ export default function RoomsScreen() {
       <Text variant="body" color={Colors.textSecondary}>
         {t('intro')}
       </Text>
-      <Button title={t('create')} icon="add-circle" onPress={() => router.push('/rooms/create' as Href)} />
+      <Button
+        title={t('create')}
+        icon={canCreate ? 'add-circle' : 'lock-closed'}
+        onPress={() => (canCreate ? router.push('/rooms/create' as Href) : showUpgrade('create-room'))}
+      />
 
       <Card style={{ gap: Spacing.sm }}>
         <Text variant="label" color={Colors.textSecondary}>

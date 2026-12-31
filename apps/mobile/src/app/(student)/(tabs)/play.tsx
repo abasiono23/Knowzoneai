@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { GameCover } from '@/components/games/cover';
 import { FONT, PrimaryButton, W } from '@/components/games/ui';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { PlaceIcon, useQuestTitle } from '@/components/quests/quest-ui';
 import { Avatar } from '@/components/world/avatar';
 import { WORLD_ACCENT, WorldCover } from '@/components/world/world-cover';
@@ -227,9 +228,11 @@ function WorldStop({ world, index, last }: { world: World; index: number; last: 
 function SubjectRow({ game, first }: { game: (typeof SUBJECT_GAMES)[number]; first: boolean }) {
   const { t } = useTranslation(game.ns as 'lab');
   const flip = useFlipStyle();
+  // Only the English (word) games are free; every other subject needs a paid plan.
+  const locked = !useAccess().games;
   return (
     <Pressable
-      onPress={() => router.push(game.href as Href)}
+      onPress={() => (locked ? showUpgrade('games') : router.push(game.href as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${t('entryTitle')}. ${t('entryBody')}`}
       style={({ pressed }) => [styles.row, !first && styles.rowLine, pressed && { backgroundColor: W.page }]}>
@@ -242,7 +245,7 @@ function SubjectRow({ game, first }: { game: (typeof SUBJECT_GAMES)[number]; fir
           {t('entryBody')}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={W.muted} style={flip} />
+      <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={18} color={W.muted} style={flip} />
     </Pressable>
   );
 }

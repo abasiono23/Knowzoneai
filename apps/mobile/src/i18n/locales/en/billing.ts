@@ -261,6 +261,18 @@ const billing = {
         title: 'Detailed progress insights',
         body: 'Pro breaks your progress down by course, world and quiz, so you can see what to revise next.',
       },
+      games: {
+        title: 'Play every subject’s games',
+        body: 'Free includes the English games. Plus unlocks the chemistry, space, history, tech and business games too.',
+      },
+      futureVideos: {
+        title: 'Future-skills videos',
+        body: 'The coding, cyber-security and other Future-skills video lessons are part of Plus.',
+      },
+      createRoom: {
+        title: 'Start your own study room',
+        body: 'Joining a room is always free. Making one to study with friends is part of Plus.',
+      },
       default: {
         title: 'Unlock Knowzone Plus',
         body: 'More tutor time, more AI credits and longer explainers, for less than a recharge card a week.',

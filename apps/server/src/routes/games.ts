@@ -97,6 +97,7 @@ import {
   type BusinessState,
 } from '../services/games/business.js';
 import { recordQuestEvent } from '../services/quests.js';
+import { requireAllGames } from '../services/plan-limits.js';
 import { confirmReferralIfEligible } from '../services/referrals.js';
 import { me, requireAuth } from '../services/sessions.js';
 import { toPublicUser } from '../services/users.js';
@@ -333,6 +334,8 @@ async function clashOpponent(
 gamesRouter.post('/me/games/:subject/:game/runs', async (req, res) => {
   const user = me(req);
   const subject = Subject.parse(req.params.subject);
+  // Only the English games are free; every other subject is part of a paid plan.
+  if (subject !== 'english') requireAllGames(user.plan);
   const game = z.enum(SUBJECTS[subject] as unknown as [string, ...string[]]).parse(req.params.game);
   const { level } = z.object({ level: Level.max(maxLevel(subject)) }).parse(req.body);
   if (level > 1) {

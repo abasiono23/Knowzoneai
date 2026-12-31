@@ -21,6 +21,9 @@ type ReasonKey =
   | 'studyPlans'
   | 'classes'
   | 'insights'
+  | 'games'
+  | 'futureVideos'
+  | 'createRoom'
   | 'default';
 
 /** Route `reason` values and the strings they show. `plan` is the plan that has the feature (Plus unless set). */
@@ -33,6 +36,9 @@ const REASONS: Record<string, { icon: Icon; key: ReasonKey; plan?: PaidPlan }> =
   'study-plans': { icon: 'calendar', key: 'studyPlans' },
   classes: { icon: 'people', key: 'classes' },
   insights: { icon: 'analytics', key: 'insights', plan: 'PRO' },
+  games: { icon: 'game-controller', key: 'games' },
+  'future-videos': { icon: 'rocket', key: 'futureVideos' },
+  'create-room': { icon: 'people-circle', key: 'createRoom' },
   default: { icon: 'rocket', key: 'default' },
 };
 

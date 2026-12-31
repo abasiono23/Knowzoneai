@@ -26,6 +26,12 @@ export type Access = {
   insights: boolean;
   /** Active classes a teacher may have; null means no plan limit. */
   maxClasses: number | null;
+  /** Every game subject, not only the free English games. */
+  games: boolean;
+  /** The Future-skills video lessons (coding, cyber-security …); other library videos are always free. */
+  futureVideos: boolean;
+  /** Making (hosting) a study room; joining a room you're invited to is always free. */
+  createRooms: boolean;
 };
 
 /** Active (not archived) classes on the Free plan. */
@@ -42,6 +48,9 @@ export function accessFor(plan: User['plan'] | undefined, paidPlans: boolean): A
     studyPlans: plus,
     insights: pro,
     maxClasses: plus ? null : FREE_CLASSES,
+    games: plus,
+    futureVideos: plus,
+    createRooms: plus,
   };
 }
 

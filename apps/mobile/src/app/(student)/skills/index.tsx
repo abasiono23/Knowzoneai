@@ -7,6 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button, Screen, ScreenHeader, Text } from '@/components/ui';
 import { LinearGradient } from '@/components/ui/gradient';
+import { showUpgrade, useAccess } from '@/lib/billing/use-access';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { errorText } from '@/i18n/errors';
 import { useFlipStyle } from '@/i18n/provider';
@@ -17,6 +18,8 @@ import { SKILL_LOOK, skillsApi, type SkillCard } from '@/lib/skills';
 export default function FutureSkills() {
   const { t } = useTranslation('home');
   const flip = useFlipStyle();
+  // The Future-skills video lessons are a paid feature; the subject list stays open with a lock.
+  const locked = !useAccess().futureVideos;
   const [skills, setSkills] = useState<SkillCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +74,7 @@ export default function FutureSkills() {
             return (
               <Animated.View key={s.id} entering={FadeInDown.delay(i * 60).duration(350)}>
                 <Pressable
-                  onPress={() => router.push(`/skills/${s.id}` as Href)}
+                  onPress={() => (locked ? showUpgrade('future-videos') : router.push(`/skills/${s.id}` as Href))}
                   accessibilityRole="button"
                   accessibilityLabel={`${s.name}. ${s.tagline}`}
                   style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.98 }] }]}>
@@ -87,7 +90,7 @@ export default function FutureSkills() {
                       {t('skills.lessons', { count: s.lessons + (kora[s.id] ?? 0) })}
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} style={flip} />
+                  <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={20} color={Colors.textMuted} style={flip} />
                 </Pressable>
               </Animated.View>
             );

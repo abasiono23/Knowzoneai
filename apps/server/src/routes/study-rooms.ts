@@ -14,6 +14,7 @@ import { limited } from '../services/leagues.js';
 import { moderate } from '../services/moderation.js';
 import { notify } from '../services/notifications.js';
 import { koraReply } from '../services/room-kora.js';
+import { requireCreateRoom } from '../services/plan-limits.js';
 import { me, requireAuth } from '../services/sessions.js';
 import {
   cleanCode,
@@ -156,6 +157,8 @@ studyRoomsRouter.get('/me/study-rooms', async (req, res) => {
 
 studyRoomsRouter.post('/me/study-rooms', async (req, res) => {
   const user = me(req);
+  // Making (hosting) a room is a paid feature; joining a room you're invited to stays free.
+  requireCreateRoom(user.plan);
   // App versions from before also send `visibility`; it is ignored: every room is invite or code only.
   const body = z.object({ name: z.string().trim().min(1).max(40), subject: z.string().trim().max(40).optional() }).parse(req.body);
   mayInvite(user);

@@ -264,6 +264,18 @@ const billing: Translation<typeof en> = {
         title: 'Òye ìlọsíwájú kíkún',
         body: 'Pro pín ìlọsíwájú rẹ sí kọ́ọ̀sì, ayé àti ìdánwò, kí o lè rí ohun tí o máa tún wò lẹ́yìn náà.',
       },
+      games: {
+        title: 'Ṣe àwọn eré gbogbo ẹ̀kọ́',
+        body: 'Ọ̀fẹ́ ní àwọn eré Gẹ̀ẹ́sì. Plus ṣí àwọn eré kẹ́místrì, òfurufú, ìtàn, ẹ̀rọ àti iṣòwò pẹ̀lú.',
+      },
+      futureVideos: {
+        title: 'Fídíò ọgbọ́n ọjọ́ iwájú',
+        body: 'Àwọn ẹ̀kọ́ fídíò kóòdù, ààbò orí ẹ̀rọ ayélujára àti àwọn ọgbọ́n ọjọ́ iwájú mìíràn jẹ́ ara Plus.',
+      },
+      createRoom: {
+        title: 'Ṣẹ̀dá yàrá ìkẹ́kọ̀ọ́ tìrẹ',
+        body: 'Dídàpọ̀ mọ́ yàrá máa ń jẹ́ ọfẹ́ nígbà gbogbo. Ṣíṣẹ̀dá ọ̀kan láti kẹ́kọ̀ọ́ pẹ̀lú àwọn ọ̀rẹ́ jẹ́ ara Plus.',
+      },
       default: {
         title: 'Ṣí Knowzone Plus',
         body: 'Àkókò olùkọ́ púpọ̀ sí i, kírẹ́dìtì AI púpọ̀ sí i àti àlàyé tó gùn jù, fún owó tí kò tó káàdì ìpè lọ́sẹ̀.',

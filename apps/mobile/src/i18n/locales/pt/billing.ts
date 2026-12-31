@@ -275,6 +275,18 @@ const billing: Translation<typeof en> = {
         title: 'Análises de progresso detalhadas',
         body: 'O Pro mostra o teu progresso por curso, mundo e quiz, para veres o que rever a seguir.',
       },
+      games: {
+        title: 'Jogue os jogos de todas as matérias',
+        body: 'O plano gratuito inclui os jogos de inglês. O Plus também desbloqueia química, espaço, história, tecnologia e negócios.',
+      },
+      futureVideos: {
+        title: 'Vídeos de competências do futuro',
+        body: 'As videoaulas de programação, cibersegurança e outras competências do futuro fazem parte do Plus.',
+      },
+      createRoom: {
+        title: 'Crie a sua sala de estudo',
+        body: 'Entrar numa sala é sempre grátis. Criar uma para estudar com amigos faz parte do Plus.',
+      },
       default: {
         title: 'Desbloqueia o Knowzone Plus',
         body: 'Mais tempo com o tutor, mais créditos de IA e explicações mais longas, por menos do que um cartão de recarga por semana.',
