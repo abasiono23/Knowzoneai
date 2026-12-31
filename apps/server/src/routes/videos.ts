@@ -277,11 +277,11 @@ export async function drawScenes(
 export const CLIP_CREDITS = 4;
 const wantsClip = (source: Source) => source.kind === 'textbook' && source.clip === true && clipsOn();
 
-/** Whether a new textbook video gets the clip: a paid plan with enough credits for it too. */
+/** Whether a new textbook video gets the clip: Pro only (the plan that includes real clips), with enough credits for it too. */
 async function orderClip(userId: string, source: Source, baseCredits: number) {
   if (source.kind !== 'textbook' || !clipsOn()) return false;
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, aiCredits: true } });
-  return !!user && user.plan !== 'FREE' && user.aiCredits >= baseCredits + CLIP_CREDITS;
+  return !!user && user.plan === 'PRO' && user.aiCredits >= baseCredits + CLIP_CREDITS;
 }
 
 /** The clip a video already has (made once; a remake shows it again), or null. */
